@@ -1,0 +1,123 @@
+name: c101
+
+# The shared Code101 stack: a Tasks and Teams database, Keycloak and Authentik, each separate and optional.
+# Settings come from .env in this folder (create it with: python scripts/make_env.py).
+# COMPOSE_PROFILES in .env chooses what starts: data, keycloak, authentik.
+#   docker compose up -d          start what COMPOSE_PROFILES lists
+#   docker compose ps             show state
+#   docker compose down           stop (keeps data)
+#   docker compose down -v        stop and delete the data volumes
+# Every published port is bound to 127.0.0.1 only. See docs/STACK.md.
+
+services:
+  postgres:
+    profiles: ["data"]
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-tasksteams}
+      POSTGRES_USER: ${POSTGRES_USER:-tasks_admin}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?run python scripts/make_env.py first}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+      - ./capstones/platform/source/phase-3-identity/03-keycloak-identity/code/db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./capstones/platform/source/phase-3-identity/03-keycloak-identity/code/db/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+      start_period: 5s
+
+  keycloak:
+    profiles: ["keycloak"]
+    image: quay.io/keycloak/keycloak:26.8.2
+    restart: unless-stopped
+    command: ["start-dev", "--import-realm"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN:-kcadmin}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?run python scripts/make_env.py first}
+      KC_HOSTNAME: http://localhost:${KEYCLOAK_PORT:-8180}
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
+      KC_HEALTH_ENABLED: "true"
+    ports:
+      - "127.0.0.1:${KEYCLOAK_PORT:-8180}:8080"
+    volumes:
+      - ./capstones/platform/source/phase-3-identity/03-keycloak-identity/code/keycloak/realm-tasksteams.json:/opt/keycloak/data/import/realm-tasksteams.json:ro
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/9000 && printf 'GET /health/ready HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3 && grep -q UP <&3"]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+      start_period: 30s
+
+  authentik-db:
+    profiles: ["authentik"]
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${PG_DB:-authentik}
+      POSTGRES_USER: ${PG_USER:-authentik}
+      POSTGRES_PASSWORD: ${PG_PASS:?run python scripts/make_env.py first}
+    volumes:
+      - authentik_db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -d $${POSTGRES_DB} -U $${POSTGRES_USER}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+
+  authentik-server:
+    profiles: ["authentik"]
+    image: ghcr.io/goauthentik/server:${AUTHENTIK_TAG:-2026.8.7}
+    restart: unless-stopped
+    command: server
+    environment:
+      AUTHENTIK_POSTGRESQL__HOST: authentik-db
+      AUTHENTIK_POSTGRESQL__NAME: ${PG_DB:-authentik}
+      AUTHENTIK_POSTGRESQL__USER: ${PG_USER:-authentik}
+      AUTHENTIK_POSTGRESQL__PASSWORD: ${PG_PASS:?run python scripts/make_env.py first}
+      AUTHENTIK_SECRET_KEY: ${AUTHENTIK_SECRET_KEY:?run python scripts/make_env.py first}
+    ports:
+      - "127.0.0.1:${COMPOSE_PORT_HTTP:-9000}:9000"
+    shm_size: 512mb
+    volumes:
+      - authentik_media:/data
+    depends_on:
+      authentik-db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "ak", "healthcheck"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 60s
+
+  authentik-worker:
+    profiles: ["authentik"]
+    image: ghcr.io/goauthentik/server:${AUTHENTIK_TAG:-2026.8.7}
+    restart: unless-stopped
+    command: worker
+    environment:
+      AUTHENTIK_POSTGRESQL__HOST: authentik-db
+      AUTHENTIK_POSTGRESQL__NAME: ${PG_DB:-authentik}
+      AUTHENTIK_POSTGRESQL__USER: ${PG_USER:-authentik}
+      AUTHENTIK_POSTGRESQL__PASSWORD: ${PG_PASS:?run python scripts/make_env.py first}
+      AUTHENTIK_SECRET_KEY: ${AUTHENTIK_SECRET_KEY:?run python scripts/make_env.py first}
+      AUTHENTIK_BOOTSTRAP_EMAIL: ${AUTHENTIK_BOOTSTRAP_EMAIL:-admin@code101.test}
+      AUTHENTIK_BOOTSTRAP_PASSWORD: ${AUTHENTIK_BOOTSTRAP_PASSWORD:?run python scripts/make_env.py first}
+      AUTHENTIK_BOOTSTRAP_TOKEN: ${AUTHENTIK_BOOTSTRAP_TOKEN:?run python scripts/make_env.py first}
+    shm_size: 512mb
+    volumes:
+      - authentik_media:/data
+    depends_on:
+      authentik-db:
+        condition: service_healthy
+
+volumes:
+  pg_data:
+  authentik_db:
+  authentik_media:
