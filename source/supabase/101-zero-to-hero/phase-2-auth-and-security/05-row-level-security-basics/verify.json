@@ -1,0 +1,18 @@
+{
+  "requires": ["node", "npm", "docker"],
+  "exclusive": "supabase-local",
+  "steps": [
+    { "name": "docker engine", "cmd": "docker info", "timeout": 60 },
+    { "name": "install", "cwd": "code", "cmd": "npm install --no-audit --no-fund", "timeout": 300 },
+    { "name": "init", "cwd": "code", "cmd": "npx supabase init", "timeout": 120 },
+    { "name": "start local stack", "cwd": "code", "cmd": "npx supabase start", "timeout": 1200 },
+    { "name": "create notes", "cwd": "code", "cmd": "npx supabase db query -f sql/05-notes.sql", "timeout": 120 },
+    { "name": "policies exist", "cwd": "code", "cmd": "npx supabase db query \"select policyname from pg_policies where tablename = 'notes' order by policyname\"", "expect_contains": ["Users read their own notes"] },
+    { "name": "exercise solution", "cwd": "code", "cmd": "npx supabase db query -f ../exercise/solution/sql/exercise.sql", "expect_contains": ["Users read their own bookmarks"] }
+  ],
+  "cleanup": [
+    { "name": "stop and delete local data", "cwd": "code", "cmd": "npx supabase stop --no-backup", "timeout": 300 }
+  ],
+  "skip_lesson_check": ["code/package.json"],
+  "notes": "The client script needs SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY from `npx supabase status`; run it by hand with node --env-file=.env scripts/05-notes.mjs until the verifier can create .env."
+}

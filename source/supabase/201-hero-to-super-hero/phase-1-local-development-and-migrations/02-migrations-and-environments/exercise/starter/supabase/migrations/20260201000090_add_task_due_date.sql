@@ -1,0 +1,4 @@
+-- Exercise: add a due date to tasks, as a new forward-only migration.
+-- TODO: add a nullable column named due_date of type date to public.tasks.
+--       Use: alter table public.tasks add column ...
+-- Remember to delete this exercise migration when you finish, so lesson 03 starts clean.

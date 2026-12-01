@@ -1,0 +1,20 @@
+{
+  "requires": ["node", "npm", "docker", "python"],
+  "exclusive": "supabase-local",
+  "cumulative": true,
+  "steps": [
+    { "name": "docker engine", "cmd": "docker info", "timeout": 60 },
+    { "name": "install", "cwd": "code", "cmd": "npm install --no-audit --no-fund", "timeout": 300 },
+    { "name": "init", "cwd": "code", "cmd": "npx supabase init", "timeout": 120 },
+    { "name": "start local stack", "cwd": "code", "cmd": "npx supabase start", "timeout": 1200 },
+    { "name": "reset from migrations and seed", "cwd": "code", "cmd": "npx supabase db reset", "timeout": 600 },
+    { "name": "check schema", "cwd": "code", "cmd": "npx supabase db query -f sql/check-schema.sql", "expect_contains": ["team_members", "tasks", "teams"] },
+    { "name": "seed row exists", "cwd": "code", "cmd": "npx supabase db query \"select name from public.teams\"", "expect_contains": ["Demo team"] },
+    { "name": "migration list", "cwd": "code", "cmd": "npx supabase migration list", "expect_contains": ["20260201000002"] }
+  ],
+  "cleanup": [
+    { "name": "stop and delete local data", "cwd": "code", "cmd": "npx supabase stop --no-backup", "timeout": 300 }
+  ],
+  "skip_lesson_check": ["code/package.json"],
+  "notes": "The exercise migration (000090) is applied by copying exercise/solution/supabase/migrations into a copy of code/ and running db reset."
+}

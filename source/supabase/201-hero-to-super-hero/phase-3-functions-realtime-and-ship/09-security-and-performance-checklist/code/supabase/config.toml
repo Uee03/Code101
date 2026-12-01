@@ -1,0 +1,4 @@
+# Excerpt: the keys this lesson changes in your generated file.
+[api]
+schemas = ["public", "storage"]
+max_rows = 200

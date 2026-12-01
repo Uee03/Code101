@@ -1,0 +1,7 @@
+# Excerpt: the keys this lesson adds to your generated file.
+[auth]
+jwt_expiry = 3600
+
+[auth.hook.custom_access_token]
+enabled = true
+uri = "pg-functions://postgres/public/custom_access_token_hook"

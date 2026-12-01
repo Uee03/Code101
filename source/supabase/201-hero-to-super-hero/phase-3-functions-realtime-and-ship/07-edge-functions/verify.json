@@ -1,0 +1,26 @@
+{
+  "requires": ["node", "npm", "docker"],
+  "exclusive": "supabase-local",
+  "cumulative": true,
+  "replay_code_of": [
+    "../../phase-1-local-development-and-migrations/01-local-development-with-the-cli",
+    "../../phase-1-local-development-and-migrations/02-migrations-and-environments",
+    "../../phase-1-local-development-and-migrations/03-database-functions-triggers-and-rpc",
+    "../../phase-2-rls-and-auth/04-rls-design-patterns-and-performance",
+    "../../phase-2-rls-and-auth/05-testing-rls-with-pgtap",
+    "../../phase-2-rls-and-auth/06-auth-deep-dive-jwt-claims-and-hooks"
+  ],
+  "steps": [
+    { "name": "docker engine", "cmd": "docker info", "timeout": 60 },
+    { "name": "install", "cwd": "code", "cmd": "npm install --no-audit --no-fund", "timeout": 300 },
+    { "name": "init", "cwd": "code", "cmd": "npx supabase init", "timeout": 120 },
+    { "name": "start local stack", "cwd": "code", "cmd": "npx supabase start", "timeout": 1200 },
+    { "name": "reset from migrations", "cwd": "code", "cmd": "npx supabase db reset", "timeout": 600 },
+    { "name": "serve functions", "cwd": "code", "cmd": "npx supabase functions serve --env-file supabase/functions/.env.example", "bg": true, "wait": 15 }
+  ],
+  "cleanup": [
+    { "name": "stop and delete local data", "cwd": "code", "cmd": "npx supabase stop --no-backup", "timeout": 300 }
+  ],
+  "skip_lesson_check": ["code/scripts/lib.mjs"],
+  "notes": "Cumulative lesson. Merge this lesson's config.toml keys into the generated file. scripts/07-invoke.mjs needs .env (both keys and WEBHOOK_SECRET) and the same secret in supabase/functions/.env; run it by hand while `functions serve` runs."
+}

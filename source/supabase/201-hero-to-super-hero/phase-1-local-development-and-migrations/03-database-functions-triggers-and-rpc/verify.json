@@ -1,0 +1,21 @@
+{
+  "requires": ["node", "npm", "docker"],
+  "exclusive": "supabase-local",
+  "cumulative": true,
+  "replay_code_of": ["../01-local-development-with-the-cli", "../02-migrations-and-environments"],
+  "steps": [
+    { "name": "docker engine", "cmd": "docker info", "timeout": 60 },
+    { "name": "install", "cwd": "code", "cmd": "npm install --no-audit --no-fund", "timeout": 300 },
+    { "name": "init", "cwd": "code", "cmd": "npx supabase init", "timeout": 120 },
+    { "name": "start local stack", "cwd": "code", "cmd": "npx supabase start", "timeout": 1200 },
+    { "name": "reset from migrations", "cwd": "code", "cmd": "npx supabase db reset", "timeout": 600 },
+    { "name": "trigger demo: insert", "cwd": "code", "cmd": "npx supabase db query -f sql/03-trigger-demo-insert.sql", "expect_contains": ["Trigger demo"] },
+    { "name": "trigger demo: update", "cwd": "code", "cmd": "npx supabase db query -f sql/03-trigger-demo-update.sql", "expect_contains": ["Trigger demo (edited)"] },
+    { "name": "function exists", "cwd": "code", "cmd": "npx supabase db query \"select proname from pg_proc where proname = 'create_team'\"", "expect_contains": ["create_team"] }
+  ],
+  "cleanup": [
+    { "name": "stop and delete local data", "cwd": "code", "cmd": "npx supabase stop --no-backup", "timeout": 300 }
+  ],
+  "skip_lesson_check": [],
+  "notes": "Cumulative lesson: replay the code/ folders listed in replay_code_of into one project folder first (package.json and config from lesson 01, migrations 000001 and 000002 and seed.sql from lesson 02), then this lesson's migration. scripts/03-rpc.mjs needs .env with the keys from `npx supabase status`."
+}

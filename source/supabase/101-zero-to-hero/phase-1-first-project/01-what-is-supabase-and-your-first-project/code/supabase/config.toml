@@ -1,0 +1,5 @@
+# Excerpt: only the keys this lesson uses. Keep your generated file and edit these two keys in it.
+project_id = "supabase-101"
+
+[analytics]
+enabled = false

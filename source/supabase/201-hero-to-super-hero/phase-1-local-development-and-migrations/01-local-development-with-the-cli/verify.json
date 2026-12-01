@@ -1,0 +1,18 @@
+{
+  "requires": ["node", "npm", "docker"],
+  "exclusive": "supabase-local",
+  "cumulative": true,
+  "steps": [
+    { "name": "docker engine", "cmd": "docker info", "timeout": 60 },
+    { "name": "install", "cwd": "code", "cmd": "npm install --no-audit --no-fund", "timeout": 300 },
+    { "name": "init", "cwd": "code", "cmd": "npx supabase init", "timeout": 120 },
+    { "name": "start local stack", "cwd": "code", "cmd": "npx supabase start", "timeout": 1200 },
+    { "name": "status", "cwd": "code", "cmd": "npx supabase status", "expect_contains": ["54321"] },
+    { "name": "solution: list containers", "cwd": "exercise/solution", "cmd": "node scripts/exercise.mjs", "expect_contains": ["Containers:"] }
+  ],
+  "cleanup": [
+    { "name": "stop and delete local data", "cwd": "code", "cmd": "npx supabase stop --no-backup", "timeout": 300 }
+  ],
+  "skip_lesson_check": [],
+  "notes": "scripts/check-stack.mjs needs .env with the keys from `npx supabase status`; run it by hand with node --env-file=.env scripts/check-stack.mjs until the verifier can create .env."
+}

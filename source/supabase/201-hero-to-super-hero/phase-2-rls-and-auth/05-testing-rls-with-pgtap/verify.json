@@ -1,0 +1,24 @@
+{
+  "requires": ["node", "npm", "docker"],
+  "exclusive": "supabase-local",
+  "cumulative": true,
+  "replay_code_of": [
+    "../../phase-1-local-development-and-migrations/01-local-development-with-the-cli",
+    "../../phase-1-local-development-and-migrations/02-migrations-and-environments",
+    "../../phase-1-local-development-and-migrations/03-database-functions-triggers-and-rpc",
+    "../04-rls-design-patterns-and-performance"
+  ],
+  "steps": [
+    { "name": "docker engine", "cmd": "docker info", "timeout": 60 },
+    { "name": "install", "cwd": "code", "cmd": "npm install --no-audit --no-fund", "timeout": 300 },
+    { "name": "init", "cwd": "code", "cmd": "npx supabase init", "timeout": 120 },
+    { "name": "start local stack", "cwd": "code", "cmd": "npx supabase start", "timeout": 1200 },
+    { "name": "reset from migrations", "cwd": "code", "cmd": "npx supabase db reset", "timeout": 600 },
+    { "name": "run pgTAP tests", "cwd": "code", "cmd": "npx supabase test db", "timeout": 600, "expect_contains": ["PASS"] }
+  ],
+  "cleanup": [
+    { "name": "stop and delete local data", "cwd": "code", "cmd": "npx supabase stop --no-backup", "timeout": 300 }
+  ],
+  "skip_lesson_check": [],
+  "notes": "Cumulative lesson: replay earlier code/ folders first. The exercise solution test is run by copying exercise/solution/supabase/tests/roster_test.sql next to the main test and running supabase test db again."
+}

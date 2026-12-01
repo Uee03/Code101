@@ -1,0 +1,16 @@
+{
+  "requires": ["node", "npm", "docker"],
+  "exclusive": "supabase-local",
+  "steps": [
+    { "name": "docker engine", "cmd": "docker info", "timeout": 60 },
+    { "name": "install", "cwd": "code", "cmd": "npm install --no-audit --no-fund", "timeout": 300 },
+    { "name": "init", "cwd": "code", "cmd": "npx supabase init", "timeout": 120 },
+    { "name": "start local stack", "cwd": "code", "cmd": "npx supabase start", "timeout": 1200 },
+    { "name": "create recipes", "cwd": "code", "cmd": "npx supabase db query -f sql/02-create-recipes.sql", "expect_contains": ["Lentil soup"] }
+  ],
+  "cleanup": [
+    { "name": "stop and delete local data", "cwd": "code", "cmd": "npx supabase stop --no-backup", "timeout": 300 }
+  ],
+  "skip_lesson_check": ["code/package.json", "code/sql/02-create-recipes.sql"],
+  "notes": "The client scripts need SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY from `npx supabase status`; run them by hand with node --env-file=.env scripts/03-recipes.mjs until the verifier can create .env."
+}

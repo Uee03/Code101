@@ -1,0 +1,6 @@
+# Excerpt: the keys this lesson adds to your generated file.
+[functions.team-summary]
+verify_jwt = true
+
+[functions.signed-webhook]
+verify_jwt = false

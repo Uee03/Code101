@@ -1,0 +1,26 @@
+{
+  "requires": ["node", "npm", "docker"],
+  "exclusive": "supabase-local",
+  "cumulative": true,
+  "replay_code_of": [
+    "../../phase-1-local-development-and-migrations/01-local-development-with-the-cli",
+    "../../phase-1-local-development-and-migrations/02-migrations-and-environments",
+    "../../phase-1-local-development-and-migrations/03-database-functions-triggers-and-rpc",
+    "../04-rls-design-patterns-and-performance",
+    "../05-testing-rls-with-pgtap"
+  ],
+  "steps": [
+    { "name": "docker engine", "cmd": "docker info", "timeout": 60 },
+    { "name": "install", "cwd": "code", "cmd": "npm install --no-audit --no-fund", "timeout": 300 },
+    { "name": "init", "cwd": "code", "cmd": "npx supabase init", "timeout": 120 },
+    { "name": "start local stack", "cwd": "code", "cmd": "npx supabase start", "timeout": 1200 },
+    { "name": "reset from migrations", "cwd": "code", "cmd": "npx supabase db reset", "timeout": 600 },
+    { "name": "hook function exists", "cwd": "code", "cmd": "npx supabase db query \"select proname from pg_proc where proname = 'custom_access_token_hook'\"", "expect_contains": ["custom_access_token_hook"] },
+    { "name": "pgTAP still passes", "cwd": "code", "cmd": "npx supabase test db", "timeout": 600, "expect_contains": ["PASS"] }
+  ],
+  "cleanup": [
+    { "name": "stop and delete local data", "cwd": "code", "cmd": "npx supabase stop --no-backup", "timeout": 300 }
+  ],
+  "skip_lesson_check": ["code/scripts/lib.mjs"],
+  "notes": "Cumulative lesson: replay earlier code/ folders first, merge this lesson's config.toml keys into the generated file, restart the stack, then run scripts/06-claims.mjs by hand (needs .env with both keys)."
+}

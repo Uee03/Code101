@@ -1,0 +1,31 @@
+{
+  "requires": ["node", "npm", "docker"],
+  "exclusive": "supabase-local",
+  "cumulative": true,
+  "replay_code_of": [
+    "../../phase-1-local-development-and-migrations/01-local-development-with-the-cli",
+    "../../phase-1-local-development-and-migrations/02-migrations-and-environments",
+    "../../phase-1-local-development-and-migrations/03-database-functions-triggers-and-rpc",
+    "../../phase-2-rls-and-auth/04-rls-design-patterns-and-performance",
+    "../../phase-2-rls-and-auth/05-testing-rls-with-pgtap",
+    "../../phase-2-rls-and-auth/06-auth-deep-dive-jwt-claims-and-hooks",
+    "../07-edge-functions",
+    "../08-realtime-presence-and-broadcast"
+  ],
+  "steps": [
+    { "name": "docker engine", "cmd": "docker info", "timeout": 60 },
+    { "name": "install", "cwd": "code", "cmd": "npm install --no-audit --no-fund", "timeout": 300 },
+    { "name": "init", "cwd": "code", "cmd": "npx supabase init", "timeout": 120 },
+    { "name": "start local stack", "cwd": "code", "cmd": "npx supabase start", "timeout": 1200 },
+    { "name": "reset from migrations", "cwd": "code", "cmd": "npx supabase db reset", "timeout": 600 },
+    { "name": "audit: tables without RLS", "cwd": "code", "cmd": "npx supabase db query -f sql/09-audit-rls.sql" },
+    { "name": "audit: grants", "cwd": "code", "cmd": "npx supabase db query -f sql/09-audit-grants.sql", "expect_contains": ["tasks"] },
+    { "name": "all pgTAP tests incl. guard", "cwd": "code", "cmd": "npx supabase test db", "timeout": 600, "expect_contains": ["PASS"] },
+    { "name": "advisors", "cwd": "code", "cmd": "npx supabase db advisors --type security", "timeout": 120 }
+  ],
+  "cleanup": [
+    { "name": "stop and delete local data", "cwd": "code", "cmd": "npx supabase stop --no-backup", "timeout": 300 }
+  ],
+  "skip_lesson_check": [],
+  "notes": "Cumulative lesson: replay earlier code/ folders first. Without the hardening migration the guard test fails at assertion 4 on purpose (the lesson shows it)."
+}

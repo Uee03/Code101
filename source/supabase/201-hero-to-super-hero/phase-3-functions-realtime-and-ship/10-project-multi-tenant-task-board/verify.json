@@ -1,0 +1,27 @@
+{
+  "requires": ["node", "npm", "docker", "python"],
+  "exclusive": "supabase-local",
+  "cumulative": true,
+  "replay_code_of": [
+    "../../phase-1-local-development-and-migrations/01-local-development-with-the-cli",
+    "../../phase-1-local-development-and-migrations/02-migrations-and-environments",
+    "../../phase-1-local-development-and-migrations/03-database-functions-triggers-and-rpc",
+    "../../phase-2-rls-and-auth/04-rls-design-patterns-and-performance",
+    "../../phase-2-rls-and-auth/05-testing-rls-with-pgtap",
+    "../../phase-2-rls-and-auth/06-auth-deep-dive-jwt-claims-and-hooks",
+    "../07-edge-functions",
+    "../08-realtime-presence-and-broadcast",
+    "../09-security-and-performance-checklist"
+  ],
+  "steps": [
+    { "name": "docker engine", "cmd": "docker info", "timeout": 60 },
+    { "name": "install app", "cwd": "code/board-app", "cmd": "npm install --no-audit --no-fund", "timeout": 300 },
+    { "name": "build app", "cwd": "code/board-app", "cmd": "npm run build", "timeout": 300 },
+    { "name": "overlay solution", "cmd": "{python} -c \"import shutil; ig=shutil.ignore_patterns('node_modules','dist'); shutil.copytree('code/board-app','sol',ignore=ig); shutil.copytree('exercise/solution/board-app','sol',dirs_exist_ok=True)\"", "expect_stdout": "" },
+    { "name": "install solution", "cwd": "sol", "cmd": "npm install --no-audit --no-fund", "timeout": 300 },
+    { "name": "build solution", "cwd": "sol", "cmd": "npm run build", "timeout": 300 }
+  ],
+  "cleanup": [],
+  "skip_lesson_check": ["code/scripts/lib.mjs", "code/board-app/package.json", "code/board-app/tsconfig.json", "code/board-app/index.html", "code/board-app/.env.example", "code/board-app/.gitignore", "code/board-app/src/supabase.ts"],
+  "notes": "The app build needs no stack. The full flow (reset, seed-demo.mjs, sign in as alice, bob and carol, realtime and presence in two tabs) needs the replayed project, a running stack and a browser, and is checked by hand."
+}

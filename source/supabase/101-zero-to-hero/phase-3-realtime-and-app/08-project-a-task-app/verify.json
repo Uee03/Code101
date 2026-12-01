@@ -1,0 +1,22 @@
+{
+  "requires": ["node", "npm", "docker", "python"],
+  "exclusive": "supabase-local",
+  "steps": [
+    { "name": "docker engine", "cmd": "docker info", "timeout": 60 },
+    { "name": "install cli", "cwd": "code", "cmd": "npm install --no-audit --no-fund", "timeout": 300 },
+    { "name": "install app", "cwd": "code/task-app", "cmd": "npm install --no-audit --no-fund", "timeout": 300 },
+    { "name": "build app", "cwd": "code/task-app", "cmd": "npm run build", "timeout": 300 },
+    { "name": "overlay solution", "cmd": "{python} -c \"import shutil; ig=shutil.ignore_patterns('node_modules','dist'); shutil.copytree('code/task-app','sol',ignore=ig); shutil.copytree('exercise/solution/task-app','sol',dirs_exist_ok=True)\"", "expect_stdout": "" },
+    { "name": "install solution", "cwd": "sol", "cmd": "npm install --no-audit --no-fund", "timeout": 300 },
+    { "name": "build solution", "cwd": "sol", "cmd": "npm run build", "timeout": 300 },
+    { "name": "init", "cwd": "code", "cmd": "npx supabase init", "timeout": 120 },
+    { "name": "start local stack", "cwd": "code", "cmd": "npx supabase start", "timeout": 1200 },
+    { "name": "apply migration", "cwd": "code", "cmd": "npx supabase migration up", "timeout": 120 },
+    { "name": "tasks table exists", "cwd": "code", "cmd": "npx supabase db query \"select count(*) as tasks from public.tasks\"", "expect_contains": ["tasks"] }
+  ],
+  "cleanup": [
+    { "name": "stop and delete local data", "cwd": "code", "cmd": "npx supabase stop --no-backup", "timeout": 300 }
+  ],
+  "skip_lesson_check": ["code/package.json"],
+  "notes": "The browser app needs task-app/.env with the keys from `npx supabase status`; the sign-in, add and complete flow is checked by hand in a browser."
+}

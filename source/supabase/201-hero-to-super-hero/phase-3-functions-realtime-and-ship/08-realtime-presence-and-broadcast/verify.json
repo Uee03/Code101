@@ -1,0 +1,28 @@
+{
+  "requires": ["node", "npm", "docker"],
+  "exclusive": "supabase-local",
+  "cumulative": true,
+  "replay_code_of": [
+    "../../phase-1-local-development-and-migrations/01-local-development-with-the-cli",
+    "../../phase-1-local-development-and-migrations/02-migrations-and-environments",
+    "../../phase-1-local-development-and-migrations/03-database-functions-triggers-and-rpc",
+    "../../phase-2-rls-and-auth/04-rls-design-patterns-and-performance",
+    "../../phase-2-rls-and-auth/05-testing-rls-with-pgtap",
+    "../../phase-2-rls-and-auth/06-auth-deep-dive-jwt-claims-and-hooks",
+    "../07-edge-functions"
+  ],
+  "steps": [
+    { "name": "docker engine", "cmd": "docker info", "timeout": 60 },
+    { "name": "install", "cwd": "code", "cmd": "npm install --no-audit --no-fund", "timeout": 300 },
+    { "name": "init", "cwd": "code", "cmd": "npx supabase init", "timeout": 120 },
+    { "name": "start local stack", "cwd": "code", "cmd": "npx supabase start", "timeout": 1200 },
+    { "name": "reset from migrations", "cwd": "code", "cmd": "npx supabase db reset", "timeout": 600 },
+    { "name": "tasks are published", "cwd": "code", "cmd": "npx supabase db query \"select tablename from pg_publication_tables where pubname = 'supabase_realtime'\"", "expect_contains": ["tasks"] },
+    { "name": "realtime policies exist", "cwd": "code", "cmd": "npx supabase db query \"select policyname from pg_policies where schemaname = 'realtime' and tablename = 'messages'\"", "expect_contains": ["Team members can receive broadcast and presence"] }
+  ],
+  "cleanup": [
+    { "name": "stop and delete local data", "cwd": "code", "cmd": "npx supabase stop --no-backup", "timeout": 300 }
+  ],
+  "skip_lesson_check": ["code/scripts/lib.mjs"],
+  "notes": "Cumulative lesson: replay earlier code/ folders first. scripts/08-presence.mjs needs .env with both keys; timing-based, so run it by hand."
+}
