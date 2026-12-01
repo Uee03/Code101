@@ -1,0 +1,92 @@
+{
+  "requires": [
+    "docker",
+    "dotnet"
+  ],
+  "steps": [
+    {
+      "name": "Docker engine",
+      "cwd": "code",
+      "cmd": "docker info"
+    },
+    {
+      "name": "build the images and start the skeleton",
+      "cwd": "code",
+      "cmd": "{python} -c \"from pathlib import Path; import subprocess; Path('.env').write_bytes(Path('.env.example').read_bytes()); raise SystemExit(subprocess.call(['docker','compose','-p','{project}','up','-d','--build','--wait']))\"",
+      "timeout": 900,
+      "retries": 2,
+      "retry_delay": 5
+    },
+    {
+      "name": "gateway health lists the service behind it",
+      "cwd": "code",
+      "cmd": "curl -s http://127.0.0.1:8000/health",
+      "retries": 10,
+      "retry_delay": 1,
+      "expect_stdout": "{\"status\":\"ok\",\"version\":\"1.0.0\",\"database\":\"up\"}"
+    },
+    {
+      "name": "the stub list goes through the gateway",
+      "cwd": "code",
+      "cmd": "curl -s http://127.0.0.1:8000/v1/teams",
+      "expect_stdout": "{\"items\":[],\"page\":{\"limit\":25,\"nextCursor\":null}}"
+    },
+    {
+      "name": "an unknown route is a problem details 404 with a correlation id",
+      "cwd": "code",
+      "cmd": "curl -s -i http://127.0.0.1:8000/v1/nothing -H \"X-Correlation-Id: demo-123\"",
+      "expect_contains": [
+        "HTTP/1.1 404 Not Found",
+        "application/problem+json",
+        "X-Correlation-Id: demo-123",
+        "\"type\":\"https://code101.example/problems/not-found\""
+      ]
+    },
+    {
+      "name": "the service has no published port",
+      "cwd": "code",
+      "cmd": "docker compose -p {project} ps --format \"{{.Service}} {{.Ports}}\"",
+      "expect_contains": [
+        "gateway 127.0.0.1:8000->8000/tcp",
+        "teams-service"
+      ]
+    },
+    {
+      "name": "exercise solution: copy over the project",
+      "cmd": "{python} -c \"import shutil; shutil.copytree('code', '_ex', ignore=shutil.ignore_patterns('bin', 'obj')); shutil.copytree('exercise/solution', '_ex', dirs_exist_ok=True)\"",
+      "timeout": 60
+    },
+    {
+      "name": "exercise solution builds",
+      "cwd": "_ex",
+      "cmd": "dotnet build src/TeamsService/TeamsService.csproj --nologo",
+      "timeout": 300,
+      "expect_contains": [
+        "0 Error(s)"
+      ]
+    }
+  ],
+  "cleanup": [
+    {
+      "name": "remove temporary containers and network",
+      "cwd": "code",
+      "cmd": "docker compose -p {project} down -v --remove-orphans",
+      "timeout": 120
+    },
+    {
+      "name": "remove the images built for this lab",
+      "cmd": "{python} -c \"import subprocess; [subprocess.call(['docker', 'image', 'rm', i]) for i in ('code101/ms-gateway:1.0', 'code101/ms-teams-service:1.0')]\"",
+      "timeout": 120
+    },
+    {
+      "name": "release the build output",
+      "cmd": "{python} -c \"import shutil, time; time.sleep(2); [shutil.rmtree(p, ignore_errors=True) for p in ('_ex', 'code/src/Kit/bin', 'code/src/Kit/obj')]\"",
+      "timeout": 60
+    }
+  ],
+  "skip_lesson_check": [
+    "code/contract/openapi.yaml",
+    "code/scripts/conformance.py"
+  ],
+  "exclusive": "tasksteams"
+}

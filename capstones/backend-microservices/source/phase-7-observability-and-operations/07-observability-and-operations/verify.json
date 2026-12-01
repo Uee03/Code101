@@ -1,0 +1,249 @@
+{
+  "requires": [
+    "docker",
+    "dotnet"
+  ],
+  "steps": [
+    {
+      "name": "Docker engine",
+      "cwd": "code",
+      "cmd": "docker info"
+    },
+    {
+      "name": "turn the observability profile on in .env, then build and start the whole stack with the collector, Jaeger and Prometheus",
+      "cwd": "code",
+      "cmd": "{python} -c \"from pathlib import Path; import subprocess; swap = {'COMPOSE_PROFILES=': 'COMPOSE_PROFILES=observability', 'OTEL_EXPORTER_OTLP_ENDPOINT=': 'OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4317'}; lines = [swap.get(line, line) for line in Path('.env.example').read_text().splitlines()]; Path('.env').write_text(chr(10).join(lines) + chr(10)); raise SystemExit(subprocess.call(['docker','compose','-p','{project}','up','-d','--build','--wait']))\"",
+      "timeout": 1800,
+      "retries": 2,
+      "retry_delay": 5
+    },
+    {
+      "name": "the conformance script still passes with telemetry switched on",
+      "cwd": "code",
+      "cmd": "{python} scripts/conformance.py",
+      "timeout": 420,
+      "retries": 3,
+      "retry_delay": 5,
+      "expect_contains": [
+        "18 passed, 0 failed"
+      ]
+    },
+    {
+      "name": "one deletion saga creates the traffic to look at",
+      "cwd": "code",
+      "cmd": "{python} scripts/saga.py demo --compose-project {project}",
+      "timeout": 300,
+      "expect_contains": [
+        "saga ended: completed"
+      ]
+    },
+    {
+      "name": "one trace crosses the gateway and the three services",
+      "cwd": "code",
+      "cmd": "{python} scripts/observe.py trace --service gateway --operation DELETE --expect teams-service,tasks-service,notifications-service",
+      "retries": 20,
+      "retry_delay": 3,
+      "expect_contains": [
+        "services: gateway, notifications-service, tasks-service, teams-service"
+      ]
+    },
+    {
+      "name": "the outbox metric reaches Prometheus",
+      "cwd": "code",
+      "cmd": "{python} scripts/observe.py metric outbox_published_total",
+      "retries": 20,
+      "retry_delay": 5,
+      "expect_contains": [
+        "service_name=\"teams-service\""
+      ]
+    },
+    {
+      "name": "the saga metric says one saga completed",
+      "cwd": "code",
+      "cmd": "{python} scripts/observe.py metric saga_finished_total",
+      "retries": 20,
+      "retry_delay": 5,
+      "expect_contains": [
+        "result=\"completed\""
+      ]
+    },
+    {
+      "name": "the contract tests pass",
+      "cwd": "code",
+      "cmd": "dotnet test tests/ContractTests/ContractTests.csproj --nologo",
+      "timeout": 900,
+      "expect_contains": [
+        "Passed!"
+      ]
+    },
+    {
+      "name": "copy the project to rename a payload field in the producer",
+      "cmd": "{python} -c \"import shutil; shutil.copytree('code', '_broken', ignore=shutil.ignore_patterns('bin', 'obj', '.env'))\"",
+      "timeout": 60
+    },
+    {
+      "name": "rename MemberUserIds to Members in teams-service",
+      "cmd": "{python} -c \"from pathlib import Path; p = Path('_broken/src/TeamsService/Messaging/Events.cs'); p.write_text(p.read_text().replace('IReadOnlyList<Guid> MemberUserIds', 'IReadOnlyList<Guid> Members'))\""
+    },
+    {
+      "name": "the contract test fails and names the field",
+      "cwd": "_broken",
+      "cmd": "dotnet test tests/ContractTests/ContractTests.csproj --nologo",
+      "timeout": 900,
+      "expect_exit": 1,
+      "expect_contains": [
+        "the field 'memberUserIds' is missing"
+      ]
+    },
+    {
+      "name": "what the stack uses on this machine, and the latency of 20 calls",
+      "cwd": "code",
+      "cmd": "{python} scripts/footprint.py --compose-project {project} --requests 20",
+      "expect_contains": [
+        "teams-service",
+        "20 x GET /v1/teams through the gateway"
+      ]
+    },
+    {
+      "name": "exercise solution: copy over the project",
+      "cmd": "{python} -c \"import shutil; shutil.copytree('code', '_ex', ignore=shutil.ignore_patterns('bin', 'obj', '.env')); shutil.copytree('exercise/solution', '_ex', dirs_exist_ok=True)\"",
+      "timeout": 60
+    },
+    {
+      "name": "exercise solution: the evolution tests pass",
+      "cwd": "_ex",
+      "cmd": "dotnet test tests/ContractTests/ContractTests.csproj --nologo",
+      "timeout": 900,
+      "expect_contains": [
+        "Passed!"
+      ]
+    }
+  ],
+  "cleanup": [
+    {
+      "name": "remove temporary containers, network and volumes",
+      "cwd": "code",
+      "cmd": "docker compose -p {project} down -v --remove-orphans",
+      "timeout": 180
+    },
+    {
+      "name": "remove the images built for this lab",
+      "cmd": "{python} -c \"import subprocess; [subprocess.call(['docker', 'image', 'rm', i]) for i in ('code101/ms-gateway:1.0', 'code101/ms-teams-service:1.0', 'code101/ms-tasks-service:1.0', 'code101/ms-notifications-service:1.0')]\"",
+      "timeout": 120
+    },
+    {
+      "name": "release the build output",
+      "cmd": "{python} -c \"import shutil, time; time.sleep(2); [shutil.rmtree(p, ignore_errors=True) for p in ('_ex', '_broken', 'code/tests/ContractTests/bin', 'code/tests/ContractTests/obj', 'code/src/Kit/bin', 'code/src/Kit/obj', 'code/src/Gateway/bin', 'code/src/Gateway/obj', 'code/src/TeamsService/bin', 'code/src/TeamsService/obj', 'code/src/TasksService/bin', 'code/src/TasksService/obj', 'code/src/NotificationsService/bin', 'code/src/NotificationsService/obj')]\"",
+      "timeout": 60
+    }
+  ],
+  "skip_lesson_check": [
+    "code/.dockerignore",
+    "code/.gitattributes",
+    "code/.gitignore",
+    "code/Directory.Build.props",
+    "code/Directory.Packages.props",
+    "code/Dockerfile",
+    "code/global.json",
+    "code/contract/openapi.yaml",
+    "code/db/init/00-init.sh",
+    "code/db/notifications.sql",
+    "code/db/tasks-seed.sql",
+    "code/db/tasks.sql",
+    "code/db/teams-seed.sql",
+    "code/db/teams.sql",
+    "code/keycloak/realm-tasksteams.json",
+    "code/requests/empty-team.json",
+    "code/requests/new-comment.json",
+    "code/requests/new-project.json",
+    "code/requests/new-task.json",
+    "code/requests/new-team.json",
+    "code/requests/rename-team.json",
+    "code/requests/task-assigned.json",
+    "code/requests/update-task.json",
+    "code/scripts/call.py",
+    "code/scripts/conformance.py",
+    "code/scripts/mq.py",
+    "code/scripts/saga.py",
+    "code/src/Gateway/appsettings.json",
+    "code/src/Gateway/Gateway.csproj",
+    "code/src/Gateway/Program.cs",
+    "code/src/Gateway/routes.notifications.json",
+    "code/src/Gateway/routes.tasks.json",
+    "code/src/Gateway/routes.teams.json",
+    "code/src/Gateway/Edge/GatewayHealth.cs",
+    "code/src/Gateway/Edge/RateLimitMiddleware.cs",
+    "code/src/Gateway/Edge/SecurityHeadersMiddleware.cs",
+    "code/src/Gateway/Edge/UpstreamErrorMiddleware.cs",
+    "code/src/Kit/Kit.csproj",
+    "code/src/Kit/ServiceDefaults.cs",
+    "code/src/Kit/Data/AuditEndpoint.cs",
+    "code/src/Kit/Data/DbSupport.cs",
+    "code/src/Kit/Data/Entities.cs",
+    "code/src/Kit/Data/Idempotency.cs",
+    "code/src/Kit/Data/Like.cs",
+    "code/src/Kit/Data/ServiceDbContext.cs",
+    "code/src/Kit/Data/Transactions.cs",
+    "code/src/Kit/Http/Bodies.cs",
+    "code/src/Kit/Http/Correlation.cs",
+    "code/src/Kit/Http/ETags.cs",
+    "code/src/Kit/Http/Health.cs",
+    "code/src/Kit/Http/Optional.cs",
+    "code/src/Kit/Http/Paging.cs",
+    "code/src/Kit/Http/RequestLoggingMiddleware.cs",
+    "code/src/Kit/Http/ResponseHeaders.cs",
+    "code/src/Kit/Messaging/ConsumerHost.cs",
+    "code/src/Kit/Messaging/MessagingSetup.cs",
+    "code/src/Kit/Messaging/MessagingTelemetry.cs",
+    "code/src/Kit/Messaging/OutboxRelay.cs",
+    "code/src/Kit/Messaging/RabbitConnection.cs",
+    "code/src/Kit/Messaging/RabbitPublisher.cs",
+    "code/src/Kit/Problems/ProblemException.cs",
+    "code/src/Kit/Problems/ProblemExceptionHandler.cs",
+    "code/src/Kit/Problems/ProblemResponses.cs",
+    "code/src/Kit/Resilience/ResilienceSetup.cs",
+    "code/src/Kit/Security/AccessPolicies.cs",
+    "code/src/Kit/Security/CurrentUser.cs",
+    "code/src/Kit/Security/JwtSetup.cs",
+    "code/src/NotificationsService/appsettings.json",
+    "code/src/NotificationsService/NotificationsService.csproj",
+    "code/src/NotificationsService/Program.cs",
+    "code/src/NotificationsService/Data/Notifications.cs",
+    "code/src/NotificationsService/Endpoints/NotificationEndpoints.cs",
+    "code/src/NotificationsService/Messaging/NotificationHandlers.cs",
+    "code/src/TasksService/appsettings.json",
+    "code/src/TasksService/Program.cs",
+    "code/src/TasksService/TasksService.csproj",
+    "code/src/TasksService/Access/TeamAccess.cs",
+    "code/src/TasksService/Access/TeamDirectory.cs",
+    "code/src/TasksService/Access/TeamsClient.cs",
+    "code/src/TasksService/Data/Dtos.cs",
+    "code/src/TasksService/Data/Entities.cs",
+    "code/src/TasksService/Data/TasksDbContext.cs",
+    "code/src/TasksService/Endpoints/CommentEndpoints.cs",
+    "code/src/TasksService/Endpoints/ProjectEndpoints.cs",
+    "code/src/TasksService/Endpoints/TaskEndpoints.cs",
+    "code/src/TasksService/Messaging/Events.cs",
+    "code/src/TasksService/Messaging/TeamDeletionHandlers.cs",
+    "code/src/TasksService/Messaging/TeamEventHandlers.cs",
+    "code/src/TeamsService/appsettings.json",
+    "code/src/TeamsService/Program.cs",
+    "code/src/TeamsService/TeamsService.csproj",
+    "code/src/TeamsService/Access/TeamAccess.cs",
+    "code/src/TeamsService/Access/UserProvisioningMiddleware.cs",
+    "code/src/TeamsService/Data/Dtos.cs",
+    "code/src/TeamsService/Data/Entities.cs",
+    "code/src/TeamsService/Data/TeamsDbContext.cs",
+    "code/src/TeamsService/Endpoints/DeleteTeamEndpoint.cs",
+    "code/src/TeamsService/Endpoints/InternalEndpoints.cs",
+    "code/src/TeamsService/Endpoints/MemberEndpoints.cs",
+    "code/src/TeamsService/Endpoints/PlatformEndpoints.cs",
+    "code/src/TeamsService/Endpoints/TeamEndpoints.cs",
+    "code/src/TeamsService/Messaging/Events.cs",
+    "code/src/TeamsService/Sagas/ContentHeldHandler.cs",
+    "code/src/TeamsService/Sagas/SagaEndpoints.cs",
+    "code/src/TeamsService/Sagas/SagaTimeoutWorker.cs",
+    "code/src/TeamsService/Sagas/TeamDeletionSaga.cs"
+  ],
+  "exclusive": "tasksteams"
+}

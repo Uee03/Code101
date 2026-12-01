@@ -1,0 +1,11 @@
+{
+  "consumer": "notifications-service",
+  "provider": "teams-service",
+  "message": "team.deleted",
+  "fields": {
+    "teamId": "uuid",
+    "name": "string",
+    "requestedBy": "uuid",
+    "memberUserIds": "uuid[]"
+  }
+}

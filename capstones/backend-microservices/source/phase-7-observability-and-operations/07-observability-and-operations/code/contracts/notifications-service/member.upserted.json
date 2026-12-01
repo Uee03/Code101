@@ -1,0 +1,12 @@
+{
+  "consumer": "notifications-service",
+  "provider": "teams-service",
+  "message": "member.upserted",
+  "fields": {
+    "teamId": "uuid",
+    "teamName": "string",
+    "userId": "uuid",
+    "role": "string",
+    "addedBy": "uuid"
+  }
+}

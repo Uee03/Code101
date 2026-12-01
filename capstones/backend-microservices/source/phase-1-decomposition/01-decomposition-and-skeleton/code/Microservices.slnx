@@ -1,0 +1,7 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Kit/Kit.csproj" />
+    <Project Path="src/Gateway/Gateway.csproj" />
+    <Project Path="src/TeamsService/TeamsService.csproj" />
+  </Folder>
+</Solution>

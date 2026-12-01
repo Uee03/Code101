@@ -1,0 +1,10 @@
+{
+  "consumer": "tasks-service",
+  "provider": "teams-service",
+  "message": "member.upserted",
+  "fields": {
+    "teamId": "uuid",
+    "userId": "uuid",
+    "role": "string"
+  }
+}

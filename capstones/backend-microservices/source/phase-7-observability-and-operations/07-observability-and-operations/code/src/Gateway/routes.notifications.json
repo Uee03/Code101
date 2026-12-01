@@ -1,0 +1,29 @@
+{
+  "ReverseProxy": {
+    "Routes": {
+      "notifications": {
+        "ClusterId": "notifications",
+        "AuthorizationPolicy": "authenticated",
+        "Match": { "Path": "/v1/notifications/{**rest}" }
+      },
+      "notifications-list": {
+        "ClusterId": "notifications",
+        "AuthorizationPolicy": "authenticated",
+        "Match": { "Path": "/v1/notifications" }
+      }
+    },
+    "Clusters": {
+      "notifications": {
+        "Destinations": {
+          "notifications-service": { "Address": "http://notifications-service:8080/" }
+        },
+        "HttpRequest": { "ActivityTimeout": "00:00:30" }
+      }
+    }
+  },
+  "Health": {
+    "Services": {
+      "notifications": { "Url": "http://notifications-service:8080/health/ready", "Critical": false }
+    }
+  }
+}

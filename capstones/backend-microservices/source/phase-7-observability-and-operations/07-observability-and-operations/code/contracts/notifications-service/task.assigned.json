@@ -1,0 +1,11 @@
+{
+  "consumer": "notifications-service",
+  "provider": "tasks-service",
+  "message": "task.assigned",
+  "fields": {
+    "taskId": "uuid",
+    "title": "string",
+    "assigneeId": "uuid",
+    "assignedBy": "uuid"
+  }
+}

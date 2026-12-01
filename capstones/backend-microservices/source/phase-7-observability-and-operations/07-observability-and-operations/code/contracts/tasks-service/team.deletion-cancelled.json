@@ -1,0 +1,9 @@
+{
+  "consumer": "tasks-service",
+  "provider": "teams-service",
+  "message": "team.deletion-cancelled",
+  "fields": {
+    "sagaId": "uuid",
+    "teamId": "uuid"
+  }
+}

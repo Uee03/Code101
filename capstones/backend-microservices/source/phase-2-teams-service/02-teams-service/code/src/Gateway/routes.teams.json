@@ -1,0 +1,63 @@
+{
+  "ReverseProxy": {
+    "Routes": {
+      "teams-me": {
+        "ClusterId": "teams",
+        "AuthorizationPolicy": "authenticated",
+        "Match": { "Path": "/v1/me" }
+      },
+      "teams-users": {
+        "ClusterId": "teams",
+        "AuthorizationPolicy": "authenticated",
+        "Match": { "Path": "/v1/users" }
+      },
+      "teams-teams": {
+        "ClusterId": "teams",
+        "AuthorizationPolicy": "authenticated",
+        "Order": 20,
+        "Match": { "Path": "/v1/teams" }
+      },
+      "teams-teams-sub": {
+        "ClusterId": "teams",
+        "AuthorizationPolicy": "authenticated",
+        "Order": 20,
+        "Match": { "Path": "/v1/teams/{**rest}" }
+      },
+      "teams-sagas": {
+        "ClusterId": "teams",
+        "AuthorizationPolicy": "authenticated",
+        "Match": { "Path": "/v1/admin/sagas/{**rest}" }
+      },
+      "audit-teams": {
+        "ClusterId": "teams",
+        "AuthorizationPolicy": "authenticated",
+        "Order": 5,
+        "Match": {
+          "Path": "/v1/audit-log",
+          "QueryParameters": [
+            { "Name": "entityType", "Values": [ "team", "member" ], "Mode": "Exact" }
+          ]
+        }
+      },
+      "audit-default": {
+        "ClusterId": "teams",
+        "AuthorizationPolicy": "authenticated",
+        "Order": 90,
+        "Match": { "Path": "/v1/audit-log" }
+      }
+    },
+    "Clusters": {
+      "teams": {
+        "Destinations": {
+          "teams-service": { "Address": "http://teams-service:8080/" }
+        },
+        "HttpRequest": { "ActivityTimeout": "00:00:30" }
+      }
+    }
+  },
+  "Health": {
+    "Services": {
+      "teams": { "Url": "http://teams-service:8080/health/ready", "Critical": true }
+    }
+  }
+}

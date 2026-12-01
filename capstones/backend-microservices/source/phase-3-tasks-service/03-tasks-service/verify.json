@@ -1,0 +1,288 @@
+{
+  "requires": [
+    "docker",
+    "dotnet"
+  ],
+  "steps": [
+    {
+      "name": "Docker engine",
+      "cwd": "code",
+      "cmd": "docker info"
+    },
+    {
+      "name": "build the images and start Postgres, both services and the gateway",
+      "cwd": "code",
+      "cmd": "{python} -c \"from pathlib import Path; import subprocess; Path('.env').write_bytes(Path('.env.example').read_bytes()); raise SystemExit(subprocess.call(['docker','compose','-p','{project}','up','-d','--build','--wait']))\"",
+      "timeout": 1200,
+      "retries": 2,
+      "retry_delay": 5
+    },
+    {
+      "name": "health through the gateway",
+      "cwd": "code",
+      "cmd": "curl -s http://127.0.0.1:8000/health",
+      "retries": 10,
+      "retry_delay": 1,
+      "expect_stdout": "{\"status\":\"ok\",\"version\":\"1.0.0\",\"database\":\"up\"}"
+    },
+    {
+      "name": "bob lists the projects of the Platform Team",
+      "cwd": "code",
+      "cmd": "{python} scripts/call.py --as bob GET /v1/teams/7ea00000-0000-4000-8000-000000000001/projects",
+      "expect_contains": [
+        "HTTP 200 OK",
+        "\"key\": \"PLAT\"",
+        "\"key\": \"DOCS\""
+      ]
+    },
+    {
+      "name": "the first page of tasks has a cursor",
+      "cwd": "code",
+      "cmd": "{python} scripts/call.py --as bob GET \"/v1/projects/9a000000-0000-4000-8000-000000000001/tasks?limit=2&sort=createdAt\"",
+      "expect_contains": [
+        "HTTP 200 OK",
+        "\"nextCursor\": \""
+      ]
+    },
+    {
+      "name": "a task and its ETag",
+      "cwd": "code",
+      "cmd": "{python} scripts/call.py --as alice GET /v1/tasks/7a500000-0000-4000-8000-000000000004",
+      "expect_contains": [
+        "HTTP 200 OK",
+        "ETag: \"1\"",
+        "Run the conformance script"
+      ]
+    },
+    {
+      "name": "update with the current version",
+      "cwd": "code",
+      "cmd": "{python} scripts/call.py --as alice PATCH /v1/tasks/7a500000-0000-4000-8000-000000000004 --body-file requests/update-task.json --if-match 1",
+      "expect_contains": [
+        "HTTP 200 OK",
+        "ETag: \"2\"",
+        "\"status\": \"in_progress\""
+      ]
+    },
+    {
+      "name": "update with the old version: 412",
+      "cwd": "code",
+      "cmd": "{python} scripts/call.py --as alice PATCH /v1/tasks/7a500000-0000-4000-8000-000000000004 --body-file requests/update-task.json --if-match 1",
+      "expect_exit": 1,
+      "expect_contains": [
+        "HTTP 412 Precondition Failed"
+      ]
+    },
+    {
+      "name": "update without If-Match: 428",
+      "cwd": "code",
+      "cmd": "{python} scripts/call.py --as alice PATCH /v1/tasks/7a500000-0000-4000-8000-000000000004 --body-file requests/update-task.json",
+      "expect_exit": 1,
+      "expect_contains": [
+        "HTTP 428"
+      ]
+    },
+    {
+      "name": "If-None-Match with the current version: 304",
+      "cwd": "code",
+      "cmd": "{python} scripts/call.py --as alice GET /v1/tasks/7a500000-0000-4000-8000-000000000004 --if-none-match 2",
+      "expect_contains": [
+        "HTTP 304 Not Modified"
+      ]
+    },
+    {
+      "name": "create a project",
+      "cwd": "code",
+      "cmd": "{python} scripts/call.py --as alice POST /v1/teams/7ea00000-0000-4000-8000-000000000001/projects --body-file requests/new-project.json",
+      "expect_contains": [
+        "HTTP 201 Created",
+        "/v1/projects/"
+      ]
+    },
+    {
+      "name": "the same project key again: 409",
+      "cwd": "code",
+      "cmd": "{python} scripts/call.py --as alice POST /v1/teams/7ea00000-0000-4000-8000-000000000001/projects --body-file requests/new-project.json",
+      "expect_exit": 1,
+      "expect_contains": [
+        "HTTP 409 Conflict"
+      ]
+    },
+    {
+      "name": "the audit log of tasks-service is reached through the entityType route",
+      "cwd": "code",
+      "cmd": "{python} scripts/call.py --as alice GET \"/v1/audit-log?entityType=task&entityId=7a500000-0000-4000-8000-000000000004\"",
+      "expect_contains": [
+        "\"action\": \"update\"",
+        "\"entityType\": \"task\""
+      ]
+    },
+    {
+      "name": "the assignment was recorded in the outbox of the tasks database",
+      "cwd": "code",
+      "cmd": "docker compose -p {project} exec -T -e PGPASSWORD=tasks_app_local_only db psql -h 127.0.0.1 -U tasks_app -d tasks -c \"SELECT type, published_at FROM outbox_messages\"",
+      "expect_contains": [
+        "task.assigned"
+      ]
+    },
+    {
+      "name": "the teams role cannot connect to the tasks database",
+      "cwd": "code",
+      "cmd": "docker compose -p {project} exec -T -e PGPASSWORD=teams_app_local_only db psql -h 127.0.0.1 -U teams_app -d tasks -c \"SELECT 1\"",
+      "expect_exit": 2,
+      "expect_contains": [
+        "permission denied for database \"tasks\""
+      ]
+    },
+    {
+      "name": "forget the local copy of the membership data",
+      "cwd": "code",
+      "cmd": "docker compose -p {project} exec -T -e PGPASSWORD=tasks_app_local_only db psql -h 127.0.0.1 -U tasks_app -d tasks -c \"DELETE FROM member_refs\" -c \"DELETE FROM team_refs\"",
+      "expect_contains": [
+        "DELETE 5"
+      ]
+    },
+    {
+      "name": "a read still works: the miss is filled by the call to teams-service",
+      "cwd": "code",
+      "cmd": "{python} scripts/call.py --as bob GET /v1/teams/7ea00000-0000-4000-8000-000000000001/projects",
+      "expect_contains": [
+        "HTTP 200 OK",
+        "\"key\": \"PLAT\""
+      ]
+    },
+    {
+      "name": "the copy was refilled with bob and nobody else",
+      "cwd": "code",
+      "cmd": "docker compose -p {project} exec -T -e PGPASSWORD=tasks_app_local_only db psql -h 127.0.0.1 -U tasks_app -d tasks -c \"SELECT user_id, role FROM member_refs\"",
+      "expect_contains": [
+        "b0b00000-0000-4000-8000-000000000002",
+        "(1 row)"
+      ]
+    },
+    {
+      "name": "stop teams-service",
+      "cwd": "code",
+      "cmd": "docker compose -p {project} stop teams-service",
+      "timeout": 60
+    },
+    {
+      "name": "tasks still answer for a team the copy knows",
+      "cwd": "code",
+      "cmd": "{python} scripts/call.py --as bob GET /v1/teams/7ea00000-0000-4000-8000-000000000001/projects",
+      "expect_contains": [
+        "HTTP 200 OK"
+      ]
+    },
+    {
+      "name": "a team the copy does not know now fails with 503",
+      "cwd": "code",
+      "cmd": "{python} scripts/call.py --as bob GET /v1/teams/7ea00000-0000-4000-8000-000000000002/projects",
+      "expect_exit": 1,
+      "expect_contains": [
+        "HTTP 503",
+        "teams-service did not answer in time."
+      ]
+    },
+    {
+      "name": "start teams-service again",
+      "cwd": "code",
+      "cmd": "docker compose -p {project} start teams-service",
+      "timeout": 60
+    },
+    {
+      "name": "exercise solution: copy over the project",
+      "cmd": "{python} -c \"import shutil; shutil.copytree('code', '_ex', ignore=shutil.ignore_patterns('bin', 'obj')); shutil.copytree('exercise/solution', '_ex', dirs_exist_ok=True)\"",
+      "timeout": 60
+    },
+    {
+      "name": "exercise solution builds",
+      "cwd": "_ex",
+      "cmd": "dotnet build src/TasksService/TasksService.csproj --nologo",
+      "timeout": 300,
+      "expect_contains": [
+        "0 Error(s)"
+      ]
+    }
+  ],
+  "cleanup": [
+    {
+      "name": "remove temporary containers, network and volume",
+      "cwd": "code",
+      "cmd": "docker compose -p {project} down -v --remove-orphans",
+      "timeout": 120
+    },
+    {
+      "name": "remove the images built for this lab",
+      "cmd": "{python} -c \"import subprocess; [subprocess.call(['docker', 'image', 'rm', i]) for i in ('code101/ms-gateway:1.0', 'code101/ms-teams-service:1.0', 'code101/ms-tasks-service:1.0')]\"",
+      "timeout": 120
+    },
+    {
+      "name": "release the build output",
+      "cmd": "{python} -c \"import shutil, time; time.sleep(2); [shutil.rmtree(p, ignore_errors=True) for p in ('_ex', 'code/src/Kit/bin', 'code/src/Kit/obj', 'code/src/TeamsService/bin', 'code/src/TeamsService/obj', 'code/src/TasksService/bin', 'code/src/TasksService/obj')]\"",
+      "timeout": 60
+    }
+  ],
+  "skip_lesson_check": [
+    "code/contract/openapi.yaml",
+    "code/scripts/conformance.py",
+    "code/scripts/call.py",
+    "code/Directory.Build.props",
+    "code/Directory.Packages.props",
+    "code/global.json",
+    "code/Dockerfile",
+    "code/.dockerignore",
+    "code/.gitignore",
+    "code/.gitattributes",
+    "code/.env.example",
+    "code/db/init/00-init.sh",
+    "code/db/teams.sql",
+    "code/db/teams-seed.sql",
+    "code/requests/new-team.json",
+    "code/requests/rename-team.json",
+    "code/requests/empty-team.json",
+    "code/src/Gateway/Gateway.csproj",
+    "code/src/Gateway/appsettings.json",
+    "code/src/Gateway/routes.teams.json",
+    "code/src/Gateway/Edge/GatewayHealth.cs",
+    "code/src/Kit/Kit.csproj",
+    "code/src/Kit/ServiceDefaults.cs",
+    "code/src/Kit/Problems/ProblemException.cs",
+    "code/src/Kit/Problems/ProblemResponses.cs",
+    "code/src/Kit/Problems/ProblemExceptionHandler.cs",
+    "code/src/Kit/Http/Correlation.cs",
+    "code/src/Kit/Http/RequestLoggingMiddleware.cs",
+    "code/src/Kit/Http/Health.cs",
+    "code/src/Kit/Http/ETags.cs",
+    "code/src/Kit/Http/Optional.cs",
+    "code/src/Kit/Http/Paging.cs",
+    "code/src/Kit/Http/ResponseHeaders.cs",
+    "code/src/Kit/Http/Bodies.cs",
+    "code/src/Kit/Observability/Telemetry.cs",
+    "code/src/Kit/Data/Entities.cs",
+    "code/src/Kit/Data/ServiceDbContext.cs",
+    "code/src/Kit/Data/Transactions.cs",
+    "code/src/Kit/Data/Idempotency.cs",
+    "code/src/Kit/Data/DbSupport.cs",
+    "code/src/Kit/Data/Like.cs",
+    "code/src/Kit/Data/AuditEndpoint.cs",
+    "code/src/Kit/Security/CurrentUser.cs",
+    "code/src/Kit/Security/AccessPolicies.cs",
+    "code/src/Kit/Security/DevStandInAuth.cs",
+    "code/src/TeamsService/TeamsService.csproj",
+    "code/src/TeamsService/Program.cs",
+    "code/src/TeamsService/appsettings.json",
+    "code/src/TeamsService/Access/TeamAccess.cs",
+    "code/src/TeamsService/Access/UserProvisioningMiddleware.cs",
+    "code/src/TeamsService/Data/Entities.cs",
+    "code/src/TeamsService/Data/TeamsDbContext.cs",
+    "code/src/TeamsService/Data/Dtos.cs",
+    "code/src/TeamsService/Endpoints/PlatformEndpoints.cs",
+    "code/src/TeamsService/Endpoints/TeamEndpoints.cs",
+    "code/src/TeamsService/Endpoints/DeleteTeamEndpoint.cs",
+    "code/src/TeamsService/Endpoints/MemberEndpoints.cs",
+    "code/src/TeamsService/Endpoints/InternalEndpoints.cs",
+    "code/src/TeamsService/Messaging/Events.cs"
+  ],
+  "exclusive": "tasksteams"
+}

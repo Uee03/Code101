@@ -1,0 +1,295 @@
+{
+  "requires": [
+    "docker",
+    "dotnet"
+  ],
+  "steps": [
+    {
+      "name": "Docker engine",
+      "cwd": "code",
+      "cmd": "docker info"
+    },
+    {
+      "name": "build the images and start the whole stack; the saga deadline is 20 seconds for the drills",
+      "cwd": "code",
+      "cmd": "{python} -c \"from pathlib import Path; import subprocess; Path('.env').write_bytes(Path('.env.example').read_bytes().replace(b'SAGA_DEADLINE_SECONDS=120', b'SAGA_DEADLINE_SECONDS=20')); raise SystemExit(subprocess.call(['docker','compose','-p','{project}','up','-d','--build','--wait']))\"",
+      "timeout": 1800,
+      "retries": 2,
+      "retry_delay": 5
+    },
+    {
+      "name": "the conformance script still passes",
+      "cwd": "code",
+      "cmd": "{python} scripts/conformance.py",
+      "timeout": 420,
+      "retries": 3,
+      "retry_delay": 5,
+      "expect_contains": [
+        "18 passed, 0 failed"
+      ]
+    },
+    {
+      "name": "the happy saga: delete a team that has a project and a member",
+      "cwd": "code",
+      "cmd": "{python} scripts/saga.py demo --compose-project {project}",
+      "timeout": 300,
+      "expect_contains": [
+        "DELETE answered 204",
+        "team right after the DELETE: 404",
+        "state=completed",
+        "saga ended: completed",
+        "team after the saga: 404",
+        "project after the saga: 404"
+      ]
+    },
+    {
+      "name": "bob, a member of the deleted team, is notified",
+      "cwd": "code",
+      "cmd": "{python} scripts/call.py --as bob GET \"/v1/notifications?unread=true\"",
+      "retries": 15,
+      "retry_delay": 1,
+      "expect_contains": [
+        "HTTP 200 OK",
+        "Team deleted: Saga demo"
+      ]
+    },
+    {
+      "name": "the saga list shows the completed saga",
+      "cwd": "code",
+      "cmd": "{python} scripts/saga.py list --state completed",
+      "expect_contains": [
+        "state=completed",
+        "projects=1"
+      ]
+    },
+    {
+      "name": "the failure drill: tasks-service is down when the team is deleted, so the saga is compensated",
+      "cwd": "code",
+      "cmd": "{python} scripts/saga.py demo --stop tasks-service --compose-project {project}",
+      "timeout": 400,
+      "expect_exit": 2,
+      "expect_contains": [
+        "stopped tasks-service",
+        "team right after the DELETE: 404",
+        "state=compensated",
+        "saga ended: compensated",
+        "team after the saga: 200",
+        "project after the saga: 200"
+      ]
+    },
+    {
+      "name": "alice, who asked for the deletion, is told it was cancelled",
+      "cwd": "code",
+      "cmd": "{python} scripts/call.py --as alice GET \"/v1/notifications?unread=true\"",
+      "retries": 15,
+      "retry_delay": 1,
+      "expect_contains": [
+        "HTTP 200 OK",
+        "was cancelled"
+      ]
+    },
+    {
+      "name": "the other drill: tasks-service comes back before the deadline, so the saga still completes",
+      "cwd": "code",
+      "cmd": "{python} scripts/saga.py demo --stop tasks-service --restart-after 2 --compose-project {project}",
+      "timeout": 400,
+      "expect_contains": [
+        "saga ended: completed",
+        "project after the saga: 404"
+      ]
+    },
+    {
+      "name": "make tasks-service forget the Mobile Team, so the next request needs the synchronous call",
+      "cwd": "code",
+      "cmd": "docker compose -p {project} exec -T -e PGPASSWORD=tasks_app_local_only db psql -h 127.0.0.1 -U tasks_app -d tasks -c \"DELETE FROM member_refs WHERE team_id = '7ea00000-0000-4000-8000-000000000002'; DELETE FROM team_refs WHERE team_id = '7ea00000-0000-4000-8000-000000000002'\"",
+      "expect_contains": [
+        "DELETE"
+      ]
+    },
+    {
+      "name": "stop teams-service",
+      "cwd": "code",
+      "cmd": "docker compose -p {project} stop teams-service",
+      "timeout": 90
+    },
+    {
+      "name": "request 1: the retries are used up, the answer is a 503 with Retry-After",
+      "cwd": "code",
+      "cmd": "{python} scripts/call.py --as alice GET /v1/teams/7ea00000-0000-4000-8000-000000000002/projects",
+      "expect_exit": 1,
+      "expect_contains": [
+        "HTTP 503",
+        "Retry-After: 5"
+      ]
+    },
+    {
+      "name": "request 2",
+      "cwd": "code",
+      "cmd": "{python} scripts/call.py --as alice GET /v1/teams/7ea00000-0000-4000-8000-000000000002/projects",
+      "expect_exit": 1,
+      "expect_contains": [
+        "HTTP 503"
+      ]
+    },
+    {
+      "name": "request 3: the breaker is open and answers at once",
+      "cwd": "code",
+      "cmd": "{python} scripts/call.py --as alice GET /v1/teams/7ea00000-0000-4000-8000-000000000002/projects",
+      "expect_exit": 1,
+      "expect_contains": [
+        "HTTP 503"
+      ]
+    },
+    {
+      "name": "the log says which protection acted",
+      "cwd": "code",
+      "cmd": "docker compose -p {project} logs tasks-service --no-log-prefix",
+      "expect_contains": [
+        "The call to teams-service failed: HttpRequestException",
+        "The call to teams-service failed: BrokenCircuitException"
+      ]
+    },
+    {
+      "name": "start teams-service again",
+      "cwd": "code",
+      "cmd": "docker compose -p {project} start teams-service",
+      "timeout": 90
+    },
+    {
+      "name": "after the break duration the breaker lets a call through and the answer is 200 again",
+      "cwd": "code",
+      "cmd": "{python} scripts/call.py --as alice GET /v1/teams/7ea00000-0000-4000-8000-000000000002/projects",
+      "retries": 40,
+      "retry_delay": 2,
+      "timeout": 60,
+      "expect_contains": [
+        "HTTP 200 OK",
+        "Mobile App"
+      ]
+    },
+    {
+      "name": "exercise solution: copy over the project",
+      "cmd": "{python} -c \"import shutil; shutil.copytree('code', '_ex', ignore=shutil.ignore_patterns('bin', 'obj')); shutil.copytree('exercise/solution', '_ex', dirs_exist_ok=True)\"",
+      "timeout": 60
+    },
+    {
+      "name": "exercise solution builds",
+      "cwd": "_ex",
+      "cmd": "dotnet build src/TeamsService/TeamsService.csproj --nologo",
+      "timeout": 300,
+      "expect_contains": [
+        "0 Error(s)"
+      ]
+    }
+  ],
+  "cleanup": [
+    {
+      "name": "remove temporary containers, network and volumes",
+      "cwd": "code",
+      "cmd": "docker compose -p {project} down -v --remove-orphans",
+      "timeout": 180
+    },
+    {
+      "name": "remove the images built for this lab",
+      "cmd": "{python} -c \"import subprocess; [subprocess.call(['docker', 'image', 'rm', i]) for i in ('code101/ms-gateway:1.0', 'code101/ms-teams-service:1.0', 'code101/ms-tasks-service:1.0', 'code101/ms-notifications-service:1.0')]\"",
+      "timeout": 120
+    },
+    {
+      "name": "release the build output",
+      "cmd": "{python} -c \"import shutil, time; time.sleep(2); [shutil.rmtree(p, ignore_errors=True) for p in ('_ex', 'code/src/Kit/bin', 'code/src/Kit/obj', 'code/src/Gateway/bin', 'code/src/Gateway/obj', 'code/src/TeamsService/bin', 'code/src/TeamsService/obj', 'code/src/TasksService/bin', 'code/src/TasksService/obj', 'code/src/NotificationsService/bin', 'code/src/NotificationsService/obj')]\"",
+      "timeout": 60
+    }
+  ],
+  "skip_lesson_check": [
+    "code/.dockerignore",
+    "code/.gitattributes",
+    "code/.gitignore",
+    "code/Directory.Build.props",
+    "code/Directory.Packages.props",
+    "code/Dockerfile",
+    "code/global.json",
+    "code/Microservices.slnx",
+    "code/contract/openapi.yaml",
+    "code/db/init/00-init.sh",
+    "code/db/notifications.sql",
+    "code/db/tasks-seed.sql",
+    "code/db/tasks.sql",
+    "code/db/teams-seed.sql",
+    "code/db/teams.sql",
+    "code/keycloak/realm-tasksteams.json",
+    "code/requests/empty-team.json",
+    "code/requests/new-comment.json",
+    "code/requests/new-project.json",
+    "code/requests/new-task.json",
+    "code/requests/new-team.json",
+    "code/requests/rename-team.json",
+    "code/requests/task-assigned.json",
+    "code/requests/update-task.json",
+    "code/scripts/call.py",
+    "code/scripts/conformance.py",
+    "code/scripts/mq.py",
+    "code/src/Gateway/appsettings.json",
+    "code/src/Gateway/Gateway.csproj",
+    "code/src/Gateway/Program.cs",
+    "code/src/Gateway/routes.notifications.json",
+    "code/src/Gateway/routes.tasks.json",
+    "code/src/Gateway/Edge/GatewayHealth.cs",
+    "code/src/Gateway/Edge/RateLimitMiddleware.cs",
+    "code/src/Gateway/Edge/SecurityHeadersMiddleware.cs",
+    "code/src/Gateway/Edge/UpstreamErrorMiddleware.cs",
+    "code/src/Kit/ServiceDefaults.cs",
+    "code/src/Kit/Data/AuditEndpoint.cs",
+    "code/src/Kit/Data/DbSupport.cs",
+    "code/src/Kit/Data/Entities.cs",
+    "code/src/Kit/Data/Idempotency.cs",
+    "code/src/Kit/Data/Like.cs",
+    "code/src/Kit/Data/ServiceDbContext.cs",
+    "code/src/Kit/Data/Transactions.cs",
+    "code/src/Kit/Http/Bodies.cs",
+    "code/src/Kit/Http/Correlation.cs",
+    "code/src/Kit/Http/ETags.cs",
+    "code/src/Kit/Http/Health.cs",
+    "code/src/Kit/Http/Optional.cs",
+    "code/src/Kit/Http/Paging.cs",
+    "code/src/Kit/Http/RequestLoggingMiddleware.cs",
+    "code/src/Kit/Http/ResponseHeaders.cs",
+    "code/src/Kit/Messaging/ConsumerHost.cs",
+    "code/src/Kit/Messaging/MessagingSetup.cs",
+    "code/src/Kit/Messaging/MessagingTelemetry.cs",
+    "code/src/Kit/Messaging/OutboxRelay.cs",
+    "code/src/Kit/Messaging/RabbitConnection.cs",
+    "code/src/Kit/Messaging/RabbitPublisher.cs",
+    "code/src/Kit/Observability/Telemetry.cs",
+    "code/src/Kit/Problems/ProblemException.cs",
+    "code/src/Kit/Problems/ProblemExceptionHandler.cs",
+    "code/src/Kit/Problems/ProblemResponses.cs",
+    "code/src/Kit/Security/AccessPolicies.cs",
+    "code/src/Kit/Security/CurrentUser.cs",
+    "code/src/Kit/Security/JwtSetup.cs",
+    "code/src/NotificationsService/appsettings.json",
+    "code/src/NotificationsService/NotificationsService.csproj",
+    "code/src/NotificationsService/Program.cs",
+    "code/src/NotificationsService/Data/Notifications.cs",
+    "code/src/NotificationsService/Endpoints/NotificationEndpoints.cs",
+    "code/src/TasksService/TasksService.csproj",
+    "code/src/TasksService/Access/TeamAccess.cs",
+    "code/src/TasksService/Access/TeamDirectory.cs",
+    "code/src/TasksService/Data/Dtos.cs",
+    "code/src/TasksService/Data/Entities.cs",
+    "code/src/TasksService/Data/TasksDbContext.cs",
+    "code/src/TasksService/Endpoints/CommentEndpoints.cs",
+    "code/src/TasksService/Endpoints/ProjectEndpoints.cs",
+    "code/src/TasksService/Endpoints/TaskEndpoints.cs",
+    "code/src/TasksService/Messaging/TeamEventHandlers.cs",
+    "code/src/TeamsService/TeamsService.csproj",
+    "code/src/TeamsService/Access/TeamAccess.cs",
+    "code/src/TeamsService/Access/UserProvisioningMiddleware.cs",
+    "code/src/TeamsService/Data/Dtos.cs",
+    "code/src/TeamsService/Data/Entities.cs",
+    "code/src/TeamsService/Endpoints/InternalEndpoints.cs",
+    "code/src/TeamsService/Endpoints/MemberEndpoints.cs",
+    "code/src/TeamsService/Endpoints/PlatformEndpoints.cs",
+    "code/src/TeamsService/Endpoints/TeamEndpoints.cs"
+  ],
+  "exclusive": "tasksteams"
+}

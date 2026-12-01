@@ -1,0 +1,51 @@
+{
+  "ReverseProxy": {
+    "Routes": {
+      "tasks-team-projects": {
+        "ClusterId": "tasks",
+        "AuthorizationPolicy": "authenticated",
+        "Order": 10,
+        "Match": { "Path": "/v1/teams/{teamId}/projects" }
+      },
+      "tasks-projects": {
+        "ClusterId": "tasks",
+        "AuthorizationPolicy": "authenticated",
+        "Match": { "Path": "/v1/projects/{**rest}" }
+      },
+      "tasks-tasks": {
+        "ClusterId": "tasks",
+        "AuthorizationPolicy": "authenticated",
+        "Match": { "Path": "/v1/tasks/{**rest}" }
+      },
+      "tasks-comments": {
+        "ClusterId": "tasks",
+        "AuthorizationPolicy": "authenticated",
+        "Match": { "Path": "/v1/comments/{**rest}" }
+      },
+      "audit-tasks": {
+        "ClusterId": "tasks",
+        "AuthorizationPolicy": "authenticated",
+        "Order": 5,
+        "Match": {
+          "Path": "/v1/audit-log",
+          "QueryParameters": [
+            { "Name": "entityType", "Values": [ "project", "task", "comment" ], "Mode": "Exact" }
+          ]
+        }
+      }
+    },
+    "Clusters": {
+      "tasks": {
+        "Destinations": {
+          "tasks-service": { "Address": "http://tasks-service:8080/" }
+        },
+        "HttpRequest": { "ActivityTimeout": "00:00:30" }
+      }
+    }
+  },
+  "Health": {
+    "Services": {
+      "tasks": { "Url": "http://tasks-service:8080/health/ready", "Critical": true }
+    }
+  }
+}

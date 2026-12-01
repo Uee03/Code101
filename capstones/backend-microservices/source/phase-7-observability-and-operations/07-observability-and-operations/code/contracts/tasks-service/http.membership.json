@@ -1,0 +1,11 @@
+{
+  "consumer": "tasks-service",
+  "provider": "teams-service",
+  "message": "GET /internal/teams/{teamId}/members/{userId}",
+  "fields": {
+    "teamId": "uuid",
+    "teamName": "string",
+    "userId": "uuid",
+    "role": "string?"
+  }
+}

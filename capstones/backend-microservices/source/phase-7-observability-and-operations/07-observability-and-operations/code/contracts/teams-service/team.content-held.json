@@ -1,0 +1,11 @@
+{
+  "consumer": "teams-service",
+  "provider": "tasks-service",
+  "message": "team.content-held",
+  "fields": {
+    "sagaId": "uuid",
+    "teamId": "uuid",
+    "projectCount": "int",
+    "taskCount": "int"
+  }
+}

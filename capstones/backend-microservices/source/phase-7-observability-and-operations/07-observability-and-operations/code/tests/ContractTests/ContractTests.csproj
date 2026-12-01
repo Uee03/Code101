@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+  </ItemGroup>
+
+  <!-- The tests use the services' real payload types: a renamed field in a service breaks this project, not a message in production. -->
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\TeamsService\TeamsService.csproj" />
+    <ProjectReference Include="..\..\src\TasksService\TasksService.csproj" />
+    <ProjectReference Include="..\..\src\NotificationsService\NotificationsService.csproj" />
+  </ItemGroup>
+
+  <!-- The consumer-owned contract files, copied next to the test assembly. -->
+  <ItemGroup>
+    <Content Include="..\..\contracts\**\*.json" Link="contracts\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

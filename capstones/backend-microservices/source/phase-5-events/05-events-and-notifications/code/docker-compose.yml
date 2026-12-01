@@ -1,0 +1,208 @@
+name: code101-ms
+
+# Settings every service container shares (a YAML anchor): read-only file system, no capabilities, no new privileges.
+x-service: &service
+  restart: unless-stopped
+  read_only: true
+  tmpfs:
+    - /tmp
+  cap_drop:
+    - ALL
+  security_opt:
+    - no-new-privileges:true
+  networks:
+    - tasksteams
+
+# Token validation settings shared by the gateway and every service. The issuer is the address the CLIENT uses (localhost:8180);
+# the metadata address is where the containers fetch the signing keys (the Keycloak container, port 8080).
+x-auth: &auth
+  Auth__Issuer: "http://localhost:${KEYCLOAK_PORT:-8180}/realms/tasksteams"
+  Auth__MetadataAddress: "http://keycloak:8080/realms/tasksteams/.well-known/openid-configuration"
+  Auth__RequireHttpsMetadata: "false"
+
+# Broker settings shared by the services that publish or consume. Each service adds its own queue name and client name.
+x-rabbit: &rabbit
+  Rabbit__Host: "rabbitmq"
+  Rabbit__User: ${RABBITMQ_USER}
+  Rabbit__Password: ${RABBITMQ_PASSWORD}
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      TEAMS_DB_PASSWORD: ${TEAMS_DB_PASSWORD}
+      TASKS_DB_PASSWORD: ${TASKS_DB_PASSWORD}
+      NOTIFICATIONS_DB_PASSWORD: ${NOTIFICATIONS_DB_PASSWORD}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+      - ./db:/schemas:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d postgres"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+      start_period: 5s
+    networks:
+      - tasksteams
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.2
+    command: ["start-dev", "--import-realm"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD}
+      KC_HOSTNAME: http://localhost:${KEYCLOAK_PORT:-8180}
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
+      KC_HEALTH_ENABLED: "true"
+    ports:
+      - "127.0.0.1:${KEYCLOAK_PORT:-8180}:8080"
+    volumes:
+      - ./keycloak/realm-tasksteams.json:/opt/keycloak/data/import/realm-tasksteams.json:ro
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/9000 && printf 'GET /health/ready HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3 && grep -q UP <&3"]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+      start_period: 30s
+    networks:
+      - tasksteams
+
+  rabbitmq:
+    image: rabbitmq:4.4.1-management-alpine
+    hostname: rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD}
+    ports:
+      - "127.0.0.1:${RABBITMQ_MANAGEMENT_PORT:-15672}:15672"
+    volumes:
+      - rabbit_data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 5s
+      timeout: 10s
+      retries: 30
+      start_period: 15s
+    networks:
+      - tasksteams
+
+  teams-service:
+    <<: *service
+    build:
+      context: .
+      args:
+        SERVICE: TeamsService
+    image: code101/ms-teams-service:1.0
+    environment:
+      <<: [*auth, *rabbit]
+      ConnectionStrings__Default: "Host=db;Port=5432;Database=teams;Username=teams_app;Password=${TEAMS_DB_PASSWORD};Timeout=5"
+      Rabbit__ClientName: "teams-service"
+    depends_on:
+      db:
+        condition: service_healthy
+      keycloak:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/health/ready"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 5s
+
+  tasks-service:
+    <<: *service
+    build:
+      context: .
+      args:
+        SERVICE: TasksService
+    image: code101/ms-tasks-service:1.0
+    environment:
+      <<: [*auth, *rabbit]
+      ConnectionStrings__Default: "Host=db;Port=5432;Database=tasks;Username=tasks_app;Password=${TASKS_DB_PASSWORD};Timeout=5"
+      Services__Teams__BaseUrl: "http://teams-service:8080"
+      Rabbit__ClientName: "tasks-service"
+      Rabbit__Queue: "tasks-service.events"
+    depends_on:
+      db:
+        condition: service_healthy
+      keycloak:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      teams-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/health/ready"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 5s
+
+  notifications-service:
+    <<: *service
+    build:
+      context: .
+      args:
+        SERVICE: NotificationsService
+    image: code101/ms-notifications-service:1.0
+    environment:
+      <<: [*auth, *rabbit]
+      ConnectionStrings__Default: "Host=db;Port=5432;Database=notifications;Username=notifications_app;Password=${NOTIFICATIONS_DB_PASSWORD};Timeout=5"
+      Rabbit__ClientName: "notifications-service"
+      Rabbit__Queue: "notifications-service.events"
+    depends_on:
+      db:
+        condition: service_healthy
+      keycloak:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/health/ready"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 5s
+
+  gateway:
+    <<: *service
+    build:
+      context: .
+      args:
+        SERVICE: Gateway
+    image: code101/ms-gateway:1.0
+    environment:
+      <<: *auth
+      Urls: "http://0.0.0.0:8000"
+    ports:
+      - "127.0.0.1:${GATEWAY_PORT:-8000}:8000"
+    depends_on:
+      keycloak:
+        condition: service_healthy
+      teams-service:
+        condition: service_healthy
+      tasks-service:
+        condition: service_healthy
+      notifications-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8000/health/live"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 5s
+
+networks:
+  tasksteams:
+    name: ${TASKS_NETWORK:-tasksteams-net}
+
+volumes:
+  pg_data:
+  rabbit_data:

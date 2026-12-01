@@ -1,0 +1,259 @@
+{
+  "requires": [
+    "docker",
+    "dotnet"
+  ],
+  "steps": [
+    {
+      "name": "Docker engine",
+      "cwd": "code",
+      "cmd": "docker info"
+    },
+    {
+      "name": "build the images and start the whole stack with the broker",
+      "cwd": "code",
+      "cmd": "{python} -c \"from pathlib import Path; import subprocess; Path('.env').write_bytes(Path('.env.example').read_bytes()); raise SystemExit(subprocess.call(['docker','compose','-p','{project}','up','-d','--build','--wait']))\"",
+      "timeout": 1800,
+      "retries": 2,
+      "retry_delay": 5
+    },
+    {
+      "name": "the conformance script still passes",
+      "cwd": "code",
+      "cmd": "{python} scripts/conformance.py",
+      "timeout": 420,
+      "retries": 3,
+      "retry_delay": 5,
+      "expect_contains": [
+        "18 passed, 0 failed"
+      ]
+    },
+    {
+      "name": "the queues exist, with their dead-letter queues",
+      "cwd": "code",
+      "cmd": "{python} scripts/mq.py queues",
+      "retries": 5,
+      "retry_delay": 2,
+      "expect_contains": [
+        "tasks-service.events ",
+        "tasks-service.events.dlq",
+        "notifications-service.events ",
+        "notifications-service.events.dlq"
+      ]
+    },
+    {
+      "name": "alice assigns a task to bob",
+      "cwd": "code",
+      "cmd": "{python} scripts/call.py --as alice PATCH /v1/tasks/7a500000-0000-4000-8000-000000000004 --body-file requests/update-task.json --if-match 1",
+      "expect_contains": [
+        "HTTP 200 OK",
+        "ETag: \"2\""
+      ]
+    },
+    {
+      "name": "bob receives a notification, built from the event",
+      "cwd": "code",
+      "cmd": "{python} scripts/call.py --as bob GET \"/v1/notifications?unread=true\"",
+      "retries": 15,
+      "retry_delay": 1,
+      "expect_contains": [
+        "HTTP 200 OK",
+        "Assigned to you: Run the conformance script"
+      ]
+    },
+    {
+      "name": "deliver the same message twice",
+      "cwd": "code",
+      "cmd": "{python} scripts/mq.py publish task.assigned --body-file requests/task-assigned.json --id 11111111-1111-4111-8111-111111111111",
+      "expect_contains": [
+        "routed: True"
+      ]
+    },
+    {
+      "name": "and again, with the same message id",
+      "cwd": "code",
+      "cmd": "{python} scripts/mq.py publish task.assigned --body-file requests/task-assigned.json --id 11111111-1111-4111-8111-111111111111",
+      "expect_contains": [
+        "routed: True"
+      ]
+    },
+    {
+      "name": "exactly one notification came from the two deliveries",
+      "cwd": "code",
+      "cmd": "docker compose -p {project} exec -T -e PGPASSWORD=notifications_app_local_only db psql -h 127.0.0.1 -U notifications_app -d notifications -t -A -c \"SELECT count(*) FROM notifications WHERE title = 'Assigned to you: Replayed assignment'\"",
+      "retries": 10,
+      "retry_delay": 1,
+      "expect_stdout": "1"
+    },
+    {
+      "name": "a poison message (not JSON)",
+      "cwd": "code",
+      "cmd": "{python} scripts/mq.py publish task.assigned --body \"this is not json\"",
+      "expect_contains": [
+        "routed: True"
+      ]
+    },
+    {
+      "name": "after three attempts it is in the dead-letter queue",
+      "cwd": "code",
+      "cmd": "{python} scripts/mq.py peek notifications-service.events.dlq",
+      "retries": 20,
+      "retry_delay": 1,
+      "expect_contains": [
+        "this is not json",
+        "1 message(s) shown"
+      ]
+    },
+    {
+      "name": "stop the broker",
+      "cwd": "code",
+      "cmd": "docker compose -p {project} stop rabbitmq",
+      "timeout": 90
+    },
+    {
+      "name": "a change still works: the event waits in the outbox",
+      "cwd": "code",
+      "cmd": "{python} scripts/call.py --as carol POST /v1/tasks/7a500000-0000-4000-8000-000000000006/complete --if-match 1",
+      "expect_contains": [
+        "HTTP 200 OK",
+        "\"status\": \"done\""
+      ]
+    },
+    {
+      "name": "one unpublished row",
+      "cwd": "code",
+      "cmd": "docker compose -p {project} exec -T -e PGPASSWORD=tasks_app_local_only db psql -h 127.0.0.1 -U tasks_app -d tasks -t -A -c \"SELECT count(*) FROM outbox_messages WHERE published_at IS NULL\"",
+      "expect_stdout": "1"
+    },
+    {
+      "name": "start the broker again",
+      "cwd": "code",
+      "cmd": "docker compose -p {project} start rabbitmq",
+      "timeout": 90
+    },
+    {
+      "name": "the event arrives and alice is notified",
+      "cwd": "code",
+      "cmd": "{python} scripts/call.py --as alice GET \"/v1/notifications?unread=true\"",
+      "retries": 40,
+      "retry_delay": 2,
+      "expect_contains": [
+        "Completed: Write the getting started guide"
+      ]
+    },
+    {
+      "name": "exercise solution: copy over the project",
+      "cmd": "{python} -c \"import shutil; shutil.copytree('code', '_ex', ignore=shutil.ignore_patterns('bin', 'obj')); shutil.copytree('exercise/solution', '_ex', dirs_exist_ok=True)\"",
+      "timeout": 60
+    },
+    {
+      "name": "exercise solution builds",
+      "cwd": "_ex",
+      "cmd": "dotnet build src/NotificationsService/NotificationsService.csproj --nologo",
+      "timeout": 300,
+      "expect_contains": [
+        "0 Error(s)"
+      ]
+    }
+  ],
+  "cleanup": [
+    {
+      "name": "remove temporary containers, network and volumes",
+      "cwd": "code",
+      "cmd": "docker compose -p {project} down -v --remove-orphans",
+      "timeout": 180
+    },
+    {
+      "name": "remove the images built for this lab",
+      "cmd": "{python} -c \"import subprocess; [subprocess.call(['docker', 'image', 'rm', i]) for i in ('code101/ms-gateway:1.0', 'code101/ms-teams-service:1.0', 'code101/ms-tasks-service:1.0', 'code101/ms-notifications-service:1.0')]\"",
+      "timeout": 120
+    },
+    {
+      "name": "release the build output",
+      "cmd": "{python} -c \"import shutil, time; time.sleep(2); [shutil.rmtree(p, ignore_errors=True) for p in ('_ex', 'code/src/Kit/bin', 'code/src/Kit/obj', 'code/src/Gateway/bin', 'code/src/Gateway/obj', 'code/src/TeamsService/bin', 'code/src/TeamsService/obj', 'code/src/TasksService/bin', 'code/src/TasksService/obj', 'code/src/NotificationsService/bin', 'code/src/NotificationsService/obj')]\"",
+      "timeout": 60
+    }
+  ],
+  "skip_lesson_check": [
+    "code/contract/openapi.yaml",
+    "code/keycloak/realm-tasksteams.json",
+    "code/scripts/conformance.py",
+    "code/scripts/call.py",
+    "code/Directory.Build.props",
+    "code/Directory.Packages.props",
+    "code/global.json",
+    "code/Dockerfile",
+    "code/.dockerignore",
+    "code/.gitignore",
+    "code/.gitattributes",
+    "code/db/init/00-init.sh",
+    "code/db/teams.sql",
+    "code/db/teams-seed.sql",
+    "code/db/tasks.sql",
+    "code/db/tasks-seed.sql",
+    "code/requests/new-team.json",
+    "code/requests/rename-team.json",
+    "code/requests/empty-team.json",
+    "code/requests/new-project.json",
+    "code/requests/new-task.json",
+    "code/requests/update-task.json",
+    "code/requests/new-comment.json",
+    "code/src/Gateway/Gateway.csproj",
+    "code/src/Gateway/appsettings.json",
+    "code/src/Gateway/routes.teams.json",
+    "code/src/Gateway/routes.tasks.json",
+    "code/src/Gateway/Edge/GatewayHealth.cs",
+    "code/src/Gateway/Edge/RateLimitMiddleware.cs",
+    "code/src/Gateway/Edge/SecurityHeadersMiddleware.cs",
+    "code/src/Gateway/Edge/UpstreamErrorMiddleware.cs",
+    "code/src/Kit/ServiceDefaults.cs",
+    "code/src/Kit/Problems/ProblemException.cs",
+    "code/src/Kit/Problems/ProblemResponses.cs",
+    "code/src/Kit/Problems/ProblemExceptionHandler.cs",
+    "code/src/Kit/Http/Correlation.cs",
+    "code/src/Kit/Http/RequestLoggingMiddleware.cs",
+    "code/src/Kit/Http/Health.cs",
+    "code/src/Kit/Http/ETags.cs",
+    "code/src/Kit/Http/Optional.cs",
+    "code/src/Kit/Http/Paging.cs",
+    "code/src/Kit/Http/ResponseHeaders.cs",
+    "code/src/Kit/Http/Bodies.cs",
+    "code/src/Kit/Observability/Telemetry.cs",
+    "code/src/Kit/Data/Entities.cs",
+    "code/src/Kit/Data/ServiceDbContext.cs",
+    "code/src/Kit/Data/Transactions.cs",
+    "code/src/Kit/Data/Idempotency.cs",
+    "code/src/Kit/Data/DbSupport.cs",
+    "code/src/Kit/Data/Like.cs",
+    "code/src/Kit/Data/AuditEndpoint.cs",
+    "code/src/Kit/Security/CurrentUser.cs",
+    "code/src/Kit/Security/AccessPolicies.cs",
+    "code/src/Kit/Security/JwtSetup.cs",
+    "code/src/TeamsService/TeamsService.csproj",
+    "code/src/TeamsService/appsettings.json",
+    "code/src/TeamsService/Access/TeamAccess.cs",
+    "code/src/TeamsService/Access/UserProvisioningMiddleware.cs",
+    "code/src/TeamsService/Data/Entities.cs",
+    "code/src/TeamsService/Data/TeamsDbContext.cs",
+    "code/src/TeamsService/Data/Dtos.cs",
+    "code/src/TeamsService/Endpoints/PlatformEndpoints.cs",
+    "code/src/TeamsService/Endpoints/TeamEndpoints.cs",
+    "code/src/TeamsService/Endpoints/DeleteTeamEndpoint.cs",
+    "code/src/TeamsService/Endpoints/MemberEndpoints.cs",
+    "code/src/TeamsService/Endpoints/InternalEndpoints.cs",
+    "code/src/TeamsService/Messaging/Events.cs",
+    "code/src/TasksService/TasksService.csproj",
+    "code/src/TasksService/appsettings.json",
+    "code/src/TasksService/Access/TeamDirectory.cs",
+    "code/src/TasksService/Access/TeamAccess.cs",
+    "code/src/TasksService/Access/TeamsClient.cs",
+    "code/src/TasksService/Data/Entities.cs",
+    "code/src/TasksService/Data/TasksDbContext.cs",
+    "code/src/TasksService/Data/Dtos.cs",
+    "code/src/TasksService/Endpoints/ProjectEndpoints.cs",
+    "code/src/TasksService/Endpoints/TaskEndpoints.cs",
+    "code/src/TasksService/Endpoints/CommentEndpoints.cs",
+    "code/src/TasksService/Messaging/Events.cs"
+  ],
+  "exclusive": "tasksteams"
+}

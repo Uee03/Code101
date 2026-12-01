@@ -1,0 +1,212 @@
+{
+  "requires": [
+    "docker",
+    "dotnet"
+  ],
+  "steps": [
+    {
+      "name": "Docker engine",
+      "cwd": "code",
+      "cmd": "docker info"
+    },
+    {
+      "name": "build the images and start Postgres, teams-service and the gateway",
+      "cwd": "code",
+      "cmd": "{python} -c \"from pathlib import Path; import subprocess; Path('.env').write_bytes(Path('.env.example').read_bytes()); raise SystemExit(subprocess.call(['docker','compose','-p','{project}','up','-d','--build','--wait']))\"",
+      "timeout": 900,
+      "retries": 2,
+      "retry_delay": 5
+    },
+    {
+      "name": "health through the gateway",
+      "cwd": "code",
+      "cmd": "curl -s http://127.0.0.1:8000/health",
+      "retries": 10,
+      "retry_delay": 1,
+      "expect_stdout": "{\"status\":\"ok\",\"version\":\"1.0.0\",\"database\":\"up\"}"
+    },
+    {
+      "name": "no sign-in header: 401 problem details",
+      "cwd": "code",
+      "cmd": "{python} scripts/call.py GET /v1/teams",
+      "expect_exit": 1,
+      "expect_contains": [
+        "HTTP 401 Unauthorized",
+        "A sign-in is required."
+      ]
+    },
+    {
+      "name": "alice sees both seed teams",
+      "cwd": "code",
+      "cmd": "{python} scripts/call.py --as alice GET /v1/teams",
+      "expect_contains": [
+        "HTTP 200 OK",
+        "Platform Team",
+        "Mobile Team"
+      ]
+    },
+    {
+      "name": "me",
+      "cwd": "code",
+      "cmd": "{python} scripts/call.py --as bob GET /v1/me",
+      "expect_contains": [
+        "\"username\": \"bob\"",
+        "\"member\"",
+        "Mobile Team"
+      ]
+    },
+    {
+      "name": "a member cannot create a team",
+      "cwd": "code",
+      "cmd": "{python} scripts/call.py --as bob POST /v1/teams --body-file requests/new-team.json",
+      "expect_exit": 1,
+      "expect_contains": [
+        "HTTP 403 Forbidden",
+        "The 'admin' role is required."
+      ]
+    },
+    {
+      "name": "an empty name is a 422 with a pointer",
+      "cwd": "code",
+      "cmd": "{python} scripts/call.py --as alice POST /v1/teams --body-file requests/empty-team.json",
+      "expect_exit": 1,
+      "expect_contains": [
+        "HTTP 422",
+        "\"pointer\": \"/name\""
+      ]
+    },
+    {
+      "name": "create a team once, with a key",
+      "cwd": "code",
+      "cmd": "{python} scripts/call.py --as alice POST /v1/teams --body-file requests/new-team.json --key demo-key-0001",
+      "expect_contains": [
+        "HTTP 201 Created",
+        "ETag: \"1\"",
+        "/v1/teams/"
+      ]
+    },
+    {
+      "name": "the same key replays the first answer",
+      "cwd": "code",
+      "cmd": "{python} scripts/call.py --as alice POST /v1/teams --body-file requests/new-team.json --key demo-key-0001",
+      "expect_contains": [
+        "HTTP 201 Created",
+        "Idempotent-Replayed: true"
+      ]
+    },
+    {
+      "name": "patch with the current version",
+      "cwd": "code",
+      "cmd": "{python} scripts/call.py --as alice PATCH /v1/teams/7ea00000-0000-4000-8000-000000000002 --body-file requests/rename-team.json --if-match 1",
+      "expect_contains": [
+        "HTTP 200 OK",
+        "ETag: \"2\"",
+        "Demo Team Renamed"
+      ]
+    },
+    {
+      "name": "patch with the old version: 412",
+      "cwd": "code",
+      "cmd": "{python} scripts/call.py --as alice PATCH /v1/teams/7ea00000-0000-4000-8000-000000000002 --body-file requests/rename-team.json --if-match 1",
+      "expect_exit": 1,
+      "expect_contains": [
+        "HTTP 412 Precondition Failed"
+      ]
+    },
+    {
+      "name": "patch without If-Match: 428",
+      "cwd": "code",
+      "cmd": "{python} scripts/call.py --as alice PATCH /v1/teams/7ea00000-0000-4000-8000-000000000002 --body-file requests/rename-team.json",
+      "expect_exit": 1,
+      "expect_contains": [
+        "HTTP 428"
+      ]
+    },
+    {
+      "name": "the audit log has the rename",
+      "cwd": "code",
+      "cmd": "{python} scripts/call.py --as alice GET \"/v1/audit-log?entityType=team&entityId=7ea00000-0000-4000-8000-000000000002\"",
+      "expect_contains": [
+        "\"action\": \"update\"",
+        "Demo Team Renamed"
+      ]
+    },
+    {
+      "name": "the service role cannot change the audit log",
+      "cwd": "code",
+      "cmd": "docker compose -p {project} exec -T -e PGPASSWORD=teams_app_local_only db psql -h 127.0.0.1 -U teams_app -d teams -c \"UPDATE audit_log SET action = 'create'\"",
+      "expect_exit": 1,
+      "expect_contains": [
+        "permission denied for table audit_log"
+      ]
+    },
+    {
+      "name": "the service container has no published port",
+      "cwd": "code",
+      "cmd": "docker compose -p {project} ps --format \"{{.Service}} {{.Ports}}\"",
+      "expect_contains": [
+        "gateway 127.0.0.1:8000->8000/tcp",
+        "teams-service"
+      ]
+    },
+    {
+      "name": "exercise solution: copy over the project",
+      "cmd": "{python} -c \"import shutil; shutil.copytree('code', '_ex', ignore=shutil.ignore_patterns('bin', 'obj')); shutil.copytree('exercise/solution', '_ex', dirs_exist_ok=True)\"",
+      "timeout": 60
+    },
+    {
+      "name": "exercise solution builds",
+      "cwd": "_ex",
+      "cmd": "dotnet build src/TeamsService/TeamsService.csproj --nologo",
+      "timeout": 300,
+      "expect_contains": [
+        "0 Error(s)"
+      ]
+    }
+  ],
+  "cleanup": [
+    {
+      "name": "remove temporary containers, network and volume",
+      "cwd": "code",
+      "cmd": "docker compose -p {project} down -v --remove-orphans",
+      "timeout": 120
+    },
+    {
+      "name": "remove the images built for this lab",
+      "cmd": "{python} -c \"import subprocess; [subprocess.call(['docker', 'image', 'rm', i]) for i in ('code101/ms-gateway:1.0', 'code101/ms-teams-service:1.0')]\"",
+      "timeout": 120
+    },
+    {
+      "name": "release the build output",
+      "cmd": "{python} -c \"import shutil, time; time.sleep(2); [shutil.rmtree(p, ignore_errors=True) for p in ('_ex', 'code/src/Kit/bin', 'code/src/Kit/obj', 'code/src/TeamsService/bin', 'code/src/TeamsService/obj')]\"",
+      "timeout": 60
+    }
+  ],
+  "skip_lesson_check": [
+    "code/contract/openapi.yaml",
+    "code/scripts/conformance.py",
+    "code/Directory.Build.props",
+    "code/Directory.Packages.props",
+    "code/global.json",
+    "code/Dockerfile",
+    "code/.dockerignore",
+    "code/.gitignore",
+    "code/.gitattributes",
+    "code/Microservices.slnx",
+    "code/src/Gateway/Gateway.csproj",
+    "code/src/Gateway/Program.cs",
+    "code/src/Gateway/appsettings.json",
+    "code/src/Gateway/routes.teams.json",
+    "code/src/Gateway/Edge/GatewayHealth.cs",
+    "code/src/Kit/Problems/ProblemException.cs",
+    "code/src/Kit/Problems/ProblemResponses.cs",
+    "code/src/Kit/Problems/ProblemExceptionHandler.cs",
+    "code/src/Kit/Http/Correlation.cs",
+    "code/src/Kit/Http/RequestLoggingMiddleware.cs",
+    "code/src/Kit/Http/Health.cs",
+    "code/src/Kit/Observability/Telemetry.cs",
+    "code/src/Kit/ServiceDefaults.cs",
+    "code/src/TeamsService/TeamsService.csproj"
+  ],
+  "exclusive": "tasksteams"
+}

@@ -1,0 +1,54 @@
+name: code101-ms
+
+# Settings every service container shares (a YAML anchor): read-only file system, no capabilities, no new privileges.
+x-service: &service
+  restart: unless-stopped
+  read_only: true
+  tmpfs:
+    - /tmp
+  cap_drop:
+    - ALL
+  security_opt:
+    - no-new-privileges:true
+  networks:
+    - tasksteams
+
+services:
+  teams-service:
+    <<: *service
+    build:
+      context: .
+      args:
+        SERVICE: TeamsService
+    image: code101/ms-teams-service:1.0
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/health/live"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 5s
+
+  gateway:
+    <<: *service
+    build:
+      context: .
+      args:
+        SERVICE: Gateway
+    image: code101/ms-gateway:1.0
+    environment:
+      Urls: "http://0.0.0.0:8000"
+    ports:
+      - "127.0.0.1:${GATEWAY_PORT:-8000}:8000"
+    depends_on:
+      teams-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8000/health/live"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 5s
+
+networks:
+  tasksteams:
+    name: ${TASKS_NETWORK:-tasksteams-net}

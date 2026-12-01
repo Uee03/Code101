@@ -1,0 +1,9 @@
+{
+  "consumer": "tasks-service",
+  "provider": "teams-service",
+  "message": "member.removed",
+  "fields": {
+    "teamId": "uuid",
+    "userId": "uuid"
+  }
+}

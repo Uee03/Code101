@@ -1,0 +1,35 @@
+# OpenTelemetry Collector (the "contrib" distribution, which has the Prometheus exporter).
+# Services send OTLP over gRPC to port 4317; the collector forwards traces to Jaeger and exposes metrics for Prometheus to scrape.
+# The services know only the collector's address, so changing a backend is a change in this file.
+receivers:
+  otlp:
+    protocols:
+      grpc:
+        endpoint: 0.0.0.0:4317
+
+processors:
+  # Groups telemetry into batches before sending: fewer, larger requests.
+  batch: {}
+
+exporters:
+  # Jaeger 2 accepts OTLP itself. Inside the private Compose network the connection is plain text (no TLS).
+  otlp/jaeger:
+    endpoint: jaeger:4317
+    tls:
+      insecure: true
+  # Prometheus pulls from this port. The resource attributes (service.name, ...) become labels such as service_name.
+  prometheus:
+    endpoint: 0.0.0.0:8889
+    resource_to_telemetry_conversion:
+      enabled: true
+
+service:
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [batch]
+      exporters: [otlp/jaeger]
+    metrics:
+      receivers: [otlp]
+      processors: [batch]
+      exporters: [prometheus]

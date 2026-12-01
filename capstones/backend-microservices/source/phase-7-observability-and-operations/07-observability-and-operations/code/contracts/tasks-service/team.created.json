@@ -1,0 +1,8 @@
+{
+  "consumer": "tasks-service",
+  "provider": "teams-service",
+  "message": "team.created",
+  "fields": {
+    "teamId": "uuid"
+  }
+}
