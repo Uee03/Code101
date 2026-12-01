@@ -1,0 +1,46 @@
+{
+  "requires": [
+    "cmake",
+    "vcpkg"
+  ],
+  "steps": [
+    {
+      "name": "configure (first run installs SQLite and tl-expected)",
+      "cmd": "cmake --preset windows",
+      "cwd": "code",
+      "timeout": 2400
+    },
+    {
+      "name": "build",
+      "cmd": "cmake --build --preset windows-debug",
+      "cwd": "code",
+      "timeout": 900
+    },
+    {
+      "name": "run",
+      "cmd": "cmake -E env build/windows/out/notes_db",
+      "cwd": "code",
+      "expect_stdout": "add three notes: ok\npin note 2: ok\nadd a broken batch: failed (title must not be empty)\nadd a tricky title: ok\nremove note 1: ok\nremove note 99: failed (no note with that id)\n2 * Ideas | learn SQLite\n3   Hello | wave\n4   x'); DROP TABLE notes; -- | stays text"
+    },
+    {
+      "name": "overlay the exercise solution on the finished project",
+      "cmd": "cmake -E copy_directory exercise/solution/src code/src",
+      "cwd": "."
+    },
+    {
+      "name": "rebuild with the solution",
+      "cmd": "cmake --build --preset windows-debug",
+      "cwd": "code",
+      "timeout": 900
+    },
+    {
+      "name": "run the solution",
+      "cmd": "cmake -E env build/windows/out/notes_db",
+      "cwd": "code",
+      "expect_stdout": "pinned 2\n1 * Shopping | milk\n3 * Shop later | wave\n2   Ideas | learn SQLite"
+    }
+  ],
+  "skip_lesson_check": [
+    "code/CMakePresets.json"
+  ]
+}

@@ -425,7 +425,7 @@ The messages are typical; exact wording depends on your compiler and system.
 Give every header an include guard (`#pragma once` is the common modern form), keep bodies in `.cpp` files, and let `main` only wire the pieces together. Source: C++ Core Guidelines, SF.8 "Use #include guards for all .h files" and SF.1 "Use a .cpp suffix for code files and .h for interface files if your project doesn't already follow another convention" https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines
 
 ## Going further
-Level 201 builds on this: modern C++ features, templates, tests with a test framework and desktop windows with Qt or Dear ImGui. Until then: `std::filesystem` https://en.cppreference.com/w/cpp/filesystem and string streams https://en.cppreference.com/w/cpp/io/basic_istringstream
+Level 201 builds on this: modern C++ features, templates, tests, SQLite and a desktop window with SDL3 and Dear ImGui (start at [C++ 201 lesson 01](../../201-hero-to-super-hero/phase-1-modern-language/01-optional-variant-bindings.md)). For more now: `std::filesystem` https://en.cppreference.com/w/cpp/filesystem and string streams https://en.cppreference.com/w/cpp/io/basic_istringstream
 
 ## Summary
 - You split a program into a header, a source file and `main.cpp` and built all three with CMake.
@@ -434,4 +434,4 @@ Level 201 builds on this: modern C++ features, templates, tests with a test fram
 - You ran a command loop that survives bad input and predicted its output.
 
 ## Next lesson
-You have finished C++ 101. The C++ 201 track (modern C++, templates, tests, desktop windows) is the next level; it is planned and not yet written. Meanwhile repeat lessons 09 to 11 by adding a `remove` command.
+You have finished C++ 101. The C++ 201 track (modern C++, templates, tests, desktop windows) is the next level: [start with 201 lesson 01](../../201-hero-to-super-hero/phase-1-modern-language/01-optional-variant-bindings.md). As practice first, you could add a `remove` command to your project.

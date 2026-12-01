@@ -1,0 +1,27 @@
+{
+  "requires": ["gcc"],
+  "steps": [
+    {
+      "name": "build",
+      "cwd": "code",
+      "cmd": "gcc -std=c17 -Wall -Wextra -Wpedantic -o app main.c stack.c"
+    },
+    {
+      "name": "run",
+      "cwd": "code",
+      "cmd": "{python} -c \"import os,subprocess,sys;sys.exit(subprocess.call([os.path.abspath('app')]))\"",
+      "expect_stdout": "3 4 + = 7\n5 1 2 + 4 * + 3 - = 14\n2 0 / -> error: division by zero\n1 + -> error: not enough numbers\n2 3 -> error: expression must leave exactly one number\n4 x + -> error: bad token"
+    },
+    {
+      "name": "build-solution",
+      "cwd": "exercise/solution",
+      "cmd": "gcc -std=c17 -Wall -Wextra -Wpedantic -o exercise main.c counter.c"
+    },
+    {
+      "name": "run-solution",
+      "cwd": "exercise/solution",
+      "cmd": "{python} -c \"import os,subprocess,sys;sys.exit(subprocess.call([os.path.abspath('exercise')]))\"",
+      "expect_stdout": "total: 12\ncalls: 3\nsaturated: yes"
+    }
+  ]
+}

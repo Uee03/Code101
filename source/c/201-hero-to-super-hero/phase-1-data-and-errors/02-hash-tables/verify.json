@@ -1,0 +1,27 @@
+{
+  "requires": ["gcc"],
+  "steps": [
+    {
+      "name": "build",
+      "cwd": "code",
+      "cmd": "gcc -std=c17 -Wall -Wextra -Wpedantic -o app main.c strmap.c"
+    },
+    {
+      "name": "run",
+      "cwd": "code",
+      "cmd": "{python} -c \"import os,subprocess,sys;sys.exit(subprocess.call([os.path.abspath('app')]))\"",
+      "expect_stdout": "distinct words: 9\nbuckets: 16\nthe: 3\nfox: 1\ncat: not found\nafter remove, distinct words: 8"
+    },
+    {
+      "name": "build-solution",
+      "cwd": "exercise/solution",
+      "cmd": "gcc -std=c17 -Wall -Wextra -Wpedantic -o exercise exercise.c"
+    },
+    {
+      "name": "run-solution",
+      "cwd": "exercise/solution",
+      "cmd": "{python} -c \"import os,subprocess,sys;sys.exit(subprocess.call([os.path.abspath('exercise')]))\"",
+      "expect_stdout": "could not add 100\ncount: 8\ncontains 21: yes\ncontains 14: no"
+    }
+  ]
+}

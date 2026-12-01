@@ -1,0 +1,27 @@
+{
+  "requires": ["gcc"],
+  "steps": [
+    {
+      "name": "build",
+      "cwd": "code",
+      "cmd": "gcc -std=c17 -Wall -Wextra -Wpedantic -o app main.c scorefile.c"
+    },
+    {
+      "name": "run",
+      "cwd": "code",
+      "cmd": "{python} -c \"import os,subprocess,sys;sys.exit(subprocess.call([os.path.abspath('app')]))\"",
+      "expect_stdout": "host byte order: little\nin-memory Score: 24 bytes\nscores_v2.bin: 76 bytes\nscores_v1.bin: 70 bytes\nheader of scores_v2.bin: 53 43 52 42 02 00 03 00 00 00\npoints of Ada in scores_v2.bin: b0 04 00 00\nscores_v2.bin:\n  Ada 1200 level 3\n  Grace 950 level 2\n  Linus 400 level 1\nscores_v1.bin:\n  Ada 1200 level 1\n  Grace 950 level 1\n  Linus 400 level 1\nscores.txt:\n  Ada 1200 level 3\n  Grace 950 level 2\n  Linus 400 level 1\nbad_magic.bin: not a score file (bad magic)\nbad_version.bin: unsupported version\ntruncated.bin: file is truncated\nhuge_count.bin: too many records"
+    },
+    {
+      "name": "build-solution",
+      "cwd": "exercise/solution",
+      "cmd": "gcc -std=c17 -Wall -Wextra -Wpedantic -o exercise exercise.c"
+    },
+    {
+      "name": "run-solution",
+      "cwd": "exercise/solution",
+      "cmd": "{python} -c \"import os,subprocess,sys;sys.exit(subprocess.call([os.path.abspath('exercise')]))\"",
+      "expect_stdout": "bytes: 12 34 56 78\nback: 0x12345678\nhigh byte only: 4278190080"
+    }
+  ]
+}

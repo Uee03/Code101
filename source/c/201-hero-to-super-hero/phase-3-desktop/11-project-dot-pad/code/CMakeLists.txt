@@ -1,0 +1,50 @@
+cmake_minimum_required(VERSION 3.21)
+project(dotpad LANGUAGES C)
+
+set(CMAKE_C_STANDARD 17)
+set(CMAKE_C_STANDARD_REQUIRED ON)
+set(CMAKE_C_EXTENSIONS OFF)
+
+option(DOTPAD_SANITIZE "Build with AddressSanitizer (and UBSan outside MSVC); use the asan preset" OFF)
+
+enable_testing()
+
+# MSVC's AddressSanitizer does not work with the runtime checks that Debug builds switch on
+if(MSVC AND DOTPAD_SANITIZE)
+  string(REGEX REPLACE "/RTC[1csu]+" "" CMAKE_C_FLAGS_DEBUG "${CMAKE_C_FLAGS_DEBUG}")
+endif()
+
+function(dotpad_flags target)
+  if(MSVC)
+    target_compile_options(${target} PRIVATE /W4 /utf-8)
+    target_compile_definitions(${target} PRIVATE _CRT_SECURE_NO_WARNINGS)
+    if(DOTPAD_SANITIZE)
+      target_compile_options(${target} PRIVATE /fsanitize=address)
+      target_link_options(${target} PRIVATE /INCREMENTAL:NO)
+    endif()
+  else()
+    target_compile_options(${target} PRIVATE -Wall -Wextra -Wpedantic)
+    if(DOTPAD_SANITIZE)
+      target_compile_options(${target} PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer -g)
+      target_link_options(${target} PRIVATE -fsanitize=address,undefined)
+    endif()
+  endif()
+endfunction()
+
+add_library(dotpad_core STATIC src/dotpad.c)
+target_include_directories(dotpad_core PUBLIC src)
+dotpad_flags(dotpad_core)
+
+add_executable(test_dotpad tests/test_dotpad.c)
+target_link_libraries(test_dotpad PRIVATE dotpad_core)
+dotpad_flags(test_dotpad)
+add_test(NAME dotpad COMMAND test_dotpad)
+
+find_package(SDL3 CONFIG)
+if(SDL3_FOUND)
+  add_executable(dotpad src/app.c)
+  target_link_libraries(dotpad PRIVATE dotpad_core SDL3::SDL3)
+  dotpad_flags(dotpad)
+else()
+  message(WARNING "SDL3 was not found: only the library and the tests are built")
+endif()

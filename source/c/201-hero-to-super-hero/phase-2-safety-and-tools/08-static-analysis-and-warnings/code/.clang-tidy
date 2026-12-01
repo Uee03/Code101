@@ -1,0 +1,8 @@
+Checks: >
+  -*,
+  clang-analyzer-*,
+  bugprone-*,
+  cert-err33-c,
+  readability-braces-around-statements,
+  -bugprone-easily-swappable-parameters
+WarningsAsErrors: ''

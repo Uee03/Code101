@@ -1,7 +1,18 @@
-# C++ 101: Zero to Hero
+# C++ tutorials: 101 Zero to Hero and 201 Hero to Super Hero
+
+Two levels, both for desktop-focused C++ with CMake and the standard library first:
+
+| Level | For | Lessons | Status |
+|---|---|---|---|
+| [C++ 101: Zero to Hero](#c-101-zero-to-hero) | Complete beginners from any field | 12, console programs | written, not yet run |
+| [C++ 201: Hero to Super Hero](#c-201-hero-to-super-hero) | Developers who finished 101 | 11, modern C++, tools, a desktop app with SQLite | written, not yet run |
+
+Tracking files: [101 brief](_BRIEF-101.md), [101 state](_STATE-101.md), [201 brief](_BRIEF-201.md), [201 state](_STATE-201.md), and the shared [glossary](GLOSSARY.md). Capstone with the same stack: [desktop-cpp](../../capstones/desktop-cpp/README.md).
+
+## C++ 101: Zero to Hero
 
 For complete beginners from any field. You do not need to know C first. Start at 01 and work in order (you may pick another order; each lesson lists the lessons it builds on).
-Language level C++20, build tool CMake 3.28 or newer, standard library only. Console programs only; desktop windows come at level 201.
+Language level C++20, build tool CMake 3.28 or newer, standard library only. Console programs only; desktop windows come at level 201 (below).
 
 Status: **written, not yet run.** Every lesson carries a draft notice until the code has been built and run once on a real machine.
 
@@ -86,3 +97,53 @@ Open only the try folder in VS Code, make your changes, save, then run the build
 ### About warnings
 
 Our `CMakeLists.txt` files ask the compiler to warn about suspicious code. A **warning** is a message that does not stop the build but points at something probably wrong. Read warnings; fix them. Some starters produce a warning on purpose until you finish the TODO.
+
+## C++ 201: Hero to Super Hero
+
+For developers who finished C++ 101 or have 1 to 2 years of C++ practice. The level covers modern C++ (17/20, and 23 for `std::expected`), tools and quality (vcpkg, CMake presets, Catch2, sanitizers) and a desktop application with SQLite. It ends with a project, **Pocket Notes**. Details and decisions: [_BRIEF-201.md](_BRIEF-201.md); state and the list of things to check on a real run: [_STATE-201.md](_STATE-201.md). The 101 level is described by [_BRIEF-101.md](_BRIEF-101.md) and [_STATE-101.md](_STATE-101.md).
+
+Status: **written, not yet run.** Every lesson carries a draft notice. The code, the expected output and the library versions were prepared from the official documentation and have not been built or executed; trust your tools' real output.
+
+| Lesson | Read | Phase | Time |
+|---|---|---|---|
+| 01 | [Optional, variant and structured bindings](201-hero-to-super-hero/phase-1-modern-language/01-optional-variant-bindings.md) | modern-language | 50 min |
+| 02 | [Views: string_view and span](201-hero-to-super-hero/phase-1-modern-language/02-views-string-view-span.md) | modern-language | 50 min |
+| 03 | [STL algorithms and ranges](201-hero-to-super-hero/phase-1-modern-language/03-algorithms-and-ranges.md) | modern-language | 60 min |
+| 04 | [Templates and concepts](201-hero-to-super-hero/phase-1-modern-language/04-templates-and-concepts.md) | modern-language | 60 min |
+| 05 | [Move semantics and smart pointers](201-hero-to-super-hero/phase-1-modern-language/05-move-semantics-and-smart-pointers.md) | modern-language | 75 min |
+| 06 | [Errors: exceptions and std::expected](201-hero-to-super-hero/phase-2-tools-and-quality/06-errors-exceptions-and-expected.md) | tools-and-quality | 60 min |
+| 07 | [Dependencies and CMake presets with vcpkg](201-hero-to-super-hero/phase-2-tools-and-quality/07-vcpkg-and-cmake-presets.md) | tools-and-quality | 80 min |
+| 08 | [Unit tests and sanitizers](201-hero-to-super-hero/phase-2-tools-and-quality/08-unit-tests-and-sanitizers.md) | tools-and-quality | 75 min |
+| 09 | [SQLite from C++](201-hero-to-super-hero/phase-3-desktop-and-data/09-sqlite-from-cpp.md) | desktop-and-data | 90 min (two sittings) |
+| 10 | [A desktop window with Dear ImGui](201-hero-to-super-hero/phase-3-desktop-and-data/10-desktop-window-imgui.md) | desktop-and-data | 85 min |
+| 11 | [Project: Pocket Notes](201-hero-to-super-hero/phase-3-desktop-and-data/11-project-pocket-notes.md) | desktop-and-data | 120 min (two sittings) |
+
+Honest total: about 13 hours for a first run, plus the waiting time of the first vcpkg builds (lessons 10 and 11 compile SDL3 and Dear ImGui: 10 to 30 minutes). Times include reading, typing and the exercise, not only the run.
+
+### Prerequisites
+
+- C++ 101 (all 12 lessons, or equivalent): classes, RAII, `std::vector`/`std::map`, `unique_ptr`, files, exceptions, CMake basics. Each lesson lists its own recommended earlier lessons; they are recommendations, not gates.
+- Tools: a C++20 compiler (GCC 11+, Clang 14+ with libstdc++ 11+ or libc++ 16+, Visual Studio 2022), CMake 3.28 or newer, Git. From lesson 07 on: **vcpkg** (installed in lesson 07) and on Linux/macOS Ninja; on Linux lesson 10 also needs the SDL3 development packages (listed there). From lesson 10: a desktop session (the programs open a window). Lesson 06 needs a compiler with C++23 `std::expected` including its monadic operations (GCC 13, libc++ 17 or Visual Studio 2022 17.6, or newer; it checks and says so, and lessons 07 to 11 do not need it); lesson 08's sanitizers need GCC or Clang (Linux, macOS, or Ubuntu in WSL 2 on Windows).
+
+### Toolchain notes
+
+- **Standard.** C++20 in every project except lesson 06 (C++23). Lessons 07 to 11 use `tl::expected`, which has the interface of `std::expected` and works with C++20, because the desktop capstone does too.
+- **GUI choice.** SDL3 + Dear ImGui, the same stack as the [desktop-cpp capstone](../../capstones/desktop-cpp/README.md). Qt was the other option in the curriculum; lesson 10 explains why ImGui was chosen and when Qt is better. Dear ImGui has no screen-reader support; the lessons say so.
+- **Libraries.** vcpkg manifest mode with the baseline `9eec002df1cd109f8f104cd966a763daf9751489` (release 2026.10.16), shared with the capstone. The library versions are chosen by the baseline; the lessons name the versions read from the baseline commit's port files (nlohmann-json 3.12.0, tl-expected 1.3.1, catch2 3.16.0, sqlite3 3.53.4, imgui 1.92.9, sdl3 3.4.18), and vcpkg prints the versions it really installs.
+- **Presets.** `cmake --preset windows|linux|macos`, `cmake --build --preset <os>-debug`, `ctest --preset <os>`. Windows uses the Visual Studio generator, Linux and macOS use Ninja Multi-Config. The program lands in `build/<preset>/out`.
+
+### Get the optional source for 201
+
+Every lesson shows every file in full, so the download is optional. To get it: open https://github.com/Uee03/Code101 and choose **Code > Download ZIP** (or run `git clone https://github.com/Uee03/Code101.git`), extract it as described for 101, and open `Code101-main/source/cpp/201-hero-to-super-hero`. It has three phase folders (`phase-1-modern-language`, `phase-2-tools-and-quality`, `phase-3-desktop-and-data`), each with a `PACK-README.md` and one folder per lesson with `code/`, `exercise/starter/`, `exercise/solution/` and `verify.json`.
+
+### Working folders and exercises (201)
+
+- Create a folder per lesson under `$HOME/code101/cpp201/`: `lesson01`, `lesson02`, ... The first steps of each lesson give the commands for Windows PowerShell and for macOS/Linux, and say how to get back to the folder.
+- Lessons 01 to 06 are small CMake projects built exactly like the 101 ones: `cmake -S . -B build`, `cmake --build build`, then `.\build\out\NAME.exe` (Windows) or `./build/out/NAME`. Exercises: copy the `starter` folder and rename the copy `try01`, `try02`, ... next to the lesson folders (the try folder must directly contain `CMakeLists.txt`).
+- Lessons 07 to 11 are vcpkg projects built with presets. Their exercises are **overlays**: copy the finished `code` folder (without `build` and `vcpkg_installed`), rename it `try07`, ..., and copy the exercise files over it as the exercise `README.md` and the lesson say. Lessons 08 and 11 use a *test-first* exercise: the starter adds failing tests and you change the code until they pass.
+- Never put two starters or a starter and a solution in one folder.
+
+### How to read the 201 lessons
+
+Work in the order of the table: each lesson builds on the earlier ones, and lesson 11 uses almost everything. Read the Common mistakes tables with care: wording marked "typical" has not been captured from a real run.
+

@@ -1,0 +1,27 @@
+{
+  "requires": ["gcc"],
+  "steps": [
+    {
+      "name": "build",
+      "cwd": "code",
+      "cmd": "gcc -std=c17 -Wall -Wextra -Wpedantic -o test_strutil test_strutil.c strutil.c"
+    },
+    {
+      "name": "run-tests",
+      "cwd": "code",
+      "cmd": "{python} -c \"import os,subprocess,sys;sys.exit(subprocess.call([os.path.abspath('test_strutil')]))\"",
+      "expect_stdout": "ok   test_starts_with\nok   test_trim\nok   test_to_int\n20 checks, 0 failures"
+    },
+    {
+      "name": "build-solution",
+      "cwd": "exercise/solution",
+      "cmd": "gcc -std=c17 -Wall -Wextra -Wpedantic -o exercise exercise.c"
+    },
+    {
+      "name": "run-solution",
+      "cwd": "exercise/solution",
+      "cmd": "{python} -c \"import os,subprocess,sys;sys.exit(subprocess.call([os.path.abspath('exercise')]))\"",
+      "expect_stdout": "ok   test_leap_year\n4 checks, 0 failures"
+    }
+  ]
+}

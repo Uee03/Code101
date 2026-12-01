@@ -1,0 +1,69 @@
+{
+  "requires": [
+    "cmake",
+    "ctest",
+    "vcpkg"
+  ],
+  "steps": [
+    {
+      "name": "configure with tests (first run installs the dependencies, Catch2 included)",
+      "cmd": "cmake --preset windows",
+      "cwd": "code",
+      "timeout": 2400
+    },
+    {
+      "name": "build Debug",
+      "cmd": "cmake --build --preset windows-debug",
+      "cwd": "code",
+      "timeout": 900
+    },
+    {
+      "name": "run the unit tests",
+      "cmd": "ctest --preset windows",
+      "cwd": "code",
+      "timeout": 300,
+      "expect_contains": [
+        "100% tests passed"
+      ]
+    },
+    {
+      "name": "run the program",
+      "cmd": "cmake -E env build/windows/out/config_reader",
+      "cwd": "code",
+      "expect_stdout": "ok: notes port=9000 debug\nok: demo port=8080\nerror: missing field: name\nerror: out of range: port must be 1 to 65535\nerror: syntax: the text is not a JSON object"
+    },
+    {
+      "name": "overlay the exercise solution on the finished project",
+      "cmd": "cmake -E copy_directory exercise/solution code",
+      "cwd": "."
+    },
+    {
+      "name": "reconfigure so the new test file is found",
+      "cmd": "cmake --preset windows",
+      "cwd": "code",
+      "timeout": 900
+    },
+    {
+      "name": "rebuild with the solution",
+      "cmd": "cmake --build --preset windows-debug",
+      "cwd": "code",
+      "timeout": 900
+    },
+    {
+      "name": "run the unit tests with the solution",
+      "cmd": "ctest --preset windows",
+      "cwd": "code",
+      "timeout": 300,
+      "expect_contains": [
+        "100% tests passed"
+      ]
+    }
+  ],
+  "skip_lesson_check": [
+    "code/.gitignore",
+    "code/src/main.cpp",
+    "code/src/config/Config.hpp",
+    "code/src/config/Config.cpp",
+    "exercise/solution/src/config/Config.cpp"
+  ]
+}

@@ -554,4 +554,4 @@ Validate every value that comes from outside the program (the keyboard and the f
 - You built the same project by hand, with a Makefile and with CMake.
 
 ## Next lesson
-You have finished C 101. Repeat any lesson you found hard, then extend the tracker with your own commands: the exercise above is a good start.
+You have finished C 101. Repeat any lesson you found hard, then extend the tracker with your own commands: the exercise above is a good start. When you are ready, the next level is [C 201, starting with dynamic arrays and lists](../../201-hero-to-super-hero/phase-1-data-and-errors/01-dynamic-arrays-and-lists.md).

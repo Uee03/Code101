@@ -121,3 +121,116 @@ Definitions follow the first introduction in the 101 lessons.
 - **std::ostringstream:** A stream that writes into a string.
 - **anonymous namespace:** `namespace { ... }`: helpers private to one file.
 - **command loop:** A loop that reads a command, runs it and repeats.
+
+# Level 201 terms
+
+Definitions follow the first introduction in the 201 lessons.
+
+## 201-01. Optional, variant and structured bindings
+
+- **std::optional:** A type that holds either a value or nothing; the standard way to say "a result may be missing".
+- **std::nullopt:** The value that means "no value inside" an optional.
+- **std::variant:** A type that holds exactly one value out of a fixed list of types and always knows which one.
+- **std::visit:** Calls the right function for whichever type a variant currently holds.
+- **visitor:** An object with one call operator for each type a variant can hold.
+- **if with initializer:** `if (init; condition)`: declares a variable that exists only inside the `if` statement.
+
+## 201-02. Views: string_view and span
+
+- **view:** An object that looks at data owned by someone else, without copying it.
+- **std::string_view:** A pointer plus a length that refers to characters owned elsewhere.
+- **std::span:** A pointer plus a count that refers to a run of items in an array or vector.
+- **dangling view:** A view whose owner has been destroyed; using it is undefined behaviour.
+
+## 201-03. STL algorithms and ranges
+
+- **range:** Anything you can loop over, such as a vector or a string; range algorithms take the whole range.
+- **projection:** A function (often a member pointer) that an algorithm applies to each element before comparing or testing it.
+- **lambda:** A small unnamed function written where it is used, such as `[](int x) { return x > 0; }`.
+- **lazy view:** A view such as `views::filter` that does its work only when you iterate it.
+- **pipeline:** Views joined with `|`, read left to right.
+- **erase-remove idiom:** The old two-step way to delete matching elements; `std::erase_if` does it in one call.
+
+## 201-04. Templates and concepts
+
+- **template:** Code with type placeholders that the compiler turns into real code for each type you use.
+- **instantiation:** The compiler generating the real code for one set of template arguments.
+- **concept:** A named requirement on a type, such as "can be printed" or "is a number".
+- **requires clause:** Text after a template header that states the concepts its arguments must satisfy.
+- **if constexpr:** An `if` decided at compile time; the branch not taken is not compiled.
+- **class template:** A template that produces classes, such as `std::vector<T>`.
+
+## 201-05. Move semantics and smart pointers
+
+- **lvalue and rvalue:** A named object that lives on, and a temporary that is about to disappear.
+- **move:** Handing a resource to a new owner and leaving the old one valid but empty.
+- **moved-from object:** An object whose resources were moved away; you may assign to it or destroy it but not rely on its value.
+- **move constructor:** The constructor `T(T&&)` that takes over the resources of a temporary or an object marked with `std::move`.
+- **noexcept:** A promise that a function never throws; containers rely on it to move instead of copy.
+- **rule of zero / rule of five:** Declare none of the five special member functions when members manage themselves; otherwise decide each of the five.
+- **custom deleter:** A callable given to `unique_ptr` that releases a resource other than plain memory.
+- **std::shared_ptr:** A smart pointer with a counter that lets several owners share one object.
+- **std::weak_ptr:** A non-owning observer of a shared object; `lock()` gives a `shared_ptr` while the object is alive.
+- **reference cycle:** Two objects that own each other through `shared_ptr`; neither is ever destroyed.
+
+## 201-06. Errors: exceptions and std::expected
+
+- **std::expected:** A C++23 type that holds either a value or an error; `tl::expected` offers the same in C++20.
+- **monadic operations:** `transform`, `and_then` and `or_else`: ways to chain steps that may fail.
+- **exception safety guarantee:** What a function promises when it fails: basic (no leaks), strong (nothing changed) or no-throw.
+- **stack unwinding:** Destroying local objects, in reverse order, while an exception travels to its `catch`.
+- **feature-test macro:** A macro such as `__cpp_lib_expected` that tells whether the compiler's library has a feature.
+
+## 201-07. Dependencies and CMake presets with vcpkg
+
+- **package manager:** A tool that fetches and builds the libraries a project needs.
+- **vcpkg:** Microsoft's open-source package manager for C and C++ libraries.
+- **manifest (`vcpkg.json`):** The file in which a project lists its libraries.
+- **baseline (`builtin-baseline`):** A commit of the vcpkg catalogue that fixes the version of every package.
+- **triplet:** The name that selects CPU, operating system and how libraries are linked, such as `x64-linux`.
+- **CMake preset:** A named set of configure, build or test options stored in `CMakePresets.json`.
+- **toolchain file:** A CMake file that teaches CMake about extra tools; vcpkg's one makes `find_package` find vcpkg libraries.
+- **target (CMake):** A thing CMake builds (a library or program) together with the options it passes on to its users.
+- **static library:** A library whose code is copied into the program at link time.
+- **raw string literal:** `R"(...)"`: text in which quotes and backslashes need no escaping.
+
+## 201-08. Unit tests and sanitizers
+
+- **unit test:** A small automatic check that calls one piece of code with known input and compares the answer.
+- **Catch2:** A C++ test framework with `TEST_CASE`, `REQUIRE`, `CHECK`, `SECTION` and `GENERATE`.
+- **CTest:** CMake's test runner; `ctest` lists and runs the registered tests.
+- **fixture, section:** Shared set-up for several checks; in Catch2 a `SECTION` runs in a fresh pass through its test case.
+- **sanitizer:** A compiler option that adds run-time checks to find a class of bugs.
+- **AddressSanitizer:** The sanitizer that finds out-of-bounds access, use after free and (with LeakSanitizer) leaks.
+- **UndefinedBehaviorSanitizer:** The sanitizer that reports things such as signed overflow and null dereference.
+- **test first:** Writing a failing test before the code that makes it pass.
+
+## 201-09. SQLite from C++
+
+- **SQLite:** A database engine in a library, stored in one file, with no server.
+- **prepared statement:** SQL text compiled once, with placeholders for values.
+- **bound parameter:** A value given to a placeholder separately from the SQL text, so it can never be read as SQL.
+- **SQL injection:** An attack in which user text pasted into SQL changes what the SQL does.
+- **transaction:** A group of changes that either all happen or none do.
+- **constraint:** A rule such as `NOT NULL` or `CHECK` that the database enforces itself.
+- **rollback:** Undoing the changes of an unfinished transaction.
+- **in-memory database:** A database (`:memory:`) that lives only as long as its connection.
+
+## 201-10. A desktop window with Dear ImGui
+
+- **immediate-mode GUI:** A toolkit in which your code describes the whole screen every frame and widgets return their result at once.
+- **retained-mode GUI:** A toolkit in which you build widget objects once and they keep their own state.
+- **frame loop:** The loop that reads events, draws one frame and repeats.
+- **model and view:** Keeping the data and its rules (model) apart from the code that draws them (view).
+- **widget ID:** The name Dear ImGui uses to tell widgets apart, built from labels and `PushID`.
+- **display scale:** The factor by which the operating system enlarges the interface on high-resolution or zoomed screens.
+- **accessibility tree:** The description of a window's widgets that screen readers use; Dear ImGui does not provide one.
+- **RAII wrapper (C library):** A small class that acquires a C resource in its constructor and releases it in its destructor.
+
+## 201-11. Project: Pocket Notes
+
+- **layer:** A part of a program that may use the layers below it but not the ones above.
+- **core library:** The part of an application with no window code, so tests can use it alone.
+- **error translation:** Turning an internal error into the sentence a person should read, at the outermost layer.
+- **overlay (exercise):** An exercise folder that holds only the files to put on top of a copy of the finished project.
+

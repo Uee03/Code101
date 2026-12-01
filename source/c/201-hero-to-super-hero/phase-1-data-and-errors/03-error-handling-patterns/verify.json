@@ -1,0 +1,27 @@
+{
+  "requires": ["gcc"],
+  "steps": [
+    {
+      "name": "build",
+      "cwd": "code",
+      "cmd": "gcc -std=c17 -Wall -Wextra -Wpedantic -o app main.c numfile.c"
+    },
+    {
+      "name": "run",
+      "cwd": "code",
+      "cmd": "{python} -c \"import os,subprocess,sys;sys.exit(subprocess.call([os.path.abspath('app')]))\"",
+      "expect_stdout": "numbers_good.txt: 3 number(s), sum 25\nnumbers_bad.txt: bad number (line 2)\nnumbers_missing.txt: cannot open file"
+    },
+    {
+      "name": "build-solution",
+      "cwd": "exercise/solution",
+      "cmd": "gcc -std=c17 -Wall -Wextra -Wpedantic -o exercise exercise.c"
+    },
+    {
+      "name": "run-solution",
+      "cwd": "exercise/solution",
+      "cmd": "{python} -c \"import os,subprocess,sys;sys.exit(subprocess.call([os.path.abspath('exercise')]))\"",
+      "expect_stdout": "copy sample.txt: ok\ncopy missing.txt: cannot open source\nfirst line of the copy: hello copy"
+    }
+  ]
+}

@@ -1,4 +1,15 @@
-# C 101: Zero to Hero
+# C: 101 Zero to Hero and 201 Hero to Super Hero
+
+Two levels of the C track, both desktop-focused and written for C17. Pick the level that fits you.
+
+| Level | For | Lessons | Plan and status |
+|---|---|---|---|
+| [C 101: Zero to Hero](#c-101-zero-to-hero) | complete beginners from any field | 12, console programs, standard library only | [_BRIEF-101.md](_BRIEF-101.md), [_STATE-101.md](_STATE-101.md) |
+| [C 201: Hero to Super Hero](#c-201-hero-to-super-hero) | finished 101 (or 1 to 2 years of C) | 11, data structures, safety and tools, a desktop program with SDL3 | [_BRIEF-201.md](_BRIEF-201.md), [_STATE-201.md](_STATE-201.md) |
+
+The glossary for both levels is [GLOSSARY.md](GLOSSARY.md).
+
+## C 101: Zero to Hero
 
 For complete beginners from any field. Start at 01 and work in order (each lesson links its recommended earlier lessons, but you may pick any order).
 Language standard: **C17**. Console programs only, portable across Windows, macOS and Linux. Standard library only.
@@ -88,3 +99,57 @@ Open only the try folder, edit, save, build and run with the commands in the les
 
 - Every `scanf` result is checked; every size is limited (`%19s`, `fgets` with a size); every `malloc` result is checked.
 - Programs only create files in their own folder and never ask for passwords, accounts or the network.
+
+## C 201: Hero to Super Hero
+
+For developers who finished C 101 (or have one to two years of C): you know functions, pointers, structs, `malloc`/`free`, files, headers, a Makefile and CMake. Language standard: **C17**. The lessons explain the *why*, compare alternatives ("Why this, not that"), draw the structure with Mermaid diagrams, and end with a project, a small SDL3 desktop program called Dot Pad. The real application that grows from these skills is the capstone [desktop-c](../../capstones/desktop-c/README.md) (SDL3, Nuklear, libcurl, cJSON).
+
+> **Draft: written but not yet run.** Every lesson in this level was prepared by reading the code and the official documentation. Nothing has been compiled or executed yet, and no window has been opened. If your tool prints something different, trust your tool and report it. Reports from sanitizers, Valgrind, analysers and CTest are marked "typical" because their exact text depends on your tool version.
+
+| Lesson | Read | Phase | Time (first reading, typing and the exercise) | Extra tools |
+|---|---|---|---|---|
+| 01 | [Dynamic arrays and linked lists](201-hero-to-super-hero/phase-1-data-and-errors/01-dynamic-arrays-and-lists.md) | data-and-errors | 55-70 min | none |
+| 02 | [Hash tables](201-hero-to-super-hero/phase-1-data-and-errors/02-hash-tables.md) | data-and-errors | 60-75 min | none |
+| 03 | [Error-handling patterns: return codes, errno and goto cleanup](201-hero-to-super-hero/phase-1-data-and-errors/03-error-handling-patterns.md) | data-and-errors | 60-75 min | none |
+| 04 | [Modules and opaque types](201-hero-to-super-hero/phase-2-safety-and-tools/04-modules-and-opaque-types.md) | safety-and-tools | 55-70 min | none |
+| 05 | [Undefined behavior](201-hero-to-super-hero/phase-2-safety-and-tools/05-undefined-behavior.md) | safety-and-tools | 50-65 min | none |
+| 06 | [Sanitizers and Valgrind](201-hero-to-super-hero/phase-2-safety-and-tools/06-sanitizers-and-valgrind.md) | safety-and-tools | 65-85 min | ASan/UBSan (gcc, clang), Valgrind (Linux, WSL), MSVC ASan |
+| 07 | [Unit testing with a tiny harness](201-hero-to-super-hero/phase-2-safety-and-tools/07-unit-testing-with-a-tiny-harness.md) | safety-and-tools | 60-75 min | CMake (CTest) |
+| 08 | [Static analysis and warnings](201-hero-to-super-hero/phase-2-safety-and-tools/08-static-analysis-and-warnings.md) | safety-and-tools | 55-75 min | clang-tidy, cppcheck, `gcc -fanalyzer`, MSVC `/analyze` (all optional) |
+| 09 | [File formats: binary and text, byte order, versions](201-hero-to-super-hero/phase-3-desktop/09-file-formats.md) | desktop | 70-90 min | none |
+| 10 | [A window and an event loop with SDL3](201-hero-to-super-hero/phase-3-desktop/10-window-and-event-loop-sdl3.md) | desktop | 90-120 min, two sittings | CMake, Git, vcpkg, SDL3 |
+| 11 | [Project: Dot Pad, a desktop drawing program](201-hero-to-super-hero/phase-3-desktop/11-project-dot-pad.md) | desktop | 100-130 min, two sittings | CMake, Git, vcpkg, SDL3 |
+
+Plan about 12 to 16 hours of study for the whole level, plus time for installing the extra tools; the first SDL3 build with vcpkg compiles the library from source and takes noticeably longer than a normal build. Lessons 01 to 05 and 09 need only a C compiler. Work in order the first time: 03 gives the error vocabulary that every later lesson uses, and lesson 11 reuses the ideas of 01, 03, 04, 05, 07, 09 and 10.
+
+### Prerequisites
+
+- C 101 finished (at least lessons 01 and 05 to 12): compiler, CMake, functions, strings, pointers, structs, headers, memory, files.
+- A C17 compiler (gcc 11 or newer, clang, or Microsoft `cl` from Visual Studio 2019 16.8 or newer) and CMake 3.21 or newer, as installed in C 101 lesson 01.
+- Lessons 10 and 11 also need Git and **vcpkg** (a C library manager; lesson 10, Step 1 installs it).
+
+### Get the optional source for 201
+
+Every file is shown in full in its lesson, so the source is optional. Open https://github.com/Uee03/Code101 and choose **Code > Download ZIP** (or run `git clone https://github.com/Uee03/Code101.git`), then extract it as described under "Get the optional source" in the 101 part above. The 201 source is in `source/c/201-hero-to-super-hero/phase-1-data-and-errors`, `phase-2-safety-and-tools` and `phase-3-desktop`. Each lesson folder has `code/` (the finished program), `exercise/starter/`, `exercise/solution/` and `verify.json` (for maintainers); each phase folder has a `PACK-README.md`. Exercises are single standard-library files (lessons 04, 07 and 11 have a few more files) and never need SDL.
+
+### Working folders and building
+
+- Lessons use `$HOME/code101/c201/lessonNN` (lesson 11 uses `$HOME/code101/c201/dotpad`) with the same terminal and editor habits as the 101 section "Working folder". Copy a starter folder and rename it `tryNN` next to the lesson folder, as in 101.
+- Build flags: 201 adds `-Wpedantic` to the 101 row for gcc and clang (`gcc -std=c17 -Wall -Wextra -Wpedantic -o app main.c other.c`), and uses `cl /nologo /std:c17 /W4 /D_CRT_SECURE_NO_WARNINGS /Fe:app.exe main.c other.c` for Microsoft's compiler. Each lesson lists the exact command.
+
+### Toolchain notes
+
+- **Lesson 06 (sanitizers, Valgrind).** The smoothest route on Windows is WSL with Ubuntu (`wsl --install`, then `sudo apt install build-essential valgrind`). Without WSL you can still use Microsoft's AddressSanitizer (`cl /fsanitize=address`, Visual Studio 2019 16.9 or newer, in the Developer PowerShell for VS); it has no UBSan and no leak report. On macOS use Apple's clang with ASan and UBSan; Valgrind does not support current macOS.
+- **Lesson 08 (static analysis).** Install the analysers you like: `clang-tidy` (LLVM), `cppcheck`, GCC 10 or newer for `-fanalyzer`, or MSVC `/analyze`. The compiler warnings alone are the most useful part and need nothing extra.
+- **Lessons 10 and 11 (SDL3).** On Windows use the Microsoft compiler route (Build Tools for Visual Studio, "Desktop development with C++"); vcpkg with MinGW is untested here. On Linux vcpkg may list system packages (X11, Wayland, audio, `pkg-config` development packages) to install first. The windows are drawn as pixels, so a screen reader cannot read them; keyboard operation and a high-contrast palette are provided.
+- **MSYS2 (Windows) for lessons 01 to 09:** the same `gcc` commands as Linux and macOS.
+
+### Where to go next
+
+The capstone [desktop-c](../../capstones/desktop-c/README.md) puts these skills to work with HTTP, JSON, OAuth sign-in in the system browser, a worker thread and packaging. C 301 (memory models, allocators, concurrency, portability, secure coding) is planned and not yet written.
+
+### Safety habits used in every 201 lesson
+
+- Every allocation, `fopen`, `fread` and `fwrite` result is checked; size computations are checked before they can wrap; every file read validates what the file claims before using it.
+- Errors are returned as status values and shown in words; no secrets, no passwords, no network access.
+- Programs only create files in their own working folder.

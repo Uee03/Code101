@@ -1,0 +1,39 @@
+{
+  "requires": ["gcc"],
+  "steps": [
+    {
+      "name": "build",
+      "cwd": "code",
+      "cmd": "gcc -std=c17 -Wall -Wextra -g -O0 -o bugs_plain bugs.c"
+    },
+    {
+      "name": "run-ok",
+      "cwd": "code",
+      "cmd": "{python} -c \"import os,subprocess,sys;sys.exit(subprocess.call([os.path.abspath('bugs_plain'),'ok']))\"",
+      "expect_stdout": "ok: last square is 9"
+    },
+    {
+      "name": "run-leak",
+      "cwd": "code",
+      "cmd": "{python} -c \"import os,subprocess,sys;sys.exit(subprocess.call([os.path.abspath('bugs_plain'),'leak']))\"",
+      "expect_stdout": "leak: leaked"
+    },
+    {
+      "name": "usage-exit-code",
+      "cwd": "code",
+      "cmd": "{python} -c \"import os,subprocess,sys;sys.exit(subprocess.call([os.path.abspath('bugs_plain')]))\"",
+      "expect_exit": 2
+    },
+    {
+      "name": "build-solution",
+      "cwd": "exercise/solution",
+      "cmd": "gcc -std=c17 -Wall -Wextra -g -O0 -o exercise exercise.c"
+    },
+    {
+      "name": "run-solution",
+      "cwd": "exercise/solution",
+      "cmd": "{python} -c \"import os,subprocess,sys;sys.exit(subprocess.call([os.path.abspath('exercise')]))\"",
+      "expect_stdout": "sum of squares: 30"
+    }
+  ]
+}

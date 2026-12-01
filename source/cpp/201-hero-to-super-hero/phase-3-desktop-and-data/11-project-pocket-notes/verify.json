@@ -1,0 +1,65 @@
+{
+  "requires": [
+    "cmake",
+    "ctest",
+    "vcpkg"
+  ],
+  "steps": [
+    {
+      "name": "configure (first run builds SDL3, Dear ImGui, SQLite and Catch2: slow)",
+      "cmd": "cmake --preset windows",
+      "cwd": "code",
+      "timeout": 5400
+    },
+    {
+      "name": "build Debug (the app opens a window, so it is not run here)",
+      "cmd": "cmake --build --preset windows-debug",
+      "cwd": "code",
+      "timeout": 1800
+    },
+    {
+      "name": "run the unit tests",
+      "cmd": "ctest --preset windows",
+      "cwd": "code",
+      "timeout": 300,
+      "expect_contains": [
+        "100% tests passed"
+      ]
+    },
+    {
+      "name": "overlay the exercise solution on the finished project",
+      "cmd": "cmake -E copy_directory exercise/solution code",
+      "cwd": "."
+    },
+    {
+      "name": "reconfigure so the new test file is found",
+      "cmd": "cmake --preset windows",
+      "cwd": "code",
+      "timeout": 900
+    },
+    {
+      "name": "rebuild with the solution",
+      "cmd": "cmake --build --preset windows-debug",
+      "cwd": "code",
+      "timeout": 1800
+    },
+    {
+      "name": "run the unit tests with the solution",
+      "cmd": "ctest --preset windows",
+      "cwd": "code",
+      "timeout": 300,
+      "expect_contains": [
+        "100% tests passed"
+      ]
+    }
+  ],
+  "skip_lesson_check": [
+    "code/src/core/Result.hpp",
+    "code/src/db/Sqlite.hpp",
+    "code/src/db/Sqlite.cpp",
+    "code/src/notes/Validation.hpp",
+    "code/src/notes/NoteStore.hpp",
+    "code/src/notes/NoteStore.cpp",
+    "code/src/app/Platform.hpp"
+  ]
+}

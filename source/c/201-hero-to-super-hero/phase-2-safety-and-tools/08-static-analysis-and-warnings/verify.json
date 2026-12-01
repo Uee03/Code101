@@ -1,0 +1,27 @@
+{
+  "requires": ["gcc"],
+  "steps": [
+    {
+      "name": "build (warnings expected, no -Werror)",
+      "cwd": "code",
+      "cmd": "gcc -std=c17 -Wall -Wextra -o lint_me lint_me.c"
+    },
+    {
+      "name": "run",
+      "cwd": "code",
+      "cmd": "{python} -c \"import os,subprocess,sys;sys.exit(subprocess.call([os.path.abspath('lint_me')]))\"",
+      "expect_stdout": "sum: 10\nLOW is called: medium\nhello, Ada\nnumbers[2] = 2\nfirst number: -1\nbyte 9 after wipe: o"
+    },
+    {
+      "name": "build-solution-with-werror",
+      "cwd": "exercise/solution",
+      "cmd": "gcc -std=c17 -Wall -Wextra -Wpedantic -Werror -o exercise exercise.c"
+    },
+    {
+      "name": "run-solution",
+      "cwd": "exercise/solution",
+      "cmd": "{python} -c \"import os,subprocess,sys;sys.exit(subprocess.call([os.path.abspath('exercise')]))\"",
+      "expect_stdout": "values above 2: 3"
+    }
+  ]
+}

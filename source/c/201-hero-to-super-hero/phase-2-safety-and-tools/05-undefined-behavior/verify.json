@@ -1,0 +1,27 @@
+{
+  "requires": ["gcc"],
+  "steps": [
+    {
+      "name": "build",
+      "cwd": "code",
+      "cmd": "gcc -std=c17 -Wall -Wextra -Wpedantic -o app main.c safe_int.c"
+    },
+    {
+      "name": "run",
+      "cwd": "code",
+      "cmd": "{python} -c \"import os,subprocess,sys;sys.exit(subprocess.call([os.path.abspath('app')]))\"",
+      "expect_stdout": "1 + 2 = 3\n2147483647 + 1 = rejected (overflow)\n-2147483648 + -1 = rejected (overflow)\n46340 * 46340 = 2147395600\n65536 * 32768 = rejected (overflow)\n7 / 2 = 3\n7 / 0 = rejected (division by zero)\n-2147483648 / -1 = rejected (overflow)\nUINT_MAX + 1 = 0 (unsigned arithmetic wraps; this is defined)\n1.0f has the bits 0x3f800000"
+    },
+    {
+      "name": "build-solution",
+      "cwd": "exercise/solution",
+      "cmd": "gcc -std=c17 -Wall -Wextra -Wpedantic -o exercise exercise.c"
+    },
+    {
+      "name": "run-solution",
+      "cwd": "exercise/solution",
+      "cmd": "{python} -c \"import os,subprocess,sys;sys.exit(subprocess.call([os.path.abspath('exercise')]))\"",
+      "expect_stdout": "abs(5) = 5\nabs(-5) = 5\nabs(0) = 0\nabs(-2147483648) = rejected"
+    }
+  ]
+}

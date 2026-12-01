@@ -1,0 +1,44 @@
+{
+  "requires": [
+    "cmake",
+    "vcpkg"
+  ],
+  "steps": [
+    {
+      "name": "configure (first run installs the dependencies)",
+      "cmd": "cmake --preset windows",
+      "cwd": "code",
+      "timeout": 1800
+    },
+    {
+      "name": "build",
+      "cmd": "cmake --build --preset windows-debug",
+      "cwd": "code",
+      "timeout": 900
+    },
+    {
+      "name": "run",
+      "cmd": "cmake -E env build/windows/out/config_reader",
+      "cwd": "code",
+      "expect_stdout": "ok: notes port=9000 debug\nok: demo port=8080\nerror: missing field: name\nerror: out of range: port must be 1 to 65535\nerror: syntax: the text is not a JSON object"
+    },
+    {
+      "name": "overlay the exercise solution on the finished project",
+      "cmd": "cmake -E copy_directory exercise/solution/src code/src",
+      "cwd": "."
+    },
+    {
+      "name": "rebuild with the solution",
+      "cmd": "cmake --build --preset windows-debug",
+      "cwd": "code",
+      "timeout": 900
+    },
+    {
+      "name": "run the solution",
+      "cmd": "cmake -E env build/windows/out/config_reader",
+      "cwd": "code",
+      "expect_stdout": "ok: notes@9000 [debug]\nok: demo@8080\nerror: missing field: name\nerror: syntax: the text is not a JSON object"
+    }
+  ],
+  "skip_lesson_check": []
+}
