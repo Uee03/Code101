@@ -2,7 +2,7 @@
 
 Audience: developers who finished Docker 101 and Docker 201 (multi-stage builds, healthchecks, secrets, Compose profiles, dev containers, CI builds, per `docs/CURRICULUM.md`; the 201 lessons now exist, see [Docker 201](201-hero-to-super-hero/phase-1-better-images/01-multi-stage-builds.md), and each 301 lesson links the ones it needs in "Before you start").
 Voice: trade-offs, failure modes, "when not to use this", measurements to take (never invented numbers), production checklists and ADR-style decisions.
-Scope: nine lessons in three phases, Linux containers, security and operations of container workloads. Unity is never built or run in Docker in this course (local only).
+Scope: nine lessons in three phases, Linux containers, security and operations of container workloads.
 Status: written (not run), per the repository owner's instruction of 2026-11-23. Tool and image versions were looked up on 2026-11-23 (tags and package versions only; nothing was pulled, built or installed).
 Filters: `docker/301` for `python scripts\verify_labs.py --static`; `docker-301` for `python scripts\build_packs.py`.
 

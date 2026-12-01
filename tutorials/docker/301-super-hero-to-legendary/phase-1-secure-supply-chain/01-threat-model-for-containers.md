@@ -32,7 +32,7 @@ assets: []
   <details><summary>Answer</summary>`.env` holds real values and must stay out of version control (Docker 101 lesson 05).</details>
 
 ## Why it matters
-At level 101 and 201 the question was "does it run?". At level 301 the question is "what happens when part of it is hostile?". A hostile part can be a request, a dependency, a base image, a CI credential or a teammate's laptop. Security work that starts with a list of tools (scanners, profiles, signing) and no model of the attacker produces checklists nobody can prioritise. A threat model is the cheap step that tells you which of the next eight lessons matters most for your system. Unity projects are never built or run in Docker in this course (local only), so nothing here applies to them.
+At level 101 and 201 the question was "does it run?". At level 301 the question is "what happens when part of it is hostile?". A hostile part can be a request, a dependency, a base image, a CI credential or a teammate's laptop. Security work that starts with a list of tools (scanners, profiles, signing) and no model of the attacker produces checklists nobody can prioritise. A threat model is the cheap step that tells you which of the next eight lessons matters most for your system.
 
 ## What you will build
 A threat model for a small "orders API" system in one Markdown file, two Compose files (one deliberately unsafe, never run; one reviewed) and a short Python script that audits a Compose file for the risky settings you will meet in this phase. You will predict the audit's findings, then compare.

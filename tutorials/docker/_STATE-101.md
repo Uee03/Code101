@@ -27,7 +27,7 @@ Eight lessons in two phases delivered on 2026-11-23. No commits; only this track
 - 08 additionally demonstrated a preserved counter across down/up with a named volume.
 - Real errors: name conflict, allocated port, missing image, YAML parser failure, unreachable daemon pipe.
   Daemon failure used a nonexistent endpoint; the running engine was not stopped.
-- No art, no real secrets, no Unity Docker work. No global prune of unrelated external resources.
+- No art, no real secrets. No global prune of unrelated external resources.
 - Final sweep: **8 passed, 0 failed, 0 unverified**. An overlapping external sweep caused transient port/project
   contention; rerunning after it cleared passed all eight. Prior per-lesson PASS evidence is in each lesson.
 - Final audit: zero containers, zero named volumes, only bridge/host/none networks, zero builder cache;

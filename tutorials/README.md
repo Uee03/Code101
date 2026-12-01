@@ -48,7 +48,6 @@ The Authentik track has one lesson: [Authentik zero to hero](authentik/101-zero-
 
 These are not written yet. No dates are promised.
 
-- **Unity:** not planned for now.
 - **Supabase:** 101 and 201 later.
 - **C 301** and **C++ 301** later.
 - **Flutter 301** and **Kotlin 301** later.

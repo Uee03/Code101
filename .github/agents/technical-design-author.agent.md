@@ -26,4 +26,4 @@ You turn a capstone idea into a complete, concrete design document. You write TD
 
 - DO NOT write application code except short illustrative snippets inside a TDD; practice TDDs include no solutions.
 - DO NOT edit anything outside `capstones/`.
-- Respect the host-port table in `CONTEXT.md`; Docker is temporary; Unity is never in Docker.
+- Respect the host-port table in `CONTEXT.md`; Docker is temporary.

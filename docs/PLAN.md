@@ -25,17 +25,17 @@ senior-level skill, plus full-stack capstones that combine tracks.
 | D2 | Where do the agents/skills live? | **Decided:** tutorial tooling in `Code101\.github` (built). Stack agents/skills (Go, Rust, React, Kotlin/Compose, Web, patterns, architecture, identity) are authored in `F:\Projects\Git\Claude\AgenticAssisstance\templates\<stack>` in the wave that needs them. See [AGENTS-SKILLS-PLAN.md](AGENTS-SKILLS-PLAN.md) |
 | D3 | Rendered site? | Markdown first; MkDocs Material in the last wave |
 | D4 | Language | English |
-| D5 | Missing toolchains (section 7) | **Partly done by you:** Go, Rust, WSL2 and Docker Desktop are installed (Docker engine must be started). Still missing: CMake, Postgres client, Angular CLI, Android SDK, Supabase CLI. Unity stays local, never in Docker |
+| D5 | Missing toolchains (section 7) | **Partly done by you:** Go, Rust, WSL2 and Docker Desktop are installed (Docker engine must be started). Still missing: CMake, Postgres client, Angular CLI, Android SDK, Supabase CLI. |
 | D6 | Order if time runs short | Wave order in section 6 |
 | D7 | Security, identity, API craft | **Decided by you:** taught inside capstones, no separate tracks (see `designing-capstones` skill and section 5) |
-| D8 | WebGL | **Decided by you:** dropped. Unity keeps its shader lessons |
+| D8 | WebGL | **Decided by you:** dropped |
 | D9 | Source packs | **Decided by you:** every level of every track and capstone ships a source pack split into phases (section 10) |
 | D10 | Art folder | **Decided:** `F:\Projects\Git\Art`. Only the 549 **CC0** plain icons, 12 loaders and the Uee03 brand marks are copied into `assets/art`. Your proprietary animated/moon/weather/particle/loader packs are **not** bundled (their LICENSE forbids redistribution). Tell me if you want any added |
 
 ## 3. Scope: tracks
 
 - Languages: Python, C#, C, C++, Go, Rust, Web Foundations (HTML + CSS + TypeScript).
-- Frameworks/engines: Angular, React, Flutter, Kotlin + Jetpack Compose, Unity (incl. shaders).
+- Frameworks/engines: Angular, React, Flutter, Kotlin + Jetpack Compose.
 - Data/platform: Databases (PostgreSQL first, SQL Server/SQLite notes), Supabase, Docker, Ollama, System Architecture (diagrams).
 - Cross-cutting: Design Patterns + SOLID (every pattern in the refactoring.guru catalog).
 - Capstones: full-stack, microservice and monolith builds (section 5). **Security, identity (Keycloak, Authentik) and API craft
@@ -53,7 +53,7 @@ One lesson = 15 to 25 minutes, one idea, one runnable example, one exercise.
 |-------|--------|-----------------|-----------|-------|
 | Languages | Python, C#, C, C++, Go, Rust | 12 / 10 / 8 | 30 | 180 |
 | Web Foundations | HTML, CSS, TypeScript | 14 / 12 / 10 | 36 | 36 |
-| Frameworks | Angular, React, Flutter, Kotlin+Compose, Unity | 12 / 10 / 8 | 30 | 150 |
+| Frameworks | Angular, React, Flutter, Kotlin+Compose | 12 / 10 / 8 | 30 | 150 |
 | Platform | Databases, Architecture | 12 / 10 / 8 | 30 | 60 |
 | Platform | Supabase, Docker | 8 / 8 / 8 | 24 | 48 |
 | Platform | Ollama | 6 / 6 / 6 | 18 | 18 |
@@ -84,10 +84,10 @@ Every capstone has a **Technical Design Document (TDD)** written first (`writing
 
 Any web or mobile client runs against any allowed backend because all backends pass the same conformance script (9 builds instead of 14 pairings).
 
-**Practice capstones (TDD only, no source, 1 to 3 month sprints in weekly phases):** 11 projects in `capstones/_practice/`:
+**Practice capstones (TDD only, no source, 1 to 3 month sprints in weekly phases):** 10 projects in `capstones/_practice/`:
 P01 Inventory and orders (4 wk), P02 Booking and scheduling (4 wk), P03 Team chat and notifications (6 wk), P04 Offline-first field-service mobile app (8 wk),
 P05 Multi-tenant SaaS billing (8 wk), P06 Document search and RAG with Ollama + pgvector (8 wk), P07 Event-driven order processing / microservices (12 wk),
-P08 IoT telemetry dashboard (8 wk), P09 C++ desktop app (6 wk), P10 C systems utility with a desktop front end (4 wk), P11 Unity vertical-slice game (8 wk, local only).
+P08 IoT telemetry dashboard (8 wk), P09 C++ desktop app (6 wk), P10 C systems utility with a desktop front end (4 wk).
 The earlier Supabase, microservice, local-AI and C/C++ capstone ideas live on as practice TDDs.
 
 Flutter/Kotlin-friendly backend rules (all backends): OpenAPI-first contract, generated clients, OIDC code flow with PKCE (Keycloak), RFC 9457 problem
@@ -103,7 +103,7 @@ Angular and React get **parallel lessons** (same domain, API, screens and lesson
 | 1 Core | Web Foundations, Python, C#, Databases, Docker, Design Patterns + SOLID | Next (Python 101 phases 2 and 3 first) |
 | 2 Full stack | Angular, React, Supabase, capstones C1 to C6, C9, topic finder | |
 | 3 More backends/mobile | Flutter, Kotlin+Compose, Go, Rust, capstones C7, C8, C10 | Needs toolchain installs (D5) |
-| 4 Specialist | C, C++ (desktop), Unity, Ollama, System Architecture, capstones C11 to C14 | |
+| 4 Specialist | C, C++ (desktop), Ollama, System Architecture, capstones C11 to C14 | |
 | 5 Simulation | Persona walk-throughs (section 8), fixes, MkDocs site, flagship 101 paths | |
 
 Parallelism: within a wave each track is written by its own background agent with a small **context

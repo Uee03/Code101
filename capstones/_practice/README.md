@@ -16,7 +16,6 @@ each end with something you can demo. Use the Code101 lessons linked inside each
 | [P08](P08-iot-telemetry-dashboard/TDD.md) | IoT telemetry dashboard | 8 weeks | 301 | ingestion, time series, downsampling, alerts, backpressure |
 | [P09](P09-cpp-desktop-app/TDD.md) | C++ desktop application | 6 weeks | 201-301 | RAII, CMake + vcpkg, SQLite, threads, installer |
 | [P10](P10-c-systems-utility/TDD.md) | C systems utility with a desktop front end | 4 weeks | 201 | memory management, portability, sanitizers |
-| [P11](P11-unity-vertical-slice/TDD.md) | Unity vertical-slice game (runs locally, never in Docker) | 8 weeks | 201-301 | ScriptableObjects, Input System, UI Toolkit, pooling, shaders |
 
 ## How to use a practice capstone
 

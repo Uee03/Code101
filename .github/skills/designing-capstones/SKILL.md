@@ -55,4 +55,4 @@ Client capstones (web and mobile): 1 Setup and generated client, 2 Auth (PKCE) a
 3. Show all steps and every configuration (Docker, Keycloak realm, `.env`); source packs per phase; smoke verification only; Docker temporary.
 4. Keycloak is the primary identity provider; Authentik appears as an appendix mapping each step.
 5. Cite Tier 1 sources for each security rule (Keycloak production docs, OWASP, ASP.NET Core best practices, Postgres docs).
-6. Unity and desktop capstones are practice TDDs; Unity is never run in Docker.
+6. Desktop capstones that are not built (practice capstones) are TDDs only.

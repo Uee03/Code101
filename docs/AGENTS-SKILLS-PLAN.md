@@ -18,18 +18,17 @@ skill); stack bundles also carry `AGENTS.md`, `instructions`, CI, tasks.
 | flutter | Reviewer, Scaffolder | project-intake, flutter-app-architecture, flutter-state-and-packages, scaffolding-flutter-app |
 | sql | SQL Reviewer | database-selection, sql-schema-design, postgres/sqlite/sqlserver-conventions, sql-migrations, postgres-sql-deployment, efcore-data-access |
 | supabase | Scaffolder | supabase-setup, supabase-auth, supabase-database-and-rls, supabase-storage, project-intake |
-| unity | Architect, Developer, Performance Auditor, Reviewer, UITK Editor Tools | 29 skills incl. design-patterns (11 patterns), shader-graph, vfx-graph, netcode |
 | keycloak | Setup Reviewer | keycloak-oidc |
 | ollama | Ollama Reviewer (any OS/GPU), AMD Reviewer | ollama-local-setup (built 2026-11-23, native installs incl. manual), ollama-amd-windows (AMD + Windows GPU) |
 | foundations | Deployment Advisor | docker-and-services, choosing-hosting, deploying-with-dokploy, gitignore-setup, project-licensing |
 | craft-tools | Sound Designer, Visual Artist | craft-tools, figcraft-ui, soundcraft-audio, vectorcraft-art |
 
-Strong: Python, .NET, Angular, C/C++, Flutter, SQL, Supabase, Unity, diagrams.
+Strong: Python, .NET, Angular, C/C++, Flutter, SQL, Supabase, diagrams.
 
 ## 2. Gaps (nothing exists)
 
 Go, Rust, React, Kotlin + Jetpack Compose, Web Foundations (HTML/CSS/TypeScript),
-Authentik, general (non-Unity) Design Patterns + SOLID, API Craft (DTOs, response objects, errors,
+Authentik, general Design Patterns + SOLID, API Craft (DTOs, response objects, errors,
 versioning; now used by capstone authors), System Architecture principles (C4, ADRs, scaling), full-stack
 capstone scaffolding, and **everything tutorial-related** (authoring, review, lab verification, learner
 simulation, tracking). WebGL was dropped (decision D8).
@@ -72,7 +71,7 @@ and scripts `build_packs.py`, `verify_labs.py`, `check_links.py`. Not yet built:
 | kotlin-compose | Compose Reviewer, Compose Scaffolder | kotlin-conventions, compose-best-practices, compose-performance, android-architecture, android-security |
 | web-foundations | Web Reviewer | html-semantics-a11y, css-architecture, typescript-best-practices |
 | webgl | (dropped, D8) | - |
-| design-patterns | Pattern Advisor | solid-principles, gof-creational, gof-structural, gof-behavioral, patterns-in-practice (generalizes the Unity pattern references) |
+| design-patterns | Pattern Advisor | solid-principles, gof-creational, gof-structural, gof-behavioral, patterns-in-practice |
 | api-craft | API Reviewer (used when writing capstone phase 1) | rest-api-design, dto-and-response-objects, problem-details, openapi-first |
 | architecture | Architecture Reviewer | system-architecture-principles, c4-and-adrs, scaling-and-resilience, microservices-vs-monolith |
 | identity (extend keycloak) | Identity Reviewer | keycloak-production, keycloak-realm-and-clients, authentik-setup, oidc-pkce-spa-mobile, owasp-api-security |
@@ -93,7 +92,6 @@ and scripts `build_packs.py`, `verify_labs.py`, `check_links.py`. Not yet built:
 | flutter skills | OpenAPI client, PKCE login, offline-first, performance | docs.flutter.dev |
 | `ollama-amd-windows` | Done 2026-11-23: now covers any native install; generic `ollama-local-setup` skill and Ollama Reviewer added. Still to add: `ollama-app-integration`, `ollama-rag-pgvector` | Ollama docs |
 | `docker-and-services` | Multi-stage builds, healthchecks, non-root, secrets, compose profiles | Docker docs |
-| unity `unity-shader-graph` | Add HLSL shader basics reference | Tier 2 links |
 | c-cpp skills | Add desktop GUI guidance (Qt, Dear ImGui, SDL/GTK/Win32) | Qt/ImGui docs |
 
 ## 6. Rules for creating or editing

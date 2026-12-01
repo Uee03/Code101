@@ -41,7 +41,7 @@ Create the Source Code for them."** So authors WRITE lessons and source code WIT
 - Tracking files are per level, `<level>` being `101`, `201` or `301`: for a NEW level of an existing track create `_BRIEF-<level>.md` and `_STATE-<level>.md` and append new terms to `GLOSSARY.md`;
   for a NEW track create `_BRIEF-101.md`, `_STATE-101.md`, `GLOSSARY.md` (you own them). Never put two levels in one file. Do not edit other tracks, `CONTEXT.md`, `docs/`, `.github/`, `scripts/`, `reviews/`.
 - UTF-8 without BOM. Icons only from `assets/art` via front matter `assets: [category/name]`.
-- Security by default, accessibility for web/mobile/UI, Unity local only (never Docker), Docker temporary.
+- Security by default, accessibility for web/mobile/UI, Docker temporary.
 
 ## Finish
 Run the static check for your filter until it reports 0 failures, then `build_packs` for your filter. Final reply at most 6 lines: lessons written, static result, anything uncertain.

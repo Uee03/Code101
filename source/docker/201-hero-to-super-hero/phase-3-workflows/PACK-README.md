@@ -26,4 +26,3 @@ Source pack for lessons 08 to 10 of **Docker 201 (Hero to Super Hero)**. You nee
 ## Safety
 All passwords in this pack are public demonstration values. Lesson 10's `backups/` folder contains your data: it is git-ignored and must never be committed or shared. `down -v`, `volume rm` and any `prune --all` or `--volumes` command delete data; read the risk table in lesson 10 before using them.
 
-Unity is never in Docker.

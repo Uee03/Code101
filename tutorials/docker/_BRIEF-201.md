@@ -4,7 +4,7 @@ Audience: finished Docker 101, with 1 to 2 years of experience. Assume 101; expl
 Scope: ten lessons in three phases, Linux containers only. Local development, CI and small deployments; orchestration, registries at scale and deeper hardening belong to Docker 301.
 Author baseline: Docker Engine/CLI 29.9.3, Compose v5.7.0 (as in 101). Date: 2026-11-23.
 **Verification policy (owner instruction, 2026-11-23):** lessons and source code are written **without being run**. Every lesson carries the "Draft: written but not yet run" notice under its title and `verified: not yet run`. The only check done is `python scripts\verify_labs.py --static docker/201-hero-to-super-hero`, which executes nothing. No invented image digests, sizes, scan results or error text; unknown output is labelled "typical message" or described instead of shown.
-Unity is never in Docker. No art (`assets: []`). No real secrets: `.env.example` and `*.example` files only.
+No art (`assets: []`). No real secrets: `.env.example` and `*.example` files only.
 
 | Phase | Lesson | Outcome |
 |---|---|---|

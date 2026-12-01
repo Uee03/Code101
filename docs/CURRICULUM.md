@@ -15,8 +15,7 @@ The outline below is the **plan**. What is written today:
 | Flutter, Kotlin | 101 and 201 written. **301 later.** |
 | Authentik | One overall zero-to-hero lesson (a one-lesson track), written instead of a full 101/201/301. |
 | Supabase | **101 and 201 later** (not started); 301 not planned yet. |
-| Unity | **Not being written for now.** The rows below stay as a plan only. |
-| Capstones | Written: platform, 4 backends, 2 web clients, 2 mobile clients, 2 desktop clients, 11 practice designs. The monolith and microservice capstones (C11, C12) and a Supabase backend are **planned for later**. |
+| Capstones | Written: platform, 4 backends, 2 web clients, 2 mobile clients, 2 desktop clients, 10 practice designs. The monolith and microservice capstones (C11, C12) and a Supabase backend are **planned for later**. |
 | Unit-test lessons for Angular, React, Flutter and Kotlin | **Deliberately not written** (AI assistants generate these easily). Testing is taught for the languages and backends. |
 
 Every level 1 starts with "what is a computer, a program, a terminal" for non-technical learners and
@@ -76,11 +75,6 @@ uses analogies from other fields (cooking, accounting, biology, music, construct
 - **201:** MVVM + clean architecture, coroutines/Flow, Hilt, Room, Retrofit/Ktor client, WorkManager, auth (OIDC), Supabase client (testing lessons not planned).
 - **301:** Compose internals + recomposition performance, modularization, KMP intro, baseline profiles, security (Android best practices), CI/CD + Play release, accessibility.
 
-### Unity
-- **101:** editor, GameObjects/components, C# scripting, physics, input, UI, a small 2D and 3D game.
-- **201:** ScriptableObjects, design patterns (existing Unity pattern skills), addressables, UI Toolkit, input system, Shader Graph + intro to HLSL shaders, testing.
-- **301:** clean architecture, DOTS/ECS overview, netcode, optimization/profiling, VFX Graph, editor tooling, build pipelines.
-
 ## Data, platform, architecture
 
 ### Databases (PostgreSQL first)
@@ -135,4 +129,3 @@ Security, identity and API craft are chapters of the full-stack capstones (phase
 | Microservices, monoliths | Architecture 301 (written); capstones C11, C12 planned for later |
 | Full stack (frontend + backend + DB + Docker) | The platform, backend and client capstones (written); C11, C12 and the Supabase capstone later |
 | C/C++ desktop | C and C++ 101 and 201 (written), 301 later; the desktop-c and desktop-cpp capstones |
-| Shaders | Unity 201 (Shader Graph, HLSL intro): not being written for now |

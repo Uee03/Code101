@@ -52,7 +52,7 @@ Each capstone is done when it meets its own requirements and the shared checks. 
 
 ## Practice capstones
 
-[`_practice/`](_practice/README.md) holds eleven projects with a design document and no source code. Build them in your own stack once you have finished a pair.
+[`_practice/`](_practice/README.md) holds ten projects with a design document and no source code. Build them in your own stack once you have finished a pair.
 
 ## Planned
 

@@ -37,7 +37,7 @@ Lesson 11 holds four patterns (below the limit of five ideas); it is marked "two
 - Mermaid class and state diagrams (Tier 1): https://mermaid.js.org/syntax/classDiagram.html and https://mermaid.js.org/syntax/stateDiagram.html
 - Python `abc`, `dataclasses`, `copy` (Tier 1): https://docs.python.org/3/library/abc.html, https://docs.python.org/3/library/dataclasses.html, https://docs.python.org/3/library/copy.html
 - C# records, events, iterators and dependency injection (Tier 1): https://learn.microsoft.com/dotnet/csharp/language-reference/builtin-types/record, https://learn.microsoft.com/dotnet/csharp/events-overview, https://learn.microsoft.com/dotnet/csharp/iterators, https://learn.microsoft.com/dotnet/core/extensions/dependency-injection
-- Style of the notes (workflow, DO NOT list, "baseline first"): the Unity design patterns skill in the workspace templates.
+- Style of the notes (workflow, DO NOT list, "baseline first"): the design-patterns skill in the workspace templates.
 
 ## Delivery and verification (policy of 2026-11-23: no smoke tests)
 - Authored only in `tutorials/patterns/201-hero-to-super-hero/` and `source/patterns/201-hero-to-super-hero/` plus this brief, `_STATE-201.md` and `GLOSSARY-201.md`. The level 101 files were not edited. No art (`assets: []`).

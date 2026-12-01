@@ -4,7 +4,7 @@ Copy this structure. Replace every `<...>`. Keep every section; write "None" for
 
 ````markdown
 ---
-track: <python|csharp|c|cpp|go|rust|web|angular|react|flutter|kotlin|unity|databases|supabase|docker|ollama|architecture|patterns|capstone>
+track: <python|csharp|c|cpp|go|rust|web|angular|react|flutter|kotlin|databases|supabase|docker|ollama|architecture|patterns|capstone>
 level: <101|201|301>
 phase: <number>
 phase_name: <slug, e.g. foundations>

@@ -1,7 +1,7 @@
 # Code101 art assets
 
 Icons and logos shared by the tutorials and source packs. Use them in labs for buttons, navigation,
-empty states and dashboards (Angular, React, Flutter, Compose, Unity UI, desktop apps).
+empty states and dashboards (Angular, React, Flutter, Compose, desktop apps).
 
 ## What is included
 
@@ -51,4 +51,3 @@ Usage in each stack (full steps are in the lessons):
   `currentColor` follows CSS `color`.
 - Flutter: add `flutter_svg`, list the folder under `flutter: assets:` in `pubspec.yaml`, use `SvgPicture.asset(...)`.
 - Compose: convert with Android Studio *Vector Asset* import, then `Icon(painterResource(...))`.
-- Unity: import with the Vector Graphics package or rasterize to PNG.

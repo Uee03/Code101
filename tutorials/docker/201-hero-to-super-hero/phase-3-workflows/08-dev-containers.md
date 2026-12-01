@@ -33,8 +33,6 @@ By the end of this lesson you will be able to:
 ## Why it matters
 A workshop that hands every new carpenter the same labelled toolbox starts working in minutes; one that says "go and buy the right saw" does not. A **dev container** is that toolbox: the language runtime, test tools, editor extensions and settings are described in files in your repository, so a new teammate (or you, on a new laptop) opens the folder and gets an identical environment. It also keeps development tools out of your production image (lesson 01) and out of your host.
 
-One sentence to remember: **Unity is never in Docker**; Unity projects are always developed locally in the Unity Editor.
-
 ## What you will build
 A small Python web app with two tests, and three ways to work on it:
 1. a **dev container** (VS Code Dev Containers) with Python 3.13 and `pytest`;

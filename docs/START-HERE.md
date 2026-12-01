@@ -76,7 +76,7 @@ All paths end in a capstone for the same product, **Tasks and Teams**. Every cli
 
 ## Other tracks
 
-Design Patterns, System Architecture, Ollama (local AI), Docker and Databases have their own folders under [tutorials](../tutorials/README.md), as do [C](../tutorials/c/README.md) and [C++](../tutorials/cpp/README.md) (101 and 201, desktop focus) and [Authentik](../tutorials/authentik/README.md) (a guide, one lesson and a capstone on identity). Unity is not planned for now. Supabase (101 and 201) comes later.
+Design Patterns, System Architecture, Ollama (local AI), Docker and Databases have their own folders under [tutorials](../tutorials/README.md), as do [C](../tutorials/c/README.md) and [C++](../tutorials/cpp/README.md) (101 and 201, desktop focus) and [Authentik](../tutorials/authentik/README.md) (a guide, one lesson and a capstone on identity). Supabase (101 and 201) comes later.
 
 ## How to read the draft notice
 

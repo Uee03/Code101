@@ -28,4 +28,3 @@ Source pack for lessons 01 to 04 of **Docker 201 (Hero to Super Hero)**. You nee
 ## Safety
 No real secrets are in this pack. Scanner output depends on today's databases, so the lessons describe what to look for instead of showing results. Clean up with the exact `docker image rm` commands in each lesson; do not use a global prune to remove one lesson's resources.
 
-Unity is never in Docker.

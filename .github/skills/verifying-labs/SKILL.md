@@ -29,7 +29,6 @@ in `verify.json` (lessons may still teach testing). Check the toolchain version 
   networks, volumes or images created only for verification behind (`docker image rm` the ones you built, if any).
 - Do not publish a host port that another lab uses (CONTEXT.md port table). Docker 101 labs do not publish Postgres.
 - If the Docker engine is not running, the lesson is UNVERIFIED (requires `docker` and a `docker info` step); never fake a pass.
-- Unity is never run in Docker.
 
 ## `verify.json`
 

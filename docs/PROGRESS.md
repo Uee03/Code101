@@ -23,7 +23,7 @@ Tick the boxes as you finish lessons. You may learn in **any order** (free choic
 
 Where to start: [START-HERE.md](START-HERE.md). Set-up help: [SETUP.md](SETUP.md).
 
-Lesson counts below were read from the `tutorials/` folders; Unity and Supabase tracks are not written yet, and C 301 and C++ 301 are still to come.
+Lesson counts below were read from the `tutorials/` folders; The Supabase track is not written yet, and C 301 and C++ 301 are still to come.
 
 ## Contents
 
@@ -1018,7 +1018,7 @@ Badge when every Authentik 101 lesson in its folder is ticked: **Authentik 101 d
 
 ## Tracks not written yet
 
-Unity (local only, never Docker) and Supabase have no lessons yet, and the Flutter, Kotlin, C and C++ 301 levels are still to come. Client-framework unit-test lessons are deliberately not written. Check [CONTEXT.md](../CONTEXT.md) for the live state.
+Supabase has no lessons yet, and the Flutter, Kotlin, C and C++ 301 levels are still to come. Client-framework unit-test lessons are deliberately not written. Check [CONTEXT.md](../CONTEXT.md) for the live state.
 
 ## Capstones
 
@@ -1191,7 +1191,6 @@ Each is a 1 to 3 month sprint described by a design document: [capstones/_practi
 - [ ] [P08 IoT telemetry dashboard](../capstones/_practice/P08-iot-telemetry-dashboard/TDD.md)
 - [ ] [P09 C++ desktop app](../capstones/_practice/P09-cpp-desktop-app/TDD.md)
 - [ ] [P10 C systems utility](../capstones/_practice/P10-c-systems-utility/TDD.md)
-- [ ] [P11 Unity vertical slice](../capstones/_practice/P11-unity-vertical-slice/TDD.md)
 
 ## Badges
 
