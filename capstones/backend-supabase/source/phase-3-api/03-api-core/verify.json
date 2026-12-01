@@ -1,0 +1,107 @@
+{
+  "requires": [
+    "docker",
+    "supabase",
+    "python",
+    "deno",
+    "curl"
+  ],
+  "exclusive": "supabase",
+  "steps": [
+    {
+      "name": "container engine",
+      "cwd": "code",
+      "cmd": "docker info"
+    },
+    {
+      "name": "signing key for local Auth",
+      "cwd": "code",
+      "cmd": "{python} scripts/make_signing_key.py",
+      "expect_contains": [
+        "ES256 key"
+      ]
+    },
+    {
+      "name": "function environment (Supabase Auth mode)",
+      "cwd": "code",
+      "cmd": "{python} scripts/use_mode.py supabase",
+      "expect_contains": [
+        "mode supabase"
+      ]
+    },
+    {
+      "name": "start the local stack",
+      "cwd": "code",
+      "cmd": "supabase start",
+      "timeout": 1500
+    },
+    {
+      "name": "fixture users",
+      "cwd": "code",
+      "cmd": "{python} scripts/create_fixture_users.py",
+      "expect_contains": [
+        "fixture users ready: 3"
+      ]
+    },
+    {
+      "name": "start the proxy on 127.0.0.1:8000",
+      "cwd": "code",
+      "cmd": "docker compose -p {project} up -d --wait",
+      "timeout": 300
+    },
+    {
+      "name": "health through the proxy",
+      "cwd": "code",
+      "cmd": "curl -s http://127.0.0.1:8000/health",
+      "retries": 30,
+      "retry_delay": 5,
+      "expect_contains": [
+        "\"status\":\"ok\""
+      ]
+    },
+    {
+      "name": "no token gives a problem",
+      "cwd": "code",
+      "cmd": "curl -s -i http://127.0.0.1:8000/v1/me",
+      "expect_contains": [
+        "401",
+        "application/problem+json",
+        "WWW-Authenticate"
+      ]
+    },
+    {
+      "name": "exercise solution",
+      "cwd": "exercise/solution",
+      "cmd": "deno run etag.ts",
+      "expect_stdout": "\"3\"\n{\"status\":428}\n{\"status\":400}\n{\"status\":200,\"version\":3}"
+    }
+  ],
+  "cleanup": [
+    {
+      "name": "remove the proxy",
+      "cwd": "code",
+      "cmd": "docker compose -p {project} down -v --remove-orphans"
+    },
+    {
+      "name": "stop the stack and delete its data",
+      "cwd": "code",
+      "cmd": "supabase stop --no-backup"
+    }
+  ],
+  "skip_lesson_check": [
+    "code/.gitignore",
+    "code/.env.example",
+    "code/supabase/config.toml",
+    "code/supabase/migrations/20261201000100_platform_baseline.sql",
+    "code/supabase/migrations/20261201000200_api_support.sql",
+    "code/supabase/migrations/20261201000300_rls_and_exposure.sql",
+    "code/supabase/migrations/20261201000400_access_token_hook.sql",
+    "code/supabase/tests/database/01_schema.test.sql",
+    "code/supabase/tests/database/02_rls.test.sql",
+    "code/supabase/seed.sql",
+    "code/scripts/supabase_env.py",
+    "code/scripts/create_fixture_users.py",
+    "code/scripts/inspect_token.py",
+    "code/scripts/make_signing_key.py"
+  ]
+}

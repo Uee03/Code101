@@ -1,0 +1,142 @@
+{
+  "requires": [
+    "docker",
+    "supabase",
+    "python",
+    "curl"
+  ],
+  "exclusive": "supabase",
+  "steps": [
+    {
+      "name": "the production template fails on purpose",
+      "cwd": "code",
+      "cmd": "{python} scripts/prod_check.py --file .env.production.example",
+      "expect_exit": 1,
+      "expect_stdout": "PASS  AUTH_MODE is supabase or oidc\nFAIL  TOKEN_ISSUER is a filled-in https URL\nFAIL  JWKS_URL is a filled-in https URL\nFAIL  PUBLIC_BASE_URL is a filled-in https URL\nPASS  CORS_ORIGINS has only https origins, no wildcard, no localhost\nFAIL  TASKS_APP_DATABASE_URL uses the tasks_app role and a real password\nPASS  no SUPABASE_ names and no service key in the file\n3 passed, 4 failed"
+    },
+    {
+      "name": "container engine",
+      "cwd": "code",
+      "cmd": "docker info"
+    },
+    {
+      "name": "signing key for local Auth",
+      "cwd": "code",
+      "cmd": "{python} scripts/make_signing_key.py",
+      "expect_contains": [
+        "ES256 key"
+      ]
+    },
+    {
+      "name": "function environment (Supabase Auth mode)",
+      "cwd": "code",
+      "cmd": "{python} scripts/use_mode.py supabase",
+      "expect_contains": [
+        "mode supabase"
+      ]
+    },
+    {
+      "name": "start the local stack",
+      "cwd": "code",
+      "cmd": "supabase start",
+      "timeout": 1500
+    },
+    {
+      "name": "database tests (schema, row level security, hardening)",
+      "cwd": "code",
+      "cmd": "supabase test db",
+      "expect_contains": [
+        "Result: PASS"
+      ]
+    },
+    {
+      "name": "fixture users",
+      "cwd": "code",
+      "cmd": "{python} scripts/create_fixture_users.py",
+      "expect_contains": [
+        "fixture users ready: 3"
+      ]
+    },
+    {
+      "name": "start the proxy on 127.0.0.1:8000",
+      "cwd": "code",
+      "cmd": "docker compose -p {project} up -d --wait",
+      "timeout": 300
+    },
+    {
+      "name": "all 18 conformance checks still pass",
+      "cwd": "code",
+      "cmd": "{python} scripts/conformance_supabase.py",
+      "retries": 6,
+      "retry_delay": 10,
+      "expect_contains": [
+        "18 passed, 0 failed"
+      ]
+    },
+    {
+      "name": "exercise solution",
+      "cwd": "exercise/solution",
+      "cmd": "{python} cors_problems.py",
+      "expect_stdout": "'https://app.example.com': []\n'*': ['wildcard: *']\n'http://localhost:4200': ['not https: http://localhost:4200', 'local address: http://localhost:4200']\n'https://a.example.com/path': ['not an origin: https://a.example.com/path']\n'': ['no origin set']"
+    }
+  ],
+  "cleanup": [
+    {
+      "name": "remove the proxy",
+      "cwd": "code",
+      "cmd": "docker compose -p {project} down -v --remove-orphans"
+    },
+    {
+      "name": "stop the stack and delete its data",
+      "cwd": "code",
+      "cmd": "supabase stop --no-backup"
+    }
+  ],
+  "skip_lesson_check": [
+    "code/.gitignore",
+    "code/.env.example",
+    "code/docker-compose.yml",
+    "code/proxy/Caddyfile",
+    "code/supabase/config.toml",
+    "code/supabase/functions/.env.supabase.example",
+    "code/supabase/functions/.env.oidc.example",
+    "code/supabase/functions/api/deno.json",
+    "code/supabase/functions/api/index.ts",
+    "code/supabase/functions/api/config.ts",
+    "code/supabase/functions/api/problem.ts",
+    "code/supabase/functions/api/auth.ts",
+    "code/supabase/functions/api/db.ts",
+    "code/supabase/functions/api/http.ts",
+    "code/supabase/functions/api/access.ts",
+    "code/supabase/functions/api/idempotency.ts",
+    "code/supabase/functions/api/errors.ts",
+    "code/supabase/functions/api/middleware.ts",
+    "code/supabase/functions/api/routes/platform.ts",
+    "code/supabase/functions/api/routes/teams.ts",
+    "code/supabase/functions/api/routes/projects.ts",
+    "code/supabase/functions/api/routes/tasks.ts",
+    "code/supabase/functions/api/routes/comments.ts",
+    "code/supabase/functions/api/routes/audit.ts",
+    "code/supabase/migrations/20261201000100_platform_baseline.sql",
+    "code/supabase/migrations/20261201000200_api_support.sql",
+    "code/supabase/migrations/20261201000300_rls_and_exposure.sql",
+    "code/supabase/migrations/20261201000400_access_token_hook.sql",
+    "code/supabase/tests/database/01_schema.test.sql",
+    "code/supabase/tests/database/02_rls.test.sql",
+    "code/supabase/seed.sql",
+    "code/scripts/supabase_env.py",
+    "code/scripts/create_fixture_users.py",
+    "code/scripts/inspect_token.py",
+    "code/scripts/make_signing_key.py",
+    "code/scripts/use_mode.py",
+    "code/scripts/conformance.py",
+    "code/scripts/conformance_supabase.py",
+    "code/scripts/check_clients.py",
+    "code/clients/angular/environment.ts",
+    "code/clients/react/.env.example",
+    "code/clients/flutter/dev.json",
+    "code/clients/flutter/usb.json",
+    "code/clients/desktop/set-env.ps1",
+    "code/clients/desktop/set-env.sh"
+  ]
+}

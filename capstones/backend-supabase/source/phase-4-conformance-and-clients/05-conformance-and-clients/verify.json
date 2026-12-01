@@ -1,0 +1,137 @@
+{
+  "requires": [
+    "docker",
+    "supabase",
+    "python",
+    "curl"
+  ],
+  "exclusive": "supabase",
+  "steps": [
+    {
+      "name": "container engine",
+      "cwd": "code",
+      "cmd": "docker info"
+    },
+    {
+      "name": "signing key for local Auth",
+      "cwd": "code",
+      "cmd": "{python} scripts/make_signing_key.py",
+      "expect_contains": [
+        "ES256 key"
+      ]
+    },
+    {
+      "name": "function environment (Supabase Auth mode)",
+      "cwd": "code",
+      "cmd": "{python} scripts/use_mode.py supabase",
+      "expect_contains": [
+        "mode supabase"
+      ]
+    },
+    {
+      "name": "start the local stack",
+      "cwd": "code",
+      "cmd": "supabase start",
+      "timeout": 1500
+    },
+    {
+      "name": "fixture users",
+      "cwd": "code",
+      "cmd": "{python} scripts/create_fixture_users.py",
+      "expect_contains": [
+        "fixture users ready: 3"
+      ]
+    },
+    {
+      "name": "start the proxy on 127.0.0.1:8000",
+      "cwd": "code",
+      "cmd": "docker compose -p {project} up -d --wait",
+      "timeout": 300
+    },
+    {
+      "name": "identity checks",
+      "cwd": "code",
+      "cmd": "{python} scripts/conformance_supabase.py --identity-only",
+      "retries": 12,
+      "retry_delay": 5,
+      "expect_contains": [
+        "3 passed, 0 failed"
+      ]
+    },
+    {
+      "name": "all 18 conformance checks",
+      "cwd": "code",
+      "cmd": "{python} scripts/conformance_supabase.py",
+      "retries": 6,
+      "retry_delay": 10,
+      "expect_contains": [
+        "18 passed, 0 failed"
+      ]
+    },
+    {
+      "name": "client configuration",
+      "cwd": "code",
+      "cmd": "{python} scripts/check_clients.py",
+      "expect_contains": [
+        "12 passed, 0 failed"
+      ]
+    },
+    {
+      "name": "exercise solution",
+      "cwd": "exercise/solution",
+      "cmd": "{python} cors_rule.py",
+      "expect_stdout": "None {} 403\nhttp://localhost:4200 {'Access-Control-Allow-Origin': 'http://localhost:4200', 'Vary': 'Origin'} 204\nhttp://localhost:5173 {'Access-Control-Allow-Origin': 'http://localhost:5173', 'Vary': 'Origin'} 204\nhttp://evil.example {} 403\nhttp://localhost:4200.evil.example {} 403"
+    }
+  ],
+  "cleanup": [
+    {
+      "name": "remove the proxy",
+      "cwd": "code",
+      "cmd": "docker compose -p {project} down -v --remove-orphans"
+    },
+    {
+      "name": "stop the stack and delete its data",
+      "cwd": "code",
+      "cmd": "supabase stop --no-backup"
+    }
+  ],
+  "skip_lesson_check": [
+    "code/.gitignore",
+    "code/.env.example",
+    "code/docker-compose.yml",
+    "code/proxy/Caddyfile",
+    "code/supabase/config.toml",
+    "code/supabase/functions/.env.supabase.example",
+    "code/supabase/functions/.env.oidc.example",
+    "code/supabase/functions/api/deno.json",
+    "code/supabase/functions/api/index.ts",
+    "code/supabase/functions/api/config.ts",
+    "code/supabase/functions/api/problem.ts",
+    "code/supabase/functions/api/auth.ts",
+    "code/supabase/functions/api/db.ts",
+    "code/supabase/functions/api/http.ts",
+    "code/supabase/functions/api/access.ts",
+    "code/supabase/functions/api/idempotency.ts",
+    "code/supabase/functions/api/middleware.ts",
+    "code/supabase/functions/api/errors.ts",
+    "code/supabase/functions/api/routes/platform.ts",
+    "code/supabase/functions/api/routes/teams.ts",
+    "code/supabase/functions/api/routes/projects.ts",
+    "code/supabase/functions/api/routes/tasks.ts",
+    "code/supabase/functions/api/routes/comments.ts",
+    "code/supabase/functions/api/routes/audit.ts",
+    "code/supabase/migrations/20261201000100_platform_baseline.sql",
+    "code/supabase/migrations/20261201000200_api_support.sql",
+    "code/supabase/migrations/20261201000300_rls_and_exposure.sql",
+    "code/supabase/migrations/20261201000400_access_token_hook.sql",
+    "code/supabase/tests/database/01_schema.test.sql",
+    "code/supabase/tests/database/02_rls.test.sql",
+    "code/supabase/seed.sql",
+    "code/scripts/supabase_env.py",
+    "code/scripts/create_fixture_users.py",
+    "code/scripts/inspect_token.py",
+    "code/scripts/make_signing_key.py",
+    "code/scripts/use_mode.py",
+    "code/scripts/conformance.py"
+  ]
+}

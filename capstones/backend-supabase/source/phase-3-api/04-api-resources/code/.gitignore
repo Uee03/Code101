@@ -1,0 +1,7 @@
+.env
+supabase/.env
+supabase/functions/.env
+supabase/signing_keys.json
+supabase/.branches
+supabase/.temp
+*.log

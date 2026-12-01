@@ -1,0 +1,75 @@
+#:schema https://supabase.com/schemas/config/v1.json
+# Tasks and Teams on Supabase: local stack for Supabase CLI 3.x.
+# Ports: API gateway 54321, database 54322, Studio 54323. They do not clash with 8000 (contract API), 8180 (Keycloak) or 5432 (platform Postgres).
+project_id = "tasksteams-supabase"
+
+[api]
+enabled = true
+port = 54321
+# Only `public` is exposed through the Data API (PostgREST). Nothing in it is reachable until a GRANT and a policy allow it (chapter 02).
+schemas = ["public"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[db]
+port = 54322
+shadow_port = 54320
+# The same major version as the platform's Postgres 17.
+major_version = 17
+
+[db.migrations]
+enabled = true
+
+[db.seed]
+enabled = true
+sql_paths = ["./seed.sql"]
+
+[studio]
+enabled = true
+port = 54323
+api_url = "http://127.0.0.1"
+
+# The contract needs the database and, from chapter 02, Auth and the Edge Runtime. Everything else stays off.
+[local_smtp]
+enabled = false
+
+[realtime]
+enabled = false
+
+[storage]
+enabled = false
+
+[analytics]
+enabled = false
+
+[auth]
+enabled = true
+site_url = "http://localhost:4200"
+additional_redirect_urls = []
+# Five minutes, like the Keycloak realm of the platform.
+jwt_expiry = 300
+# Pin the issuer so the API can compare it exactly: <API URL>/auth/v1.
+jwt_issuer = "http://127.0.0.1:54321/auth/v1"
+# Asymmetric signing key (ES256) so the API verifies tokens with public keys only. DO NOT commit this file.
+signing_keys_path = "./signing_keys.json"
+# Users are created by the admin API (scripts/create_fixture_users.py); nobody can sign up on their own.
+enable_signup = false
+enable_anonymous_sign_ins = false
+enable_refresh_token_rotation = true
+refresh_token_reuse_interval = 10
+minimum_password_length = 8
+
+# Adds the `roles` and `scope` claims to every access token.
+[auth.hook.custom_access_token]
+enabled = true
+uri = "pg-functions://postgres/public/custom_access_token_hook"
+
+# The API is one Edge Function (functions/api). It verifies the token itself and answers 401 as problem details,
+# so the gateway's own JWT check is off for it.
+[edge_runtime]
+enabled = true
+policy = "per_worker"
+deno_version = 2
+
+[functions.api]
+verify_jwt = false

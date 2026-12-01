@@ -1,0 +1,43 @@
+#:schema https://supabase.com/schemas/config/v1.json
+# Tasks and Teams on Supabase: local stack for Supabase CLI 3.x.
+# Ports: API gateway 54321, database 54322, Studio 54323. They do not clash with 8000 (contract API), 8180 (Keycloak) or 5432 (platform Postgres).
+project_id = "tasksteams-supabase"
+
+[api]
+enabled = true
+port = 54321
+# Only `public` is exposed through the Data API (PostgREST). Nothing in it is reachable until a GRANT and a policy allow it (chapter 02).
+schemas = ["public"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[db]
+port = 54322
+shadow_port = 54320
+# The same major version as the platform's Postgres 17.
+major_version = 17
+
+[db.migrations]
+enabled = true
+
+[db.seed]
+enabled = true
+sql_paths = ["./seed.sql"]
+
+[studio]
+enabled = true
+port = 54323
+api_url = "http://127.0.0.1"
+
+# The contract needs the database and, from chapter 02, Auth and the Edge Runtime. Everything else stays off.
+[local_smtp]
+enabled = false
+
+[realtime]
+enabled = false
+
+[storage]
+enabled = false
+
+[analytics]
+enabled = false

@@ -1,0 +1,43 @@
+{
+	admin off
+	auto_https off
+}
+
+:8000 {
+	respond /_proxy/health "ok" 200
+
+	# Browser origins that may call the API. Everything else gets no CORS headers.
+	@allowed_origin header_regexp origin Origin ^http://localhost:(4200|5173)$
+	@preflight {
+		method OPTIONS
+		header_regexp origin Origin ^http://localhost:(4200|5173)$
+	}
+
+	handle @preflight {
+		header Access-Control-Allow-Origin "{http.request.header.Origin}"
+		header Access-Control-Allow-Methods "GET, POST, PUT, PATCH, DELETE"
+		header Access-Control-Allow-Headers "Authorization, Content-Type, If-Match, If-None-Match, Idempotency-Key"
+		header Access-Control-Max-Age "600"
+		header Vary "Origin"
+		respond 204
+	}
+
+	handle {
+		header @allowed_origin {
+			>Access-Control-Allow-Origin "{http.request.header.Origin}"
+			>Access-Control-Expose-Headers "ETag, Location, RateLimit-Limit, RateLimit-Remaining, RateLimit-Reset, Retry-After, Idempotent-Replayed"
+			>Vary "Origin"
+		}
+		# /health -> /functions/v1/api/health, /v1/me -> /functions/v1/api/v1/me (the query string is kept)
+		uri prefix /functions/v1/api
+		reverse_proxy host.docker.internal:54321 {
+			# The local gateway adds "Access-Control-Allow-Origin: *"; the allow-list above replaces it.
+			header_down -Access-Control-Allow-Origin
+			header_down -Access-Control-Allow-Methods
+			header_down -Access-Control-Allow-Headers
+			header_down -Access-Control-Allow-Credentials
+			header_down -Access-Control-Expose-Headers
+			header_down -Access-Control-Max-Age
+		}
+	}
+}

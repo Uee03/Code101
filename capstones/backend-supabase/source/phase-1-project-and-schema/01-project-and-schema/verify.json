@@ -1,0 +1,52 @@
+{
+  "requires": [
+    "docker",
+    "supabase",
+    "python"
+  ],
+  "exclusive": "supabase",
+  "steps": [
+    {
+      "name": "container engine",
+      "cwd": "code",
+      "cmd": "docker info"
+    },
+    {
+      "name": "cli version",
+      "cwd": "code",
+      "cmd": "supabase --version"
+    },
+    {
+      "name": "start the local stack (migrations and seed run on the first start)",
+      "cwd": "code",
+      "cmd": "supabase start",
+      "timeout": 1500
+    },
+    {
+      "name": "database tests",
+      "cwd": "code",
+      "cmd": "supabase test db",
+      "expect_contains": [
+        "Result: PASS"
+      ]
+    },
+    {
+      "name": "exercise solution",
+      "cwd": "exercise/solution",
+      "cmd": "{python} migration_order.py",
+      "expect_stdout": "good: []\nbad: ['bad name: 2026-12-01_notes.sql', 'duplicate version: 20261201000200', 'out of order: 20261201000100_platform_baseline.sql']"
+    }
+  ],
+  "cleanup": [
+    {
+      "name": "stop the stack and delete its data",
+      "cwd": "code",
+      "cmd": "supabase stop --no-backup"
+    }
+  ],
+  "skip_lesson_check": [
+    "code/.gitignore",
+    "code/supabase/migrations/20261201000100_platform_baseline.sql",
+    "code/supabase/seed.sql"
+  ]
+}

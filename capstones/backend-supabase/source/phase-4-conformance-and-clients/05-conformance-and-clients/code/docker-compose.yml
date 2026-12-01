@@ -1,0 +1,27 @@
+name: tasksteams-supabase
+
+# One small container in front of the Supabase gateway: the contract's base URL is http://localhost:8000
+# and its paths are /health and /v1/..., while Supabase serves the function under /functions/v1/api/....
+services:
+  proxy:
+    image: caddy:2.11.9-alpine
+    user: "65532:65532"
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - ./proxy/Caddyfile:/etc/caddy/Caddyfile:ro
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    read_only: true
+    tmpfs:
+      - /data
+      - /config
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8000/_proxy/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 10

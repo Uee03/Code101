@@ -1,0 +1,73 @@
+{
+  "requires": [
+    "docker",
+    "supabase",
+    "python"
+  ],
+  "exclusive": "supabase",
+  "steps": [
+    {
+      "name": "container engine",
+      "cwd": "code",
+      "cmd": "docker info"
+    },
+    {
+      "name": "generate a local signing key into supabase/signing_keys.json",
+      "cwd": "code",
+      "cmd": "{python} scripts/make_signing_key.py",
+      "expect_contains": [
+        "ES256 key"
+      ]
+    },
+    {
+      "name": "start the local stack",
+      "cwd": "code",
+      "cmd": "supabase start",
+      "timeout": 1500
+    },
+    {
+      "name": "database tests (schema and row level security)",
+      "cwd": "code",
+      "cmd": "supabase test db",
+      "expect_contains": [
+        "Result: PASS"
+      ]
+    },
+    {
+      "name": "fixture users",
+      "cwd": "code",
+      "cmd": "{python} scripts/create_fixture_users.py",
+      "expect_contains": [
+        "fixture users ready: 3"
+      ]
+    },
+    {
+      "name": "token for bob",
+      "cwd": "code",
+      "cmd": "{python} scripts/inspect_token.py --user bob",
+      "expect_contains": [
+        "all parity checks passed"
+      ]
+    },
+    {
+      "name": "exercise solution",
+      "cwd": "exercise/solution",
+      "cmd": "{python} rls_matrix.py",
+      "expect_stdout": "alice sees team 1: True\nbob sees team 1: True\nbob sees team 3: False\nanonymous sees team 1: False\nbob writes tasks through the Data API: False"
+    }
+  ],
+  "cleanup": [
+    {
+      "name": "stop the stack and delete its data",
+      "cwd": "code",
+      "cmd": "supabase stop --no-backup"
+    }
+  ],
+  "skip_lesson_check": [
+    "code/.gitignore",
+    "code/supabase/migrations/20261201000100_platform_baseline.sql",
+    "code/supabase/migrations/20261201000200_api_support.sql",
+    "code/supabase/tests/database/01_schema.test.sql",
+    "code/supabase/seed.sql"
+  ]
+}
