@@ -1,0 +1,20 @@
+<h1>Task dashboard</h1>
+
+<label for="status-filter">Show</label>
+<select id="status-filter" #statusFilter (change)="select(statusFilter.value)">
+  <option value="all">All tasks</option>
+  @for (status of statuses; track status) {
+    <option [value]="status">{{ status }}</option>
+  }
+</select>
+<p aria-live="polite">Showing {{ visible().length }} of {{ tasks().length }} tasks.</p>
+
+<ul class="task-list">
+  @for (task of visible(); track task.id) {
+    <li>{{ task.id }}: {{ task.title }} ({{ task.status }})</li>
+  }
+</ul>
+
+<!-- TODO 1: wrap the chart in a @defer block that loads when it enters the viewport and prefetches when the browser is idle. -->
+<!-- TODO 2: add a @placeholder (minimum 200ms) and a @loading (minimum 300ms) block, both with class "chart-placeholder", so the page does not jump when the chart appears. -->
+<app-status-chart [counts]="counts()" />

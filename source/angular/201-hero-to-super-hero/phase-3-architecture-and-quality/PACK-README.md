@@ -1,6 +1,6 @@
 # Angular 201, Phase 3: Architecture and quality
 
-Source pack for lessons 07 to 10. Status: written, not yet run (see `tutorials/angular/_STATE.md`). Trust your tool's real output over the lesson text and report differences.
+Source pack for lessons 07 to 10. Status: written, not yet run (see `tutorials/angular/_STATE-201.md`). Trust your tool's real output over the lesson text and report differences.
 
 | Folder | Lesson | Status | You build |
 |--------|--------|--------|-----------|

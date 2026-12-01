@@ -1,0 +1,5 @@
+{
+  "initialJsGzipBytes": 250000,
+  "lazyChunkGzipBytes": 100000,
+  "mustBeLazy": ["src/ReportPanel.tsx"]
+}

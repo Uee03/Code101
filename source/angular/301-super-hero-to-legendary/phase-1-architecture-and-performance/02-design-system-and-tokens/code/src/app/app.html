@@ -1,0 +1,26 @@
+<main>
+  <h1>Design system gallery</h1>
+  <ds-theme-switcher />
+
+  <ds-card heading="Buttons">
+    <div class="row">
+      <button dsButton type="button">Primary</button>
+      <button dsButton variant="secondary" type="button">Secondary</button>
+      <button dsButton variant="danger" type="button">Delete</button>
+      <button dsButton type="button" disabled>Disabled</button>
+    </div>
+  </ds-card>
+
+  <ds-card heading="Badges">
+    <div class="row">
+      <ds-badge>Info</ds-badge>
+      <ds-badge tone="success">Done</ds-badge>
+      <ds-badge tone="warning">Blocked</ds-badge>
+      <ds-badge tone="danger">Failed</ds-badge>
+    </div>
+  </ds-card>
+
+  <ds-card heading="A card one level deeper" [level]="3">
+    <p>The caller chooses the heading level so the page outline stays correct.</p>
+  </ds-card>
+</main>

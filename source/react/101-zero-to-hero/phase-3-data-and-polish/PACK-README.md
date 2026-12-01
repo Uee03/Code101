@@ -1,6 +1,6 @@
 # React 101, Phase 3: Data and polish
 
-Source pack for lessons 09 to 12. **Status: written, not yet run.** The code was prepared by reading the code and the official documentation; no install, build or browser check has been executed yet (see `tutorials/react/_STATE.md`). If something behaves differently from the lesson, trust what you see and report it.
+Source pack for lessons 09 to 12. **Status: written, not yet run.** The code was prepared by reading the code and the official documentation; no install, build or browser check has been executed yet (see `tutorials/react/_STATE-101.md`). If something behaves differently from the lesson, trust what you see and report it.
 
 | Folder | Lesson | You build |
 |---|---|---|

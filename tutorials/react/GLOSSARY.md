@@ -42,3 +42,44 @@
 | Accessible name | 201.09 | The text assistive technology reads for a control (label, `aria-label`) |
 | Infinite query | 201.10 | `useInfiniteQuery`: pages joined by `nextCursor`, loaded with "Load more" |
 | If-Match / 412 | 201.10 | Request header with the version being changed; the server answers 412 when it is stale |
+| Feature slice | 301.01 | A folder that owns one feature end to end and is used only through its `index.ts` |
+| Public API (of a module) | 301.01 | The names a module exports on purpose; everything else is private |
+| Barrel file | 301.01 | An `index.ts` that re-exports names from other files; keep it small and explicit |
+| Boundary lint | 301.01 | An ESLint rule (`no-restricted-imports`) that makes a forbidden import fail the build |
+| npm workspace | 301.02 | Several packages in one repository, installed once and linked to each other (`"workspaces"`) |
+| Package `exports` map | 301.02 | The `exports` field of `package.json`: the only paths another package may import |
+| Peer dependency | 301.02 | A dependency the library expects the app to provide (for example React), so there is one copy |
+| Design token | 301.02 | A named design decision (colour, space, size) stored as data and turned into CSS variables |
+| Contrast ratio | 301.02 | WCAG number comparing text and background brightness: at least 4.5 for normal text, 3 for borders and focus rings |
+| Dependency confusion | 301.02 | Installing a public package with the same name as an internal one |
+| Layered checks | 301.03 | Types, lint, a runtime audit and manual checks, each catching what the others miss |
+| axe-core | 301.03 | A library that audits the rendered page against WCAG rules and lists violations |
+| Visually hidden | 301.03 | CSS that hides text from the screen but keeps it for assistive technology |
+| Micro-frontend | 301.04 | A part of a page built and deployed by another team and loaded at run time |
+| Module Federation (host, remote) | 301.04 | A way to load separately built code at run time; the host loads what a remote exposes |
+| Shared singleton | 301.04 | A dependency forced to exist once across host and remotes (React must be one) |
+| React Compiler | 301.05 | A build-time tool that adds memoization to components that follow the Rules of React |
+| Transition | 301.05 | A low-priority update (`startTransition`, `useTransition`) that can be interrupted by urgent work |
+| Virtualization | 301.06 | Rendering only the rows that are visible (plus a few extra) of a long list |
+| Initial vs lazy JavaScript | 301.06 | Initial: needed before the page works; lazy: loaded later through `import()` |
+| Bundle budget | 301.06 | A size limit enforced by a command that fails the build |
+| Server-side rendering (SSR) | 301.07 | Rendering components to HTML on a server so the first paint has content |
+| Hydration | 301.07 | React attaching handlers to server HTML and checking that its own render matches |
+| Server Component | 301.07 | A component that runs only on the server; its code is not sent to the browser |
+| `'use client'` | 301.07 | Directive that marks the edge of the browser's module graph |
+| Server Function / Server Action | 301.07 | An async function marked `'use server'` that the browser can call; a public endpoint |
+| Streaming | 301.07 | Sending HTML in pieces as `Suspense` parts become ready |
+| Core Web Vitals (LCP, INP, CLS) | 301.08 | Field metrics for loading, responsiveness and visual stability |
+| Field vs lab data | 301.08 | Field: measured on real users; lab: one controlled run |
+| `traceparent` | 301.08 | W3C Trace Context header that carries a trace id from the browser to the servers |
+| Sampling / rate limit | 301.08 | Sending only a share of events, and a maximum per minute, to control cost and storms |
+| XSS | 301.09 | Cross-site scripting: attacker script running inside your page |
+| Sanitizing | 301.09 | Removing dangerous parts from HTML before inserting it (for example with DOMPurify) |
+| Content Security Policy (CSP) | 301.09 | A header that tells the browser which sources of scripts and other resources are allowed |
+| BFF (backend for frontend) | 301.09 | A small server that holds tokens and gives the browser an HttpOnly cookie |
+| Nonce (CSP) | 301.09 | A random value, new for every response, put in the CSP header and in a script tag so that exactly that inline script may run |
+| Trusted Types | 301.09 | A browser feature that lets dangerous sinks such as `innerHTML` accept only values made by a policy you wrote |
+| Lockfile / `npm ci` | 301.09 | The file that fixes the whole dependency tree, and the command that installs exactly it |
+| Provenance | 301.09 | A signed statement of which source and build produced a package (`npm audit signatures`) |
+| Codemod | 301.10 | A script that rewrites code automatically, for example for a React major upgrade |
+| Review record | 301.10 | A written go or no-go decision with findings, accepted risks, owners and a rollback plan |

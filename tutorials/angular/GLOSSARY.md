@@ -59,3 +59,34 @@
 | Compile-time i18n, locale build | 201.09 | One built app per language (`ng build --localize`). |
 | Board, optimistic move | 201.10 | Show a card in its new column at once, send `If-Match`, roll back or reload on failure. |
 | `authEnabled` flag | 201.10 | An environment switch that turns browser-side sign-in on or off; it protects nothing on the server. |
+| Feature slice, library, public API | 301.01 | A vertical product area; a folder with its own `index.ts` and path alias; the only names other code may import. |
+| Boundary rule, deep import | 301.01 | Which library type or slice may depend on which; importing a library's internal file instead of its `index.ts`. |
+| Composition root | 301.01 | The one place (the app shell) allowed to know every part and to wire them together. |
+| Design token, token tier | 301.02 | A named design value; primitive (raw), semantic (meaning) and component (private) levels of CSS custom properties. |
+| `light-dark()`, `color-scheme` | 301.02 | CSS that picks one of two colours by the element's colour scheme; the property that says light, dark or both. |
+| Core Web Vitals (LCP, INP, CLS) | 301.03 | Google's three user-experience metrics: largest paint time, interaction delay, layout shift. |
+| Lab data, field data | 301.03 | Measurements in a controlled test; measurements from real users' page loads. |
+| Performance budget | 301.03 | A size limit in `angular.json` that warns or fails the build. |
+| `@defer` trigger, `prefetch` | 301.03 | When a deferred block renders (`on viewport`, `on idle`); when its code is downloaded early. |
+| Beacon (`sendBeacon`) | 301.03 | A small POST that the browser delivers even while the page is closing. |
+| SSR, prerender (SSG), render mode | 301.04 | Rendering on the server per request; at build time; the choice per route (`Server`, `Prerender`, `Client`). |
+| Hydration, hydration mismatch | 301.04 | Attaching the app to server-rendered HTML; server and browser output that differ. |
+| Incremental hydration | 301.04 | `@defer (hydrate on ...)`: a block stays dehydrated until its trigger fires. |
+| HTTP transfer cache, event replay | 301.04 | Server HTTP responses reused by the browser; early clicks replayed after hydration. |
+| `allowedHosts` | 301.04 | The host names the SSR server accepts (other `Host` headers get a 400); protects against forged `Host` headers. |
+| Live region (`aria-live`), politeness | 301.05 | An element whose text changes are read aloud; `polite` waits, `assertive` interrupts. |
+| Focus management, native dialog | 301.05 | Deciding where focus goes after a change; the `<dialog>` element with `showModal()`. |
+| Micro frontend, shell, remote | 301.06 | Separately built and deployed applications; the host that assembles them; an application that exposes parts. |
+| Federation handle (`NativeFederationResult`) | 301.06 | The object `initFederation` resolves to; it holds `loadRemoteModule`, which the shell passes to its route table instead of using the deprecated top-level import. |
+| Native Federation, manifest, import map | 301.06 | Run-time sharing of modules without webpack; the file that lists remote addresses; a browser map from package names to URLs. |
+| Singleton, version skew | 301.06 | One shared copy of a package; shell and remote built against different versions. |
+| Observability, trace, span | 301.07 | Asking questions of a running system from its output; one user action across systems; one timed step of it. |
+| `traceparent`, OTLP | 301.07 | The W3C header that carries trace and span ids; the OpenTelemetry wire format for traces, logs and metrics. |
+| Fingerprint, redaction, source map (hidden) | 301.07 | A hash that groups the same error; removing personal data before sending; a file that maps minified code back to source, not published. |
+| CSP, nonce | 301.08 | The header that lists allowed script and style sources; a random value per response that marks allowed inline elements. |
+| Trusted Types | 301.08 | A browser feature that rejects plain strings for dangerous DOM writes. |
+| `bypassSecurityTrust*` | 301.08 | Angular calls that turn off sanitization for one value; each needs a reviewed reason. |
+| Supply chain, lockfile, exact version | 301.08 | The code you install from others; the file that pins every installed package; a version without `^` or `~`. |
+| Deprecation period, migration schematic | 301.09 | The time an API is kept but marked; code that `ng update` runs to rewrite your project. |
+| LTS, active support | 301.09 | The two 12-month stages of an Angular major: regular fixes, then critical and security fixes only. |
+| Release gate, go/no-go | 301.10 | A script of cheap exact checks that fails the build; the recorded decision to ship, with an owner and a rollback. |

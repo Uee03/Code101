@@ -1,0 +1,12 @@
+{
+  "requires": ["node", "npm", "python"],
+  "steps": [
+    { "name": "install code", "cwd": "code", "cmd": "npm install --no-audit --no-fund", "timeout": 300 },
+    { "name": "build and check budget", "cwd": "code", "cmd": "npm run build:check", "timeout": 300 },
+    { "name": "overlay starter", "cmd": "{python} -c \"import shutil; ig=shutil.ignore_patterns('node_modules','dist'); shutil.copytree('code','st',ignore=ig); shutil.copytree('exercise/starter','st',dirs_exist_ok=True)\"", "expect_stdout": "" },
+    { "name": "overlay solution", "cmd": "{python} -c \"import shutil; ig=shutil.ignore_patterns('node_modules','dist'); shutil.copytree('code','sol',ignore=ig); shutil.copytree('exercise/solution','sol',dirs_exist_ok=True)\"", "expect_stdout": "" },
+    { "name": "install solution", "cwd": "sol", "cmd": "npm install --no-audit --no-fund", "timeout": 300 },
+    { "name": "build and check solution", "cwd": "sol", "cmd": "npm run build:check", "timeout": 300 }
+  ],
+  "skip_lesson_check": ["code/.gitignore", "code/tsconfig.json", "code/tsconfig.app.json", "code/tsconfig.node.json", "code/src/main.tsx"]
+}

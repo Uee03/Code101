@@ -1,0 +1,19 @@
+.task-list {
+  max-block-size: 20rem;
+  overflow: auto;
+  margin-block: 1rem;
+  padding: 0.5rem 1.5rem;
+  border: 1px solid CanvasText;
+}
+
+.task-list li {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 1.5rem;
+}
+
+.chart-placeholder {
+  display: grid;
+  place-items: center;
+  min-block-size: 12rem;
+  border: 1px dashed CanvasText;
+}

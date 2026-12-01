@@ -1,0 +1,10 @@
+{
+  "/telemetry": {
+    "target": "http://localhost:4318",
+    "secure": false
+  },
+  "/api": {
+    "target": "http://localhost:4318",
+    "secure": false
+  }
+}

@@ -1,6 +1,6 @@
 # Angular 101, Phase 1: First app
 
-Source pack for lessons 01 to 04. **Status: written, not yet run.** The code was prepared by reading the code and the official documentation; no install, build or browser check has been executed (see `tutorials/angular/_STATE.md`). If something behaves differently from the lesson, trust what you see and report it.
+Source pack for lessons 01 to 04. **Status: written, not yet run.** The code was prepared by reading the code and the official documentation; no install, build or browser check has been executed (see `tutorials/angular/_STATE-101.md`). If something behaves differently from the lesson, trust what you see and report it.
 
 | Folder | Lesson | You build |
 |--------|--------|-----------|

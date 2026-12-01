@@ -1,0 +1,13 @@
+{
+  "name": "design-system-lab",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "workspaces": ["packages/*", "apps/*"],
+  "scripts": {
+    "tokens": "npm run build -w @code101/tokens",
+    "contrast": "npm run contrast -w @code101/tokens",
+    "dev": "npm run tokens && npm run dev -w @code101/web",
+    "build": "npm run tokens && npm run build -w @code101/web"
+  }
+}

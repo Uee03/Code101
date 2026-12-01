@@ -1,0 +1,9 @@
+<header>
+  <nav aria-label="Main">
+    <a routerLink="/" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{ exact: true }">Home</a>
+    <a routerLink="/tasks" routerLinkActive="active" ariaCurrentWhenActive="page">Tasks</a>
+  </nav>
+</header>
+<main>
+  <router-outlet />
+</main>

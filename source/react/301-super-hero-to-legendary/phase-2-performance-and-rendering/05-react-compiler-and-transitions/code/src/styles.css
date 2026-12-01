@@ -1,0 +1,39 @@
+:root {
+  color-scheme: light dark;
+  font-family: system-ui, sans-serif;
+}
+
+main {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+fieldset {
+  margin: 1rem 0;
+}
+
+input[type='text'],
+#filter {
+  font: inherit;
+  padding: 0.4rem;
+}
+
+button {
+  font: inherit;
+  padding: 0.4rem 0.8rem;
+}
+
+.results {
+  max-height: 20rem;
+  overflow: auto;
+  margin: 1rem 0;
+  padding: 0.5rem 1rem 0.5rem 2rem;
+  border: 1px solid #6b7785;
+  border-radius: 0.5rem;
+}
+
+:focus-visible {
+  outline: 3px solid light-dark(#0759aa, #8ec5ff);
+  outline-offset: 2px;
+}

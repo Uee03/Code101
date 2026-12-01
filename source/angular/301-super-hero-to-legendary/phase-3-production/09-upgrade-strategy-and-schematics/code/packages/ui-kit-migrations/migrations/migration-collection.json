@@ -1,0 +1,10 @@
+{
+  "$schema": "../../../node_modules/@angular-devkit/schematics/collection-schema.json",
+  "schematics": {
+    "rename-badge-status": {
+      "version": "2.0.0",
+      "description": "Rename the status input of kit-badge to state in HTML templates",
+      "factory": "./rename-badge-status/index#renameBadgeStatus"
+    }
+  }
+}

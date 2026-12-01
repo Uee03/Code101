@@ -1,0 +1,53 @@
+{
+  "requires": [
+    "node",
+    "npm"
+  ],
+  "steps": [
+    {
+      "name": "install code (creates package-lock.json)",
+      "cwd": "code",
+      "cmd": "npm install --no-audit --no-fund",
+      "timeout": 900
+    },
+    {
+      "name": "release gate on the finished project",
+      "cwd": "code",
+      "cmd": "npm run gate",
+      "expect_contains": [
+        "Release gate: 12 passed, 0 failed, 1 skipped."
+      ]
+    },
+    {
+      "name": "build code (runs the gate first)",
+      "cwd": "code",
+      "cmd": "npm run build",
+      "timeout": 900
+    },
+    {
+      "name": "overlay starter",
+      "cmd": "{python} -c \"import shutil; ig=shutil.ignore_patterns('node_modules','.angular','dist'); shutil.copytree('code','st',ignore=ig); shutil.copytree('exercise/starter','st',dirs_exist_ok=True); shutil.copy('code/package-lock.json','st/package-lock.json')\"",
+      "expect_stdout": ""
+    },
+    {
+      "name": "the flawed starter must fail the gate",
+      "cwd": "st",
+      "cmd": "node tools/release-gate.mjs",
+      "expect_exit": 1
+    },
+    {
+      "name": "overlay solution",
+      "cmd": "{python} -c \"import shutil; ig=shutil.ignore_patterns('node_modules','.angular','dist'); shutil.copytree('code','sol',ignore=ig); shutil.copytree('exercise/solution','sol',dirs_exist_ok=True); shutil.copy('code/package-lock.json','sol/package-lock.json')\"",
+      "expect_stdout": ""
+    },
+    {
+      "name": "the solution passes the gate",
+      "cwd": "sol",
+      "cmd": "node tools/release-gate.mjs",
+      "expect_contains": [
+        "Release gate: 12 passed, 0 failed, 1 skipped."
+      ]
+    }
+  ],
+  "skip_lesson_check": []
+}

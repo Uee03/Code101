@@ -1,0 +1,32 @@
+{
+  "requires": ["node", "python"],
+  "steps": [
+    {
+      "name": "scan legacy samples",
+      "cwd": "code",
+      "cmd": "node scripts/scan.mjs samples/legacy --rules upgrade",
+      "expect_exit": 1,
+      "expect_stdout": "FancyInput.jsx:3 [info] react19-forward-ref: ref is a normal prop in React 19: forwardRef still works, plan to remove it\nFocus.jsx:6 [error] react19-find-dom-node: findDOMNode was removed: use a ref\nFocus.jsx:10 [error] react19-string-ref: String refs were removed: use a ref object or a callback ref\nGreeting.jsx:2 [error] react19-prop-types: propTypes are ignored in React 19: use TypeScript types\nGreeting.jsx:8 [error] react19-prop-types: propTypes are ignored in React 19: use TypeScript types\nGreeting.jsx:9 [error] react19-default-props: defaultProps on function components was removed: use default parameter values\nflush.js:1 [error] react19-test-utils: act moved: import { act } from 'react' (the other test-utils functions were removed)\nindex.jsx:5 [error] react19-render: ReactDOM.render and ReactDOM.hydrate were removed in React 19: use createRoot or hydrateRoot\n8 findings in 5 files (error: 7, info: 1)"
+    },
+    {
+      "name": "scan flawed samples",
+      "cwd": "code",
+      "cmd": "node scripts/scan.mjs samples/flawed --rules review",
+      "expect_exit": 1,
+      "expect_stdout": "package.json:5 [error] L09-unpinned-dependency: Dependencies must be exact versions (lesson 09)\npackage.json:7 [error] L09-unpinned-dependency: Dependencies must be exact versions (lesson 09)\nsrc/Notes.tsx:2 [error] L09-raw-html: dangerouslySetInnerHTML without a sanitizer in the file (lesson 09)\nsrc/Row.tsx:3 [error] L03-clickable-div: A div with onClick is not keyboard accessible: use a button (lesson 03)\nsrc/Row.tsx:5 [error] L03-img-alt: An img needs an alt attribute, empty if decorative (lesson 03)\nsrc/auth.ts:2 [error] L09-token-storage: A token in web storage can be read by any injected script (lesson 09)\nsrc/auth.ts:6 [error] L09-token-in-url: A token in a URL ends up in history and logs (lesson 09)\nsrc/config.ts:1 [error] L09-secret-in-env: VITE_ variables are shipped to every visitor: no secrets (lesson 09)\nsrc/features/tasks/TaskList.tsx:1 [error] L01-deep-import: Import a feature only through its index.ts (lesson 01)\nsrc/features/tasks/TaskList.tsx:1 [error] L01-cross-feature: Features must not import each other (lesson 01)\nsrc/swallow.ts:5 [warn] L08-swallowed-error: An empty catch hides errors: report or handle them (lesson 08)\nvite.config.ts:1 [error] L09-unsafe-inline: A CSP with 'unsafe-inline' or 'unsafe-eval' weakens script protection (lesson 09)\n12 findings in 8 files (error: 11, warn: 1)"
+    },
+    {
+      "name": "overlay solution",
+      "cmd": "{python} -c \"import shutil; shutil.copytree('code','sol'); shutil.copytree('exercise/solution','sol',dirs_exist_ok=True)\"",
+      "expect_stdout": ""
+    },
+    {
+      "name": "scan legacy samples with the extra rule",
+      "cwd": "sol",
+      "cmd": "node scripts/scan.mjs samples/legacy --rules upgrade",
+      "expect_exit": 1,
+      "expect_contains": ["Factory.jsx:3 [error] react19-create-factory: createFactory was removed: use JSX", "9 findings in 6 files (error: 8, info: 1)"]
+    }
+  ],
+  "skip_lesson_check": ["code/.gitignore"]
+}

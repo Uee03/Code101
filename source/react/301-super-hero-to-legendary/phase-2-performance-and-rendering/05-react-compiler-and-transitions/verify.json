@@ -1,0 +1,14 @@
+{
+  "requires": ["node", "npm", "python"],
+  "steps": [
+    { "name": "install code", "cwd": "code", "cmd": "npm install --no-audit --no-fund", "timeout": 300 },
+    { "name": "lint code", "cwd": "code", "cmd": "npm run lint", "timeout": 120 },
+    { "name": "build with compiler", "cwd": "code", "cmd": "npm run build", "timeout": 300 },
+    { "name": "build without compiler", "cwd": "code", "cmd": "npm run build:nocompiler", "timeout": 300 },
+    { "name": "overlay solution", "cmd": "{python} -c \"import shutil; ig=shutil.ignore_patterns('node_modules','dist','dist-nocompiler'); shutil.copytree('code','sol',ignore=ig); shutil.copytree('exercise/solution','sol',dirs_exist_ok=True)\"", "expect_stdout": "" },
+    { "name": "install solution", "cwd": "sol", "cmd": "npm install --no-audit --no-fund", "timeout": 300 },
+    { "name": "lint solution", "cwd": "sol", "cmd": "npm run lint", "timeout": 120 },
+    { "name": "build solution", "cwd": "sol", "cmd": "npm run build", "timeout": 300 }
+  ],
+  "skip_lesson_check": ["code/tsconfig.json", "code/tsconfig.app.json", "code/tsconfig.node.json", "code/src/main.tsx"]
+}

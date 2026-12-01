@@ -1,6 +1,6 @@
 # Angular 101, Phase 3: Data and polish
 
-Source pack for lessons 09 to 12. **Status: written, not yet run** (see `tutorials/angular/_STATE.md`). Trust your tool's real output over the lesson text and report differences.
+Source pack for lessons 09 to 12. **Status: written, not yet run** (see `tutorials/angular/_STATE-101.md`). Trust your tool's real output over the lesson text and report differences.
 
 | Folder | Lesson | You build |
 |--------|--------|-----------|

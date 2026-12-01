@@ -1,6 +1,6 @@
 # React 201, Phase 1: Hooks and state
 
-Source pack for lessons 01 to 03. **Status: written, not yet run.** Prepared by reading the code and the official documentation; nothing has been installed, built or opened in a browser (see `tutorials/react/_STATE.md`).
+Source pack for lessons 01 to 03. **Status: written, not yet run.** Prepared by reading the code and the official documentation; nothing has been installed, built or opened in a browser (see `tutorials/react/_STATE-201.md`).
 
 | Folder | Lesson | You build |
 |---|---|---|

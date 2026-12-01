@@ -1,0 +1,13 @@
+{
+  "requires": ["node", "npm", "python"],
+  "steps": [
+    { "name": "install code", "cwd": "code", "cmd": "npm install --no-audit --no-fund", "timeout": 300 },
+    { "name": "contrast check", "cwd": "code", "cmd": "npm run contrast", "timeout": 60 },
+    { "name": "build code", "cwd": "code", "cmd": "npm run build", "timeout": 300 },
+    { "name": "check build output", "cwd": "code", "cmd": "{python} -c \"import os; assert os.path.exists('apps/web/dist/index.html') and os.path.exists('packages/tokens/dist/tokens.css')\"", "expect_stdout": "" },
+    { "name": "overlay solution", "cmd": "{python} -c \"import shutil; ig=shutil.ignore_patterns('node_modules','dist'); shutil.copytree('code','sol',ignore=ig); shutil.copytree('exercise/solution','sol',dirs_exist_ok=True)\"", "expect_stdout": "" },
+    { "name": "install solution", "cwd": "sol", "cmd": "npm install --no-audit --no-fund", "timeout": 300 },
+    { "name": "contrast solution", "cwd": "sol", "cmd": "npm run contrast", "timeout": 60 }
+  ],
+  "skip_lesson_check": ["code/.gitignore", "code/apps/web/tsconfig.json", "code/apps/web/tsconfig.app.json", "code/apps/web/tsconfig.node.json", "code/apps/web/src/main.tsx"]
+}

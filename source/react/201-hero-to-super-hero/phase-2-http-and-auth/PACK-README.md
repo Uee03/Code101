@@ -1,6 +1,6 @@
 # React 201, Phase 2: HTTP and auth
 
-Source pack for lessons 04 to 06. **Status: written, not yet run.** Prepared by reading the code and the official documentation; nothing has been installed, built or opened in a browser (see `tutorials/react/_STATE.md`).
+Source pack for lessons 04 to 06. **Status: written, not yet run.** Prepared by reading the code and the official documentation; nothing has been installed, built or opened in a browser (see `tutorials/react/_STATE-201.md`).
 
 | Folder | Lesson | You build |
 |---|---|---|

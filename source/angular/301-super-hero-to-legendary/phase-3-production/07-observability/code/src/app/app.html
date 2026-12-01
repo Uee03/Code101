@@ -1,0 +1,11 @@
+<main>
+  <h1>Observability lab</h1>
+  <p>Press a button, then look at the collector terminal.</p>
+  <div class="row">
+    <button type="button" (click)="load('/api/tasks')">Load tasks</button>
+    <button type="button" (click)="load('/api/slow')">Slow request</button>
+    <button type="button" (click)="load('/api/fail')">Failing request</button>
+    <button type="button" (click)="crash()">Throw an error</button>
+  </div>
+  <p aria-live="polite">{{ result() }}</p>
+</main>

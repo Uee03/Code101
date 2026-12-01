@@ -1,0 +1,24 @@
+<h1>Task dashboard</h1>
+
+<label for="status-filter">Show</label>
+<select id="status-filter" #statusFilter (change)="select(statusFilter.value)">
+  <option value="all">All tasks</option>
+  @for (status of statuses; track status) {
+    <option [value]="status">{{ status }}</option>
+  }
+</select>
+<p aria-live="polite">Showing {{ visible().length }} of {{ tasks().length }} tasks.</p>
+
+<ul class="task-list">
+  @for (task of visible(); track task.id) {
+    <li>{{ task.id }}: {{ task.title }} ({{ task.status }})</li>
+  }
+</ul>
+
+@defer (on viewport; prefetch on idle) {
+  <app-status-chart [counts]="counts()" />
+} @placeholder (minimum 200ms) {
+  <div class="chart-placeholder">The chart loads when this box scrolls into view.</div>
+} @loading (minimum 300ms) {
+  <div class="chart-placeholder">Loading the chart...</div>
+}

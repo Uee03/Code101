@@ -1,0 +1,9 @@
+{
+  "name": "@code101/ui-kit-migrations",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Migrations for the code101 UI kit (teaching package)",
+  "ng-update": {
+    "migrations": "./migrations/migration-collection.json"
+  }
+}

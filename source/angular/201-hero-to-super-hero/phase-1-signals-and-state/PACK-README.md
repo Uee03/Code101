@@ -1,6 +1,6 @@
 # Angular 201, Phase 1: Signals and state
 
-Source pack for lessons 01 to 03. **Status: written, not yet run** (see `tutorials/angular/_STATE.md`). Trust your tool's real output over the lesson text and report differences.
+Source pack for lessons 01 to 03. **Status: written, not yet run** (see `tutorials/angular/_STATE-201.md`). Trust your tool's real output over the lesson text and report differences.
 
 | Folder | Lesson | You build |
 |--------|--------|-----------|

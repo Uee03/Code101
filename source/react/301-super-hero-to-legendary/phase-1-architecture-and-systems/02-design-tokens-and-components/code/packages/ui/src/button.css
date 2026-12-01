@@ -1,0 +1,33 @@
+.ds-button {
+  font: inherit;
+  font-size: var(--font-size-2);
+  min-block-size: 2.5rem;
+  padding: var(--space-2) var(--space-3);
+  border: 2px solid var(--color-primary);
+  border-radius: var(--radius-2);
+  cursor: pointer;
+}
+
+.ds-button--primary {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.ds-button--secondary {
+  background: transparent;
+  color: var(--color-primary);
+}
+
+.ds-button[aria-pressed='true'] {
+  text-decoration: underline;
+}
+
+.ds-button:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.ds-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}

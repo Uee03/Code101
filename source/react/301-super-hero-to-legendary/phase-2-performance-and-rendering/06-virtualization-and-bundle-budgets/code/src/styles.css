@@ -1,0 +1,51 @@
+:root {
+  color-scheme: light dark;
+  font-family: system-ui, sans-serif;
+}
+
+main {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+.scroller {
+  height: 24rem;
+  overflow: auto;
+  border: 1px solid #6b7785;
+  border-radius: 0.5rem;
+}
+
+.row {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 0.75rem;
+  border-bottom: 1px solid #6b7785;
+}
+
+.status {
+  font-size: 0.875rem;
+}
+
+button {
+  font: inherit;
+  padding: 0.4rem 0.8rem;
+}
+
+table {
+  border-collapse: collapse;
+}
+
+th,
+td {
+  border: 1px solid #6b7785;
+  padding: 0.3rem 0.6rem;
+  text-align: left;
+}
+
+:focus-visible {
+  outline: 3px solid light-dark(#0759aa, #8ec5ff);
+  outline-offset: 2px;
+}

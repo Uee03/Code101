@@ -1,0 +1,73 @@
+/* Tier 1, primitives: raw values. Components never read these directly. */
+:root {
+  --ds-white: #ffffff;
+  --ds-black: #0b1220;
+  --ds-gray-050: #f8f9fb;
+  --ds-gray-100: #eef0f3;
+  --ds-gray-500: #7a8390;
+  --ds-gray-600: #6b7380;
+  --ds-gray-900: #1f2329;
+  --ds-gray-950: #14161a;
+  --ds-blue-300: #8ec1ff;
+  --ds-blue-600: #0b5cad;
+  --ds-green-300: #8fd9a8;
+  --ds-green-700: #1b6e3c;
+  --ds-amber-300: #ffd27a;
+  --ds-amber-800: #8a4b00;
+  --ds-red-300: #ffb4ab;
+  --ds-red-700: #b3261e;
+}
+
+/* Tier 2, semantic tokens: what a value means. light-dark() picks by the element's color-scheme. */
+:root {
+  color-scheme: light dark;
+
+  --ds-color-bg: light-dark(var(--ds-white), var(--ds-gray-950));
+  --ds-color-surface: light-dark(var(--ds-gray-050), var(--ds-gray-900));
+  --ds-color-text: light-dark(var(--ds-black), var(--ds-gray-100));
+  --ds-color-border: light-dark(var(--ds-gray-500), var(--ds-gray-600));
+  --ds-color-accent: light-dark(var(--ds-blue-600), var(--ds-blue-300));
+  --ds-color-on-accent: light-dark(var(--ds-white), var(--ds-black));
+  --ds-color-focus: light-dark(var(--ds-blue-600), var(--ds-blue-300));
+
+  --ds-tone-info-bg: light-dark(var(--ds-blue-600), var(--ds-blue-300));
+  --ds-tone-info-fg: light-dark(var(--ds-white), var(--ds-black));
+  --ds-tone-success-bg: light-dark(var(--ds-green-700), var(--ds-green-300));
+  --ds-tone-success-fg: light-dark(var(--ds-white), var(--ds-black));
+  --ds-tone-warning-bg: light-dark(var(--ds-amber-800), var(--ds-amber-300));
+  --ds-tone-warning-fg: light-dark(var(--ds-white), var(--ds-black));
+  --ds-tone-danger-bg: light-dark(var(--ds-red-700), var(--ds-red-300));
+  --ds-tone-danger-fg: light-dark(var(--ds-white), var(--ds-black));
+
+  --ds-space-1: 0.25rem;
+  --ds-space-2: 0.5rem;
+  --ds-space-3: 0.75rem;
+  --ds-space-4: 1rem;
+  --ds-space-6: 1.5rem;
+  --ds-radius-1: 0.25rem;
+  --ds-radius-2: 0.5rem;
+  --ds-size-target: 2.75rem;
+  --ds-focus-width: 3px;
+  --ds-motion-fast: 120ms;
+}
+
+/* Explicit user choices. With no data-theme attribute the browser setting decides. */
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --ds-motion-fast: 0ms;
+  }
+}
+
+@media (forced-colors: active) {
+  :root {
+    --ds-color-focus: Highlight;
+  }
+}

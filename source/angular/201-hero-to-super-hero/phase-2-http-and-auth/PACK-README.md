@@ -1,6 +1,6 @@
 # Angular 201, Phase 2: HTTP and auth
 
-Source pack for lessons 04 to 06. Status: written, not yet run (see `tutorials/angular/_STATE.md`).
+Source pack for lessons 04 to 06. Status: written, not yet run (see `tutorials/angular/_STATE-201.md`).
 
 | Folder | Lesson | Status | You build |
 |--------|--------|--------|-----------|

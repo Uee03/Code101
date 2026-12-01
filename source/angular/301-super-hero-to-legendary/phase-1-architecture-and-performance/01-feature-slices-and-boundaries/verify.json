@@ -1,0 +1,53 @@
+{
+  "requires": [
+    "node",
+    "npm"
+  ],
+  "steps": [
+    {
+      "name": "install code",
+      "cwd": "code",
+      "cmd": "npm install --no-audit --no-fund",
+      "timeout": 900
+    },
+    {
+      "name": "boundary check on code",
+      "cwd": "code",
+      "cmd": "npm run check:boundaries",
+      "expect_contains": [
+        "Checked 20 files in 7 libraries: 0 violations."
+      ]
+    },
+    {
+      "name": "build code",
+      "cwd": "code",
+      "cmd": "npm run build",
+      "timeout": 900
+    },
+    {
+      "name": "overlay starter",
+      "cmd": "{python} -c \"import shutil; ig=shutil.ignore_patterns('node_modules','.angular','dist'); shutil.copytree('code','st',ignore=ig); shutil.copytree('exercise/starter','st',dirs_exist_ok=True)\"",
+      "expect_stdout": ""
+    },
+    {
+      "name": "starter must fail the boundary check",
+      "cwd": "st",
+      "cmd": "node tools/check-boundaries.mjs",
+      "expect_exit": 1
+    },
+    {
+      "name": "overlay solution",
+      "cmd": "{python} -c \"import shutil; ig=shutil.ignore_patterns('node_modules','.angular','dist'); shutil.copytree('code','sol',ignore=ig); shutil.copytree('exercise/solution','sol',dirs_exist_ok=True)\"",
+      "expect_stdout": ""
+    },
+    {
+      "name": "solution passes the boundary check",
+      "cwd": "sol",
+      "cmd": "node tools/check-boundaries.mjs",
+      "expect_contains": [
+        "0 violations."
+      ]
+    }
+  ],
+  "skip_lesson_check": []
+}

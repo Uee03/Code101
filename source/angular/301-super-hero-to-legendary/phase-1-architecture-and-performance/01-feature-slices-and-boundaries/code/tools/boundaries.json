@@ -1,0 +1,26 @@
+{
+  "app": { "type": "app", "slice": "app" },
+  "libs": {
+    "@shared/ui": { "type": "ui", "slice": "shared" },
+    "@tasks/domain": { "type": "domain", "slice": "tasks" },
+    "@tasks/data-access": { "type": "data-access", "slice": "tasks" },
+    "@tasks/ui": { "type": "ui", "slice": "tasks" },
+    "@tasks/feature-board": { "type": "feature", "slice": "tasks" },
+    "@teams/domain": { "type": "domain", "slice": "teams" },
+    "@teams/feature-list": { "type": "feature", "slice": "teams" }
+  },
+  "typeRules": {
+    "app": ["feature", "ui", "data-access", "domain"],
+    "feature": ["ui", "data-access", "domain"],
+    "ui": ["ui", "domain"],
+    "data-access": ["domain"],
+    "domain": []
+  },
+  "sliceRules": {
+    "app": ["tasks", "teams", "shared"],
+    "tasks": ["shared"],
+    "teams": ["tasks", "shared"],
+    "shared": []
+  },
+  "crossSliceTypes": ["domain"]
+}

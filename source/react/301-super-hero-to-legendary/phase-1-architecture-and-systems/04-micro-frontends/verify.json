@@ -1,0 +1,13 @@
+{
+  "requires": ["node", "npm", "python"],
+  "steps": [
+    { "name": "install remote", "cwd": "code/remote", "cmd": "npm install --no-audit --no-fund", "timeout": 300 },
+    { "name": "build remote", "cwd": "code/remote", "cmd": "npm run build", "timeout": 300 },
+    { "name": "install host", "cwd": "code/host", "cmd": "npm install --no-audit --no-fund", "timeout": 300 },
+    { "name": "build host", "cwd": "code/host", "cmd": "npm run build", "timeout": 300 },
+    { "name": "overlay solution", "cmd": "{python} -c \"import shutil; ig=shutil.ignore_patterns('node_modules','dist'); shutil.copytree('code','sol',ignore=ig); shutil.copytree('exercise/solution','sol',dirs_exist_ok=True)\"", "expect_stdout": "" },
+    { "name": "install solution host", "cwd": "sol/host", "cmd": "npm install --no-audit --no-fund", "timeout": 300 },
+    { "name": "build solution host", "cwd": "sol/host", "cmd": "npm run build", "timeout": 300 }
+  ],
+  "skip_lesson_check": ["code/remote/.gitignore", "code/remote/tsconfig.json", "code/remote/tsconfig.app.json", "code/remote/tsconfig.node.json", "code/remote/src/main.tsx", "code/host/.gitignore", "code/host/tsconfig.json", "code/host/tsconfig.app.json", "code/host/tsconfig.node.json", "code/host/src/main.tsx", "code/remote/src/styles.css", "code/host/src/styles.css"]
+}

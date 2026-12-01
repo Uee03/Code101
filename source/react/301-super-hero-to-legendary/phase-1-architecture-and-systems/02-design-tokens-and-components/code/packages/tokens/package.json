@@ -1,0 +1,13 @@
+{
+  "name": "@code101/tokens",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./tokens.css": "./dist/tokens.css"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "contrast": "node contrast.mjs"
+  }
+}

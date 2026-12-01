@@ -1,0 +1,14 @@
+.tasks-widget {
+  border: 1px solid #6b7785;
+  border-radius: 0.5rem;
+  padding: 0.5rem 1rem;
+}
+
+.tasks-widget ul {
+  list-style: none;
+  padding: 0;
+}
+
+.tasks-widget li {
+  margin: 0.4rem 0;
+}

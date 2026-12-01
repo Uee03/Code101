@@ -1,0 +1,51 @@
+{
+  "requires": [
+    "node",
+    "npm"
+  ],
+  "steps": [
+    {
+      "name": "install code",
+      "cwd": "code",
+      "cmd": "npm install --no-audit --no-fund",
+      "timeout": 900
+    },
+    {
+      "name": "version alignment check",
+      "cwd": "code",
+      "cmd": "npm run check:versions",
+      "expect_contains": [
+        "Angular packages are aligned at 22.3.0 (8 packages)."
+      ]
+    },
+    {
+      "name": "build code",
+      "cwd": "code",
+      "cmd": "npm run build",
+      "timeout": 900
+    },
+    {
+      "name": "copy for the migration run",
+      "cmd": "{python} -c \"import shutil; ig=shutil.ignore_patterns('node_modules','.angular','dist'); shutil.copytree('code','mig',ignore=ig)\"",
+      "expect_stdout": ""
+    },
+    {
+      "name": "install the copy",
+      "cwd": "mig",
+      "cmd": "npm install --no-audit --no-fund",
+      "timeout": 900
+    },
+    {
+      "name": "run the migration on the copy",
+      "cwd": "mig",
+      "cmd": "npx ng update @code101/ui-kit-migrations --migrate-only --from=1.0.0 --to=2.0.0 --allow-dirty",
+      "timeout": 900
+    },
+    {
+      "name": "templates now use state",
+      "cwd": "mig",
+      "cmd": "{python} -c \"import pathlib,sys; t=pathlib.Path('src/app/app.html').read_text(encoding='utf-8'); sys.exit(0 if 'status' not in t else 1)\""
+    }
+  ],
+  "skip_lesson_check": []
+}
