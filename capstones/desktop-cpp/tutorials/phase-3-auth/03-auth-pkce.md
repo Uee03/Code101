@@ -120,8 +120,8 @@ find_package(httplib CONFIG REQUIRED)
 
 add_library(tasks_warnings INTERFACE)
 target_compile_options(tasks_warnings INTERFACE
-    $<$<CXX_COMPILER_ID:MSVC>:/W4 /permissive- /utf-8>
-    $<$<NOT:$<CXX_COMPILER_ID:MSVC>>:-Wall -Wextra -Wpedantic>)
+    "$<$<CXX_COMPILER_ID:MSVC>:/W4;/permissive-;/utf-8>"
+    "$<$<NOT:$<CXX_COMPILER_ID:MSVC>>:-Wall;-Wextra;-Wpedantic>")
 
 # Everything that needs neither a window nor Dear ImGui: unit tests link this library.
 add_library(tasks_core STATIC

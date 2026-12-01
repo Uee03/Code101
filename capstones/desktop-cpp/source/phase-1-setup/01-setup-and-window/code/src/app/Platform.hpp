@@ -45,8 +45,10 @@ public:
     [[nodiscard]] SDL_Window* window() const noexcept { return window_.get(); }
     [[nodiscard]] SDL_Renderer* renderer() const noexcept { return renderer_.get(); }
 
+    // The operating system's content scale for the display that shows the window (1.0, 1.25, 1.5, 2.0 ...).
+    // Not SDL_GetWindowDisplayScale: that one also multiplies in the pixel density, which Dear ImGui handles itself.
     [[nodiscard]] float displayScale() const noexcept {
-        const float scale = SDL_GetWindowDisplayScale(window_.get());
+        const float scale = SDL_GetDisplayContentScale(SDL_GetDisplayForWindow(window_.get()));
         return scale > 0.0F ? scale : 1.0F;
     }
 
@@ -100,6 +102,9 @@ public:
 
     void endFrame(SDL_Renderer* renderer) {
         ImGui::Render();
+        // Dear ImGui lays out in window points; a high pixel density window has more pixels per point.
+        const ImGuiIO& io = ImGui::GetIO();
+        SDL_SetRenderScale(renderer, io.DisplayFramebufferScale.x, io.DisplayFramebufferScale.y);
         SDL_SetRenderDrawColor(renderer, 24, 26, 30, 255);
         SDL_RenderClear(renderer);
         ImGui_ImplSDLRenderer3_RenderDrawData(ImGui::GetDrawData(), renderer);

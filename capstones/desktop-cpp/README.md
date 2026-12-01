@@ -37,7 +37,7 @@ flowchart LR
 | 04 Screens, threading and state | [04](tutorials/phase-4-screens/04-screens-threading-state.md) | desktop-cpp-phase-4-screens.zip | 150 min |
 | 05 Hardening and packaging (with Catch2 tests) | [05](tutorials/phase-5-ship/05-hardening-and-packaging.md) | desktop-cpp-phase-5-ship.zip | 90 min |
 
-Each `source/phase-N-slug/NN-slug/` holds `code` (the whole app at that point), `exercise/starter`, `exercise/solution` (small overlays on `code/src`) and `verify.json`. A lesson shows every file that is new or changed in that chapter in full and lists the unchanged files with the chapter that shows them; the pack always contains all files. Zips are built by the repository pack builder into `dist/packs`, not committed.
+Each `source/phase-N-slug/NN-slug/` holds `code` (the whole app at that point), `exercise/starter`, `exercise/solution` (small overlays on `code/src`) and `verify.json`. A lesson shows every file that is new or changed in that chapter in full and lists the unchanged files with the chapter that shows them; the pack always contains all files. Ready-made zips are published in the repository's [`packs/`](../../packs) folder (built by `python scripts/build_packs.py`).
 
 ## Start reading
 1. The [TDD](TDD.md): requirements `D-01` to `D-27`, architecture, the sign-in sequence and the readiness checklist (section 14: recommended lessons `cpp/101` 01 to 12 and the platform primers; none is a gate).

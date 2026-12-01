@@ -73,8 +73,8 @@ find_package(spdlog CONFIG REQUIRED)
 
 add_library(tasks_warnings INTERFACE)
 target_compile_options(tasks_warnings INTERFACE
-    $<$<CXX_COMPILER_ID:MSVC>:/W4 /permissive- /utf-8>
-    $<$<NOT:$<CXX_COMPILER_ID:MSVC>>:-Wall -Wextra -Wpedantic>)
+    "$<$<CXX_COMPILER_ID:MSVC>:/W4;/permissive-;/utf-8>"
+    "$<$<NOT:$<CXX_COMPILER_ID:MSVC>>:-Wall;-Wextra;-Wpedantic>")
 
 add_executable(tasks_desktop src/main.cpp src/app/App.cpp)
 target_include_directories(tasks_desktop PRIVATE src)
@@ -241,8 +241,10 @@ public:
     [[nodiscard]] SDL_Window* window() const noexcept { return window_.get(); }
     [[nodiscard]] SDL_Renderer* renderer() const noexcept { return renderer_.get(); }
 
+    // The operating system's content scale for the display that shows the window (1.0, 1.25, 1.5, 2.0 ...).
+    // Not SDL_GetWindowDisplayScale: that one also multiplies in the pixel density, which Dear ImGui handles itself.
     [[nodiscard]] float displayScale() const noexcept {
-        const float scale = SDL_GetWindowDisplayScale(window_.get());
+        const float scale = SDL_GetDisplayContentScale(SDL_GetDisplayForWindow(window_.get()));
         return scale > 0.0F ? scale : 1.0F;
     }
 
@@ -296,6 +298,9 @@ public:
 
     void endFrame(SDL_Renderer* renderer) {
         ImGui::Render();
+        // Dear ImGui lays out in window points; a high pixel density window has more pixels per point.
+        const ImGuiIO& io = ImGui::GetIO();
+        SDL_SetRenderScale(renderer, io.DisplayFramebufferScale.x, io.DisplayFramebufferScale.y);
         SDL_SetRenderDrawColor(renderer, 24, 26, 30, 255);
         SDL_RenderClear(renderer);
         ImGui_ImplSDLRenderer3_RenderDrawData(ImGui::GetDrawData(), renderer);
@@ -307,7 +312,7 @@ public:
 ```
 What each part does:
 - `SdlRuntime`: the constructor starts SDL's video system and throws `std::runtime_error` if that fails (a constructor cannot return an error, so an exception is the right tool, rule E.2). The destructor calls `SDL_Quit`. Copying is deleted: two objects must not both quit SDL.
-- `Window`: `std::unique_ptr<SDL_Window, WindowDeleter>` is "a pointer that calls `SDL_DestroyWindow` when it goes away". The window is created first and the renderer second; members are destroyed in *reverse* order of declaration, so the renderer goes first, which SDL requires. `SDL_WINDOW_HIGH_PIXEL_DENSITY` asks for a sharp window on high-DPI displays; `SDL_SetRenderVSync(..., 1)` waits for the monitor refresh so the loop does not spin a CPU core at 100 percent. `displayScale()` returns SDL's content scale for the window, or `1.0` if SDL reports nothing sensible. `[[nodiscard]]` makes the compiler warn if a caller ignores a returned value.
+- `Window`: `std::unique_ptr<SDL_Window, WindowDeleter>` is "a pointer that calls `SDL_DestroyWindow` when it goes away". The window is created first and the renderer second; members are destroyed in *reverse* order of declaration, so the renderer goes first, which SDL requires. `SDL_WINDOW_HIGH_PIXEL_DENSITY` asks for a sharp window on high-DPI displays; `SDL_SetRenderVSync(..., 1)` waits for the monitor refresh so the loop does not spin a CPU core at 100 percent. `displayScale()` returns the operating system's content scale for the display that shows the window (1.0, 1.25, 1.5, 2.0), or `1.0` if SDL reports nothing sensible. In `endFrame`, `SDL_SetRenderScale` tells the renderer how many pixels one Dear ImGui unit has (`DisplayFramebufferScale`), which keeps the picture the right size on a Retina screen; this follows the SDL3 plus SDL_Renderer example that ships with Dear ImGui. `[[nodiscard]]` makes the compiler warn if a caller ignores a returned value.
 - `ImGuiLayer`: creates the context, enables keyboard navigation (Tab, arrows, Enter), sets `IniFilename = nullptr` so Dear ImGui does not write an `imgui.ini` file next to the program, applies the theme and starts both backends. If the second backend fails, the first is shut down before the exception leaves the constructor, because a destructor does not run for an object whose constructor threw. `beginFrame` and `endFrame` are the standard Dear ImGui frame: new frame, build widgets, render, clear the screen, draw the draw lists, present.
 
 ### Step 8. Create `src/app/App.hpp`
@@ -451,7 +456,7 @@ Expected, typical: the first `cmake --preset` prints many lines while vcpkg down
 - The answers to the prediction: (1) `build/<preset>/out`; (2) the text above; (3) nothing: Escape is not handled, only the close button, `SDL_EVENT_QUIT` and the Quit button end the program.
 - One frame: events in, Dear ImGui builds a list of triangles from the widget calls, SDL's renderer draws the list. Dear ImGui is an *immediate-mode* library: the widget code runs every frame and `if (ImGui::Button("Quit"))` is both the drawing and the click handler. There is no widget tree to keep in sync with your data, which is why the later screens are only functions over plain structs.
 - Shutdown is a consequence of member order. `App` destroys `imgui_`, then `window_` (renderer, then window), then `sdl_`. No `delete`, no `SDL_Destroy...` call is written by hand anywhere in the app (rules R.1 and R.11).
-- Display scale: `SDL_GetWindowDisplayScale` is 1.0 on a standard display and larger on a scaled one; the theme multiplies sizes and font by it.
+- Display scale: `SDL_GetDisplayContentScale` is 1.0 on a standard display and larger on a scaled one; the theme multiplies sizes and font by it.
 
 ## Try it
 Make the theme selectable. The exercise changes one file, `src/app/Theme.hpp`, and keeps the function signature, so the rest of the app does not change.

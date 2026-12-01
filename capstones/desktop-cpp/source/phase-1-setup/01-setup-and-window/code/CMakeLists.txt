@@ -12,8 +12,8 @@ find_package(spdlog CONFIG REQUIRED)
 
 add_library(tasks_warnings INTERFACE)
 target_compile_options(tasks_warnings INTERFACE
-    $<$<CXX_COMPILER_ID:MSVC>:/W4 /permissive- /utf-8>
-    $<$<NOT:$<CXX_COMPILER_ID:MSVC>>:-Wall -Wextra -Wpedantic>)
+    "$<$<CXX_COMPILER_ID:MSVC>:/W4;/permissive-;/utf-8>"
+    "$<$<NOT:$<CXX_COMPILER_ID:MSVC>>:-Wall;-Wextra;-Wpedantic>")
 
 add_executable(tasks_desktop src/main.cpp src/app/App.cpp)
 target_include_directories(tasks_desktop PRIVATE src)

@@ -28,3 +28,8 @@ Add the public client `tasks-desktop` (redirect `http://127.0.0.1/callback`) to 
 - SDL_OpenURL runs on the UI thread (SDL requirement), so the session's browser opener posts to the UI queue.
 - In-memory tokens only; the production note names the OS secret stores.
 - Lessons list unchanged files instead of repeating them (allowed: "refer to previous steps only when genuinely identical"); packs contain every file.
+
+## Fixes from the C++ 201 quality pass (2026-12-01, not run)
+- Every CMakeLists.txt now quotes the warning generator expressions and separates flags with semicolons (an unquoted expression with spaces is split into separate arguments); the five chapters show the same text.
+- Platform.hpp (all five phase snapshots and chapter 01): displayScale() uses SDL_GetDisplayContentScale(SDL_GetDisplayForWindow(...)) instead of SDL_GetWindowDisplayScale (which also multiplies in the pixel density), and endFrame calls SDL_SetRenderScale with DisplayFramebufferScale, as in the Dear ImGui SDL3 renderer example.
+- VERSIONS.md now lists the versions at the baseline commit (imgui 1.92.9, sdl3 3.4.18, cpr 1.14.2) instead of master. The code was written against newer cpr headers: check the first build for API differences.
