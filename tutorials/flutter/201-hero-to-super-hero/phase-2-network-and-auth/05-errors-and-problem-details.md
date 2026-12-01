@@ -733,6 +733,26 @@ class SettingsScreen extends ConsumerWidget {
 ```
 
 ## Run it
+Check the project before you run it (the lab check runs the same commands):
+
+**File: `terminal (folder tasks)`**
+```text
+flutter pub get
+flutter analyze --no-pub
+flutter build apk --debug --no-pub --dart-define-from-file=config/dev.json
+```
+
+Expected output (typical; not yet run; timings and paths differ on your machine):
+```text
+Resolving dependencies...
+Got dependencies!
+Analyzing tasks...
+No issues found! (ran in 2.1s)
+...
+Running Gradle task 'assembleDebug'...
+✓ Built build\app\outputs\flutter-apk\app-debug.apk
+```
+
 Run the app as in lesson 04 (`flutter run --dart-define-from-file=config/dev.json`) with the backend running.
 
 Expected behaviour (described from the code and the contract, not yet seen):

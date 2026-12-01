@@ -500,6 +500,18 @@ python scripts/check_discovery.py
 ```
 Expected: `kept .env, added 4 missing setting(s)` the first time, and five `OK` lines followed by `5 passed, 0 failed`.
 
+If you start from the unzipped pack (the `code` folder has no `.env` yet), the first command writes a fresh file and you can also look at the health of the server. Expected output (typical; not yet run):
+```text
+wrote .env with 4 generated secrets
+```
+```text
+python scripts/check_stack.py
+```
+```text
+live  http://127.0.0.1:9000/-/health/live/ 200
+ready http://127.0.0.1:9000/-/health/ready/ 200
+```
+
 ## How it works
 ```mermaid
 sequenceDiagram

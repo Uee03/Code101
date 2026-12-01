@@ -105,6 +105,12 @@ flutter:
     - assets/icons/check-circle.svg
 ```
 
+Expected output of `flutter pub get` (typical; not yet run):
+```text
+Resolving dependencies...
+Got dependencies!
+```
+
 ### Step 3. The icons
 Create the folders `assets/icons`. Put `plus.svg`, `trash.svg` and `list.svg` there exactly as in lesson 08 (copy them from that lesson, or from the source pack). The new fourth icon:
 
@@ -723,6 +729,23 @@ class TaskApp extends StatelessWidget {
 *Good place for the break between sittings.*
 
 ## Run it
+Check the project before you run it (the lab check runs the same commands):
+
+**File: `terminal (folder task_list)`**
+```text
+flutter analyze --no-pub
+flutter build apk --debug --no-pub
+```
+
+Expected output (typical; not yet run; timings and paths differ on your machine):
+```text
+Analyzing task_list...
+No issues found! (ran in 2.1s)
+...
+Running Gradle task 'assembleDebug'...
+✓ Built build\app\outputs\flutter-apk\app-debug.apk
+```
+
 **File: `terminal (folder task_list)`**
 ```text
 flutter run

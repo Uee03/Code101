@@ -173,6 +173,17 @@ npx supabase db reset
 ```
 Expected result (typical): no errors. (Hosted projects set the same hook in the Dashboard under Authentication, Hooks.)
 
+The tests of lesson 05 must still pass with the hook switched on:
+```powershell
+npx supabase test db
+```
+Expected output (typical; not yet run):
+```text
+supabase/tests/rls_teams_tasks_test.sql .. ok
+All tests successful.
+Result: PASS
+```
+
 ### Step 5. Write the script
 **File: `scripts/06-claims.mjs`**
 ```javascript

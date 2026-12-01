@@ -472,7 +472,20 @@ python scripts/prod_check.py
 python scripts/keycloak_to_blueprint.py production/sample-realm.json
 ```
 
-## How it works
+If you start from the unzipped pack (the `code` folder has no `.env` yet), create it and bring the stack up first. Expected output (typical; not yet run):
+```text
+python scripts/make_env.py
+docker compose -p platform-authentik up -d --wait
+python scripts/check_discovery.py
+python scripts/conformance_authentik.py --identity-only
+```
+```text
+wrote .env with 4 generated secrets
+...
+5 passed, 0 failed
+...
+3 passed, 0 failed
+```
 ```mermaid
 flowchart LR
     KC["Keycloak<br/>8180, unchanged"] -->|"realm export with users"| CV["keycloak_to_blueprint.py"]

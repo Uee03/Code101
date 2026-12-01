@@ -712,6 +712,19 @@ With the platform running, `adb reverse tcp:8180 tcp:8180` done and the app inst
 
 Expected result (described, not yet seen): the Login screen with **Sign in**. Tapping it opens a Chrome Custom Tab on the Keycloak login page of realm `tasksteams`. After entering a seeded user's credentials (see the platform README) the tab closes and the Teams screen appears with that user's teams (carol sees "Mobile Team"). Killing and reopening the app shows Teams again (state restored from the encrypted vault). **Sign out** opens the browser to end the Keycloak session and returns to Login. With the debug logging on, Logcat shows request lines but no `Authorization` value.
 
+### Optional: check the build from a terminal
+Android Studio creates the Gradle wrapper with the project. To build the debug app without running it, open a terminal in the project root. Windows: `gradlew.bat assembleDebug --console=plain`; macOS and Linux: `./gradlew assembleDebug --console=plain`.
+
+Expected output (typical; not yet run), the end of it:
+```text
+> Task :app:assembleDebug
+
+BUILD SUCCESSFUL in 1m 12s
+```
+The time and the number of tasks differ on your machine; the last lines must say **BUILD SUCCESSFUL**.
+
+The generated client in `app/src/main/kotlin-generated` is not retyped in this lesson: it is the output of `openApiGenerate` from lesson 04, which explains how it is made and shows an excerpt.
+
 ## How it works
 **Authorization code with PKCE.** The app asks the browser to authenticate the user and receives only a short-lived **code** through the redirect URI. It exchanges the code for tokens, proving possession of the PKCE verifier. Without PKCE, another app that registered the same custom scheme could steal the code. With PKCE the stolen code is useless without the verifier, which never leaves the app.
 

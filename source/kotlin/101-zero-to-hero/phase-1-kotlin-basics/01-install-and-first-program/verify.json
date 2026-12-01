@@ -27,5 +27,5 @@
       "timeout": 180
     }
   ],
-  "skip_lesson_check": []
+  "skip_lesson_check": ["code/build/reports/problems/problems-report.html"]
 }

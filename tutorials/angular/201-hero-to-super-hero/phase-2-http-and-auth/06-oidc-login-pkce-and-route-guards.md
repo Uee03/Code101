@@ -71,7 +71,7 @@ flowchart TD
 - **Docker is needed for Keycloak** (temporary, you remove it at the end). If you cannot run Docker, you can still read the lesson and write the code, but the app cannot sign in: its login page will show a discovery error.
 - Source pack (optional): every file is shown in this lesson or in lesson 05. The finished code, the exercise starter and the solution are in the
   course repository https://github.com/Uee03/Code101 under `source/angular/201-hero-to-super-hero/phase-2-http-and-auth/06-oidc-login-pkce-and-route-guards/` (**Code, Download ZIP**, or `git clone https://github.com/Uee03/Code101.git`).
-- Not repeated here because it did not change: `contract/openapi.yaml` (lesson 05). Files that did not change at all are listed at the end of the page.
+- Not repeated here because it did not change: `contract/openapi.yaml` (lesson 05: the mini copy of the platform contract; the full contract is `capstones/platform/source/phase-1-contract/01-openapi-contract/code/openapi.yaml`). Files that did not change at all are listed at the end of the page.
 - Three things run at the same time: Keycloak (Docker), the mock API (`npm run mock:auth`, port 8000) and the app (`npm start`, port 4200).
 
 ## Steps

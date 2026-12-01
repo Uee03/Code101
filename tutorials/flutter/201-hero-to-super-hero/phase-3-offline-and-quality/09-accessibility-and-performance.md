@@ -809,6 +809,26 @@ Debug mode is slow on purpose (extra checks, no ahead-of-time compilation), so *
 4. Write down what you measured before and after a change. Do not keep an "optimisation" you cannot show.
 
 ## Run it
+Check the project before you run it (the lab check runs the same commands):
+
+**File: `terminal (folder tasks)`**
+```text
+flutter pub get
+flutter analyze --no-pub
+flutter build apk --debug --no-pub --dart-define-from-file=config/dev.json
+```
+
+Expected output (typical; not yet run; timings and paths differ on your machine):
+```text
+Resolving dependencies...
+Got dependencies!
+Analyzing tasks...
+No issues found! (ran in 2.1s)
+...
+Running Gradle task 'assembleDebug'...
+✓ Built build\app\outputs\flutter-apk\app-debug.apk
+```
+
 Run `flutter run --dart-define-from-file=config/dev.json --dart-define=TEXT_SCALE=2`.
 
 Expected behaviour (described from the code, not yet seen):

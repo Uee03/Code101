@@ -314,6 +314,17 @@ Expected result (described, not yet seen):
 
 The loss of the new task is not a mistake in your typing: it is exactly what lesson 09 fixes.
 
+### Optional: check the build from a terminal
+Android Studio creates the Gradle wrapper with the project. To build the debug app without running it, open a terminal in the project root. Windows: `gradlew.bat assembleDebug --console=plain`; macOS and Linux: `./gradlew assembleDebug --console=plain`.
+
+Expected output (typical; not yet run), the end of it:
+```text
+> Task :app:assembleDebug
+
+BUILD SUCCESSFUL in 1m 12s
+```
+The time and the number of tasks differ on your machine; the last lines must say **BUILD SUCCESSFUL**.
+
 ## How it works
 **State and recomposition.** `mutableStateOf(0)` creates an object that holds a value and **tells Compose when the value changes**. Every composable that read it is run again (recomposed) with the new value. Compose may re-run a composable many times, in any order, so a composable must not do work that you would not want repeated.
 

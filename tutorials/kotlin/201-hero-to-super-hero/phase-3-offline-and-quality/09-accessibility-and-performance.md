@@ -339,6 +339,19 @@ Rerun the three checks of Step 1 and compare with your notes.
 
 Expected result (described, not yet seen): on Tasks each task is one TalkBack stop that reads title, status and sync note together; the banner reads "1 change is waiting to sync" for one item and "2 changes ..." for two; Teams cards announce "double tap to open team"; at the largest font the rows grow in height and nothing is cut off; the Accessibility Scanner should list no target-size or label items for the screens you changed (it may still report others, such as contrast of a theme colour; record them).
 
+### Optional: check the build from a terminal
+Android Studio creates the Gradle wrapper with the project. To build the debug app without running it, open a terminal in the project root. Windows: `gradlew.bat assembleDebug --console=plain`; macOS and Linux: `./gradlew assembleDebug --console=plain`.
+
+Expected output (typical; not yet run), the end of it:
+```text
+> Task :app:assembleDebug
+
+BUILD SUCCESSFUL in 1m 12s
+```
+The time and the number of tasks differ on your machine; the last lines must say **BUILD SUCCESSFUL**.
+
+The generated client in `app/src/main/kotlin-generated` is not retyped in this lesson: it is the output of `openApiGenerate` from lesson 04, which explains how it is made and shows an excerpt.
+
 ## How it works
 **Semantics.** Compose builds a *semantics tree* beside the UI tree: every node may carry a role, text, state and actions. Screen readers, the Scanner and UI tests read that tree, not the pixels. `contentDescription` describes an image-like node, `stateDescription` a state, `onClickLabel` the click action, `heading()` marks a title, `liveRegion` announces changes. **Merging** collapses a node's children into one so a *row* is one stop.
 

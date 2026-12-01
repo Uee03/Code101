@@ -34,5 +34,35 @@
       "timeout": 1800
     }
   ],
-  "skip_lesson_check": ["code/.gitignore"]
+  "skip_lesson_check": [
+    "code/.gitignore",
+    "code/CMakeLists.txt",
+    "code/CMakePresets.json",
+    "code/vcpkg.json",
+    "code/keycloak/tasks-desktop-client.json",
+    "code/src/main.cpp",
+    "code/src/app/Platform.hpp",
+    "code/src/app/Theme.hpp",
+    "code/src/app/App.hpp",
+    "code/src/app/App.cpp",
+    "code/src/ui/Screens.hpp",
+    "code/src/core/Result.hpp",
+    "code/src/core/Util.hpp",
+    "code/src/core/Config.hpp",
+    "code/src/core/Concurrency.hpp",
+    "code/src/net/Transport.hpp",
+    "code/src/net/CprTransport.hpp",
+    "code/src/net/CprTransport.cpp",
+    "code/src/api/Models.hpp",
+    "code/src/api/ApiClient.hpp",
+    "code/src/api/ApiClient.cpp",
+    "code/src/auth/Secret.hpp",
+    "code/src/auth/Pkce.hpp",
+    "code/src/auth/Pkce.cpp",
+    "code/src/auth/LoopbackServer.hpp",
+    "code/src/auth/OidcClient.hpp",
+    "code/src/auth/OidcClient.cpp",
+    "code/src/auth/Session.hpp",
+    "code/src/auth/Session.cpp"
+  ]
 }

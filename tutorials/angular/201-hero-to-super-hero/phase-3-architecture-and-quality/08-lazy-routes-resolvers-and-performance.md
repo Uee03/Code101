@@ -65,7 +65,7 @@ sequenceDiagram
 - Lesson 07 done (the project with the form and `TaskService`). Time: about 90 minutes.
 - Source pack (optional): every file is shown in this lesson. The finished code, the exercise starter and the solution are in the
   course repository https://github.com/Uee03/Code101 under `source/angular/201-hero-to-super-hero/phase-3-architecture-and-quality/08-lazy-routes-resolvers-and-performance/` (**Code, Download ZIP**, or `git clone https://github.com/Uee03/Code101.git`).
-- Not repeated here because it did not change: `server/mock-api.mjs` (lesson 04) and `contract/openapi.yaml` (lesson 05). Other unchanged files are listed at the end.
+- Not repeated here because it did not change: `server/mock-api.mjs` (lesson 04) and `contract/openapi.yaml` (lesson 05: the mini copy of the platform contract; the full contract is `capstones/platform/source/phase-1-contract/01-openapi-contract/code/openapi.yaml`). The source pack contains both. Other unchanged files are listed at the end.
 - Two terminals: `npm run mock` and `npm start`.
 
 ## Steps

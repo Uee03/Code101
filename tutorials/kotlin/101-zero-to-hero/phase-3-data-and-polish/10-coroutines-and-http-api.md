@@ -544,6 +544,17 @@ Run the app with internet access and press **Load sample tasks**. Then switch th
 
 Expected result (described, not yet seen): the status shows "Loading sample tasks..." briefly, then "Added 5 sample tasks." and five new cards appear below your tasks (their titles come from the server's practice text). In airplane mode the status shows "Could not load the sample tasks. Check your connection and try again." and the app keeps running.
 
+### Optional: check the build from a terminal
+Android Studio creates the Gradle wrapper with the project. To build the debug app without running it, open a terminal in the project root. Windows: `gradlew.bat assembleDebug --console=plain`; macOS and Linux: `./gradlew assembleDebug --console=plain`.
+
+Expected output (typical; not yet run), the end of it:
+```text
+> Task :app:assembleDebug
+
+BUILD SUCCESSFUL in 1m 12s
+```
+The time and the number of tasks differ on your machine; the last lines must say **BUILD SUCCESSFUL**.
+
 ## How it works
 **Why not just call it?** If the screen thread (the **main thread**, which draws 60 times a second) waited for the network, the app would freeze; Android even forbids network calls on it. The old fix was callbacks, which become unreadable when stacked.
 

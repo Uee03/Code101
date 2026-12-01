@@ -894,6 +894,19 @@ Run the app with the backend on port 8000.
 
 Expected result (described, not yet seen): the connection line still says "Backend: database up" (`/health` needs no token); below it the teams list area shows "Sign in again. Your saved work is kept." with **Retry** (the API answered 401 with a problem body). With the backend stopped the list area shows "Cannot reach the server. Saved data is kept." (an `IOException`).
 
+### Optional: check the build from a terminal
+Android Studio creates the Gradle wrapper with the project. To build the debug app without running it, open a terminal in the project root. Windows: `gradlew.bat assembleDebug --console=plain`; macOS and Linux: `./gradlew assembleDebug --console=plain`.
+
+Expected output (typical; not yet run), the end of it:
+```text
+> Task :app:assembleDebug
+
+BUILD SUCCESSFUL in 1m 12s
+```
+The time and the number of tasks differ on your machine; the last lines must say **BUILD SUCCESSFUL**.
+
+The generated client in `app/src/main/kotlin-generated` is not retyped in this lesson: it is the output of `openApiGenerate` from lesson 04, which explains how it is made and shows an excerpt.
+
 ## How it works
 **Two kinds of failure.** *Transport* failures (no route, DNS, timeout) throw `IOException`; the request never produced an answer. *Protocol* failures are answers with status 4xx or 5xx and a problem body. Treat them differently: the first is "try later", the second says *why*.
 

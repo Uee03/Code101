@@ -101,6 +101,12 @@ flutter:
     - assets/icons/settings.svg
 ```
 
+Expected output of `flutter pub get` (typical; not yet run):
+```text
+Resolving dependencies...
+Got dependencies!
+```
+
 ### Step 3. Configure the generator
 `swagger_parser.yaml` tells the generator where the contract is and what to produce. `http_client: dio` and `serializer: json_serializable` select the Dio client and generated JSON code; `root_api_class_name: TasksApi` gives the entry class; `response_mode: first_success` makes each method return the first success response type.
 
@@ -532,6 +538,23 @@ class ConfigErrorApp extends StatelessWidget {
 ```
 
 ## Run it
+Check the project before you run it (the lab check runs the same commands):
+
+**File: `terminal (folder tasks)`**
+```text
+flutter analyze --no-pub
+flutter build apk --debug --no-pub --dart-define-from-file=config/dev.json
+```
+
+Expected output (typical; not yet run; timings and paths differ on your machine):
+```text
+Analyzing tasks...
+No issues found! (ran in 2.1s)
+...
+Running Gradle task 'assembleDebug'...
+✓ Built build\app\outputs\flutter-apk\app-debug.apk
+```
+
 Start the platform and one backend (see "Before you start"), start an emulator, then:
 
 **File: `terminal (folder tasks_app)`**

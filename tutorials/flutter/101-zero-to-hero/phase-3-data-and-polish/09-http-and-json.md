@@ -85,6 +85,12 @@ flutter:
   uses-material-design: true
 ```
 
+Expected output of `flutter pub get` (typical; not yet run):
+```text
+Resolving dependencies...
+Got dependencies!
+```
+
 ### Step 3. Allow internet access on Android
 Android apps may only use the network if the manifest says so. Flutter's debug builds add this permission automatically, which is why a debug run works even without it; a **release** build (the one you would publish) would silently have no internet. So add it now. Open `android/app/src/main/AndroidManifest.xml`, select everything and replace it. The only line added to the generated file is `uses-permission ... INTERNET`; `android:label` is the name under the app icon.
 
@@ -327,6 +333,23 @@ class _TodoListScreenState extends State<TodoListScreen> {
 ```
 
 ## Run it
+Check the project before you run it (the lab check runs the same commands):
+
+**File: `terminal (folder todo_http)`**
+```text
+flutter analyze --no-pub
+flutter build apk --debug --no-pub
+```
+
+Expected output (typical; not yet run; timings and paths differ on your machine):
+```text
+Analyzing todo_http...
+No issues found! (ran in 2.1s)
+...
+Running Gradle task 'assembleDebug'...
+✓ Built build\app\outputs\flutter-apk\app-debug.apk
+```
+
 **File: `terminal (folder todo_http)`**
 ```text
 flutter run

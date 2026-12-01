@@ -289,6 +289,23 @@ Walk through it from top to bottom:
 Everything on the screen is a widget placed inside another widget. That is the whole idea of Flutter.
 
 ## Run it
+Check the project before you run it (the lab check runs the same commands):
+
+**File: `terminal (folder first_app)`**
+```text
+flutter analyze --no-pub
+flutter build apk --debug --no-pub
+```
+
+Expected output (typical; not yet run; timings and paths differ on your machine):
+```text
+Analyzing first_app...
+No issues found! (ran in 2.1s)
+...
+Running Gradle task 'assembleDebug'...
+✓ Built build\app\outputs\flutter-apk\app-debug.apk
+```
+
 Make sure the emulator is running or the phone is connected, then in the `first_app` folder:
 
 **File: `terminal (folder first_app)`**

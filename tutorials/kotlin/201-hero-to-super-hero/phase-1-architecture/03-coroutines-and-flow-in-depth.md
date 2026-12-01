@@ -838,6 +838,17 @@ Predict before you run: open **Platform Team**, then **Projects**. What do you s
 ## Run it
 Expected result (described, not yet seen): Teams show a spinner, then both teams. Typing "mob" shows only "Mobile Team" about 0.3 s after you stop typing. Opening Platform Team's projects shows the error text and **Retry** (the fake fails once); Retry shows "API gateway". In the Mobile Team's project, adding a task shows a "Task added" snackbar.
 
+### Optional: check the build from a terminal
+Android Studio creates the Gradle wrapper with the project. To build the debug app without running it, open a terminal in the project root. Windows: `gradlew.bat assembleDebug --console=plain`; macOS and Linux: `./gradlew assembleDebug --console=plain`.
+
+Expected output (typical; not yet run), the end of it:
+```text
+> Task :app:assembleDebug
+
+BUILD SUCCESSFUL in 1m 12s
+```
+The time and the number of tasks differ on your machine; the last lines must say **BUILD SUCCESSFUL**.
+
 ## How it works
 **Structured concurrency.** Every coroutine has a parent scope: `viewModelScope` here. When the scope ends, its children are cancelled, so no request outlives its screen and none can leak. Inside a function, `coroutineScope { }` groups children and waits for them; if one child fails the others are cancelled (use `supervisorScope` when siblings should survive each other).
 

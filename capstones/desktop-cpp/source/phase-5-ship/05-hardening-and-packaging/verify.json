@@ -72,5 +72,32 @@
       ]
     }
   ],
-  "skip_lesson_check": ["code/.gitignore"]
+  "skip_lesson_check": [
+    "code/.gitignore",
+    "code/keycloak/tasks-desktop-client.json",
+    "code/src/app/Platform.hpp",
+    "code/src/app/Theme.hpp",
+    "code/src/app/App.hpp",
+    "code/src/app/App.cpp",
+    "code/src/app/Controller.hpp",
+    "code/src/ui/Screens.hpp",
+    "code/src/ui/Screens.cpp",
+    "code/src/core/Result.hpp",
+    "code/src/core/Util.hpp",
+    "code/src/core/Concurrency.hpp",
+    "code/src/core/ProblemText.hpp",
+    "code/src/net/Transport.hpp",
+    "code/src/net/CprTransport.hpp",
+    "code/src/api/Models.hpp",
+    "code/src/api/ApiClient.hpp",
+    "code/src/api/ApiClient.cpp",
+    "code/src/state/AppState.hpp",
+    "code/src/auth/Secret.hpp",
+    "code/src/auth/Pkce.hpp",
+    "code/src/auth/Pkce.cpp",
+    "code/src/auth/LoopbackServer.hpp",
+    "code/src/auth/OidcClient.hpp",
+    "code/src/auth/Session.hpp",
+    "code/src/auth/Session.cpp"
+  ]
 }

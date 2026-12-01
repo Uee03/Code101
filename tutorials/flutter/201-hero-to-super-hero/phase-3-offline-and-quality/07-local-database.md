@@ -107,6 +107,12 @@ flutter:
     - assets/icons/settings.svg
 ```
 
+Expected output of `flutter pub get` (typical; not yet run):
+```text
+Resolving dependencies...
+Got dependencies!
+```
+
 ### Step 3. The table
 A drift table is a Dart class. Each getter is one column; the last `()` call finishes the column definition. `@DataClassName('TaskRow')` names the generated row class (otherwise drift would singularise `Tasks` to `Task`, which is already our domain model). `@TableIndex` makes lookups by project and date fast, which is exactly how the list is read.
 
@@ -962,6 +968,23 @@ class SettingsScreen extends ConsumerWidget {
 ```
 
 ## Run it
+Check the project before you run it (the lab check runs the same commands):
+
+**File: `terminal (folder tasks)`**
+```text
+flutter analyze --no-pub
+flutter build apk --debug --no-pub --dart-define-from-file=config/dev.json
+```
+
+Expected output (typical; not yet run; timings and paths differ on your machine):
+```text
+Analyzing tasks...
+No issues found! (ran in 2.1s)
+...
+Running Gradle task 'assembleDebug'...
+✓ Built build\app\outputs\flutter-apk\app-debug.apk
+```
+
 Generate the code (Step 4), then run:
 
 **File: `terminal (folder tasks_app)`**

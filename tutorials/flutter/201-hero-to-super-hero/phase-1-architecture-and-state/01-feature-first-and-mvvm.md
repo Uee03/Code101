@@ -121,6 +121,12 @@ flutter:
   uses-material-design: false
 ```
 
+Expected output of `flutter pub get` (typical; not yet run):
+```text
+Resolving dependencies...
+Got dependencies!
+```
+
 ### Step 4. The Result type
 Instead of letting exceptions fly up through the layers, a repository returns a `Result`: either `Ok(value)` or `Err(error)`. `sealed` means the compiler knows every subtype, so a `switch` on it must handle both, or it will not compile. Create `lib/core/result.dart`.
 
@@ -754,6 +760,23 @@ void main() {
 ```
 
 ## Run it
+Check the project before you run it (the lab check runs the same commands):
+
+**File: `terminal (folder tasks)`**
+```text
+flutter analyze --no-pub
+flutter build apk --debug --no-pub
+```
+
+Expected output (typical; not yet run; timings and paths differ on your machine):
+```text
+Analyzing tasks...
+No issues found! (ran in 2.1s)
+...
+Running Gradle task 'assembleDebug'...
+✓ Built build\app\outputs\flutter-apk\app-debug.apk
+```
+
 **File: `terminal (folder tasks_app)`**
 ```text
 flutter run

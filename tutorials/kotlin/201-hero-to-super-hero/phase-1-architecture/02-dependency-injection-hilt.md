@@ -505,6 +505,17 @@ Sync and run.
 
 Expected result (described, not yet seen): identical to lesson 01. Also the new task is still in the list after you leave and return, because every screen receives the same singleton repository. Without `@Singleton` each new ViewModel would get a fresh fake and the task would disappear.
 
+### Optional: check the build from a terminal
+Android Studio creates the Gradle wrapper with the project. To build the debug app without running it, open a terminal in the project root. Windows: `gradlew.bat assembleDebug --console=plain`; macOS and Linux: `./gradlew assembleDebug --console=plain`.
+
+Expected output (typical; not yet run), the end of it:
+```text
+> Task :app:assembleDebug
+
+BUILD SUCCESSFUL in 1m 12s
+```
+The time and the number of tasks differ on your machine; the last lines must say **BUILD SUCCESSFUL**.
+
 ## How it works
 **Dependencies and injection.** `TeamsViewModel` *depends on* a `TasksRepository`. It states that in its constructor and never says how one is built. That is **constructor injection**, the form Android recommends because dependencies are visible and cannot be forgotten.
 

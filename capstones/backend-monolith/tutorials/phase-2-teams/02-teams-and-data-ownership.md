@@ -2186,6 +2186,15 @@ Expected output, not yet run (derived from the code; ids and times vary):
 ```
 `/v1/me` answers a JSON object with `id` `a11ce000-0000-4000-8000-000000000001`, `username` `alice`, `roles` `["admin"]`, the three scopes and `teams` holding "Platform Team" with role `lead` (alice is admin and lead of Platform Team only). `/v1/teams` answers `{"items":[...],"page":{"limit":25,"nextCursor":null}}` with "Mobile Team" first and then "Platform Team" (both were created in one transaction, so they have the same `createdAt` and the larger id comes first), each with `memberCount` and `version` 1.
 
+Expected output (typical; not yet run), the tail of `dotnet build`, of `dotnet test` and the first `psql` call:
+```text
+    0 Error(s)
+Passed!  - Failed: 0, Passed: <total>, Skipped: 0, Total: <total>
+identity
+migrations
+teams
+```
+
 (1) For bob, the unknown id gives a problem with `"status":404`, `"title":"Not found"` and `"detail":"Team was not found."`; for alice (an admin) the same: the team does not exist, so 404 for everybody. (2) The first `POST` prints `HTTP/1.1 201 Created`, `ETag: "1"`, a `Location` header ending `/v1/teams/<id>` and a body with `"name":"Ops Team"` and `"memberCount":1`. The second prints `201` with the **same** id and the extra header `Idempotent-Replayed: true`. The outbox then holds two rows per created team, never four: `audit.entity-changed.v1` twice (one for the team, one for the lead membership), with `t` (true: not delivered yet):
 ```text
 audit.entity-changed.v1|t

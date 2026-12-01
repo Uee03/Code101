@@ -335,6 +335,17 @@ Expected result (described, not yet seen): a white screen (or dark, if the phone
 
 To see the screen without running, open `MainActivity.kt`, choose **Split** at the top right of the editor, and press **Build & Refresh** if shown: the **Preview** pane shows `GreetingPreview`, with the text "Hello, Preview!".
 
+### Optional: check the build from a terminal
+Android Studio creates the Gradle wrapper with the project. To build the debug app without running it, open a terminal in the project root. Windows: `gradlew.bat assembleDebug --console=plain`; macOS and Linux: `./gradlew assembleDebug --console=plain`.
+
+Expected output (typical; not yet run), the end of it:
+```text
+> Task :app:assembleDebug
+
+BUILD SUCCESSFUL in 1m 12s
+```
+The time and the number of tasks differ on your machine; the last lines must say **BUILD SUCCESSFUL**.
+
 ## How it works
 **Activity.** Android starts your app by creating `MainActivity`, a subclass of `ComponentActivity`. `onCreate` runs once when the screen is created. `super.onCreate(...)` lets Android do its own set-up first. `enableEdgeToEdge()` lets your content draw behind the system bars.
 

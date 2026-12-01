@@ -578,6 +578,19 @@ Start the backend and Keycloak, sign in as a seeded user, and run the manual ses
 
 If any row fails, note the real message; do not edit the expectation to match.
 
+### Optional: check the build from a terminal
+Android Studio creates the Gradle wrapper with the project. To build the debug app without running it, open a terminal in the project root. Windows: `gradlew.bat assembleDebug --console=plain`; macOS and Linux: `./gradlew assembleDebug --console=plain`.
+
+Expected output (typical; not yet run), the end of it:
+```text
+> Task :app:assembleDebug
+
+BUILD SUCCESSFUL in 1m 12s
+```
+The time and the number of tasks differ on your machine; the last lines must say **BUILD SUCCESSFUL**.
+
+The generated client in `app/src/main/kotlin-generated` is not retyped in this lesson: it is the output of `openApiGenerate` from lesson 04, which explains how it is made and shows an excerpt.
+
 ## How it works
 **Why a version?** Two people edit the same task. Without a check, the second save silently overwrites the first ("lost update"). With **optimistic concurrency**, each save names the version it started from (`If-Match`); the server applies it only if that version is still current, otherwise it answers 412 and nothing is overwritten. The client must then decide what to do; here the server wins.
 

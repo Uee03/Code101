@@ -161,6 +161,17 @@ sugar: 12
 [Call dentist, Water plants]
 ```
 
+### Optional: check the build from a terminal
+With the Gradle wrapper in place (lesson 01), open a terminal in the project folder (the one with `build.gradle.kts`) and compile without the IDE. Windows: `gradlew.bat compileKotlin --console=plain`; macOS and Linux: `./gradlew compileKotlin --console=plain`.
+
+Expected output (typical; not yet run), the end of it:
+```text
+> Task :compileKotlin
+
+BUILD SUCCESSFUL in 7s
+```
+The time and the number of tasks differ on your machine; the last lines must say **BUILD SUCCESSFUL**.
+
 ## How it works
 **Functions.** `fun greet(name: String, greeting: String = "Hello"): String` has two **parameters** (the slots), each with a type after a colon. `= "Hello"` is a **default value**: if you give nothing, `"Hello"` is used. When you call `greet("Ben", greeting = "Welcome")` the values you pass are **arguments**, and `greeting = ...` is a **named argument**. `: String` after the brackets is the type of the **return value**, the thing the function hands back with `return`. When the body is one expression you may write `fun twice(n: Int) = n * 2`.
 

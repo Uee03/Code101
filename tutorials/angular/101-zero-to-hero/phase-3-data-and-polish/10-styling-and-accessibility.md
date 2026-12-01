@@ -41,6 +41,7 @@ The task app with a shared look (colour tokens, buttons, focus ring), small icon
   course repository https://github.com/Uee03/Code101 under `source/angular/101-zero-to-hero/phase-3-data-and-polish/10-styling-and-accessibility/` (on that page choose **Code, Download ZIP**, or run
   `git clone https://github.com/Uee03/Code101.git`).
 - Icons come from the course's CC0 art library (`assets/art/icons`), which is free to use without attribution. The four SVG files are shown below, so you can type them in.
+- The files `package.json`, `angular.json`, `tsconfig.json`, `tsconfig.app.json`, `src/index.html` and `src/main.ts` are the ones you created in lesson 01 and have not changed; the source pack contains them.
 
 ## Steps
 

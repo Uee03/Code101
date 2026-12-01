@@ -68,7 +68,7 @@ Acceptance criteria (your definition of done):
 ## Before you start
 - Lessons 05 to 09 done. Time: about 150 minutes (breaks after Step 3 and Step 5).
 - **Which folder?** Start from your lesson 09 project (it has the form, the lazy routes and the German file). Sign-in files from lesson 06 are added in Step 1. If your lesson 09 project is not at hand, download `source/angular/201-hero-to-super-hero/phase-3-architecture-and-quality/10-project-task-board/code/` from the course repository https://github.com/Uee03/Code101 (**Code, Download ZIP**, or `git clone https://github.com/Uee03/Code101.git`).
-- Not repeated here because it did not change since the lesson that introduced it: `contract/openapi.yaml` (lesson 05) and `server/mock-api.mjs` (the lesson 06 version, which can answer as alice or bob). The files of lessons 06 to 09 that this lesson reuses unchanged are listed at the end of the page.
+- Not repeated here because it did not change since the lesson that introduced it: `contract/openapi.yaml` (lesson 05: the mini copy of the platform contract; the full contract is `capstones/platform/source/phase-1-contract/01-openapi-contract/code/openapi.yaml`) and `server/mock-api.mjs` (the lesson 06 version, which can answer as alice or bob). The files of lessons 06 to 09 that this lesson reuses unchanged are listed at the end of the page.
 - Docker and Keycloak are needed **only** for the optional sign-in run (Step 8).
 - Two terminals: `npm run mock` and `npm start`.
 

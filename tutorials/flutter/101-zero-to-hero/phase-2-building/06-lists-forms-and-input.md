@@ -82,6 +82,12 @@ flutter:
   uses-material-design: true
 ```
 
+Expected output of `flutter pub get` (typical; not yet run):
+```text
+Resolving dependencies...
+Got dependencies!
+```
+
 ### Step 3. Create the item model
 Create a new file `lib/shopping_item.dart`. A **model** is a class that describes one thing of your app's world. This one is **immutable**: its fields are `final`, so an item never changes after creation. To "change" it we make a modified copy with `copyWith`.
 
@@ -294,6 +300,23 @@ class _ShoppingListScreenState extends State<ShoppingListScreen> {
 ```
 
 ## Run it
+Check the project before you run it (the lab check runs the same commands):
+
+**File: `terminal (folder shopping_list)`**
+```text
+flutter analyze --no-pub
+flutter build apk --debug --no-pub
+```
+
+Expected output (typical; not yet run; timings and paths differ on your machine):
+```text
+Analyzing shopping_list...
+No issues found! (ran in 2.1s)
+...
+Running Gradle task 'assembleDebug'...
+✓ Built build\app\outputs\flutter-apk\app-debug.apk
+```
+
 **File: `terminal (folder shopping_list)`**
 ```text
 flutter run

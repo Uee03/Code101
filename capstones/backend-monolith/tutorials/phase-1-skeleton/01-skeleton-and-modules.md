@@ -1183,6 +1183,14 @@ Content-Type: application/problem+json
 ```
 with a body whose members are `type` (ending `/not-found`), `title` `Not found`, `status` 404, `instance` `/v1/nothing` and a `traceId`. `dotnet test` should end with a summary line that says `Passed!` and a total of 7 tests.
 
+Expected output (typical; not yet run), the tail of `dotnet build`, then of `dotnet test`, then the body of the unknown route:
+```text
+    0 Warning(s)
+    0 Error(s)
+Passed!  - Failed: 0, Passed: 7, Skipped: 0, Total: 7
+{"type":"https://code101.example/problems/not-found","title":"Not found","status":404,"instance":"/v1/nothing","traceId":"<trace id>"}
+```
+
 Answer to (3): `Module_implementations_reference_only_allowed_projects` fails with `TasksTeams.Teams references TasksTeams.Tasks`. Teams could not even use the type before you added the reference (the compiler refuses); the test is the safety net for the case when someone adds the reference *and* the code.
 
 ## How it works

@@ -722,6 +722,17 @@ Now the **TalkBack pass** (this is part of the project, not an extra):
 
 Write down every place where TalkBack said something confusing and fix one of them yourself; that is your first accessibility bug report.
 
+### Optional: check the build from a terminal
+Android Studio creates the Gradle wrapper with the project. To build the debug app without running it, open a terminal in the project root. Windows: `gradlew.bat assembleDebug --console=plain`; macOS and Linux: `./gradlew assembleDebug --console=plain`.
+
+Expected output (typical; not yet run), the end of it:
+```text
+> Task :app:assembleDebug
+
+BUILD SUCCESSFUL in 1m 12s
+```
+The time and the number of tasks differ on your machine; the last lines must say **BUILD SUCCESSFUL**.
+
 ## How it works
 **Following one feature through the layers.** Pressing the "Open" chip calls `FilterBar.onSelect` → `HomeScreen.onFilterChange` → `TasksViewModel.onFilterChange` → `TasksRepository.setFilter` → `SettingsStore.setFilter` writes `"Open"` in DataStore. DataStore's `filter` flow emits the new value, `combine` builds a new `TasksUiState`, `visibleTasks` is recomputed and the list recomposes. No layer reaches over its neighbour, and nobody calls "refresh".
 

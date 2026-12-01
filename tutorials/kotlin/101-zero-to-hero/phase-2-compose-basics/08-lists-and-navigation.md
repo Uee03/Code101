@@ -490,6 +490,17 @@ Sync, then run the app.
 
 Expected result (described, not yet seen): the home screen as before. Tapping a task title opens **Task details** with the title in large text, its state, a "Delete task" button and a "Back" button in the top bar. "Back" (or the system back gesture) returns to the list. "Delete task" removes the task and returns to a list that has one task fewer; the heading's count updates.
 
+### Optional: check the build from a terminal
+Android Studio creates the Gradle wrapper with the project. To build the debug app without running it, open a terminal in the project root. Windows: `gradlew.bat assembleDebug --console=plain`; macOS and Linux: `./gradlew assembleDebug --console=plain`.
+
+Expected output (typical; not yet run), the end of it:
+```text
+> Task :app:assembleDebug
+
+BUILD SUCCESSFUL in 1m 12s
+```
+The time and the number of tasks differ on your machine; the last lines must say **BUILD SUCCESSFUL**.
+
 ## How it works
 **LazyColumn.** Instead of `Column { tasks.forEach { ... } }` we write `LazyColumn { items(tasks) { ... } }`. The words *lazy* means "only when needed": it composes the rows currently visible plus a few around them, and recycles the rest, so a list of ten thousand tasks stays fast. `Column` composes everything immediately.
 

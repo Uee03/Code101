@@ -114,6 +114,12 @@ flutter:
     - assets/icons/settings.svg
 ```
 
+Expected output of `flutter pub get` (typical; not yet run):
+```text
+Resolving dependencies...
+Got dependencies!
+```
+
 ### Step 3. Configuration
 `config/dev.json` gets the OIDC values (public, no secrets) and `lib/core/config.dart` becomes the only place that names them and lists the scopes. **Scopes** are the permissions the app asks for: identity (`openid profile email`), a refresh token (`offline_access`, lets the session outlive the single sign-on idle time), and the API scopes. There is no admin scope and no client secret.
 
@@ -833,6 +839,23 @@ class SettingsScreen extends ConsumerWidget {
 ```
 
 ## Run it
+Check the project before you run it (the lab check runs the same commands):
+
+**File: `terminal (folder tasks)`**
+```text
+flutter analyze --no-pub
+flutter build apk --debug --no-pub --dart-define-from-file=config/dev.json
+```
+
+Expected output (typical; not yet run; timings and paths differ on your machine):
+```text
+Analyzing tasks...
+No issues found! (ran in 2.1s)
+...
+Running Gradle task 'assembleDebug'...
+✓ Built build\app\outputs\flutter-apk\app-debug.apk
+```
+
 Start the platform and a backend (see "Before you start"). Start the emulator, then forward Keycloak into it. `adb reverse` makes `localhost:8180` inside the phone reach `localhost:8180` on your computer, which is required because the realm's issuer is fixed to `localhost`:
 
 **File: `terminal (any folder)`**

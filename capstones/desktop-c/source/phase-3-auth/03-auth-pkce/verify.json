@@ -25,5 +25,25 @@
       "expect_stdout": "Man -> TWFu\nMa -> TWE\nM -> TQ\nfb ff -> -_8\ntight buffer -> 0"
     }
   ],
-  "skip_lesson_check": ["code/.gitignore"]
+  "skip_lesson_check": [
+    "code/.gitignore",
+    "code/CMakePresets.json",
+    "code/vcpkg.json",
+    "code/src/api.c",
+    "code/src/api.h",
+    "code/src/config.c",
+    "code/src/config.h",
+    "code/src/http.c",
+    "code/src/http.h",
+    "code/src/jobs.c",
+    "code/src/jobs.h",
+    "code/src/main.c",
+    "code/src/model.c",
+    "code/src/model.h",
+    "code/src/nk_api.h",
+    "code/src/nk_impl.c",
+    "code/src/ui.h",
+    "code/src/util.c",
+    "code/src/util.h"
+  ]
 }

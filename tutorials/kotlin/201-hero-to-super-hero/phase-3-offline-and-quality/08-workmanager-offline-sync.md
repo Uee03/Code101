@@ -1124,6 +1124,19 @@ Run the app signed in. Open a project's tasks, enable airplane mode, add "Buy mi
 
 Expected result (described, not yet seen): both tasks appear at once with "Waiting to sync"; the banner reads "2 changes are waiting to sync" (a quantity string would be nicer; see Going further). After you restart the app they are still listed and the banner still shows 2. When the network returns, WorkManager's job runs within moments (it may take longer on a battery-saving phone; **Sync now** forces it), the banner disappears and the two rows lose "Waiting to sync"; the server now holds exactly two new tasks (check with another client or the backend's list). Press **Sync now** repeatedly: still exactly two tasks, thanks to the idempotency key.
 
+### Optional: check the build from a terminal
+Android Studio creates the Gradle wrapper with the project. To build the debug app without running it, open a terminal in the project root. Windows: `gradlew.bat assembleDebug --console=plain`; macOS and Linux: `./gradlew assembleDebug --console=plain`.
+
+Expected output (typical; not yet run), the end of it:
+```text
+> Task :app:assembleDebug
+
+BUILD SUCCESSFUL in 1m 12s
+```
+The time and the number of tasks differ on your machine; the last lines must say **BUILD SUCCESSFUL**.
+
+The generated client in `app/src/main/kotlin-generated` is not retyped in this lesson: it is the output of `openApiGenerate` from lesson 04, which explains how it is made and shows an excerpt.
+
 ## How it works
 **The outbox pattern.** Two writes (the user's change and the intent to tell the server) must happen atomically; Room's `@Transaction` gives that. The worker later *reads the intent*, does the network call, and records the result atomically again. Every crash point leaves a state that can be resumed.
 

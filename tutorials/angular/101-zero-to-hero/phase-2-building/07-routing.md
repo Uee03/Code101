@@ -51,6 +51,7 @@ flowchart LR
   course repository https://github.com/Uee03/Code101 under `source/angular/101-zero-to-hero/phase-2-building/07-routing/` (on that page choose **Code, Download ZIP**, or run
   `git clone https://github.com/Uee03/Code101.git`).
 - **Clean-up:** delete the folder `src/app/new-task-template` (one form is enough from now on; we keep the reactive one).
+- The files `package.json`, `angular.json`, `tsconfig.json`, `tsconfig.app.json`, `src/index.html` and `src/main.ts` are the ones you created in lesson 01 and have not changed; the source pack contains them.
 
 ## Steps
 

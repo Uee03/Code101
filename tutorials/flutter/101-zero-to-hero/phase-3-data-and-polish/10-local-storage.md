@@ -74,6 +74,12 @@ flutter:
     - assets/icons/list.svg
 ```
 
+Expected output of `flutter pub get` (typical; not yet run):
+```text
+Resolving dependencies...
+Got dependencies!
+```
+
 ### Step 2. Teach the model to turn into JSON and back
 Replace `lib/shopping_item.dart`. New compared with lesson 07: `fromJson` and `toJson`. `toJson` returns a map the JSON encoder understands; `fromJson` tolerates missing optional fields with `?? default`.
 
@@ -440,6 +446,23 @@ class _ShoppingListScreenState extends State<ShoppingListScreen> {
 ```
 
 ## Run it
+Check the project before you run it (the lab check runs the same commands):
+
+**File: `terminal (folder shopping_list)`**
+```text
+flutter analyze --no-pub
+flutter build apk --debug --no-pub
+```
+
+Expected output (typical; not yet run; timings and paths differ on your machine):
+```text
+Analyzing shopping_list...
+No issues found! (ran in 2.1s)
+...
+Running Gradle task 'assembleDebug'...
+✓ Built build\app\outputs\flutter-apk\app-debug.apk
+```
+
 **File: `terminal (folder shopping_list)`**
 ```text
 flutter run

@@ -575,6 +575,14 @@ Expected (derived): `HTTP/1.1 405 Method Not Allowed`, `Allow: GET` and `Content
 **Predict before you run.** With alice's token, `GET .../tasks?status=todo&status=blocked&sort=dueDate` on the project `9a000000-0000-4000-8000-000000000001` (Platform Launch): which tasks come back, and in which order? (Look at the seed: task 04 is `todo` with a due date, task 05 is `blocked` without one.)
 
 ## Run it
+First check that the proxy and the function answer (no token needed):
+```bash
+curl -s http://127.0.0.1:8000/health
+```
+Expected output (typical; not yet run):
+```text
+{"status":"ok","version":"1.0.0","database":"up"}
+```
 Sign in as alice and keep her token (bash; `<PUBLISHABLE_KEY>` from `supabase status -o env`; PowerShell: use `Invoke-RestMethod` for the sign-in and `-Headers @{Authorization="Bearer $token"}` for the calls):
 ```bash
 TOKEN=$(curl -s "http://127.0.0.1:54321/auth/v1/token?grant_type=password" -H "apikey: <PUBLISHABLE_KEY>" -H "Content-Type: application/json" -d '{"email":"alice@tasksteams.test","password":"alice-local-fake"}' | python -c "import sys,json;print(json.load(sys.stdin)['access_token'])")

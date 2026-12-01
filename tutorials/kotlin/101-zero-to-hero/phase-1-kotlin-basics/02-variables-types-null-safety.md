@@ -149,6 +149,17 @@ null
 Typed age uses 2 characters
 ```
 
+### Optional: check the build from a terminal
+With the Gradle wrapper in place (lesson 01), open a terminal in the project folder (the one with `build.gradle.kts`) and compile without the IDE. Windows: `gradlew.bat compileKotlin --console=plain`; macOS and Linux: `./gradlew compileKotlin --console=plain`.
+
+Expected output (typical; not yet run), the end of it:
+```text
+> Task :compileKotlin
+
+BUILD SUCCESSFUL in 7s
+```
+The time and the number of tasks differ on your machine; the last lines must say **BUILD SUCCESSFUL**.
+
 ## How it works
 **`val` and `var`.** `val` makes a value you cannot replace later ("value"), like a jar with a sealed lid. `var` makes a variable you can change ("variable"). Prefer `val`; use `var` only when the value really changes, such as `cupsSold`. Trying to assign to a `val` is a compile error.
 

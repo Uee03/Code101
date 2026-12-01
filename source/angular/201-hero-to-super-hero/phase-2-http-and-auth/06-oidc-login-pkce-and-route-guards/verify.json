@@ -35,6 +35,6 @@
     }
   ],
   "skip_lesson_check": [
-    "contract/openapi.yaml"
+    "code/contract/openapi.yaml"
   ]
 }

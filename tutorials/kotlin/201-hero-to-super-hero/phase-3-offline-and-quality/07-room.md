@@ -358,6 +358,19 @@ Sync Gradle and build. Run the app, sign in, open Teams, the Mobile Team, its pr
 
 Expected result (described, not yet seen): the first build creates `app/schemas/com.code101.tasks.data.local.TasksDatabase/1.json`. After the restart in airplane mode you are still signed in; Teams shows the saved teams at once (the refresh fails silently because data exists, per `screenState`), and the Mobile Team, its project and its tasks open from the database. To look inside: **View > Tool Windows > App Inspection > Database Inspector**, choose the running process and open `tasks.db`.
 
+### Optional: check the build from a terminal
+Android Studio creates the Gradle wrapper with the project. To build the debug app without running it, open a terminal in the project root. Windows: `gradlew.bat assembleDebug --console=plain`; macOS and Linux: `./gradlew assembleDebug --console=plain`.
+
+Expected output (typical; not yet run), the end of it:
+```text
+> Task :app:assembleDebug
+
+BUILD SUCCESSFUL in 1m 12s
+```
+The time and the number of tasks differ on your machine; the last lines must say **BUILD SUCCESSFUL**.
+
+The generated client in `app/src/main/kotlin-generated` is not retyped in this lesson: it is the output of `openApiGenerate` from lesson 04, which explains how it is made and shows an excerpt.
+
 ## How it works
 **Source of truth.** Screens never read the network. The only path to the screen is *network, then database, then flow, then UI*. That removes the "which copy is right" question, makes every state reproducible offline, and gives the UI one thing to observe.
 

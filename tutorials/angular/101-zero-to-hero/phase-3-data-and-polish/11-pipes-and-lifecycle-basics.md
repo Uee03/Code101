@@ -40,6 +40,7 @@ Tasks get optional due dates shown as "Due Dec 1, 2026"; long titles are shorten
 - Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
   course repository https://github.com/Uee03/Code101 under `source/angular/101-zero-to-hero/phase-3-data-and-polish/11-pipes-and-lifecycle-basics/` (on that page choose **Code, Download ZIP**, or run
   `git clone https://github.com/Uee03/Code101.git`).
+- The files `package.json`, `angular.json`, `tsconfig.json`, `tsconfig.app.json`, `src/index.html` and `src/main.ts` are the ones you created in lesson 01 and have not changed; the source pack contains them.
 
 ## Steps
 

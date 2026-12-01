@@ -337,6 +337,17 @@ Run the app, add "Walk dog", toggle a task, and rotate the device (emulator tool
 
 Expected result (described, not yet seen): after rotating, "Walk dog" and the toggled state are still there, and text typed but not added is also still in the field. After you remove the app from recent apps and start it again, the list is back to the three original tasks, because a ViewModel does not outlive the app's process. Lesson 11 stores tasks permanently.
 
+### Optional: check the build from a terminal
+Android Studio creates the Gradle wrapper with the project. To build the debug app without running it, open a terminal in the project root. Windows: `gradlew.bat assembleDebug --console=plain`; macOS and Linux: `./gradlew assembleDebug --console=plain`.
+
+Expected output (typical; not yet run), the end of it:
+```text
+> Task :app:assembleDebug
+
+BUILD SUCCESSFUL in 1m 12s
+```
+The time and the number of tasks differ on your machine; the last lines must say **BUILD SUCCESSFUL**.
+
 ## How it works
 **ViewModel.** `class TasksViewModel : ViewModel()` is created by `viewModel()` the first time the screen asks, and Android keeps it alive across rotations, giving the *same* object to the new activity. It is destroyed when the user leaves the screen for good. Use it for the screen's data and for the rules that change that data; do not put composables or `Context` in it.
 

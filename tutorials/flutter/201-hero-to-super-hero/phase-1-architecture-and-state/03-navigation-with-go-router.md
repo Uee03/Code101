@@ -86,6 +86,12 @@ flutter:
     - assets/icons/settings.svg
 ```
 
+Expected output of `flutter pub get` (typical; not yet run):
+```text
+Resolving dependencies...
+Got dependencies!
+```
+
 ### Step 2. The icon widget
 The same `ArtIcon` as in Flutter 101 lesson 08, now in `lib/core/widgets/art_icon.dart`. It draws a bundled SVG tinted with the current icon colour.
 
@@ -623,6 +629,23 @@ class TasksApp extends ConsumerWidget {
 ```
 
 ## Run it
+Check the project before you run it (the lab check runs the same commands):
+
+**File: `terminal (folder tasks)`**
+```text
+flutter analyze --no-pub
+flutter build apk --debug --no-pub
+```
+
+Expected output (typical; not yet run; timings and paths differ on your machine):
+```text
+Analyzing tasks...
+No issues found! (ran in 2.1s)
+...
+Running Gradle task 'assembleDebug'...
+✓ Built build\app\outputs\flutter-apk\app-debug.apk
+```
+
 **File: `terminal (folder tasks_app)`**
 ```text
 flutter run

@@ -1036,6 +1036,7 @@ dotnet run --project src/Host
 ```
 Watch the log: `Applied notifications Migrations.V001_init.sql`, `Applied tasks Migrations.V002_inbox.sql`. In a second terminal:
 ```powershell
+curl.exe -s http://127.0.0.1:8000/health
 python scripts/call.py --as alice POST /v1/tasks/7a500000-0000-4000-8000-000000000004/reassign assigneeId=b0b00000-0000-4000-8000-000000000002 --if-match 1
 docker compose -p monolith exec -T db psql -U tasks_admin -d tasksteams -tA -c "SELECT kind, message FROM notifications.notifications"
 python scripts/call.py --as alice GET "/v1/audit-log?entityType=task&limit=5"
@@ -1046,6 +1047,17 @@ docker compose -p monolith exec -T db psql -U tasks_app -d tasksteams -c "DELETE
 **Predict before you run.** (1) What does bob get after alice assigns him the task, and when? (2) What is in the outbox table afterwards, and what does `attempts` say? (3) What would happen if the Host were stopped between the reassign and the delivery? (4) What does the last command answer?
 
 Expected output, not yet run: (1) Within about half a second the Host log shows `Delivered tasks.task-assigned.v1 ... to TaskAssignedHandler` and `Notification task-assigned for user b0b00000-... about task 7a500000-...`, and the first `psql` prints `task-assigned|You were assigned to "Run the conformance script".` (2) The reassign call prints `HTTP 200 OK`, `ETag: "2"`; the audit call shows one `update` entry for the task with `actorId` of alice and `details` `{"assigneeId":"b0b00000-0000-4000-8000-000000000002"}`; the outbox query shows two rows, `audit.entity-changed.v1|1|t` and `tasks.task-assigned.v1|1|t`, each delivered on the first attempt. (3) The message stays in the outbox with `processed_at` null; at the next start the dispatcher delivers it: nothing is lost, and nothing is duplicated because of the inbox. (4) The conformance script ends with `18 passed, 0 failed`, and the last command prints `ERROR:  permission denied for table audit_log`.
+
+Expected output (typical; not yet run), the tail of `dotnet build` and `dotnet test`, the health call and the conformance lines that are new in this chapter (the other lines pass as before):
+```text
+    0 Error(s)
+Passed!  - Failed: 0, Passed: <total>, Skipped: 0, Total: <total>
+{"status":"ok","version":"1.0.0","database":"up"}
+PASS  403 for member on admin route (bob (member) gets 403 on the audit log and on creating a team)
+PASS  audit log (task create and update are in the audit trail)
+PASS  cleanup (team deleted, then 404)
+18 passed, 0 failed
+```
 
 **Failure drill (optional).** In a scratch copy make `TaskAssignedHandler` throw `new InvalidOperationException("boom")` at the top, run the reassign again and watch the log: `Handler failed for tasks.task-assigned.v1`, then retries 5, 10, 20 and 40 seconds later, then the row gets a `dead_at`. The other messages, including the audit entry, keep flowing.
 

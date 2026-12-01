@@ -384,6 +384,17 @@ Sync Gradle if Studio asks, choose your device and press **Run**. You can also o
 
 Expected result (described, not yet seen): a top bar with "Tasks Start", the heading "My tasks", three cards "Buy milk", "Call dentist" and "Pay rent" with the words Open, Open and Done at their right edge, a list icon on the first two cards and a check icon on the third, and a round button with a plus in the bottom right corner.
 
+### Optional: check the build from a terminal
+Android Studio creates the Gradle wrapper with the project. To build the debug app without running it, open a terminal in the project root. Windows: `gradlew.bat assembleDebug --console=plain`; macOS and Linux: `./gradlew assembleDebug --console=plain`.
+
+Expected output (typical; not yet run), the end of it:
+```text
+> Task :app:assembleDebug
+
+BUILD SUCCESSFUL in 1m 12s
+```
+The time and the number of tasks differ on your machine; the last lines must say **BUILD SUCCESSFUL**.
+
 ## How it works
 **Column, Row, Box.** `Column { A; B }` puts B under A, `Row { A; B }` puts B to the right of A, `Box { A; B }` draws B on top of A. Inside a `Row`, `verticalAlignment = Alignment.CenterVertically` lines the items up; `horizontalArrangement = Arrangement.spacedBy(12.dp)` puts 12 units of space between them. `Modifier.weight(1f)` says "take all the space that is left", which pushes the "Open/Done" text to the right.
 

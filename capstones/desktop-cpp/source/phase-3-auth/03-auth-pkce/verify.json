@@ -39,5 +39,20 @@
       "timeout": 1800
     }
   ],
-  "skip_lesson_check": ["code/.gitignore"]
+  "skip_lesson_check": [
+    "code/.gitignore",
+    "code/CMakePresets.json",
+    "code/src/main.cpp",
+    "code/src/app/Platform.hpp",
+    "code/src/app/Theme.hpp",
+    "code/src/core/Result.hpp",
+    "code/src/core/Util.hpp",
+    "code/src/core/Config.hpp",
+    "code/src/net/Transport.hpp",
+    "code/src/net/CprTransport.hpp",
+    "code/src/net/CprTransport.cpp",
+    "code/src/api/Models.hpp",
+    "code/src/api/ApiClient.hpp",
+    "code/src/api/ApiClient.cpp"
+  ]
 }

@@ -774,6 +774,24 @@ Sync Gradle (the first sync downloads the generator; it runs only when you start
 
 Expected result (described, not yet seen): the Teams screen shows "Checking the backend..." and then "Backend: database up" (the word comes from the contract's `Health.database` value). With the backend stopped, the line reads "The backend did not answer. Is it running on port 8000?". **Check again** repeats the call. In Logcat (filter `OkHttp`) a line with `GET http://10.0.2.2:8000/health` and a status appears; there is no `Authorization` line.
 
+### Optional: check the build from a terminal
+With the wrapper in place, run both Gradle tasks from the project root. Windows: `gradlew.bat openApiGenerate --console=plain` and then `gradlew.bat assembleDebug --console=plain`; macOS and Linux: `./gradlew openApiGenerate --console=plain` and then `./gradlew assembleDebug --console=plain`.
+
+Expected output (typical; not yet run), the end of each run:
+```text
+> Task :openApiGenerate
+
+BUILD SUCCESSFUL in 9s
+```
+```text
+> Task :app:assembleDebug
+
+BUILD SUCCESSFUL in 1m 12s
+```
+The times and the number of tasks differ on your machine; the last lines must say **BUILD SUCCESSFUL**.
+
+The files under `app/src/main/kotlin-generated` (the `api` and `model` packages and `CollectionFormats.kt`) are generated from `contract/openapi.yaml` by `openApiGenerate`; they are not typed by hand, so only the excerpt in Step 3 is shown.
+
 ## How it works
 **Contract first.** The yaml file is the single truth; both the backends and this client are checked against it (the platform's conformance script). Generating code removes a whole class of "the server renamed a field" bugs from the app; they become compile errors after regeneration.
 

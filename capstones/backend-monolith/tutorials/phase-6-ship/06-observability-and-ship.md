@@ -851,6 +851,7 @@ Stop the Host of the earlier chapters and its Compose stack (`docker compose -p 
 Copy-Item .env.example .env
 docker compose -p monolith up -d --build --wait
 curl.exe -s http://127.0.0.1:8000/health
+curl.exe -s http://127.0.0.1:8000/health/live http://127.0.0.1:8000/health/ready
 curl.exe -s -i -H "X-Correlation-Id: abcdef-123456" http://127.0.0.1:8000/v1/me
 docker compose -p monolith logs api --no-log-prefix --tail 40
 python scripts/conformance.py
@@ -872,6 +873,19 @@ On macOS and Linux use `TELEMETRY_EXPORTER=otlp docker compose -p monolith --pro
 **Predict before you run.** (1) In which order do `db`, `keycloak`, `migrate` and `api` finish? (2) What does the second `curl` print, and does the log contain the token or the query string? (3) Which user does `id` show? (4) What does `printenv ConnectionStrings__Migrations` print?
 
 Expected output, not yet run: (1) `db` and `keycloak` become healthy; `migrate` runs, prints `Applied identity Migrations.V001_init.sql` and so on (`teams`, `tasks` V001 and V002, `notifications`, and the seed files) and exits with code 0; then `api` starts and becomes healthy. `docker compose ps -a` lists `migrate` as `exited (0)`. (2) The first `curl` prints `{"status":"ok","version":"1.0.0","database":"up"}`. The second prints `HTTP/1.1 401 Unauthorized`, the header `X-Correlation-Id: abcdef-123456` and the problem body; the log contains a JSON line with `"CorrelationId":"abcdef-123456"` (in the scope part) and the message `GET /v1/me 401 ...ms user=- trace=...`. No token, no query string. (3) `uid=1654(app) gid=1654(app) groups=1654(app)`. (4) Nothing, and the command exits with status 1: the variable does not exist in the API container. The conformance script ends with `18 passed, 0 failed`.
+
+Expected output (typical; not yet run), the health calls, the first and last conformance lines and, for the exercise solution after you copy it over a copy of the project, the end of `dotnet test` in that folder (ids and times vary):
+```text
+{"status":"ok","version":"1.0.0","database":"up"}
+{"status":"ok"}{"status":"ok","version":"1.0.0","database":"up"}
+PASS  health (200, status ok, no token needed)
+PASS  me (alice is admin, RateLimit headers present)
+PASS  audit log (task create and update are in the audit trail)
+PASS  cleanup (team deleted, then 404)
+18 passed, 0 failed
+Passed!  - Failed: 0, Passed: <total>, Skipped: 0, Total: <total>
+```
+The two `curl` answers of the second call follow each other without a newline, which is why they appear on one line.
 
 ## How it works
 1. **Start order** (Compose): database healthy, Keycloak healthy, then the migration job runs to completion, then the API starts with a read-only filesystem and no admin credentials.
@@ -939,6 +953,8 @@ Starter in `exercise/starter`, solution in `exercise/solution`: a delivery-time 
 1. **Guided.** Copy `exercise/starter/src/BuildingBlocks/Messaging/OutboxMetrics.cs` over yours. Fill `TODO 1`: a `Histogram<double>` named `DeliveryDuration` created with `Meter.CreateHistogram<double>("outbox.delivery.duration", unit: "ms", description: ...)`.
 2. **Change.** `TODO 2`: in `OutboxDispatcher.DeliverAsync` measure each delivery with a `Stopwatch` and `Record` it with the event name as a tag, **also when the handler fails** (hint: `finally`). Start the Host with `Telemetry__Exporter=console` and find the metric in the output.
 3. **Stretch (no single answer).** Propose two service level objectives for the event path (for example "99 percent of messages delivered within N seconds") and the alert you would attach. What would you measure for a month before choosing N, and what does `outbox.pending` not tell you?
+
+After the guided and change steps, run `dotnet test` in the project folder: the architecture tests must still pass (`Passed!`).
 
 <details><summary>Solution</summary>
 

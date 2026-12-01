@@ -41,6 +41,7 @@ The task store now loads its tasks from a JSON file served by the development se
   course repository https://github.com/Uee03/Code101 under `source/angular/101-zero-to-hero/phase-3-data-and-polish/09-httpclient-and-calling-an-api/` (on that page choose **Code, Download ZIP**, or run
   `git clone https://github.com/Uee03/Code101.git`).
 - **Clean-up:** delete `src/app/task-data.ts`; nothing uses it any more. Stop and restart `npm start` after changing `app.config.ts` and adding files in `public/`, if the page does not pick them up.
+- The files `package.json`, `angular.json`, `tsconfig.json`, `tsconfig.app.json`, `src/index.html` and `src/main.ts` are the ones you created in lesson 01 and have not changed; the source pack contains them.
 
 ## Steps
 

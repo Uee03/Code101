@@ -568,6 +568,7 @@ dotnet run --project src/Host
 ```
 Second terminal:
 ```powershell
+curl.exe -s http://127.0.0.1:8000/health
 curl.exe -s -i http://127.0.0.1:8000/v1/me
 python scripts/call.py --token abc.def.ghi GET /v1/teams
 python scripts/call.py --as alice GET /v1/me
@@ -579,6 +580,20 @@ python scripts/conformance.py
 **Predict before you run.** (1) Which status and headers does the anonymous call show? (2) What does the fake token answer, and what does the log say? (3) Which teams does bob see? (4) What does bob's `POST /v1/teams` answer and which file wrote the sentence? (5) What does the script print at the end?
 
 Expected output, not yet run: (1) `HTTP/1.1 401 Unauthorized`, `RateLimit-Limit: 30` (anonymous callers get 30 per window), `X-Content-Type-Options: nosniff`, `Cache-Control: no-store`, `WWW-Authenticate: Bearer realm="tasksteams"`. (2) `HTTP 401 Unauthorized`, `WWW-Authenticate: Bearer realm="tasksteams", error="invalid_token"`, detail `The access token is invalid or has expired.`; the Host log shows a warning `Access token rejected: SecurityTokenMalformedException` or a similar exception type, never the token. (3) Alice's `/v1/me` shows `"roles":["admin"]` and the team Platform Team with role `lead`; bob sees "Mobile Team" and "Platform Team" (he is a member of both). (4) `HTTP 403 Forbidden` and the detail `The 'admin' role is required.`, written by `TokenRequirementHandler` (chapter 2) and delivered by `ProblemAuthorizationHandler`. The unknown team gives `HTTP 404 Not Found`. (5) The last line is `16 passed, 2 failed`; the failures are `403 for member on admin route` and `audit log`, both `got 404` because `/v1/audit-log` does not exist yet.
+
+Expected output (typical; not yet run), the tail of `dotnet build` and `dotnet test`, the health call, alice's `/v1/me` and the conformance lines of this chapter (the other lines pass as in chapter 03):
+```text
+    0 Error(s)
+Passed!  - Failed: 0, Passed: <total>, Skipped: 0, Total: <total>
+{"status":"ok","version":"1.0.0","database":"up"}
+HTTP 200 OK
+{"id":"a11ce000-0000-4000-8000-000000000001","username":"alice","roles":["admin"],...}
+PASS  me (alice is admin, RateLimit headers present)
+PASS  401 without token (401 problem details with a Bearer challenge)
+FAIL  403 for member on admin route: expected HTTP 403, got 404
+FAIL  audit log: expected HTTP 200, got 404
+16 passed, 2 failed
+```
 
 ## How it works
 1. **Authentication** (is this token real?) is `JwtSetup`. It needs nothing from the database.

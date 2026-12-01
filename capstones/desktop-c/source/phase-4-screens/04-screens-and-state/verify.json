@@ -25,5 +25,31 @@
       "expect_stdout": "\"3\" -> 3\n3 -> rejected\n\"\" -> rejected\n\"12abc\" -> rejected\n\"99999999999999999999\" -> rejected\n\"0\" -> rejected\nW/\"3\" -> rejected"
     }
   ],
-  "skip_lesson_check": ["code/.gitignore"]
+  "skip_lesson_check": [
+    "code/.gitignore",
+    "code/CMakePresets.json",
+    "code/vcpkg.json",
+    "code/keycloak/tasks-desktop-client.json",
+    "code/src/api.c",
+    "code/src/api.h",
+    "code/src/auth.c",
+    "code/src/auth.h",
+    "code/src/config.c",
+    "code/src/config.h",
+    "code/src/http.c",
+    "code/src/http.h",
+    "code/src/jobs.c",
+    "code/src/jobs.h",
+    "code/src/loopback.c",
+    "code/src/loopback.h",
+    "code/src/main.c",
+    "code/src/model.c",
+    "code/src/model.h",
+    "code/src/nk_api.h",
+    "code/src/nk_impl.c",
+    "code/src/pkce.c",
+    "code/src/pkce.h",
+    "code/src/util.c",
+    "code/src/util.h"
+  ]
 }

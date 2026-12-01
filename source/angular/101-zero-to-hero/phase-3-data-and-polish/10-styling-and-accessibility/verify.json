@@ -35,12 +35,12 @@
     }
   ],
   "skip_lesson_check": [
-    "angular.json",
-    "tsconfig.json",
-    "tsconfig.app.json",
-    ".gitignore",
-    "public/favicon.svg",
-    "src/index.html",
-    "src/main.ts",
-    "package.json", "code/.gitignore"]
+    "code/package.json",
+    "code/angular.json",
+    "code/tsconfig.json",
+    "code/tsconfig.app.json",
+    "code/.gitignore",
+    "code/src/index.html",
+    "code/src/main.ts"
+  ]
 }

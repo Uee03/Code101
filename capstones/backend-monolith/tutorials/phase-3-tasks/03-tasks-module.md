@@ -1520,6 +1520,25 @@ tasks.task-completed.v1
 (4) That is the answer to question 4: the status PATCH wrote one audit event; the completion wrote an audit event and `TaskCompleted`. Nothing in the module delivers them yet (chapter 5).
 The conformance script ends with `14 passed, 4 failed`; the failing lines start `FAIL  me: header RateLimit-Limit missing or not a number`, `FAIL  401 without token: expected HTTP 401, got 200`, `FAIL  403 for member on admin route: expected HTTP 403, got 404` and `FAIL  audit log: expected HTTP 200, got 404`.
 
+Expected output (typical; not yet run), the tail of `dotnet build` and `dotnet test`, the health call, the first `psql` query, the start of the seed task list (`GET /v1/projects/9a000000-0000-4000-8000-000000000001/tasks?limit=2`) and the passing lines of the conformance script (ids and times vary):
+```text
+    0 Error(s)
+Passed!  - Failed: 0, Passed: <total>, Skipped: 0, Total: <total>
+{"status":"ok","version":"1.0.0","database":"up"}
+identity
+migrations
+tasks
+teams
+{"items":[...],"page":{"limit":2,"nextCursor":"<cursor>"}}
+PASS  create team (201, Location and ETag set, team <id>)
+PASS  create project (201, project <id>)
+PASS  create task with Idempotency-Key (created once, replay returned the same task, other body gave 422)
+PASS  get task with ETag (ETag "1", If-None-Match gave 304)
+PASS  stale If-Match gives 412 (stale If-Match gave 412, missing If-Match gave 428)
+PASS  cursor pagination (2 + 1 tasks, no overlap, last page has nextCursor null)
+14 passed, 4 failed
+```
+
 ## How it works
 1. **A request through the Tasks module.** Policy check (scope and role) by the pipeline; the endpoint calls `TaskAccess`, which reads *its own* tables for the team id and asks `ITeamsApi` about that team; then the endpoint works with `TasksDbContext` only.
 2. **Optimistic concurrency, end to end.** The database trigger increments `version` on a real change. EF Core reads it back and the endpoint returns it as the `ETag`. The client sends it back as `If-Match`. Missing means 428, stale means 412, and the check is repeated by the `UPDATE` itself. "Optimistic" means nobody is locked out; a conflict is detected afterwards and the loser retries.

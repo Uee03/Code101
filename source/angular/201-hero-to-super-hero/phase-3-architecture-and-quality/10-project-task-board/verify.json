@@ -35,7 +35,7 @@
     }
   ],
   "skip_lesson_check": [
-    "server/mock-api.mjs",
-    "contract/openapi.yaml"
+    "code/server/mock-api.mjs",
+    "code/contract/openapi.yaml"
   ]
 }

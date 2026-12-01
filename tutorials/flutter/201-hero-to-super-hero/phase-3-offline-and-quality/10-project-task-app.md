@@ -2922,6 +2922,26 @@ class AppShell extends StatelessWidget {
 ```
 
 ## Run it
+Check the project before you run it (the lab check runs the same commands):
+
+**File: `terminal (folder tasks)`**
+```text
+flutter pub get
+flutter analyze --no-pub
+flutter build apk --debug --no-pub --dart-define-from-file=config/dev.json
+```
+
+Expected output (typical; not yet run; timings and paths differ on your machine):
+```text
+Resolving dependencies...
+Got dependencies!
+Analyzing tasks...
+No issues found! (ran in 2.1s)
+...
+Running Gradle task 'assembleDebug'...
+✓ Built build\app\outputs\flutter-apk\app-debug.apk
+```
+
 Delete `task_composer.dart` and the old `lib/features/tasks/view/refresh_status.dart`, then:
 
 **File: `terminal (folder tasks_app)`**

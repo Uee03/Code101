@@ -667,6 +667,17 @@ Run the app. Add two tasks, mark one done, switch on **Hide done tasks**, then f
 
 Expected result (described, not yet seen): the first start shows the empty message. After adding tasks, they are still there after a force stop, the done one is hidden because the switch is still on, and "Load sample tasks" adds five more rows that also persist. You can look inside the database in Android Studio: **View > Tool Windows > App Inspection > Database Inspector**, choose your running app and its `tasks.db`, and open the `tasks` table.
 
+### Optional: check the build from a terminal
+Android Studio creates the Gradle wrapper with the project. To build the debug app without running it, open a terminal in the project root. Windows: `gradlew.bat assembleDebug --console=plain`; macOS and Linux: `./gradlew assembleDebug --console=plain`.
+
+Expected output (typical; not yet run), the end of it:
+```text
+> Task :app:assembleDebug
+
+BUILD SUCCESSFUL in 1m 12s
+```
+The time and the number of tasks differ on your machine; the last lines must say **BUILD SUCCESSFUL**.
+
 ## How it works
 **Two stores, two jobs.** *Preferences DataStore* keeps key-value pairs (`hide_done` = true) and exposes them as a `Flow`; it is for small settings. *Room* is a layer over **SQLite**, the database built into Android, and is for lists of records.
 

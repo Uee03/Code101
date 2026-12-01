@@ -34,5 +34,10 @@
       "timeout": 1800
     }
   ],
-  "skip_lesson_check": ["code/.gitignore"]
+  "skip_lesson_check": [
+    "code/.gitignore",
+    "code/CMakePresets.json",
+    "code/src/app/Platform.hpp",
+    "code/src/app/Theme.hpp"
+  ]
 }

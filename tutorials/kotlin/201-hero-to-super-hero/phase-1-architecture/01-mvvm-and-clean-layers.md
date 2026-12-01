@@ -1015,6 +1015,17 @@ Sync Gradle, choose an emulator and press **Run**.
 
 Expected result (described, not yet seen): a **Teams** screen with "Platform Team" (4 members) and "Mobile Team" (3 members), after a short spinner. Tap **Mobile Team**: **Projects** shows "Tasks app" (key MOB). Tap it: **Tasks** shows "Draw the login screen" (To do) and "Wire the Retrofit client" (In progress). Type a title and press **Add**: the list reloads with the new task as "To do". The system Back gesture or the **Back** button goes up one level.
 
+### Optional: check the build from a terminal
+Android Studio creates the Gradle wrapper with the project. To build the debug app without running it, open a terminal in the project root. Windows: `gradlew.bat assembleDebug --console=plain`; macOS and Linux: `./gradlew assembleDebug --console=plain`.
+
+Expected output (typical; not yet run), the end of it:
+```text
+> Task :app:assembleDebug
+
+BUILD SUCCESSFUL in 1m 12s
+```
+The time and the number of tasks differ on your machine; the last lines must say **BUILD SUCCESSFUL**.
+
 ## How it works
 **MVVM.** *Model* is the data and rules (domain and data layers); *View* is the Compose screens, which only draw state and report events; *ViewModel* sits between: it holds the state as a `StateFlow` and exposes functions such as `load` and `addTask`. State flows down, events flow up (101 lesson 09).
 

@@ -149,6 +149,17 @@ Loaded 3 tasks
 Problem: no network
 ```
 
+### Optional: check the build from a terminal
+With the Gradle wrapper in place (lesson 01), open a terminal in the project folder (the one with `build.gradle.kts`) and compile without the IDE. Windows: `gradlew.bat compileKotlin --console=plain`; macOS and Linux: `./gradlew compileKotlin --console=plain`.
+
+Expected output (typical; not yet run), the end of it:
+```text
+> Task :compileKotlin
+
+BUILD SUCCESSFUL in 7s
+```
+The time and the number of tasks differ on your machine; the last lines must say **BUILD SUCCESSFUL**.
+
 ## How it works
 **Class and object.** `class TaskList { ... }` is the plan. `TaskList()` builds one object from it and `val list = TaskList()` keeps it. The values inside a class are **properties** (`tasks`), the functions inside are **methods** (`add`, `complete`). `private` hides `tasks` from the outside, so only the class's own methods can change it. That protects the list from accidental changes.
 

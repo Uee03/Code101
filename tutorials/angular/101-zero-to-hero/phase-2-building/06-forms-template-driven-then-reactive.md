@@ -48,6 +48,7 @@ The task list from lesson 05 with two forms above it. Both add a task. One is **
   course repository https://github.com/Uee03/Code101 under `source/angular/101-zero-to-hero/phase-2-building/06-forms-template-driven-then-reactive/` (on that page choose **Code, Download ZIP**, or run
   `git clone https://github.com/Uee03/Code101.git`).
 - `@angular/forms` is already in `package.json` from lesson 01, so there is nothing to install.
+- The files `package.json`, `angular.json`, `tsconfig.json`, `tsconfig.app.json`, `src/index.html`, `src/main.ts`, `src/app/app.config.ts` and `src/app/app.routes.ts` are the ones you created in lesson 01 and have not changed; the source pack contains them.
 
 ## Steps
 

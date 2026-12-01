@@ -52,7 +52,7 @@ flowchart TD
 - **Which project?** Phase 3 continues from the project **as it was after lesson 05** (generated client, no sign-in), so you need only the mock API. If your folder already contains the sign-in code of lesson 06, rename it `task-board-auth` and make a fresh `task-board` from the lesson 05 files (the course repository has them under `source/angular/201-hero-to-super-hero/phase-2-http-and-auth/05-typed-api-client-from-openapi/code/`), then apply this lesson on top. Lesson 10 brings sign-in back as an option.
 - Source pack (optional): every file is shown in this lesson. The finished code, the exercise starter and the solution are in the
   course repository https://github.com/Uee03/Code101 under `source/angular/201-hero-to-super-hero/phase-3-architecture-and-quality/07-reactive-forms-and-validation/` (**Code, Download ZIP**, or `git clone https://github.com/Uee03/Code101.git`).
-- Not repeated here because it did not change: `server/mock-api.mjs` (lesson 04) and `contract/openapi.yaml` (lesson 05). Other unchanged files are listed at the end.
+- Not repeated here because it did not change: `server/mock-api.mjs` (lesson 04) and `contract/openapi.yaml` (lesson 05: the mini copy of the platform contract; the full contract is `capstones/platform/source/phase-1-contract/01-openapi-contract/code/openapi.yaml`). The source pack contains both. Other unchanged files are listed at the end.
 - Two terminals: `npm run mock` and `npm start`.
 
 ## Steps

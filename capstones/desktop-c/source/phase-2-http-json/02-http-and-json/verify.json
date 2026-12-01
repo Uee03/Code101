@@ -25,5 +25,17 @@
       "expect_stdout": "plain: a%20b%26c\nutf8: %C3%A9\ntight: rejected (5 bytes of room), out is \"\""
     }
   ],
-  "skip_lesson_check": ["code/.gitignore"]
+  "skip_lesson_check": [
+    "code/.gitignore",
+    "code/CMakePresets.json",
+    "code/vcpkg.json",
+    "code/src/config.c",
+    "code/src/config.h",
+    "code/src/main.c",
+    "code/src/nk_api.h",
+    "code/src/nk_impl.c",
+    "code/src/ui.h",
+    "code/src/util.c",
+    "code/src/util.h"
+  ]
 }

@@ -1938,6 +1938,26 @@ class SettingsScreen extends ConsumerWidget {
 ```
 
 ## Run it
+Check the project before you run it (the lab check runs the same commands):
+
+**File: `terminal (folder tasks)`**
+```text
+flutter pub get
+flutter analyze --no-pub
+flutter build apk --debug --no-pub --dart-define-from-file=config/dev.json
+```
+
+Expected output (typical; not yet run; timings and paths differ on your machine):
+```text
+Resolving dependencies...
+Got dependencies!
+Analyzing tasks...
+No issues found! (ran in 2.1s)
+...
+Running Gradle task 'assembleDebug'...
+✓ Built build\app\outputs\flutter-apk\app-debug.apk
+```
+
 Generate the code (Step 3), then run with `flutter run --dart-define-from-file=config/dev.json` and `adb reverse tcp:8180 tcp:8180` as in lesson 06.
 
 Expected behaviour (described from the code, not yet seen):

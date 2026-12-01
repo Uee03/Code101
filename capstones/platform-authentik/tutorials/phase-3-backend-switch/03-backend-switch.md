@@ -525,6 +525,18 @@ python scripts/conformance_authentik.py
 ```
 The last one needs the platform Postgres and a backend with the Authentik settings.
 
+If you start from the unzipped pack (the `code` folder has no `.env` yet), create it and bring the stack up first. Expected output (typical; not yet run):
+```text
+python scripts/make_env.py
+docker compose -p platform-authentik up -d --wait
+python scripts/check_discovery.py
+```
+```text
+wrote .env with 4 generated secrets
+...
+5 passed, 0 failed
+```
+
 ## How it works
 ```mermaid
 sequenceDiagram

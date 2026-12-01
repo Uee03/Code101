@@ -41,6 +41,7 @@ A small task list: a status line ("2 tasks left."), three filter buttons (all, t
   course repository https://github.com/Uee03/Code101 under `source/angular/101-zero-to-hero/phase-1-first-app/04-control-flow-and-signals-basics/` (on that page choose **Code, Download ZIP**, or run
   `git clone https://github.com/Uee03/Code101.git`).
 - The `greeting` component from lesson 02 is removed in this lesson to keep the page focused: delete the folder `src/app/greeting`. Nothing else uses it.
+- The files `package.json`, `angular.json`, `tsconfig.json`, `tsconfig.app.json`, `src/index.html`, `src/main.ts`, `src/app/app.config.ts` and `src/app/app.routes.ts` are the ones you created in lesson 01 and have not changed; the source pack contains them.
 
 ## Steps
 

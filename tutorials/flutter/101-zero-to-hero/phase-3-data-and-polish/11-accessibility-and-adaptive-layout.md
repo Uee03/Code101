@@ -360,6 +360,26 @@ Run the app (`flutter run`) and test on the phone or emulator:
 3. **Rotation:** turn the emulator sideways (rotate button in the emulator toolbar). A wide enough screen shows the form on the left and the list on the right.
 
 ## Run it
+Check the project before you run it (the lab check runs the same commands):
+
+**File: `terminal (folder shopping_list)`**
+```text
+flutter pub get
+flutter analyze --no-pub
+flutter build apk --debug --no-pub
+```
+
+Expected output (typical; not yet run; timings and paths differ on your machine):
+```text
+Resolving dependencies...
+Got dependencies!
+Analyzing shopping_list...
+No issues found! (ran in 2.1s)
+...
+Running Gradle task 'assembleDebug'...
+✓ Built build\app\outputs\flutter-apk\app-debug.apk
+```
+
 **File: `terminal (folder shopping_list)`**
 ```text
 flutter run
