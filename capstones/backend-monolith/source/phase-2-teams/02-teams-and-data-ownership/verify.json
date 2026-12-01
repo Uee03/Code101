@@ -1,0 +1,150 @@
+{
+  "requires": [
+    "docker",
+    "dotnet"
+  ],
+  "steps": [
+    {
+      "name": "Docker engine",
+      "cwd": "code",
+      "cmd": "docker info"
+    },
+    {
+      "name": "start temporary Postgres and Keycloak",
+      "cwd": "code",
+      "cmd": "{python} -c \"from pathlib import Path; import subprocess; Path('.env').write_bytes(Path('.env.example').read_bytes()); raise SystemExit(subprocess.call(['docker','compose','-p','{project}','up','-d','--wait']))\"",
+      "timeout": 420,
+      "retries": 2,
+      "retry_delay": 5
+    },
+    {
+      "name": "build the solution",
+      "cwd": "code",
+      "cmd": "dotnet build --nologo",
+      "timeout": 600,
+      "expect_contains": [
+        "0 Error(s)"
+      ]
+    },
+    {
+      "name": "run the architecture tests (now with the SQL ownership tests)",
+      "cwd": "code",
+      "cmd": "dotnet test --no-build --nologo",
+      "timeout": 600,
+      "expect_contains": [
+        "Passed!"
+      ]
+    },
+    {
+      "name": "start the Host (Development, Dev sign-in)",
+      "cwd": "code/src/Host",
+      "cmd": "dotnet run --no-build",
+      "bg": true,
+      "wait": 3
+    },
+    {
+      "name": "health with the database",
+      "cwd": "code",
+      "cmd": "curl -s http://127.0.0.1:8000/health",
+      "retries": 40,
+      "retry_delay": 1,
+      "expect_stdout": "{\"status\":\"ok\",\"version\":\"1.0.0\",\"database\":\"up\"}"
+    },
+    {
+      "name": "the modules created their schemas (Tasks and Notifications have no migrations yet)",
+      "cwd": "code",
+      "cmd": "docker compose -p {project} exec -T db psql -U tasks_admin -d tasksteams -tA -c \"SELECT schema_name FROM information_schema.schemata WHERE schema_name IN ('identity','teams','tasks','notifications','migrations') ORDER BY 1\"",
+      "expect_stdout": "identity\nmigrations\nteams"
+    },
+    {
+      "name": "the seed teams are listed for alice",
+      "cwd": "code",
+      "cmd": "curl -s http://127.0.0.1:8000/v1/teams",
+      "expect_contains": [
+        "Platform Team",
+        "Mobile Team"
+      ]
+    },
+    {
+      "name": "bob sees only his teams and gets 404 for a team he is not in",
+      "cwd": "code",
+      "cmd": "curl -s -o /dev/null -w \"%{http_code}\" -H \"X-Dev-User: bob\" http://127.0.0.1:8000/v1/teams/00000000-0000-4000-8000-0000000000aa",
+      "expect_stdout": "404"
+    },
+    {
+      "name": "the runtime role cannot change the schema",
+      "cwd": "code",
+      "cmd": "docker compose -p {project} exec -T db psql -U tasks_app -d tasksteams -c \"DROP TABLE teams.teams\"",
+      "expect_exit": 1,
+      "expect_contains": [
+        "must be owner of table teams"
+      ]
+    },
+    {
+      "name": "exercise solution: copy over the project",
+      "cmd": "{python} -c \"import shutil; shutil.copytree('code', '_ex', ignore=shutil.ignore_patterns('bin', 'obj')); shutil.copytree('exercise/solution', '_ex', dirs_exist_ok=True)\"",
+      "timeout": 60
+    },
+    {
+      "name": "exercise solution builds and its tests pass",
+      "cwd": "_ex",
+      "cmd": "dotnet test --nologo",
+      "timeout": 600,
+      "expect_contains": [
+        "Passed!"
+      ]
+    }
+  ],
+  "cleanup": [
+    {
+      "name": "remove temporary containers, network and volume",
+      "cwd": "code",
+      "cmd": "docker compose -p {project} down -v --remove-orphans",
+      "timeout": 120
+    },
+    {
+      "name": "release the build output",
+      "cmd": "{python} -c \"import shutil, time, glob; time.sleep(2); [shutil.rmtree(p, ignore_errors=True) for p in glob.glob('code/src/*/bin') + glob.glob('code/src/*/obj') + glob.glob('code/tests/*/bin') + glob.glob('code/tests/*/obj') + ['_ex']]\"",
+      "timeout": 60
+    }
+  ],
+  "skip_lesson_check": [
+    "code/global.json",
+    "code/Directory.Build.props",
+    "code/Directory.Packages.props",
+    "code/TasksTeams.slnx",
+    "code/.gitignore",
+    "code/keycloak/realm-tasksteams.json",
+    "code/openapi.yaml",
+    "code/scripts/call.py",
+    "code/scripts/conformance.py",
+    "code/scripts/show_token.py",
+    "code/src/SharedKernel/TasksTeams.SharedKernel.csproj",
+    "code/src/SharedKernel/IntegrationEvents.cs",
+    "code/src/SharedKernel/EntityChanged.cs",
+    "code/src/BuildingBlocks/TasksTeams.BuildingBlocks.csproj",
+    "code/src/BuildingBlocks/Problems/ProblemException.cs",
+    "code/src/BuildingBlocks/Problems/ProblemResponses.cs",
+    "code/src/BuildingBlocks/Problems/ProblemExceptionHandler.cs",
+    "code/src/BuildingBlocks/Problems/DbErrors.cs",
+    "code/src/Identity.Contracts/TasksTeams.Identity.Contracts.csproj",
+    "code/src/Identity.Contracts/ICurrentUser.cs",
+    "code/src/Identity.Contracts/IIdentityApi.cs",
+    "code/src/Identity.Contracts/AccessPolicies.cs",
+    "code/src/Teams.Contracts/TasksTeams.Teams.Contracts.csproj",
+    "code/src/Teams.Contracts/TeamsContracts.cs",
+    "code/src/Tasks.Contracts/TasksTeams.Tasks.Contracts.csproj",
+    "code/src/Tasks.Contracts/TasksContracts.cs",
+    "code/src/Identity/TasksTeams.Identity.csproj",
+    "code/src/Teams/TasksTeams.Teams.csproj",
+    "code/src/Tasks/TasksTeams.Tasks.csproj",
+    "code/src/Tasks/TasksModule.cs",
+    "code/src/Notifications/TasksTeams.Notifications.csproj",
+    "code/src/Notifications/NotificationsModule.cs",
+    "code/src/Host/TasksTeams.Host.csproj",
+    "code/src/Host/Problems/ValidationProblems.cs",
+    "code/tests/ArchitectureTests/TasksTeams.ArchitectureTests.csproj",
+    "code/tests/ArchitectureTests/ModuleBoundaryTests.cs"
+  ],
+  "exclusive": "tasksteams"
+}

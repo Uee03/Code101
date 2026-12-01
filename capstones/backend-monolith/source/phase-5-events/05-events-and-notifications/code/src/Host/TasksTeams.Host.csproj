@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <ItemGroup>
+    <PackageReference Include="FastEndpoints" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\BuildingBlocks\TasksTeams.BuildingBlocks.csproj" />
+    <ProjectReference Include="..\Identity.Contracts\TasksTeams.Identity.Contracts.csproj" />
+    <ProjectReference Include="..\Teams.Contracts\TasksTeams.Teams.Contracts.csproj" />
+    <ProjectReference Include="..\Identity\TasksTeams.Identity.csproj" />
+    <ProjectReference Include="..\Teams\TasksTeams.Teams.csproj" />
+    <ProjectReference Include="..\Tasks\TasksTeams.Tasks.csproj" />
+    <ProjectReference Include="..\Notifications\TasksTeams.Notifications.csproj" />
+  </ItemGroup>
+
+</Project>

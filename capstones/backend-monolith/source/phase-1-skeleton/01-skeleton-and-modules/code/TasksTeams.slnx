@@ -1,0 +1,17 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/SharedKernel/TasksTeams.SharedKernel.csproj" />
+    <Project Path="src/BuildingBlocks/TasksTeams.BuildingBlocks.csproj" />
+    <Project Path="src/Identity.Contracts/TasksTeams.Identity.Contracts.csproj" />
+    <Project Path="src/Identity/TasksTeams.Identity.csproj" />
+    <Project Path="src/Teams.Contracts/TasksTeams.Teams.Contracts.csproj" />
+    <Project Path="src/Teams/TasksTeams.Teams.csproj" />
+    <Project Path="src/Tasks.Contracts/TasksTeams.Tasks.Contracts.csproj" />
+    <Project Path="src/Tasks/TasksTeams.Tasks.csproj" />
+    <Project Path="src/Notifications/TasksTeams.Notifications.csproj" />
+    <Project Path="src/Host/TasksTeams.Host.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/ArchitectureTests/TasksTeams.ArchitectureTests.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,81 @@
+{
+  "requires": [
+    "dotnet"
+  ],
+  "steps": [
+    {
+      "name": "dotnet SDK",
+      "cwd": "code",
+      "cmd": "dotnet --version",
+      "expect_contains": [
+        "11."
+      ]
+    },
+    {
+      "name": "build the solution",
+      "cwd": "code",
+      "cmd": "dotnet build --nologo",
+      "timeout": 600,
+      "expect_contains": [
+        "0 Error(s)"
+      ]
+    },
+    {
+      "name": "run the architecture tests",
+      "cwd": "code",
+      "cmd": "dotnet test --no-build --nologo",
+      "timeout": 600,
+      "expect_contains": [
+        "Passed!"
+      ]
+    },
+    {
+      "name": "start the Host",
+      "cwd": "code/src/Host",
+      "cmd": "dotnet run --no-build",
+      "bg": true,
+      "wait": 3
+    },
+    {
+      "name": "health",
+      "cwd": "code",
+      "cmd": "curl -s http://127.0.0.1:8000/health",
+      "retries": 30,
+      "retry_delay": 1,
+      "expect_stdout": "{\"status\":\"ok\",\"version\":\"1.0.0\"}"
+    },
+    {
+      "name": "an unknown route is a problem document",
+      "cwd": "code",
+      "cmd": "curl -s -i http://127.0.0.1:8000/v1/nothing",
+      "expect_contains": [
+        "HTTP/1.1 404 Not Found",
+        "application/problem+json",
+        "\"title\":\"Not found\""
+      ]
+    },
+    {
+      "name": "exercise solution: copy over the project",
+      "cmd": "{python} -c \"import shutil; shutil.copytree('code', '_ex', ignore=shutil.ignore_patterns('bin', 'obj')); shutil.copytree('exercise/solution', '_ex', dirs_exist_ok=True)\"",
+      "timeout": 60
+    },
+    {
+      "name": "exercise solution passes",
+      "cwd": "_ex",
+      "cmd": "dotnet test --nologo",
+      "timeout": 600,
+      "expect_contains": [
+        "Passed!"
+      ]
+    }
+  ],
+  "cleanup": [
+    {
+      "name": "release the build output",
+      "cmd": "{python} -c \"import shutil, time, glob; time.sleep(2); [shutil.rmtree(p, ignore_errors=True) for p in glob.glob('code/src/*/bin') + glob.glob('code/src/*/obj') + glob.glob('code/tests/*/bin') + glob.glob('code/tests/*/obj') + ['_ex']]\"",
+      "timeout": 60
+    }
+  ],
+  "skip_lesson_check": [],
+  "exclusive": "tasksteams"
+}

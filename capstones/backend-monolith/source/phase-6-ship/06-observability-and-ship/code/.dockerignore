@@ -1,0 +1,14 @@
+.git
+.gitignore
+.env
+*.md
+Dockerfile
+docker-compose*.yml
+db/
+keycloak/
+scripts/
+requests/
+tests/
+openapi.yaml
+**/bin/
+**/obj/

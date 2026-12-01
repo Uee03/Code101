@@ -1,0 +1,251 @@
+{
+  "requires": [
+    "docker",
+    "dotnet"
+  ],
+  "steps": [
+    {
+      "name": "Docker engine",
+      "cwd": "code",
+      "cmd": "docker info"
+    },
+    {
+      "name": "build the image and start Postgres, Keycloak, the migration job and the API",
+      "cwd": "code",
+      "cmd": "{python} -c \"from pathlib import Path; import subprocess; Path('.env').write_bytes(Path('.env.example').read_bytes()); raise SystemExit(subprocess.call(['docker','compose','-p','{project}','up','-d','--build','--wait']))\"",
+      "timeout": 900,
+      "retries": 2,
+      "retry_delay": 5
+    },
+    {
+      "name": "health through the published port",
+      "cwd": "code",
+      "cmd": "curl -s http://127.0.0.1:8000/health",
+      "retries": 10,
+      "retry_delay": 1,
+      "expect_stdout": "{\"status\":\"ok\",\"version\":\"1.0.0\",\"database\":\"up\"}"
+    },
+    {
+      "name": "liveness and readiness",
+      "cwd": "code",
+      "cmd": "curl -s http://127.0.0.1:8000/health/live http://127.0.0.1:8000/health/ready",
+      "expect_contains": [
+        "{\"status\":\"ok\"}",
+        "\"database\":\"up\""
+      ]
+    },
+    {
+      "name": "conformance: all 18 checks pass in the container",
+      "cwd": "code",
+      "cmd": "{python} scripts/conformance.py",
+      "timeout": 420,
+      "retries": 3,
+      "retry_delay": 5,
+      "expect_contains": [
+        "PASS  health (200, status ok, no token needed)",
+        "PASS  me (alice is admin, RateLimit headers present)",
+        "PASS  audit log (task create and update are in the audit trail)",
+        "PASS  cleanup (team deleted, then 404)",
+        "18 passed, 0 failed"
+      ]
+    },
+    {
+      "name": "the API runs as the unprivileged user",
+      "cwd": "code",
+      "cmd": "docker compose -p {project} exec -T api id",
+      "expect_contains": [
+        "uid=1654(app)"
+      ]
+    },
+    {
+      "name": "the API container holds no admin database credentials",
+      "cwd": "code",
+      "cmd": "docker compose -p {project} exec -T api printenv ConnectionStrings__Migrations",
+      "expect_exit": 1
+    },
+    {
+      "name": "a correlation id comes back and is in the log, a token is not",
+      "cwd": "code",
+      "cmd": "curl -s -i -H \"X-Correlation-Id: abcdef-123456\" http://127.0.0.1:8000/v1/me",
+      "expect_contains": [
+        "HTTP/1.1 401 Unauthorized",
+        "X-Correlation-Id: abcdef-123456"
+      ]
+    },
+    {
+      "name": "the request log is JSON with the correlation id",
+      "cwd": "code",
+      "cmd": "docker compose -p {project} logs api --no-log-prefix --tail 60",
+      "expect_contains": [
+        "\"CorrelationId\":\"abcdef-123456\"",
+        "GET /v1/me 401"
+      ]
+    },
+    {
+      "name": "the observability profile adds Jaeger (configuration only)",
+      "cwd": "code",
+      "cmd": "docker compose -p {project} --profile observability config --services",
+      "expect_contains": [
+        "jaeger"
+      ]
+    },
+    {
+      "name": "exercise solution: copy over the project",
+      "cmd": "{python} -c \"import shutil; shutil.copytree('code', '_ex', ignore=shutil.ignore_patterns('bin', 'obj')); shutil.copytree('exercise/solution', '_ex', dirs_exist_ok=True)\"",
+      "timeout": 60
+    },
+    {
+      "name": "exercise solution builds and its tests pass",
+      "cwd": "_ex",
+      "cmd": "dotnet test --nologo",
+      "timeout": 900,
+      "expect_contains": [
+        "Passed!"
+      ]
+    }
+  ],
+  "cleanup": [
+    {
+      "name": "remove temporary containers, network and volume",
+      "cwd": "code",
+      "cmd": "docker compose -p {project} down -v --remove-orphans",
+      "timeout": 120
+    },
+    {
+      "name": "remove the image built for this lab",
+      "cmd": "{python} -c \"import subprocess; subprocess.call(['docker', 'image', 'rm', 'code101/tasksteams-backend-monolith:1.0'])\"",
+      "timeout": 120
+    },
+    {
+      "name": "release the build output",
+      "cmd": "{python} -c \"import shutil, time, glob; time.sleep(2); [shutil.rmtree(p, ignore_errors=True) for p in glob.glob('code/src/*/bin') + glob.glob('code/src/*/obj') + glob.glob('code/tests/*/bin') + glob.glob('code/tests/*/obj') + ['_ex']]\"",
+      "timeout": 60
+    }
+  ],
+  "skip_lesson_check": [
+    "code/global.json",
+    "code/Directory.Build.props",
+    "code/Directory.Packages.props",
+    "code/TasksTeams.slnx",
+    "code/.gitignore",
+    "code/db/init/01-roles.sql",
+    "code/keycloak/realm-tasksteams.json",
+    "code/openapi.yaml",
+    "code/scripts/call.py",
+    "code/scripts/conformance.py",
+    "code/scripts/show_token.py",
+    "code/requests/new-team.json",
+    "code/requests/empty-team.json",
+    "code/requests/new-project.json",
+    "code/requests/new-task.json",
+    "code/requests/patch-task.json",
+    "code/requests/reassign-bob.json",
+    "code/src/SharedKernel/TasksTeams.SharedKernel.csproj",
+    "code/src/SharedKernel/IntegrationEvents.cs",
+    "code/src/SharedKernel/EntityChanged.cs",
+    "code/src/BuildingBlocks/TasksTeams.BuildingBlocks.csproj",
+    "code/src/BuildingBlocks/Problems/ProblemException.cs",
+    "code/src/BuildingBlocks/Problems/ProblemResponses.cs",
+    "code/src/BuildingBlocks/Problems/ProblemExceptionHandler.cs",
+    "code/src/BuildingBlocks/Problems/DbErrors.cs",
+    "code/src/BuildingBlocks/Http/Paged.cs",
+    "code/src/BuildingBlocks/Http/ETags.cs",
+    "code/src/BuildingBlocks/Http/Optional.cs",
+    "code/src/BuildingBlocks/Http/ResponseHeaders.cs",
+    "code/src/BuildingBlocks/Http/Paging.cs",
+    "code/src/BuildingBlocks/Data/ICreated.cs",
+    "code/src/BuildingBlocks/Data/Like.cs",
+    "code/src/BuildingBlocks/Data/ModelBuilderExtensions.cs",
+    "code/src/BuildingBlocks/Data/Idempotency.cs",
+    "code/src/BuildingBlocks/Data/SqlMigrator.cs",
+    "code/src/BuildingBlocks/Data/BuildingBlocksServices.cs",
+    "code/src/BuildingBlocks/Messaging/OutboxMessage.cs",
+    "code/src/BuildingBlocks/Messaging/EventHandling.cs",
+    "code/src/Identity.Contracts/TasksTeams.Identity.Contracts.csproj",
+    "code/src/Identity.Contracts/ICurrentUser.cs",
+    "code/src/Identity.Contracts/IIdentityApi.cs",
+    "code/src/Identity.Contracts/AccessPolicies.cs",
+    "code/src/Teams.Contracts/TasksTeams.Teams.Contracts.csproj",
+    "code/src/Teams.Contracts/TeamsContracts.cs",
+    "code/src/Tasks.Contracts/TasksTeams.Tasks.Contracts.csproj",
+    "code/src/Tasks.Contracts/TasksContracts.cs",
+    "code/src/Identity/TasksTeams.Identity.csproj",
+    "code/src/Identity/IdentityModule.cs",
+    "code/src/Identity/Data/User.cs",
+    "code/src/Identity/Data/IdentityDbContext.cs",
+    "code/src/Identity/Data/IdentityApi.cs",
+    "code/src/Identity/Security/CurrentUser.cs",
+    "code/src/Identity/Security/AccessPolicyRegistration.cs",
+    "code/src/Identity/Security/DevAuthenticationHandler.cs",
+    "code/src/Identity/Security/JwtSetup.cs",
+    "code/src/Identity/Security/ProblemAuthorizationHandler.cs",
+    "code/src/Identity/Security/UserProvisioningMiddleware.cs",
+    "code/src/Identity/Endpoints/ListUsersEndpoint.cs",
+    "code/src/Identity/Migrations/V001_init.sql",
+    "code/src/Identity/Seed/S001_demo_users.sql",
+    "code/src/Teams/TasksTeams.Teams.csproj",
+    "code/src/Teams/TeamsModule.cs",
+    "code/src/Teams/Data/Entities.cs",
+    "code/src/Teams/Data/TeamsDbContext.cs",
+    "code/src/Teams/Data/TeamsApi.cs",
+    "code/src/Teams/Data/TeamGuard.cs",
+    "code/src/Teams/Endpoints/Dtos.cs",
+    "code/src/Teams/Endpoints/ListTeamsEndpoint.cs",
+    "code/src/Teams/Endpoints/CreateTeamEndpoint.cs",
+    "code/src/Teams/Endpoints/GetTeamEndpoint.cs",
+    "code/src/Teams/Endpoints/UpdateTeamEndpoint.cs",
+    "code/src/Teams/Endpoints/DeleteTeamEndpoint.cs",
+    "code/src/Teams/Endpoints/ListMembersEndpoint.cs",
+    "code/src/Teams/Endpoints/PutMemberEndpoint.cs",
+    "code/src/Teams/Endpoints/RemoveMemberEndpoint.cs",
+    "code/src/Teams/Migrations/V001_init.sql",
+    "code/src/Teams/Seed/S001_demo_teams.sql",
+    "code/src/Tasks/TasksTeams.Tasks.csproj",
+    "code/src/Tasks/TasksModule.cs",
+    "code/src/Tasks/Data/Entities.cs",
+    "code/src/Tasks/Data/TasksDbContext.cs",
+    "code/src/Tasks/Data/TaskAccess.cs",
+    "code/src/Tasks/Data/TaskEvents.cs",
+    "code/src/Tasks/Handlers/TeamDeletedHandler.cs",
+    "code/src/Tasks/Endpoints/Dtos.cs",
+    "code/src/Tasks/Endpoints/CreateProjectEndpoint.cs",
+    "code/src/Tasks/Endpoints/GetProjectEndpoint.cs",
+    "code/src/Tasks/Endpoints/ListProjectsEndpoint.cs",
+    "code/src/Tasks/Endpoints/UpdateProjectEndpoint.cs",
+    "code/src/Tasks/Endpoints/DeleteProjectEndpoint.cs",
+    "code/src/Tasks/Endpoints/CreateTaskEndpoint.cs",
+    "code/src/Tasks/Endpoints/GetTaskEndpoint.cs",
+    "code/src/Tasks/Endpoints/ListTasksEndpoint.cs",
+    "code/src/Tasks/Endpoints/UpdateTaskEndpoint.cs",
+    "code/src/Tasks/Endpoints/DeleteTaskEndpoint.cs",
+    "code/src/Tasks/Endpoints/CompleteTaskEndpoint.cs",
+    "code/src/Tasks/Endpoints/ReassignTaskEndpoint.cs",
+    "code/src/Tasks/Endpoints/ListCommentsEndpoint.cs",
+    "code/src/Tasks/Endpoints/CreateCommentEndpoint.cs",
+    "code/src/Tasks/Endpoints/DeleteCommentEndpoint.cs",
+    "code/src/Tasks/Migrations/V001_init.sql",
+    "code/src/Tasks/Migrations/V002_inbox.sql",
+    "code/src/Tasks/Seed/S001_demo_work.sql",
+    "code/src/Notifications/TasksTeams.Notifications.csproj",
+    "code/src/Notifications/NotificationsModule.cs",
+    "code/src/Notifications/Migrations/V001_init.sql",
+    "code/src/Notifications/Data/Entities.cs",
+    "code/src/Notifications/Data/NotificationsDbContext.cs",
+    "code/src/Notifications/Sending/NotificationSenders.cs",
+    "code/src/Notifications/Handlers/EntityChangedHandler.cs",
+    "code/src/Notifications/Handlers/TaskAssignedHandler.cs",
+    "code/src/Notifications/Handlers/TaskCompletedHandler.cs",
+    "code/src/Notifications/Endpoints/ListAuditEndpoint.cs",
+    "code/src/Host/Properties/launchSettings.json",
+    "code/src/Host/Problems/ValidationProblems.cs",
+    "code/src/Host/Middleware/RateLimitMiddleware.cs",
+    "code/src/Host/Middleware/SecurityHeadersMiddleware.cs",
+    "code/src/Host/Endpoints/MeEndpoint.cs",
+    "code/tests/ArchitectureTests/TasksTeams.ArchitectureTests.csproj",
+    "code/tests/ArchitectureTests/ModuleBoundaryTests.cs",
+    "code/tests/ArchitectureTests/DataOwnershipTests.cs",
+    "code/tests/ArchitectureTests/AuthorizationRulesTests.cs",
+    "code/tests/ArchitectureTests/MessagingRulesTests.cs"
+  ],
+  "exclusive": "tasksteams"
+}
