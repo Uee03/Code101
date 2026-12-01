@@ -10,17 +10,20 @@
   Already verified and NOT in this plan: Python, C#, Web, Go, Rust, Docker and Databases at level 101, and the
   platform and four backend capstones (see docs/VERIFIED.md).
 
-  Ollama is left out on purpose (those labs are not required). Visual Studio's CMake, Ninja, vcpkg and the MSVC
-  environment are put on PATH for this run only. Labs whose tool is still missing (gcc, uv, helm, kind, buf...)
-  are reported as UNVERIFIED, which is not a failure; the list below shows them before anything runs.
+  Ollama is left out on purpose (those labs are not required), and so is everything written in C (C 101, C 201 and the
+  desktop-c capstone): those labs call gcc by name and no second compiler is to be installed. Visual Studio's CMake,
+  Ninja, vcpkg and the MSVC environment are put on PATH for this run only. Labs whose tool is still missing
+  (uv, helm, kind, buf...) get it installed temporarily, see below. Anything still missing is reported as UNVERIFIED,
+  which is not a failure; the list below shows it before anything runs.
 
   Heavy parts: Docker entries need Docker Desktop running; flutter and kotlin need the Android SDK; capstones
-  start Docker stacks and share ports 8000/8180/5432 (the verifier serialises them with a lock). The first C/C++ capstone build compiles vcpkg libraries (about 20
-  minutes). Run the light entries first, the heavy ones when you can leave the computer alone.
+  start Docker stacks and share ports 8000/8180/5432 (the verifier serialises them with a lock). The first C++
+  capstone build compiles vcpkg libraries (about 20 minutes). Run the light entries first, the heavy ones when you
+  can leave the computer alone.
 
 .EXAMPLE
   .\scripts\verify_unverified.ps1 -List
-  .\scripts\verify_unverified.ps1 -Only c-201,cpp-201,go-201
+  .\scripts\verify_unverified.ps1 -Only cpp-201,go-201,rust-201
   .\scripts\verify_unverified.ps1 -Skip docker-201,docker-301
   .\scripts\verify_unverified.ps1 -Group light
 #>
@@ -104,8 +107,6 @@ function Install-ProjectTools([string]$Missing) {
 
 # Group: light = language and web labs, docker = needs Docker, mobile = Android SDK, capstones = stacks and GUIs.
 $plan = @(
-    @{ Name = 'c-101';              Filter = 'source/c/101';                     Group = 'light' },
-    @{ Name = 'c-201';              Filter = 'source/c/201';                     Group = 'light' },
     @{ Name = 'cpp-101';            Filter = 'source/cpp/101';                   Group = 'light' },
     @{ Name = 'cpp-201';            Filter = 'source/cpp/201';                   Group = 'light' },
     @{ Name = 'cpp-301';            Filter = 'source/cpp/301';                   Group = 'light' },
@@ -130,8 +131,7 @@ $plan = @(
     @{ Name = 'databases-201';      Filter = 'source/databases/201';             Group = 'docker' },
     @{ Name = 'databases-301';      Filter = 'source/databases/301';             Group = 'docker' },
     @{ Name = 'authentik-101';      Filter = 'source/authentik/';                Group = 'docker' },
-    # Chapter 01 of desktop-c and chapters 01 and 05 of desktop-cpp are already verified: not run again.
-    @{ Name = 'cap-desktop-c';      Filter = @('capstones/desktop-c/source/phase-2', 'capstones/desktop-c/source/phase-3', 'capstones/desktop-c/source/phase-4', 'capstones/desktop-c/source/phase-5'); Group = 'capstones' },
+    # Chapters 01 and 05 of desktop-cpp are already verified: not run again. The C capstone is skipped on purpose (needs gcc).
     @{ Name = 'cap-desktop-cpp';    Filter = @('capstones/desktop-cpp/source/phase-2', 'capstones/desktop-cpp/source/phase-3', 'capstones/desktop-cpp/source/phase-4'); Group = 'capstones' },
     @{ Name = 'cap-web-angular';    Filter = 'capstones/web-angular/';           Group = 'capstones' },
     @{ Name = 'cap-web-react';      Filter = 'capstones/web-react/';             Group = 'capstones' },

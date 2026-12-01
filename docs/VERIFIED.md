@@ -46,7 +46,8 @@ Built with MSVC 19.52 (Visual Studio 18 Build Tools), CMake 4.3.1 and vcpkg. Lin
 | Group | State |
 |-------|-------|
 | Level 201 and 301 of every track | Written, not run. |
-| C 101 and C++ 101 | Written, not run (the first run needs a C/C++ compiler and CMake on the machine). |
+| C 101 and C 201 | Written, not run, and **skipped on purpose**: the labs call `gcc` and we do not install a second compiler just for C (see [VERIFY.md](VERIFY.md)). |
+| C++ 101 and 201 | Written, not run. |
 | Angular, React, Flutter, Kotlin (all levels) | Written, not run. Unit tests are deliberately not part of these lessons. |
 | Design Patterns, System Architecture, Ollama (all levels) | Written, not run. |
 | Authentik (101 lesson, guide, platform-authentik capstone) | Written, not run. |

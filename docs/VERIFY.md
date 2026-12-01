@@ -1,6 +1,6 @@
 # Verify the code yourself (no AI tokens needed)
 
-This page is for running the real verifier on your own computer. It covers only what is **not yet verified** (see [VERIFIED.md](VERIFIED.md)); it never re-runs the lessons that already passed. Ollama and Supabase are left out on purpose.
+This page is for running the real verifier on your own computer. It covers only what is **not yet verified** (see [VERIFIED.md](VERIFIED.md)); it never re-runs the lessons that already passed. Ollama, Supabase and everything written in C are left out on purpose.
 
 ## What verification does
 
@@ -17,12 +17,14 @@ It is a **smoke test**: it proves the environment works and the code runs once o
 
 What it **changes on your computer:** it downloads and installs packages into the temporary folder and your normal caches (`npm`, `cargo`, `nuget`, `pip`, vcpkg binary cache, Docker images), and it starts and removes Docker containers. It does not install tools system-wide.
 
+State on 2026-12-01: `python scripts/verify_labs.py --static` reports 572 labs, 0 failed, so lesson text and code agree everywhere. A real run can still fail for real reasons (a command, a version, a missing tool, a port).
+
 ## Before you start
 
 - **Close other stacks.** Capstone and Authentik labs use host ports 8000, 8180, 5432 and 9000. Your own `quicksummary` project also uses 8180 and 9000: stop it first (`docker compose down` in that project) or those labs fail on a port clash.
 - **Start Docker Desktop** and wait until `docker info` works, for the Docker, Databases, Authentik and capstone entries.
 - **Leave the computer alone** for the long ones. Each step has a time limit in `verify.json` (the longest are 90 minutes for a first vcpkg build); the real time depends on downloads.
-- **Run static first** (seconds, free): `python scripts/verify_labs.py --static <filter>`. About 81 labs are known to fail the text-vs-code comparison (the lesson does not show an expected output or a file), so a real run of those labs fails the same way even if the code works. The reason is printed under each `FAIL`.
+- **Run static first** (seconds, free): `python scripts/verify_labs.py --static` for everything, or add a filter. It must report `0 failed` before a real run is worth the time, because a real run also compares the lesson text with the code. The reason is printed under each `FAIL`.
 
 ## The easy way: one script
 
@@ -48,8 +50,6 @@ Run from the repository root. Run one command at a time (several filters in one 
 
 | Project | Command | Needs |
 |---|---|---|
-| C 101 | `python scripts/verify_labs.py source/c/101` | gcc |
-| C 201 | `python scripts/verify_labs.py source/c/201` | gcc, CMake |
 | C++ 101 | `python scripts/verify_labs.py source/cpp/101` | CMake, a C++ compiler |
 | C++ 201 | `python scripts/verify_labs.py source/cpp/201` | CMake, ctest, vcpkg (first build is slow) |
 | C++ 301 | `python scripts/verify_labs.py source/cpp/301` | CMake, ctest, vcpkg |
@@ -93,15 +93,15 @@ These start Docker stacks and share ports, so run them one after another, never 
 | web-react | `python scripts/verify_labs.py capstones/web-react/` | Docker, Node, npm, Python |
 | mobile-flutter | `python scripts/verify_labs.py capstones/mobile-flutter/` | Flutter, Dart, Python, Android SDK |
 | mobile-kotlin | `python scripts/verify_labs.py capstones/mobile-kotlin/` | JDK, Python, Android SDK |
-| desktop-c, chapters 02 to 05 only | `python scripts/verify_labs.py capstones/desktop-c/source/phase-2 capstones/desktop-c/source/phase-3 capstones/desktop-c/source/phase-4 capstones/desktop-c/source/phase-5` | gcc, CMake (chapter 01 already verified) |
 | desktop-cpp, chapters 02 to 04 only | `python scripts/verify_labs.py capstones/desktop-cpp/source/phase-2 capstones/desktop-cpp/source/phase-3 capstones/desktop-cpp/source/phase-4` | CMake, vcpkg, Python (chapters 01 and 05 already verified) |
 
-For the C and C++ capstones the verified chapters stay as they are; that is why these two rows list phases instead of the whole capstone. Run the C and C++ rows from a Visual Studio developer shell, or use the script, which sets that up for you.
+For `desktop-cpp` the verified chapters (01 and 05) stay as they are; that is why that row lists phases instead of the whole capstone. Run the C++ rows from a Visual Studio developer shell, or use the script, which sets that up for you.
 
 ## Not included on purpose
 
 - **Already verified, never re-run:** Python, C#, Web, Go, Rust, Docker and Databases at level 101; the `platform`, `backend-python`, `backend-dotnet`, `backend-go` and `backend-rust` capstones; `desktop-c` chapter 01 and `desktop-cpp` chapters 01 and 05 (see [VERIFIED.md](VERIFIED.md)).
 - **Ollama** (those labs are not required) and **Supabase** (`source/supabase/`, `capstones/backend-supabase/`).
+- **Everything written in C:** C 101, C 201 and the `desktop-c` capstone. Their labs call `gcc` by name and we decided not to install a second compiler just for them (see the last section). C++ is not affected.
 
 ## Tools that were missing on this computer
 
@@ -113,19 +113,14 @@ These tools were not on `PATH` when these notes were written. A lab whose tool i
 | `buf`, `protoc-gen-go`, `protoc-gen-go-grpc` | Go 301 | `go install` into `.tools\bin` | `$env:GOBIN = "$PWD\.tools\bin"` then `go install github.com/bufbuild/buf/cmd/buf@latest`, `go install google.golang.org/protobuf/cmd/protoc-gen-go@latest`, `go install google.golang.org/grpc/cmd/protoc-gen-go-grpc@latest`, then `$env:PATH = "$PWD\.tools\bin;$env:PATH"` |
 | `kind`, `helm` | Docker 301 | `go install` into `.tools\bin` | `go install sigs.k8s.io/kind@latest` and `go install helm.sh/helm/v4/cmd/helm@latest` (same `GOBIN` and `PATH` as above). Or system-wide: `winget install Kubernetes.kind` and `winget install Helm.Helm` |
 | `cmake`, `ctest`, `vcpkg`, MSVC | C++ 101 to 301, desktop-cpp | Puts the copies bundled with Visual Studio Build Tools on `PATH` and loads the MSVC environment for the run | Open a "Developer PowerShell for VS", or run the script. If vcpkg complains, clone the full repository (`git clone https://github.com/microsoft/vcpkg`) and set `VCPKG_ROOT` to it |
-| `gcc` | C 101, C 201, desktop-c | Nothing: it cannot be installed here automatically | See below |
 
 The installs above were tried on this computer (uv 0.13.11, buf 1.75.0, kind 0.33.0, helm 4.3). The whole folder `.tools` is deleted when the script finishes; add `-KeepTools` to keep it for the next run, or `-NoTools` to skip installing. `.tools` is git-ignored.
 
-### Why gcc, when Visual Studio C++ is installed?
+### Why the C labs are skipped
 
-Visual Studio's compiler is MSVC (`cl`), a different compiler. The C lessons teach and run `gcc` commands such as `gcc -std=c17 -Wall -Wextra -o app main.c`, and their expected warnings and messages are gcc's, so all 28 C labs (C 101, C 201 and desktop-c) call `gcc` by name. MSVC cannot run those commands. The C++ labs are different: they use CMake, MSVC and vcpkg, which you already have.
+Visual Studio's compiler is MSVC (`cl`), a different compiler from `gcc`. The C lessons teach and run `gcc` commands such as `gcc -std=c17 -Wall -Wextra -o app main.c`, and their expected warnings and messages are gcc's, so all 28 C labs (C 101, C 201 and the `desktop-c` capstone) call `gcc` by name and MSVC cannot run them. We decided not to install another compiler only for C, so C is **not verified by running** and is left out of every command here. The C++ labs are different: they use CMake, MSVC and vcpkg, which Visual Studio provides.
 
-You have three choices:
-
-1. **Skip C.** Those labs stay UNVERIFIED. Nothing else depends on them. The desktop-c capstone was already built and run with MSVC by hand (see [VERIFIED.md](VERIFIED.md)).
-2. **Install gcc** (about a few hundred MB) and add it to `PATH`: either MSYS2 (`winget install MSYS2.MSYS2`, then in the "MSYS2 UCRT64" shell `pacman -S mingw-w64-ucrt-x86_64-gcc`, then add `C:\msys64\ucrt64\bin` to `PATH`) or WinLibs (`winget install BrechtSanders.WinLibs.POSIX.UCRT`). Check the id with `winget search winlibs` if it is not found. Open a new terminal afterwards.
-3. **Ask an assistant to switch the C labs to MSVC.** That means changing every command and expected text in those 28 labs, so it costs tokens; I would not do it unless you want C verified on Windows without gcc.
+What C does have: the free static check (`python scripts/verify_labs.py --static source/c/`), and chapter 01 of `desktop-c`, which was built with MSVC and run by hand (see [VERIFIED.md](VERIFIED.md)). If you ever want C verified, install gcc (for example MSYS2 or WinLibs) and run `python scripts/verify_labs.py source/c/101` and `source/c/201`.
 
 ## Reading the results
 
