@@ -6,7 +6,7 @@
 Finish phase 1. Python 3.12+ (standard library only), native Ollama with `llama3.2:3b` (about 2.0 GB, listed with the `tools` capability, checked 2026-11-23). The unit tests need no model.
 
 ## Get and extract
-Repository: https://github.com/Uee03/Code101 > **Code > Download ZIP**, then open `Code101-main/source/ollama/301-super-hero-to-legendary/phase-2-agents-and-tools`. Generated archives (not yet built): `dist/packs/ollama-301-phase-2-agents-and-tools.zip`, `ollama-301-all.zip`.
+Repository: https://github.com/Uee03/Code101 > **Code > Download ZIP**, then open `Code101-main/source/ollama/301-super-hero-to-legendary/phase-2-agents-and-tools`. Generated archives (not yet built): `packs/ollama-301-phase-2-agents-and-tools.zip`, `ollama-301-all.zip`.
 
 ## Lessons
 | Lesson | New source | What it adds |

@@ -16,7 +16,7 @@ Updated: 2026-11-23. Owner scope: tutorials/ollama and source/ollama; generated 
 ## Boundaries
 - No runtime toolchain inspection or execution. Ollama server availability intentionally not probed.
 - No installation, model pull, process start, HTTP request to localhost, lesson-code execution or smoke test.
-- Official documentation and live library pages read on 2026-11-23; model choices recorded in _BRIEF.md.
+- Official documentation and live library pages read on 2026-11-23; model choices recorded in _BRIEF-101.md.
 - All Python uses the standard library, fixed loopback URLs, explicit timeouts, disabled proxy forwarding,
   no request/response logging, and no shell execution of model output.
 - All eight verify.json files have `steps: []`; no empty specification implies functional correctness.

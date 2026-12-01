@@ -1,6 +1,6 @@
 # Databases 201 state
 
-Updated: 2026-11-23. Status: **written (not run)**. Eleven lessons, four phases. Databases 101 and its existing _STATE.md are unchanged.
+Updated: 2026-11-23. Status: **written (not run)**. Eleven lessons, four phases. Databases 101 and its existing _STATE-101.md are unchanged.
 
 | Lesson | Phase | Status | Evidence |
 |---|---|---|---|

@@ -7,7 +7,7 @@ Finish phases 1 and 2, Databases 101 and Docker 101 (Compose, healthchecks). Pyt
 
 ## Get and extract
 Repository: https://github.com/Uee03/Code101 > **Code > Download ZIP**, then open `Code101-main/source/ollama/201-hero-to-super-hero/phase-3-embeddings`.
-Generated archives (build artifacts): `dist/packs/ollama-201-phase-3-embeddings.zip` and `dist/packs/ollama-201-all.zip`.
+Generated archives (build artifacts): `packs/ollama-201-phase-3-embeddings.zip` and `packs/ollama-201-all.zip`.
 Windows: right-click ZIP > **Extract All**. macOS: double-click. Linux: `unzip`. Work in an extracted folder.
 
 ## Lessons

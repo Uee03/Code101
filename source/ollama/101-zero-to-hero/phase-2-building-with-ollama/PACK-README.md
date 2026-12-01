@@ -12,7 +12,7 @@ It does not rely on copying a Python module from phase 1; the base chat model mu
 
 ## Get and extract
 Repository: https://github.com/Uee03/Code101 > **Code > Download ZIP**. Open `Code101-main/source/ollama/101-zero-to-hero/phase-2-building-with-ollama`.
-Generated archives: `dist/packs/ollama-101-phase-2-building-with-ollama.zip` and `dist/packs/ollama-101-all.zip`.
+Generated archives: `packs/ollama-101-phase-2-building-with-ollama.zip` and `packs/ollama-101-all.zip`.
 These are build artifacts, not a claim that a release download exists.
 Windows: right-click ZIP > **Extract All > Extract**. macOS: double-click. Linux: choose **Extract** in an archive manager.
 Work in an extracted folder, never inside the ZIP. Tutorials are in the repository under `tutorials/ollama/101-zero-to-hero/phase-2-building-with-ollama/`.
@@ -60,6 +60,6 @@ Output is untrusted text; no model-generated shell execution or file-writing too
 Never use private text. Reset does not securely erase terminal scrollback, OS memory or another program's records.
 Answers vary. JSON SHAPES are illustrative; no generated answer, ranking or timing is a fixed expected output.
 All eight track verify.json files have empty steps/cleanup and perform no runtime work. Runtime status remains UNVERIFIED.
-The static check result is recorded in `tutorials/ollama/_STATE.md`. No packages, weights, installers, secrets or art are bundled (`assets: []`).
+The static check result is recorded in `tutorials/ollama/_STATE-101.md`. No packages, weights, installers, secrets or art are bundled (`assets: []`).
 
 Static source/text check recorded 2026-11-23: **8 static-checked (not run), 0 failed** across both phases. No program was executed, and no runtime success is claimed.

@@ -54,4 +54,4 @@ Status: **20/20 Should-fix addressed; 16 actionable Nits addressed; 2 positive N
 - The first-use HTTPS installation notice is deliberately absent in the safe capture: automatic generation was disabled, not an existing certificate trusted or cleaned. The lesson explains that no certificate is needed and any trust suggestion is irrelevant.
 - Only Windows was executed; existing macOS/Linux install routes remain documentation-based. Download .NET 11 page fetched successfully; VS Code and CLI-environment-variable page refreshes failed twice (proxy), so no further fetch retries.
 - Verification is smoke only. No test suites, global tools, machine PATH edits or user-level settings changed. Disposable literal walkthroughs cover lessons 01 and 12; retained mistake rows were triggered using the actual lesson projects.
-- See [_VERIFICATION.md](_VERIFICATION.md) for captured runs/diagnostics and [_STATE.md](_STATE.md) for the final PASS and pack results. No decisions needed.
+- See [_VERIFICATION.md](_VERIFICATION.md) for captured runs/diagnostics and [_STATE-101.md](_STATE-101.md) for the final PASS and pack results. No decisions needed.

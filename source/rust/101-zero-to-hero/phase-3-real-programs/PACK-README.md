@@ -39,7 +39,7 @@ Supply the keyboard replies and compare the expected output shown in the matchin
 In your file manager open the lesson's exercise folder. Copy the starter folder into your existing home/code101 folder and rename the copied folder phase3-practice. Do not create phase3-practice first or copy starter inside it. If that name already exists, keep your edits and choose a new destination name. Change the terminal to the renamed folder, edit the TODO goals following the lesson, save, then use the same cargo command above. Or use the lesson's typed starter route with no download. Compiler unused-mut warnings in unfinished starters are advice, not a failed build; lesson 02 explains them.
 
 ## Verification record
-Status: verified on 2026-11-23, Windows 11, rustc/Cargo 1.100.0. Track smoke result: 12 passed, 0 failed, 0 unverified (missing tools). Code, solutions and four checkpoints use 300-second cold-build timeouts. No test suites, linters or formatters. Maintainer commands and real verifier output live in tutorials/rust/_STATE.md, not the lessons.
+Status: verified on 2026-11-23, Windows 11, rustc/Cargo 1.100.0. Track smoke result: 12 passed, 0 failed, 0 unverified (missing tools). Code, solutions and four checkpoints use 300-second cold-build timeouts. No test suites, linters or formatters. Maintainer commands and real verifier output live in tutorials/rust/_STATE-101.md, not the lessons.
 
 CSV is deliberately restricted: no quoted fields, embedded commas or line breaks inside a field. Lesson 08 uses a trusted fixture; lesson 12 validates its own header, field count and cents. Output files are replaced in the project folder. Use only disposable practice data.
 

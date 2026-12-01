@@ -20,7 +20,7 @@ Source pack for lessons 01 to 04. Each lesson is verified by smoke checks on Win
 ## Where to get the optional files
 Every editable file and starter is in the matching lesson, so the pack is optional. Visit https://github.com/Uee03/Code101 and choose **Code > Download ZIP**, then open `Code101-main/source/web/101-zero-to-hero/phase-1-html-and-css/` in the extracted repository (the top folder name may differ). Or use `git clone https://github.com/Uee03/Code101.git` if Git is already installed.
 
-If your instructor supplies prebuilt archives, they are named `web-101-phase-1-html-and-css.zip` and `web-101-all.zip`. The all archive contains **three phase folders**, not three nested zip files. In the repository's dist/packs these may be present locally but are not required downloads; no pack-building command is needed to follow a lesson.
+Prebuilt archives are published in the repository's `packs/` folder, named `web-101-phase-1-html-and-css.zip` and `web-101-all.zip`. The all archive contains **three phase folders**, not three nested zip files. Downloading them is optional: every lesson shows all files, and no pack-building command is needed to follow a lesson.
 
 ## Unzip and open
 1. Windows: right-click zip > Extract All > Extract. macOS: double-click zip. Linux: right-click > Extract Here.

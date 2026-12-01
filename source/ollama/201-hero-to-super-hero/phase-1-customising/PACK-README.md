@@ -7,7 +7,7 @@ Finish Ollama 101 (all eight lessons) and Python 101. Python 3.12+, a native Oll
 
 ## Get and extract
 Repository: https://github.com/Uee03/Code101 > **Code > Download ZIP**, then open `Code101-main/source/ollama/201-hero-to-super-hero/phase-1-customising`.
-Generated archives (build artifacts, not releases): `dist/packs/ollama-201-phase-1-customising.zip` and `dist/packs/ollama-201-all.zip`.
+Generated archives (build artifacts, not releases): `packs/ollama-201-phase-1-customising.zip` and `packs/ollama-201-all.zip`.
 Windows: right-click ZIP > **Extract All**. macOS: double-click. Linux: `unzip` or your archive manager. Work in an extracted folder, never inside the ZIP.
 Lesson text is in the repository under `tutorials/ollama/201-hero-to-super-hero/phase-1-customising/`.
 

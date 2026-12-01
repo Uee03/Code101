@@ -10,7 +10,7 @@ Ollama is always native on Windows, macOS or Linux, never Docker. See lesson 02 
 
 ## Get and extract
 Repository: https://github.com/Uee03/Code101 > **Code > Download ZIP**. Open the extracted `Code101-main/source/ollama/101-zero-to-hero/phase-1-first-steps`.
-When built, the smaller phase archive is `dist/packs/ollama-101-phase-1-first-steps.zip`; the combined archive is `dist/packs/ollama-101-all.zip`.
+When built, the smaller phase archive is `packs/ollama-101-phase-1-first-steps.zip`; the combined archive is `packs/ollama-101-all.zip`.
 ZIP files are generated artifacts, not assumed committed/downloadable release assets.
 Windows: right-click ZIP > **Extract All > Extract**. macOS: double-click. Linux: use the archive manager's **Extract**.
 Do not work inside an unextracted ZIP. Open the resulting phase folder.
@@ -49,7 +49,7 @@ Use public/invented text only. Local inference does not protect against local ma
 
 ## Verification and packaging
 Each verify.json intentionally has `requires: []`, `steps: []`, `cleanup: []`: no later verification can accidentally pull models or start Ollama.
-Only text/source static consistency is checked for this draft; runtime state is UNVERIFIED. See `tutorials/ollama/_STATE.md` for the recorded check.
+Only text/source static consistency is checked for this draft; runtime state is UNVERIFIED. See `tutorials/ollama/_STATE-101.md` for the recorded check.
 No external packages, secrets, model weights, downloaded installer scripts or art are included. Every lesson has `assets: []`.
 
 Static source/text check recorded 2026-11-23: **8 static-checked (not run), 0 failed** across both phases. No program was executed, and no runtime success is claimed.

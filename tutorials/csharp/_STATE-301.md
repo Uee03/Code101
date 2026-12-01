@@ -1,6 +1,6 @@
 # C# 301 state
 
-Updated: 2026-11-23. Status: **written (not run)**. Ten lessons, four phases. C# 101 files and `_STATE.md` are unchanged; C# 201 now exists and each 301 lesson links the 201 lessons it needs ("Before you start" and front matter use lesson ids).
+Updated: 2026-11-23. Status: **written (not run)**. Ten lessons, four phases. C# 101 files and `_STATE-101.md` are unchanged; C# 201 now exists and each 301 lesson links the 201 lessons it needs ("Before you start" and front matter use lesson ids).
 
 | Lesson | Phase | Status | Evidence |
 |---|---|---|---|

@@ -6,7 +6,7 @@
 Finish phases 1 and 2, Docker 101 and Databases 101. Python 3.12+, native Ollama (never Docker), Docker for Postgres (`pgvector/pgvector:0.8.7-pg17`) and nginx (`nginx:1.30.7-alpine`, `httpd:2.4-alpine` for one `htpasswd` command), all tags checked on Docker Hub 2026-11-23. Lesson 08 needs a clone of the course repository: its documents are `capstones/platform`.
 
 ## Get and extract
-Repository: https://github.com/Uee03/Code101 (clone it for lesson 08), then `source/ollama/301-super-hero-to-legendary/phase-3-operating`. Generated archives (not yet built): `dist/packs/ollama-301-phase-3-operating.zip`, `ollama-301-all.zip`.
+Repository: https://github.com/Uee03/Code101 (clone it for lesson 08), then `source/ollama/301-super-hero-to-legendary/phase-3-operating`. Generated archives (not yet built): `packs/ollama-301-phase-3-operating.zip`, `ollama-301-all.zip`.
 
 ## Lessons
 | Lesson | New source | What it adds |

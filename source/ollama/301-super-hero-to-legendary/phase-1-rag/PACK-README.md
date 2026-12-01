@@ -6,7 +6,7 @@
 Finish Ollama 201 (all three phases). Python 3.12+, native Ollama (never Docker) with `nomic-embed-text:v1.5` and `llama3.2:3b` (tags checked 2026-11-23), Docker with Compose for Postgres 17 + pgvector (`pgvector/pgvector:0.8.7-pg17`, checked on Docker Hub 2026-11-23).
 
 ## Get and extract
-Repository: https://github.com/Uee03/Code101 > **Code > Download ZIP**, then open `Code101-main/source/ollama/301-super-hero-to-legendary/phase-1-rag`. Generated archives (build artifacts, not yet built for this level): `dist/packs/ollama-301-phase-1-rag.zip`, `ollama-301-all.zip`.
+Repository: https://github.com/Uee03/Code101 > **Code > Download ZIP**, then open `Code101-main/source/ollama/301-super-hero-to-legendary/phase-1-rag`. Generated archives (build artifacts, not yet built for this level): `packs/ollama-301-phase-1-rag.zip`, `ollama-301-all.zip`.
 
 ## Lessons
 | Lesson | New source | What it adds |

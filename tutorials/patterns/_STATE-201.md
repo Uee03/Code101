@@ -5,7 +5,7 @@ Last updated: 2026-11-23. Level 201: all 12 lessons **written (not run)**.
 ## Scope
 - Track `patterns`, level 201 (`201-hero-to-super-hero`), 4 phases, 12 lessons, all 22 catalogue patterns. Python 3.10+ and C# on .NET 11 (`net11.0`) in every lesson, a TypeScript sketch in the text only. No packages, no art.
 - Authoring policy: no smoke tests. Static check only (`python scripts/verify_labs.py --static patterns/201-hero-to-super-hero`): 12 of 12 lessons report `STATIC` (text contains every code line of `code/` and every expected output; `verify.json` parses). Nothing has been executed. Packs built with `python scripts/build_packs.py patterns-201`.
-- The level 101 files (`_BRIEF.md`, `_STATE.md`, `GLOSSARY.md`, `101-zero-to-hero/`) are not touched by this level.
+- The level 101 files (`_BRIEF-101.md`, `_STATE-101.md`, `GLOSSARY.md`, `101-zero-to-hero/`) are not touched by this level.
 
 ## Lessons
 | Lesson | Phase | Status | Notes |

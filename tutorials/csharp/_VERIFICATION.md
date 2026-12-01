@@ -464,6 +464,6 @@ Checks left: 2
 - Small intentional mistake reproductions are diagnostic captures, not a test suite. Main and solution verifier runs remain one small input each. No servers, certificates, global tools, machine PATH changes or user settings were created/changed.
 - Source snippets were compared with source files, including exact reconstruction of lesson 12's referenced helpers. Template order, consecutive steps, local links, standard optional-source wording, skip lists and UTF-8 without BOM checked.
 - All 20 Should-fix findings addressed; 16 actionable Nits fixed. Two Nit-labelled positive observations (lesson 10's two-file/private-access behavior and lesson 12's already-working happy/invalid-input paths) retained and rechecked, not invented changes. See [_WALKTHROUGH-FIXES.md](_WALKTHROUGH-FIXES.md).
-- Phase READMEs distinguish phase zip, all-in-one archive and repository roots, and explain exact starter-folder copying. Pack command/results are recorded in [_STATE.md](_STATE.md).
+- Phase READMEs distinguish phase zip, all-in-one archive and repository roots, and explain exact starter-folder copying. Pack command/results are recorded in [_STATE-101.md](_STATE-101.md).
 
 Final archive audit: all four ZIPs have correct lesson counts, no build output, and sizes below 25 MB. Verified every README cd path against its actual phase archive, all-in-one archive and repository layout; all passed.

@@ -1,6 +1,6 @@
 # Docker 301 state
 
-Updated: 2026-11-23. Status: **written (not run)**. Nine lessons, three phases. Docker 101 files (`_BRIEF.md`, `_STATE.md`, `_verification.json`, `_VERIFICATION.md`) are unchanged; `GLOSSARY.md` had the 301 terms appended.
+Updated: 2026-11-23. Status: **written (not run)**. Nine lessons, three phases. Docker 101 files (`_BRIEF-101.md`, `_STATE-101.md`, `_verification.json`, `_VERIFICATION.md`) are unchanged; `GLOSSARY.md` had the 301 terms appended.
 
 | Lesson | Phase | Status | Evidence |
 |---|---|---|---|

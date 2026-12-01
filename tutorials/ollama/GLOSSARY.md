@@ -97,7 +97,7 @@ Terms are introduced in the numbered lesson shown. Python programming terms are 
 | Runtime verification | Actually following/running the example; not performed for this draft | Authoring |
 
 ## Checked model names (2026-11-23)
-`llama3.2:1b` and `nomic-embed-text:v1.5` were checked on the live official library pages listed in `_BRIEF.md`.
+`llama3.2:1b` and `nomic-embed-text:v1.5` were checked on the live official library pages listed in `_BRIEF-101.md`.
 `code101-study:local` is explicitly created by lesson 08 and is not represented as a library tag.
 A shape placeholder such as `<variable answer>` describes a field, never an expected model answer.
 

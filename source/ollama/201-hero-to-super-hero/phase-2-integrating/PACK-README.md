@@ -7,7 +7,7 @@ Finish phase 1. Lesson 04 needs the .NET SDK from C# 101 (`net11.0`); lesson 05 
 
 ## Get and extract
 Repository: https://github.com/Uee03/Code101 > **Code > Download ZIP**, then open `Code101-main/source/ollama/201-hero-to-super-hero/phase-2-integrating`.
-Generated archives (build artifacts): `dist/packs/ollama-201-phase-2-integrating.zip` and `dist/packs/ollama-201-all.zip`.
+Generated archives (build artifacts): `packs/ollama-201-phase-2-integrating.zip` and `packs/ollama-201-all.zip`.
 Windows: right-click ZIP > **Extract All**. macOS: double-click. Linux: `unzip`. Work in an extracted folder.
 
 ## Lessons

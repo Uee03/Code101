@@ -1,32 +1,77 @@
-# Go 101: Zero to Hero
+# Go: Zero to Hero, Hero to Super Hero, Super Hero to Legendary
+
+Three levels on one language: 101 teaches Go from zero, 201 builds a tested `net/http` API with Postgres and JWT in a container, 301 covers concurrency patterns, profiling, clean architecture, gRPC, observability and release engineering. Pick the level that fits you; the order is your choice. Every lesson shows all files, so you can type everything yourself; the source is optional.
+
+> **Status: 101 was run, 201 and 301 were not.** The 12 lessons of 101 carry `verified: 2026-11-23 on Windows, Go 1.27.4` in their front matter. All 10 lessons of 201 and all 9 of 301 say `verified: not yet run`: they were written from the official documentation by reading the code and carry a draft notice. If your tool prints something different, trust your tool and report it. Details: [docs/VERIFIED.md](../../docs/VERIFIED.md).
+
+Recommended background (not a gate): 101 needs nothing; 201 helps if you finished 101 (functions, structs, interfaces, errors, packages); 301 helps if you finished 201 and want to follow the [backend-go capstone](../../capstones/backend-go/README.md) too.
+
+## Levels and lessons
+
+### 101 Zero to Hero (12 lessons, about 9.5 h)
 
 For complete beginners from any field. Start at 01 and work in order.
 Minimum Go 1.22.0; verified on Windows with Go 1.27.4. Standard library only.
 
 Finished 101? Continue with [Go 201: Hero to Super Hero](201-hero-to-super-hero/README.md).
 
-| Lesson | Read | Phase |
+| Lesson | Read | Phase | Time |
+|---|---|---|---|
+| 01 | [Hello, Go](101-zero-to-hero/phase-1-foundations/01-hello-go.md) | foundations | 60 min |
+| 02 | [Variables and types](101-zero-to-hero/phase-1-foundations/02-variables-and-types.md) | foundations | 35 min |
+| 03 | [Input and math](101-zero-to-hero/phase-1-foundations/03-input-and-math.md) | foundations | 60 min |
+| 04 | [Making decisions](101-zero-to-hero/phase-1-foundations/04-making-decisions.md) | foundations | 40 min |
+| 05 | [Loops](101-zero-to-hero/phase-2-building-blocks/05-loops.md) | building-blocks | 35 min |
+| 06 | [Functions](101-zero-to-hero/phase-2-building-blocks/06-functions.md) | building-blocks | 40 min |
+| 07 | [Slices and maps](101-zero-to-hero/phase-2-building-blocks/07-slices-and-maps.md) | building-blocks | 40 min |
+| 08 | [Files](101-zero-to-hero/phase-2-building-blocks/08-files.md) | building-blocks | 45 min |
+| 09 | [Errors](101-zero-to-hero/phase-3-real-programs/09-errors.md) | real-programs | 40 min |
+| 10 | [Structs and methods](101-zero-to-hero/phase-3-real-programs/10-structs-and-methods.md) | real-programs | 50 min |
+| 11 | [Interfaces and packages](101-zero-to-hero/phase-3-real-programs/11-interfaces-and-packages.md) | real-programs | 45 min |
+| 12 | [Project: expense tracker](101-zero-to-hero/phase-3-real-programs/12-expense-tracker.md) | real-programs | 90 min |
+
+### 201 Hero to Super Hero (10 lessons, about 9 h)
+
+You write `net/http` servers, JSON APIs, Postgres access with pgx, JWT middleware and a notes API in a container. Level overview: [201-hero-to-super-hero/README.md](201-hero-to-super-hero/README.md).
+
+| Phase | Lesson | Time |
 |---|---|---|
-| 01 | [Hello, Go](101-zero-to-hero/phase-1-foundations/01-hello-go.md) | foundations |
-| 02 | [Variables and types](101-zero-to-hero/phase-1-foundations/02-variables-and-types.md) | foundations |
-| 03 | [Input and math](101-zero-to-hero/phase-1-foundations/03-input-and-math.md) | foundations |
-| 04 | [Making decisions](101-zero-to-hero/phase-1-foundations/04-making-decisions.md) | foundations |
-| 05 | [Loops](101-zero-to-hero/phase-2-building-blocks/05-loops.md) | building-blocks |
-| 06 | [Functions](101-zero-to-hero/phase-2-building-blocks/06-functions.md) | building-blocks |
-| 07 | [Slices and maps](101-zero-to-hero/phase-2-building-blocks/07-slices-and-maps.md) | building-blocks |
-| 08 | [Files](101-zero-to-hero/phase-2-building-blocks/08-files.md) | building-blocks |
-| 09 | [Errors](101-zero-to-hero/phase-3-real-programs/09-errors.md) | real-programs |
-| 10 | [Structs and methods](101-zero-to-hero/phase-3-real-programs/10-structs-and-methods.md) | real-programs |
-| 11 | [Interfaces and packages](101-zero-to-hero/phase-3-real-programs/11-interfaces-and-packages.md) | real-programs |
-| 12 | [Project: expense tracker](101-zero-to-hero/phase-3-real-programs/12-expense-tracker.md) | real-programs |
+| 1 | [01. Interfaces, embedding and small interfaces](201-hero-to-super-hero/phase-1-core-skills/01-interfaces-and-embedding.md) | 40 min |
+| 1 | [02. Goroutines and channels](201-hero-to-super-hero/phase-1-core-skills/02-goroutines-and-channels.md) | 45 min |
+| 1 | [03. sync, context and cancellation](201-hero-to-super-hero/phase-1-core-skills/03-sync-context-cancellation.md) | 45 min |
+| 1 | [04. Generics](201-hero-to-super-hero/phase-1-core-skills/04-generics.md) | 40 min |
+| 2 | [05. net/http server: ServeMux patterns, handlers and middleware](201-hero-to-super-hero/phase-2-http-and-json/05-net-http-server.md) | 50 min |
+| 2 | [06. JSON DTOs, validation and problem+json errors](201-hero-to-super-hero/phase-2-http-and-json/06-json-dtos-and-problems.md) | 50 min |
+| 2 | [07. Configuration, slog logging and graceful shutdown](201-hero-to-super-hero/phase-2-http-and-json/07-config-slog-shutdown.md) | 50 min |
+| 3 | [08. Postgres with pgx: pool, queries, transactions and a stored function](201-hero-to-super-hero/phase-3-data-and-security/08-postgres-with-pgx.md) | 60 min |
+| 3 | [09. Authentication middleware: JWT validation basics](201-hero-to-super-hero/phase-3-data-and-security/09-auth-middleware-jwt.md) | 55 min |
+| 4 | [10. Testing, and a mini project: the notes API in a container](201-hero-to-super-hero/phase-4-quality-and-ship/10-testing-and-notes-api.md) | 90 min (two sittings) |
+
+### 301 Super Hero to Legendary (9 lessons, about 13 h)
+
+| Phase | Lesson | Time |
+|---|---|---|
+| 1 | [01. Concurrency patterns: worker pools, pipelines, fan-out and fan-in, errgroup](301-super-hero-to-legendary/phase-1-concurrency-and-performance/01-concurrency-patterns.md) | 70 min |
+| 1 | [02. The memory model, data races and the race detector](301-super-hero-to-legendary/phase-1-concurrency-and-performance/02-memory-model-and-race-detector.md) | 60 min |
+| 1 | [03. Profiling with pprof and benchmarks](301-super-hero-to-legendary/phase-1-concurrency-and-performance/03-profiling-and-benchmarks.md) | 75 min |
+| 2 | [04. Clean architecture in Go](301-super-hero-to-legendary/phase-2-architecture-and-services/04-clean-architecture.md) | 80 min |
+| 2 | [05. gRPC services: protobuf, unary and streaming calls, buf](301-super-hero-to-legendary/phase-2-architecture-and-services/05-grpc-services.md) | 90 min |
+| 2 | [06. Resilience: timeouts, retries, circuit breakers, rate limiting, idempotency](301-super-hero-to-legendary/phase-2-architecture-and-services/06-resilience.md) | 90 min |
+| 3 | [07. Observability: slog logs, Prometheus metrics and OpenTelemetry traces](301-super-hero-to-legendary/phase-3-production/07-observability.md) | 100 min |
+| 3 | [08. Security and supply chain: govulncheck, secrets, TLS, service-to-service JWT](301-super-hero-to-legendary/phase-3-production/08-security-and-supply-chain.md) | 110 min |
+| 3 | [09. Release engineering and the production checklist](301-super-hero-to-legendary/phase-3-production/09-release-engineering.md) | 120 min |
+
+The capstone that uses these skills in a full service is [capstones/backend-go](../../capstones/backend-go/README.md). Times are first-timer estimates from the lesson front matter; 301 times include your own measurements.
 
 ## How every lesson works
+
+The notes below were written for 101. Levels 201 and 301 keep the same shape, but their lessons say where they differ (for example the modules they download); use the matching level folder.
 
 The source is optional: each lesson shows the code and starter, and later changes show the exact replacement region. Start with lesson 01 to install Go and VS Code; then follow the numbered lessons.
 
 ### Get the optional source
 
-Open https://github.com/Uee03/Code101 and choose **Code > Download ZIP**. Or, if you already use Git, run `git clone https://github.com/Uee03/Code101.git` in a folder where you keep projects. Git is not needed for this course.
+The built ZIPs are in the repository folder [`packs/`](../../packs/): `go-<level>-phase-<n>-<slug>.zip` per phase and `go-101-all.zip`, `go-201-all.zip`, `go-301-all.zip` per level. Or open https://github.com/Uee03/Code101 and choose **Code > Download ZIP**. Or, if you already use Git, run `git clone https://github.com/Uee03/Code101.git` in a folder where you keep projects. Git is not needed for this course.
 
 Extract the downloaded repository ZIP: **Windows**, right-click > **Extract All** > **Extract**; **macOS**, double-click; **Linux**, right-click > **Extract Here**, or run `unzip Code101-main.zip` in Downloads (use the actual downloaded filename if different). Open the extracted `Code101-main/source/go/101-zero-to-hero` folder to find `phase-1-foundations`, `phase-2-building-blocks`, and `phase-3-real-programs`. A cloned repository has the same `source/go/101-zero-to-hero` path. Each lesson's Before you start gives its full source path.
 
@@ -74,4 +119,21 @@ If you have the source, **copy the `starter` folder and rename it `try01`** for 
 
 Open only the try folder in VS Code, select **Terminal > New Terminal**, make your changes, save and run `go run .` there. The lesson gives the exact output to aim for. Try before opening Solution. Solution blocks contain changed regions with surrounding lines to locate them; replace those regions, not the whole file, and leave all other files unchanged. Never combine starter and solution into one module: two main functions conflict.
 
-The lessons use only Go's standard library. The project saves on `quit`, not on Ctrl+C; keep copies of any saved data you value.
+The 101 lessons use only Go's standard library. The project saves on `quit`, not on Ctrl+C; keep copies of any saved data you value.
+
+## Toolchain note
+
+- 101: minimum Go 1.22.0 (author toolchain Go 1.27.4), standard library only.
+- 201: minimum Go 1.22.0; lessons 08 and 09 pin `pgx/v5 v5.7.2` and `golang-jwt/jwt/v5 v5.3.1`; Docker images `postgres:17-alpine`, `golang:1.27.4-alpine3.24` and `gcr.io/distroless/static-debian13:nonroot`.
+- 301: `go 1.26.0` in every `go.mod`; pinned modules include `golang.org/x/sync v0.25.0`, `grpc v1.85.0`, `prometheus/client_golang v1.25.0` and OpenTelemetry `v1.47.0`; tools `buf v1.75.0` and `govulncheck v1.10.0`.
+- These are teaching versions read on 2026-11-23, not a claim that they are the newest. Install Docker with the [Docker 101 install lesson](../docker/101-zero-to-hero/phase-1-containers/01-what-is-a-container.md).
+
+## Tracking files
+
+| Level | Plan | State |
+|---|---|---|
+| 101 | [_BRIEF-101.md](_BRIEF-101.md) | [_STATE-101.md](_STATE-101.md) |
+| 201 | [_BRIEF-201.md](_BRIEF-201.md) | [_STATE-201.md](_STATE-201.md) |
+| 301 | [_BRIEF-301.md](_BRIEF-301.md) | [_STATE-301.md](_STATE-301.md) |
+
+Terms are defined in the [glossary](GLOSSARY.md).
