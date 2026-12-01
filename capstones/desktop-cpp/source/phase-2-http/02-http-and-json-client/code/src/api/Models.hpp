@@ -77,7 +77,7 @@ struct Page {
 
 // nlohmann/json finds these through argument-dependent lookup when `.get<T>()` is called.
 inline void from_json(const nlohmann::json& json, Health& health) {
-    health.status = jsonString(json, "status");
+    health.status = json.at("status").get<std::string>();  // required by the contract; `database` is optional
     health.database = jsonString(json, "database");
 }
 

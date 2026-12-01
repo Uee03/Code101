@@ -8,14 +8,13 @@ title: "Setup and window"
 time: 90 min
 prerequisites: [c-101-01, c-101-06, c-101-07, c-101-09, c-101-10, platform-primer-01]
 versions: { c: "C17", cmake: "3.21+", vcpkg: "manifest mode", sdl3: "vcpkg port (3.4.x on 2026-11-23)", nuklear: "v4.13.4" }
-verified: not yet run
+verified: 2026-12-01 on Windows 11, MSVC 19.52 (VS 18 Build Tools), CMake 4.3.1, vcpkg baseline ed403b33 (app built and run; the exercise was not run, no learner walk-through yet)
 source: capstones/desktop-c/source/phase-1-setup/01-setup-and-window/
 assets: []
 ---
 
 # 01. Setup and window
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 - Configure and build a C17 program with a CMake preset and a vcpkg manifest, and explain what each file of the setup does.
@@ -108,7 +107,7 @@ Where: `app/`. vcpkg is in **manifest mode**: this file names the libraries, and
 ```bash
 "$VCPKG_ROOT/vcpkg" x-update-baseline --add-initial-baseline
 ```
-Expected result (typical): `vcpkg.json` now has an extra `"builtin-baseline"` line with 40 hexadecimal characters. Commit that line to Git; never type it by hand.
+Expected result: `vcpkg.json` now ends with an extra `"builtin-baseline"` line of 40 hexadecimal characters (on 2026-12-01 it was `ed403b337098c6dab8fbdf4dfdba9ec89612eb27`; yours will differ). Commit that line to Git; never type it by hand. If you ran this from a Visual Studio developer prompt, `vcpkg` on the PATH can be the copy that ships with Visual Studio and prints `warning: ... ignoring mismatched VCPKG_ROOT environment value`: always call `"$env:VCPKG_ROOT\vcpkg.exe"` with the full path as shown.
 
 ### Step 3. `CMakePresets.json`, the build recipe
 A **preset** stores configure options in a file so everybody types the same two short commands.
@@ -721,7 +720,7 @@ cleanup:
 cmake --preset default
 cmake --build --preset default
 ```
-The first command downloads Nuklear, then lets vcpkg build the four libraries (long the first time) and generates the build files. The second compiles our eight `.c` files and links. Expected result (typical): both commands end without the word `error`; there is no warning from files under `src/` except possibly in `nk_impl.c`, which has warnings switched off.
+The first command downloads Nuklear, then lets vcpkg build the four libraries (long the first time) and generates the build files. The second compiles our eight `.c` files and links. Expected result (real run, Windows 11, MSVC 19.52, CMake 4.3.1, Visual Studio 18 generator): the first `cmake --preset default` took about 22 minutes on a shared machine (vcpkg built zlib, cJSON, curl, OpenSSL and SDL3 once; OpenSSL alone about 7 minutes) and ends with `-- Build files have been written to: .../build/default`; every later configure took about 12 seconds because vcpkg reuses its binary cache. The build took about 3 seconds and ends with `tasksteams.vcxproj -> ...\build\default\Debug\tasksteams.exe`, after `main.c`, `util.c`, `config.c`, `store.c` and `ui.c` compiled without a single warning at `/W4`. The only warning line is `cl : command line warning D9025: overriding '/W4' with '/w'` for `nk_impl.c`: it is the target-wide `/W4` being replaced by `/w` for Nuklear's file, it is harmless and it is expected.
 
 **Command (Windows):**
 ```powershell
@@ -734,9 +733,9 @@ The first command downloads Nuklear, then lets vcpkg build the four libraries (l
 A runtime library that is not found on Windows (a message about a missing DLL) is normally fixed by vcpkg's "applocal" step, which copies the DLLs next to the program when the toolchain file is used; see Common mistakes.
 
 ## Run it
-Predict first: what will "Frames drawn" show a second after the window opens, and what will "You typed" show before you type? <details><summary>Answer</summary>The counter grows by about the display's refresh rate per second (vsync is on, so typically 60 or more per second); "You typed:" is followed by nothing because `echo` was zeroed by `memset` in `ts_store_init`.</details>
+Predict first: what will "Frames drawn" show a second after the window opens, and what will "You typed" show before you type? <details><summary>Answer</summary>The counter grows by about the display's refresh rate per second (vsync is on; in the real run the counter read 630 after about three and a half seconds); "You typed:" is followed by nothing because `echo` was zeroed by `memset` in `ts_store_init`.</details>
 
-Expected result (described, not a screenshot): a dark window titled "Tasks and Teams" with the heading, the three configuration lines (defaults `http://localhost:8000`, `http://localhost:8180/realms/tasksteams`, `tasks-desktop`), a growing frame counter and a text field. Click in the field and type: the echo line follows you; after 63 bytes nothing more is accepted. Close the window with its button: the program ends and the terminal prompt returns.
+Expected result (described, not a screenshot): a dark window titled "Tasks and Teams" with the heading, the three configuration lines (defaults `http://localhost:8000`, `http://localhost:8180/realms/tasksteams`, `tasks-desktop`), a growing frame counter and a text field. Click in the field and type: the echo line follows you; after 63 bytes nothing more is accepted. Close the window with its button: the program ends with exit code 0 and the terminal prompt returns (checked by closing the real window with `WM_CLOSE`).
 
 Now run it with another API address. Windows PowerShell:
 ```powershell
@@ -817,8 +816,10 @@ int main(void) {
 4. Why is `nk_impl.c` compiled with warnings off while `ui.c` is not? <details><summary>Answer</summary>It contains third-party code we do not maintain; our own code must stay warning-free so a new warning is a real signal.</details>
 
 ## Common mistakes
-| Symptom or error text (typical) | Cause | Fix |
+| Symptom or error text | Cause | Fix |
 |---|---|---|
+| `cl : command line warning D9025: overriding '/W4' with '/w'` (seen) | `/W4` is set for the whole target and `nk_impl.c` replaces it with `/w` | Nothing: harmless, only Nuklear's file is affected |
+| The first click on the window does nothing, the second works (seen while testing) | SDL ignores the click that merely gives a window the keyboard focus | Click again; in chapter 04 the same applies after the browser has taken the focus |
 | CMake says it could not find a package configuration file for SDL3 | `VCPKG_ROOT` is not set in this terminal, so the toolchain file was not used | Set `VCPKG_ROOT`, delete the `build` folder, run `cmake --preset default` again |
 | Configure stops with a long vcpkg message listing packages | Linux system packages for SDL3 are missing | Install what the message names, run the same command again |
 | Configure fails inside `FetchContent` about a missing `CMakeLists.txt` in `no-cmake-here` | A CMake version that insists on a file there | Replace the `FetchContent_MakeAvailable` call with `FetchContent_Populate(nuklear)` or download the tag by hand and set `-DFETCHCONTENT_SOURCE_DIR_NUKLEAR=<folder>` |

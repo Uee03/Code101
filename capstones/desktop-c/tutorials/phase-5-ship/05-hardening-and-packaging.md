@@ -989,9 +989,13 @@ The three bugs of the starter: (1) `entry_new` returned `NULL` without freeing t
 3. Find the bug: `char buf[16]; ts_logf(user_text);` <details><summary>Answer</summary>A non-literal format string: `user_text` containing `%s` or `%n` is interpreted as a format (CWE-134). Write `ts_logf("%s", user_text)`; `-Wformat-security` and `TS_PRINTF_LIKE` warn about it.</details>
 4. Which two checks together would tell you the shutdown path frees everything, even blocks the counted allocator does not see? <details><summary>Answer</summary>The `allocations outstanding: 0` line for our blocks and a clean AddressSanitizer/LeakSanitizer run for the rest.</details>
 
+## What was really run
+On 2026-12-01 the debug build (`cmake --preset default`) of this snapshot ran the whole sign-in, teams, projects, tasks, edit and 412 path described in chapter 04 against a real backend and ended each run with the line `allocations outstanding: 0` on standard error and exit code 0; with `TASKS_LOG=1` the log lines were `[3092 ms] GET /realms/tasksteams/.well-known/openid-configuration -> 200`, `POST /realms/tasksteams/protocol/openid-connect/token -> 200`, `GET /v1/me -> 200` and so on, without a token, a code or a query string. **Not run:** the `release` and `asan` presets, `/analyze`, `cmake --install` and `cpack`, a test that greps a long log for `eyJ`, the fault-injecting exercise, and any Linux or macOS build. This chapter keeps `verified: not yet run`.
+
 ## Common mistakes
-| Symptom or error text (typical) | Cause | Fix |
+| Symptom or error text | Cause | Fix |
 |---|---|---|
+| `Assertion failed ... specifier is not supported!` from `nuklear.h` | `%zu` passed to a Nuklear label (fixed in `ui_work.c`) | Use `%lu` and a cast |
 | `allocations outstanding: 3` at exit | a `ts_task`, page or token string was not freed | Find which op or list: reproduce with fewer clicks; every owner frees in `ts_store_shutdown` or `op_release` |
 | `allocations outstanding: -1` | a block was freed twice, or freed with `free` instead of `ts_free` | Search for `free(` outside `util.c`; check moves are followed by a zeroing |
 | cJSON crash right at start with the hooks | `cJSON_InitHooks` was called after a cJSON allocation | Keep it first in `main` |

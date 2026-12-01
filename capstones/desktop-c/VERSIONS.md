@@ -1,7 +1,6 @@
 # Versions and evidence (desktop-c)
 
-Nothing was installed, built or run for this capstone. The table records what the author read in official sources on 2026-11-23
-and what the learner's tools will decide at install time.
+Resolved and used on 2026-12-01 (Windows 11, x64-windows triplet, MSVC 19.52.37029 from VS 18 Build Tools, CMake 4.3.1 with the "Visual Studio 18 2026" generator, vcpkg tool 2026-11-30, vcpkg baseline `ed403b337098c6dab8fbdf4dfdba9ec89612eb27` = vcpkg commit of 2026-11-30): SDL3 3.4.20, OpenSSL 3.6.5, curl and cJSON (current ports at that baseline; zlib as curl dependency), Nuklear v4.13.4 by FetchContent. Backend for the run: backend-python phase 5, Keycloak 26.8.2 (the platform compose file). The table below is the original plan with what the run confirmed.
 
 | Item | Pin or rule | Source read | Note |
 |------|-------------|-------------|------|
@@ -16,6 +15,4 @@ and what the learner's tools will decide at install time.
 | Keycloak | the platform's Keycloak 26.x, realm `tasksteams`; loopback redirect `http://127.0.0.1/*` matches any port | Keycloak issues 25637 and 39880 (RFC 8252 loopback handling); admin console "Import client" | exact UI labels may differ slightly between 26.x releases |
 | Compilers | MSVC (Build Tools for Visual Studio), gcc or clang | C 101 lesson 01 | MinGW with vcpkg untested |
 
-Not verified at all: that FetchContent skips Nuklear's CMakeLists with a missing `SOURCE_SUBDIR`, that the vcpkg `cjson` target is named
-`cjson` on the learner's baseline, that Keycloak accepts the import file unchanged, every flag in the hardening block, every expected output
-marked "typical".
+Confirmed by the run: FetchContent skips Nuklear's CMakeLists with a missing `SOURCE_SUBDIR` (CMake 4.3.1); the vcpkg `cjson` target is found (`cjson`); Keycloak accepts `tasks-desktop-client.json` unchanged (admin REST import, 201) and the `http://127.0.0.1/*` redirect for ephemeral ports; the `/GS /sdl /guard:cf` flags build. Still not verified: the sanitizer, release, install and CPack flags, Linux and macOS, and the other backends. A first configure that builds all four libraries took about 22 minutes; later configures about 12 seconds.

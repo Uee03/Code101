@@ -5,10 +5,12 @@ authorization code + PKCE in the system browser (loopback redirect, RFC 8252), k
 projects and tasks, and creates, edits (`If-Match`, merge patch), completes and deletes tasks, with RFC 9457 problem details,
 cursor pagination, a conflict view for 412 and a clean, leak-checked shutdown. Requirement ids are `D-xx` (see [TDD](TDD.md)).
 
-**Status: written (not run).** The repository owner stopped all execution while this capstone was authored. Every chapter
-carries `verified: not yet run`, nothing was compiled, no pack was built, no server was started. Commands in the lessons and the
-pack READMEs are instructions for a later, authorised run. Expected outputs are derived by reading the code; where the exact text
-comes from a tool or a server, the lesson says "typical".
+**Status: built and partly run (2026-12-01, Windows 11, MSVC 19.52, CMake 4.3.1, vcpkg baseline `ed403b33`).** All five phase
+snapshots configured, built at `/W4` without a warning in `src/` and opened and closed their window cleanly. The finished app signed in
+through the real browser flow (PKCE, loopback redirect) against Keycloak 26.8.2 and backend-python, listed teams, projects and tasks,
+edited a task with `If-Match`, got a real 412 and showed the conflict view, and exited with `allocations outstanding: 0`. Chapter 01 is
+`verified`; chapters 02 to 05 stay `verified: not yet run` because their own parts (exercises, asan/release/cpack, create/delete/403/refresh
+paths, learner walk-through) were not run. Details and defects: [_STATE.md](_STATE.md).
 
 ## System diagram
 
@@ -70,10 +72,11 @@ realm without it and the client must be imported again.
 1. Tokens are memory-only on purpose. Production storage (Credential Manager, Keychain, Secret Service) is described in chapter 05, not built.
 2. Nuklear draws its own widgets, so screen readers cannot see them (D-28). The app is keyboard- and mouse-usable and shows status as words, but it is not accessible to blind users.
 3. The Windows route is MSVC Build Tools (C 101 lesson 01, route B). vcpkg with MinGW is untested here.
-4. `FetchContent` with `SOURCE_SUBDIR` pointing at a missing folder is used to skip Nuklear's own `CMakeLists.txt`; chapter 01 lists a fallback if your CMake complains.
-5. The `/sdl` and `/guard:cf` flags, the MSVC AddressSanitizer block and the `$<TARGET_RUNTIME_DLLS:...>` install rule were written from the official documentation and not run.
+4. `FetchContent` with `SOURCE_SUBDIR` pointing at a missing folder is used to skip Nuklear's own `CMakeLists.txt`; it worked unchanged with CMake 4.3.1 (chapter 01 keeps a fallback for other versions).
+5. The `/sdl`, `/GS` and `/guard:cf` flags compile and link with MSVC 19.52 (phase 5 debug build). The MSVC AddressSanitizer block and the `$<TARGET_RUNTIME_DLLS:...>` install rule were written from the official documentation and not run.
 6. No unit tests are shipped; the verifier steps are builds and the standard-library exercises.
 
 ## Still not run
-Everything: configure and build on any OS, the exercises, the browser sign-in, refresh after five minutes, conflict handling against a
-real backend, the sanitizer and release builds, the CPack zip, the performance and memory targets of the TDD.
+Linux and macOS builds; the five exercises; unit tests (none are shipped); the `asan` and `release` presets, `/analyze`, `cmake --install` and the CPack zip;
+refresh after five minutes and sign-out revocation; create with a double click, the empty-title check, complete, delete, the `bob` 403, Load more and the
+status filter in the GUI; the other three backends; the TDD performance and memory targets; screen-reader behaviour (not supported by Nuklear).

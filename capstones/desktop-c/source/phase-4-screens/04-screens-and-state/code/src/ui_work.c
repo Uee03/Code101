@@ -37,7 +37,8 @@ static void teams_group(struct nk_context *nk, ts_store *st) {
 }
 
 static void tasks_group(struct nk_context *nk, ts_store *st) {
-    static const float columns[3] = {0.58f, 0.22f, 0.20f};
+    static const float toolbar[3] = {0.38f, 0.29f, 0.29f};
+    static const float columns[3] = {0.54f, 0.26f, 0.20f};
     if (!nk_group_begin(nk, "Tasks", NK_WINDOW_BORDER | NK_WINDOW_TITLE)) return;
 
     if (st->project_id[0] == '\0') {
@@ -47,7 +48,7 @@ static void tasks_group(struct nk_context *nk, ts_store *st) {
         return;
     }
 
-    nk_layout_row_dynamic(nk, 30, 3);
+    nk_layout_row(nk, NK_DYNAMIC, 30, 3, toolbar);
     int filter = nk_combo(nk, FILTER_ITEMS, 6, st->status_filter, 24, nk_vec2(200, 190));
     if (filter != st->status_filter) ts_store_set_filter(st, filter);
     if (nk_button_label(nk, "New task")) ts_store_form_new(st);
@@ -73,7 +74,7 @@ static void tasks_group(struct nk_context *nk, ts_store *st) {
     } else if (st->tasks.items.len == 0) {
         nk_label(nk, ts_store_busy(st) ? "Loading tasks..." : "No tasks match.", NK_TEXT_LEFT);
     } else {
-        nk_labelf(nk, NK_TEXT_LEFT, "%zu tasks, end of list", st->tasks.items.len);
+        nk_labelf(nk, NK_TEXT_LEFT, "%lu tasks, end of list", (unsigned long)st->tasks.items.len);
     }
     nk_group_end(nk);
 }
@@ -118,6 +119,10 @@ static void form_group(struct nk_context *nk, ts_store *st) {
     } else {
         nk_label(nk, "New task", NK_TEXT_LEFT);
     }
+    if (f->conflict) { /* first, so it is never hidden below the fields */
+        conflict_panel(nk, st);
+        nk_layout_row_dynamic(nk, 26, 1);
+    }
 
     nk_label(nk, "Title", NK_TEXT_LEFT);
     nk_edit_string_zero_terminated(nk, NK_EDIT_FIELD, f->draft.title, (int)sizeof f->draft.title, nk_filter_default);
@@ -154,7 +159,6 @@ static void form_group(struct nk_context *nk, ts_store *st) {
         if (nk_button_label(nk, "Mark as done")) ts_store_form_complete(st);
         if (nk_button_label(nk, f->delete_armed ? "Really delete" : "Delete")) ts_store_form_delete(st);
     }
-    if (f->conflict) conflict_panel(nk, st);
     nk_group_end(nk);
 }
 

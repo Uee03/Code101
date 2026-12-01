@@ -2,7 +2,7 @@
 
 Native Tasks and Teams for Windows, macOS and Linux: sign in with the system browser (authorization code + PKCE, loopback redirect), list teams and projects, and create, edit and delete tasks with `If-Match`, cursor paging and RFC 9457 problem details. It uses only the [platform contract](../platform/TDD.md) and works with every backend that passes the conformance script. Requirement ids are `D-xx` (see the [TDD](TDD.md)).
 
-**Status: written (not run).** The author was told not to run builds, tests, compilers or verifiers in this writing block. Every chapter has `verified: not yet run`; the code was written from the upstream headers and documentation and has never been compiled. Expect small compile errors on the first build and treat your compiler's message as the truth. No output in the chapters is invented: where it is derived it says "typical".
+**Status (2026-12-01): built and tested on Windows 11 with MSVC 14.52, CMake 4.3.1 and vcpkg baseline `9eec002`.** All five phase snapshots and all ten exercise starters/solutions configure and build at `/W4 /permissive-` without warnings. The chapter 05 suite (20 Catch2 test cases) passes, also under MSVC AddressSanitizer; `/analyze` reports only stack-size notes; the ship preset makes a working ZIP; the URL policy, TLS verification, 4 MiB cap, no-redirect and timeout behaviour were checked. Chapters 01 and 05 are marked verified; chapters 02, 03 and 04 stay `verified: not yet run` because their parts that need the platform (backend calls, browser sign-in, screens) were **not run**: the shared ports were busy. Linux and macOS were not run on this OS. See [_STATE](_STATE.md) for details.
 
 ## System diagram
 
@@ -59,10 +59,10 @@ The platform realm file has no client that accepts a loopback redirect. `source/
 - Catch2 tests for PKCE (RFC 7636 appendix B), base64url, request building, problem parsing, the pager, the patch, messages and URL rules; CPack ZIP presets.
 
 ## Limits
-- Not run: no build, no browser sign-in, no manual check, no test result is claimed anywhere.
+- Built and tested on Windows 11 (see status above); sign-in against Keycloak and the screens were not run, so no manual check is claimed. The Keycloak loopback-port behaviour is still unconfirmed.
 - Dear ImGui has no accessibility tree; screen readers cannot read this app. Keyboard navigation and display scaling are on.
 - No offline cache and no secure token storage on disk (chapter 03 and the TDD name what a production app would use per OS).
 - No code signing, notarisation, auto update or Linux packaging beyond a ZIP (named in chapter 05).
-- Keycloak's "any port for a 127.0.0.1 redirect URI" rule was read in its documentation and has to be confirmed in the first manual run (TDD section 12).
+- Keycloak's "any port for a 127.0.0.1 redirect URI" rule was read in its documentation and has not been confirmed in a run (TDD section 12).
 
 Neighbours: [platform](../platform/README.md), [mobile-kotlin](../mobile-kotlin/README.md) (same contract, same phases for a phone).

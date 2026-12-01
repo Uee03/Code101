@@ -141,6 +141,12 @@ TEST_CASE("an answer of the wrong shape is a Parse problem, not a crash") {
 
     REQUIRE_FALSE(result.has_value());
     CHECK(result.error().kind == tt::ErrorKind::Parse);
+
+    http.reply = tt::HttpResponse{200, R"({"status":5,"database":[]})", {}};  // `status` must be a string
+    const auto health = api.health();
+
+    REQUIRE_FALSE(health.has_value());
+    CHECK(health.error().kind == tt::ErrorKind::Parse);
 }
 
 TEST_CASE("a transport failure is passed on as a Network problem") {

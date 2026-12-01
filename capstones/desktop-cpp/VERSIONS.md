@@ -1,6 +1,6 @@
 # Version evidence (desktop-cpp)
 
-Read on 2026-11-23 from the official sources named below. Nothing was installed or built.
+Read on 2026-11-23 from the official sources named below; the vcpkg-resolved versions were confirmed by a build on 2026-12-01 (see the paragraph after the table).
 
 | Item | Value | Source |
 |------|-------|--------|
@@ -15,6 +15,8 @@ Read on 2026-11-23 from the official sources named below. Nothing was installed 
 | C++ standard | C++20 (`std::jthread`, `std::stop_token`, `std::span`) | cppreference |
 | CMake | 3.28 or newer; presets version 6 (configure, build, test, package presets) | cmake-presets(7) |
 
-The imgui and sdl3 rows are the versions at the baseline commit (the earlier draft quoted master); the cpr row is the baseline value too. vcpkg prints the resolved versions during the first configure. Where a lesson uses an API that was read from upstream headers (cpr `Session`, `WriteCallback`, `ProgressCallback`, `Redirect(bool)`; SDL3 `SDL_OpenURL`, `SDL_GetDisplayContentScale`, `SDL_SetRenderScale`, `SDL_GetPrefPath`; Dear ImGui `ImGui_ImplSDL3_InitForSDLRenderer`, `Style::FontScaleDpi`), it was not compiled. SDL documents that `SDL_OpenURL` must be called on the main thread, which the controller respects.
+Versions vcpkg resolved on 2026-12-01 at the baseline (x64-windows-static-md): sdl3 3.4.18, imgui 1.92.9 (reports 1.92.9b), cpr 1.14.2 (the code compiled unchanged), curl 8.23.0 (Schannel), openssl 3.6.5#2, zlib 1.3.2#2, brotli 1.2.0, cpp-httplib 0.59.0, nlohmann-json 3.12.0, spdlog 1.17.0, fmt 12.2.0#1, tl-expected 1.3.1, catch2 3.16.0; vcpkg tool 2026-09-26-51bf87ca; CMake 4.3.1-msvc1; MSVC 14.52.37025 (cl 19.52.37029). The cpr 1.14.2 API matched the code, so the "first build may need a small API adjustment" warning did not apply. APIs below were compiled and, for SDL/ImGui, started on Windows; Keycloak behaviour was not run.
+
+Original note (2026-11-23): vcpkg prints the resolved versions during the first configure. Where a lesson uses an API that was read from upstream headers (cpr `Session`, `WriteCallback`, `ProgressCallback`, `Redirect(bool)`; SDL3 `SDL_OpenURL`, `SDL_GetDisplayContentScale`, `SDL_SetRenderScale`, `SDL_GetPrefPath`; Dear ImGui `ImGui_ImplSDL3_InitForSDLRenderer`, `Style::FontScaleDpi`), it was not compiled. SDL documents that `SDL_OpenURL` must be called on the main thread, which the controller respects.
 
 Keycloak and loopback redirects: the securing-apps guide lists `http://127.0.0.1` as a valid redirect URI that allows any port, and RFC 8252 section 7.3 requires authorization servers to allow any port for loopback redirects. Confirm in the first manual run.

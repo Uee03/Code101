@@ -1490,9 +1490,13 @@ int main(void) {
 3. Find the bug: `char *t = ts_auth_token(ctx, false); ts_http_send(...bearer = t...); ts_free(t);` <details><summary>Answer</summary>The token string is freed without being zeroed; use `ts_secure_free(t)`.</details>
 4. Why does `ts_auth_token` hold `refresh_lock` while it waits for the network, but not `lock`? <details><summary>Answer</summary>Holding `lock` during a 20 s request would block every other reader, including the main thread; `refresh_lock` only serialises refreshers.</details>
 
+## What was really run
+On 2026-12-01 the finished app of chapter 05 (it contains this chapter's `pkce`, `loopback` and `auth` unchanged) signed in `alice` against Keycloak 26.8.2 and the Python backend: discovery `GET /realms/tasksteams/.well-known/openid-configuration -> 200`, the authorization address had `response_type=code`, `client_id=tasks-desktop`, `redirect_uri=http%3A%2F%2F127.0.0.1%3A<port>%2Fcallback` with an operating-system chosen port (for example 54330 or 63198), `state` and `code_challenge_method=S256`; a script played the browser (loaded the address, posted the login form, followed the redirect to the loopback port), the listener answered 200, then `POST .../protocol/openid-connect/token -> 200`, `GET /v1/me -> 200` and the teams appeared. `keycloak/tasks-desktop-client.json` was imported through the Keycloak admin REST API (`201 Created`); the admin-console import dialog was not clicked. Keycloak accepted the `http://127.0.0.1/*` registration for the ephemeral ports. Not run: the 6-minute idle refresh, sign-out with the revoked refresh token, the state-mismatch and wrong-path cases, a wrong issuer. This chapter keeps `verified: not yet run` because its own phase-3 snapshot was only built and launched, and its exercise was not compiled.
+
 ## Common mistakes
-| Symptom or error text (typical) | Cause | Fix |
+| Symptom or error text | Cause | Fix |
 |---|---|---|
+| Hitting the loopback port while the app is not waiting | Nothing listens: the connection is refused | Expected: the port exists only during a sign-in |
 | Keycloak page: "Invalid parameter: redirect_uri" or "Client not found" | The `tasks-desktop` client was not imported, or the realm was re-created with `down -v` | Import `keycloak/tasks-desktop-client.json` again (Step 2). If Keycloak insists on the port, register `http://127.0.0.1:<port>/callback` once as a test |
 | The app says the discovery document is incomplete or the issuer does not match | `TASKS_OIDC_ISSUER` differs from the realm's issuer (trailing slash, `localhost` versus `127.0.0.1`) | Use `http://localhost:8180/realms/tasksteams` exactly; the issuer is compared as text |
 | The browser does not open | No default browser, or the desktop blocks `SDL_OpenURL` | Use **Copy the sign-in address** and paste it into a browser on the same computer |

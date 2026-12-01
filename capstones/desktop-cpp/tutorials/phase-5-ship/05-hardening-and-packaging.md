@@ -7,14 +7,12 @@ lesson: 05
 title: "Hardening and packaging"
 time: 90 min
 prerequisites: [capstone-desktop-cpp-04]
-versions: { cpp: "20", cmake: "3.28+", catch2: "3 (baseline port)", vcpkg_baseline: "9eec002df1cd109f8f104cd966a763daf9751489" }
-verified: not yet run
+versions: { cpp: "20", cmake: "3.28+ (run with 4.3.1)", catch2: "3.16.0", vcpkg_baseline: "9eec002df1cd109f8f104cd966a763daf9751489" }
+verified: 2026-12-01 on Windows 11, MSVC 14.52 (cl 19.52.37029), CMake 4.3.1, vcpkg baseline 9eec002; unit tests, ASan, /analyze, package and URL/TLS checks run; browser sign-in and window clicks not run; Linux and macOS not run on this OS
 source: capstones/desktop-cpp/source/phase-5-ship/05-hardening-and-packaging/
 ---
 
 # 05. Hardening and packaging
-
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## Why it matters
 A feature-complete app is not a shippable app. This chapter closes the gaps that bite later: a mistyped or hostile address in the settings, a server that answers with a gigabyte, a title that is only spaces, a log file that nobody can find, no tests that prove the PKCE code is right, and no way to hand the app to another person. Each one is a small piece of code, and most of them are pure functions that a unit test can pin down.
@@ -1162,6 +1160,12 @@ TEST_CASE("an answer of the wrong shape is a Parse problem, not a crash") {
 
     REQUIRE_FALSE(result.has_value());
     CHECK(result.error().kind == tt::ErrorKind::Parse);
+
+    http.reply = tt::HttpResponse{200, R"({"status":5,"database":[]})", {}};  // `status` must be a string
+    const auto health = api.health();
+
+    REQUIRE_FALSE(health.has_value());
+    CHECK(health.error().kind == tt::ErrorKind::Parse);
 }
 
 TEST_CASE("a transport failure is passed on as a Network problem") {
@@ -1332,7 +1336,7 @@ The second half of the first test lists the attacks: plain http to a real host, 
 All other files are identical to chapter 04.
 
 ## Run it
-**For a later session only; this snapshot has not been run.** The tests need no server.
+The tests need no server.
 
 **Command (Windows, PowerShell):**
 ```powershell
@@ -1340,12 +1344,26 @@ cmake --preset windows
 cmake --build --preset windows-debug
 ctest --preset windows
 ```
-**Command (Linux and macOS):** the same with `linux` or `macos`. Typical output of the last command: one line per test case with `Passed`, ending with `100% tests passed, 0 tests failed out of 20` (the number is the count of `TEST_CASE`s in the four files: 4 + 8 + 6 + 2). A failing check prints Catch2's message with the expression and both values.
+**Command (Linux and macOS):** the same with `linux` or `macos` (not run on this OS).
 
-Then the manual security checks:
-1. `API_BASE_URL=http://api.example.com` (PowerShell: `$env:API_BASE_URL = "http://api.example.com"`) and start the app: typical result is a `critical` log line `Refusing to use this address: ...` and exit code 2; no window.
-2. Start normally, sign in, then open the log file in the folder that `SDL_GetPrefPath("code101", "tasks-desktop")` names (on Windows typically under `%APPDATA%\code101\tasks-desktop`). Search it for a token: a `Bearer ` or `eyJ` search must find nothing.
-3. Type 201 letters into a title: "Use at most 200 characters." appears and no request is sent.
+What you should see (Windows 11, 2026-12-01):
+- **Configure.** Starting from nothing, the first `cmake --preset windows` took about 18 minutes on a busy PC; OpenSSL alone took about 10 of them (it is built from source with Perl), curl 1.2 minutes, SDL3 1.2 minutes, Catch2 56 seconds. If you did chapters 03 and 04 on the same machine the compiled packages come from vcpkg's binary cache and the configure takes about 15 seconds.
+- **Build.** About 20 seconds for the first Debug build; no warnings at `/W4 /permissive-`. The last lines name `tasks_tests.exe` and `tasks_desktop.exe` in `build\windows\out`.
+- **Tests.** `ctest` prints two lines per test case (`Start  1: ...`, then `1/20 Test  #1: ... Passed    0.02 sec`) and ends with:
+
+```text
+100% tests passed, 0 tests failed out of 20
+
+Total Test time (real) =   0.38 sec
+```
+The 20 is the count of `TEST_CASE`s in the four files (4 + 8 + 6 + 2). A failing check prints Catch2's message with the expression and both values. Running `.\build\windows\out\tasks_tests.exe` directly prints `All tests passed (95 assertions in 20 test cases)` (Catch2 3.16 with this code).
+
+Then the security checks:
+1. `API_BASE_URL=http://api.example.com` (PowerShell: `$env:API_BASE_URL = "http://api.example.com"`) and start the app: no window opens, the log line is `[critical] Refusing to use this address: http://api.example.com must be https, or http on localhost, 127.0.0.1 or [::1], without credentials, query or fragment.` and the exit code is 2 (`$LASTEXITCODE`). Remove the variable afterwards: `Remove-Item Env:API_BASE_URL`.
+2. TLS verification is on. Point the app (or any probe) at a server whose certificate is wrong. Public test sites exist for this; with `API_BASE_URL=https://self-signed.badssl.com` the request fails with the title "Cannot reach the server" and, on Windows (libcurl uses Schannel), the detail `schannel: SEC_E_UNTRUSTED_ROOT (0x80090325) - The certificate chain was issued by an authority that is not trusted.`; `https://expired.badssl.com` gives `SEC_E_CERT_EXPIRED` and `https://wrong.host.badssl.com` gives `SEC_E_WRONG_PRINCIPAL`. A valid certificate (`https://example.com`) connects and the answer is a plain `HTTP 404`. (The text differs on Linux and macOS, which use OpenSSL or the system library; not run on this OS.)
+3. A reply over 4 MiB is refused while it downloads: against a local test server that answers `/health` with 5 MiB the call fails with "The answer is too large - The server sent more than 4 MiB." after 12 ms. A server that answers with a redirect is not followed (the result is `HTTP 302`), and a server that never answers ends after 10 seconds with `Operation timed out after 10003 milliseconds with 0 bytes received`.
+4. Start normally, sign in, then open the log file in the folder that `SDL_GetPrefPath("code101", "tasks-desktop")` names (on Windows `%APPDATA%\code101\tasks-desktop\tasks.log`). Search it for a token: a `Bearer ` or `eyJ` search must find nothing. `[manual]`: the sign-in click needs a person.
+5. Type 201 letters into a title: "Use at most 200 characters." appears and no request is sent. `[manual]`.
 
 **Package.**
 
@@ -1355,10 +1373,34 @@ cmake --preset ship-windows
 cmake --build --preset ship-windows
 cpack --preset ship-windows
 ```
-Typical result: `build\ship-windows\tasks-desktop-0.1.0-Windows.zip`, holding `tasks_desktop.exe` and `keycloak\tasks-desktop-client.json`. (Linux and macOS: the `ship-linux` or `ship-macos` presets.)
+Result (24 seconds for the build): `CPack: - package: <your path>/build/ship-windows/tasks-desktop-0.1.0-Windows.zip generated.` The ZIP is 3.9 MB and holds one folder, `tasks-desktop-0.1.0-Windows`, with `tasks_desktop.exe` (9.7 MB) and `keycloak\tasks-desktop-client.json`. Unzipped on its own, the program starts and opens its window. `dumpbin /dependents tasks_desktop.exe` (Developer PowerShell) lists only Windows system DLLs plus `MSVCP140.dll`, `VCRUNTIME140.dll` and `VCRUNTIME140_1.dll`: that is the Visual C++ Redistributable of the common-mistakes table. (Linux and macOS: the `ship-linux` or `ship-macos` presets; not run on this OS.)
+
+### Check memory and code with the compiler (optional, Windows)
+MSVC ships AddressSanitizer (ASan) and a code analyser. Use the **Developer PowerShell for VS** here, so that the ASan runtime DLL is on the `PATH`.
+
+**Command (Windows, Developer PowerShell):**
+```powershell
+$env:CXXFLAGS = "/fsanitize=address /D_DISABLE_STRING_ANNOTATION /D_DISABLE_VECTOR_ANNOTATION /D_DISABLE_OPTIONAL_ANNOTATION"
+cmake --preset windows -B build/asan -DCMAKE_MSVC_DEBUG_INFORMATION_FORMAT=ProgramDatabase "-DCMAKE_EXE_LINKER_FLAGS=/INCREMENTAL:NO"
+cmake --build build/asan --config Debug
+ctest --test-dir build/asan -C Debug
+Remove-Item Env:CXXFLAGS
+```
+`CXXFLAGS` adds the compiler flags at the first configure of the new build folder. `ProgramDatabase` replaces the default `/ZI` (edit and continue), which ASan does not support, and `/INCREMENTAL:NO` avoids a linker warning. The three `_DISABLE_*_ANNOTATION` macros are needed because vcpkg built Catch2 and the other libraries without ASan: without them the link fails with `error LNK2038: mismatch detected for 'annotate_string': value '0' doesn't match value '1' in test_api.obj` (and the same for `annotate_vector` and `annotate_optional`). Result here: `100% tests passed, 0 tests failed out of 20`, and the application started under ASan and closed without a report. MSVC's ASan does not detect memory leaks on Windows, so "no leak" rests on the RAII design (every resource has an owner) and on this run finding no use-after-free, overflow or double free. On Linux and macOS use `-fsanitize=address,undefined` (not run on this OS).
+
+For the analyser:
+
+**Command (Windows, Developer PowerShell):**
+```powershell
+$env:CXXFLAGS = "/analyze /analyze:external-"
+cmake --preset windows -B build/analyze
+cmake --build build/analyze --config Debug
+Remove-Item Env:CXXFLAGS
+```
+`/analyze:external-` keeps the analyser out of the vcpkg headers. Result: six warnings, all `C6262: Function uses '41336' bytes of stack. Consider moving some data to heap.` (in `Controller.cpp`, `main.cpp`, `AppState.hpp` and `tests/test_state.cpp`; `main` reports 44940 bytes). The cause is `TaskForm`: it holds three fixed text buffers for Dear ImGui (about 41 KB together), it lives inside `AppState`, inside `Controller`, inside `App`, which is a local variable of `main`, and `form = TaskForm{}` builds a temporary of the same size. The UI thread has a megabyte of stack, so this is accepted here; the cures are a `reset()` member that clears the buffers in place and an `App` on the heap (`std::make_unique`), a good small exercise. No other warning.
 
 ## How it works
-- **Prediction answers.** (1) Only the RFC 7636 appendix B test fails (the challenge would not match the published one); the `makePkce` test compares the function with itself and still passes, and the other 18 pass. This is what a known-answer test is for. (2) `loadConfig` returns a `Config` problem, `main` logs `Refusing to use this address` and returns 2 before any window or thread exists. (3) In the ZIP: the executable and the Keycloak client file. Not in it: the tests, the vcpkg folders, the log files, any token, the `.env` of the platform, or any Dear ImGui settings file (`IniFilename` is off).
+- **Prediction answers.** (1) Only the RFC 7636 appendix B test fails (the challenge would not match the published one); the `makePkce` test compares the function with itself and still passes, and the other 19 pass (checked by making exactly this change: `95% tests passed, 1 tests failed out of 20`). This is what a known-answer test is for. (2) `loadConfig` returns a `Config` problem, `main` logs `Refusing to use this address` and returns 2 before any window or thread exists. (3) In the ZIP: the executable and the Keycloak client file. Not in it: the tests, the vcpkg folders, the log files, any token, the `.env` of the platform, or any Dear ImGui settings file (`IniFilename` is off).
 - **Defence in depth, one layer at a time.** URL policy at start and on the discovery document; no redirects; TLS verification; a response cap; client-side validation for comfort and the server's 422 for truth; tokens in `Secret` and nowhere on disk; logs without bodies and tokens; `Host` and `state` checks on the loopback listener.
 - **Why unit tests only cover pure logic.** Windows, sockets and browsers are expensive to test and flaky; PKCE, request building, parsing, paging and validation are cheap and are where subtle bugs hide. The seams that made this possible are decisions of earlier chapters: the `Transport` interface, `Result<T>`, `PagedList`, header-only state.
 - **Static linking and the package.** The `static-md` triplet links libraries statically and the C++ runtime dynamically, so the target machine needs the Microsoft Visual C++ Redistributable; the static CRT triplet (`x64-windows-static`) removes that need at the cost of a larger file. Linux executables still depend on the system's C library and display libraries; macOS binaries run on the same OS version and architecture family they were built for.
@@ -1394,7 +1436,7 @@ cp ../exercise/starter/src/core/Validation.hpp src/core/Validation.hpp
 cp ../exercise/starter/tests/test_validation.cpp tests/test_validation.cpp
 cmake --preset linux && cmake --build --preset linux-debug && ctest --preset linux
 ```
-(Use `macos` on macOS.) The starter's test file fails on purpose until `isValidDueDate` is implemented: that is rung 1 (run it and read the failures). Rung 2: digits and dashes. Rung 3: real calendar dates. The starter `Validation.hpp` is the file from Step 4 with a longer comment on `isValidDueDate`, and the starter test file is:
+(Use `macos` on macOS.) The starter's test file fails on purpose until `isValidDueDate` is implemented: that is rung 1 (run it and read the failures; with the starter, `ctest` reports 23 tests, one of them failing with seven failed checks; with the solution, `100% tests passed, 0 tests failed out of 23`). Rung 2: digits and dashes. Rung 3: real calendar dates. The starter `Validation.hpp` is the file from Step 4 with a longer comment on `isValidDueDate`, and the starter test file is:
 
 **File: `../exercise/starter/tests/test_validation.cpp`**
 ```cpp

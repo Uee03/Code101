@@ -7,7 +7,7 @@ lesson: 02
 title: "HTTP and JSON client"
 time: 90 min
 prerequisites: [capstone-desktop-cpp-01, platform-primers-02, platform-primers-03]
-versions: { cpp: "20", cmake: "3.28+", vcpkg_baseline: "9eec002df1cd109f8f104cd966a763daf9751489", cpr: "baseline port", nlohmann_json: "baseline port", tl_expected: "baseline port" }
+versions: { cpp: "20", cmake: "3.28+ (run with 4.3.1)", vcpkg_baseline: "9eec002df1cd109f8f104cd966a763daf9751489", cpr: "1.14.2", nlohmann_json: "3.12.0", tl_expected: "1.3.1" }
 verified: not yet run
 source: capstones/desktop-cpp/source/phase-2-http/02-http-and-json-client/
 ---
@@ -546,7 +546,7 @@ struct Page {
 
 // nlohmann/json finds these through argument-dependent lookup when `.get<T>()` is called.
 inline void from_json(const nlohmann::json& json, Health& health) {
-    health.status = jsonString(json, "status");
+    health.status = json.at("status").get<std::string>();  // required by the contract; `database` is optional
     health.database = jsonString(json, "database");
 }
 
@@ -1030,7 +1030,9 @@ $env:SPDLOG_LEVEL = "debug"
 ```
 **Command (Linux and macOS):** the same with the `linux` or `macos` presets, `export SPDLOG_LEVEL=debug` and `./build/<preset>/out/tasks_desktop`.
 
-Expected, typical, backend running: after "GET /health" the text area shows `status: ok` and `database: up`; the log shows `GET http://localhost:8000/health -> 200`. After "GET /v1/me without a token" it shows `kind: http`, `status: 401`, a `type` that ends with `/unauthorized`, the title `Unauthorized` and a `traceId`. The exact wording and the trace id come from your backend. Backend stopped: both buttons show `kind: network`, the title `Cannot reach the server` and a libcurl message (typical: "Could not connect to server" or "Failed to connect to localhost port 8000"); the window is frozen for up to the connect timeout of 3 seconds while you wait.
+**Checked on 2026-12-01 (Windows 11), backend stopped:** the snapshot builds without warnings at `/W4 /permissive-` (13 seconds after the packages were restored), the window opens and closes with exit code 0, and the transport returned `kind: network`, title `Cannot reach the server`, detail `Failed to connect to localhost:8099 after 0 ms: Could not connect to server` (port 8099 was closed; yours is 8000). A refused connection answers at once, so the window freezes only when the host does not answer at all (a firewall that drops packets): then for the 3 second connect timeout, or 10 seconds in total (`Operation timed out after 10003 milliseconds with 0 bytes received`, seen against a server that never replied). A wrong address policy, a body over 4 MiB (`The answer is too large`) and a redirect (`HTTP 302`, not followed) were checked against small local test servers. **Not run:** the two buttons against a running backend; the paragraph below about `status: ok` and the `401` problem is still derived from the contract.
+
+Expected, typical, backend running: after "GET /health" the text area shows `status: ok` and `database: up`; the log shows `GET http://localhost:8000/health -> 200`. After "GET /v1/me without a token" it shows `kind: http`, `status: 401`, a `type` that ends with `/unauthorized`, the title `Unauthorized` and a `traceId`. The exact wording and the trace id come from your backend. Backend stopped: both buttons show `kind: network` and the title `Cannot reach the server`.
 
 ## How it works
 - The answers to the prediction are the previous paragraph. The freeze is the lesson: `api_.health()` runs *inside* the frame function, so the frame cannot finish until the network answers.

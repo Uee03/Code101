@@ -1070,7 +1070,8 @@ static void teams_group(struct nk_context *nk, ts_store *st) {
 }
 
 static void tasks_group(struct nk_context *nk, ts_store *st) {
-    static const float columns[3] = {0.58f, 0.22f, 0.20f};
+    static const float toolbar[3] = {0.38f, 0.29f, 0.29f};
+    static const float columns[3] = {0.54f, 0.26f, 0.20f};
     if (!nk_group_begin(nk, "Tasks", NK_WINDOW_BORDER | NK_WINDOW_TITLE)) return;
 
     if (st->project_id[0] == '\0') {
@@ -1080,7 +1081,7 @@ static void tasks_group(struct nk_context *nk, ts_store *st) {
         return;
     }
 
-    nk_layout_row_dynamic(nk, 30, 3);
+    nk_layout_row(nk, NK_DYNAMIC, 30, 3, toolbar);
     int filter = nk_combo(nk, FILTER_ITEMS, 6, st->status_filter, 24, nk_vec2(200, 190));
     if (filter != st->status_filter) ts_store_set_filter(st, filter);
     if (nk_button_label(nk, "New task")) ts_store_form_new(st);
@@ -1106,7 +1107,7 @@ static void tasks_group(struct nk_context *nk, ts_store *st) {
     } else if (st->tasks.items.len == 0) {
         nk_label(nk, ts_store_busy(st) ? "Loading tasks..." : "No tasks match.", NK_TEXT_LEFT);
     } else {
-        nk_labelf(nk, NK_TEXT_LEFT, "%zu tasks, end of list", st->tasks.items.len);
+        nk_labelf(nk, NK_TEXT_LEFT, "%lu tasks, end of list", (unsigned long)st->tasks.items.len);
     }
     nk_group_end(nk);
 }
@@ -1151,6 +1152,10 @@ static void form_group(struct nk_context *nk, ts_store *st) {
     } else {
         nk_label(nk, "New task", NK_TEXT_LEFT);
     }
+    if (f->conflict) { /* first, so it is never hidden below the fields */
+        conflict_panel(nk, st);
+        nk_layout_row_dynamic(nk, 26, 1);
+    }
 
     nk_label(nk, "Title", NK_TEXT_LEFT);
     nk_edit_string_zero_terminated(nk, NK_EDIT_FIELD, f->draft.title, (int)sizeof f->draft.title, nk_filter_default);
@@ -1187,7 +1192,6 @@ static void form_group(struct nk_context *nk, ts_store *st) {
         if (nk_button_label(nk, "Mark as done")) ts_store_form_complete(st);
         if (nk_button_label(nk, f->delete_armed ? "Really delete" : "Delete")) ts_store_form_delete(st);
     }
-    if (f->conflict) conflict_panel(nk, st);
     nk_group_end(nk);
 }
 
@@ -1315,9 +1319,14 @@ The digit loop before `strtol` is deliberate: `strtol` accepts leading spaces an
 3. Find the bug: `ts_vec_push(&st->tasks.items, &t); ts_task_free(&t);` <details><summary>Answer</summary>After the push the vector owns `t.description`; freeing it leaves a dangling pointer in the vector (use after free and later a double free).</details>
 4. A second device changes a task title; you press Save on an old copy of the form. Which header makes the server refuse, and what status do you see? <details><summary>Answer</summary>`If-Match` with the old version; 412 Precondition Failed.</details>
 
+## What was really run
+On 2026-12-01 the finished app of chapter 05 (same `store`, `ui` and `ui_work`) was driven with real mouse and keyboard events against Keycloak and the Python backend as `alice`: **Platform Team** listed Mobile Team and Platform Team, the **Platform Launch** project showed its 5 tasks, a task opened in the form, changing only the title and **Save** sent one `PATCH` that came back `200` and changed only the title and the version (checked through the API). A second client changed another task first; **Save** then answered `412`, the log showed `PATCH ... -> 412` followed by `GET /v1/tasks/<id> -> 200`, the problem panel said `Someone else changed this item. Review their version before saving. (HTTP 412)` with `Detail: The task changed since you read it (current version 6).` and the form showed `Conflict: someone saved version 10 first.` with `Title, mine` and `Title, theirs`. **Fixes made after this run:** `%zu` is not supported by Nuklear's own printf (see Common mistakes), the conflict panel is now the first thing in the form (it used to be below the fields, out of sight), and the tasks toolbar and columns got more room. **Not run:** Keep mine / Take theirs clicks, create with a double click on Save, the empty-title validation, complete, delete, the `bob` 403, Load more, the status filter, and the exercise. Note that the form does not call `GET /v1/tasks/{id}` when it opens (it uses the list item); that call happens only after a 412.
+
 ## Common mistakes
-| Symptom or error text (typical) | Cause | Fix |
+| Symptom or error text | Cause | Fix |
 |---|---|---|
+| `Assertion failed: 0 && "specifier is not supported!", file ...nuklear.h` (seen, before the fix) | Nuklear has its own `printf` that knows `d i u o x s f c p`, `l`, `h` and `hh`, not `%zu` | Print `%lu` with an `(unsigned long)` cast, as `ui_work.c` now does |
+| After an action, every row is 30 pixels lower | The info line (`Task saved.`) takes a row above the columns | Expected; the columns shrink to fit |
 | The task list is empty after clicking a project | The answer was dropped as stale because `status_filter` or `project_id` changed, or the request failed | Look at the message bar; click **Reload** |
 | "The app did not send a version (a bug)" (HTTP 428) | A save without `If-Match` | The code always sends it; check any change you made to `ts_api_update_task` |
 | The same 25 tasks appear twice after Load more | `loading_more` was not honoured | Keep the guard in `ts_store_load_more` and reset it in `op_done` |

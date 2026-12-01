@@ -7,14 +7,12 @@ lesson: 01
 title: "Setup and window"
 time: 60 min
 prerequisites: [cpp-101-12, platform-primers-01]
-versions: { cpp: "20", cmake: "3.28+", vcpkg_baseline: "9eec002df1cd109f8f104cd966a763daf9751489", sdl3: "baseline port", imgui: "baseline port, sdl3 renderer backend" }
-verified: not yet run
+versions: { cpp: "20", cmake: "3.28+ (run with 4.3.1)", vcpkg_baseline: "9eec002df1cd109f8f104cd966a763daf9751489", sdl3: "3.4.18", imgui: "1.92.9, sdl3 renderer backend" }
+verified: 2026-12-01 on Windows 11, MSVC 14.52 (cl 19.52.37029), CMake 4.3.1, vcpkg baseline 9eec002; Linux and macOS not run on this OS
 source: capstones/desktop-cpp/source/phase-1-setup/01-setup-and-window/
 ---
 
 # 01. Setup and window
-
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## Why it matters
 A C++ project is a build system, a dependency list and a few rules about who owns what before it is any code. If those are right on day one (one command to configure, one to build, no hand-released resources), every later chapter is only new code. This chapter builds the smallest real desktop app: an empty window that opens, draws a frame and closes cleanly.
@@ -52,7 +50,7 @@ git clone https://github.com/microsoft/vcpkg.git "$HOME/vcpkg"
 "$HOME/vcpkg/bootstrap-vcpkg.sh" -disableMetrics
 echo 'export VCPKG_ROOT="$HOME/vcpkg"' >> ~/.profile
 ```
-Close and reopen the terminal so that `VCPKG_ROOT` is set. Check with `echo $env:VCPKG_ROOT` (PowerShell) or `echo $VCPKG_ROOT`. Use a full clone, not a shallow one: the `builtin-baseline` in Step 3 is a commit id that must exist in your clone. On Linux you also need a few system packages (typically `build-essential`, `cmake`, `ninja-build`, `pkg-config`, `curl`, `zip`, `unzip`, `tar`); the first SDL3 build prints the extra development packages for X11 or Wayland that it misses, so install what it lists.
+Close and reopen the terminal so that `VCPKG_ROOT` is set. Check with `echo $env:VCPKG_ROOT` (PowerShell) or `echo $VCPKG_ROOT`. The bootstrap script downloads `vcpkg.exe`; on success it ends with the tool's version line (seen on 2026-12-01: `vcpkg package management program version 2026-09-26-51bf87ca6e9bf3e622d84ff323bd202ab1ca0c0b`), and `vcpkg version` prints the same. Use a clone that has the full history, not a shallow one: the `builtin-baseline` in Step 3 is a commit id that must exist in your clone (`git clone --filter=blob:none` also works; it keeps the history and downloads file contents on demand). On Windows a normal PowerShell is enough, because CMake finds Visual Studio by itself; you do not need the "Developer" prompt. On Linux you also need a few system packages (typically `build-essential`, `cmake`, `ninja-build`, `pkg-config`, `curl`, `zip`, `unzip`, `tar`); the first SDL3 build prints the extra development packages for X11 or Wayland that it misses, so install what it lists (not run on this OS).
 
 ### Step 2. Create `CMakeLists.txt`
 This file describes the build. Create it in the `code` folder.
@@ -426,11 +424,8 @@ int main() {
 ```
 `main` is only a safety net: any start-up exception from `SdlRuntime`, `Window` or `ImGuiLayer` is logged and becomes exit code 1. All the objects live inside `App`, so when `app` goes out of scope (normal return or exception) everything is released in reverse order. `{}` in an spdlog message is a placeholder filled by the next argument.
 
-### Static comparison only (not a build)
-This chapter's text was written from the files by hand. No static check, build or run was executed in this writing block (the repository owner's rule), so "typical" below means "what the code and the documentation say should happen".
-
 ## Run it
-**For a later session only; this snapshot has not been run.** From the `code` folder.
+From the `code` folder.
 
 **Command (Windows, PowerShell):**
 ```powershell
@@ -450,13 +445,19 @@ cmake --preset macos
 cmake --build --preset macos-debug
 ./build/macos/out/tasks_desktop
 ```
-Expected, typical: the first `cmake --preset` prints many lines while vcpkg downloads and compiles SDL3, Dear ImGui and spdlog (plan for a long wait the first time; later runs reuse the result) and ends with `Build files have been written to: ...`. The build ends without errors. Starting the program prints two log lines (`Tasks and Teams desktop starting` first) and opens a window titled "Tasks and Teams" with the text "Setup ready: SDL3 and Dear ImGui are running.", the SDL and Dear ImGui versions, a frame rate and a Quit button. Pressing Quit or closing the window prints `clean shutdown` and ends with exit code 0 (`$LASTEXITCODE` in PowerShell, `$?` in bash).
+What you should see (Windows 11, 2026-12-01; the Linux and macOS commands were not run on this OS):
+
+- **Configure.** The first lines are `-- Building for: Visual Studio 18 2026` (with Visual Studio 2022 it says `17 2022`) and `-- Running vcpkg install`. vcpkg then lists the packages it will build (`sdl3 3.4.18`, `imgui 1.92.9` with the two backend features, `fmt`, `spdlog`) and builds them one by one. On my PC the first run took about 3 minutes (SDL3 about 1.2 minutes, the rest under half a minute each, plus a few small tool downloads); later runs restored the packages from vcpkg's binary cache in seconds. It ends with `-- Configuring done`, `-- Generating done` and `-- Build files have been written to: <your path>/build/windows`.
+- **Build.** About 5 seconds, no warnings at `/W4`. The last lines are `App.cpp`, `main.cpp` and `tasks_desktop.vcxproj -> <your path>\build\windows\out\tasks_desktop.exe`.
+- **Run.** The log lines appear in the terminal you started the program from (a console program: double-clicking it in Explorer opens its own console window). The first is `HH:MM:SS.mmm [info] Tasks and Teams desktop starting`. The window is titled "Tasks and Teams" and shows the text "Tasks and Teams", "Setup ready: SDL3 and Dear ImGui are running.", "SDL 3.4.18, Dear ImGui 1.92.9b", a frame rate line (163.6 frames per second here; VSync ties it to your screen's refresh rate, so yours differs) and a blue **Quit** button. Started with `Start-Process` or from Explorer, the console window can cover part of the app window: move it aside.
+- **Quit.** Clicking Quit or the window's close button prints `[info] clean shutdown` and ends the process with exit code 0 (`$LASTEXITCODE` in PowerShell when you start it from a terminal). Keyboard: click once on the empty window to give it focus, press Tab (the focus moves to Quit) and Enter: the program ends the same way. Escape does nothing.
 
 ## How it works
 - The answers to the prediction: (1) `build/<preset>/out`; (2) the text above; (3) nothing: Escape is not handled, only the close button, `SDL_EVENT_QUIT` and the Quit button end the program.
 - One frame: events in, Dear ImGui builds a list of triangles from the widget calls, SDL's renderer draws the list. Dear ImGui is an *immediate-mode* library: the widget code runs every frame and `if (ImGui::Button("Quit"))` is both the drawing and the click handler. There is no widget tree to keep in sync with your data, which is why the later screens are only functions over plain structs.
 - Shutdown is a consequence of member order. `App` destroys `imgui_`, then `window_` (renderer, then window), then `sdl_`. No `delete`, no `SDL_Destroy...` call is written by hand anywhere in the app (rules R.1 and R.11).
 - Display scale: `SDL_GetDisplayContentScale` is 1.0 on a standard display and larger on a scaled one; the theme multiplies sizes and font by it.
+- Accessibility (D-25, first part): `NavEnableKeyboard` lets Tab, the arrow keys, Enter and Space operate widgets (you tried Tab and Enter above), and the scale enlarges everything. Dear ImGui draws pixels and has no accessibility tree, so **a screen reader cannot read this window**. If your users need one, use a native toolkit; the web and mobile capstones are the accessible clients.
 
 ## Try it
 Make the theme selectable. The exercise changes one file, `src/app/Theme.hpp`, and keeps the function signature, so the rest of the app does not change.
@@ -543,7 +544,7 @@ inline void applyTheme(ImGuiStyle& style, float scale) {
 
 }  // namespace tt
 ```
-`SDL_getenv` returns a null pointer when the variable is unset, so the code turns that into an empty `std::string_view` before comparing. White text on black has the maximum ratio of 21:1; the yellow border and active button give a second, non-colour cue because the frame border is drawn. Check the active button label yourself: black text on yellow is also well above 4.5.
+`SDL_getenv` returns a null pointer when the variable is unset, so the code turns that into an empty `std::string_view` before comparing. White text on black has the maximum ratio of 21:1; the yellow border and active button give a second, non-colour cue because the frame border is drawn. Check the active button label yourself: black text on yellow is also well above 4.5. Checked on Windows (2026-12-01): `$env:TASKS_THEME = "light"` gives a light grey window with the blue Quit button and a black label; `"contrast"` gives a black window with white text and a yellow frame around the window and the Quit button; anything else is the dark theme.
 
 </details>
 
@@ -560,13 +561,12 @@ Both exercise folders also hold a short README that says they are overlays on `s
    <details><summary>Answer</summary>So that Dear ImGui does not write a settings file next to the executable.</details>
 
 ## Common mistakes
-| Symptom (typical message) | Cause | Fix |
+| Symptom (message seen) | Cause | Fix |
 |---|---|---|
-| CMake says it cannot find `VCPKG_ROOT` or the toolchain file | the variable is not set in this terminal | set it (Step 1) and open a new terminal |
-| vcpkg reports that the baseline commit is unknown | shallow clone of vcpkg | `git -C $HOME/vcpkg fetch --unshallow` or clone again |
-| Configure fails inside the SDL3 port on Linux | system development packages missing | install the packages the vcpkg log lists, then configure again |
-| `Could not find a package configuration file provided by "imgui"` | the manifest feature list was edited | restore the `features` array of Step 3 |
-| Linker error for `ImGui_ImplSDL3_...` | `sdl3-binding` or `sdl3-renderer-binding` missing | restore the `features` array |
+| `CMake Error ... Could not find toolchain file: "/scripts/buildsystems/vcpkg.cmake"` | the variable is not set in this terminal, so `$env{VCPKG_ROOT}` is empty | set it (Step 1) and open a new terminal |
+| `error: while checking out baseline from commit '...', failed to 'git show' versions/baseline.json. This may be fixed by fetching commits with 'git fetch'.` | the commit is not in your vcpkg clone (shallow clone, or a typo in `builtin-baseline`) | `git -C $HOME/vcpkg fetch --unshallow` or clone again; compare the id with Step 3 |
+| Configure fails inside the SDL3 port on Linux (not run on this OS) | system development packages missing | install the packages the vcpkg log lists, then configure again |
+| `fatal error C1083: Cannot open include file: 'imgui_impl_sdl3.h': No such file or directory` (from `Platform.hpp`) | the `imgui` entry in `vcpkg.json` lost its `features` array, so the backend headers were not installed | restore the `features` array of Step 3 and configure again |
 | The window opens and closes at once | an exception was thrown: read the `fatal:` log line | the message names the SDL call that failed |
 
 ## Best practice

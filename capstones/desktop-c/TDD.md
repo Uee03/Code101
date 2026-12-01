@@ -4,7 +4,7 @@
 |-------|-------|
 | Id | desktop-c |
 | Level | 201 (secure C, native desktop, OAuth 2.0 for native apps) |
-| Status | Draft (design written 2026-11-23; nothing built or run yet) |
+| Status | Built and partly run on 2026-12-01 (Windows 11, MSVC 19.52): all five snapshots build; the sign-in, teams, projects, tasks, edit and 412 paths ran against Keycloak 26.8.2 and backend-python; see `_STATE.md` for what is still untested |
 | Depends on | platform (contract, Keycloak realm `tasksteams`) and any one backend on port 8000: backend-python, backend-dotnet, backend-go or backend-rust (a desktop app has no Rust restriction) |
 | Stack | C17 (`-std=c17`, extensions off), CMake 3.21 or newer, vcpkg manifest mode (`sdl3`, `curl`, `cjson`, `openssl`), Nuklear v4.13.4 with its official SDL3 renderer backend (fetched by CMake `FetchContent`). Versions read from the official vcpkg, SDL, Nuklear and curl pages on 2026-11-23; nothing was compiled |
 | Estimated learner time | 5 chapters, about 11.5 hours (90 + 150 + 150 + 180 + 120 minutes) |
@@ -241,7 +241,7 @@ The app only consumes the API: every row is an operation of the [platform contra
 | Teams | `GET /v1/teams?limit=100` | bearer | 200 | 401, 429 |
 | Projects | `GET /v1/teams/{id}/projects` | bearer | 200 | 404 (not a member) |
 | Task list | `GET /v1/projects/{id}/tasks?limit=25&status=..&cursor=..` | bearer | 200 | 400 (bad cursor: reload page 1) |
-| Task form (open) | `GET /v1/tasks/{id}` | bearer | 200 | 404 |
+| Task form (after a 412 only) | `GET /v1/tasks/{id}` | bearer | 200 | 404 (the form itself opens from the list item; implemented and observed 2026-12-01) |
 | Create | `POST /v1/projects/{id}/tasks` | bearer, `Idempotency-Key`, `Content-Type: application/json` | 201 | 409, 422 |
 | Edit | `PATCH /v1/tasks/{id}` | bearer, `If-Match: "<version>"`, `Content-Type: application/json` | 200 | 412, 422, 428 (a bug: never send without) |
 | Complete | `POST /v1/tasks/{id}/complete` | bearer, `If-Match` | 200 | 409, 412 |

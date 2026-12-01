@@ -1804,9 +1804,13 @@ The check `need > cap - 1 - o` compares against the room left *before* writing, 
 3. Predict: the UI thread calls `ts_store_check_health` ten times in one frame. What happens to the last ones? <details><summary>Answer</summary>The queue holds at most 16 jobs in flight, so ten fit; ten HTTP calls run one after another. At seventeen the submit fails and the user sees "Too many requests are waiting".</details>
 4. Find the bug: `char *t = ts_strdup(token); ts_http_send(&req_with_bearer_t, &res); return;` <details><summary>Answer</summary>`t` is never freed (a leak) and a token copy stays in memory; use `ts_secure_free(t)`.</details>
 
+## What was really run
+On 2026-12-01 (Windows 11, MSVC 19.52, CMake 4.3.1, vcpkg baseline `ed403b33`) this snapshot configured and built from a clean copy in about 20 seconds with the libraries already in vcpkg's cache, with no warning at `/W4` in `src/` (only the harmless `D9025` line for `nk_impl.c`), and the window opened and closed with exit code 0. The two buttons were **not** clicked in this snapshot; the same `http`, `api`, `jobs` and `model` code was exercised against a real backend in chapters 03 to 05 (`GET /v1/me`, `/v1/teams`, `/projects`, `/tasks`, `PATCH` all answered and were shown). The exercise `url_encode` was not compiled. This chapter therefore keeps `verified: not yet run`.
+
 ## Common mistakes
-| Symptom or error text (typical) | Cause | Fix |
+| Symptom or error text | Cause | Fix |
 |---|---|---|
+| `cl : command line warning D9025: overriding '/W4' with '/w'` (seen) | Warning level replaced for `nk_impl.c` | Harmless, see chapter 01 |
 | `fatal error: cjson/cJSON.h: No such file or directory` | cJSON headers are under `cjson/` in vcpkg; or the package was not found | Use `#include <cjson/cJSON.h>`; re-run `cmake --preset default` |
 | Link error `undefined reference to curl_...` | `CURL::libcurl` missing from `target_link_libraries` | Copy the `target_link_libraries` line of Step 2 |
 | The window freezes during a request | A network call was made on the main thread | Only `op_run` may call `ts_api_*`; everything else uses `ts_store_*` |
