@@ -28,7 +28,9 @@ param(
     [string[]]$Only,
     [string[]]$Skip,
     [ValidateSet('all', 'light', 'docker', 'mobile', 'capstones')][string]$Group = 'all',
-    [switch]$List
+    [switch]$List,
+    [switch]$NoTools,
+    [switch]$KeepTools
 )
 
 $root = Split-Path $PSScriptRoot -Parent
@@ -64,6 +66,41 @@ function Get-MissingTools([string[]]$Filters) {
     ($missing.Keys | Sort-Object) -join ', '
 }
 Add-VsTools
+
+# Small tools that some labs need are installed into the git-ignored folder .tools for this run only:
+# uv (into a Python virtual environment), and buf, protoc-gen-go, protoc-gen-go-grpc, kind and helm (go install).
+# The folder is deleted at the end unless you pass -KeepTools; -NoTools skips installing them.
+$toolsDir = Join-Path $root '.tools'
+function Install-ProjectTools([string]$Missing) {
+    $names = @($Missing -split ',\s*' | Where-Object { $_ })
+    if ($NoTools -or -not $names) { return }
+    $bin = Join-Path $toolsDir 'bin'
+    New-Item -ItemType Directory -Force -Path $bin | Out-Null
+    $env:GOBIN = $bin
+    $env:PATH = "$bin;$env:PATH"
+    if ($names -contains 'uv') {
+        $venv = Join-Path $toolsDir 'venv'
+        if (-not (Test-Path "$venv\Scripts\uv.exe")) {
+            Write-Host '    installing uv into .tools\venv ...'
+            python -m venv $venv
+            & "$venv\Scripts\python.exe" -m pip install --quiet --disable-pip-version-check uv
+        }
+        $env:PATH = "$venv\Scripts;$env:PATH"
+    }
+    $goTools = @{
+        'buf'                = 'github.com/bufbuild/buf/cmd/buf@latest'
+        'protoc-gen-go'      = 'google.golang.org/protobuf/cmd/protoc-gen-go@latest'
+        'protoc-gen-go-grpc' = 'google.golang.org/grpc/cmd/protoc-gen-go-grpc@latest'
+        'kind'               = 'sigs.k8s.io/kind@latest'
+        'helm'               = 'helm.sh/helm/v4/cmd/helm@latest'
+    }
+    foreach ($n in $names) {
+        if ($goTools.ContainsKey($n) -and -not (Test-Path "$bin\$n.exe")) {
+            Write-Host "    installing $n into .tools\bin (go install) ..."
+            go install $goTools[$n] 2>&1 | Out-Null
+        }
+    }
+}
 
 # Group: light = language and web labs, docker = needs Docker, mobile = Android SDK, capstones = stacks and GUIs.
 $plan = @(
@@ -135,6 +172,10 @@ foreach ($e in $selected) {
     }
     Write-Host ("`n=== {0}: python scripts/verify_labs.py {1}" -f $e.Name, (@($e.Filter) -join ' ')) -ForegroundColor Cyan
     $miss = Get-MissingTools @($e.Filter)
+    if ($miss) {
+        Install-ProjectTools $miss
+        $miss = Get-MissingTools @($e.Filter)
+    }
     if ($miss) { Write-Host "    missing tools (those labs will be UNVERIFIED): $miss" -ForegroundColor Yellow }
     $log = Join-Path $logs ($e.Name + '.txt')
     $sw = [Diagnostics.Stopwatch]::StartNew()
@@ -149,3 +190,8 @@ foreach ($e in $selected) {
 Write-Host "`n=== Summary (logs in verify-logs\) ===" -ForegroundColor Green
 $results | Format-Table -AutoSize -Wrap
 $results | ForEach-Object { "{0}`t{1}`t{2}" -f $_.Name, $_.Minutes, $_.Summary } | Out-File (Join-Path $logs 'SUMMARY.txt') -Encoding utf8
+
+if (-not $KeepTools -and (Test-Path $toolsDir)) {
+    Remove-Item $toolsDir -Recurse -Force -ErrorAction SilentlyContinue
+    Write-Host 'Removed the temporary .tools folder (use -KeepTools to keep it).'
+}

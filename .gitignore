@@ -24,3 +24,5 @@ vcpkg_installed/
 local.properties
 .scratch*/
 verify-logs/
+.tools/
+.env.bak*

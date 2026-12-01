@@ -38,7 +38,7 @@ From the repository root in PowerShell:
 .\scripts\verify_unverified.ps1 -Skip docker-301      # everything except these
 ```
 
-It puts Visual Studio's CMake, Ninja, vcpkg and the MSVC environment on `PATH` for the run, runs one filter per entry, writes `verify-logs\<name>.txt` and `verify-logs\SUMMARY.txt`, and carries on after a failure. If Docker is off, the Docker and capstone entries are skipped with a warning.
+It puts Visual Studio's CMake, Ninja, vcpkg and the MSVC environment on `PATH` for the run, runs one filter per entry, writes `verify-logs\<name>.txt` and `verify-logs\SUMMARY.txt`, installs the small missing tools temporarily (see below) and carries on after a failure. If Docker is off, the Docker and capstone entries are skipped with a warning.
 
 ## The manual way: one command per project
 
@@ -103,19 +103,29 @@ For the C and C++ capstones the verified chapters stay as they are; that is why 
 - **Already verified, never re-run:** Python, C#, Web, Go, Rust, Docker and Databases at level 101; the `platform`, `backend-python`, `backend-dotnet`, `backend-go` and `backend-rust` capstones; `desktop-c` chapter 01 and `desktop-cpp` chapters 01 and 05 (see [VERIFIED.md](VERIFIED.md)).
 - **Ollama** (those labs are not required) and **Supabase** (`source/supabase/`, `capstones/backend-supabase/`).
 
-## Tools that are missing on this computer
+## Tools that were missing on this computer
 
-On the computer these notes were written on, these tools were not on `PATH`, so the labs that need them end as **UNVERIFIED** (not failed) until you install them. You may skip any of them.
+These tools were not on `PATH` when these notes were written. A lab whose tool is missing ends as **UNVERIFIED** (not failed). The script installs most of them **temporarily** for you.
 
-| Missing tool | Affects | How to get it |
-|---|---|---|
-| `gcc` | C 101, C 201, desktop-c | Install MSYS2 (`winget install MSYS2.MSYS2`), open the "MSYS2 UCRT64" shell, run `pacman -S mingw-w64-ucrt-x86_64-gcc`, then add `C:\msys64\ucrt64\bin` to your `PATH` |
-| `uv` | Python 201 | `winget install astral-sh.uv` |
-| `buf`, `protoc-gen-go`, `protoc-gen-go-grpc` | Go 301 | `go install github.com/bufbuild/buf/cmd/buf@latest`, `go install google.golang.org/protobuf/cmd/protoc-gen-go@latest`, `go install google.golang.org/grpc/cmd/protoc-gen-go-grpc@latest` (make sure `%USERPROFILE%\go\bin` is on `PATH`) |
-| `helm`, `kind` | Docker 301 | `winget install Helm.Helm` and `winget install Kubernetes.kind` |
-| `cmake`, `ctest`, `vcpkg` | C++ 101 to 301, desktop-cpp | Not needed if you use the script: it uses the copies bundled with Visual Studio Build Tools. If vcpkg complains, clone the full repository (`git clone https://github.com/microsoft/vcpkg`) and set `VCPKG_ROOT` to it |
+| Missing tool | Affects | What the script does | Do it by hand |
+|---|---|---|---|
+| `uv` | Python 201 | Creates `.tools\venv` (a Python virtual environment in this project) and runs `pip install uv` in it | `python -m venv .tools\venv` then `.tools\venv\Scripts\python -m pip install uv`, then put `.tools\venv\Scripts` on `PATH` for that terminal |
+| `buf`, `protoc-gen-go`, `protoc-gen-go-grpc` | Go 301 | `go install` into `.tools\bin` | `$env:GOBIN = "$PWD\.tools\bin"` then `go install github.com/bufbuild/buf/cmd/buf@latest`, `go install google.golang.org/protobuf/cmd/protoc-gen-go@latest`, `go install google.golang.org/grpc/cmd/protoc-gen-go-grpc@latest`, then `$env:PATH = "$PWD\.tools\bin;$env:PATH"` |
+| `kind`, `helm` | Docker 301 | `go install` into `.tools\bin` | `go install sigs.k8s.io/kind@latest` and `go install helm.sh/helm/v4/cmd/helm@latest` (same `GOBIN` and `PATH` as above). Or system-wide: `winget install Kubernetes.kind` and `winget install Helm.Helm` |
+| `cmake`, `ctest`, `vcpkg`, MSVC | C++ 101 to 301, desktop-cpp | Puts the copies bundled with Visual Studio Build Tools on `PATH` and loads the MSVC environment for the run | Open a "Developer PowerShell for VS", or run the script. If vcpkg complains, clone the full repository (`git clone https://github.com/microsoft/vcpkg`) and set `VCPKG_ROOT` to it |
+| `gcc` | C 101, C 201, desktop-c | Nothing: it cannot be installed here automatically | See below |
 
-Winget package ids can change: check with `winget search <name>` if one is not found. Open a new terminal after installing so `PATH` refreshes.
+The installs above were tried on this computer (uv 0.13.11, buf 1.75.0, kind 0.33.0, helm 4.3). The whole folder `.tools` is deleted when the script finishes; add `-KeepTools` to keep it for the next run, or `-NoTools` to skip installing. `.tools` is git-ignored.
+
+### Why gcc, when Visual Studio C++ is installed?
+
+Visual Studio's compiler is MSVC (`cl`), a different compiler. The C lessons teach and run `gcc` commands such as `gcc -std=c17 -Wall -Wextra -o app main.c`, and their expected warnings and messages are gcc's, so all 28 C labs (C 101, C 201 and desktop-c) call `gcc` by name. MSVC cannot run those commands. The C++ labs are different: they use CMake, MSVC and vcpkg, which you already have.
+
+You have three choices:
+
+1. **Skip C.** Those labs stay UNVERIFIED. Nothing else depends on them. The desktop-c capstone was already built and run with MSVC by hand (see [VERIFIED.md](VERIFIED.md)).
+2. **Install gcc** (about a few hundred MB) and add it to `PATH`: either MSYS2 (`winget install MSYS2.MSYS2`, then in the "MSYS2 UCRT64" shell `pacman -S mingw-w64-ucrt-x86_64-gcc`, then add `C:\msys64\ucrt64\bin` to `PATH`) or WinLibs (`winget install BrechtSanders.WinLibs.POSIX.UCRT`). Check the id with `winget search winlibs` if it is not found. Open a new terminal afterwards.
+3. **Ask an assistant to switch the C labs to MSVC.** That means changing every command and expected text in those 28 labs, so it costs tokens; I would not do it unless you want C verified on Windows without gcc.
 
 ## Reading the results
 
