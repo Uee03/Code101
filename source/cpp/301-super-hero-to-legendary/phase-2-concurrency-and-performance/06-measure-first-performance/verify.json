@@ -1,0 +1,81 @@
+{
+  "requires": [
+    "cmake",
+    "ctest",
+    "vcpkg"
+  ],
+  "steps": [
+    {
+      "name": "configure (the first run installs Catch2 with vcpkg)",
+      "cmd": "cmake --preset windows",
+      "cwd": "code",
+      "timeout": 2400
+    },
+    {
+      "name": "build Debug",
+      "cmd": "cmake --build --preset windows-debug",
+      "cwd": "code",
+      "timeout": 900
+    },
+    {
+      "name": "run the tests in Debug",
+      "cmd": "ctest --preset windows-debug",
+      "cwd": "code",
+      "timeout": 300,
+      "expect_contains": [
+        "100% tests passed"
+      ]
+    },
+    {
+      "name": "build Release",
+      "cmd": "cmake --build --preset windows-release",
+      "cwd": "code",
+      "timeout": 900
+    },
+    {
+      "name": "run the tests in Release",
+      "cmd": "ctest --preset windows-release",
+      "cwd": "code",
+      "timeout": 300,
+      "expect_contains": [
+        "100% tests passed"
+      ]
+    },
+    {
+      "name": "run the benchmarks with few samples (output depends on the machine and is not compared)",
+      "cmd": "cmake -E env build/windows/out/perf_bench --benchmark-samples 5",
+      "cwd": "code",
+      "timeout": 900
+    },
+    {
+      "name": "overlay the exercise solution on the finished project",
+      "cmd": "cmake -E copy_directory exercise/solution code",
+      "cwd": "."
+    },
+    {
+      "name": "reconfigure so the new test file is found",
+      "cmd": "cmake --preset windows",
+      "cwd": "code",
+      "timeout": 900
+    },
+    {
+      "name": "rebuild with the solution",
+      "cmd": "cmake --build --preset windows-debug",
+      "cwd": "code",
+      "timeout": 900
+    },
+    {
+      "name": "run the tests with the solution",
+      "cmd": "ctest --preset windows-debug",
+      "cwd": "code",
+      "timeout": 300,
+      "expect_contains": [
+        "100% tests passed"
+      ]
+    }
+  ],
+  "skip_lesson_check": [
+    "code/.gitignore",
+    "exercise/solution/tests/test_blocked.cpp"
+  ]
+}

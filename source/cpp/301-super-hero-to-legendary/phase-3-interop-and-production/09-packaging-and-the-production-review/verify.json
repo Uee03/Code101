@@ -1,0 +1,71 @@
+{
+  "requires": [
+    "cmake",
+    "cpack",
+    "python"
+  ],
+  "steps": [
+    {
+      "name": "configure the library",
+      "cmd": "cmake -S . -B build",
+      "cwd": "code"
+    },
+    {
+      "name": "build the library in Release (only Release is installed below)",
+      "cmd": "cmake --build build --config Release",
+      "cwd": "code",
+      "timeout": 600
+    },
+    {
+      "name": "install into a stage folder (absolute path computed by Python)",
+      "cmd": "{python} -c \"import pathlib, subprocess; prefix = pathlib.Path('stage').resolve(); subprocess.run(['cmake', '--install', 'build', '--config', 'Release', '--prefix', str(prefix)], check=True)\"",
+      "cwd": "code"
+    },
+    {
+      "name": "configure the consumer against the installed package",
+      "cmd": "{python} -c \"import pathlib, subprocess; prefix = pathlib.Path('stage').resolve(); subprocess.run(['cmake', '-S', 'consumer', '-B', 'build-consumer', '-DCMAKE_PREFIX_PATH=' + str(prefix)], check=True)\"",
+      "cwd": "code"
+    },
+    {
+      "name": "build the consumer in Release",
+      "cmd": "cmake --build build-consumer --config Release",
+      "cwd": "code",
+      "timeout": 600
+    },
+    {
+      "name": "run the consumer",
+      "cmd": "cmake -E env build-consumer/out/consumer",
+      "cwd": "code",
+      "expect_stdout": "ledger 1.2.0\nsalary: 2500.00\ncoffee: -4.50\ntotal: 1295.50"
+    },
+    {
+      "name": "make the ZIP package",
+      "cmd": "cpack --config build/CPackConfig.cmake -C Release -B build",
+      "cwd": "code"
+    },
+    {
+      "name": "the ZIP exists",
+      "cmd": "{python} -c \"import pathlib, sys; sys.exit(0 if pathlib.Path('build/ledger-1.2.0-Windows.zip').exists() else 1)\"",
+      "cwd": "code"
+    },
+    {
+      "name": "solution configure",
+      "cmd": "cmake -S . -B build",
+      "cwd": "exercise/solution"
+    },
+    {
+      "name": "solution build",
+      "cmd": "cmake --build build",
+      "cwd": "exercise/solution"
+    },
+    {
+      "name": "solution run",
+      "cmd": "cmake -E env build/out/review",
+      "cwd": "exercise/solution",
+      "expect_stdout": "totals: 20.3333 (3 values)"
+    }
+  ],
+  "skip_lesson_check": [
+    "code/.gitignore"
+  ]
+}

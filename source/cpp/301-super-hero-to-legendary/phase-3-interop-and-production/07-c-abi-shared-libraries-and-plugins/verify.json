@@ -1,0 +1,38 @@
+{
+  "requires": [
+    "cmake",
+    "python"
+  ],
+  "steps": [
+    {
+      "name": "configure",
+      "cmd": "cmake -S . -B build",
+      "cwd": "code"
+    },
+    {
+      "name": "build the library and the host (Release, so that the Visual C++ runtime is the release one)",
+      "cmd": "cmake --build build --config Release",
+      "cwd": "code",
+      "timeout": 600
+    },
+    {
+      "name": "run the host, which loads the library at run time",
+      "cmd": "cmake -E env build/out/host build/out/wordstat.dll",
+      "cwd": "code",
+      "expect_stdout": "library ABI version: 1\ntotal words: 11\nthe: 3\nand: 2\ndog: 0\nmost common: the (3)\nnull word: invalid argument\ntiny buffer: buffer too small"
+    },
+    {
+      "name": "call the library from Python with ctypes",
+      "cmd": "{python} python/use_wordstat.py build/out/wordstat.dll",
+      "cwd": "code",
+      "expect_stdout": "python sees ABI version 1\npython total words: 11\npython the: 3"
+    },
+    {
+      "name": "exercise solution (uses the library built above)",
+      "cmd": "{python} exercise/solution/use_wordstat.py code/build/out/wordstat.dll",
+      "cwd": ".",
+      "expect_stdout": "most common: the (3)"
+    }
+  ],
+  "skip_lesson_check": []
+}

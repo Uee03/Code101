@@ -1,0 +1,21 @@
+# Checks that enforce the C++ Core Guidelines and find bugs. The first entry switches everything off.
+# bugprone-easily-swappable-parameters is too noisy for the C-style legacy function, so it is off.
+Checks: >
+  -*,
+  bugprone-*,
+  -bugprone-easily-swappable-parameters,
+  cert-err34-c,
+  clang-analyzer-*,
+  cppcoreguidelines-avoid-c-arrays,
+  cppcoreguidelines-init-variables,
+  cppcoreguidelines-owning-memory,
+  cppcoreguidelines-pro-bounds-constant-array-index,
+  cppcoreguidelines-pro-bounds-pointer-arithmetic,
+  cppcoreguidelines-pro-type-cstyle-cast,
+  modernize-use-nullptr,
+  performance-*,
+  readability-magic-numbers
+# Findings in headers of this project are reported too (the pattern accepts / and \ in paths).
+HeaderFilterRegex: '.*[/\\]src[/\\].*'
+# The CI job or the CMake target decides which findings fail the build (--warnings-as-errors).
+WarningsAsErrors: ''

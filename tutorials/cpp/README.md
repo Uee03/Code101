@@ -1,13 +1,14 @@
-# C++ tutorials: 101 Zero to Hero and 201 Hero to Super Hero
+# C++ tutorials: 101 Zero to Hero, 201 Hero to Super Hero and 301 Super Hero to Legendary
 
-Two levels, both for desktop-focused C++ with CMake and the standard library first:
+Three levels, all for desktop-focused C++ with CMake and the standard library first:
 
 | Level | For | Lessons | Status |
 |---|---|---|---|
 | [C++ 101: Zero to Hero](#c-101-zero-to-hero) | Complete beginners from any field | 12, console programs | written, not yet run |
 | [C++ 201: Hero to Super Hero](#c-201-hero-to-super-hero) | Developers who finished 101 | 11, modern C++, tools, a desktop app with SQLite | written, not yet run |
+| [C++ 301: Super Hero to Legendary](#c-301-super-hero-to-legendary) | Developers who finished 201 | 9, advanced language, concurrency and performance, interop and production | written, not yet run |
 
-Tracking files: [101 brief](_BRIEF-101.md), [101 state](_STATE-101.md), [201 brief](_BRIEF-201.md), [201 state](_STATE-201.md), and the shared [glossary](GLOSSARY.md). Capstone with the same stack: [desktop-cpp](../../capstones/desktop-cpp/README.md).
+Tracking files: [101 brief](_BRIEF-101.md), [101 state](_STATE-101.md), [201 brief](_BRIEF-201.md), [201 state](_STATE-201.md), [301 brief](_BRIEF-301.md), [301 state](_STATE-301.md), and the shared [glossary](GLOSSARY.md). Capstone with the same stack: [desktop-cpp](../../capstones/desktop-cpp/README.md).
 
 ## C++ 101: Zero to Hero
 
@@ -146,4 +147,45 @@ Every lesson shows every file in full, so the download is optional. To get it: o
 ### How to read the 201 lessons
 
 Work in the order of the table: each lesson builds on the earlier ones, and lesson 11 uses almost everything. Read the Common mistakes tables with care: wording marked "typical" has not been captured from a real run.
+
+## C++ 301: Super Hero to Legendary
+
+For developers who finished C++ 201 or have three or more years of C++ practice. The level covers the advanced language (compile-time programming, concepts, traits and CRTP, coroutines), concurrency and the memory model, performance work that starts with measurement, the C ABI with shared libraries and plugins, enforcement of the C++ Core Guidelines with hardening and fuzzing, and packaging, supply chain and a production review. Voice: trade-offs, failure modes, "when not to use this", "measurements to take" (the lessons never quote a speed), decision records and checklists. Details and decisions: [_BRIEF-301.md](_BRIEF-301.md); state, risks and the things to check on a real run: [_STATE-301.md](_STATE-301.md).
+
+Status: **written, not yet run.** Every lesson carries a draft notice. The code, the expected output and the library facts were prepared from the official documentation and from the desktop-cpp capstone (which was built on Windows) and have not been built or executed; trust your tools' real output. ThreadSanitizer, clang-tidy gating, libFuzzer and the Linux hardening flags are described and marked "not run on this OS"; **MSVC has no ThreadSanitizer.**
+
+| Lesson | Read | Phase | Time |
+|---|---|---|---|
+| 01 | [Compile-time programming: constexpr, consteval and fold expressions](301-super-hero-to-legendary/phase-1-advanced-language/01-compile-time-programming.md) | advanced-language | 75 min |
+| 02 | [Concepts, type traits and CRTP](301-super-hero-to-legendary/phase-1-advanced-language/02-concepts-traits-and-crtp.md) | advanced-language | 80 min |
+| 03 | [Coroutines: generators, tasks and awaitables](301-super-hero-to-legendary/phase-1-advanced-language/03-coroutines.md) | advanced-language | 95 min (two sittings) |
+| 04 | [Threads, stop tokens and synchronisation](301-super-hero-to-legendary/phase-2-concurrency-and-performance/04-threads-and-synchronisation.md) | concurrency-and-performance | 90 min |
+| 05 | [Atomics, the memory model and ThreadSanitizer](301-super-hero-to-legendary/phase-2-concurrency-and-performance/05-atomics-and-the-memory-model.md) | concurrency-and-performance | 100 min (two sittings) |
+| 06 | [Measure first: benchmarks, allocation and caches](301-super-hero-to-legendary/phase-2-concurrency-and-performance/06-measure-first-performance.md) | concurrency-and-performance | 105 min (two sittings) |
+| 07 | [The C ABI, shared libraries and plugins](301-super-hero-to-legendary/phase-3-interop-and-production/07-c-abi-shared-libraries-and-plugins.md) | interop-and-production | 110 min (two sittings) |
+| 08 | [Enforcement, hardening and fuzzing](301-super-hero-to-legendary/phase-3-interop-and-production/08-enforcement-hardening-and-fuzzing.md) | interop-and-production | 110 min (two sittings) |
+| 09 | [Packaging, supply chain and the production review](301-super-hero-to-legendary/phase-3-interop-and-production/09-packaging-and-the-production-review.md) | interop-and-production | 120 min (two sittings) |
+
+Honest total: about 15 hours for a first run (885 minutes), plus the first vcpkg configure of lesson 06 (Catch2 only, a few minutes). Times include reading, typing and the exercise, not only the run.
+
+### Prerequisites (recommendations, not gates)
+
+- C++ 201 (all 11 lessons, or equivalent): templates and concepts, move semantics and smart pointers, `std::expected`, vcpkg and CMake presets, Catch2 and sanitizers. Each lesson lists the earlier lessons it builds on.
+- Tools: a C++20 compiler (Visual Studio 2022 or newer, GCC 11+, Clang 14+; Clang 17+ for lesson 01's `consteval` and for `std::jthread` with libc++), CMake 3.28 or newer, Git; Python 3.8+ (64-bit) for lesson 07; lesson 06 needs vcpkg as in 201 lesson 07. For the Linux-only parts of lessons 05 and 08 (ThreadSanitizer, clang-tidy, libFuzzer): Clang or GCC on Linux, macOS or Ubuntu in WSL 2.
+- Only the Windows toolchain (MSVC 19.52 with CMake 4.3.1 and the vcpkg baseline of the capstone) is known to build this course's projects; every Linux and macOS command is shown and marked "not run on this OS".
+
+### Get the optional source for 301
+
+Every lesson shows every file in full, so the download is optional. Open https://github.com/Uee03/Code101 and choose **Code > Download ZIP** (or run `git clone https://github.com/Uee03/Code101.git`), extract it as described for 101, and open `Code101-main/source/cpp/301-super-hero-to-legendary`. It has three phase folders (`phase-1-advanced-language`, `phase-2-concurrency-and-performance`, `phase-3-interop-and-production`), each with a `PACK-README.md` and one folder per lesson with `code/`, `exercise/starter/`, `exercise/solution/` and `verify.json`. Ready-made zips of the phases are named `cpp-301-phase-1-advanced-language.zip`, `cpp-301-phase-2-concurrency-and-performance.zip`, `cpp-301-phase-3-interop-and-production.zip` and `cpp-301-all.zip` and are published in the repository `packs/` folder once the maintainers build them (not built yet).
+
+### Working folders and exercises (301)
+
+- Create a folder per lesson under `$HOME/code101/cpp301/`: `lesson01`, `lesson02`, ... The first step of each lesson gives the commands for Windows PowerShell and for macOS/Linux and says how to get back to the folder.
+- Lessons 01 to 05 and 07 to 09 are plain CMake projects built like the 101 ones (`cmake -S . -B build`, `cmake --build build`, then `.\build\out\NAME.exe` or `./build/out/NAME`; lessons 07 to 09 say where Release matters). Exercises: copy the `starter` folder and rename the copy `try01`, `try02`, ... next to the lesson folders (the try folder must directly contain `CMakeLists.txt`); lessons 03 and 08 ask you to copy one shared header from the lesson folder into the try folder.
+- Lesson 06 is a vcpkg project with CMake presets (`cmake --preset windows`, `cmake --build --preset windows-debug`, `ctest --preset windows-debug`). Its exercise is an **overlay** with a test-first starter, like 201 lessons 08 and 11.
+- Never put two starters or a starter and a solution in one folder.
+
+### How to read the 301 lessons
+
+Work in the order of the table within a phase; the three phases are fairly independent, but lesson 05 builds on 04, 07 on the earlier ideas of 201 lesson 05, and lesson 09's production checklist refers to every lesson of the level. Sections "When not to use", "Failure modes to review" and "Measurements to take" are part of the content, not extras. Wording marked "typical" in the Common mistakes tables has not been captured from a real run.
 

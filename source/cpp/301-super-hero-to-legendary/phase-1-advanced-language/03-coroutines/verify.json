@@ -1,0 +1,43 @@
+{
+  "requires": [
+    "cmake"
+  ],
+  "steps": [
+    {
+      "name": "configure",
+      "cmd": "cmake -S . -B build",
+      "cwd": "code"
+    },
+    {
+      "name": "build",
+      "cmd": "cmake --build build",
+      "cwd": "code"
+    },
+    {
+      "name": "run",
+      "cmd": "cmake -E env build/out/coroutines",
+      "cwd": "code",
+      "expect_stdout": "count_to(4): 1 2 3 4\nfibonacci: 0 1 1 2 3 5 8 13 21 34\nletters: c o r o\ntick 2\ntick 1\ncaught: countdown finished badly\nA step 1\ninner step 1\nA step 2\ninner step 2\nA step 3\ninner returned 3\nA result 6, pipeline result 30"
+    },
+    {
+      "name": "solution configure",
+      "cmd": "cmake -S . -B build",
+      "cwd": "exercise/solution"
+    },
+    {
+      "name": "solution build",
+      "cmd": "cmake --build build",
+      "cwd": "exercise/solution"
+    },
+    {
+      "name": "solution run",
+      "cmd": "cmake -E env build/out/multiples",
+      "cwd": "exercise/solution",
+      "expect_stdout": "multiples(3, 4): 3 6 9 12"
+    }
+  ],
+  "skip_lesson_check": [
+    "exercise/starter/coro.hpp",
+    "exercise/solution/coro.hpp"
+  ]
+}

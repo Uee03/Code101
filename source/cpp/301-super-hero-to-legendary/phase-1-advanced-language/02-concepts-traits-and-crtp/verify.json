@@ -1,0 +1,40 @@
+{
+  "requires": [
+    "cmake"
+  ],
+  "steps": [
+    {
+      "name": "configure",
+      "cmd": "cmake -S . -B build",
+      "cwd": "code"
+    },
+    {
+      "name": "build",
+      "cmd": "cmake --build build",
+      "cwd": "code"
+    },
+    {
+      "name": "run",
+      "cmd": "cmake -E env build/out/constraints",
+      "cwd": "code",
+      "expect_stdout": "ramp average: 2.5\nfixed average: 21.5\nSensor<NoName>: false\nint cheap to copy: true\nPair cheap to copy: true\nstd::string cheap to copy: false\nCell<int> holds 7\nCell<std::string> holds hello\ndetector and concept agree: true\nkind(42): printable\nkind(std::string): printable and sized\nI am robot\nI am robot\ninside: widgets 2, gadgets 1\nafter: widgets 1, gadgets 0"
+    },
+    {
+      "name": "solution configure",
+      "cmd": "cmake -S . -B build",
+      "cwd": "exercise/solution"
+    },
+    {
+      "name": "solution build",
+      "cmd": "cmake --build build",
+      "cwd": "exercise/solution"
+    },
+    {
+      "name": "solution run",
+      "cmd": "cmake -E env build/out/resettable",
+      "cwd": "exercise/solution",
+      "expect_stdout": "values after reset: 000"
+    }
+  ],
+  "skip_lesson_check": []
+}

@@ -234,3 +234,112 @@ Definitions follow the first introduction in the 201 lessons.
 - **error translation:** Turning an internal error into the sentence a person should read, at the outermost layer.
 - **overlay (exercise):** An exercise folder that holds only the files to put on top of a copy of the finished project.
 
+# Level 301 terms
+
+Definitions follow the first introduction in the 301 lessons.
+
+## 301-01. Compile-time programming
+
+- **constexpr:** A function or variable that may be evaluated by the compiler; called with run-time data it runs at run time.
+- **consteval:** An immediate function: every call must be evaluated by the compiler.
+- **constinit:** Guarantees that a variable is initialised with a constant before the program starts, while the variable stays modifiable.
+- **static_assert:** A check the compiler makes while building; a false condition stops the build.
+- **constant expression:** An expression the compiler can compute while compiling; undefined behaviour is not allowed in it.
+- **fold expression:** `(args + ...)`: applies an operator to every argument of a parameter pack.
+- **parameter pack:** A template parameter that stands for zero or more types or values (`class... Args`).
+- **user-defined literal:** A suffix such as `_crc` that turns a literal into a value by calling a function you wrote.
+
+## 301-02. Concepts, type traits and CRTP
+
+- **requires-expression:** The block `requires(T x) { ... }` that lists the expressions a type must support.
+- **subsumption:** The rule by which the compiler prefers the overload whose constraints contain the other's.
+- **type trait:** A template that answers a question about a type (`std::is_trivially_copyable_v<T>`) or computes a type (`std::conditional_t`).
+- **detection idiom:** The pre-C++20 trick (`void_t` in a partial specialisation) to ask "does this expression compile?"; concepts replace it.
+- **CRTP:** Curiously recurring template pattern: a class derives from a base template that takes the class itself as its argument.
+- **non-deduced context:** A place where the compiler cannot work out a template argument from a call, such as an alias template's result.
+
+## 301-03. Coroutines
+
+- **coroutine:** A function that can suspend and resume; it contains `co_await`, `co_yield` or `co_return`.
+- **coroutine frame:** The heap object that holds a coroutine's parameters and local variables between suspensions.
+- **promise type:** The class that customises a coroutine: what it returns, where it starts and ends, how values and exceptions are stored.
+- **coroutine handle:** `std::coroutine_handle`: a pointer-like object that resumes or destroys a coroutine.
+- **awaiter:** An object with `await_ready`, `await_suspend` and `await_resume` that decides what `co_await` does.
+- **symmetric transfer:** Returning a coroutine handle from `await_suspend` to continue another coroutine without growing the stack.
+- **generator:** A coroutine that produces a sequence of values one at a time, on demand.
+- **task:** A coroutine whose result is awaited by another coroutine.
+
+## 301-04. Threads, stop tokens and synchronisation
+
+- **std::jthread:** A thread that requests stop and joins when destroyed, and can receive a stop token.
+- **stop token and stop source:** The pair used to ask a thread to stop; the thread must check the token and return by itself.
+- **mutex:** A lock that lets one thread at a time into a critical section.
+- **critical section:** The code between taking and releasing a lock.
+- **std::scoped_lock:** Takes one or more mutexes without deadlock and releases them at the end of the scope.
+- **condition variable:** Lets a thread sleep until another thread signals that a condition may now be true.
+- **spurious and lost wake-up:** A wait that returns without a notification, and a notification nobody was waiting for; both are why every wait tests a predicate.
+- **deadlock:** Threads that wait for each other's locks forever.
+- **bounded queue and back-pressure:** A queue with a maximum size; a full queue makes the producer wait instead of exhausting memory.
+
+## 301-05. Atomics, the memory model and ThreadSanitizer
+
+- **data race:** Two threads access the same location, at least one writes, with no ordering and no atomics; undefined behaviour.
+- **std::atomic:** A type whose operations are indivisible and can carry a memory order.
+- **memory order:** The argument of an atomic operation that says which other memory accesses it orders (`relaxed`, `acquire`, `release`, `seq_cst`).
+- **synchronizes-with and happens-before:** The relations that guarantee that what one thread wrote is visible to another.
+- **release and acquire:** A store that publishes earlier writes and a load that sees them.
+- **compare-and-swap (CAS):** An atomic "set to new if still equal to old" operation, used in retry loops.
+- **ABA problem:** A value changes from A to B and back to A, so a compare-and-swap does not notice the change.
+- **false sharing:** Two threads write different variables in the same cache line, which then moves between cores.
+- **cache line:** The 64-byte (sometimes 128-byte) block in which processors move memory.
+- **ThreadSanitizer:** A compiler feature that finds data races at run time (GCC and Clang on Linux and macOS; not MSVC).
+
+## 301-06. Measure first
+
+- **benchmark:** A repeatable timing of a piece of code, with many samples and a statistic.
+- **hypothesis (performance):** The prediction you write down before measuring, so the result can prove you wrong.
+- **dead-code elimination:** The optimiser deleting work whose result is never used; benchmarks must use their result.
+- **memory resource (`std::pmr`):** An object that supplies memory to containers chosen at run time.
+- **arena (monotonic buffer):** An allocator that hands out memory by moving a pointer and frees everything at once.
+- **small-string optimisation:** Short strings stored inside the string object, with no heap allocation.
+- **flat container:** A container kept in one contiguous block, such as a sorted vector used as a map.
+- **profiler:** A tool that shows where a real run spends its time.
+
+## 301-07. The C ABI, shared libraries and plugins
+
+- **API and ABI:** The source-level contract and the binary-level contract (symbol names, layout, calling convention, ownership).
+- **name mangling:** The encoding of C++ names and parameter types into symbol names, which differs between compilers.
+- **extern "C":** Gives a function C linkage: an unmangled name and the C calling convention.
+- **opaque handle:** A pointer to a type whose definition only the library knows.
+- **exception firewall:** A wrapper that catches every exception inside a library so none reaches the caller.
+- **symbol visibility:** Which functions a shared library makes available to others; everything else stays hidden.
+- **dynamic loading:** Loading a library while the program runs, with `LoadLibraryExW` or `dlopen`, and finding functions by name.
+- **plugin:** A shared library that a host loads to extend itself; it runs with the host's privileges.
+- **DLL planting:** An attack that places a malicious library where a bare-name load will find it.
+
+## 301-08. Enforcement, hardening and fuzzing
+
+- **static analysis:** Reading code, without running it, to find known-bad patterns.
+- **clang-tidy:** The LLVM tool that runs hundreds of such checks, including many from the C++ Core Guidelines.
+- **gating and baseline:** Failing the build for findings in new code while recording the old findings as a list to reduce.
+- **hardening flags:** Compiler and linker options that make memory bugs harder to exploit (stack protector, fortify, PIE, control-flow guard).
+- **stack canary:** A guard value placed before the return address and checked on return.
+- **ASLR and PIE:** Randomising where the program is loaded, which needs a position-independent executable.
+- **fuzzing:** Running code on millions of generated inputs, guided by coverage, to find crashes.
+- **oracle (fuzzing):** A check of a promised property inside the fuzz target, so wrong results count as failures.
+- **seed corpus:** Example inputs from which a fuzzer starts.
+
+## 301-09. Packaging, supply chain and the production review
+
+- **install tree:** The folders (`include`, `lib`, `bin`) that `cmake --install` fills.
+- **imported target:** A target made by `find_package` that carries the include folders, library and requirements of an installed library.
+- **semantic versioning:** MAJOR.MINOR.PATCH, where a MAJOR change may break callers.
+- **CPack:** CMake's packager; makes ZIP files and installers from the install rules.
+- **reproducible build:** A build that gives byte-identical output from the same source and tools.
+- **SBOM:** A software bill of materials: the list of components inside a release.
+- **supply chain:** Everything that ends up in your release: dependencies, tools, build machines and signing keys.
+- **layering:** A rule that code may depend only on layers below it.
+- **include hygiene:** Every header includes what it uses and compiles alone.
+- **precompiled header and unity build:** Two ways to cut build time: compile common headers once, or combine source files into one.
+- **C++20 module:** A unit of code imported with `import` instead of included, with no macro leakage.
+

@@ -1,0 +1,44 @@
+{
+  "requires": [
+    "cmake"
+  ],
+  "steps": [
+    {
+      "name": "configure",
+      "cmd": "cmake -S . -B build",
+      "cwd": "code"
+    },
+    {
+      "name": "build Release (with the hardening flags)",
+      "cmd": "cmake --build build --config Release",
+      "cwd": "code",
+      "timeout": 600
+    },
+    {
+      "name": "run",
+      "cmd": "cmake -E env build/out/guarded",
+      "cwd": "code",
+      "expect_stdout": "width=80 -> width = 80\nheight=-5 -> height = -5\noops -> rejected\nname=abc -> rejected\nthis_name_is_far_too_long=1 -> rejected\nlegacy: width = 80"
+    },
+    {
+      "name": "solution configure",
+      "cmd": "cmake -S . -B build",
+      "cwd": "exercise/solution"
+    },
+    {
+      "name": "solution build",
+      "cmd": "cmake --build build",
+      "cwd": "exercise/solution"
+    },
+    {
+      "name": "solution run",
+      "cmd": "cmake -E env build/out/roundtrip",
+      "cwd": "exercise/solution",
+      "expect_stdout": "round trip ok for 4 of 4 records"
+    }
+  ],
+  "skip_lesson_check": [
+    "exercise/starter/record.hpp",
+    "exercise/solution/record.hpp"
+  ]
+}
