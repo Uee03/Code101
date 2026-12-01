@@ -1,0 +1,56 @@
+# What has been run and verified
+
+Short answer: **106 of about 520 lesson and capstone chapters were run**, all on 2026-11-23 on one Windows 11 machine. Everything else is a **draft**: written from the official documentation by reading the code, never executed.
+
+"Verified" means the lab's program or stack was run once in a clean temporary folder, and its output matched the lesson. It is a smoke test, not a test suite, and it was done on Windows only. A lesson counts as verified only when its front matter has a `verified: <date> ...` line; every other lesson has `verified: not yet run` and a "Draft" notice under its title.
+
+If a verified lesson fails for you, that is a bug: please [report it](../CONTRIBUTING.md). If a draft lesson fails, trust your tool's output, check [TROUBLESHOOTING.md](TROUBLESHOOTING.md), then report it.
+
+## Verified lessons (level 101)
+
+| Track | Lessons | Environment used |
+|-------|:-------:|------------------|
+| [Python 101](../tutorials/python/101-zero-to-hero) | 12 | Windows 11, Python 3.15.2 |
+| [C# 101](../tutorials/csharp/101-zero-to-hero) | 12 | Windows 11, .NET SDK 11.0.100 |
+| [Web 101](../tutorials/web/101-zero-to-hero) (HTML, CSS, TypeScript) | 12 | Windows 11, smoke checks only |
+| [Go 101](../tutorials/go/101-zero-to-hero) | 12 | Windows, Go 1.27.4 |
+| [Rust 101](../tutorials/rust/101-zero-to-hero) | 12 | Windows 11, rustc and Cargo 1.100.0 (stable, MSVC) |
+| [Docker 101](../tutorials/docker/101-zero-to-hero) | 8 | Windows 11, Docker 29.9.3, Compose 5.7.0 |
+| [Databases 101](../tutorials/databases/101-zero-to-hero) (PostgreSQL) | 12 | Windows 11, Docker 29.9.3, Compose 5.7.0 |
+| **Total** | **80** | |
+
+Of these, only Python 101 phase 1 has had a beginner walk-through; the rest are verified (the code runs and the text matches the code) but not yet reviewed by a learner persona.
+
+## Verified capstone chapters
+
+| Capstone | Chapters | Environment used | Result recorded |
+|----------|:--------:|------------------|-----------------|
+| [platform](../capstones/platform/README.md) (contract, database, Keycloak, conformance script) | 4 | Windows 11, Docker 29.9.3, Compose 5.7.0, Keycloak 26.8.2, Python 3.15.2 | the conformance script itself was checked, including a negative test |
+| [backend-python](../capstones/backend-python/README.md) | 5 | Python 3.15.2, Docker 29.9.3 | final phase passes conformance 18/18 |
+| [backend-dotnet](../capstones/backend-dotnet/README.md) | 5 | .NET SDK 11.0.100, FastEndpoints 9.0.0, Docker 29.9.3 | final phase passes conformance 18/18 |
+| [backend-go](../capstones/backend-go/README.md) | 7 | Go 1.27.4, Docker 29.9.3, curl 8.22.0 | final phase passes conformance 18/18 |
+| [backend-rust](../capstones/backend-rust/README.md) | 5 | Rust 1.100.0, Docker 29.9.3 | final phase passes conformance 18/18 |
+| **Total** | **26** | | |
+
+## Not verified (drafts)
+
+| Group | State |
+|-------|-------|
+| Level 201 and 301 of every track | Written, not run. |
+| C 101 and C++ 101 | Written, not run (the first run needs a C/C++ compiler and CMake on the machine). |
+| Angular, React, Flutter, Kotlin (all levels) | Written, not run. Unit tests are deliberately not part of these lessons. |
+| Design Patterns, System Architecture, Ollama (all levels) | Written, not run. |
+| Authentik (101 lesson, guide, platform-authentik capstone) | Written, not run. |
+| Client capstones: web-angular, web-react, mobile-flutter, mobile-kotlin | Written, not run. Older run captures kept in their `evidence/` or `captures/` folders are historical and are not counted. |
+| Desktop capstones: desktop-c, desktop-cpp | Written, not run. |
+| Practice capstones (`_practice`) | Design documents only; there is no source code to run. |
+
+Every written-but-not-run chapter, lesson, level or capstone lists what to check first on a real run in the matching `_STATE-<level>.md` (tracks) or `_STATE.md` (capstones).
+
+## How this list was made
+
+By counting the `verified:` line in the front matter of every lesson and capstone chapter (2026-12-01). If you run a draft lesson successfully, a pull request that records your date and tool versions in its front matter is welcome.
+
+## What the verifier would do next
+
+When a machine and time are available, run `python scripts/verify_labs.py <filter>` one track at a time (see [CONTRIBUTING.md](../CONTRIBUTING.md)). Docker labs are temporary: they run under a throwaway project name and always clean up. Install the missing toolchains first (CMake and a C/C++ compiler, the Angular CLI, the Android SDK).

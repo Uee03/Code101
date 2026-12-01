@@ -13,7 +13,7 @@ Create the Source Code for them."** So authors WRITE lessons and source code WIT
 - Forbidden: running the lesson code, compilers, package managers, servers, Docker, emulators, Ollama or any lab.
 - Allowed: reading files, official-docs lookups on the web, creating/editing files in your own folders, and exactly two commands:
   `python scripts\verify_labs.py --static <filter>` (executes nothing: compares lesson text with code files) and
-  `python scripts\build_packs.py <filter>` (zips files into `dist\packs\`, an allowed exception to "only edit under ...").
+  `python scripts\build_packs.py <filter>` (zips files into `packs\`, an allowed exception to "only edit under ...").
 - Write carefully: conventional code, APIs and package versions checked in official docs / package registries, expected output derived by reading the code,
   never invented output or error text (Common mistakes: say "typical message" when not exact). Model or browser appearance: describe, never claim you saw it.
 - Every lesson carries, verbatim directly under the H1, the draft notice from lessons-learned.md, and front matter `verified: not yet run`.
@@ -22,7 +22,7 @@ Create the Source Code for them."** So authors WRITE lessons and source code WIT
 ## Read once before writing
 1. `.github/skills/authoring-tutorials/SKILL.md` and `reference/lesson-template.md` (structure: outcomes, recap, predict-before-run, 3-rung exercise, going further, summary)
    and `reference/lessons-learned.md` (rules 1-27 + verification policy).
-2. `.github/skills/source-packs/SKILL.md`, `docs/CURRICULUM.md` (your track's rows), the track's existing `tutorials/<track>/_BRIEF.md`, `_STATE.md`, `GLOSSARY.md` if present.
+2. `.github/skills/source-packs/SKILL.md`, `docs/CURRICULUM.md` (your track's rows), the track's existing `tutorials/<track>/_BRIEF-<level>.md`, `_STATE-<level>.md`, `GLOSSARY.md` if present.
 3. One finished lesson of a similar track as style model (e.g. `tutorials/python/101-zero-to-hero/phase-3-real-programs/` with its `source/` folder and `verify.json`).
 4. For stack conventions: the skills under `F:\Projects\Git\Claude\AgenticAssisstance\templates\<stack>\.github\skills\` when named in your task.
 
@@ -38,8 +38,8 @@ Create the Source Code for them."** So authors WRITE lessons and source code WIT
   Every file the lesson uses is shown in full in the lesson (the static check enforces it); put generated or very large files in `skip_lesson_check` and say so in the lesson.
   Lockfiles (package-lock.json, Cargo.lock, go.sum, pubspec.lock) cannot be created without running tools: do not include them and say which command creates them.
 - Show every configuration (Docker, compose, .env.example (never .env), config files) in full with line-by-line explanation.
-- Tracking files for a NEW level of an existing track: create `_BRIEF-<level>.md` and `_STATE-<level>.md` and append new terms to `GLOSSARY.md`; for a NEW track create `_BRIEF.md`,
-  `_STATE.md`, `GLOSSARY.md` (you own them). Do not edit other tracks, `CONTEXT.md`, `docs/`, `.github/`, `scripts/`, `reviews/`.
+- Tracking files are per level, `<level>` being `101`, `201` or `301`: for a NEW level of an existing track create `_BRIEF-<level>.md` and `_STATE-<level>.md` and append new terms to `GLOSSARY.md`;
+  for a NEW track create `_BRIEF-101.md`, `_STATE-101.md`, `GLOSSARY.md` (you own them). Never put two levels in one file. Do not edit other tracks, `CONTEXT.md`, `docs/`, `.github/`, `scripts/`, `reviews/`.
 - UTF-8 without BOM. Icons only from `assets/art` via front matter `assets: [category/name]`.
 - Security by default, accessibility for web/mobile/UI, Unity local only (never Docker), Docker temporary.
 

@@ -43,7 +43,7 @@ weather-animation, moon, particle and loader packs in that repo are **proprietar
 1. A lesson that needs icons lists them in its front matter (`assets: [ui/search, ui/bell]`).
 2. `scripts/build_packs.py` copies **only those icons** into that lesson's source pack under `assets/`
    (so each pack stays small and self-contained) and adds the license file.
-3. Whole-library access: `dist/packs/code101-art-assets.zip`.
+3. Whole-library access: `packs/code101-art-assets.zip`.
 
 Usage in each stack (full steps are in the lessons):
 

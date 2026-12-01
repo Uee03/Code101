@@ -1,7 +1,7 @@
 # CONTEXT: read this first
 
 Live state for humans and agents. Update at the end of every work block. Keep under 120 lines.
-Last updated: 2026-11-23 (session 2, block 2: Wave 1 first batch complete).
+Last updated: 2026-12-01 (session 3: C 201, C++ 201, Angular 301, React 301 and Authentik written; newcomer/help docs, CI and published packs added).
 
 ## Project in one paragraph
 
@@ -16,14 +16,14 @@ unzippable source packs. Tutorial tooling is in `.github/`; stack agents/skills 
 
 | Item | Status |
 |------|--------|
-| Phase | **Policy (user, 2026-11-23): NO smoke tests; write lessons + source only.** Shared author brief: `docs/WRITING-BRIEF.md` (agents of type Tutorial Author kept refusing unrun code; **general-purpose agents comply**, so use general-purpose for authoring). Done (written, not run, static-checked): Design Patterns 101, System Architecture 101, Ollama 101, Databases 201, Rust 201, capstones web-angular, web-react, mobile-flutter, mobile-kotlin. In flight: Python 201, C# 201, Go 201, Web 201, Docker 201, Patterns 201, and 301 for Python, C#, Go, Rust, Databases, Web, Docker, Patterns, plus Architecture 201+301 and Ollama 201+301. All 101/201/301 tracks above are now written, and Angular, React, Flutter, Kotlin at 101+201. Still to write: C, C++, Unity, Supabase (101/201/301). Docker 101 and Databases 101 still need the walk-through fixes (source-pack sentence, maintainer text, honest times). |
+| Phase | **Policy (user, 2026-11-23): NO smoke tests; write lessons + source only.** Shared author brief: `docs/WRITING-BRIEF.md` (agents of type Tutorial Author kept refusing unrun code; **general-purpose agents comply**, so use general-purpose for authoring). **Written (not run):** every level 101/201/301 of Python, C#, Web, Go, Rust, Databases, Docker, Ollama, Architecture and Patterns; Angular and React 101/201/301; Flutter and Kotlin 101/201; C and C++ 101/201 (2026-12-01); Authentik (one lesson + `tutorials/authentik/GUIDE.md` + capstone `capstones/platform-authentik` with TDD and 6 chapters, 2026-12-01; users choose Keycloak (`platform`) or Authentik (`platform-authentik`) for the same backends and clients). **Decided later/not now (user, 2026-12-01):** Unity not now; C, C++, Flutter, Kotlin 301 later; Supabase 101+201 later; monolith/microservice capstones later; no unit-test lessons for Angular/React/Flutter/Kotlin (AI generates them). Tracking files are per level: `_BRIEF-101/201/301.md`, `_STATE-101/201/301.md` in each `tutorials/<track>` (capstones keep `_BRIEF.md`/`_STATE.md`). **Which lessons ran: [docs/VERIFIED.md](docs/VERIFIED.md).** Newcomer pages: `docs/START-HERE.md`, `SETUP.md`, `TROUBLESHOOTING.md`, `PROGRESS.md`, `GLOSSARY.md`, `cheatsheets/`, `paths/`; community files: `CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, issue templates. |
 | Repo | `main`, one commit; everything else uncommitted (user has not asked for commits) |
 | Links | 142 supplied, 72 kept and tiered (26/26/20), 70 dropped: [docs/LINKS.md](docs/LINKS.md) |
 | Agents/skills | Tutorial tooling built; stack bundles still to build per wave (Go, Rust, React, Kotlin, patterns...): [docs/AGENTS-SKILLS-PLAN.md](docs/AGENTS-SKILLS-PLAN.md). Ollama skills now support native installs on any OS |
 | Tutorial tooling | Built in `.github/`: 8 agents, 8 skills (+ `lessons-learned.md`), 4 prompts, copilot-instructions. Scripts: `build_packs.py`, `verify_labs.py` (PATH refresh, bg servers, retries, always-run cleanup), `check_links.py` |
 | Art | 549 CC0 icons + 12 loaders + 4 Uee03 brand SVGs in `assets/art` (see its README) |
-| Tutorials written | **80 of about 630, all level 101:** Python 12, C# 12, Web (HTML/CSS/JS/TS) 12, Go 12, Rust 12, Docker 8, Databases (PostgreSQL) 12. Full run `python scripts/verify_labs.py`: **80 passed, 0 failed, 0 unverified** (407 s). 28 zips in `dist/packs/` (git-ignored; rebuild with `python scripts/build_packs.py`) |
-| Review status | Only Python 101 phase 1 has had a beginner walk-through. The other 68 lessons are verified (code runs, text matches code) but **not yet reviewed or walked through**. |
+| Tutorials written | **About 520 lessons and capstone chapters; 106 verified (2026-11-23):** 101 of Python 12, C# 12, Web 12, Go 12, Rust 12, Docker 8, Databases 12 (80) plus platform 4 and backends python 5, dotnet 5, go 7, rust 5 (26). Everything else is `verified: not yet run`. **Source packs are published in `packs/` (committed, about 20 MB; rebuilt by `python scripts/build_packs.py` and the `Build source packs` workflow).** CI: `.github/workflows/checks.yml` (relative-link check, static lesson/code check informational, weekly external links). |
+| Review status | Only Python 101 phase 1 has had a beginner walk-through. The other 79 verified 101 lessons are verified (code runs, text matches code) but **not yet reviewed or walked through**. |
 | Capstones | `platform` verified (TDD 390 lines, OpenAPI 3.1.1 27 operations, schema + 3 stored functions, Keycloak 26.8.2 realm, conformance script 18 checks). **Backends: python (5 chapters), go (7), rust (5), dotnet (5): all pass the final phase at 18/18 conformance; I re-ran the four final phases myself, all PASS, Docker clean.** Client TDDs written (angular/react 400 lines, flutter 404, kotlin 419; 24 Mermaid diagrams parse). `capstones/_practice/` P01-P11 TDDs + README. Contract v1.1 backlog (12 items found by the backends) is in `capstones/platform/TDD.md` section 12.1, to be applied once after the clients report. `openapi.yaml` (1,200 lines) is shown section by section in its lesson: the one disclosed exception to "show every line". |
 
 ## What I learned (facts to reuse, do not re-derive)
@@ -72,23 +72,24 @@ unzippable source packs. Tutorial tooling is in `.github/`; stack agents/skills 
 ## Next actions (in order)
 
 1. **Persona walk-throughs** of the new 101 tracks (beginner agent per track; batch them like the writers), apply fixes via Tutorial Author; the 21 open nits in `reviews/python-101.md`.
-2. User confirms D1 (meaning of "101") and D10 (art scope); reviews a few lessons and packs (`dist/packs/`).
+2. User confirms D1 (meaning of "101") and D10 (art scope); reviews a few lessons and packs (`packs/`).
 3. Next writing batch (needs no new installs): Design Patterns + SOLID 101, System Architecture 101 (Mermaid/draw.io), Ollama 101 (local server must be started: ask first), then level 201 for Python, C#, Web, Go, Rust, Databases, Docker.
-4. Install still missing before their waves: CMake (C/C++ via MSVC already present), Postgres client not needed (Docker), Angular CLI (npm), Android SDK/Kotlin, Supabase CLI.
+4. Install still missing before their waves (no run planned now): CMake (C/C++ via MSVC already present), Postgres client not needed (Docker), Angular CLI (npm), Android SDK/Kotlin, Supabase CLI.
 5. Update this file after every block.
+6. DONE 2026-12-01: `capstones/desktop-cpp` generator expressions quoted, `Platform.hpp` display-scale fix, `VERSIONS.md` now baseline versions. C 201, C++ 201, Angular 301 and React 301 had a read-only quality pass (no code run); first real-run checklists are in their `_STATE-<level>.md`.
 
 ## Open questions
 
 - D1 (what "101" means) and D10 (extra art to bundle). Everything else in PLAN.md section 2 is decided or defaulted.
 - Which of Qt or Dear ImGui for the C++ desktop capstone, SDL or GTK for C? Default Qt and SDL.
-- Authentik: appendix per capstone beside Keycloak (default) or full lessons?
+- Authentik: decided 2026-12-01: one overall zero-to-hero lesson (`tutorials/authentik`), no full 101/201/301.
 - License: MIT for all lesson text and code (user, 2026-11-23); art stays CC0 / brand marks reserved. Learning is free choice: any track, any order; any backend pairs with any client (`capstones/README.md`); prerequisites are recommendations only.
 
 ## Verification scope (user instruction 2026-11-23, supersedes the smoke-test rule below): NO smoke tests
 
 Authors write lessons and source code and do **not** execute code, build, start servers or use Docker. Use `python scripts/verify_labs.py --static <filter>`
 (executes nothing: compares lesson text with code files and expected output, checks verify.json parses). Mark new lessons `verified: not yet run` and
-`written (not run)` in `_STATE.md`. Lessons written before this instruction (101 tracks, platform and four backend capstones) stay verified.
+`written (not run)` in `_STATE-<level>.md`. Lessons written before this instruction (101 tracks, platform and four backend capstones) stay verified.
 Earlier text (kept for reference, not the current rule):
 
 Verification proves the **environment works and the code runs once**. It is a smoke test, not a test suite:
@@ -123,11 +124,11 @@ Docker 101 labs do not publish Postgres to the host (apps reach it by service na
 
 ## Working protocol (saves tokens)
 
-1. Read this file, then only the relevant track `_STATE.md` and `_BRIEF.md`.
+1. Read this file, then only the relevant track `_STATE-<level>.md` and `_BRIEF-<level>.md`.
 2. Search, then view line ranges. Never reload `docs/LINKS.md` in full; use the per-track brief.
 3. One lesson per author-agent run; reviewers use the checklist, not free reading.
 4. Record decisions here (one line each), not in chat.
-5. Never write unverified code into a lesson; mark and log it in `_STATE.md` if a toolchain is missing.
+5. Never write unverified code into a lesson; mark and log it in `_STATE-<level>.md` if a toolchain is missing.
 6. Run `python scripts/verify_labs.py <filter>` after any code or lesson change; `python scripts/build_packs.py <filter>` to rebuild zips.
 
 ## Decision log
@@ -140,7 +141,9 @@ Docker 101 labs do not publish Postgres to the host (apps reach it by service na
 | 2026-11-23 | User: WebGL dropped. |
 | 2026-11-23 | User: show all steps; "refer to previous steps" only when genuinely identical. |
 | 2026-11-23 | User: source packs per level of every track, split into phases (zips via `build_packs.py`). |
-| 2026-11-23 | User (credits nearly exhausted): finish lessons only; no start-here pages. Angular, React, Flutter, Kotlin written at 101 (12 each) and 201 (10 each); 301 not planned for these four. Platform primers, Docker 101/Databases 101 fixes and the cross-link pass are done. **Nothing since the "no smoke tests" instruction has been run or checked; run `verify_labs.py` before sharing.** | Start-here pages done: `docs/START-HERE.md` and `docs/paths/{backend,web,mobile}.md`. Capstone readiness checklists were skipped by request. Not started: C 201/301, C++ 201/301, Unity, Supabase. Written (not run): C 101 and C++ 101 (12 lessons each) and capstones `desktop-c` and `desktop-cpp` (5 chapters each; they need a `tasks-desktop-client.json` Keycloak client, a platform v1.1 backlog item). Zips in `dist/packs/` are stale. |
+| 2026-11-23 | User (credits nearly exhausted): finish lessons only; no start-here pages. Angular, React, Flutter, Kotlin written at 101 (12 each) and 201 (10 each); 301 not planned for these four. Platform primers, Docker 101/Databases 101 fixes and the cross-link pass are done. **Nothing since the "no smoke tests" instruction has been run or checked; run `verify_labs.py` before sharing.** | Start-here pages done: `docs/START-HERE.md` and `docs/paths/{backend,web,mobile}.md`. Capstone readiness checklists were skipped by request. Not started: C 201/301, C++ 201/301, Unity, Supabase. Written (not run): C 101 and C++ 101 (12 lessons each) and capstones `desktop-c` and `desktop-cpp` (5 chapters each; they need a `tasks-desktop-client.json` Keycloak client, a platform v1.1 backlog item). Zips are now published in `packs/`. |
 | 2026-11-23 | User: capstones are modular: one `platform` contract + backends Python, ASP.NET, Go, Rust + web Angular and React + mobile Flutter and Kotlin (mobile on ASP.NET/Python/Go only). Every capstone has a TDD first. |
 | 2026-11-23 | User: also TDD-only practice capstones, 1 to 3 month sprints in weekly phases (11 planned in `capstones/_practice/`). Android Studio + SDK 37.2 are installed (Kotlin can be verified). |
+| 2026-12-01 | User: Unity not now; C/C++/Flutter/Kotlin 301 later; Supabase 101+201 later; monolith/microservice capstones later; no client-framework unit-test lessons; one Authentik zero-to-hero lesson; publish source packs as zips in packs/ with the repo; add newcomer, help and community docs. |
+| 2026-12-01 | User: Keycloak capstones + Authentik capstones; learner picks one. Authentik guide and capstone written (not run); one provider/client id 	asks-clients (ADR-1 in its TDD, because backends accept one issuer that contains the app slug). Stale dist/ deleted. |
 | 2026-11-23 | Tutorial tooling lives in `Code101\.github`; stack bundles go to the Claude templates repo in the wave that needs them. |

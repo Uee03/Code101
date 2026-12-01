@@ -61,7 +61,7 @@ One lesson = 15 to 25 minutes, one idea, one runnable example, one exercise.
 | Capstones | 9 built capstones (about 6 to 16 chapters each) + 11 TDD-only practice capstones | - | - | about 110 chapters |
 | **Total** | | | | **about 630** |
 
-The budget is a target, not a promise; each track's `_STATE.md` records actuals.
+The budget is a target, not a promise; each track's `_STATE-<level>.md` records actuals.
 
 ## 5. Capstones (restructured 2026-11-23, user decision: modular)
 
@@ -107,7 +107,7 @@ Angular and React get **parallel lessons** (same domain, API, screens and lesson
 | 5 Simulation | Persona walk-throughs (section 8), fixes, MkDocs site, flagship 101 paths | |
 
 Parallelism: within a wave each track is written by its own background agent with a small **context
-pack** (section 9). I review each track's `_STATE.md`, not every lesson.
+pack** (section 9). I review each track's `_STATE-<level>.md`, not every lesson.
 
 ## 7. Environment facts (checked 2026-11-23)
 
@@ -129,10 +129,10 @@ or unsafe advice.
 
 ## 9. Token-saving rules (also in [CONTEXT.md](../CONTEXT.md))
 
-1. Read `CONTEXT.md` first, then only the track's `_STATE.md`. Never reload the full link list.
+1. Read `CONTEXT.md` first, then only the track's `_STATE-<level>.md`. Never reload the full link list.
 2. Each track has a one-page **brief** (audience, lesson list with one-line goals, terminology, version
    pins, source links by tier). Authors work from the brief, not the raw links.
-3. Search, then view line ranges. Do not re-read finished lessons; read their `_STATE.md` index lines.
+3. Search, then view line ranges. Do not re-read finished lessons; read their `_STATE-<level>.md` index lines.
 4. Lessons come from one template; reviewers check against a checklist, not free reading.
 5. Update `CONTEXT.md` at the end of every work block: done, in progress, next, open questions.
 6. Cheap model for scaffolding and link checks, strong model for writing and review (existing
@@ -147,25 +147,25 @@ How it works, Try it (starter + solution), Check yourself, Common mistakes (real
 "Refer to previous steps" is used only when steps are genuinely identical, and the differences are listed.
 
 **Source packs (D9):** every level of every track has code split into **phases** (3 to 5 phases per level, 3 to 4
-lessons per phase). `python scripts/build_packs.py` builds one zip per phase, one zip per level, and the art library into `dist/packs/`.
+lessons per phase). `python scripts/build_packs.py` builds one zip per phase, one zip per level, and the art library into `packs/`.
 Example: `python-101-phase-1-foundations.zip`, `python-101-all.zip`. Each lesson folder holds `code/`,
 `exercise/starter`, `exercise/solution`, `verify.json`; `python scripts/verify_labs.py` runs them in a clean copy
 and also checks that the lesson text contains every line of the code and its expected output.
 
 ```
 tutorials/<track>/{101-zero-to-hero,201-hero-to-super-hero,301-super-hero-to-legendary}/phase-<n>-<slug>/NN-slug.md
-tutorials/<track>/{_BRIEF.md,_STATE.md,GLOSSARY.md}
+tutorials/<track>/{_BRIEF-<level>.md,_STATE-<level>.md,GLOSSARY.md}
 source/<track>/<level>/phase-<n>-<slug>/{PACK-README.md, NN-slug/{code,exercise,verify.json}}
 capstones/Cxx-name/{README.md, tutorials/, source/phase-<n>-<slug>/}
 assets/art/                 CC0 icons, loaders, brand marks (D10)
 scripts/                    build_packs.py, verify_labs.py, check_links.py
 reviews/                    persona walk-through logs
-dist/packs/                 built zips (git-ignored)
+packs/                      built zips (published with the repo)
 docs/  .github/{agents,skills,prompts,copilot-instructions.md}
 ```
 
 ## 11. Next decisions for you
 
 1. Confirm or change D1 (what "101" means) and D10 (which art you want bundled).
-2. Review the pilot: `tutorials/python/101-zero-to-hero/phase-1-foundations/` and `dist/packs/python-101-phase-1-foundations.zip`.
+2. Review the pilot: `tutorials/python/101-zero-to-hero/phase-1-foundations/` and `packs/python-101-phase-1-foundations.zip`.
 3. Approve toolchain installs (D5) before Wave 3.

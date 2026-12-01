@@ -1,8 +1,23 @@
 # Curriculum map
 
 Topic outline per track and level. Module names are placeholders for lesson lists written in each
-track's `_BRIEF.md` during Wave 0/1. "Best-practice" sources are tier-1/2 links in [LINKS.md](LINKS.md).
+track's `_BRIEF-<level>.md` during Wave 0/1. "Best-practice" sources are tier-1/2 links in [LINKS.md](LINKS.md).
 Counts per track are in [PLAN.md](PLAN.md) section 4.
+
+## Status and decisions (2026-12-01)
+
+The outline below is the **plan**. What is written today:
+
+| Item | Status |
+|------|--------|
+| 101 + 201 + 301 | Python, C#, Web, Go, Rust, Databases, Docker, Ollama, Architecture, Design Patterns: written. Angular and React: written (301 included). |
+| C, C++ | 101 and 201 written. **301 later.** |
+| Flutter, Kotlin | 101 and 201 written. **301 later.** |
+| Authentik | One overall zero-to-hero lesson (a one-lesson track), written instead of a full 101/201/301. |
+| Supabase | **101 and 201 later** (not started); 301 not planned yet. |
+| Unity | **Not being written for now.** The rows below stay as a plan only. |
+| Capstones | Written: platform, 4 backends, 2 web clients, 2 mobile clients, 2 desktop clients, 11 practice designs. The monolith and microservice capstones (C11, C12) and a Supabase backend are **planned for later**. |
+| Unit-test lessons for Angular, React, Flutter and Kotlin | **Deliberately not written** (AI assistants generate these easily). Testing is taught for the languages and backends. |
 
 Every level 1 starts with "what is a computer, a program, a terminal" for non-technical learners and
 uses analogies from other fields (cooking, accounting, biology, music, construction).
@@ -48,17 +63,17 @@ uses analogies from other fields (cooking, accounting, biology, music, construct
 
 ### Angular and React (parallel lessons, same app)
 - **101:** tooling, components/JSX or templates, props/inputs, events, state, lists/forms, routing, calling an API, styling.
-- **201:** Angular: standalone components, **Signals**, RxJS, DI, forms, HTTP interceptors, guards, lazy routes, PrimeNG, testing. React: hooks, context, data fetching (TanStack Query), forms, router, state (Zustand/Redux Toolkit), testing. Both: auth with Keycloak (PKCE), generated API client, full-stack capstones C1/C2/C4/C5/C9.
+- **201:** Angular: standalone components, **Signals**, RxJS, DI, forms, HTTP interceptors, guards, lazy routes, PrimeNG. React: hooks, context, data fetching (TanStack Query), forms, router, state (Zustand/Redux Toolkit). Both (no unit-test lessons, by decision): auth with Keycloak (PKCE), generated API client, full-stack capstones C1/C2/C4/C5/C9.
 - **301:** architecture at scale (feature slices, Nx), performance (change detection/zoneless, memoization/Server Components), SSR/hydration, accessibility, micro-frontends, design systems, observability, upgrade strategy, security.
 
 ### Flutter
 - **101:** Dart, widgets, layout, state basics, navigation, forms, HTTP, local storage.
-- **201:** architecture (MVVM, repositories), state (Riverpod/Bloc), generated API client, OIDC PKCE login, secure storage, offline-first + sync, testing, **designing the backend for Flutter** (links to Python/.NET/Go/Rust capstones).
+- **201:** architecture (MVVM, repositories), state (Riverpod/Bloc), generated API client, OIDC PKCE login, secure storage, offline-first + sync, **designing the backend for Flutter** (links to Python/.NET/Go/Rust capstones).
 - **301:** performance (Impeller, rebuild control), platform channels/FFI, modular packages, CI/CD + stores, accessibility/i18n, observability, security.
 
 ### Kotlin + Jetpack Compose
 - **101:** Kotlin syntax, null safety, classes, collections/lambdas, Android Studio, Compose basics (layouts, state, lists, navigation).
-- **201:** MVVM + clean architecture, coroutines/Flow, Hilt, Room, Retrofit/Ktor client, WorkManager, auth (OIDC), testing, Supabase client.
+- **201:** MVVM + clean architecture, coroutines/Flow, Hilt, Room, Retrofit/Ktor client, WorkManager, auth (OIDC), Supabase client (testing lessons not planned).
 - **301:** Compose internals + recomposition performance, modularization, KMP intro, baseline profiles, security (Android best practices), CI/CD + Play release, accessibility.
 
 ### Unity
@@ -101,7 +116,7 @@ Security, identity and API craft are chapters of the full-stack capstones (phase
 |-------------|--------------------------|---------|
 | API craft | 1 Contract and skeleton | HTTP, REST, status codes, DTOs vs entities, response objects/`Result`, RFC 9457 problem details, validation, pagination/filtering, versioning, OpenAPI-first, idempotency, ETag/caching, rate limiting (hardening), contract tests (301) |
 | Data security | 2 Data | parameterised queries, stored procedures, least-privilege DB user, transactions, RLS (Supabase capstone C9) |
-| Identity | 3 Identity | authentication vs authorization, hashing basics, sessions vs tokens, OAuth2/OIDC, code + PKCE, JWT validation, **Keycloak** realms/clients/roles, protecting APIs and SPAs/mobile, **Authentik** appendix, token exchange and service-to-service auth (301) |
+| Identity | 3 Identity | authentication vs authorization, hashing basics, sessions vs tokens, OAuth2/OIDC, code + PKCE, JWT validation, **Keycloak** realms/clients/roles, protecting APIs and SPAs/mobile, **Authentik** (one overall lesson: `tutorials/authentik`), token exchange and service-to-service auth (301) |
 | Client security | 4 Client | token storage, CORS, XSS/CSP basics, generated API client |
 | Hardening | 6 Hardening | OWASP API Top 10, threat modeling, secrets management, Keycloak production configuration, security headers, audit logging, backups and restore |
 
@@ -117,7 +132,7 @@ Security, identity and API craft are chapters of the full-stack capstones (phase
 | Frontend frameworks | Angular, React, Flutter, Compose, Web Foundations |
 | Authentication, Keycloak, Authentik | capstone phase 3 (all capstones), phase 6 for production |
 | Design patterns, SOLID | Design Patterns track, referenced from every 201/301 |
-| Microservices, monoliths | Architecture 301, capstones C11, C12 |
-| Full stack (frontend + backend + DB + Docker) | Capstones C1 to C14 |
-| C/C++ desktop | C and C++ 201/301, C14 |
-| Shaders | Unity 201 (Shader Graph, HLSL intro) |
+| Microservices, monoliths | Architecture 301 (written); capstones C11, C12 planned for later |
+| Full stack (frontend + backend + DB + Docker) | The platform, backend and client capstones (written); C11, C12 and the Supabase capstone later |
+| C/C++ desktop | C and C++ 101 and 201 (written), 301 later; the desktop-c and desktop-cpp capstones |
+| Shaders | Unity 201 (Shader Graph, HLSL intro): not being written for now |

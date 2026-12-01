@@ -85,3 +85,5 @@ The app calls the API on port 8000. Follow the [backend path](backend.md) for Py
 - [ ] Kotlin: [mobile-kotlin](../../capstones/mobile-kotlin/README.md)
 
 Then see the [web path](web.md) or the [backend path](backend.md).
+
+301 for Flutter and Kotlin is planned for later.

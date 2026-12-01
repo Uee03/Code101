@@ -45,8 +45,8 @@ and scripts `build_packs.py`, `verify_labs.py`, `check_links.py`. Not yet built:
 
 | Type | Name | Tier | Purpose |
 |------|------|------|---------|
-| Agent | Curriculum Architect | Plan | Turns `_BRIEF.md` into a lesson list; checks prerequisite order and level fit; read-only |
-| Agent | Tutorial Author | Act | Writes one lesson plus its `labs/` code from the template and brief; updates `_STATE.md` |
+| Agent | Curriculum Architect | Plan | Turns `_BRIEF-<level>.md` into a lesson list; checks prerequisite order and level fit; read-only |
+| Agent | Tutorial Author | Act | Writes one lesson plus its `labs/` code from the template and brief; updates `_STATE-<level>.md` |
 | Agent | Tutorial Reviewer | Plan | Reviews a lesson against the quality checklist; read-only; severity-ranked findings |
 | Agent | Lab Verifier | Act | Runs every lab (build, test, run) in a clean folder and reports pass/fail; never edits lessons |
 | Agent | Learner: Beginner | Plan | Follows level 101 literally with no assumed knowledge; logs friction |
@@ -55,7 +55,7 @@ and scripts `build_packs.py`, `verify_labs.py`, `check_links.py`. Not yet built:
 | Agent | Link Curator | Quick | Checks links, assigns tiers, updates `docs/LINKS.md` |
 | Skill | authoring-tutorials | Act | Lesson template, voice per level, analogy bank by field, Angular/React parallel rule |
 | Skill | tutorial-quality-checklist | Plan | Pass/fail checklist (runs, defined terms, exercise + solution, sourced best practice, accessibility of language) |
-| Skill | curriculum-tracking | Quick | The `CONTEXT.md` / `_BRIEF.md` / `_STATE.md` protocol that keeps token use low |
+| Skill | curriculum-tracking | Quick | The `CONTEXT.md` / `_BRIEF-<level>.md` / `_STATE-<level>.md` protocol that keeps token use low |
 | Skill | verifying-labs | Act | Per-language build/test/run commands and clean-room rules |
 | Skill | simulating-learners | Plan | Persona scripts, friction log format, pass criteria |
 | Skill | curating-links | Quick | Tier rules and liveness check (script in `scripts/`) |

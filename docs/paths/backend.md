@@ -1,19 +1,21 @@
 # Learning path: Backend
 
-Goal: build the Tasks and Teams API in one language, then pass the shared conformance script. **Choose one language** (Python, C#, Go or Rust) and follow the steps in order. Tick each box as you finish. `(planned)` means the lesson is not written yet.
+Goal: build the Tasks and Teams API in one language, then pass the shared conformance script. **Choose one language** (Python, C#, Go or Rust) and follow the steps in order. Tick each box as you finish.
 
-Lessons carry a draft notice (written, not yet run); see [START-HERE](../START-HERE.md#how-to-read-the-draft-notice).
+Lessons carry a draft notice (written, not yet run); see [START-HERE](../START-HERE.md#how-to-read-the-draft-notice) and [VERIFIED](../VERIFIED.md). Set up your machine with [SETUP](../SETUP.md).
 
 ## Time estimate
 
-Each lesson is about 25 minutes. Capstone times come from the "Estimated learner time" row of each TDD.
+First-timer estimate, summed from the front-matter times of the real lesson files (ranges are the low and high end of the lessons' own ranges). The shared lessons are the same for every language: 4 primers (2 h 55 min), Databases 101 (12 lessons, 6 h 10 min), Docker 101 (8 lessons, 5 h 45 min), Databases 201 (11 lessons, 10 h 15 min), Docker 201 lessons 01 to 07 (7 lessons, 3 h 50 min) and the 4 platform chapters (5 h). Together that is 46 lessons and about 34 hours.
 
-| Language | Lessons | Lesson time | Platform capstone | Backend capstone | Total |
-|----------|---------|-------------|-------------------|------------------|-------|
-| Python | 65 | about 27 h | 5 h | 9 h | about 41 h |
-| C# (ASP.NET Core) | 65 | about 27 h | 5 h | 8 h | about 40 h |
-| Go | 64 | about 27 h | 5 h | 12 h | about 44 h |
-| Rust | 64 | about 27 h | 5 h | 8 h | about 40 h |
+| Language | 101 + 201 lessons | Language time | Shared lessons | Backend capstone | Total |
+|----------|-------------------|---------------|----------------|------------------|-------|
+| Python | 12 + 11 = 23 | about 24 h 35 min | 46 lessons, about 34 h | 5 chapters, about 8 h 15 min | 74 lessons, about 67 h |
+| C# (ASP.NET Core) | 12 + 11 = 23 | about 22 to 26 h | 46 lessons, about 34 h | 5 chapters, 8 h | 74 lessons, about 64 to 68 h |
+| Go | 12 + 10 = 22 | about 18 h 25 min | 46 lessons, about 34 h | 7 chapters, 12 h | 75 lessons, about 64 h |
+| Rust | 12 + 10 = 22 | about 18 to 22 h | 46 lessons, about 34 h | 5 chapters, about 8 h 15 min | 73 lessons, about 60 to 64 h |
+
+Optional 301 (Step 10), not counted above: Python 9 lessons (13 h 35 min), C# 10 lessons (12 h 40 min to 16 h 20 min), Go 9 lessons (13 h 15 min), Rust 9 lessons (10 h 35 min to 13 h 35 min), Databases 301 10 lessons (16 h 30 min), Docker 301 9 lessons (14 h 5 min). Docker 201 lessons 08 to 10 (2 h) are also optional and not counted.
 
 ## Step 1: Git primer
 
@@ -187,9 +189,9 @@ Each lesson is about 25 minutes. Capstone times come from the "Estimated learner
 - [ ] [06 Secrets and configs](../../tutorials/docker/201-hero-to-super-hero/phase-2-compose-in-depth/06-secrets-and-configs.md)
 - [ ] [07 Networking and limits](../../tutorials/docker/201-hero-to-super-hero/phase-2-compose-in-depth/07-networking-and-limits.md)
 
-Docker 201 phase 3 (dev containers, CI, backups) is optional: lessons 08 to 10.
+Docker 201 phase 3 (dev containers, CI, backups) is optional: lessons 08 to 10 are in the [data and DevOps path](data-and-devops.md#step-4-docker-201).
 
-## Step 8: Platform capstone (about 5 h)
+## Step 8: Platform capstone (4 chapters, 5 h)
 
 Chapter 0 primers (the Git primer is already done):
 
@@ -206,18 +208,96 @@ Chapters (see the [platform README](../../capstones/platform/README.md)):
 
 ## Step 9: The matching backend capstone
 
-| Language | Capstone | Time (TDD) |
+| Language | Capstone | Time (sum of the chapters' front matter) |
 |----------|----------|------------|
-| Python | [backend-python](../../capstones/backend-python/README.md) | about 9 h, 5 chapters |
-| C# | [backend-dotnet](../../capstones/backend-dotnet/README.md) | about 8 h, 5 chapters |
-| Go | [backend-go](../../capstones/backend-go/README.md) | about 12 h, 7 chapters |
-| Rust | [backend-rust](../../capstones/backend-rust/README.md) | about 8 h, 5 chapters |
+| Python | [backend-python](../../capstones/backend-python/README.md) | about 8 h 15 min, 5 chapters |
+| C# | [backend-dotnet](../../capstones/backend-dotnet/README.md) | 8 h, 5 chapters |
+| Go | [backend-go](../../capstones/backend-go/README.md) | 12 h, 7 chapters |
+| Rust | [backend-rust](../../capstones/backend-rust/README.md) | about 8 h 15 min, 5 chapters |
 
 You are done when the capstone's conformance run prints `18 passed, 0 failed`.
 
+## Step 10 (optional): 301 Super Hero to Legendary
+
+Pick the same language you chose above. Each 301 lesson assumes the 201 lessons of its track and covers trade-offs, failure modes and production checklists.
+
+### Python 301
+
+- [ ] [01 Clean and hexagonal architecture in Python](../../tutorials/python/301-super-hero-to-legendary/phase-1-architecture/01-clean-and-hexagonal-architecture.md)
+- [ ] [02 Domain modeling and SOLID in practice](../../tutorials/python/301-super-hero-to-legendary/phase-1-architecture/02-domain-modeling-and-solid.md)
+- [ ] [03 API design at scale: versioning, pagination, idempotency and contract tests](../../tutorials/python/301-super-hero-to-legendary/phase-1-architecture/03-api-design-at-scale.md)
+- [ ] [04 Concurrency models: GIL, threads, processes, asyncio and free-threaded builds](../../tutorials/python/301-super-hero-to-legendary/phase-2-performance-and-concurrency/04-concurrency-models.md)
+- [ ] [05 Profiling and optimisation: measure first, cache second](../../tutorials/python/301-super-hero-to-legendary/phase-2-performance-and-concurrency/05-profiling-and-optimisation.md)
+- [ ] [06 Background work and queues: outbox, retries and idempotent workers](../../tutorials/python/301-super-hero-to-legendary/phase-2-performance-and-concurrency/06-background-work-and-queues.md)
+- [ ] [07 Observability: structured logs, metrics and OpenTelemetry traces](../../tutorials/python/301-super-hero-to-legendary/phase-3-production/07-observability.md)
+- [ ] [08 Security hardening: dependencies, secrets, validation, SSRF and the OWASP API Top 10](../../tutorials/python/301-super-hero-to-legendary/phase-3-production/08-security-hardening.md)
+- [ ] [09 Packaging, release and a production readiness review](../../tutorials/python/301-super-hero-to-legendary/phase-3-production/09-packaging-release-and-readiness.md)
+
+### C# 301
+
+- [ ] [01 Clean architecture and vertical slices](../../tutorials/csharp/301-super-hero-to-legendary/phase-1-architecture/01-clean-architecture-and-vertical-slices.md)
+- [ ] [02 CQRS without ceremony](../../tutorials/csharp/301-super-hero-to-legendary/phase-1-architecture/02-cqrs-without-ceremony.md)
+- [ ] [03 Domain-driven design essentials](../../tutorials/csharp/301-super-hero-to-legendary/phase-1-architecture/03-domain-driven-design-essentials.md)
+- [ ] [04 Performance fundamentals](../../tutorials/csharp/301-super-hero-to-legendary/phase-2-performance/04-performance-fundamentals.md)
+- [ ] [05 Caching](../../tutorials/csharp/301-super-hero-to-legendary/phase-2-performance/05-caching.md)
+- [ ] [06 Resilience with Polly](../../tutorials/csharp/301-super-hero-to-legendary/phase-3-resilience-and-messaging/06-resilience-with-polly.md)
+- [ ] [07 Background services, the outbox pattern and sagas](../../tutorials/csharp/301-super-hero-to-legendary/phase-3-resilience-and-messaging/07-background-services-outbox-and-sagas.md)
+- [ ] [08 Observability with OpenTelemetry](../../tutorials/csharp/301-super-hero-to-legendary/phase-3-resilience-and-messaging/08-observability-with-opentelemetry.md)
+- [ ] [09 Modular monolith to microservices](../../tutorials/csharp/301-super-hero-to-legendary/phase-4-production/09-modular-monolith-to-microservices.md)
+- [ ] [10 Native AOT, analyzers, EditorConfig and a production readiness review](../../tutorials/csharp/301-super-hero-to-legendary/phase-4-production/10-native-aot-analyzers-and-production-readiness.md)
+
+### Go 301
+
+- [ ] [01 Concurrency patterns: worker pools, pipelines, fan-out and fan-in, errgroup, leak prevention](../../tutorials/go/301-super-hero-to-legendary/phase-1-concurrency-and-performance/01-concurrency-patterns.md)
+- [ ] [02 The memory model, data races and the race detector](../../tutorials/go/301-super-hero-to-legendary/phase-1-concurrency-and-performance/02-memory-model-and-race-detector.md)
+- [ ] [03 Profiling with pprof and benchmarks: measure first, then change one thing](../../tutorials/go/301-super-hero-to-legendary/phase-1-concurrency-and-performance/03-profiling-and-benchmarks.md)
+- [ ] [04 Clean architecture in Go: packages, interfaces at the consumer, dependency direction](../../tutorials/go/301-super-hero-to-legendary/phase-2-architecture-and-services/04-clean-architecture.md)
+- [ ] [05 gRPC services: protobuf, unary and streaming calls, buf](../../tutorials/go/301-super-hero-to-legendary/phase-2-architecture-and-services/05-grpc-services.md)
+- [ ] [06 Resilience: timeouts, retries with backoff, circuit breakers, rate limiting and idempotency](../../tutorials/go/301-super-hero-to-legendary/phase-2-architecture-and-services/06-resilience.md)
+- [ ] [07 Observability: slog logs, Prometheus metrics and OpenTelemetry traces](../../tutorials/go/301-super-hero-to-legendary/phase-3-production/07-observability.md)
+- [ ] [08 Security and supply chain: govulncheck, secrets, input validation, TLS and service-to-service JWT](../../tutorials/go/301-super-hero-to-legendary/phase-3-production/08-security-and-supply-chain.md)
+- [ ] [09 Release engineering and the production checklist: build flags, reproducible builds, SBOM, multi-arch images, versioning](../../tutorials/go/301-super-hero-to-legendary/phase-3-production/09-release-engineering.md)
+
+### Rust 301
+
+- [ ] [01 Advanced traits and the type-state pattern](../../tutorials/rust/301-super-hero-to-legendary/phase-1-advanced-language/01-advanced-traits-and-type-state.md)
+- [ ] [02 Unsafe Rust and FFI](../../tutorials/rust/301-super-hero-to-legendary/phase-1-advanced-language/02-unsafe-rust-and-ffi.md)
+- [ ] [03 Declarative and procedural macros](../../tutorials/rust/301-super-hero-to-legendary/phase-1-advanced-language/03-macros.md)
+- [ ] [04 Send, Sync and fearless concurrency](../../tutorials/rust/301-super-hero-to-legendary/phase-1-advanced-language/04-send-sync-and-fearless-concurrency.md)
+- [ ] [05 Hexagonal architecture in Rust](../../tutorials/rust/301-super-hero-to-legendary/phase-2-architecture-and-performance/05-hexagonal-architecture.md)
+- [ ] [06 Performance and benchmarks](../../tutorials/rust/301-super-hero-to-legendary/phase-2-architecture-and-performance/06-performance-and-benchmarks.md)
+- [ ] [07 gRPC with tonic](../../tutorials/rust/301-super-hero-to-legendary/phase-2-architecture-and-performance/07-grpc-with-tonic.md)
+- [ ] [08 Supply chain and security](../../tutorials/rust/301-super-hero-to-legendary/phase-3-production/08-supply-chain-and-security.md)
+- [ ] [09 WebAssembly, release engineering and the production review](../../tutorials/rust/301-super-hero-to-legendary/phase-3-production/09-webassembly-and-release-engineering.md)
+
+### Databases 301
+
+- [ ] [01 Query tuning as a method: pg_stat_statements, EXPLAIN (ANALYZE, BUFFERS) and anti-patterns](../../tutorials/databases/301-super-hero-to-legendary/phase-1-performance/01-query-tuning-method.md)
+- [ ] [02 Statistics, vacuum, autovacuum and bloat](../../tutorials/databases/301-super-hero-to-legendary/phase-1-performance/02-statistics-vacuum-and-bloat.md)
+- [ ] [03 Partitioning: range, list, hash, pruning and maintenance](../../tutorials/databases/301-super-hero-to-legendary/phase-1-performance/03-partitioning.md)
+- [ ] [04 Transactions, isolation levels and locking](../../tutorials/databases/301-super-hero-to-legendary/phase-2-concurrency-and-integrity/04-transactions-isolation-and-locking.md)
+- [ ] [05 Connection pooling: PgBouncer concepts and pool sizing by reasoning](../../tutorials/databases/301-super-hero-to-legendary/phase-2-concurrency-and-integrity/05-connection-pooling.md)
+- [ ] [06 Row-level security in depth: policies, performance rules and testing](../../tutorials/databases/301-super-hero-to-legendary/phase-3-security-and-multitenancy/06-row-level-security-in-depth.md)
+- [ ] [07 Multi-tenant designs: shared tables, schema per tenant, database per tenant](../../tutorials/databases/301-super-hero-to-legendary/phase-3-security-and-multitenancy/07-multi-tenant-designs.md)
+- [ ] [08 Replication and high availability: streaming replication, failover and WAL/PITR backups](../../tutorials/databases/301-super-hero-to-legendary/phase-4-scale-and-operations/08-replication-and-high-availability.md)
+- [ ] [09 pgvector and search: embeddings, ivfflat and hnsw indexes, full-text search](../../tutorials/databases/301-super-hero-to-legendary/phase-4-scale-and-operations/09-pgvector-and-search.md)
+- [ ] [10 Other engines: SQL Server and SQLite differences, and a production readiness review](../../tutorials/databases/301-super-hero-to-legendary/phase-4-scale-and-operations/10-other-engines-and-readiness.md)
+
+### Docker 301
+
+- [ ] [01 Threat model for containers and images](../../tutorials/docker/301-super-hero-to-legendary/phase-1-secure-supply-chain/01-threat-model-for-containers.md)
+- [ ] [02 Image provenance - SBOM, signing, digest pinning and base-image policy](../../tutorials/docker/301-super-hero-to-legendary/phase-1-secure-supply-chain/02-image-provenance-sbom-and-signing.md)
+- [ ] [03 Runtime hardening - seccomp, AppArmor, user namespaces, rootless Docker and read-only roots](../../tutorials/docker/301-super-hero-to-legendary/phase-1-secure-supply-chain/03-runtime-hardening.md)
+- [ ] [04 Registries and promotion pipelines - tags, digests, retention and private registries](../../tutorials/docker/301-super-hero-to-legendary/phase-2-registries-and-orchestration/04-registries-and-promotion-pipelines.md)
+- [ ] [05 From Compose to Kubernetes - the mental model with every manifest in full](../../tutorials/docker/301-super-hero-to-legendary/phase-2-registries-and-orchestration/05-from-compose-to-kubernetes.md)
+- [ ] [06 Helm, Kustomize and rollout strategies](../../tutorials/docker/301-super-hero-to-legendary/phase-2-registries-and-orchestration/06-helm-kustomize-and-rollouts.md)
+- [ ] [07 Observability for containers - logs, metrics and traces with Prometheus, Grafana and an OpenTelemetry collector](../../tutorials/docker/301-super-hero-to-legendary/phase-3-operations/07-observability-for-containers.md)
+- [ ] [08 Resource management, autoscaling concepts and cost](../../tutorials/docker/301-super-hero-to-legendary/phase-3-operations/08-resources-autoscaling-and-cost.md)
+- [ ] [09 Production readiness - runbooks, backup and restore drills, upgrades and a review](../../tutorials/docker/301-super-hero-to-legendary/phase-3-operations/09-production-readiness.md)
+
 ## Optional next steps
 
-- 301 levels (links point to lesson 01 of each level): [Python](../../tutorials/python/301-super-hero-to-legendary/phase-1-architecture/01-clean-and-hexagonal-architecture.md), [C#](../../tutorials/csharp/301-super-hero-to-legendary/phase-1-architecture/01-clean-architecture-and-vertical-slices.md), [Go](../../tutorials/go/301-super-hero-to-legendary/phase-1-concurrency-and-performance/01-concurrency-patterns.md), [Rust](../../tutorials/rust/301-super-hero-to-legendary/phase-1-advanced-language/01-advanced-traits-and-type-state.md), [Databases](../../tutorials/databases/301-super-hero-to-legendary/phase-1-performance/01-query-tuning-method.md), [Docker](../../tutorials/docker/301-super-hero-to-legendary/phase-1-secure-supply-chain/01-threat-model-for-containers.md).
-- Design Patterns: [101](../../tutorials/patterns/101-zero-to-hero/phase-1-solid/01-why-design-matters.md) and [201](../../tutorials/patterns/201-hero-to-super-hero/phase-1-creational/01-factory-method-and-abstract-factory.md).
-- Architecture: [101](../../tutorials/architecture/101-zero-to-hero/phase-1-thinking-in-systems/01-what-architecture-is.md).
-- Then pair your backend with a client: [Web path](web.md) or [Mobile path](mobile.md).
+- Design: the [design path](design.md) covers Design Patterns (101, 201 and 301) and System Architecture (101, 201 and 301).
+- Identity: the [identity path](identity.md) goes deeper on Keycloak, Authentik and OIDC.
+- Pair your backend with a client: [Web path](web.md), [Mobile path](mobile.md) or [Desktop path](desktop.md).
+- More paths: [data and DevOps](data-and-devops.md) and [AI](ai.md).

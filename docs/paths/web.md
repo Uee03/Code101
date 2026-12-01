@@ -115,3 +115,33 @@ You need the API running on port 8000. Either follow the [backend path](backend.
 - [ ] React: [web-react](../../capstones/web-react/README.md)
 
 Then see the [mobile path](mobile.md) or the [backend path](backend.md).
+
+## Step 9 (optional): 301 Super Hero to Legendary
+
+Pick the same framework you chose above. Each 301 lesson assumes the 201 lessons and covers trade-offs, failure modes and production checklists.
+
+### Angular 301
+
+- [ ] [01 Feature slices and boundaries](../../tutorials/angular/301-super-hero-to-legendary/phase-1-architecture-and-performance/01-feature-slices-and-boundaries.md)
+- [ ] [02 Design system and tokens](../../tutorials/angular/301-super-hero-to-legendary/phase-1-architecture-and-performance/02-design-system-and-tokens.md)
+- [ ] [03 Performance: zoneless, defer and vitals](../../tutorials/angular/301-super-hero-to-legendary/phase-1-architecture-and-performance/03-performance-zoneless-defer-and-vitals.md)
+- [ ] [04 SSR, hydration and render modes](../../tutorials/angular/301-super-hero-to-legendary/phase-2-rendering-and-delivery/04-ssr-hydration-and-render-modes.md)
+- [ ] [05 Accessibility at scale](../../tutorials/angular/301-super-hero-to-legendary/phase-2-rendering-and-delivery/05-accessibility-at-scale.md)
+- [ ] [06 Micro-frontends with Native Federation](../../tutorials/angular/301-super-hero-to-legendary/phase-2-rendering-and-delivery/06-micro-frontends-with-native-federation.md)
+- [ ] [07 Observability](../../tutorials/angular/301-super-hero-to-legendary/phase-3-production/07-observability.md)
+- [ ] [08 Security: CSP, Trusted Types and supply chain](../../tutorials/angular/301-super-hero-to-legendary/phase-3-production/08-security-csp-trusted-types-and-supply-chain.md)
+- [ ] [09 Upgrade strategy and schematics](../../tutorials/angular/301-super-hero-to-legendary/phase-3-production/09-upgrade-strategy-and-schematics.md)
+- [ ] [10 Production review](../../tutorials/angular/301-super-hero-to-legendary/phase-3-production/10-production-review.md)
+
+### React 301
+
+- [ ] [01 Feature slices and boundaries](../../tutorials/react/301-super-hero-to-legendary/phase-1-architecture-and-systems/01-feature-slices-and-boundaries.md)
+- [ ] [02 Design tokens and components](../../tutorials/react/301-super-hero-to-legendary/phase-1-architecture-and-systems/02-design-tokens-and-components.md)
+- [ ] [03 Accessibility at scale](../../tutorials/react/301-super-hero-to-legendary/phase-1-architecture-and-systems/03-accessibility-at-scale.md)
+- [ ] [04 Micro-frontends](../../tutorials/react/301-super-hero-to-legendary/phase-1-architecture-and-systems/04-micro-frontends.md)
+- [ ] [05 React Compiler and transitions](../../tutorials/react/301-super-hero-to-legendary/phase-2-performance-and-rendering/05-react-compiler-and-transitions.md)
+- [ ] [06 Virtualization and bundle budgets](../../tutorials/react/301-super-hero-to-legendary/phase-2-performance-and-rendering/06-virtualization-and-bundle-budgets.md)
+- [ ] [07 Server rendering and Server Components](../../tutorials/react/301-super-hero-to-legendary/phase-2-performance-and-rendering/07-server-rendering-and-server-components.md)
+- [ ] [08 Observability](../../tutorials/react/301-super-hero-to-legendary/phase-3-production/08-observability.md)
+- [ ] [09 Security and supply chain](../../tutorials/react/301-super-hero-to-legendary/phase-3-production/09-security-and-supply-chain.md)
+- [ ] [10 Upgrades and production review](../../tutorials/react/301-super-hero-to-legendary/phase-3-production/10-upgrades-and-production-review.md)

@@ -130,4 +130,4 @@ details); OpenAPI spec; Mermaid docs; C4 model (c4model.com); GoF book chapter l
 
 - New link: decide tier, record date and status, attach to a track. No tier, no entry.
 - Re-run the liveness check in Wave 0 and before release; replace dead links with Wayback or a Tier 1 equivalent.
-- Per-track `_BRIEF.md` copies only the links for that track (max 10) so authors never load this file.
+- Per-track `_BRIEF-<level>.md` copies only the links for that track (max 10) so authors never load this file.
