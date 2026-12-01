@@ -64,7 +64,7 @@ Each capstone is done when it meets its own requirements and the shared checks. 
 
 ## Planned
 
-Mobile (Flutter and Kotlin) 301 and C and C++ 301 lessons are also planned for later.
+Mobile (Flutter and Kotlin) 301 and C 301 lessons are also planned for later.
 
 ## Learning paths
 

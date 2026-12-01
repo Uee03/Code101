@@ -127,6 +127,20 @@ You are done when you can sign in, list teams, projects and tasks, edit a task, 
 ## Optional next steps
 
 - Practice projects with no source code: [P09, a C++ desktop application](../../capstones/_practice/P09-cpp-desktop-app/TDD.md) (6 weeks) and [P10, a C systems utility](../../capstones/_practice/P10-c-systems-utility/TDD.md) (4 weeks).
-- C 301 and C++ 301 are planned for later.
+- C 301 is planned for later.
+
+## Step (optional): C++ 301
+
+After C++ 201 and the desktop-cpp capstone, the deep end: templates and concepts, concurrency and the memory model, coroutines, measuring performance, ABI and plugins, enforcement and hardening, packaging.
+
+- [ ] [01 Compile-time programming: constexpr, consteval and fold expressions](../../tutorials/cpp/301-super-hero-to-legendary/phase-1-advanced-language/01-compile-time-programming.md)
+- [ ] [02 Concepts, type traits and CRTP](../../tutorials/cpp/301-super-hero-to-legendary/phase-1-advanced-language/02-concepts-traits-and-crtp.md)
+- [ ] [03 Coroutines: generators, tasks and awaitables](../../tutorials/cpp/301-super-hero-to-legendary/phase-1-advanced-language/03-coroutines.md)
+- [ ] [04 Threads, stop tokens and synchronisation](../../tutorials/cpp/301-super-hero-to-legendary/phase-2-concurrency-and-performance/04-threads-and-synchronisation.md)
+- [ ] [05 Atomics, the memory model and ThreadSanitizer](../../tutorials/cpp/301-super-hero-to-legendary/phase-2-concurrency-and-performance/05-atomics-and-the-memory-model.md)
+- [ ] [06 Measure first: benchmarks, allocation and caches](../../tutorials/cpp/301-super-hero-to-legendary/phase-2-concurrency-and-performance/06-measure-first-performance.md)
+- [ ] [07 The C ABI, shared libraries and plugins](../../tutorials/cpp/301-super-hero-to-legendary/phase-3-interop-and-production/07-c-abi-shared-libraries-and-plugins.md)
+- [ ] [08 Enforcement, hardening and fuzzing](../../tutorials/cpp/301-super-hero-to-legendary/phase-3-interop-and-production/08-enforcement-hardening-and-fuzzing.md)
+- [ ] [09 Packaging, supply chain and the production review](../../tutorials/cpp/301-super-hero-to-legendary/phase-3-interop-and-production/09-packaging-and-the-production-review.md)
 - Design: [Design Patterns 101](../../tutorials/patterns/101-zero-to-hero/phase-1-solid/01-why-design-matters.md) needs Python or C#, so it is a good side trip only if you know one of them. The [design path](design.md) lists both design tracks.
 - More: [data and DevOps path](data-and-devops.md), [identity path](identity.md), [web path](web.md) and [mobile path](mobile.md).

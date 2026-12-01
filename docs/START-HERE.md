@@ -6,11 +6,11 @@ Code101 teaches programming in three levels: **101** (zero to hero), **201** (he
 
 Prefer a suggested order? The path pages below list lessons in a sensible sequence with tick boxes.
 
-Useful pages: [SETUP](SETUP.md) (what to install, and only what you need), [VERIFIED](VERIFIED.md) (which lessons were run and checked), [TROUBLESHOOTING](TROUBLESHOOTING.md) (when a step fails), [GLOSSARY](GLOSSARY.md) (words explained), [PROGRESS](PROGRESS.md) (your own checklist), the [cheatsheets](cheatsheets/README.md) and [CONTRIBUTING](../CONTRIBUTING.md) (report a mistake or add a lesson).
+Useful pages: [SETUP](SETUP.md) (what to install, and only what you need), [STACK](STACK.md) (one Docker stack with a database, Keycloak and Authentik, set up from one `.env` file), [VERIFY](VERIFY.md) (run the lab checks yourself), [VERIFIED](VERIFIED.md) (which lessons were run and checked), [TROUBLESHOOTING](TROUBLESHOOTING.md) (when a step fails), [GLOSSARY](GLOSSARY.md) (words explained), [PROGRESS](PROGRESS.md) (your own checklist), the [cheatsheets](cheatsheets/README.md) and [CONTRIBUTING](../CONTRIBUTING.md) (report a mistake or add a lesson).
 
 ## Learn by track
 
-Browse the [tutorials index](../tutorials/README.md): Python, C#, C, C++, Go, Rust, Web (HTML, CSS, TypeScript), Angular, React, Flutter, Kotlin, Databases, Docker, Design Patterns, System Architecture, Ollama and Authentik. Each has 101 and 201 (Authentik has one 101 lesson); every track except Flutter, Kotlin, C, C++ and Authentik also has 301 (C, C++, Flutter and Kotlin 301 come later). Each track folder holds one `_BRIEF-<level>.md` and `_STATE-<level>.md` per level.
+Browse the [tutorials index](../tutorials/README.md): Python, C#, C, C++, Go, Rust, Web (HTML, CSS, TypeScript), Angular, React, Flutter, Kotlin, Databases, Docker, Design Patterns, System Architecture, Ollama and Authentik. Each has 101 and 201 (Authentik has one 101 lesson); every track except Flutter, Kotlin, C and Authentik also has 301 (C, Flutter and Kotlin 301 come later). Each track folder holds one `_BRIEF-<level>.md` and `_STATE-<level>.md` per level.
 
 ## Suggested paths by goal
 

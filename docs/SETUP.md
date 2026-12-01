@@ -88,6 +88,8 @@ Only figures that the lessons state are listed here. For everything else, see th
 
 ## Ports used on your machine
 
+The shared Docker stack ([STACK.md](STACK.md)) lets you change the database, Keycloak and Authentik ports in one `.env` file with `python scripts/make_env.py --keycloak-port N --authentik-port N --postgres-port N`.
+
 The Docker lessons publish ports on `127.0.0.1` only (your own computer). Stop one project before starting another that uses the same port.
 
 | Host port | Used by |

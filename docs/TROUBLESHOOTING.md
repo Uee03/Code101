@@ -211,6 +211,14 @@ Two labs must not use the same port at the same time. Capstone backends all use 
   Capstones use a project name: `docker compose -p platform down -v --remove-orphans`. `-v` also deletes the lab's volumes (its data), so use it only for disposable lab data. For a leftover single container: `docker ps -a`, then `docker rm <name>` for your own container only.
 - **Check:** `docker ps -a` and `docker volume ls` no longer list that lab; `docker compose ps` prints an empty list.
 
+### A password in .env is empty or Keycloak will not start
+
+**Symptom:** Keycloak restarts again and again with a message that the bootstrap admin password is not set, or a service starts with an empty password, although the value is in `.env`.
+
+**Cause:** Docker Compose reads `$name` in a value as a variable and a space followed by `#` as the start of a comment. A password that starts with `$` becomes an empty string.
+
+**Fix:** use values without `$`, `#`, quotes or spaces, or wrap the whole value in single quotes (`KEY='value'`), then run `docker compose up -d`. `docker compose config` prints the values Compose will really use.
+
 ### `.env` is missing
 
 - **Symptom:** typical messages `The "POSTGRES_DB" variable is not set. Defaulting to a blank string.`, `env file ... .env not found`, or `The "TASKS_APP_PASSWORD" variable is not set`; the database does not start.

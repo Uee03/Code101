@@ -11,7 +11,8 @@ The outline below is the **plan**. What is written today:
 | Item | Status |
 |------|--------|
 | 101 + 201 + 301 | Python, C#, Web, Go, Rust, Databases, Docker, Ollama, Architecture, Design Patterns: written. Angular and React: written (301 included). |
-| C, C++ | 101 and 201 written. **301 later.** |
+| C | 101 and 201 written. **301 later.** |
+| C++ | 101, 201 and 301 written (301 not run). |
 | Flutter, Kotlin | 101 and 201 written. **301 later.** |
 | Authentik | One overall zero-to-hero lesson (a one-lesson track), written instead of a full 101/201/301. |
 | Supabase | **101 and 201 written** (not run); no 301 planned (Databases 301 and Docker 301 cover scaling and operating Postgres). |

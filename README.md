@@ -28,12 +28,12 @@ Python, C#, C, C++, Go, Rust, HTML + CSS + TypeScript, Angular, React, Flutter, 
 Databases (PostgreSQL), Supabase, Docker, Ollama, System Architecture, Design Patterns + SOLID and Authentik.
 **Capstones** combine them into full-stack and desktop projects and teach API craft, identity
 (Keycloak, Authentik) and security as chapters.
-Planned for later: 301 for C, C++, Flutter and Kotlin.
+Planned for later: 301 for C, Flutter and Kotlin.
 
 ## New here?
 
 1. [docs/START-HERE.md](docs/START-HERE.md): where to start, by experience and by goal.
-2. [docs/SETUP.md](docs/SETUP.md): set up your machine.
+2. [docs/SETUP.md](docs/SETUP.md): set up your machine, and [docs/STACK.md](docs/STACK.md): one shared Docker stack (database, Keycloak, Authentik) from a single `.env`.
 3. Pick a [learning path](docs/paths) or a [capstone](capstones/README.md).
 4. Stuck? [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md), the [cheat sheets](docs/cheatsheets/README.md) and the [glossary](docs/GLOSSARY.md). Track your progress in [docs/PROGRESS.md](docs/PROGRESS.md).
 

@@ -27,7 +27,7 @@ The numbers in the level columns are lesson counts, counted from the lesson file
 | Go | The language, then goroutines, `net/http`, Postgres with pgx, JWT, and production Go | 12 | 10 | 9 | [Go](go/README.md) |
 | Rust | The language and ownership, then Tokio, Axum, SQLx, Tower, and production Rust | 12 | 10 | 9 | [Rust](rust/README.md) |
 | C | Console C17, then data structures, safety tools and a small SDL3 desktop program | 12 | 11 | planned | [C](c/README.md) |
-| C++ | Console C++20 with CMake, then modern C++, vcpkg, tests, SQLite and a Dear ImGui desktop program | 12 | 11 | planned | [C++](cpp/README.md) |
+| C++ | Console C++20 with CMake, then modern C++, vcpkg, tests, SQLite and a Dear ImGui desktop program | 12 | 11 | 9 | [C++](cpp/README.md) |
 | Web (HTML, CSS, JavaScript, TypeScript) | Pages, layout, JavaScript, TypeScript, then modern CSS, typed API clients, security and performance | 12 | 12 | 9 | [Web](web/README.md) |
 | Angular | Angular apps, signals, forms and routing, then OIDC sign-in, a typed API client, SSR and production review | 12 | 10 | 10 | [Angular](angular/README.md) |
 | React | React apps with Vite and hooks, then TanStack Query, OIDC sign-in, and production React | 12 | 10 | 10 | [React](react/README.md) |
@@ -41,7 +41,7 @@ The numbers in the level columns are lesson counts, counted from the lesson file
 | Supabase | Postgres, auth, row-level security, storage and realtime as a hosted or local backend, then migrations, RLS design and tests, Edge Functions | 8 | 10 | not planned | [Supabase](supabase/README.md) |
 | Authentik | Identity with Authentik (an open-source identity provider), in one lesson | 1 | - | - | [Authentik](authentik/README.md) |
 
-"Planned" means the level is not written yet. A dash means the track has no such level. Together the tracks hold 478 lessons (477 in the other tracks plus the Authentik lesson).
+"Planned" means the level is not written yet. A dash means the track has no such level. Together the tracks hold 487 lessons (486 in the other tracks plus the Authentik lesson).
 
 The Authentik track has one lesson: [Authentik zero to hero](authentik/101-zero-to-hero/phase-1-identity-with-authentik/01-authentik-zero-to-hero.md).
 
@@ -50,7 +50,7 @@ The Authentik track has one lesson: [Authentik zero to hero](authentik/101-zero-
 These are not written yet. No dates are promised.
 
 - **Supabase:** written for 101 and 201 only; a 301 is not planned because Databases 301 and Docker 301 cover scaling and operating Postgres.
-- **C 301** and **C++ 301** later.
+- **C 301** later.
 - **Flutter 301** and **Kotlin 301** later.
 
 ## Where the code is

@@ -23,7 +23,7 @@ Tick the boxes as you finish lessons. You may learn in **any order** (free choic
 
 Where to start: [START-HERE.md](START-HERE.md). Set-up help: [SETUP.md](SETUP.md).
 
-Lesson counts below were read from the `tutorials/` folders; The Supabase track is at the end of the tracks list, and C 301 and C++ 301 are still to come.
+Lesson counts below were read from the `tutorials/` folders; The Supabase track is at the end of the tracks list, and C 301 is still to come.
 
 ## Contents
 
@@ -420,7 +420,7 @@ Badge when all 11 are ticked: **C 201 done**
 
 ## C++
 
-Track overview: [tutorials/cpp/](../tutorials/cpp/). The C++ 301 level is not written yet.
+Track overview: [tutorials/cpp/](../tutorials/cpp/). C++ 301 is written (draft); C 301 is not.
 
 ### C++ 101 Zero to Hero (12 lessons)
 
@@ -464,6 +464,20 @@ Badge when all 12 are ticked: **C++ 101 done**
 - [ ] [11 Project: Pocket Notes](../tutorials/cpp/201-hero-to-super-hero/phase-3-desktop-and-data/11-project-pocket-notes.md)
 
 Badge when all 11 are ticked: **C++ 201 done**
+
+### C++ 301 Super Hero to Legendary (9 lessons)
+
+- [ ] [01 Compile-time programming: constexpr, consteval and fold expressions](../tutorials/cpp/301-super-hero-to-legendary/phase-1-advanced-language/01-compile-time-programming.md)
+- [ ] [02 Concepts, type traits and CRTP](../tutorials/cpp/301-super-hero-to-legendary/phase-1-advanced-language/02-concepts-traits-and-crtp.md)
+- [ ] [03 Coroutines: generators, tasks and awaitables](../tutorials/cpp/301-super-hero-to-legendary/phase-1-advanced-language/03-coroutines.md)
+- [ ] [04 Threads, stop tokens and synchronisation](../tutorials/cpp/301-super-hero-to-legendary/phase-2-concurrency-and-performance/04-threads-and-synchronisation.md)
+- [ ] [05 Atomics, the memory model and ThreadSanitizer](../tutorials/cpp/301-super-hero-to-legendary/phase-2-concurrency-and-performance/05-atomics-and-the-memory-model.md)
+- [ ] [06 Measure first: benchmarks, allocation and caches](../tutorials/cpp/301-super-hero-to-legendary/phase-2-concurrency-and-performance/06-measure-first-performance.md)
+- [ ] [07 The C ABI, shared libraries and plugins](../tutorials/cpp/301-super-hero-to-legendary/phase-3-interop-and-production/07-c-abi-shared-libraries-and-plugins.md)
+- [ ] [08 Enforcement, hardening and fuzzing](../tutorials/cpp/301-super-hero-to-legendary/phase-3-interop-and-production/08-enforcement-hardening-and-fuzzing.md)
+- [ ] [09 Packaging, supply chain and the production review](../tutorials/cpp/301-super-hero-to-legendary/phase-3-interop-and-production/09-packaging-and-the-production-review.md)
+
+Badge when all 9 are ticked: **C++ 301 done**
 
 ## Docker
 
@@ -1050,7 +1064,7 @@ Badge when all are ticked: **Supabase 201 done**
 
 ## Tracks not written yet
 
-The Flutter, Kotlin, C and C++ 301 levels are still to come. Client-framework unit-test lessons are deliberately not written. Check [CONTEXT.md](../CONTEXT.md) for the live state.
+The Flutter, Kotlin and C 301 levels are still to come. Client-framework unit-test lessons are deliberately not written. Check [CONTEXT.md](../CONTEXT.md) for the live state.
 
 ## Capstones
 
