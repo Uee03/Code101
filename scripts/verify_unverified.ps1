@@ -1,0 +1,113 @@
+<#
+.SYNOPSIS
+  Runs the real lab verifier for every part of Code101 that is not yet verified. Uses no AI tokens.
+
+.DESCRIPTION
+  Each entry is one `python scripts/verify_labs.py <filter>` run (filters are path substrings; several in one
+  run would be OR-ed, so every entry runs on its own). Output goes to verify-logs\<name>.txt and a summary table
+  prints at the end. A failing entry never stops the run. Supabase is left out on purpose.
+
+  Already verified and NOT in this plan: Python, C#, Web, Go, Rust, Docker and Databases at level 101, and the
+  platform and four backend capstones (see docs/VERIFIED.md).
+
+  Heavy parts: Docker entries need Docker Desktop running; ollama needs a running Ollama server and downloads
+  models; flutter and kotlin need the Android SDK; capstones start Docker stacks and share ports 8000/8180/5432
+  (the verifier serialises them with a lock). The first C/C++ capstone build compiles vcpkg libraries (about 20
+  minutes). Run the light entries first, the heavy ones when you can leave the computer alone.
+
+.EXAMPLE
+  .\scripts\verify_unverified.ps1 -List
+  .\scripts\verify_unverified.ps1 -Only c-201,cpp-201,go-201
+  .\scripts\verify_unverified.ps1 -Skip docker,ollama
+  .\scripts\verify_unverified.ps1 -Group light
+#>
+param(
+    [string[]]$Only,
+    [string[]]$Skip,
+    [ValidateSet('all', 'light', 'docker', 'mobile', 'capstones')][string]$Group = 'all',
+    [switch]$List
+)
+
+$root = Split-Path $PSScriptRoot -Parent
+Set-Location $root
+$logs = Join-Path $root 'verify-logs'
+
+# Group: light = language and web labs, docker = needs Docker, mobile = Android SDK, capstones = stacks and GUIs.
+$plan = @(
+    @{ Name = 'c-101';              Filter = 'source/c/101';                     Group = 'light' },
+    @{ Name = 'c-201';              Filter = 'source/c/201';                     Group = 'light' },
+    @{ Name = 'cpp-101';            Filter = 'source/cpp/101';                   Group = 'light' },
+    @{ Name = 'cpp-201';            Filter = 'source/cpp/201';                   Group = 'light' },
+    @{ Name = 'cpp-301';            Filter = 'source/cpp/301';                   Group = 'light' },
+    @{ Name = 'python-201';         Filter = 'source/python/201';                Group = 'light' },
+    @{ Name = 'python-301';         Filter = 'source/python/301';                Group = 'light' },
+    @{ Name = 'csharp-201';         Filter = 'source/csharp/201';                Group = 'light' },
+    @{ Name = 'csharp-301';         Filter = 'source/csharp/301';                Group = 'light' },
+    @{ Name = 'go-201';             Filter = 'source/go/201';                    Group = 'light' },
+    @{ Name = 'go-301';             Filter = 'source/go/301';                    Group = 'light' },
+    @{ Name = 'rust-201';           Filter = 'source/rust/201';                  Group = 'light' },
+    @{ Name = 'rust-301';           Filter = 'source/rust/301';                  Group = 'light' },
+    @{ Name = 'web-201';            Filter = 'source/web/201';                   Group = 'light' },
+    @{ Name = 'web-301';            Filter = 'source/web/301';                   Group = 'light' },
+    @{ Name = 'patterns';           Filter = 'source/patterns/';                 Group = 'light' },
+    @{ Name = 'architecture';       Filter = 'source/architecture/';             Group = 'light' },
+    @{ Name = 'angular';            Filter = 'source/angular/';                  Group = 'light' },
+    @{ Name = 'react';              Filter = 'source/react/';                    Group = 'light' },
+    @{ Name = 'flutter';            Filter = 'source/flutter/';                  Group = 'mobile' },
+    @{ Name = 'kotlin';             Filter = 'source/kotlin/';                   Group = 'mobile' },
+    @{ Name = 'docker-201';         Filter = 'source/docker/201';                Group = 'docker' },
+    @{ Name = 'docker-301';         Filter = 'source/docker/301';                Group = 'docker' },
+    @{ Name = 'databases-201';      Filter = 'source/databases/201';             Group = 'docker' },
+    @{ Name = 'databases-301';      Filter = 'source/databases/301';             Group = 'docker' },
+    @{ Name = 'authentik-101';      Filter = 'source/authentik/';                Group = 'docker' },
+    @{ Name = 'ollama';             Filter = 'source/ollama/';                   Group = 'docker' },
+    @{ Name = 'cap-desktop-c';      Filter = 'capstones/desktop-c/';             Group = 'capstones' },
+    @{ Name = 'cap-desktop-cpp';    Filter = 'capstones/desktop-cpp/';           Group = 'capstones' },
+    @{ Name = 'cap-web-angular';    Filter = 'capstones/web-angular/';           Group = 'capstones' },
+    @{ Name = 'cap-web-react';      Filter = 'capstones/web-react/';             Group = 'capstones' },
+    @{ Name = 'cap-mobile-flutter'; Filter = 'capstones/mobile-flutter/';        Group = 'capstones' },
+    @{ Name = 'cap-mobile-kotlin';  Filter = 'capstones/mobile-kotlin/';         Group = 'capstones' },
+    @{ Name = 'cap-platform-authentik';  Filter = 'capstones/platform-authentik/';  Group = 'capstones' },
+    @{ Name = 'cap-backend-monolith';    Filter = 'capstones/backend-monolith/';    Group = 'capstones' },
+    @{ Name = 'cap-backend-microservices'; Filter = 'capstones/backend-microservices/'; Group = 'capstones' }
+)
+
+if ($Only) { $selected = $plan | Where-Object { $Only -contains $_.Name } }
+elseif ($Group -ne 'all') { $selected = $plan | Where-Object { $_.Group -eq $Group } } else { $selected = $plan }
+if ($Skip) { $selected = $selected | Where-Object { $Skip -notcontains $_.Name } }
+
+if ($List) {
+    $selected | ForEach-Object { '{0,-28} {1,-10} python scripts/verify_labs.py {2}' -f $_.Name, $_.Group, $_.Filter }
+    return
+}
+
+New-Item -ItemType Directory -Force -Path $logs | Out-Null
+$env:PYTHONIOENCODING = 'utf-8'
+
+$dockerOk = $false
+if ($selected | Where-Object { $_.Group -in 'docker', 'capstones' }) {
+    docker info *> $null
+    $dockerOk = ($LASTEXITCODE -eq 0)
+    if (-not $dockerOk) { Write-Warning 'Docker is not running: Docker and capstone entries will be skipped. Start Docker Desktop and re-run.' }
+}
+
+$results = @()
+foreach ($e in $selected) {
+    if ($e.Group -in 'docker', 'capstones' -and -not $dockerOk) {
+        $results += [pscustomobject]@{ Name = $e.Name; Summary = 'SKIPPED (Docker not running)'; Minutes = 0 }
+        continue
+    }
+    Write-Host ("`n=== {0}: python scripts/verify_labs.py {1}" -f $e.Name, $e.Filter) -ForegroundColor Cyan
+    $log = Join-Path $logs ($e.Name + '.txt')
+    $sw = [Diagnostics.Stopwatch]::StartNew()
+    & python scripts/verify_labs.py $e.Filter 2>&1 | Out-File -FilePath $log -Encoding utf8
+    $sw.Stop()
+    $line = Select-String -Path $log -Pattern '^\d+ passed' | Select-Object -Last 1
+    $summary = if ($line) { $line.Line } else { 'no summary line: open ' + $log }
+    Write-Host $summary
+    $results += [pscustomobject]@{ Name = $e.Name; Summary = $summary; Minutes = [math]::Round($sw.Elapsed.TotalMinutes, 1) }
+}
+
+Write-Host "`n=== Summary (logs in verify-logs\) ===" -ForegroundColor Green
+$results | Format-Table -AutoSize -Wrap
+$results | ForEach-Object { "{0}`t{1}`t{2}" -f $_.Name, $_.Minutes, $_.Summary } | Out-File (Join-Path $logs 'SUMMARY.txt') -Encoding utf8

@@ -23,3 +23,4 @@ target/
 vcpkg_installed/
 local.properties
 .scratch*/
+verify-logs/
