@@ -1,0 +1,62 @@
+{
+  "requires": [
+    "docker",
+    "python"
+  ],
+  "exclusive": "authentik",
+  "steps": [
+    {
+      "name": "engine",
+      "cwd": "code",
+      "cmd": "docker info"
+    },
+    {
+      "name": "create .env with generated secrets",
+      "cwd": "code",
+      "cmd": "{python} scripts/make_env.py",
+      "expect_contains": [
+        "wrote .env with 4 generated secrets"
+      ]
+    },
+    {
+      "name": "validate the compose file",
+      "cwd": "code",
+      "cmd": "docker compose -p {project} config -q"
+    },
+    {
+      "name": "up",
+      "cwd": "code",
+      "cmd": "docker compose -p {project} up -d --wait",
+      "timeout": 900
+    },
+    {
+      "name": "server is live and ready",
+      "cwd": "code",
+      "cmd": "{python} scripts/check_stack.py",
+      "retries": 60,
+      "retry_delay": 5,
+      "expect_contains": [
+        "live  http://127.0.0.1:9000/-/health/live/ 200",
+        "ready http://127.0.0.1:9000/-/health/ready/ 200"
+      ]
+    },
+    {
+      "name": "exercise solution",
+      "cwd": "exercise/solution",
+      "cmd": "{python} compose_ports.py ../../code/docker-compose.yml",
+      "expect_contains": [
+        "OK all published ports are loopback only"
+      ]
+    }
+  ],
+  "cleanup": [
+    {
+      "name": "remove temporary resources",
+      "cwd": "code",
+      "cmd": "docker compose -p {project} down -v --remove-orphans"
+    }
+  ],
+  "skip_lesson_check": [
+    "code/.gitignore"
+  ]
+}

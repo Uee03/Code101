@@ -1,0 +1,32 @@
+{
+  "realm": "tasksteams",
+  "users": [
+    {
+      "id": "a11ce000-0000-4000-8000-000000000001",
+      "username": "alice",
+      "email": "alice@tasksteams.test",
+      "firstName": "Alice",
+      "lastName": "Admin",
+      "enabled": true,
+      "realmRoles": ["admin"]
+    },
+    {
+      "id": "b0b00000-0000-4000-8000-000000000002",
+      "username": "bob",
+      "email": "bob@tasksteams.test",
+      "firstName": "Bob",
+      "lastName": "Member",
+      "enabled": true,
+      "realmRoles": ["member"]
+    },
+    {
+      "id": "da7e0000-0000-4000-8000-000000000004",
+      "username": "dave",
+      "email": "dave@tasksteams.test",
+      "firstName": "Dave",
+      "lastName": "Guest",
+      "enabled": false,
+      "realmRoles": []
+    }
+  ]
+}

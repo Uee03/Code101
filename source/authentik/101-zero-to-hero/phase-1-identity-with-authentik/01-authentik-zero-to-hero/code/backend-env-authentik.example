@@ -1,0 +1,20 @@
+# Token settings of the Tasks and Teams backends when Authentik replaces Keycloak.
+# Only the identity values change. Use the lines of ONE backend.
+# The issuer is written with "localhost" and a trailing slash, exactly as it appears in the token.
+# The key address uses 127.0.0.1 because the keys are public and do not depend on the host name.
+
+# Python and Rust backends
+TOKEN_ISSUER=http://localhost:9000/application/o/tasks-teams/
+TOKEN_AUDIENCE=tasks-clients
+JWKS_URL=http://127.0.0.1:9000/application/o/tasks-teams/jwks/
+
+# Go backend
+KEYCLOAK_ISSUER=http://localhost:9000/application/o/tasks-teams/
+KEYCLOAK_AUDIENCE=tasks-clients
+KEYCLOAK_JWKS_URL=http://127.0.0.1:9000/application/o/tasks-teams/jwks/
+
+# ASP.NET backend
+Auth__Issuer=http://localhost:9000/application/o/tasks-teams/
+Auth__MetadataAddress=http://127.0.0.1:9000/application/o/tasks-teams/.well-known/openid-configuration
+Auth__Audience=tasks-clients
+Auth__RequireHttpsMetadata=false

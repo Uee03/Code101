@@ -1,0 +1,85 @@
+{
+  "requires": [
+    "docker",
+    "python"
+  ],
+  "exclusive": "authentik",
+  "steps": [
+    {
+      "name": "engine",
+      "cwd": "code",
+      "cmd": "docker info"
+    },
+    {
+      "name": "create .env with generated secrets",
+      "cwd": "code",
+      "cmd": "{python} scripts/make_env.py",
+      "expect_contains": [
+        "wrote .env with 4 generated secrets"
+      ]
+    },
+    {
+      "name": "validate the compose file",
+      "cwd": "code",
+      "cmd": "docker compose -p {project} config -q"
+    },
+    {
+      "name": "up",
+      "cwd": "code",
+      "cmd": "docker compose -p {project} up -d --wait",
+      "timeout": 900
+    },
+    {
+      "name": "the blueprint is applied: discovery and keys",
+      "cwd": "code",
+      "cmd": "{python} scripts/check_discovery.py",
+      "retries": 60,
+      "retry_delay": 5,
+      "expect_contains": [
+        "5 passed, 0 failed"
+      ]
+    },
+    {
+      "name": "the app passwords exist: token for alice and bob",
+      "cwd": "code",
+      "cmd": "{python} scripts/conformance_authentik.py --identity-only",
+      "retries": 12,
+      "retry_delay": 5,
+      "expect_stdout": "PASS  authentik discovery (issuer matches, PKCE S256 offered)\nPASS  token for alice (iss, aud tasks-api, sub, role admin, three scopes)\nPASS  token for bob (role member only)\n3 passed, 0 failed"
+    },
+    {
+      "name": "token inspector for bob",
+      "cwd": "code",
+      "cmd": "{python} scripts/inspect_token.py --user bob",
+      "expect_contains": [
+        "all parity checks passed"
+      ]
+    },
+    {
+      "name": "exercise solution",
+      "cwd": "exercise/solution",
+      "cmd": "{python} claims_parity.py",
+      "expect_contains": [
+        "keycloak: missing=[] aud has tasks-api=True",
+        "authentik without mapping: missing=['realm_access'] aud has tasks-api=False"
+      ]
+    }
+  ],
+  "cleanup": [
+    {
+      "name": "remove temporary resources",
+      "cwd": "code",
+      "cmd": "docker compose -p {project} down -v --remove-orphans"
+    }
+  ],
+  "skip_lesson_check": [
+    "code/.gitignore",
+    "code/.env.example",
+    "code/docker-compose.yml",
+    "code/blueprints/tasks-teams.yaml",
+    "code/scripts/make_env.py",
+    "code/scripts/check_stack.py",
+    "code/scripts/check_discovery.py",
+    "code/scripts/conformance.py"
+  ]
+}

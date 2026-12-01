@@ -1,0 +1,73 @@
+{
+  "requires": [
+    "docker",
+    "python"
+  ],
+  "exclusive": "authentik",
+  "steps": [
+    {
+      "name": "engine",
+      "cwd": "code",
+      "cmd": "docker info"
+    },
+    {
+      "name": "create .env with generated secrets",
+      "cwd": "code",
+      "cmd": "{python} scripts/make_env.py",
+      "expect_contains": [
+        "wrote .env with 4 generated secrets"
+      ]
+    },
+    {
+      "name": "validate the compose file",
+      "cwd": "code",
+      "cmd": "docker compose -p {project} config -q"
+    },
+    {
+      "name": "up",
+      "cwd": "code",
+      "cmd": "docker compose -p {project} up -d --wait",
+      "timeout": 900
+    },
+    {
+      "name": "server is live and ready",
+      "cwd": "code",
+      "cmd": "{python} scripts/check_stack.py",
+      "retries": 60,
+      "retry_delay": 5,
+      "expect_contains": [
+        "ready http://127.0.0.1:9000/-/health/ready/ 200"
+      ]
+    },
+    {
+      "name": "the blueprint is applied: discovery and keys",
+      "cwd": "code",
+      "cmd": "{python} scripts/check_discovery.py",
+      "retries": 60,
+      "retry_delay": 5,
+      "expect_contains": [
+        "OK   issuer is http://localhost:9000/application/o/tasks-teams/",
+        "5 passed, 0 failed"
+      ]
+    },
+    {
+      "name": "exercise solution",
+      "cwd": "exercise/solution",
+      "cmd": "{python} claims_for.py",
+      "expect_stdout": "alice roles=['admin'] sub=a11ce000-0000-4000-8000-000000000001\nbob roles=['member'] sub=b0b00000-0000-4000-8000-000000000002\ndave roles=['member'] sub=44444444-4444-4444-8444-444444444444\nerin roles=[] sub=55555555-5555-4555-8555-555555555555"
+    }
+  ],
+  "cleanup": [
+    {
+      "name": "remove temporary resources",
+      "cwd": "code",
+      "cmd": "docker compose -p {project} down -v --remove-orphans"
+    }
+  ],
+  "skip_lesson_check": [
+    "code/.gitignore",
+    "code/docker-compose.yml",
+    "code/scripts/make_env.py",
+    "code/scripts/check_stack.py"
+  ]
+}

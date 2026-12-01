@@ -1,0 +1,20 @@
+# EXAMPLE ONLY, not part of the local lab: it needs a real host name, DNS and open ports 80 and 443.
+# Adds a Caddy reverse proxy in front of Authentik. Start it with:
+#   docker compose -p platform-authentik -f docker-compose.yml -f production/docker-compose.proxy.example.yml up -d
+services:
+  caddy:
+    image: docker.io/library/caddy:2
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./production/Caddyfile.example:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+    depends_on:
+      - server
+  server:
+    environment:
+      AUTHENTIK_LISTEN__TRUSTED_PROXY_CIDRS: ${AUTHENTIK_LISTEN__TRUSTED_PROXY_CIDRS:?name the network of the proxy}
+volumes:
+  caddy_data:

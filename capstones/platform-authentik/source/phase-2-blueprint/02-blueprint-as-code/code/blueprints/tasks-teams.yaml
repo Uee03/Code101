@@ -1,0 +1,217 @@
+# yaml-language-server: $schema=https://goauthentik.io/blueprints/schema.json
+# Tasks and Teams identity for Authentik 2026.8.7. Demo values only. Read from the worker's environment: see docker-compose.yml.
+version: 1
+metadata:
+  name: Tasks and Teams identity
+  labels:
+    blueprints.goauthentik.io/description: "Groups, demo users, scope mappings, one public PKCE provider and the application for the Tasks and Teams capstones"
+entries:
+  # The default flows must exist before this file looks them up.
+  - model: authentik_blueprints.metaapplyblueprint
+    attrs:
+      identifiers:
+        name: Default - Provider authorization flow (implicit consent)
+      required: false
+  - model: authentik_blueprints.metaapplyblueprint
+    attrs:
+      identifiers:
+        name: Default - Provider invalidation flow
+      required: false
+  # Groups: the source of the roles admin and member.
+  - model: authentik_core.group
+    id: group-admins
+    identifiers:
+      name: tasks-admins
+    attrs:
+      is_superuser: false
+  - model: authentik_core.group
+    id: group-members
+    identifiers:
+      name: tasks-members
+    attrs:
+      is_superuser: false
+  # Scope mappings. The three tasks scopes add no claims; they only have to exist on the provider.
+  - model: authentik_providers_oauth2.scopemapping
+    id: scope-read
+    identifiers:
+      name: Tasks scope tasks:read
+    attrs:
+      scope_name: tasks:read
+      description: Read teams, projects, tasks and comments
+      expression: "return {}"
+  - model: authentik_providers_oauth2.scopemapping
+    id: scope-write
+    identifiers:
+      name: Tasks scope tasks:write
+    attrs:
+      scope_name: tasks:write
+      description: Create and change teams, projects, tasks and comments
+      expression: "return {}"
+  - model: authentik_providers_oauth2.scopemapping
+    id: scope-admin
+    identifiers:
+      name: Tasks scope tasks:admin
+    attrs:
+      scope_name: tasks:admin
+      description: Administrative operations such as deleting teams and reading the audit log
+      expression: "return {}"
+  # The claims every backend relies on. Keycloak adds them through default client scopes;
+  # Authentik has none, so they hang on the scope that every OpenID Connect client sends.
+  - model: authentik_providers_oauth2.scopemapping
+    id: scope-claims
+    identifiers:
+      name: Tasks claims (scope openid)
+    attrs:
+      scope_name: openid
+      description: Your identity in Tasks and Teams
+      expression: |
+        role_for_group = {
+            "tasks-admins": "admin",
+            "tasks-members": "member",
+        }
+        roles = sorted({
+            role_for_group[group.name]
+            for group in request.user.groups.all()
+            if group.name in role_for_group
+        })
+        return {
+            "sub": request.user.attributes.get("tasks_user_id") or str(request.user.uuid),
+            "aud": [provider.client_id, "tasks-api"],
+            "azp": provider.client_id,
+            "roles": roles,
+            "realm_access": {"roles": roles},
+        }
+  # One public provider for the web, mobile and desktop clients (ADR-1).
+  - model: authentik_providers_oauth2.oauth2provider
+    id: provider
+    identifiers:
+      client_id: tasks-clients
+    attrs:
+      name: Tasks and Teams provider
+      client_type: public
+      authorization_flow: !Find [authentik_flows.flow, [slug, default-provider-authorization-implicit-consent]]
+      invalidation_flow: !Find [authentik_flows.flow, [slug, default-provider-invalidation-flow]]
+      signing_key: !Find [authentik_crypto.certificatekeypair, [name, authentik Self-signed Certificate]]
+      grant_types: !If
+        - !Env TASKS_SMOKE_ENABLED
+        - [authorization_code, refresh_token, client_credentials]
+        - [authorization_code, refresh_token]
+      access_code_validity: minutes=1
+      access_token_validity: minutes=5
+      refresh_token_validity: hours=8
+      include_claims_in_id_token: true
+      sub_mode: user_uuid
+      issuer_mode: per_provider
+      property_mappings:
+        - !Find [authentik_providers_oauth2.scopemapping, [managed, goauthentik.io/providers/oauth2/scope-profile]]
+        - !Find [authentik_providers_oauth2.scopemapping, [managed, goauthentik.io/providers/oauth2/scope-email]]
+        - !Find [authentik_providers_oauth2.scopemapping, [managed, goauthentik.io/providers/oauth2/scope-offline_access]]
+        - !KeyOf scope-claims
+        - !KeyOf scope-read
+        - !KeyOf scope-write
+        - !KeyOf scope-admin
+      redirect_uris:
+        - {matching_mode: strict, url: "http://localhost:4200/auth/callback", redirect_uri_type: authorization}
+        - {matching_mode: strict, url: "http://localhost:5173/auth/callback", redirect_uri_type: authorization}
+        - {matching_mode: strict, url: "com.code101.tasks:/oauth2redirect", redirect_uri_type: authorization}
+        - {matching_mode: regex, url: 'http://127\.0\.0\.1:\d+/callback', redirect_uri_type: authorization}
+        - {matching_mode: strict, url: "http://localhost:4200/login", redirect_uri_type: logout}
+        - {matching_mode: strict, url: "http://localhost:5173/login", redirect_uri_type: logout}
+        - {matching_mode: strict, url: "com.code101.tasks:/logout", redirect_uri_type: logout}
+  - model: authentik_core.application
+    id: app
+    identifiers:
+      slug: tasks-teams
+    attrs:
+      name: Tasks and Teams
+      provider: !KeyOf provider
+      policy_engine_mode: any
+      meta_hide: true
+  # Only the two groups may use the application (any one binding is enough).
+  - model: authentik_policies.policybinding
+    identifiers:
+      target: !KeyOf app
+      group: !KeyOf group-admins
+      order: 0
+    attrs:
+      enabled: true
+      negate: false
+      timeout: 30
+  - model: authentik_policies.policybinding
+    identifiers:
+      target: !KeyOf app
+      group: !KeyOf group-members
+      order: 1
+    attrs:
+      enabled: true
+      negate: false
+      timeout: 30
+  # Demo users. state: created keeps a password you change later (ADR-7).
+  - model: authentik_core.user
+    state: created
+    id: user-alice
+    identifiers:
+      username: alice
+    attrs:
+      name: Alice Admin
+      email: alice@tasksteams.test
+      is_active: true
+      type: internal
+      password: !Env TASKS_ALICE_PASSWORD
+      groups:
+        - !KeyOf group-admins
+      attributes:
+        tasks_user_id: a11ce000-0000-4000-8000-000000000001
+  - model: authentik_core.user
+    state: created
+    id: user-bob
+    identifiers:
+      username: bob
+    attrs:
+      name: Bob Member
+      email: bob@tasksteams.test
+      is_active: true
+      type: internal
+      password: !Env TASKS_BOB_PASSWORD
+      groups:
+        - !KeyOf group-members
+      attributes:
+        tasks_user_id: b0b00000-0000-4000-8000-000000000002
+  - model: authentik_core.user
+    state: created
+    id: user-carol
+    identifiers:
+      username: carol
+    attrs:
+      name: Carol Member
+      email: carol@tasksteams.test
+      is_active: true
+      type: internal
+      password: !Env TASKS_CAROL_PASSWORD
+      groups:
+        - !KeyOf group-members
+      attributes:
+        tasks_user_id: ca401000-0000-4000-8000-000000000003
+  # App passwords for scripts/conformance_authentik.py. Only when the smoke grant is on and the keys exist.
+  - model: authentik_core.token
+    conditions:
+      - !Condition [AND, !Env TASKS_SMOKE_ENABLED, !Env SMOKE_ALICE_APP_PASSWORD]
+    identifiers:
+      identifier: tasks-smoke-alice
+    attrs:
+      intent: app_password
+      user: !KeyOf user-alice
+      expiring: false
+      description: "Smoke script only (demo). Delete it when TASKS_SMOKE_ENABLED is off."
+      key: !Env SMOKE_ALICE_APP_PASSWORD
+  - model: authentik_core.token
+    conditions:
+      - !Condition [AND, !Env TASKS_SMOKE_ENABLED, !Env SMOKE_BOB_APP_PASSWORD]
+    identifiers:
+      identifier: tasks-smoke-bob
+    attrs:
+      intent: app_password
+      user: !KeyOf user-bob
+      expiring: false
+      description: "Smoke script only (demo). Delete it when TASKS_SMOKE_ENABLED is off."
+      key: !Env SMOKE_BOB_APP_PASSWORD

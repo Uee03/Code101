@@ -1,0 +1,50 @@
+{
+  "requires": [
+    "docker"
+  ],
+  "exclusive": "authentik",
+  "steps": [
+    {
+      "name": "engine",
+      "cwd": "code",
+      "cmd": "docker info"
+    },
+    {
+      "name": "create .env from .env.example and add two demo secrets",
+      "cwd": "code",
+      "cmd": "{python} -c \"import shutil; shutil.copy('.env.example', '.env'); open('.env', 'a').write('PG_PASS=code101-demo-database-password-0123456789\\nAUTHENTIK_SECRET_KEY=code101-demo-secret-key-not-for-real-use-0123456789abcdefghijklmnopqrstuvwxyz\\n')\""
+    },
+    {
+      "name": "validate the compose file",
+      "cwd": "code",
+      "cmd": "docker compose -p code101-authentik config -q"
+    },
+    {
+      "name": "up",
+      "cwd": "code",
+      "cmd": "docker compose -p code101-authentik up -d",
+      "timeout": 900
+    },
+    {
+      "name": "server is ready",
+      "cwd": "code",
+      "cmd": "curl -fsS http://127.0.0.1:9000/-/health/ready/",
+      "retries": 90,
+      "retry_delay": 5
+    },
+    {
+      "name": "initial setup flow answers",
+      "cwd": "code",
+      "cmd": "curl -fsS http://127.0.0.1:9000/if/flow/initial-setup/",
+      "retries": 12,
+      "retry_delay": 5
+    }
+  ],
+  "cleanup": [
+    {
+      "name": "down",
+      "cwd": "code",
+      "cmd": "docker compose -p code101-authentik down -v --remove-orphans"
+    }
+  ]
+}

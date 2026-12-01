@@ -1,0 +1,6 @@
+# EXAMPLE ONLY. Replace sso.example.com with your host name.
+# Caddy obtains and renews the certificate by itself for a public name, redirects http to https,
+# and sends X-Forwarded-For, X-Forwarded-Proto and the original Host to Authentik.
+sso.example.com {
+    reverse_proxy server:9000
+}

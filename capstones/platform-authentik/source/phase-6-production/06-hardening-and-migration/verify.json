@@ -1,0 +1,100 @@
+{
+  "requires": [
+    "docker",
+    "python"
+  ],
+  "exclusive": "authentik",
+  "steps": [
+    {
+      "name": "engine",
+      "cwd": "code",
+      "cmd": "docker info"
+    },
+    {
+      "name": "create .env with generated secrets",
+      "cwd": "code",
+      "cmd": "{python} scripts/make_env.py",
+      "expect_contains": [
+        "wrote .env with 4 generated secrets"
+      ]
+    },
+    {
+      "name": "validate the compose file",
+      "cwd": "code",
+      "cmd": "docker compose -p {project} config -q"
+    },
+    {
+      "name": "up",
+      "cwd": "code",
+      "cmd": "docker compose -p {project} up -d --wait",
+      "timeout": 900
+    },
+    {
+      "name": "the blueprint is applied: discovery and keys",
+      "cwd": "code",
+      "cmd": "{python} scripts/check_discovery.py",
+      "retries": 60,
+      "retry_delay": 5,
+      "expect_contains": [
+        "5 passed, 0 failed"
+      ]
+    },
+    {
+      "name": "identity checks for alice and bob",
+      "cwd": "code",
+      "cmd": "{python} scripts/conformance_authentik.py --identity-only",
+      "retries": 12,
+      "retry_delay": 5,
+      "expect_contains": [
+        "3 passed, 0 failed"
+      ]
+    },
+    {
+      "name": "convert the sample Keycloak users to a blueprint",
+      "cwd": "code",
+      "cmd": "{python} scripts/keycloak_to_blueprint.py production/sample-realm.json",
+      "expect_contains": [
+        "username: \"alice\"",
+        "- !Find [authentik_core.group, [name, \"tasks-admins\"]]",
+        "tasks_user_id: \"b0b00000-0000-4000-8000-000000000002\"",
+        "is_active: false"
+      ]
+    },
+    {
+      "name": "exercise solution",
+      "cwd": "exercise/solution",
+      "cmd": "{python} parity_checklist.py",
+      "expect_stdout": "alice OK\nbob DIFF roles keycloak=['member'] authentik=['admin', 'member']\ncarol DIFF sub keycloak=ca401000-0000-4000-8000-000000000003 authentik=7d2d0e0c-1111-4222-8333-444455556666"
+    }
+  ],
+  "cleanup": [
+    {
+      "name": "remove temporary resources",
+      "cwd": "code",
+      "cmd": "docker compose -p {project} down -v --remove-orphans"
+    }
+  ],
+  "skip_lesson_check": [
+    "code/.gitignore",
+    "code/.env.example",
+    "code/docker-compose.yml",
+    "code/blueprints/tasks-teams.yaml",
+    "code/scripts/make_env.py",
+    "code/scripts/check_stack.py",
+    "code/scripts/check_discovery.py",
+    "code/scripts/conformance.py",
+    "code/scripts/conformance_authentik.py",
+    "code/scripts/inspect_token.py",
+    "code/scripts/check_web_config.py",
+    "code/scripts/check_native_config.py",
+    "code/backends/python-rust.env.example",
+    "code/backends/go.env.example",
+    "code/backends/dotnet.env.example",
+    "code/clients/angular/environment.ts",
+    "code/clients/react/.env.example",
+    "code/clients/flutter/dev.json",
+    "code/clients/flutter/usb.json",
+    "code/clients/desktop/set-env.ps1",
+    "code/clients/desktop/set-env.sh"
+  ]
+}

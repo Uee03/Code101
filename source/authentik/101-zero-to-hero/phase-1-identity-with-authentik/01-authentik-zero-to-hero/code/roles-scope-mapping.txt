@@ -1,0 +1,17 @@
+# Scope mapping, scope name: roles
+# Turns group membership into the role claims the Tasks and Teams backends read.
+role_for_group = {
+    "tasks-admins": "admin",
+    "tasks-members": "member",
+}
+roles = [
+    role_for_group[group.name]
+    for group in request.user.groups.all()
+    if group.name in role_for_group
+]
+# "roles" is the flat claim. "realm_access" copies the Keycloak shape, so a
+# backend written for Keycloak needs no code change.
+return {
+    "roles": roles,
+    "realm_access": {"roles": roles},
+}
