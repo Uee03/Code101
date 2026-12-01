@@ -24,5 +24,6 @@
       "cmd": "{python} -c \"import os,subprocess,sys;sys.exit(subprocess.call([os.path.abspath('exercise')]))\"",
       "expect_stdout": "Man -> TWFu\nMa -> TWE\nM -> TQ\nfb ff -> -_8\ntight buffer -> 0"
     }
-  ]
+  ],
+  "skip_lesson_check": ["code/.gitignore"]
 }

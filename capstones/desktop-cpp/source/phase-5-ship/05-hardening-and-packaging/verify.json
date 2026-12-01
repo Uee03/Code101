@@ -72,5 +72,5 @@
       ]
     }
   ],
-  "skip_lesson_check": []
+  "skip_lesson_check": ["code/.gitignore"]
 }

@@ -10,5 +10,5 @@
     {"name": "build a debug APK once", "cwd": "code", "cmd": "flutter build apk --debug --no-pub", "timeout": 1200, "expect_contains": ["app-debug.apk"]}
   ],
   "cleanup": [],
-  "skip_lesson_check": ["code/pubspec.yaml"]
+  "skip_lesson_check": ["code/pubspec.yaml", "code/pubspec.lock"]
 }

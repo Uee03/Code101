@@ -34,5 +34,5 @@
       "timeout": 1800
     }
   ],
-  "skip_lesson_check": []
+  "skip_lesson_check": ["code/.gitignore"]
 }

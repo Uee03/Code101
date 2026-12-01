@@ -44,6 +44,5 @@
     "src/main.ts",
     "package.json",
     "src/app/app.config.ts",
-    "src/app/app.routes.ts"
-  ]
+    "src/app/app.routes.ts", "code/.gitignore"]
 }

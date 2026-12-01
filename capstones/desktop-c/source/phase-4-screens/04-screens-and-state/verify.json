@@ -24,5 +24,6 @@
       "cmd": "{python} -c \"import os,subprocess,sys;sys.exit(subprocess.call([os.path.abspath('exercise')]))\"",
       "expect_stdout": "\"3\" -> 3\n3 -> rejected\n\"\" -> rejected\n\"12abc\" -> rejected\n\"99999999999999999999\" -> rejected\n\"0\" -> rejected\nW/\"3\" -> rejected"
     }
-  ]
+  ],
+  "skip_lesson_check": ["code/.gitignore"]
 }

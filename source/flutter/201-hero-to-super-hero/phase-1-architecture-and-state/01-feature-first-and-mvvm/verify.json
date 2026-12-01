@@ -9,5 +9,5 @@
     {"name": "solution: main.dart", "cwd": "exercise/solution", "cmd": "dart run main.dart", "timeout": 120, "expect_stdout": "2 open of 3\nError: Exception: service unavailable"}
   ],
   "cleanup": [],
-  "skip_lesson_check": []
+  "skip_lesson_check": ["code/pubspec.lock"]
 }

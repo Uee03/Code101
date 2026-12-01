@@ -10,5 +10,5 @@
     {"name": "build a debug APK once", "cwd": "code", "cmd": "flutter build apk --debug --no-pub", "timeout": 1200, "expect_contains": ["app-debug.apk"]}
   ],
   "cleanup": [],
-  "skip_lesson_check": ["code/pubspec.yaml", "code/lib/app_theme.dart", "code/lib/art_icon.dart", "code/lib/item_detail_screen.dart", "code/lib/item_store.dart", "code/lib/shopping_item.dart", "code/assets/icons/plus.svg", "code/assets/icons/trash.svg", "code/assets/icons/list.svg", "code/assets/LICENSE-ICONS-CC0.txt"]
+  "skip_lesson_check": ["code/pubspec.yaml", "code/lib/app_theme.dart", "code/lib/art_icon.dart", "code/lib/item_detail_screen.dart", "code/lib/item_store.dart", "code/lib/shopping_item.dart", "code/assets/icons/plus.svg", "code/assets/icons/trash.svg", "code/assets/icons/list.svg", "code/assets/LICENSE-ICONS-CC0.txt", "code/pubspec.lock"]
 }

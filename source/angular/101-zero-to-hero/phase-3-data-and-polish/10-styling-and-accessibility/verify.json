@@ -42,6 +42,5 @@
     "public/favicon.svg",
     "src/index.html",
     "src/main.ts",
-    "package.json"
-  ]
+    "package.json", "code/.gitignore"]
 }

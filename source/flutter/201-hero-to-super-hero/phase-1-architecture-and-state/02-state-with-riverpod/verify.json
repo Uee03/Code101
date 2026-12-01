@@ -10,5 +10,5 @@
     {"name": "build a debug APK once", "cwd": "code", "cmd": "flutter build apk --debug --no-pub", "timeout": 1200, "expect_contains": ["app-debug.apk"]}
   ],
   "cleanup": [],
-  "skip_lesson_check": ["code/lib/core/result.dart", "code/lib/data/models/task.dart", "code/lib/data/services/task_dto.dart", "code/lib/data/services/fake_task_service.dart", "code/lib/data/repositories/task_repository.dart", "code/lib/features/tasks/view/task_composer.dart"]
+  "skip_lesson_check": ["code/lib/core/result.dart", "code/lib/data/models/task.dart", "code/lib/data/services/task_dto.dart", "code/lib/data/services/fake_task_service.dart", "code/lib/data/repositories/task_repository.dart", "code/lib/features/tasks/view/task_composer.dart", "code/pubspec.lock"]
 }

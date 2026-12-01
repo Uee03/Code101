@@ -24,5 +24,6 @@
       "cmd": "{python} -c \"import os,subprocess,sys;sys.exit(subprocess.call([os.path.abspath('exercise')]))\"",
       "expect_stdout": "plain: a%20b%26c\nutf8: %C3%A9\ntight: rejected (5 bytes of room), out is \"\""
     }
-  ]
+  ],
+  "skip_lesson_check": ["code/.gitignore"]
 }
