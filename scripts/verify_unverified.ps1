@@ -10,15 +10,18 @@
   Already verified and NOT in this plan: Python, C#, Web, Go, Rust, Docker and Databases at level 101, and the
   platform and four backend capstones (see docs/VERIFIED.md).
 
-  Heavy parts: Docker entries need Docker Desktop running; ollama needs a running Ollama server and downloads
-  models; flutter and kotlin need the Android SDK; capstones start Docker stacks and share ports 8000/8180/5432
-  (the verifier serialises them with a lock). The first C/C++ capstone build compiles vcpkg libraries (about 20
+  Ollama is left out on purpose (those labs are not required). Visual Studio's CMake, Ninja, vcpkg and the MSVC
+  environment are put on PATH for this run only. Labs whose tool is still missing (gcc, uv, helm, kind, buf...)
+  are reported as UNVERIFIED, which is not a failure; the list below shows them before anything runs.
+
+  Heavy parts: Docker entries need Docker Desktop running; flutter and kotlin need the Android SDK; capstones
+  start Docker stacks and share ports 8000/8180/5432 (the verifier serialises them with a lock). The first C/C++ capstone build compiles vcpkg libraries (about 20
   minutes). Run the light entries first, the heavy ones when you can leave the computer alone.
 
 .EXAMPLE
   .\scripts\verify_unverified.ps1 -List
   .\scripts\verify_unverified.ps1 -Only c-201,cpp-201,go-201
-  .\scripts\verify_unverified.ps1 -Skip docker,ollama
+  .\scripts\verify_unverified.ps1 -Skip docker-201,docker-301
   .\scripts\verify_unverified.ps1 -Group light
 #>
 param(
@@ -31,6 +34,36 @@ param(
 $root = Split-Path $PSScriptRoot -Parent
 Set-Location $root
 $logs = Join-Path $root 'verify-logs'
+
+# Visual Studio Build Tools bundle CMake, Ninja, vcpkg and the MSVC compiler but do not put them on PATH.
+function Add-VsTools {
+    $vs = 'C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools'
+    if (-not (Test-Path $vs)) { return }
+    $extra = @("$vs\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin", "$vs\Common7\IDE\CommonExtensions\Microsoft\CMake\Ninja", "$vs\VC\vcpkg") | Where-Object { Test-Path $_ }
+    $env:PATH = ($extra -join ';') + ';' + $env:PATH
+    if (-not $env:VCPKG_ROOT -and (Test-Path "$vs\VC\vcpkg")) { $env:VCPKG_ROOT = "$vs\VC\vcpkg" }
+    $bat = "$vs\VC\Auxiliary\Build\vcvars64.bat"
+    if (Test-Path $bat) {
+        cmd /c "`"$bat`" >nul && set" | ForEach-Object {
+            if ($_ -match '^([^=]+)=(.*)$') { [Environment]::SetEnvironmentVariable($Matches[1], $Matches[2], 'Process') }
+        }
+    }
+}
+
+# Tools named in the labs' verify.json "requires" that are not on PATH: those labs end as UNVERIFIED, not FAIL.
+function Get-MissingTools([string[]]$Filters) {
+    $missing = @{}
+    Get-ChildItem -Recurse -Filter verify.json -Path (Join-Path $root 'source'), (Join-Path $root 'capstones') | ForEach-Object {
+        $p = $_.FullName.Replace('\', '/')
+        if (@($Filters | Where-Object { $p -like "*$_*" }).Count -gt 0) {
+            foreach ($r in (Get-Content $_.FullName -Raw | ConvertFrom-Json).requires) {
+                if ($r -and -not (Get-Command $r -ErrorAction SilentlyContinue)) { $missing[$r] = 1 }
+            }
+        }
+    }
+    ($missing.Keys | Sort-Object) -join ', '
+}
+Add-VsTools
 
 # Group: light = language and web labs, docker = needs Docker, mobile = Android SDK, capstones = stacks and GUIs.
 $plan = @(
@@ -60,9 +93,9 @@ $plan = @(
     @{ Name = 'databases-201';      Filter = 'source/databases/201';             Group = 'docker' },
     @{ Name = 'databases-301';      Filter = 'source/databases/301';             Group = 'docker' },
     @{ Name = 'authentik-101';      Filter = 'source/authentik/';                Group = 'docker' },
-    @{ Name = 'ollama';             Filter = 'source/ollama/';                   Group = 'docker' },
-    @{ Name = 'cap-desktop-c';      Filter = 'capstones/desktop-c/';             Group = 'capstones' },
-    @{ Name = 'cap-desktop-cpp';    Filter = 'capstones/desktop-cpp/';           Group = 'capstones' },
+    # Chapter 01 of desktop-c and chapters 01 and 05 of desktop-cpp are already verified: not run again.
+    @{ Name = 'cap-desktop-c';      Filter = @('capstones/desktop-c/source/phase-2', 'capstones/desktop-c/source/phase-3', 'capstones/desktop-c/source/phase-4', 'capstones/desktop-c/source/phase-5'); Group = 'capstones' },
+    @{ Name = 'cap-desktop-cpp';    Filter = @('capstones/desktop-cpp/source/phase-2', 'capstones/desktop-cpp/source/phase-3', 'capstones/desktop-cpp/source/phase-4'); Group = 'capstones' },
     @{ Name = 'cap-web-angular';    Filter = 'capstones/web-angular/';           Group = 'capstones' },
     @{ Name = 'cap-web-react';      Filter = 'capstones/web-react/';             Group = 'capstones' },
     @{ Name = 'cap-mobile-flutter'; Filter = 'capstones/mobile-flutter/';        Group = 'capstones' },
@@ -77,7 +110,10 @@ elseif ($Group -ne 'all') { $selected = $plan | Where-Object { $_.Group -eq $Gro
 if ($Skip) { $selected = $selected | Where-Object { $Skip -notcontains $_.Name } }
 
 if ($List) {
-    $selected | ForEach-Object { '{0,-28} {1,-10} python scripts/verify_labs.py {2}' -f $_.Name, $_.Group, $_.Filter }
+    $selected | ForEach-Object {
+        $miss = Get-MissingTools @($_.Filter)
+        '{0,-27} {1,-10} python scripts/verify_labs.py {2}{3}' -f $_.Name, $_.Group, (@($_.Filter) -join ' '), $(if ($miss) { "   [missing tools: $miss]" } else { '' })
+    }
     return
 }
 
@@ -97,10 +133,12 @@ foreach ($e in $selected) {
         $results += [pscustomobject]@{ Name = $e.Name; Summary = 'SKIPPED (Docker not running)'; Minutes = 0 }
         continue
     }
-    Write-Host ("`n=== {0}: python scripts/verify_labs.py {1}" -f $e.Name, $e.Filter) -ForegroundColor Cyan
+    Write-Host ("`n=== {0}: python scripts/verify_labs.py {1}" -f $e.Name, (@($e.Filter) -join ' ')) -ForegroundColor Cyan
+    $miss = Get-MissingTools @($e.Filter)
+    if ($miss) { Write-Host "    missing tools (those labs will be UNVERIFIED): $miss" -ForegroundColor Yellow }
     $log = Join-Path $logs ($e.Name + '.txt')
     $sw = [Diagnostics.Stopwatch]::StartNew()
-    & python scripts/verify_labs.py $e.Filter 2>&1 | Out-File -FilePath $log -Encoding utf8
+    & python scripts/verify_labs.py @($e.Filter) 2>&1 | Out-File -FilePath $log -Encoding utf8
     $sw.Stop()
     $line = Select-String -Path $log -Pattern '^\d+ passed' | Select-Object -Last 1
     $summary = if ($line) { $line.Line } else { 'no summary line: open ' + $log }

@@ -62,6 +62,6 @@ Every written-but-not-run chapter, lesson, level or capstone lists what to check
 
 By counting the `verified:` line in the front matter of every lesson and capstone chapter (2026-12-01). If you run a draft lesson successfully, a pull request that records your date and tool versions in its front matter is welcome.
 
-## What the verifier would do next
+## Verify it yourself
 
-When a machine and time are available, run `python scripts/verify_labs.py <filter>` one track at a time (see [CONTRIBUTING.md](../CONTRIBUTING.md)). Docker labs are temporary: they run under a throwaway project name and always clean up. Install the missing toolchains first (CMake and a C/C++ compiler, the Angular CLI, the Android SDK).
+See [VERIFY.md](VERIFY.md): what the verifier does, one command per not-yet-verified project, which tools are missing, and one script (scripts/verify_unverified.ps1) that runs them all without re-running anything on the verified list above. Ollama and Supabase are left out on purpose.

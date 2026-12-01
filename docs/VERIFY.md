@@ -1,0 +1,137 @@
+# Verify the code yourself (no AI tokens needed)
+
+This page is for running the real verifier on your own computer. It covers only what is **not yet verified** (see [VERIFIED.md](VERIFIED.md)); it never re-runs the lessons that already passed. Ollama and Supabase are left out on purpose.
+
+## What verification does
+
+The verifier is `scripts/verify_labs.py`. For every lab (a lesson's folder under `source/` or `capstones/*/source/`) it reads that lab's `verify.json` and does this:
+
+1. **Copies the lab into a fresh temporary folder** (`code101-...` in your temp directory, deleted afterwards). The repository is never edited and `verified:` lines are never changed.
+2. **Checks the tools.** Every tool named in `requires` (for example `docker`, `node`, `cmake`) must be on your `PATH`. A missing tool makes the lab **UNVERIFIED**, not failed.
+3. **Runs the steps** from `verify.json` once, in order: install or restore packages, build, run the program with a small input, start a server in the background and probe it, run the exercise solution. Each step has an expected exit code and, where the lesson shows output, an expected text.
+4. **Always runs the cleanup** (stop servers, `docker compose -p code101-verify-... down -v --remove-orphans`), even when a step fails.
+5. **Compares the lesson text with the code.** Every expected output must appear in the lesson, and every non-blank line of every file in `code/` must appear in the lesson text. This is the part that catches copy slips.
+6. **Prints one line per lab:** `PASS`, `FAIL` (with the reason) or `UNVERIFIED`, and a total such as `12 passed, 0 static-checked (not run), 1 failed, 0 unverified (missing tools)`.
+
+It is a **smoke test**: it proves the environment works and the code runs once on small input. It is not a unit-test suite, a browser test or a security test. It does not click in a window, sign in with a browser, or measure speed. Anything like that stays marked `[manual]` in the capstone TDDs.
+
+What it **changes on your computer:** it downloads and installs packages into the temporary folder and your normal caches (`npm`, `cargo`, `nuget`, `pip`, vcpkg binary cache, Docker images), and it starts and removes Docker containers. It does not install tools system-wide.
+
+## Before you start
+
+- **Close other stacks.** Capstone and Authentik labs use host ports 8000, 8180, 5432 and 9000. Your own `quicksummary` project also uses 8180 and 9000: stop it first (`docker compose down` in that project) or those labs fail on a port clash.
+- **Start Docker Desktop** and wait until `docker info` works, for the Docker, Databases, Authentik and capstone entries.
+- **Leave the computer alone** for the long ones. Each step has a time limit in `verify.json` (the longest are 90 minutes for a first vcpkg build); the real time depends on downloads.
+- **Run static first** (seconds, free): `python scripts/verify_labs.py --static <filter>`. About 81 labs are known to fail the text-vs-code comparison (the lesson does not show an expected output or a file), so a real run of those labs fails the same way even if the code works. The reason is printed under each `FAIL`.
+
+## The easy way: one script
+
+From the repository root in PowerShell:
+
+```powershell
+.\scripts\verify_unverified.ps1 -List                 # show the plan and any missing tools; runs nothing
+.\scripts\verify_unverified.ps1 -Group light          # languages, Angular, React
+.\scripts\verify_unverified.ps1 -Group docker         # Docker, Databases, Authentik
+.\scripts\verify_unverified.ps1 -Group mobile         # Flutter, Kotlin
+.\scripts\verify_unverified.ps1 -Group capstones      # capstone stacks and apps
+.\scripts\verify_unverified.ps1 -Only c-201,go-201    # chosen entries
+.\scripts\verify_unverified.ps1 -Skip docker-301      # everything except these
+```
+
+It puts Visual Studio's CMake, Ninja, vcpkg and the MSVC environment on `PATH` for the run, runs one filter per entry, writes `verify-logs\<name>.txt` and `verify-logs\SUMMARY.txt`, and carries on after a failure. If Docker is off, the Docker and capstone entries are skipped with a warning.
+
+## The manual way: one command per project
+
+Run from the repository root. Run one command at a time (several filters in one command are OR-ed together). Every command below is the same as one script entry.
+
+### Languages and web
+
+| Project | Command | Needs |
+|---|---|---|
+| C 101 | `python scripts/verify_labs.py source/c/101` | gcc |
+| C 201 | `python scripts/verify_labs.py source/c/201` | gcc, CMake |
+| C++ 101 | `python scripts/verify_labs.py source/cpp/101` | CMake, a C++ compiler |
+| C++ 201 | `python scripts/verify_labs.py source/cpp/201` | CMake, ctest, vcpkg (first build is slow) |
+| C++ 301 | `python scripts/verify_labs.py source/cpp/301` | CMake, ctest, vcpkg |
+| Python 201 | `python scripts/verify_labs.py source/python/201` | Python, uv, Docker |
+| Python 301 | `python scripts/verify_labs.py source/python/301` | Python |
+| C# 201 | `python scripts/verify_labs.py source/csharp/201` | .NET SDK, Docker, curl |
+| C# 301 | `python scripts/verify_labs.py source/csharp/301` | .NET SDK |
+| Go 201 | `python scripts/verify_labs.py source/go/201` | Go, Docker |
+| Go 301 | `python scripts/verify_labs.py source/go/301` | Go, buf, protoc-gen-go, protoc-gen-go-grpc |
+| Rust 201 | `python scripts/verify_labs.py source/rust/201` | Cargo |
+| Rust 301 | `python scripts/verify_labs.py source/rust/301` | Cargo |
+| Web 201 | `python scripts/verify_labs.py source/web/201` | Node, npm, Python, Docker |
+| Web 301 | `python scripts/verify_labs.py source/web/301` | Node, npm, Python |
+| Design Patterns | `python scripts/verify_labs.py source/patterns/` | .NET SDK, Python |
+| System Architecture | `python scripts/verify_labs.py source/architecture/` | nothing |
+| Angular (101, 201, 301) | `python scripts/verify_labs.py source/angular/` | Node, npm |
+| React (101, 201, 301) | `python scripts/verify_labs.py source/react/` | Node, npm, Python |
+| Flutter (101, 201) | `python scripts/verify_labs.py source/flutter/` | Flutter, Dart, Python, Android SDK |
+| Kotlin (101, 201) | `python scripts/verify_labs.py source/kotlin/` | JDK, Android SDK |
+
+### Docker, databases, identity
+
+| Project | Command | Needs |
+|---|---|---|
+| Docker 201 | `python scripts/verify_labs.py source/docker/201` | Docker |
+| Docker 301 | `python scripts/verify_labs.py source/docker/301` | Docker, kubectl, kind, helm, Python |
+| Databases 201 | `python scripts/verify_labs.py source/databases/201` | Docker (port 5432 free) |
+| Databases 301 | `python scripts/verify_labs.py source/databases/301` | Docker (port 5432 free) |
+| Authentik lesson | `python scripts/verify_labs.py source/authentik/` | Docker (port 9000 free) |
+
+### Capstones (not yet verified)
+
+These start Docker stacks and share ports, so run them one after another, never at the same time.
+
+| Capstone | Command | Needs |
+|---|---|---|
+| platform-authentik | `python scripts/verify_labs.py capstones/platform-authentik/` | Docker, Python |
+| backend-monolith | `python scripts/verify_labs.py capstones/backend-monolith/` | Docker, .NET SDK |
+| backend-microservices | `python scripts/verify_labs.py capstones/backend-microservices/` | Docker, .NET SDK |
+| web-angular | `python scripts/verify_labs.py capstones/web-angular/` | Docker, Node, npm, Python |
+| web-react | `python scripts/verify_labs.py capstones/web-react/` | Docker, Node, npm, Python |
+| mobile-flutter | `python scripts/verify_labs.py capstones/mobile-flutter/` | Flutter, Dart, Python, Android SDK |
+| mobile-kotlin | `python scripts/verify_labs.py capstones/mobile-kotlin/` | JDK, Python, Android SDK |
+| desktop-c, chapters 02 to 05 only | `python scripts/verify_labs.py capstones/desktop-c/source/phase-2 capstones/desktop-c/source/phase-3 capstones/desktop-c/source/phase-4 capstones/desktop-c/source/phase-5` | gcc, CMake (chapter 01 already verified) |
+| desktop-cpp, chapters 02 to 04 only | `python scripts/verify_labs.py capstones/desktop-cpp/source/phase-2 capstones/desktop-cpp/source/phase-3 capstones/desktop-cpp/source/phase-4` | CMake, vcpkg, Python (chapters 01 and 05 already verified) |
+
+For the C and C++ capstones the verified chapters stay as they are; that is why these two rows list phases instead of the whole capstone. Run the C and C++ rows from a Visual Studio developer shell, or use the script, which sets that up for you.
+
+## Not included on purpose
+
+- **Already verified, never re-run:** Python, C#, Web, Go, Rust, Docker and Databases at level 101; the `platform`, `backend-python`, `backend-dotnet`, `backend-go` and `backend-rust` capstones; `desktop-c` chapter 01 and `desktop-cpp` chapters 01 and 05 (see [VERIFIED.md](VERIFIED.md)).
+- **Ollama** (those labs are not required) and **Supabase** (`source/supabase/`, `capstones/backend-supabase/`).
+
+## Tools that are missing on this computer
+
+On the computer these notes were written on, these tools were not on `PATH`, so the labs that need them end as **UNVERIFIED** (not failed) until you install them. You may skip any of them.
+
+| Missing tool | Affects | How to get it |
+|---|---|---|
+| `gcc` | C 101, C 201, desktop-c | Install MSYS2 (`winget install MSYS2.MSYS2`), open the "MSYS2 UCRT64" shell, run `pacman -S mingw-w64-ucrt-x86_64-gcc`, then add `C:\msys64\ucrt64\bin` to your `PATH` |
+| `uv` | Python 201 | `winget install astral-sh.uv` |
+| `buf`, `protoc-gen-go`, `protoc-gen-go-grpc` | Go 301 | `go install github.com/bufbuild/buf/cmd/buf@latest`, `go install google.golang.org/protobuf/cmd/protoc-gen-go@latest`, `go install google.golang.org/grpc/cmd/protoc-gen-go-grpc@latest` (make sure `%USERPROFILE%\go\bin` is on `PATH`) |
+| `helm`, `kind` | Docker 301 | `winget install Helm.Helm` and `winget install Kubernetes.kind` |
+| `cmake`, `ctest`, `vcpkg` | C++ 101 to 301, desktop-cpp | Not needed if you use the script: it uses the copies bundled with Visual Studio Build Tools. If vcpkg complains, clone the full repository (`git clone https://github.com/microsoft/vcpkg`) and set `VCPKG_ROOT` to it |
+
+Winget package ids can change: check with `winget search <name>` if one is not found. Open a new terminal after installing so `PATH` refreshes.
+
+## Reading the results
+
+- `PASS` means every step ran and every check matched. `UNVERIFIED` means a tool was missing. `FAIL` prints the reason under the lab: a step that exited wrongly, a missing expected text, or lines of code that the lesson text does not contain.
+- The log of the script run is `verify-logs\<name>.txt` (git-ignored). The summary is `verify-logs\SUMMARY.txt`.
+- A passing run does **not** change any file. To record it, set the lesson's front matter to `verified: <date> on <your OS>, <tool versions>` and remove the draft notice under its title. If you want that done for you from the logs, it is a small job to ask an assistant to do.
+
+## Clean up after a failed or stopped run
+
+The verifier cleans up after itself, but if you press Ctrl+C in the middle:
+
+```powershell
+docker ps -a --filter "name=code101-verify"            # leftover containers
+docker compose ls                                      # leftover compose projects
+docker compose -p <name> down -v --remove-orphans      # remove one project
+docker network ls                                      # look for code101-verify-* and tasksteams-net
+```
+
+Temporary folders named `code101-*` in your temp directory can be deleted by hand.
