@@ -6,6 +6,8 @@ You are never required to finish a track first. The "Recommended before you star
 
 ## Choose a pair
 
+**Then choose a backend shape.** The backends are the same contract in different shapes: a plain service (Python, ASP.NET, Go, Rust), a [modular monolith](backend-monolith/README.md), [microservices](backend-microservices/README.md) or [Supabase](backend-supabase/README.md). Doing the monolith and then the microservices capstone back to back shows the trade-offs.
+
 **Then choose an identity provider.** Every pair works with **Keycloak** (the [platform](platform/README.md) capstone, the default in every client and backend README) **or Authentik** (the [platform-authentik](platform-authentik/README.md) capstone, which switches the same backends and clients over by configuration). Pick one and practise it; the contract and the 18-check conformance script are the same for both. New to Authentik? Read the [Authentik guide](../tutorials/authentik/GUIDE.md) first.
 
 | | Angular (web) | React (web) | Flutter (mobile) | Kotlin + Compose (mobile) |
@@ -14,6 +16,9 @@ You are never required to finish a track first. The "Recommended before you star
 | **ASP.NET Core** | yes | yes | yes | yes |
 | **Go** | yes | yes | yes | yes |
 | **Rust** (Axum) | yes | yes | no | no |
+| **ASP.NET modular monolith** | yes | yes | yes | yes |
+| **ASP.NET microservices** | yes | yes | yes | yes |
+| **Supabase** (Postgres + Edge Functions) | yes | yes | yes | yes |
 
 The mobile capstones target the Python, ASP.NET and Go backends only. The desktop clients ([desktop-c](desktop-c/README.md) and [desktop-cpp](desktop-cpp/README.md)) work with every backend that passes the conformance script. Every pair needs the [platform](platform/README.md) contract, which each capstone README explains how to copy or run.
 
@@ -29,6 +34,9 @@ Examples: ASP.NET + Flutter = [backend-dotnet](backend-dotnet/README.md) then [m
 | [backend-dotnet](backend-dotnet/README.md) | ASP.NET Core service | [C# 101](../tutorials/csharp/101-zero-to-hero) and [201](../tutorials/csharp/201-hero-to-super-hero), optionally [301](../tutorials/csharp/301-super-hero-to-legendary); Databases 101 and 201 |
 | [backend-go](backend-go/README.md) | net/http service | [Go 101](../tutorials/go/101-zero-to-hero) and [201](../tutorials/go/201-hero-to-super-hero), optionally [301](../tutorials/go/301-super-hero-to-legendary); Databases 101 and 201 |
 | [backend-rust](backend-rust/README.md) | Axum service | [Rust 101](../tutorials/rust/101-zero-to-hero) and [201](../tutorials/rust/201-hero-to-super-hero), optionally [301](../tutorials/rust/301-super-hero-to-legendary); Databases 101 and 201 |
+| [backend-supabase](backend-supabase/README.md) | The same contract on Supabase: migrations, RLS, an Edge Function API, token hook | [Supabase 101](../tutorials/supabase/101-zero-to-hero) and [201](../tutorials/supabase/201-hero-to-super-hero); Databases 101 and 201; the [platform](platform/README.md) contract |
+| [backend-monolith](backend-monolith/README.md) | ASP.NET Core modular monolith: module boundaries, outbox, architecture tests | [C# 101](../tutorials/csharp/101-zero-to-hero), [201](../tutorials/csharp/201-hero-to-super-hero) and [301](../tutorials/csharp/301-super-hero-to-legendary); [backend-dotnet](backend-dotnet/README.md) first is a good warm-up |
+| [backend-microservices](backend-microservices/README.md) | ASP.NET Core microservices: YARP gateway, RabbitMQ, outbox/inbox, saga, observability | The monolith capstone, [Docker 201](../tutorials/docker/201-hero-to-super-hero), [Architecture 301](../tutorials/architecture/301-super-hero-to-legendary) |
 | [web-angular](web-angular/README.md) | Angular client | [Web 101](../tutorials/web/101-zero-to-hero); [Angular 101](../tutorials/angular/101-zero-to-hero) and [201](../tutorials/angular/201-hero-to-super-hero); optional depth: [Angular 301](../tutorials/angular/301-super-hero-to-legendary) |
 | [web-react](web-react/README.md) | React client | Web 101; [React 101](../tutorials/react/101-zero-to-hero) and [201](../tutorials/react/201-hero-to-super-hero); optional depth: [React 301](../tutorials/react/301-super-hero-to-legendary) |
 | [mobile-flutter](mobile-flutter/README.md) | Flutter app | [Flutter 101](../tutorials/flutter/101-zero-to-hero) and [201](../tutorials/flutter/201-hero-to-super-hero) |
@@ -56,7 +64,7 @@ Each capstone is done when it meets its own requirements and the shared checks. 
 
 ## Planned
 
-Monolith and microservice capstones and a Supabase backend are planned for later. No dates are promised. Mobile (Flutter and Kotlin) 301 and C and C++ 301 lessons are also planned for later.
+Mobile (Flutter and Kotlin) 301 and C and C++ 301 lessons are also planned for later.
 
 ## Learning paths
 

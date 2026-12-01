@@ -23,7 +23,7 @@ Tick the boxes as you finish lessons. You may learn in **any order** (free choic
 
 Where to start: [START-HERE.md](START-HERE.md). Set-up help: [SETUP.md](SETUP.md).
 
-Lesson counts below were read from the `tutorials/` folders; The Supabase track is not written yet, and C 301 and C++ 301 are still to come.
+Lesson counts below were read from the `tutorials/` folders; The Supabase track is at the end of the tracks list, and C 301 and C++ 301 are still to come.
 
 ## Contents
 
@@ -1016,9 +1016,41 @@ Identity with Authentik is a one-lesson track plus a [guide](../tutorials/authen
 
 Badge when every Authentik 101 lesson in its folder is ticked: **Authentik 101 done**
 
+## Supabase
+
+The Supabase track has 101 and 201 only (no 301 by decision). Lessons are drafts (not run).
+
+### Supabase 101 Zero to Hero
+
+- [ ] [01 What is Supabase, and your first project](../tutorials/supabase/101-zero-to-hero/phase-1-first-project/01-what-is-supabase-and-your-first-project.md)
+- [ ] [02 Tables and the SQL editor](../tutorials/supabase/101-zero-to-hero/phase-1-first-project/02-tables-and-the-sql-editor.md)
+- [ ] [03 Querying with the Data API](../tutorials/supabase/101-zero-to-hero/phase-1-first-project/03-querying-with-the-data-api.md)
+- [ ] [04 Auth: sign up and sign in](../tutorials/supabase/101-zero-to-hero/phase-2-auth-and-security/04-auth-sign-up-and-sign-in.md)
+- [ ] [05 Row Level Security basics](../tutorials/supabase/101-zero-to-hero/phase-2-auth-and-security/05-row-level-security-basics.md)
+- [ ] [06 Storage buckets and policies](../tutorials/supabase/101-zero-to-hero/phase-2-auth-and-security/06-storage-buckets-and-policies.md)
+- [ ] [07 Realtime basics](../tutorials/supabase/101-zero-to-hero/phase-3-realtime-and-app/07-realtime-basics.md)
+- [ ] [08 Project: a task app](../tutorials/supabase/101-zero-to-hero/phase-3-realtime-and-app/08-project-a-task-app.md)
+
+Badge when all are ticked: **Supabase 101 done**
+
+### Supabase 201 Hero to Super Hero
+
+- [ ] [01 Local development with the CLI](../tutorials/supabase/201-hero-to-super-hero/phase-1-local-development-and-migrations/01-local-development-with-the-cli.md)
+- [ ] [02 Migrations and environments](../tutorials/supabase/201-hero-to-super-hero/phase-1-local-development-and-migrations/02-migrations-and-environments.md)
+- [ ] [03 Database functions, triggers and RPC](../tutorials/supabase/201-hero-to-super-hero/phase-1-local-development-and-migrations/03-database-functions-triggers-and-rpc.md)
+- [ ] [04 RLS design patterns and performance](../tutorials/supabase/201-hero-to-super-hero/phase-2-rls-and-auth/04-rls-design-patterns-and-performance.md)
+- [ ] [05 Testing RLS with pgTAP](../tutorials/supabase/201-hero-to-super-hero/phase-2-rls-and-auth/05-testing-rls-with-pgtap.md)
+- [ ] [06 Auth deep dive: JWT claims and hooks](../tutorials/supabase/201-hero-to-super-hero/phase-2-rls-and-auth/06-auth-deep-dive-jwt-claims-and-hooks.md)
+- [ ] [07 Edge Functions](../tutorials/supabase/201-hero-to-super-hero/phase-3-functions-realtime-and-ship/07-edge-functions.md)
+- [ ] [08 Realtime: Presence and Broadcast](../tutorials/supabase/201-hero-to-super-hero/phase-3-functions-realtime-and-ship/08-realtime-presence-and-broadcast.md)
+- [ ] [09 Security and performance checklist](../tutorials/supabase/201-hero-to-super-hero/phase-3-functions-realtime-and-ship/09-security-and-performance-checklist.md)
+- [ ] [10 Project: multi-tenant task board](../tutorials/supabase/201-hero-to-super-hero/phase-3-functions-realtime-and-ship/10-project-multi-tenant-task-board.md)
+
+Badge when all are ticked: **Supabase 201 done**
+
 ## Tracks not written yet
 
-Supabase has no lessons yet, and the Flutter, Kotlin, C and C++ 301 levels are still to come. Client-framework unit-test lessons are deliberately not written. Check [CONTEXT.md](../CONTEXT.md) for the live state.
+The Flutter, Kotlin, C and C++ 301 levels are still to come. Client-framework unit-test lessons are deliberately not written. Check [CONTEXT.md](../CONTEXT.md) for the live state.
 
 ## Capstones
 
@@ -1176,6 +1208,46 @@ Overview: [capstones/desktop-cpp/README.md](../capstones/desktop-cpp/README.md),
 - [ ] [05 Hardening and packaging](../capstones/desktop-cpp/tutorials/phase-5-ship/05-hardening-and-packaging.md)
 
 Badge when all 5 are ticked: **Desktop C++ capstone done**
+
+### Backend on Supabase (backend-supabase)
+
+Overview: [capstones/backend-supabase/README.md](../capstones/backend-supabase/README.md), design: [TDD](../capstones/backend-supabase/TDD.md).
+
+- [ ] [01 The Supabase project, the baseline migration and the seed](../capstones/backend-supabase/tutorials/phase-1-project-and-schema/01-project-and-schema.md)
+- [ ] [02 Auth, the token hook and row level security](../capstones/backend-supabase/tutorials/phase-2-auth-and-rls/02-auth-and-rls.md)
+- [ ] [03 The API core: an Edge Function with Hono, tokens, problem details and teams](../capstones/backend-supabase/tutorials/phase-3-api/03-api-core.md)
+- [ ] [04 The API resources: projects, tasks, comments and the audit log](../capstones/backend-supabase/tutorials/phase-3-api/04-api-resources.md)
+- [ ] [05 Conformance in two token modes and the client switch](../capstones/backend-supabase/tutorials/phase-4-conformance-and-clients/05-conformance-and-clients.md)
+- [ ] [06 Production hardening: secrets, hosting, limits and backups](../capstones/backend-supabase/tutorials/phase-5-production/06-production-hardening.md)
+
+Badge when every chapter is ticked: **Backend on Supabase capstone done**
+
+### Backend as a modular monolith (backend-monolith)
+
+Overview: [capstones/backend-monolith/README.md](../capstones/backend-monolith/README.md), design: [TDD](../capstones/backend-monolith/TDD.md).
+
+- [ ] [01 Skeleton and module layout with architecture tests](../capstones/backend-monolith/tutorials/phase-1-skeleton/01-skeleton-and-modules.md)
+- [ ] [02 Teams module and data ownership](../capstones/backend-monolith/tutorials/phase-2-teams/02-teams-and-data-ownership.md)
+- [ ] [03 Tasks module: ETag, cursors and problem details](../capstones/backend-monolith/tutorials/phase-3-tasks/03-tasks-module.md)
+- [ ] [04 Identity and authorization: Keycloak tokens, policies and team scoping](../capstones/backend-monolith/tutorials/phase-4-identity/04-identity-and-authorization.md)
+- [ ] [05 Events, the outbox and the Notifications module](../capstones/backend-monolith/tutorials/phase-5-events/05-events-and-notifications.md)
+- [ ] [06 Observability, Docker, conformance and the path to microservices](../capstones/backend-monolith/tutorials/phase-6-ship/06-observability-and-ship.md)
+
+Badge when every chapter is ticked: **Backend as a modular monolith capstone done**
+
+### Backend as microservices (backend-microservices)
+
+Overview: [capstones/backend-microservices/README.md](../capstones/backend-microservices/README.md), design: [TDD](../capstones/backend-microservices/TDD.md).
+
+- [ ] [01 Decomposition and the walking skeleton](../capstones/backend-microservices/tutorials/phase-1-decomposition/01-decomposition-and-skeleton.md)
+- [ ] [02 teams-service and its database](../capstones/backend-microservices/tutorials/phase-2-teams-service/02-teams-service.md)
+- [ ] [03 tasks-service: ETag, pagination, problem details](../capstones/backend-microservices/tutorials/phase-3-tasks-service/03-tasks-service.md)
+- [ ] [04 Identity at the edge and between services](../capstones/backend-microservices/tutorials/phase-4-identity/04-identity.md)
+- [ ] [05 Events: broker, outbox, inbox and the notifications-service](../capstones/backend-microservices/tutorials/phase-5-events/05-events-and-notifications.md)
+- [ ] [06 The saga and resilience: deleting a team across services, and surviving a dead dependency](../capstones/backend-microservices/tutorials/phase-6-saga-and-resilience/06-saga-and-resilience.md)
+- [ ] [07 Observability, contract tests, conformance and operating it](../capstones/backend-microservices/tutorials/phase-7-observability-and-operations/07-observability-and-operations.md)
+
+Badge when every chapter is ticked: **Backend as microservices capstone done**
 
 ### Practice capstones (design document only, you write the code)
 

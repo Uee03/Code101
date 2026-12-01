@@ -38,9 +38,10 @@ The numbers in the level columns are lesson counts, counted from the lesson file
 | Design Patterns and SOLID | SOLID, then the classic patterns, then application patterns, smells and refactoring (Python or C#) | 9 | 12 | 10 | [Patterns](patterns/README.md) |
 | System Architecture | Thinking in systems, diagrams (Mermaid, C4, draw.io), decisions, then scale, resilience and evolution | 10 | 10 | 9 | [Architecture](architecture/README.md) |
 | Ollama (local AI) | Run a local model, call its API, embeddings, then structured output, RAG, tool calling and serving | 8 | 9 | 8 | [Ollama](ollama/README.md) |
+| Supabase | Postgres, auth, row-level security, storage and realtime as a hosted or local backend, then migrations, RLS design and tests, Edge Functions | 8 | 10 | not planned | [Supabase](supabase/README.md) |
 | Authentik | Identity with Authentik (an open-source identity provider), in one lesson | 1 | - | - | [Authentik](authentik/README.md) |
 
-"Planned" means the level is not written yet. A dash means the track has no such level. Together the tracks hold 460 lessons (459 in the other tracks plus the Authentik lesson).
+"Planned" means the level is not written yet. A dash means the track has no such level. Together the tracks hold 478 lessons (477 in the other tracks plus the Authentik lesson).
 
 The Authentik track has one lesson: [Authentik zero to hero](authentik/101-zero-to-hero/phase-1-identity-with-authentik/01-authentik-zero-to-hero.md).
 
@@ -48,7 +49,7 @@ The Authentik track has one lesson: [Authentik zero to hero](authentik/101-zero-
 
 These are not written yet. No dates are promised.
 
-- **Supabase:** 101 and 201 later.
+- **Supabase:** written for 101 and 201 only; a 301 is not planned because Databases 301 and Docker 301 cover scaling and operating Postgres.
 - **C 301** and **C++ 301** later.
 - **Flutter 301** and **Kotlin 301** later.
 

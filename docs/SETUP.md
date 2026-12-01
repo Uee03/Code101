@@ -25,6 +25,7 @@ If you are not sure which track to take, read [START-HERE](START-HERE.md) first.
 | Docker | Docker Desktop (with WSL 2 on Windows) |
 | Design Patterns | Python or the .NET SDK (you only need one) |
 | System Architecture | A text editor and a browser; no programming language |
+| Supabase | Docker Desktop, Node.js and the [Supabase CLI](https://supabase.com/docs/guides/local-development/cli/getting-started) (a free hosted project is an alternative for Supabase 101 lesson 01) |
 | Ollama | Ollama; [Ollama 101 lesson 05](../tutorials/ollama/101-zero-to-hero/phase-2-building-with-ollama/05-python-chat-client.md) also uses Python |
 | Authentik | See the [Authentik lesson](../tutorials/authentik/101-zero-to-hero/phase-1-identity-with-authentik/01-authentik-zero-to-hero.md) |
 | A capstone | Docker, Git, and the language or framework of that capstone; see the capstone's README |

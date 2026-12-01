@@ -99,3 +99,10 @@ Each is a design document with a sprint plan, a rubric and stretch goals. You de
 - A capstone applies design in code: [capstones](../../capstones/README.md). Monolith and microservice capstones are planned for later.
 - Data side: [data and DevOps path](data-and-devops.md).
 - Identity side: [identity path](identity.md).
+
+## Step (optional): see the trade-offs in running code
+
+The same Tasks and Teams API, built two ways in C#. Do the monolith first, then the microservices version, and compare using the measurement plans in each README.
+
+- [ ] [backend-monolith: a modular monolith](../../capstones/backend-monolith/README.md)
+- [ ] [backend-microservices: gateway, broker, outbox and saga](../../capstones/backend-microservices/README.md)

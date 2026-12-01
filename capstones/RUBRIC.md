@@ -121,3 +121,7 @@ Write 150 to 300 words in the README, answering:
 5. What would you check first if the app stopped working tomorrow?
 
 Honest gaps are fine; unwritten ones are not.
+
+## Requirement ids of the newer backend capstones
+
+Use the criteria above with these ids: S-xx (backend-supabase), M-xx (backend-monolith), X-xx (backend-microservices) and A-xx (platform-authentik). The conformance target is the same 18 passed, 0 failed.

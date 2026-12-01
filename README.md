@@ -8,8 +8,8 @@ split into phases.
 example ASP.NET + Flutter or Go + React). Start at [docs/START-HERE.md](docs/START-HERE.md) or the
 [capstones](capstones/README.md).
 
-> **Status:** about 520 lessons and capstone chapters across 18 tracks and 11 capstones (plus 10 practice projects) are written.
-> **106 of them have been run and verified** (Level 101 of Python, C#, Web, Go, Rust, Docker and Databases, and the platform plus four backend capstones); everything else is a well-sourced draft that has not been run yet.
+> **Status:** about 560 lessons and capstone chapters across 18 tracks and 15 capstones (plus 10 practice projects) are written.
+> **109 of them have been run and verified** (Level 101 of Python, C#, Web, Go, Rust, Docker and Databases, the platform plus four backend capstones, and three desktop-capstone chapters); everything else is a well-sourced draft that has not been run yet.
 > See [docs/VERIFIED.md](docs/VERIFIED.md) for the exact list, [CONTEXT.md](CONTEXT.md) for live status and [docs/PLAN.md](docs/PLAN.md) for the plan.
 
 ## The three levels
@@ -25,10 +25,10 @@ example ASP.NET + Flutter or Go + React). Start at [docs/START-HERE.md](docs/STA
 Browse them all in [tutorials/](tutorials/README.md).
 
 Python, C#, C, C++, Go, Rust, HTML + CSS + TypeScript, Angular, React, Flutter, Kotlin + Jetpack Compose,
-Databases (PostgreSQL), Docker, Ollama, System Architecture, Design Patterns + SOLID and Authentik.
+Databases (PostgreSQL), Supabase, Docker, Ollama, System Architecture, Design Patterns + SOLID and Authentik.
 **Capstones** combine them into full-stack and desktop projects and teach API craft, identity
 (Keycloak, Authentik) and security as chapters.
-Planned for later: 301 for C, C++, Flutter and Kotlin; Supabase (101 and 201); monolith and microservice capstones.
+Planned for later: 301 for C, C++, Flutter and Kotlin.
 
 ## New here?
 

@@ -90,7 +90,33 @@ The platform capstone puts a real schema, stored functions and a Keycloak contai
 - [ ] [08 Resource management, autoscaling concepts and cost](../../tutorials/docker/301-super-hero-to-legendary/phase-3-operations/08-resources-autoscaling-and-cost.md)
 - [ ] [09 Production readiness - runbooks, backup and restore drills, upgrades and a review](../../tutorials/docker/301-super-hero-to-legendary/phase-3-operations/09-production-readiness.md)
 
-## Step 8 (optional): Ollama, a local AI model
+## Step 8 (optional): Supabase, Postgres as a backend
+
+Supabase builds an API, sign-in, storage and realtime on top of PostgreSQL. Do Databases 101 and 201 first (they are recommended, not required). It runs locally in Docker through the Supabase CLI; see [SETUP](../SETUP.md).
+
+- [ ] [01 What is Supabase, and your first project](../../tutorials/supabase/101-zero-to-hero/phase-1-first-project/01-what-is-supabase-and-your-first-project.md)
+- [ ] [02 Tables and the SQL editor](../../tutorials/supabase/101-zero-to-hero/phase-1-first-project/02-tables-and-the-sql-editor.md)
+- [ ] [03 Querying with the Data API](../../tutorials/supabase/101-zero-to-hero/phase-1-first-project/03-querying-with-the-data-api.md)
+- [ ] [04 Auth: sign up and sign in](../../tutorials/supabase/101-zero-to-hero/phase-2-auth-and-security/04-auth-sign-up-and-sign-in.md)
+- [ ] [05 Row Level Security basics](../../tutorials/supabase/101-zero-to-hero/phase-2-auth-and-security/05-row-level-security-basics.md)
+- [ ] [06 Storage buckets and policies](../../tutorials/supabase/101-zero-to-hero/phase-2-auth-and-security/06-storage-buckets-and-policies.md)
+- [ ] [07 Realtime basics](../../tutorials/supabase/101-zero-to-hero/phase-3-realtime-and-app/07-realtime-basics.md)
+- [ ] [08 Project: a task app](../../tutorials/supabase/101-zero-to-hero/phase-3-realtime-and-app/08-project-a-task-app.md)
+
+- [ ] [01 Local development with the CLI](../../tutorials/supabase/201-hero-to-super-hero/phase-1-local-development-and-migrations/01-local-development-with-the-cli.md)
+- [ ] [02 Migrations and environments](../../tutorials/supabase/201-hero-to-super-hero/phase-1-local-development-and-migrations/02-migrations-and-environments.md)
+- [ ] [03 Database functions, triggers and RPC](../../tutorials/supabase/201-hero-to-super-hero/phase-1-local-development-and-migrations/03-database-functions-triggers-and-rpc.md)
+- [ ] [04 RLS design patterns and performance](../../tutorials/supabase/201-hero-to-super-hero/phase-2-rls-and-auth/04-rls-design-patterns-and-performance.md)
+- [ ] [05 Testing RLS with pgTAP](../../tutorials/supabase/201-hero-to-super-hero/phase-2-rls-and-auth/05-testing-rls-with-pgtap.md)
+- [ ] [06 Auth deep dive: JWT claims and hooks](../../tutorials/supabase/201-hero-to-super-hero/phase-2-rls-and-auth/06-auth-deep-dive-jwt-claims-and-hooks.md)
+- [ ] [07 Edge Functions](../../tutorials/supabase/201-hero-to-super-hero/phase-3-functions-realtime-and-ship/07-edge-functions.md)
+- [ ] [08 Realtime: Presence and Broadcast](../../tutorials/supabase/201-hero-to-super-hero/phase-3-functions-realtime-and-ship/08-realtime-presence-and-broadcast.md)
+- [ ] [09 Security and performance checklist](../../tutorials/supabase/201-hero-to-super-hero/phase-3-functions-realtime-and-ship/09-security-and-performance-checklist.md)
+- [ ] [10 Project: multi-tenant task board](../../tutorials/supabase/201-hero-to-super-hero/phase-3-functions-realtime-and-ship/10-project-multi-tenant-task-board.md)
+
+Then try the [Supabase capstone](../../capstones/backend-supabase/README.md).
+
+## Step 9 (optional): Ollama, a local AI model
 
 Ollama runs natively, not in Docker. The Docker and Databases tracks do not need it, but Databases 301 lesson 09 (pgvector) and Ollama 201 lesson 08 meet in vector search. Ollama 101 takes about 7 h 40 min to 9 h 20 min. For the whole Ollama track, see the [AI path](ai.md).
 

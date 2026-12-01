@@ -14,8 +14,8 @@ The outline below is the **plan**. What is written today:
 | C, C++ | 101 and 201 written. **301 later.** |
 | Flutter, Kotlin | 101 and 201 written. **301 later.** |
 | Authentik | One overall zero-to-hero lesson (a one-lesson track), written instead of a full 101/201/301. |
-| Supabase | **101 and 201 later** (not started); 301 not planned yet. |
-| Capstones | Written: platform, 4 backends, 2 web clients, 2 mobile clients, 2 desktop clients, 10 practice designs. The monolith and microservice capstones (C11, C12) and a Supabase backend are **planned for later**. |
+| Supabase | **101 and 201 written** (not run); no 301 planned (Databases 301 and Docker 301 cover scaling and operating Postgres). |
+| Capstones | Written: platform, platform-authentik, 4 backends, 2 web clients, 2 mobile clients, 2 desktop clients, 10 practice designs. Also written (not run, 2026-12-01): `backend-supabase`, `backend-monolith` and `backend-microservices`. No further capstones are planned right now. |
 | Unit-test lessons for Angular, React, Flutter and Kotlin | **Deliberately not written** (AI assistants generate these easily). Testing is taught for the languages and backends. |
 
 Every level 1 starts with "what is a computer, a program, a terminal" for non-technical learners and
@@ -126,6 +126,6 @@ Security, identity and API craft are chapters of the full-stack capstones (phase
 | Frontend frameworks | Angular, React, Flutter, Compose, Web Foundations |
 | Authentication, Keycloak, Authentik | capstone phase 3 (all capstones), phase 6 for production |
 | Design patterns, SOLID | Design Patterns track, referenced from every 201/301 |
-| Microservices, monoliths | Architecture 301 (written); capstones C11, C12 planned for later |
-| Full stack (frontend + backend + DB + Docker) | The platform, backend and client capstones (written); C11, C12 and the Supabase capstone later |
+| Microservices, monoliths | Architecture 301 (written); capstones `backend-monolith` and `backend-microservices` (written, not run) |
+| Full stack (frontend + backend + DB + Docker) | The platform, backend and client capstones (written); plus `backend-supabase`, `backend-monolith` and `backend-microservices` (written, not run) |
 | C/C++ desktop | C and C++ 101 and 201 (written), 301 later; the desktop-c and desktop-cpp capstones |
