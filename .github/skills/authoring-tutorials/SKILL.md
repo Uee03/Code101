@@ -11,7 +11,7 @@ One lesson = one idea, 15 to 25 minutes, one runnable example, one exercise with
 
 ## Before writing (token discipline)
 
-1. Read `CONTEXT.md`, then `tutorials/<track>/_BRIEF.md` and `_STATE.md`. Do not load `docs/LINKS.md`.
+1. Read `CONTEXT.md`, then `tutorials/<track>/_BRIEF-<level>.md` and `_STATE-<level>.md`. Do not load `docs/LINKS.md`.
 2. Read the previous lesson's *Next lesson* section and the track `GLOSSARY.md` so terms stay consistent.
 3. Use only the Tier 1 and 2 links named in the brief. Confirm version-specific facts against the official docs.
 
@@ -79,4 +79,4 @@ Each best-practice callout ends with `Source: <title> <link>` from a Tier 1 or 2
 ## Done means
 
 Lesson file written, source folder complete, `verify.json` passes, `GLOSSARY.md` updated, one line added
-to the track `_STATE.md`.
+to the track `_STATE-<level>.md`.

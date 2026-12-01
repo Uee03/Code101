@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build Code101 source-pack zips into dist/packs/.
+"""Build Code101 source-pack zips into packs/ (published with the repository).
 
 Usage:
     python scripts/build_packs.py                  # all packs + art library
@@ -7,10 +7,10 @@ Usage:
     python scripts/build_packs.py --list           # show what would be built
 
 Inputs:   source/<track>/<level>/<phase>/...   and   capstones/<Cxx>/source/<phase>/...
-Outputs:  dist/packs/<track>-<level-code>-phase-<n>-<slug>.zip   (one per phase)
-          dist/packs/<track>-<level-code>-all.zip                (every phase of a level)
-          dist/packs/<capstone>-phase-<n>-<slug>.zip, <capstone>-all.zip
-          dist/packs/code101-art-assets.zip                      (whole art library)
+Outputs:  packs/<track>-<level-code>-phase-<n>-<slug>.zip   (one per phase)
+          packs/<track>-<level-code>-all.zip                (every phase of a level)
+          packs/<capstone>-phase-<n>-<slug>.zip, <capstone>-all.zip
+          packs/code101-art-assets.zip                      (whole art library)
 
 Per lesson, art listed in the lesson markdown front matter (assets: [ui/search, ...]) is copied into
 <lesson>/assets/ inside the zip, together with the CC0 license.
@@ -23,15 +23,24 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-DIST = ROOT / "dist" / "packs"
+DIST = ROOT / "packs"
 ART = ROOT / "assets" / "art"
-EXCLUDE = {"node_modules", "bin", "obj", ".venv", "__pycache__", "dist", ".pytest_cache", ".mypy_cache", ".git"}
+EXCLUDE = {"node_modules", "bin", "obj", "target", "build", "dist", "packs", ".gradle", ".dart_tool", ".next", ".vs", ".idea", "vcpkg_installed", ".venv", "venv", "__pycache__", ".pytest_cache", ".mypy_cache", ".ruff_cache", ".git"}
+EXCLUDE_FILES = {".env", ".DS_Store", "Thumbs.db"}
+FIXED_TIME = (2026, 1, 1, 0, 0, 0)  # constant so rebuilding unchanged sources gives identical zips (clean git diffs)
 LEVEL_CODE = {"101-zero-to-hero": "101", "201-hero-to-super-hero": "201", "301-super-hero-to-legendary": "301"}
+
+
+def write_file(zf: zipfile.ZipFile, src: Path, arcname: str) -> None:
+    info = zipfile.ZipInfo(arcname, FIXED_TIME)
+    info.compress_type = zipfile.ZIP_DEFLATED
+    info.external_attr = 0o644 << 16
+    zf.writestr(info, src.read_bytes())
 
 
 def files_under(folder: Path):
     for p in sorted(folder.rglob("*")):
-        if p.is_file() and not (EXCLUDE & set(p.relative_to(folder).parts)):
+        if p.is_file() and p.name not in EXCLUDE_FILES and not p.name.endswith(".log") and not (EXCLUDE & set(p.relative_to(folder).parts)):
             yield p
 
 
@@ -57,19 +66,19 @@ def lesson_md_for(lesson: Path) -> Path:
 def add_phase(zf: zipfile.ZipFile, phase: Path, prefix: str) -> int:
     n = 0
     for f in files_under(phase):
-        zf.write(f, f"{prefix}/{f.relative_to(phase).as_posix()}")
+        write_file(zf, f, f"{prefix}/{f.relative_to(phase).as_posix()}")
         n += 1
     uses_art = False
     for lesson in sorted(p for p in phase.iterdir() if p.is_dir()):
         for name in front_matter_assets(lesson_md_for(lesson)):
             icon = ART / "icons" / f"{name}.svg"
             if icon.exists():
-                zf.write(icon, f"{prefix}/{lesson.name}/assets/icons/{name}.svg")
+                write_file(zf, icon, f"{prefix}/{lesson.name}/assets/icons/{name}.svg")
                 uses_art = True
             else:
                 print(f"  WARNING: art not found: {name} (lesson {lesson.name})")
     if uses_art:
-        zf.write(ART / "LICENSE-ICONS-CC0.txt", f"{prefix}/LICENSE-ICONS-CC0.txt")
+        write_file(zf, ART / "LICENSE-ICONS-CC0.txt", f"{prefix}/LICENSE-ICONS-CC0.txt")
     return n
 
 
@@ -124,7 +133,7 @@ def main() -> int:
         if not args and ART.exists():
             with zipfile.ZipFile(DIST / "code101-art-assets.zip", "w", zipfile.ZIP_DEFLATED) as zf:
                 for f in files_under(ART):
-                    zf.write(f, f"code101-art-assets/{f.relative_to(ART).as_posix()}")
+                    write_file(zf, f, f"code101-art-assets/{f.relative_to(ART).as_posix()}")
             print("built code101-art-assets.zip")
     return 0
 

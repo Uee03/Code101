@@ -25,5 +25,5 @@ Stack-specific skills live in `F:\Projects\Git\Claude\AgenticAssisstance\templat
 - Source packs are split into phases (`source/<track>/<level>/phase-<n>-<slug>/`); build with `python scripts/build_packs.py`.
 - Security, identity and API craft are taught inside capstones, not as separate tracks.
 - Art comes from `assets/art` only (CC0 icons); never add proprietary Art-repo packs.
-- Token discipline: read `CONTEXT.md`, then the track `_BRIEF.md` and `_STATE.md`; search, then view line ranges; do not reload `docs/LINKS.md`.
+- Token discipline: read `CONTEXT.md`, then the track `_BRIEF-<level>.md` and `_STATE-<level>.md`; search, then view line ranges; do not reload `docs/LINKS.md`.
 - After two failed fixes, stop and report; update `CONTEXT.md` at the end of every block.

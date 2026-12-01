@@ -14,3 +14,12 @@ Thumbs.db
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
+
+# build output and local state created by running lessons
+.gradle/
+.dart_tool/
+.idea/
+target/
+vcpkg_installed/
+local.properties
+.scratch*/

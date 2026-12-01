@@ -18,7 +18,7 @@ every step, run every command, attempt every exercise before opening its solutio
 
 ## Procedure
 
-1. Read the track `_BRIEF.md`, then lessons in order. Do not read ahead: a term used before it is defined is a finding.
+1. Read the track `_BRIEF-<level>.md`, then lessons in order. Do not read ahead: a term used before it is defined is a finding.
 2. For each lesson record time taken, every point of friction, and the exact line. Keep the log terse.
 3. Write `reviews/<track>-<level>.md`:
 
@@ -34,4 +34,4 @@ Types: blocked, wrong, unclear, missing-prerequisite, undefined-term, too-long, 
 ## Pass criteria
 
 All labs run; no blocked lessons; no undefined terms; every exercise solvable from the lesson alone;
-the senior pass finds no unsafe or outdated advice. Set `_STATE.md` status to `simulated`.
+the senior pass finds no unsafe or outdated advice. Set `_STATE-<level>.md` status to `simulated`.

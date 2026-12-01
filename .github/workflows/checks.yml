@@ -1,0 +1,49 @@
+name: Checks
+
+# Nothing here runs lesson code. It checks links and compares lesson text with the source files.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "0 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  markdown-links:
+    name: Relative Markdown links
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python scripts/check_md_links.py
+
+  lesson-text-matches-code:
+    name: Lesson text matches code (static)
+    runs-on: ubuntu-latest
+    # Informational until the first full static pass is clean; remove continue-on-error then.
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python scripts/verify_labs.py --static
+
+  external-links:
+    name: External links in docs/LINKS.md
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    # Some sites answer 403 to scripts; read the report before treating a link as dead.
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python scripts/check_links.py

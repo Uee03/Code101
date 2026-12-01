@@ -7,7 +7,7 @@ Read before writing any lesson. Each rule exists because a real reader would hav
    before the step that uses `code .`. Never use a word (terminal, `>>>`, `exit()`, PATH) before the step that explains it.
 2. **Every term in a "New terms" list is defined in the text** (one sentence each) and added to the track `GLOSSARY.md`.
 3. **Exercises use only what the lesson taught.** If the starter nests calls, the steps must have shown nesting first.
-4. **No forward promises without a lesson number** ("lesson 09 covers errors") and the target lesson must exist in `_BRIEF.md`.
+4. **No forward promises without a lesson number** ("lesson 09 covers errors") and the target lesson must exist in `_BRIEF-<level>.md`.
 
 ## Logistics a first-timer cannot guess
 5. Say exactly **where** a file goes and **which folder** the terminal must be in. Tell how to know the current folder (the text before `>` or `$`)
@@ -51,7 +51,7 @@ The only check allowed is the static one, which executes nothing:
 python scripts\verify_labs.py --static <filter>     # lesson text must contain every code line and expected output; verify.json must parse
 ```
 
-- Still write a `verify.json` for every lesson so it can be run later; set front matter `verified: not yet run` and `_STATE.md` status `written (not run)`.
+- Still write a `verify.json` for every lesson so it can be run later; set front matter `verified: not yet run` and `_STATE-<level>.md` status `written (not run)`.
 - Never invent output you cannot derive from the code. When unsure, show the output with the note "expected output, not yet run" and prefer deterministic programs.
 - Never paste "real captured" error text you did not capture: for Common mistakes use only error messages you know exactly from official docs or earlier verified lessons,
   and mark others "typical message".

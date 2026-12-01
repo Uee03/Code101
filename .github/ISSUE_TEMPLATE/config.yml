@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Ask a question or share what you built
+    url: https://github.com/Uee03/Code101/discussions
+    about: Use Discussions for questions, ideas and help from other learners.
+  - name: Fix a problem on your computer first
+    url: https://github.com/Uee03/Code101/blob/main/docs/TROUBLESHOOTING.md
+    about: Command not found, port already in use, Docker not running and other common problems are explained here.

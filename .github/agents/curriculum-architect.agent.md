@@ -15,8 +15,8 @@ You design learning paths. You never write lesson text or code.
 
 ## Approach
 
-1. Read `CONTEXT.md`, `docs/CURRICULUM.md` (only the track section), and the track `_BRIEF.md` if it exists.
-2. Produce or update `tutorials/<track>/_BRIEF.md` content in your reply (one page): audience, phases (see the
+1. Read `CONTEXT.md`, `docs/CURRICULUM.md` (only the track section), and the track `_BRIEF-<level>.md` if it exists.
+2. Produce or update `tutorials/<track>/_BRIEF-<level>.md` content in your reply (one page): audience, phases (see the
    `source-packs` skill), lesson list with a one-line goal and time each, version pins checked against official docs, up to 10 source links.
 3. Check: each lesson teaches one idea; no lesson uses a term or tool from a later lesson; every phase ends in something that runs; the level fits the voice rules in `authoring-tutorials`.
 4. List risks (missing toolchain, fast-changing version) and stop for approval.

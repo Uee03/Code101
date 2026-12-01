@@ -1,0 +1,86 @@
+name: Lesson problem
+description: A step in a lesson, a source file or a capstone does not work or does not match the text.
+title: "[Lesson problem] <lesson path>: <short summary>"
+labels: ["lesson-problem", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you. Most lessons are drafts that were written without being run, so reports like this are how they get fixed.
+        First check [docs/TROUBLESHOOTING.md](https://github.com/Uee03/Code101/blob/main/docs/TROUBLESHOOTING.md). Do **not** paste passwords, tokens or real keys. Security problems go through the private "Report a vulnerability" button, not here.
+  - type: input
+    id: lesson-path
+    attributes:
+      label: Lesson path and step
+      description: The file path of the lesson (or capstone chapter) and the step number.
+      placeholder: tutorials/python/101-zero-to-hero/phase-1-foundations/01-hello-python.md, Step 3
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options:
+        - Windows 11
+        - Windows 10
+        - macOS
+        - Linux (Debian or Ubuntu)
+        - Linux (other)
+        - Windows with WSL 2
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: os-version
+    attributes:
+      label: OS version and shell
+      description: For example "Windows 11 24H2, PowerShell 7", "macOS 15, zsh", "Ubuntu 24.04, bash".
+    validations:
+      required: true
+  - type: textarea
+    id: versions
+    attributes:
+      label: Tool versions
+      description: The output of the version commands the lesson uses, for example `python --version`, `dotnet --version`, `node --version`, `docker --version`.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: what-you-did
+    attributes:
+      label: What you did
+      description: The exact command you typed, the folder you ran it in, and the steps before it.
+      placeholder: |
+        Folder: C:\Users\me\code101\lesson01
+        Command: python hello.py
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What the lesson said you should see
+      description: Copy the expected output or the sentence from the lesson.
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What you actually saw
+      description: Paste the exact text (not a screenshot) and remove anything private.
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Extra output or logs (optional)
+      description: Longer logs, for example `docker compose logs` output.
+      render: text
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before you send
+      options:
+        - label: I read docs/TROUBLESHOOTING.md and it did not solve this.
+          required: true
+        - label: I removed passwords, tokens and personal data from what I pasted.
+          required: true

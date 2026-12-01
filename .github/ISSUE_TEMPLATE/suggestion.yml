@@ -1,0 +1,55 @@
+name: Suggestion
+description: Suggest a new lesson, a topic, a clearer explanation or another improvement.
+title: "[Suggestion] <short summary>"
+labels: ["suggestion"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Ideas are welcome. Free-choice learning is a goal of Code101: any track in any order, and any backend with any client. Check [CONTEXT.md](https://github.com/Uee03/Code101/blob/main/CONTEXT.md) first to see what is planned or deliberately left out.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What kind of suggestion is it?
+      options:
+        - New lesson or topic
+        - Clearer explanation of an existing lesson
+        - Better exercise or example
+        - New capstone or practice project
+        - Documentation or tooling
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: Where does it belong?
+      description: A track and level (for example "Python 201") or a lesson path. Write "new" if it is a new track.
+      placeholder: tutorials/python/201-hero-to-super-hero
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea
+      description: What should change or be added?
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why it helps learners
+      description: Who gets stuck today, and what would they be able to do afterwards?
+    validations:
+      required: true
+  - type: textarea
+    id: sources
+    attributes:
+      label: Sources (optional)
+      description: Links to official documentation that support the idea.
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Contributing
+      options:
+        - label: I would like to write this myself (see CONTRIBUTING.md).

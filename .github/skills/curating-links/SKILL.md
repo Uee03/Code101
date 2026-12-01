@@ -18,5 +18,5 @@ description: 'Tiers, checks and prunes the source links for Code101 using docs/L
 
 1. Decide the tier; no tier, no entry. Record topic, URL, status, and which track and level it feeds in `docs/LINKS.md`.
 2. Run `python scripts/check_links.py` (all) or `python scripts/check_links.py --track python`. 403 from a script means the site blocks bots: open it in a browser before citing. Replace dead links with a Tier 1 equivalent or an archive link.
-3. Each track `_BRIEF.md` copies only its own links (maximum 10). Authors never load `docs/LINKS.md`.
+3. Each track `_BRIEF-<level>.md` copies only its own links (maximum 10). Authors never load `docs/LINKS.md`.
 4. Prefer official docs of the exact version being taught over any article.

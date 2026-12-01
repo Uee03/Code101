@@ -15,7 +15,7 @@ A lesson is `verified` only when `python scripts/verify_labs.py <path>` prints P
 2. The exit code, `expect_stdout` (exact, after normalising line ends) and `expect_contains` match.
 3. Every expected output also appears in the lesson markdown, so the "Expected output" shown to learners is real.
 4. Every non-blank line of every text file in `code/` appears in the lesson markdown, so lesson and source agree.
-5. Missing tools give **UNVERIFIED** (not a pass): install the tool, or record it in `_STATE.md`.
+5. Missing tools give **UNVERIFIED** (not a pass): install the tool, or record it in `_STATE-<level>.md`.
 
 ## Verification scope (user rule): smoke test only
 

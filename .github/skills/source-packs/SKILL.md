@@ -34,9 +34,9 @@ Capstones: `capstones/Cxx-name/{README.md, tutorials/, source/phase-<n>-<slug>/}
 capstone phase pack contains the **full project at the end of that phase**, so a learner can start at
 any phase.
 
-## Zips (built, never committed)
+## Zips (built by the script, published in `packs/`)
 
-`python scripts/build_packs.py` writes to `dist/packs/`:
+`python scripts/build_packs.py` writes to `packs/`, which is committed so learners can download a ready-made zip. Rebuild and commit `packs/` whenever files under `source/` or `capstones/*/source/` change (the GitHub workflow `.github/workflows/build-packs.yml` does it on pushes to `main`). The zips are deterministic (fixed timestamps), so unchanged sources give identical files and clean diffs.
 
 | Zip | Contains |
 |-----|----------|
@@ -44,7 +44,7 @@ any phase.
 | `<track>-<level>-all.zip` | all phases of the level |
 | `code101-art-assets.zip` | the complete `assets/art` library |
 
-The script excludes `node_modules`, `bin`, `obj`, `.venv`, `__pycache__`, `dist`, and copies only the art
+The script excludes build output and local state (`node_modules`, `bin`, `obj`, `target`, `build`, `.gradle`, `.dart_tool`, `.venv`, `__pycache__`, `dist`, `.env`, logs), and copies only the art
 listed in each lesson's front matter (`assets:`) into that lesson's `assets/` folder inside the zip.
 
 ## Rules
