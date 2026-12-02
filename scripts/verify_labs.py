@@ -55,7 +55,7 @@ TEXT_EXT = {".py", ".cs", ".c", ".h", ".cpp", ".hpp", ".go", ".rs", ".ts", ".tsx
             ".mod", ".sum", ".conf", ".dockerignore", ".gitignore", ".xml", ".props", ".sln", ".slnx",
             ".proto", ".mmd", ".drawio", ".kts", ".gradle", ".properties", ".ini", ".cfg", ".lock", ".tf", ".service", ".mjs", ".cjs", ".vue", ".scss", ".gitattributes"}
 TEXT_NAMES = {"Dockerfile", "Makefile", "Caddyfile", ".gitignore", ".dockerignore", ".editorconfig", ".gitattributes", ".env.example", "Jenkinsfile", "Containerfile"}
-IGNORE_DIRS = {"__pycache__", "node_modules", "bin", "obj", ".venv", ".pytest_cache", ".mypy_cache", "target", ".angular"}
+IGNORE_DIRS = {"__pycache__", "node_modules", "bin", "obj", ".venv", ".pytest_cache", ".mypy_cache", "target", ".angular", ".gradle", ".dart_tool"}
 STATIC_ONLY = False
 
 
