@@ -22,6 +22,7 @@ verify.json (in each lesson folder):
   ],
   "skip_lesson_check": ["code/data.csv"]       # files not expected verbatim in the lesson text
   "exclusive": "tasksteams"                    # optional: named cross-process lock; labs sharing host ports (8000, 8180, 5432) must use the same name
+  "ports": [5434]                              # optional: host ports the lab binds; busy => UNVERIFIED (names the Docker container holding it)
 }
 
 Placeholders: {python} = the interpreter running this script; {project} = a throwaway Docker Compose project name
@@ -41,13 +42,13 @@ import re
 import shutil
 import subprocess
 import sys
-import tempfile
 import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 ROOT = Path(__file__).resolve().parent.parent
 SOURCE = ROOT / "source"
+WORK_BASE = ROOT / ".scratch-verify"  # git-ignored (.scratch*/)
 CAPSTONES = ROOT / "capstones"
 TEXT_EXT = {".py", ".cs", ".c", ".h", ".cpp", ".hpp", ".go", ".rs", ".ts", ".tsx", ".js", ".html", ".css",
             ".sql", ".dart", ".kt", ".yml", ".yaml", ".toml", ".txt", ".md", ".json", ".sh", ".ps1", ".csproj", ".env", ".example",
@@ -71,8 +72,61 @@ def refresh_windows_path() -> None:
                 value, _ = winreg.QueryValueEx(key, "Path")
                 parts.append(os.path.expandvars(value))
         os.environ["PATH"] = ";".join(parts + [os.environ.get("PATH", "")])
+        # Variables set after this terminal opened (for example VCPKG_ROOT) are missing too.
+        for hive, sub in ((winreg.HKEY_LOCAL_MACHINE, r"SYSTEM\CurrentControlSet\Control\Session Manager\Environment"),
+                          (winreg.HKEY_CURRENT_USER, "Environment")):
+            with winreg.OpenKey(hive, sub) as key:
+                index = 0
+                while True:
+                    try:
+                        name, value, _ = winreg.EnumValue(key, index)
+                    except OSError:
+                        break
+                    index += 1
+                    if name.upper() != "PATH" and isinstance(value, str) and name not in os.environ:
+                        os.environ[name] = os.path.expandvars(value)
     except OSError:
         pass
+
+
+TOOLS_DIR = ROOT / ".tools"  # git-ignored; small helper tools installed for verification only
+GO_TOOLS = {
+    "buf": "github.com/bufbuild/buf/cmd/buf@latest",
+    "protoc-gen-go": "google.golang.org/protobuf/cmd/protoc-gen-go@latest",
+    "protoc-gen-go-grpc": "google.golang.org/grpc/cmd/protoc-gen-go-grpc@latest",
+    "kind": "sigs.k8s.io/kind@latest",
+    "helm": "helm.sh/helm/v4/cmd/helm@latest",
+}
+
+
+def add_project_tools_to_path() -> None:
+    """Make tools installed by this script (or by `go install`) findable without editing the system PATH."""
+    extra = [TOOLS_DIR / "bin", TOOLS_DIR / "venv" / ("Scripts" if os.name == "nt" else "bin")]
+    gopath = os.environ.get("GOPATH") or str(Path.home() / "go")
+    extra.append(Path(gopath) / "bin")
+    existing = os.environ.get("PATH", "").split(os.pathsep)
+    add = [str(p) for p in extra if p.is_dir() and str(p) not in existing]
+    if add:
+        os.environ["PATH"] = os.pathsep.join(add + [os.environ.get("PATH", "")])
+
+
+def install_missing_tool(tool: str) -> bool:
+    """Install uv (into a venv) or a Go tool into .tools. Returns True when the tool can be found afterwards."""
+    if tool == "uv":
+        venv = TOOLS_DIR / "venv"
+        if not venv.exists():
+            subprocess.run([sys.executable, "-m", "venv", str(venv)], check=False, capture_output=True)
+        python = venv / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
+        subprocess.run([str(python), "-m", "pip", "install", "--quiet", "--disable-pip-version-check", "uv"], check=False, capture_output=True)
+    elif tool in GO_TOOLS and shutil.which("go"):
+        (TOOLS_DIR / "bin").mkdir(parents=True, exist_ok=True)
+        print(f"    installing {tool} into .tools/bin (go install) ...", flush=True)
+        subprocess.run(["go", "install", GO_TOOLS[tool]], check=False, capture_output=True,
+                       env=dict(os.environ, GOBIN=str(TOOLS_DIR / "bin")))
+    else:
+        return False
+    add_project_tools_to_path()
+    return shutil.which(tool) is not None
 
 
 def norm(text: str) -> str:
@@ -113,6 +167,12 @@ def copy_clean(lesson: Path, dest: Path) -> None:
     def ignore(_dir: str, names: list[str]) -> set[str]:
         return {n for n in names if n in IGNORE_DIRS}
     shutil.copytree(lesson, dest, ignore=ignore)
+    # Steps that overlay exercise/solution onto code/ copy files with their old modification times (copytree, copy_directory),
+    # and build tools then think nothing changed and reuse the old build. A future time makes the overlaid files look newer.
+    future = time.time() + 3600
+    for path in (dest / "exercise").rglob("*"):
+        if path.is_file():
+            os.utime(path, (future, future))
 
 
 def project_name(workdir: Path) -> str:
@@ -133,10 +193,17 @@ def run_step_once(step: dict, workdir: Path, background: list[subprocess.Popen])
     cmd = step["cmd"].replace("{python}", f'"{sys.executable}"').replace("{project}", project_name(workdir))
     cwd = workdir / step.get("cwd", ".")
     env = dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONUTF8="1", NO_COLOR="1")
+    # Lessons must not inherit stack settings exported in your terminal (for example POSTGRES_PORT from docs/STACK.md):
+    # a variable in the environment overrides the lesson's own .env file in Docker Compose.
+    for leaked in ("POSTGRES_PORT", "POSTGRES_USER", "POSTGRES_PASSWORD", "POSTGRES_DB", "COMPOSE_PROJECT_NAME", "COMPOSE_FILE"):
+        env.pop(leaked, None)
     name = step.get("name", cmd)
     if step.get("bg"):
-        proc = subprocess.Popen(cmd, cwd=cwd, shell=True, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+        # Output goes to a log next to the work folder so a later failed step can show why the server did not answer.
+        log = open(workdir.parent / f"bg-{len(background)}-{re.sub(r'[^a-z0-9]+', '-', name.lower())}.log", "wb")
+        proc = subprocess.Popen(cmd, cwd=cwd, shell=True, env=env, stdout=log, stderr=subprocess.STDOUT,
                                 stdin=subprocess.DEVNULL)
+        log.close()
         background.append(proc)
         time.sleep(step.get("wait", 2))
         return [f"{name}: background process exited early with code {proc.returncode}"] if proc.poll() is not None else []
@@ -198,6 +265,23 @@ def check_lesson_text(lesson: Path, spec: dict, steps: list[dict]) -> list[str]:
     return errors
 
 
+def port_holder(port: int) -> str:
+    """Return a description of what listens on 127.0.0.1:port, or an empty string when it is free."""
+    import socket
+    with socket.socket() as probe:
+        probe.settimeout(0.5)
+        if probe.connect_ex(("127.0.0.1", port)) != 0:
+            return ""
+    try:
+        listing = subprocess.run(["docker", "ps", "--format", "{{.Names}}|{{.Ports}}"], capture_output=True, text=True, timeout=20).stdout
+        for line in listing.splitlines():
+            if f":{port}->" in line:
+                return "Docker container " + line.split("|")[0]
+    except (OSError, subprocess.SubprocessError):
+        pass
+    return "another program"
+
+
 def verify(lesson: Path) -> tuple[str, list[str]]:
     spec = json.loads((lesson / "verify.json").read_text(encoding="utf-8"))
     if STATIC_ONLY:
@@ -205,8 +289,12 @@ def verify(lesson: Path) -> tuple[str, list[str]]:
         errors = check_lesson_text(lesson, spec, spec.get("steps", []))
         return ("FAIL" if errors else "STATIC"), errors
     for tool in spec.get("requires", []):
-        if tool != "python" and shutil.which(tool) is None:
+        if tool != "python" and shutil.which(tool) is None and not install_missing_tool(tool):
             return "UNVERIFIED", [f"tool not installed: {tool}"]
+    for port in spec.get("ports", []):
+        holder = port_holder(port)
+        if holder:
+            return "UNVERIFIED", [f"host port {port} is in use ({holder}); stop it and run this lesson again"]
     exclusive = spec.get("exclusive")
     if exclusive:
         from stack_lock import stack_lock
@@ -218,8 +306,16 @@ def verify(lesson: Path) -> tuple[str, list[str]]:
 def _verify_locked(lesson: Path, spec: dict) -> tuple[str, list[str]]:
     errors: list[str] = []
     background: list[subprocess.Popen] = []
-    with tempfile.TemporaryDirectory(prefix="code101-") as tmp:
-        work = Path(tmp) / lesson.name
+    # On Windows the MSVC PDB server (mspdbsrv) can keep the build folder open for a while after the build.
+    # The work folder is not under the OS temp folder: MSBuild does not track changes reliably there (warning MSB8029),
+    # so a header changed by the "overlay the exercise solution" step would not be rebuilt.
+    WORK_BASE.mkdir(exist_ok=True)
+    # Not tempfile.TemporaryDirectory: on Windows it creates the folder with an owner-only ACL, and Docker Desktop
+    # then cannot bind-mount files from it ("Access is denied").
+    run_dir = WORK_BASE / f"code101-{os.urandom(4).hex()}"
+    run_dir.mkdir()
+    try:
+        work = run_dir / lesson.name
         copy_clean(lesson, work)
         try:
             for step in spec["steps"]:
@@ -227,10 +323,16 @@ def _verify_locked(lesson: Path, spec: dict) -> tuple[str, list[str]]:
         finally:
             for proc in background:
                 kill_tree(proc)
+            if errors:
+                for log in sorted(run_dir.glob("bg-*.log")):
+                    tail = log.read_text(encoding="utf-8", errors="replace").strip().splitlines()[-15:]
+                    errors.append(f"background output {log.name}:\n" + "\n".join(tail))
             for step in spec.get("cleanup", []):
                 cleanup_errors = run_step(step, work, background)
                 if cleanup_errors:
                     errors += [f"CLEANUP FAILED: {e}" for e in cleanup_errors]
+    finally:
+        shutil.rmtree(run_dir, ignore_errors=True)
     errors += check_lesson_text(lesson, spec, spec["steps"])
     return ("FAIL" if errors else "PASS"), errors
 
@@ -238,6 +340,7 @@ def _verify_locked(lesson: Path, spec: dict) -> tuple[str, list[str]]:
 def main() -> int:
     global STATIC_ONLY
     refresh_windows_path()
+    add_project_tools_to_path()
     args = [a for a in sys.argv[1:] if a != "--static"]
     STATIC_ONLY = "--static" in sys.argv[1:]
     lessons = find_lessons(args)

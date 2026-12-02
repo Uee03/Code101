@@ -105,7 +105,7 @@ For `desktop-cpp` the verified chapters (01 and 05) stay as they are; that is wh
 
 ## Tools that were missing on this computer
 
-These tools were not on `PATH` when these notes were written. A lab whose tool is missing ends as **UNVERIFIED** (not failed). The script installs most of them **temporarily** for you.
+These tools were not on `PATH` when these notes were written. **You do not need to install them by hand any more:** `python scripts/verify_labs.py` (and the runner script) now look in the project's `.tools` folder and in Go's `bin` folder, and when a lab needs `uv`, `buf`, `protoc-gen-go`, `protoc-gen-go-grpc`, `kind` or `helm` and it is missing, they install it into `.tools` first (a minute or two the first time; needs Python and, for the Go tools, Go). A lab ends as **UNVERIFIED** only if that install fails or the tool is not one of these. `.tools` is git-ignored; delete it any time with `Remove-Item .tools -Recurse -Force`. The table shows what is installed and how to do it by hand.
 
 | Missing tool | Affects | What the script does | Do it by hand |
 |---|---|---|---|
@@ -114,7 +114,7 @@ These tools were not on `PATH` when these notes were written. A lab whose tool i
 | `kind`, `helm` | Docker 301 | `go install` into `.tools\bin` | `go install sigs.k8s.io/kind@latest` and `go install helm.sh/helm/v4/cmd/helm@latest` (same `GOBIN` and `PATH` as above). Or system-wide: `winget install Kubernetes.kind` and `winget install Helm.Helm` |
 | `cmake`, `ctest`, `vcpkg`, MSVC | C++ 101 to 301, desktop-cpp | Puts the copies bundled with Visual Studio Build Tools on `PATH` and loads the MSVC environment for the run | Open a "Developer PowerShell for VS", or run the script. If vcpkg complains, clone the full repository (`git clone https://github.com/microsoft/vcpkg`) and set `VCPKG_ROOT` to it |
 
-The installs above were tried on this computer (uv 0.13.11, buf 1.75.0, kind 0.33.0, helm 4.3). The whole folder `.tools` is deleted when the script finishes; add `-KeepTools` to keep it for the next run, or `-NoTools` to skip installing. `.tools` is git-ignored.
+The installs above were tried on this computer (uv 0.13.11, buf 1.75.0, kind 0.33.0, helm 4.3). The runner script deletes `.tools` when it finishes (add `-KeepTools` to keep it, or `-NoTools` to skip installing); a plain `python scripts/verify_labs.py ...` command keeps it, so the next run is faster.
 
 ### Why the C labs are skipped
 
