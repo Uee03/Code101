@@ -3,6 +3,9 @@
     "dotnet",
     "docker"
   ],
+  "ports": [
+    5434
+  ],
   "steps": [
     {
       "name": "env-file",

@@ -258,7 +258,7 @@ Start the API with the environment set to Development:
 
 **Folder: `~/code101/csharp201/lesson10` (terminal 1)**
 ```powershell
-dotnet run --project . --urls http://localhost:5081 --environment Development
+dotnet run --project . --urls http://localhost:5081 -- --environment Development
 ```
 In a second terminal in the same folder, ask for three tokens and keep them in variables:
 
@@ -393,7 +393,7 @@ Typical messages; wording can differ.
 
 | Symptom or error text | Cause | Fix |
 |---|---|---|
-| `404` from `POST /dev/token` | The app runs in Production (the default for `dotnet run` without a launch profile). | Add `--environment Development`. |
+| `404` from `POST /dev/token` | The app runs in Production (the default for `dotnet run` without a launch profile), or `dotnet run` itself took `--environment` (it has its own `-e` option in recent SDKs) instead of passing it to the app. | Put the app's arguments after a lone `--`: `dotnet run --project . --urls http://localhost:5081 -- --environment Development`. |
 | `401` with `WWW-Authenticate: Bearer error="invalid_token", error_description="The signature key was not found"` (typical message) | The app was restarted after the token was issued; the random key changed. | Request a fresh token. |
 | `401` with `error_description="The audience '...' is invalid"` (typical message) | The token's `aud` differs from `ValidAudience`. | Issue and validate with the same audience string. |
 | `401` with `error_description="The token expired at ..."` (typical message) | Older than 15 minutes (plus the 30 s skew). | Request a new token. |

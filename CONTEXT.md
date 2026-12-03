@@ -39,8 +39,8 @@ unzippable source packs. Tutorial tooling is in `.github/`; stack agents/skills 
 - Link check: 107 of 141 URLs return 200; 32 are 403 (sites blocking scripts, mostly Medium) and 2 timed out.
 - Machine (Windows): has Python 3.15.2, .NET 11.0.100, Node 26.13.1, npm 11.20.0, Flutter 3.50.1, JDK 25, Ollama (manual install, server stopped),
   **Go 1.27.4, Rust 1.100.0 (stable-msvc, clippy, fmt, rust-analyzer; verified compile+run), WSL 3.0.5 with Ubuntu-26.04 (WSL2), Docker CLI 29.9.3
-  (Docker Desktop installed but the engine was NOT running when checked), MSVC Build Tools (VS 18)**. Still missing: CMake, gcc, psql, Angular CLI,
-  kotlinc/Android SDK, Supabase CLI. No `.wslconfig` yet (WSL VM defaults to about 16 GB; suggest `memory=8GB`). Tool PATH changes need a new shell.
+  (Docker Desktop installed but the engine was NOT running when checked), MSVC Build Tools (VS 18)**.   Still missing: gcc, psql, Angular CLI,
+    kotlinc/Android SDK, Supabase CLI. CMake 4.3.1 and vcpkg (VS-bundled, `VCPKG_ROOT` set; no git history, so prefer a full clone for baselines) were put on the user PATH 2026-12-02. Per-track/capstone tool lists: `docs/REQUIREMENTS.md`. No `.wslconfig` yet (WSL VM defaults to about 16 GB; suggest `memory=8GB`). Tool PATH changes need a new shell.
 - **Art repo (`F:\Projects\Git\Art`):** 29 GB with node_modules. Its LICENSE is proprietary (no redistribution) EXCEPT `src/saas-icons`,
   which is CC0 (549 plain icons, 24x24, `stroke=currentColor`). Only that CC0 set is bundled. `saas-icons/loaders-colored` has 48k
   generated files: never copy it.

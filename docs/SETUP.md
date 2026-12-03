@@ -2,6 +2,8 @@
 
 Install only what the track you chose needs. Every track's first lesson walks you through its own install step by step, for Windows, macOS and Linux. This page is the overview: what to install for which goal, where the official download is, and what to expect.
 
+**Looking for the exact tools of one track, level or capstone?** [REQUIREMENTS](REQUIREMENTS.md) lists them per 101, 201 and 301 lesson set and per capstone, including the extras a later lesson installs (vcpkg, `uv`, `buf`, `kubectl`, `cargo-audit` and more).
+
 If you are not sure which track to take, read [START-HERE](START-HERE.md) first. If something fails, see [TROUBLESHOOTING](TROUBLESHOOTING.md). Unknown words are explained in the [GLOSSARY](GLOSSARY.md).
 
 ## The one rule
@@ -51,6 +53,8 @@ Tick what your goal needs. Commands and links are copied from the first lessons 
 | **JDK** (for Kotlin) | Kotlin | No separate install: Android Studio brings its own JDK (the embedded JetBrains Runtime). The lessons need Java 17 or newer; if Gradle complains, set **Gradle JDK** to the embedded one (see the troubleshooting table in the lesson) | [Kotlin 101 lesson 01](../tutorials/kotlin/101-zero-to-hero/phase-1-kotlin-basics/01-install-and-first-program.md) |
 | **Ollama** | Ollama, the AI path | https://ollama.com/download . Windows: `irm https://ollama.com/install.ps1 \| iex` . macOS and Linux: `curl -fsSL https://ollama.com/install.sh \| sh` . OS guides: https://docs.ollama.com/windows, https://docs.ollama.com/macos, https://docs.ollama.com/linux | [Ollama 101 lesson 02](../tutorials/ollama/101-zero-to-hero/phase-1-first-steps/02-install-and-check.md) |
 
+Visual Studio 2022 and later bundles CMake and a vcpkg command. If `cmake` or `vcpkg` is "not found", add the bundled folders to your PATH; [REQUIREMENTS](REQUIREMENTS.md#c-and-c-cmake-and-vcpkg) shows where they are, and why your own full vcpkg clone is the safer choice for the lessons.
+
 Tools that are not listed here (for example Postgres, Keycloak and the Angular CLI) are not installed on your machine at all: Postgres and Keycloak run in Docker, and the Angular lessons run the CLI through `npx`.
 
 ## Windows, macOS and Linux notes
@@ -95,6 +99,7 @@ The Docker lessons publish ports on `127.0.0.1` only (your own computer). Stop o
 | Host port | Used by |
 |-----------|---------|
 | 5432 | Databases track (Postgres) |
+| 5433, 5434, 5435 | C# 201 lessons 08, 09 and 11 (one Postgres each). Do not give the shared Docker stack one of these ports |
 | 8080 | Docker 101 sample web app |
 | 8081 | Docker 101 second service |
 | 5173, 4200 | Vite (React) and Angular development servers |

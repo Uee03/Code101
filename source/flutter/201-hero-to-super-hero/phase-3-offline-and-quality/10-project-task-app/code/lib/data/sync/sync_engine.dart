@@ -20,18 +20,13 @@ import 'outbox_dao.dart';
 /// It sits above the repositories: they write the queue, this class empties it.
 class SyncEngine {
   SyncEngine({
-    required AppDatabase db,
-    required OutboxDao outbox,
-    required TaskLocalService tasks,
-    required ApiService api,
-    required bool Function() canSync,
+    required this._db,
+    required this._outbox,
+    required this._tasks,
+    required this._api,
+    required this._canSync,
     Random? random,
-  })  : _db = db,
-        _outbox = outbox,
-        _tasks = tasks,
-        _api = api,
-        _canSync = canSync,
-        _random = random ?? Random();
+  }) : _random = random ?? Random();
 
   final AppDatabase _db;
   final OutboxDao _outbox;

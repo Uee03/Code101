@@ -57,6 +57,9 @@ TEXT_EXT = {".py", ".cs", ".c", ".h", ".cpp", ".hpp", ".go", ".rs", ".ts", ".tsx
 TEXT_NAMES = {"Dockerfile", "Makefile", "Caddyfile", ".gitignore", ".dockerignore", ".editorconfig", ".gitattributes", ".env.example", "Jenkinsfile", "Containerfile"}
 IGNORE_DIRS = {"__pycache__", "node_modules", "bin", "obj", ".venv", ".pytest_cache", ".mypy_cache", "target", ".angular", ".gradle", ".dart_tool"}
 STATIC_ONLY = False
+# Tool output that differs by tool state but means the same thing: Dart prints "Changed N dependencies!" when
+# `flutter pub get` changed something (the first run) and "Got dependencies!" when nothing changed.
+OUTPUT_ALIASES = {"Got dependencies!": [r"Changed \d+ dependencies!"]}
 
 
 def refresh_windows_path() -> None:
@@ -197,6 +200,10 @@ def run_step_once(step: dict, workdir: Path, background: list[subprocess.Popen])
     # a variable in the environment overrides the lesson's own .env file in Docker Compose.
     for leaked in ("POSTGRES_PORT", "POSTGRES_USER", "POSTGRES_PASSWORD", "POSTGRES_DB", "COMPOSE_PROJECT_NAME", "COMPOSE_FILE"):
         env.pop(leaked, None)
+    if os.name == "nt" and "PUB_CACHE" not in env:
+        # Kotlin's incremental compiler fails ("Could not close incremental caches") when a Flutter plugin's sources (the pub cache,
+        # on C: by default) and the project are on different drives. Keep the cache on the same drive as this repository.
+        env["PUB_CACHE"] = str(ROOT / ".tools" / "pub-cache")
     name = step.get("name", cmd)
     if step.get("bg"):
         # Output goes to a log next to the work folder so a later failed step can show why the server did not answer.
@@ -219,7 +226,7 @@ def run_step_once(step: dict, workdir: Path, background: list[subprocess.Popen])
     if "expect_stdout" in step and out != norm(step["expect_stdout"]):
         errors.append(f"{name}: stdout differs\n--- expected\n{norm(step['expect_stdout'])}\n--- actual\n{out}")
     for frag in step.get("expect_contains", []):
-        if frag not in out:
+        if frag not in out and not any(re.search(alt, out) for alt in OUTPUT_ALIASES.get(frag, [])):
             errors.append(f"{name}: output missing {frag!r}")
     return errors
 

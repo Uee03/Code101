@@ -20,7 +20,7 @@ Source pack for lessons 10 and 11 of **C# 201 (Hero to Super Hero)**. The option
 
 ## How to run
 1. You need the **.NET SDK 11.0.100**, an editor and `curl`. Lesson 11 also needs **Docker** with Compose v2 and internet access (NuGet packages: Microsoft.AspNetCore.Authentication.JwtBearer 11.0.0, FluentValidation 12.2.0, EF Core 11.0.0 with the Npgsql provider, Microsoft.AspNetCore.OpenApi 11.0.0, xunit.v3.mtp-v2 4.0.3, Microsoft.AspNetCore.Mvc.Testing 11.0.0).
-2. Lesson 10: `dotnet run --project . --urls http://localhost:5081 --environment Development` in the `code` folder, then call it with `curl` from a second terminal. Lesson 11: in `code`, `dotnet test` inside `NotesApi.Tests`; for the container, copy `.env.example` to `.env`, create the migration (`dotnet tool restore`, then `dotnet ef migrations add InitialCreate --project NotesApi`) and run `docker compose up -d --build --wait`.
+2. Lesson 10: `dotnet run --project . --urls http://localhost:5081 -- --environment Development` in the `code` folder, then call it with `curl` from a second terminal. Lesson 11: in `code`, `dotnet test` inside `NotesApi.Tests`; for the container, copy `.env.example` to `.env`, create the migration (`dotnet tool restore`, then `dotnet ef migrations add InitialCreate --project NotesApi`) and run `docker compose up -d --build --wait`.
 3. Clean up: `docker compose down -v --rmi local` removes the containers, the database volume and the built image.
 
 **Folder: the extracted repository root `Code101` (contains `source` and `tutorials`)**

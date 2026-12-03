@@ -414,12 +414,12 @@ export class App {
 ```html
 <main>
   <h1>Upgrade lab</h1>
-  <p>Task one: <kit-badge status="done">Done</kit-badge></p>
+  <p>Task one: <kit-badge status="success">Done</kit-badge></p>
   <p>Task two: <kit-badge [status]="current()">In review</kit-badge></p>
   <p>Task three: <kit-badge state="danger">Blocked</kit-badge></p>
 </main>
 ```
-Two usages of the old name (one static attribute, one property binding), one of the new name. Notice that `status="done"` is a static string that happens to be a valid `BadgeState` only because the compiler checks the literal.
+Two usages of the old name (one static attribute, one property binding), one of the new name. Notice that `status="success"` is a static string that is accepted only because it is one of the literals of `BadgeState` (`'done'` would be a compile error: the compiler checks the literal against the type).
 
 ### Step 6. The migration package
 **File: `packages/ui-kit-migrations/package.json`**
@@ -532,9 +532,9 @@ git diff
 ```
 Expected: two changed lines in `src/app/app.html`:
 ```diff
--  <p>Task one: <kit-badge status="done">Done</kit-badge></p>
+-  <p>Task one: <kit-badge status="success">Done</kit-badge></p>
 -  <p>Task two: <kit-badge [status]="current()">In review</kit-badge></p>
-+  <p>Task one: <kit-badge state="done">Done</kit-badge></p>
++  <p>Task one: <kit-badge state="success">Done</kit-badge></p>
 +  <p>Task two: <kit-badge [state]="current()">In review</kit-badge></p>
 ```
 The third line was already using `state` and is untouched. Reload the page: the `[deprecated]` warning is gone. Run `npm run build`: it succeeds (the version guard runs first).

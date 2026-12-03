@@ -178,7 +178,7 @@ export function defineKeys<const T extends readonly string[]>(keys: T): T {
 }
 
 // NoInfer stops "value" from widening T: T is inferred from "options" only.
-export function oneOf<T extends string>(options: readonly T[], value: NoInfer<T>): T {
+export function oneOf<T extends string>(_options: readonly T[], value: NoInfer<T>): T {
   return value;
 }
 
@@ -200,7 +200,7 @@ Take the pieces one at a time:
 - **`IsNever`** wraps `T` in a tuple. Without the tuple, `T = never` is an empty union, the conditional distributes over zero members and the result is `never`, not `true`. This is the most common conditional-type surprise.
 - **`RequireAtLeastOne`** distributes over `K` (the second parameter defaults to all keys) to produce one object shape per key, each with that key required.
 - **`defineKeys`** uses a `const` type parameter (TypeScript 5.0) so `defineKeys(['todo', 'done'])` is typed as `readonly ['todo', 'done']` without `as const` at the call site.
-- **`oneOf`** uses `NoInfer<T>` (TypeScript 5.4). Without it, TypeScript would infer `T` from both arguments and quietly widen to include `'medium'`. With it, only `options` decides `T`.
+- **`oneOf`** uses `NoInfer<T>` (TypeScript 5.4). Without it, TypeScript would infer `T` from both arguments and quietly widen to include `'medium'`. With it, only the first argument decides `T` (it is named `_options` because the body never reads it, and `noUnusedParameters` rejects an unused name without the underscore).
 - **`Producer<out T>` and `Consumer<in T>`** declare variance. A producer of `'a'` can stand in for a producer of `string` (covariant); a consumer of `string` can stand in for a consumer of `'a'` (contravariant). The annotations are checked against the members and make the checker faster on large generic types.
 
 ### Step 6. Write the typed emitter

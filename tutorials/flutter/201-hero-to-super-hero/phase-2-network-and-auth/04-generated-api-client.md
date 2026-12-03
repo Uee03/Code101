@@ -538,6 +538,18 @@ class ConfigErrorApp extends StatelessWidget {
 ```
 
 ## Run it
+Generated code follows the generator's style, not yours, so keep the analyzer off it. `flutter create` writes a default `analysis_options.yaml` only when none exists, so create this one first:
+
+**File: `analysis_options.yaml`**
+```yaml
+include: package:flutter_lints/flutter.yaml
+
+analyzer:
+  exclude:
+    - lib/data/generated/**
+```
+`include` keeps the standard Flutter lint set for your own code; `exclude` skips the folder that `dart run swagger_parser` rewrites on every run. Later lessons keep this file unchanged.
+
 Check the project before you run it (the lab check runs the same commands):
 
 **File: `terminal (folder tasks)`**

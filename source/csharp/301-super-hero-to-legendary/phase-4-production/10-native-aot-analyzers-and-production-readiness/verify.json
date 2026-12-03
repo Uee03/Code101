@@ -20,7 +20,7 @@
       "name": "read-stock",
       "cwd": "code",
       "cmd": "curl -s http://127.0.0.1:5310/stock/1",
-      "retries": 10,
+      "retries": 30,
       "retry_delay": 1,
       "expect_stdout": "{\"id\":1,\"name\":\"Pen\",\"quantity\":120}"
     }

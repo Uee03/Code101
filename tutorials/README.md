@@ -2,7 +2,7 @@
 
 Code101 has 17 tracks. Each track is a folder of lessons in up to three levels. You may start in any track and at any level, and you may read them in any order. Prerequisites are recommendations, not gates.
 
-New here? Read [START-HERE](../docs/START-HERE.md) first. It helps you pick a track and a level. Then set up your machine with [SETUP](../docs/SETUP.md): install only what the track you chose needs.
+New here? Read [START-HERE](../docs/START-HERE.md) first. It helps you pick a track and a level. Then set up your machine with [SETUP](../docs/SETUP.md): install only what the track you chose needs. [REQUIREMENTS](../docs/REQUIREMENTS.md) lists the tools of every track and level.
 
 ## The three levels
 

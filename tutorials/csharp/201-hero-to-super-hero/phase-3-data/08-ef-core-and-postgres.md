@@ -394,13 +394,14 @@ $env:NOTES_CONNECTION = "Host=localhost;Port=5433;Database=notes;Username=notes_
 ```bash
 export NOTES_CONNECTION="Host=localhost;Port=5433;Database=notes;Username=notes_app;Password=notes_local_only"
 ```
-Now ask EF Core to compare your classes with "no database yet" and write the difference as code:
+Now ask EF Core to compare your classes with "no database yet" and write the difference as code. First restore the packages: `dotnet ef` builds the project **without** restoring it, so on a new project it stops with `NETSDK1004: Assets file ... project.assets.json not found` until you have run a restore once.
 
 **Folder: `~/code101/csharp201/lesson08` (terminal)**
 ```powershell
+dotnet restore
 dotnet ef migrations add InitialCreate
 ```
-Typical output (the first run also restores packages):
+Typical output (the restore prints `Restored ...NotesDb.csproj`):
 ```text
 Build started...
 Build succeeded.

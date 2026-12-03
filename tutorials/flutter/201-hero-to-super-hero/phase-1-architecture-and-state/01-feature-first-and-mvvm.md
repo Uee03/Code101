@@ -463,9 +463,9 @@ import '../../../data/repositories/task_repository.dart';
 
 class TasksViewModel extends ChangeNotifier {
   TasksViewModel({
-    required TaskRepository repository,
+    required this._repository,
     required this.projectId,
-  }) : _repository = repository;
+  });
 
   final TaskRepository _repository;
   final String projectId;

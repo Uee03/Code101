@@ -120,11 +120,9 @@ abstract final class Config {
   ];
 
   /// Debug aid: `--dart-define=TEXT_SCALE=2` draws the whole app with 200 percent text.
-  /// It is ignored in profile and release builds.
-  static const textScale = double.fromEnvironment(
-    'TEXT_SCALE',
-    defaultValue: 1,
-  );
+  /// It is ignored in profile and release builds. Whole numbers only: Dart has
+  /// `int.fromEnvironment` but no `double.fromEnvironment`.
+  static const textScale = int.fromEnvironment('TEXT_SCALE', defaultValue: 1);
 }
 ```
 
@@ -883,18 +881,13 @@ import 'outbox_dao.dart';
 /// It sits above the repositories: they write the queue, this class empties it.
 class SyncEngine {
   SyncEngine({
-    required AppDatabase db,
-    required OutboxDao outbox,
-    required TaskLocalService tasks,
-    required ApiService api,
-    required bool Function() canSync,
+    required this._db,
+    required this._outbox,
+    required this._tasks,
+    required this._api,
+    required this._canSync,
     Random? random,
-  })  : _db = db,
-        _outbox = outbox,
-        _tasks = tasks,
-        _api = api,
-        _canSync = canSync,
-        _random = random ?? Random();
+  }) : _random = random ?? Random();
 
   final AppDatabase _db;
   final OutboxDao _outbox;
@@ -1629,6 +1622,7 @@ The progress bar, the failure line and the empty text of lesson 09 become generi
 **File: `lib/core/widgets/refresh_status.dart`**
 ```dart
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
 import 'package:material_ui/material_ui.dart';
 
 import '../problem_messages.dart';
@@ -2785,7 +2779,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         final target = _safeTarget(intended ?? state.uri.toString());
         return Uri(
           path: '/login',
-          queryParameters: {if (target != null) 'from': target},
+          queryParameters: {'from': ?target},
         ).toString();
       case AuthStatus.signedIn:
         if (path == '/' || path == '/login') {

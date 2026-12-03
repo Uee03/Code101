@@ -6,7 +6,7 @@
     {
       "name": "start-api",
       "cwd": "code",
-      "cmd": "dotnet run --project . --urls http://localhost:5081 --environment Development",
+      "cmd": "dotnet run --project . --urls http://localhost:5081 -- --environment Development",
       "bg": true,
       "wait": 12
     },
@@ -25,7 +25,7 @@
     {
       "name": "start-solution",
       "cwd": "run",
-      "cmd": "dotnet run --project . --urls http://localhost:5082 --environment Development",
+      "cmd": "dotnet run --project . --urls http://localhost:5082 -- --environment Development",
       "bg": true,
       "wait": 12
     },

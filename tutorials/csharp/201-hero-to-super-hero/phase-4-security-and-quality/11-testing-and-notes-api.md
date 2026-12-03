@@ -449,7 +449,7 @@ Typical output of the second command: `Build started...`, `Build succeeded.`, `D
 **First break.** The API is complete in code. Next you prove it works.
 
 ### Step 11. The test project
-xUnit **v3** test projects are executables that carry their own test runner. The test project uses the **Web SDK** because `Microsoft.AspNetCore.Mvc.Testing` (the package that starts your app in memory) requires it. `xunit.v3.mtp-v2` is xUnit v3 for the Microsoft Testing Platform; `ProjectReference` points at the API project; `<Using Include="Xunit" />` imports `Xunit` everywhere so test files stay short.
+xUnit **v3** test projects are executables that carry their own test runner. The test project uses the **Web SDK** because `Microsoft.AspNetCore.Mvc.Testing` (the package that starts your app in memory) requires it. `StaticWebAssetsEnabled` is `false` because the tests serve no static files, and with SDK 11.0.100 the static web assets targets otherwise fail the build with "scoped css bundles do not have matching endpoints". `xunit.v3.mtp-v2` is xUnit v3 for the Microsoft Testing Platform; `ProjectReference` points at the API project; `<Using Include="Xunit" />` imports `Xunit` everywhere so test files stay short.
 
 **File: `NotesApi.Tests/NotesApi.Tests.csproj`**
 ```xml
@@ -462,6 +462,7 @@ xUnit **v3** test projects are executables that carry their own test runner. The
     <Nullable>enable</Nullable>
     <IsPackable>false</IsPackable>
     <TestingPlatformDotnetTestSupport>true</TestingPlatformDotnetTestSupport>
+    <StaticWebAssetsEnabled>false</StaticWebAssetsEnabled>
   </PropertyGroup>
 
   <ItemGroup>

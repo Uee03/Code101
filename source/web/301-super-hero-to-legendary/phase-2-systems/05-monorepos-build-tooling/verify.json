@@ -16,7 +16,7 @@
     { "name": "affected none", "cwd": "code", "cmd": "node scripts/affected.mjs", "expect_stdout": "No workspaces affected" },
     {
       "name": "overlay exercise solution on code",
-      "cmd": "{python} -c \"import shutil; shutil.copytree('code', 'work', ignore=shutil.ignore_patterns('node_modules', 'dist')); shutil.copytree('exercise/solution', 'work', dirs_exist_ok=True)\""
+      "cmd": "{python} -c \"import shutil; shutil.copytree('code', 'work', ignore=shutil.ignore_patterns('node_modules', 'dist', '*.tsbuildinfo')); shutil.copytree('exercise/solution', 'work', dirs_exist_ok=True)\""
     },
     { "name": "install solution", "cwd": "work", "cmd": "npm install --no-audit --no-fund", "timeout": 300 },
     { "name": "build solution", "cwd": "work", "cmd": "npm run build --silent", "expect_stdout": "" },

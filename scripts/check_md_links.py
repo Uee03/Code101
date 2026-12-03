@@ -17,7 +17,7 @@ from pathlib import Path
 from urllib.parse import unquote
 
 ROOT = Path(__file__).resolve().parent.parent
-SKIP_DIRS = {".git", "node_modules", "packs", "dist", ".gradle", "target", "bin", "obj", "build", ".dart_tool", ".venv"}
+SKIP_DIRS = {".git", "node_modules", "packs", "dist", ".gradle", "target", "bin", "obj", "build", ".dart_tool", ".venv", ".tools", ".scratch-verify"}
 FENCE = re.compile(r"(?s)(```|~~~).*?\1")
 INLINE = re.compile(r"`[^`\n]*`")
 LINK = re.compile(r"\]\(([^)\s]+)")

@@ -17,9 +17,7 @@ abstract final class Config {
   ];
 
   /// Debug aid: `--dart-define=TEXT_SCALE=2` draws the whole app with 200 percent text.
-  /// It is ignored in profile and release builds.
-  static const textScale = double.fromEnvironment(
-    'TEXT_SCALE',
-    defaultValue: 1,
-  );
+  /// It is ignored in profile and release builds. Whole numbers only: Dart has
+  /// `int.fromEnvironment` but no `double.fromEnvironment`.
+  static const textScale = int.fromEnvironment('TEXT_SCALE', defaultValue: 1);
 }

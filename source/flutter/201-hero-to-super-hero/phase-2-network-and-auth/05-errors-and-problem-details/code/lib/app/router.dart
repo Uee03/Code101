@@ -49,7 +49,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         final target = _safeTarget(intended ?? state.uri.toString());
         return Uri(
           path: '/login',
-          queryParameters: {if (target != null) 'from': target},
+          queryParameters: {'from': ?target},
         ).toString();
       case AuthStatus.signedIn:
         if (path == '/' || path == '/login') {

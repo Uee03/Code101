@@ -27,7 +27,7 @@ class TasksApp extends ConsumerWidget {
         }
         return MediaQuery(
           data: MediaQuery.of(context).copyWith(
-            textScaler: TextScaler.linear(scale),
+            textScaler: TextScaler.linear(scale.toDouble()),
           ),
           child: child,
         );

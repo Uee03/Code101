@@ -247,7 +247,7 @@ Download the packages. This command also creates `pubspec.lock`, a file that rec
 ```text
 flutter pub get
 ```
-Expected result: the last line says `Got dependencies!`. If the message says it could not find the package, check your internet connection and the spelling in `pubspec.yaml`.
+Expected result: the last line says `Got dependencies!` (newer Dart versions print `Changed 15 dependencies!` on the first run; the number differs, and both mean success). If the message says it could not find the package, check your internet connection and the spelling in `pubspec.yaml`.
 
 ### Step 9. Write the app
 Open `lib/main.dart`, select everything, delete it and type this file:

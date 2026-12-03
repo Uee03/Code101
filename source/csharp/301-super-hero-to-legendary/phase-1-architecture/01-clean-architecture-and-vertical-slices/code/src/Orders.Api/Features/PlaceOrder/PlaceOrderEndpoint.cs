@@ -51,7 +51,7 @@ public sealed class PlaceOrderEndpoint(IOrderStore store) : Endpoint<PlaceOrderR
     public override async Task HandleAsync(PlaceOrderRequest req, CancellationToken ct)
     {
         var lines = req.Lines.Select(l => new OrderLine(l.Sku, l.Quantity, l.UnitPriceCents));
-        var order = Order.Place(store.NextId(), req.Customer, lines);
+        var order = Orders.Domain.Order.Place(store.NextId(), req.Customer, lines);
         store.Save(order);
 
         var response = new PlaceOrderResponse { Id = order.Id, Customer = order.Customer, TotalCents = order.TotalCents };

@@ -318,7 +318,7 @@ export const fallback: string = unwrapOr(title, 'untitled');
 export const wrong = unwrapOr(title, 42);
 
 export function increment(result: Result<number, string>): string {
-  if (result.ok) {
+  if (result.ok === true) {
     return String(result.value + 1);
   }
   return result.error.toUpperCase();
@@ -356,7 +356,7 @@ The consumer config inherits the strict library flags and turns off only what ma
   }
 }
 ```
-Your consumers will not all be as strict as you. The loose configuration checks that your declarations still compile for them, and that the `@ts-expect-error` line still errors (a wrong argument type is an error in any mode).
+Your consumers will not all be as strict as you. The loose configuration checks that your declarations still compile for them, and that the `@ts-expect-error` line still errors (a wrong argument type is an error in any mode). Note `result.ok === true` in `increment`: with `strict` off (so `strictNullChecks` is off) TypeScript does not narrow a union by plain truthiness (`if (result.ok)`), so `result.error` would be an error for those consumers; comparing with `=== true` narrows in every mode. This is a real consumer problem, which is why the loose run exists.
 
 ### Step 9. Write the runtime checks
 **File: `scripts/demo.mjs`**

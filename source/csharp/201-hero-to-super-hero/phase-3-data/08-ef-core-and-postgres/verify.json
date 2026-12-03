@@ -3,6 +3,9 @@
     "dotnet",
     "docker"
   ],
+  "ports": [
+    5433
+  ],
   "steps": [
     {
       "name": "env-file",
@@ -19,6 +22,11 @@
       "name": "restore-tools",
       "cwd": "code",
       "cmd": "dotnet tool restore"
+    },
+    {
+      "name": "restore-packages",
+      "cwd": "code",
+      "cmd": "dotnet restore"
     },
     {
       "name": "create-migration",

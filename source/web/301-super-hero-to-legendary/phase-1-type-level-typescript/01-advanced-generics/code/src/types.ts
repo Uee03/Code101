@@ -41,7 +41,7 @@ export function defineKeys<const T extends readonly string[]>(keys: T): T {
 }
 
 // NoInfer stops "value" from widening T: T is inferred from "options" only.
-export function oneOf<T extends string>(options: readonly T[], value: NoInfer<T>): T {
+export function oneOf<T extends string>(_options: readonly T[], value: NoInfer<T>): T {
   return value;
 }
 

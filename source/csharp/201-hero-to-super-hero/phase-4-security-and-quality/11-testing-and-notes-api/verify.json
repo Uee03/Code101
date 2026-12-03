@@ -4,6 +4,9 @@
     "docker",
     "curl"
   ],
+  "ports": [
+    5435
+  ],
   "steps": [
     {
       "name": "env-file",

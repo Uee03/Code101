@@ -15,7 +15,7 @@ docker compose ps
 If another program on your computer already uses port 8180, 9000 or 5432, pick other ports when you create `.env`:
 
 ```powershell
-python scripts/make_env.py --keycloak-port 8190 --authentik-port 9100 --postgres-port 5434
+python scripts/make_env.py --keycloak-port 8190 --authentik-port 9100 --postgres-port 5440
 ```
 
 `make_env.py` refuses to overwrite an existing `.env` (add `--force` to replace it). It also rewrites the URLs that contain those ports, such as `TOKEN_ISSUER`. Edit `.env` any time and run `docker compose up -d` again.

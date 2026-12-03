@@ -35,7 +35,7 @@ export const fallback: string = unwrapOr(title, 'untitled');
 export const wrong = unwrapOr(title, 42);
 
 export function increment(result: Result<number, string>): string {
-  if (result.ok) {
+  if (result.ok === true) {
     return String(result.value + 1);
   }
   return result.error.toUpperCase();

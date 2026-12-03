@@ -24,7 +24,7 @@ app.MapGet("/stock/{id:int}", (int id) =>
 
 app.Run();
 
-public sealed record StockItem(int Id, string Name, int Quantity);
+internal sealed record StockItem(int Id, string Name, int Quantity);
 
 [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase)]
 [JsonSerializable(typeof(StockItem))]

@@ -10,7 +10,7 @@ Other pages: [START-HERE.md](START-HERE.md), [SETUP.md](SETUP.md), [CONTRIBUTING
 
 | Group | Entries |
 |-------|---------|
-| Tools and the terminal | [Command not found](#command-not-found-path-not-refreshed), [Python on Windows](#python-on-windows), [Scripts are disabled](#powershell-says-running-scripts-is-disabled), [Node and npm](#node-and-npm-versions), [npm install fails](#npm-install-fails), [C or C++ compiler](#c-or-c-compiler-not-found), [CMake and vcpkg](#cmake-or-vcpkg-cannot-find-a-package), [Flutter and Android](#flutter-doctor-and-the-android-emulator) |
+| Tools and the terminal | [Command not found](#command-not-found-path-not-refreshed) (also: what a "tool not installed" report from the lab checker means, see [REQUIREMENTS](REQUIREMENTS.md#check-what-you-have)), [Python on Windows](#python-on-windows), [Scripts are disabled](#powershell-says-running-scripts-is-disabled), [Node and npm](#node-and-npm-versions), [npm install fails](#npm-install-fails), [C or C++ compiler](#c-or-c-compiler-not-found), [CMake and vcpkg](#cmake-or-vcpkg-cannot-find-a-package), [Flutter and Android](#flutter-doctor-and-the-android-emulator) |
 | Ports and Docker | [Port in use](#port-already-in-use), [Docker not running](#docker-desktop-is-not-running-or-wsl-2-is-missing), [Compose cleanup](#clean-up-with-docker-compose), [.env missing](#env-is-missing) |
 | Capstones | [Keycloak not ready](#keycloak-is-not-ready-or-the-realm-did-not-import), [CORS](#browser-cors-error), [401 or 403](#401-versus-403), [412 If-Match](#412-if-match-conflict), [Ollama](#ollama-server-is-not-running) |
 | Files | [Line endings](#line-endings), [BOM](#bom-byte-order-mark-problems) |
@@ -132,7 +132,7 @@ Two labs must not use the same port at the same time. Capstone backends all use 
 - **Likely cause:** `VCPKG_ROOT` is not set in this terminal, the configure ran without the preset, or an old `build` folder keeps a stale cache. The first `cmake --preset` compiles every dependency and takes a long time; later runs reuse the result.
 - **Fix:**
   1. Set the variable. Windows PowerShell (stored for your user, then open a **new** terminal): `[Environment]::SetEnvironmentVariable('VCPKG_ROOT', "$HOME\vcpkg", 'User')`. macOS and Linux: `export VCPKG_ROOT="$HOME/vcpkg"` and add that line to `~/.bashrc` or `~/.zshrc`.
-  2. Use a full `git clone` of vcpkg, not a shallow one, because the baseline in `vcpkg.json` is a commit id that must exist in your copy.
+  2. Use a full `git clone` of vcpkg, not a shallow one and not the copy bundled with Visual Studio (it has no git history), because the baseline in `vcpkg.json` is a commit id that must exist in your copy.
   3. Always configure through the preset (`cmake --preset windows`, `linux`, `macos` or `default`, as the lesson says), then build with `cmake --build --preset <name>`.
   4. Stale cache: delete the `build` folder and run the preset again. Windows `Remove-Item -Recurse -Force build`; macOS and Linux `rm -rf build`. Run the preset again after you add a new test file, so CMake finds it.
   5. Linux: if vcpkg lists missing system packages (typically X11 or Wayland development packages and `pkg-config`), install what it lists and run the command again.
@@ -148,6 +148,7 @@ Two labs must not use the same port at the same time. Capstone backends all use 
   3. Capstone apps: the **API** is reached at `http://10.0.2.2:8000` on the emulator. **Keycloak** must stay `http://localhost:8180` because the backends check the exact issuer, so reverse that port: `adb reverse tcp:8180 tcp:8180`. Never use `10.0.2.2` for Keycloak.
   4. USB phone: also `adb reverse tcp:8000 tcp:8000` and use `http://localhost:8000` (the alias does not exist on a real phone).
   5. Undo: `adb reverse --remove tcp:8180` (and `tcp:8000`), or `adb reverse --remove-all` when nobody else owns a mapping.
+  6. Windows, project on another drive than `C:`: the Android build fails in a plugin with `Could not close incremental caches` (typical message). Kotlin cannot compare paths on two drives, and the pub cache (`C:\Users\<you>\AppData\Local\Pub\Cache`) holds the plugin sources. Put the cache on the project's drive: `[Environment]::SetEnvironmentVariable('PUB_CACHE', 'F:\pub-cache', 'User')` (use your drive), open a new terminal and run `flutter pub get` again.
 - **Check:** `flutter doctor` shows green checks for Flutter and the Android toolchain; `flutter devices` lists the emulator or phone; the app's Settings "Test connection" reaches `/health` (Flutter and Kotlin capstones).
 
 ---

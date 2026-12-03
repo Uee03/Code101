@@ -44,7 +44,7 @@ Examples: ASP.NET + Flutter = [backend-dotnet](backend-dotnet/README.md) then [m
 | [desktop-c](desktop-c/README.md) | Native C17 desktop client (SDL3, Nuklear, libcurl) | [C 101](../tutorials/c/101-zero-to-hero) and [201](../tutorials/c/201-hero-to-super-hero) |
 | [desktop-cpp](desktop-cpp/README.md) | Native C++20 desktop client (SDL3, Dear ImGui) | [C++ 101](../tutorials/cpp/101-zero-to-hero) and [201](../tutorials/cpp/201-hero-to-super-hero) |
 
-Newer to coding? Add the 101 lessons of your track and the [platform primers](platform/tutorials/phase-0-primers). Already experienced? Skim the capstone TDD (`TDD.md` in each folder) and start building. Not sure which tools to install? See [SETUP](../docs/SETUP.md).
+Newer to coding? Add the 101 lessons of your track and the [platform primers](platform/tutorials/phase-0-primers). Already experienced? Skim the capstone TDD (`TDD.md` in each folder) and start building. Not sure which tools to install? [REQUIREMENTS](../docs/REQUIREMENTS.md) lists what every capstone needs (tools, versions and host ports); [SETUP](../docs/SETUP.md) explains how to install them.
 
 ## What "done" means
 

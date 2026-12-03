@@ -33,7 +33,7 @@ Planned for later: 301 for C, Flutter and Kotlin.
 ## New here?
 
 1. [docs/START-HERE.md](docs/START-HERE.md): where to start, by experience and by goal.
-2. [docs/SETUP.md](docs/SETUP.md): set up your machine, and [docs/STACK.md](docs/STACK.md): one shared Docker stack (database, Keycloak, Authentik) from a single `.env`.
+2. [docs/SETUP.md](docs/SETUP.md): set up your machine, [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md): what each track, level and capstone needs installed, and [docs/STACK.md](docs/STACK.md): one shared Docker stack (database, Keycloak, Authentik) from a single `.env`.
 3. Pick a [learning path](docs/paths) or a [capstone](capstones/README.md).
 4. Stuck? [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md), the [cheat sheets](docs/cheatsheets/README.md) and the [glossary](docs/GLOSSARY.md). Track your progress in [docs/PROGRESS.md](docs/PROGRESS.md).
 
@@ -60,6 +60,7 @@ To check that a lesson's code runs, see [CONTRIBUTING.md](CONTRIBUTING.md): `pyt
 | [docs/AGENTS-SKILLS-PLAN.md](docs/AGENTS-SKILLS-PLAN.md) | Existing vs missing agents/skills |
 | [docs/LINKS.md](docs/LINKS.md) | Ranked, pruned source links |
 | [docs/RECOMMENDATIONS.md](docs/RECOMMENDATIONS.md) | Ideas to make learning easier |
+| [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md) | What to install for each track, level (101, 201, 301) and capstone |
 | [docs/VERIFIED.md](docs/VERIFIED.md) | Which lessons were run and verified, and on what |
 | [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md), [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) | Report a problem, contribute, report a vulnerability |
 | [.github/](.github) | Tutorial agents, skills and prompts |
