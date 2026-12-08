@@ -8,14 +8,13 @@ title: "Install Node and the Angular CLI, create and run your first app"
 time: 75 min
 prerequisites: [web-101.3.10, web-101.3.11]
 versions: { node: "26.13.1 (any ^22.22.3, ^24.15.0 or ^26.0.0 works)", npm: "11.20.0", angular: "22.3.0", angular-cli: "22.3.0", typescript: "6.0.3", rxjs: "7.8.2" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Node 26.13.1
 source: source/angular/101-zero-to-hero/phase-1-first-app/01-install-node-and-first-app/
 assets: [ui/check-circle]
 ---
 
 # 01. Install Node and the Angular CLI, create and run your first app
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -37,21 +36,32 @@ A tiny page that shows the heading "My first Angular app" and a short paragraph.
 
 ## Before you start
 - Web 101 finished (lessons 03, 08, 10 and 11 matter most: HTML, JavaScript, TypeScript and `npm`).
-- A terminal and an editor (VS Code is used in Web 101). Time: about 75 minutes for a first-timer, most of it waiting for downloads.
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
-  course repository https://github.com/Uee03/Code101 under `source/angular/101-zero-to-hero/phase-1-first-app/01-install-node-and-first-app/` (on that page choose **Code, Download ZIP**, or run
-  `git clone https://github.com/Uee03/Code101.git`).
-- Internet access: the CLI and Angular packages are downloaded (several hundred megabytes in total on the first run).
+- A computer with Windows 10 or 11, macOS or Linux, about 1 GB of free disk space, and internet access: the CLI and the Angular packages are downloaded (several hundred megabytes on the first run). Time: about 75 minutes for a first-timer, most of it waiting for downloads.
+- **Source pack (optional):** every file is shown in full, so you can type everything. You only need the download for the Try it starter files; see [Get the optional source](../../README.md#get-the-optional-source). This lesson's folder: `source/angular/101-zero-to-hero/phase-1-first-app/01-install-node-and-first-app/`.
+
+### What to install
+Install these once for the whole track. Lessons 02 to 12 only check them.
+
+| Tool | Version the lessons use | Why you need it | Install (Windows PowerShell) | Install (macOS) | Install (Linux) | Check it | Download page |
+|------|------------------------|-----------------|------------------------------|-----------------|-----------------|----------|---------------|
+| **Node.js** (includes **npm**) | 26.13.1. Angular 22 also accepts any `22.x` from 22.22.3, any `24.x` from 24.15.0 and any `26.x` | Runs the Angular build tools and the development server; npm downloads packages | `winget install --id OpenJS.NodeJS.LTS --exact` (or the `.msi` from the download page) | The `.pkg` from the download page (or `brew install node`) | `nvm`, the commands on the download page (choose Linux, nvm, npm), then `nvm install 26` | `node --version` prints `v26.13.1` (or another accepted version); `npm --version` prints `11.20.0` (any 11.x) | https://nodejs.org/en/download |
+| **A code editor** (VS Code, used in Web 101) | any current release | Edit the files | `winget install --id Microsoft.VisualStudioCode --exact` | `brew install --cask visual-studio-code` | https://code.visualstudio.com/docs/setup/linux | `code --version` prints three lines (version, commit, architecture) | https://code.visualstudio.com/download |
+| **A current browser** (Chrome, Edge or Firefox) | current | Runs the app you build | already installed on most systems | already installed (Safari also works) | already installed | open any web page | - |
+| **Angular CLI** | 22.3.0 | Creates the project, serves it and builds it | **Do not install it.** Lesson steps run it through `npx` (a tool that comes with npm). | same | same | not applicable | https://angular.dev/tools/cli/setup-local |
+
+After any install, **close the terminal and open a new one**: a terminal that was open during the install does not see the new program. If the Node version your install gives you is not in the "accepted" list above, Angular will refuse to start; install one of the accepted lines (Step 2).
+
+Optional, once: in VS Code open **Extensions** (Ctrl+Shift+X, on macOS Cmd+Shift+X), search `Angular Language Service` (id `Angular.ng-template`) and click **Install**. It adds template error checking and completion to the editor.
 
 ## Steps
 
 ### Step 1. Open a terminal and check whether Node is installed
-**Where: any folder.** Open a terminal (Windows: Windows Terminal or PowerShell; macOS: Terminal; Linux: your terminal app) and type:
+**Where: any folder.** Open a terminal. Windows: press the Windows key, type `PowerShell` (or `Terminal`) and press Enter. macOS: press Cmd+Space, type `Terminal`, press Enter. Linux: open your terminal app. Type these two lines, pressing Enter after each:
 ```text
 node --version
 npm --version
 ```
-If you see two version numbers, Node is installed. If you see "not recognized" or "command not found", continue with Step 2. If the numbers are older than the ones in the front matter of this lesson, also continue with Step 2.
+If you see two version numbers and the first one is accepted (see the table above), Node is installed: skip Step 2. If you see an error such as `node : The term 'node' is not recognized as the name of a cmdlet, function, script file, or operable program` (Windows PowerShell), `zsh: command not found: node` (macOS) or `bash: node: command not found` (Linux), or the version is not accepted, continue with Step 2.
 
 **What these are.** **Node.js** is a program that runs JavaScript outside the browser; Angular's tools are written for it. **npm** (Node package manager) comes with Node and downloads libraries (called **packages**) from the public registry at npmjs.com.
 
@@ -61,31 +71,35 @@ v26.13.1
 11.20.0
 ```
 
-### Step 2. Install Node.js (skip if Step 1 showed a recent version)
-Angular 22 accepts Node `^22.22.3`, `^24.15.0` or `^26.0.0` (see https://angular.dev/reference/versions). This course used 26.13.1.
-- **Windows and macOS:** open https://nodejs.org/en/download, pick the version above (or any later 26.x), download the installer (`.msi` on Windows, `.pkg` on macOS) and accept the defaults.
-- **Linux:** use the commands the same page shows for your package manager.
+### Step 2. Install Node.js (skip if Step 1 showed an accepted version)
+Angular 22 accepts Node `^22.22.3`, `^24.15.0` or `^26.0.0` (see https://angular.dev/reference/versions). This course used 26.13.1. Pick **one** of these ways for your system:
+- **Windows (PowerShell), command line:** run `winget install --id OpenJS.NodeJS.LTS --exact` and accept any prompt with `Y`. Windows may show a permission window: choose **Yes**.
+- **Windows or macOS, installer:** open https://nodejs.org/en/download, choose the **Node.js** `v26` or `v24` release for your system, download the installer (`.msi` on Windows, `.pkg` on macOS), double-click it and accept the defaults on every screen.
+- **macOS, Homebrew:** if you already use Homebrew, run `brew install node`.
+- **Linux:** open https://nodejs.org/en/download, choose **Linux**, **nvm** and **npm**, and run the commands the page shows in your terminal. Then close and reopen the terminal and run `nvm install 26`. Do not use `sudo apt install nodejs` unless `node --version` afterwards prints an accepted version: distribution packages are often too old for Angular 22.
 
-Then **close the terminal and open a new one**: old terminals do not see the new program. Run the two commands from Step 1 again.
+Then **close the terminal and open a new one**: old terminals do not see the new program. Run the two commands from Step 1 again. Expected: two version numbers, the first one accepted. If `node` is still not found, the installer did not add Node to the PATH (the list of folders the terminal searches): reboot once, or run the installer again and keep the option "Add to PATH" ticked.
 
-> **Windows PowerShell trap.** If `npm` prints "npm.ps1 cannot be loaded because running scripts is disabled on this system", PowerShell is blocking the helper script. Type `npm.cmd` instead of `npm` (and `npx.cmd` instead of `npx`) in every command of this course, or ask your administrator to allow scripts for your user.
+> **Windows PowerShell trap.** If `npm` prints `npm.ps1 cannot be loaded because running scripts is disabled on this system`, PowerShell is blocking the helper script. Fix it once for your own user (no administrator needed): run `Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned`, answer `Y`, close the terminal, open a new one and run `npm --version` again. If you prefer not to change the policy, type `npm.cmd` instead of `npm` (and `npx.cmd` instead of `npx`) in every command of this course.
 
 ### Step 3. Make a folder for the course
-**Where: your user folder.** `mkdir` makes a folder and `cd` moves into it.
+**Where: your user folder.** `mkdir` makes a folder and `cd` moves into it. Windows PowerShell:
 ```powershell
+cd $HOME
 mkdir code101\angular
 cd code101\angular
 ```
+macOS and Linux (Terminal):
 ```bash
 mkdir -p ~/code101/angular
 cd ~/code101/angular
 ```
-Check where you are: the text before the `>` or `$` shows the current folder. If you get lost, `cd` to the folder by its full path again (`cd ~/code101/angular`).
+Check where you are: run `pwd` (macOS, Linux) or `Get-Location` (Windows PowerShell). Expected: a path ending in `code101/angular` (`code101\angular` on Windows). If you get lost, `cd` to the folder by its full path again (`cd ~/code101/angular`, or `cd $HOME\code101\angular` on Windows). Every project of this track lives in this folder.
 
 ### Step 4. Create the project with the CLI
 The **Angular CLI** (command line interface) is the program with the command `ng`. It creates projects, starts the development server and builds the app. Many guides tell you to install it globally (`npm install -g @angular/cli`). We do not, for two reasons: a global install is one version for every project on your computer, and it changes your machine. Instead `npx` downloads the exact version we name, runs it once, and leaves nothing behind.
 
-**Where: `code101/angular`.** Type this as **one line**:
+**Where: `code101/angular`, in the terminal you used in Step 3** (check with `pwd` or `Get-Location`). Type this as **one line** (a very long line is normal; do not press Enter in the middle):
 ```text
 npx --yes -p @angular/cli@22.3.0 ng new tasks-first --routing --style=css --ssr=false --skip-git --skip-tests --ai-config=none --package-manager=npm --defaults
 ```
@@ -104,9 +118,23 @@ What each part means:
 | `--package-manager=npm` | Use npm to install the packages |
 | `--defaults` | Do not ask questions for options that have a default |
 
-The command downloads packages and takes a few minutes. If it still asks a question, press Enter to accept the default.
+The command downloads packages and takes a few minutes (the cursor may sit still for a while: wait for the final line).
 
-Expected result (typical, not yet run: the exact list of files changes between CLI versions):
+**Questions the CLI can ask, and your answer.** The flags above already answer every question of `ng new`, so you should get **no prompts**. If your terminal still shows one (the wording is typical and differs between CLI versions), answer like this:
+
+| Typical question | Your answer | Why |
+|------------------|-------------|-----|
+| `Need to install the following packages: @angular/cli@22.3.0 Ok to proceed? (y)` (from `npx`) | `y` and Enter (`--yes` normally answers it for you) | `npx` downloads the CLI for this one command |
+| `Would you like to share pseudonymous usage data about this project with the Angular Team...?` | `N` and Enter | The course does not send usage data; `angular.json` below sets `"analytics": false` |
+| Which stylesheet format would you like to use? | `CSS` | The course uses plain CSS (`--style=css`) |
+| Do you want to enable Server-Side Rendering (SSR) and Static Site Generation (SSG/Prerendering)? | `No` | Not needed (`--ssr=false`) |
+| Do you want to create a 'zoneless' application without zone.js? | `Yes` | The course app has no `zone.js` package; all lessons use signals |
+| Which AI tools do you want to configure with Angular best practices? | `None` | No AI config files (`--ai-config=none`) |
+| What name would you like to use for the new workspace and initial project? | `tasks-first` | The folder and project name used in every lesson |
+
+If you pressed a wrong answer, delete the `tasks-first` folder (`Remove-Item -Recurse -Force tasks-first` in Windows PowerShell, `rm -rf tasks-first` on macOS and Linux) and run the command again. If the command fails with `getaddrinfo ENOTFOUND` or `ETIMEDOUT`, the computer cannot reach the npm registry: check your internet connection or proxy and run the command again.
+
+Expected result (typical; the exact list of files changes between CLI versions):
 ```text
 CREATE tasks-first/README.md
 CREATE tasks-first/.editorconfig
@@ -128,14 +156,17 @@ Packages installed successfully.
 ```
 
 ### Step 5. Open the project
-```powershell
+**Where: `code101/angular`.** Move into the new folder and open it in VS Code (same commands on every system):
+```text
 cd tasks-first
 code .
 ```
-`code .` opens the current folder in VS Code (if the command is missing, open the folder from the VS Code menu: **File, Open Folder**). Open a terminal inside VS Code (**Terminal, New Terminal**); it starts in `tasks-first`.
+`code .` opens the current folder in VS Code. Expected: a VS Code window whose Explorer (left side) shows `angular.json`, `package.json`, `src` and more. If the terminal says `code` is not recognised: on Windows, reinstall VS Code and keep **Add to PATH** ticked; on macOS open VS Code, press Cmd+Shift+P, type `Shell Command: Install 'code' command in PATH`, press Enter, then open a new terminal; or on any system use the VS Code menu **File, Open Folder** and choose `tasks-first`.
+
+Open a terminal **inside VS Code**: menu **Terminal, New Terminal**. It starts in `tasks-first`; check with `pwd` (macOS, Linux) or `Get-Location` (Windows). Use this terminal for every command from now on, and open a second one (the `+` button in the terminal panel) when a lesson says "second terminal".
 
 ### Step 6. Make your project identical to the course project
-The CLI writes some files with slightly different comments or defaults depending on its version. So that everyone has exactly the same project, you now replace a few files with the course versions. Open each file in VS Code, select everything, paste the content below and save. A dot on the editor tab means "not saved yet".
+The CLI writes some files with slightly different comments or defaults depending on its version. So that everyone has exactly the same project, you now replace a few files with the course versions. **How to replace a file** (used here and in every later lesson): in the VS Code Explorer click the file, press Ctrl+A (macOS: Cmd+A) to select everything, press Delete, paste the content shown below with Ctrl+V (Cmd+V), then save with Ctrl+S (Cmd+S). A dot on the editor tab means "not saved yet". **How to create a file or folder** that does not exist: right-click the parent folder in the Explorer, choose **New File** or **New Folder**, type the name (a name like `greeting/greeting.ts` creates the folder too), press Enter. In every lesson a heading **File: `path`** means "make this file's content exactly as shown", paths are relative to the project folder (`tasks-first`) and use `/` on every system.
 
 **File: `package.json`** (replaces the generated one: it pins every version exactly and removes everything this track does not use)
 ```json
@@ -169,11 +200,11 @@ The CLI writes some files with slightly different comments or defaults depending
 
 Line by line: `name` is the project name; `private: true` stops an accidental publish to npm; `scripts` are shortcuts you run with `npm run <name>` (`npm start` is a special short form); `dependencies` are packages the **app** needs in the browser; `devDependencies` are tools only needed to build. Exact versions (no `^`) mean everybody installs the same code.
 
-After saving, install again so the packages match. This also creates `package-lock.json`, a file that records the exact version of every package; do not edit it.
+After saving, install again so the packages match. **Where: the `tasks-first` folder, VS Code terminal.** This also creates `package-lock.json`, a file that records the exact version of every package; do not edit it.
 ```text
 npm install --no-audit --no-fund
 ```
-The two flags only hide an audit summary and a funding message.
+The two flags only hide an audit summary and a funding message. Expected (typical; the number differs): a line such as `added 2xx packages in 40s`, and no red `npm error` lines. If you see `ERESOLVE` or `ETARGET` errors, `package.json` was not pasted exactly: compare it line by line with the block above (every version has no `^` and no `~`).
 
 **File: `angular.json`** (the workspace settings: which file starts the app, which styles and assets to include, what to do for development and production)
 ```json
@@ -353,7 +384,7 @@ The browser loads one HTML file for the whole app, `src/index.html`. Angular fil
 </html>
 ```
 
-`<base href="/">` tells the router that the app lives at the site root. The `<link rel="icon">` line points to an SVG tab icon, so delete the old `public/favicon.ico` and create this file:
+`<base href="/">` tells the router that the app lives at the site root. The `<link rel="icon">` line points to an SVG tab icon, so delete the old `public/favicon.ico` (Explorer: right-click it, **Delete**) and create this file (right-click `public`, **New File**, `favicon.svg`):
 
 **File: `public/favicon.svg`** (the CC0 `ui/check-circle` icon from the course art library, drawn in a fixed blue because a browser tab has no text colour to inherit)
 ```xml
@@ -384,7 +415,7 @@ body {
 ```
 
 ### Step 8. Check the configuration files and write the first component
-The router files are generated by `--routing`. They are empty for now; show the same content in yours.
+The router files were generated by `--routing`. Open each of the next two files and make it match what is shown (the generated content is normally the same).
 
 **File: `src/app/app.config.ts`** (app-wide settings, called the **application config**)
 ```ts
@@ -446,29 +477,31 @@ h1 {
 `{{ title }}` in the HTML is **interpolation**: Angular replaces it with the value of `title` from the class. Lesson 03 explains it fully.
 
 ## Run it
-**Where: the `tasks-first` folder.**
-```text
-npm start
-```
-`npm start` runs the `start` script from `package.json`, which is `ng serve --host localhost --port 4200`. That starts the **development server**: it builds the app in memory, serves it at an address and rebuilds whenever you save a file.
+Follow these steps in order.
+1. **Where: the `tasks-first` folder, VS Code terminal** (check with `pwd` or `Get-Location`). Start the development server:
+   ```text
+   npm start
+   ```
+   `npm start` runs the `start` script from `package.json`, which is `ng serve --host localhost --port 4200`. That starts the **development server**: it builds the app in memory, serves it at an address and rebuilds whenever you save a file. The terminal is now busy: leave it open, and do not type new commands in it until the final step.
 
-**Predict before you look:** which address will you open, and what text will be the page heading?
-
-Expected output (typical, not yet run):
-```text
-Application bundle generation complete.
-Watch mode enabled. Watching for file changes...
-  Local:   http://localhost:4200/
-```
-Open http://localhost:4200/ in your browser. You should see the heading "My first Angular app" in blue and the paragraph below it. Use `localhost`, not `127.0.0.1`: the capstones later depend on that exact name.
-
-Now edit `src/app/app.html`: change the word "Edit" to "Change" in the paragraph and save. The browser tab reloads by itself in a moment. Stop the server with **Ctrl+C** in the terminal (answer `y` if it asks to terminate the batch job).
-
-Finally make a **production build**, the optimised files you would put on a web server:
-```text
-npm run build
-```
-Expected output (typical, not yet run): a table of the generated files with their sizes and a line like `Output location: .../tasks-first/dist/tasks-first`. The build fails with a message on any TypeScript or template error, which makes it a good last check.
+   **Predict before you look:** which address will you open, and what text will be the page heading?
+2. **What you see in the terminal** after 10 to 60 seconds (typical, the timings and file sizes differ):
+   ```text
+   Application bundle generation complete.
+   Watch mode enabled. Watching for file changes...
+     Local:   http://localhost:4200/
+   ```
+   The last line is the address. If instead you see `ERROR` lines, the first one names the file and line to fix; fix it, save, and the server rebuilds by itself.
+3. **Check the server from outside the browser (optional).** Open a **second** terminal (VS Code terminal panel, `+` button) in `tasks-first` and run `curl.exe -s http://localhost:4200/` (Windows PowerShell; plain `curl` is a different command there) or `curl -s http://localhost:4200/` (macOS, Linux). Expected: the HTML of `index.html`, containing `<title>Tasks First</title>` and `<app-root></app-root>` (typical: the server also adds a few `<script>` lines).
+4. **Open the app.** In your browser open http://localhost:4200/. Expected: the heading "My first Angular app" in blue and the paragraph "Angular is running. Edit src/app/app.html and save to see this page change." below it; the browser tab shows the title "Tasks First" and a blue check-mark icon. Use `localhost`, not `127.0.0.1`: the capstones later depend on that exact name.
+5. **Edit and watch it reload.** In VS Code open `src/app/app.html`, change the word "Edit" to "Change" in the paragraph and press Ctrl+S (Cmd+S). In the terminal a new line `Application bundle generation complete.` appears and the browser tab reloads by itself within a second or two; the paragraph now starts with "Change". If nothing happens: the file is not saved (dot on the tab), or you edited a different folder than the one `npm start` runs in.
+6. **Stop the server.** Click into the terminal where `npm start` runs and press **Ctrl+C**. Answer `y` if it asks `Terminate batch job (Y/N)?` (it does so only when you use `npm.cmd`). The prompt returns. Reload the browser tab: the page can no longer be reached, which proves the server was the thing serving it.
+7. **If port 4200 is busy** (the terminal says `Port 4200 is already in use`): an older `npm start` is still running. Close its terminal or press Ctrl+C in it. To find what holds the port: Windows PowerShell `Get-NetTCPConnection -LocalPort 4200 | Select-Object OwningProcess` then `Get-Process -Id <that number>`; macOS and Linux `lsof -i :4200`. Stop that process (`Stop-Process -Id <number>` or `kill <number>`). Or use another port for this run only: `npm run ng -- serve --host localhost --port 4300` and open http://localhost:4300/.
+8. **Make a production build**, the optimised files you would put on a web server. **Where: the `tasks-first` folder**, the same terminal (the server is stopped now):
+   ```text
+   npm run build
+   ```
+   Expected output (typical): a table of the generated files with their sizes (a `main-....js` file and a `styles-....css` file) and a line like `Output location: .../tasks-first/dist/tasks-first`. The build fails with a message on any TypeScript or template error, which makes it a good last check. If it reports a size **warning** for a budget, the build still passes; an **error** means a file is too big or wrong.
 
 ## How it works
 1. `index.html` is the only page. It contains `<app-root>`.
@@ -481,7 +514,7 @@ Expected output (typical, not yet run): a table of the generated files with thei
 **Two TypeScript versions.** Web 101 teaches TypeScript 7.0.2. Angular 22 only accepts TypeScript 6.0.x, so this project pins 6.0.3. The language you learned is the same; only the compiler inside the project differs.
 
 ## Try it
-Copy the starter file `exercise/starter/src/app/app.html` over your `src/app/app.html` (or open it and use it as a guide), then:
+Apply the starter file `exercise/starter/src/app/app.html` with the [starter recipe](../../README.md#apply-an-exercise-starter) (it overwrites your `src/app/app.html`; if you prefer, open the starter in the download and copy its text into your file by hand), then:
 1. **Guided:** complete the three TODO comments in `app.html`: an `<h2>`, a paragraph and a list of three items.
 2. **Change:** in `app.ts` change the value of `title`, and in `app.css` change the heading colour. Predict what you will see before you save.
 3. **Stretch (optional):** add a `<footer>` with your name. There is no single right answer: where on the page does it read best?
@@ -515,11 +548,11 @@ Copy the starter file `exercise/starter/src/app/app.html` over your `src/app/app
 | Symptom or error text | Cause | Fix |
 |---|---|---|
 | `ng` is not recognized (Windows) or `ng: command not found` | The CLI is not installed globally (on purpose) | Use `npx --yes -p @angular/cli@22.3.0 ng ...`, or inside the project `npm run ng -- <command>` |
-| `npm.ps1 cannot be loaded because running scripts is disabled on this system` | PowerShell's script policy | Use `npm.cmd` and `npx.cmd` |
+| `npm.ps1 cannot be loaded because running scripts is disabled on this system` | PowerShell's script policy | Run `Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned` once (Step 2), or use `npm.cmd` and `npx.cmd` |
 | Typical message: the serve command "requires to be run in an Angular project, but a project definition could not be found" | The terminal is not inside `tasks-first` | `cd` into the folder that contains `angular.json` |
 | Typical message: npm cannot find `package.json` (`ENOENT`) | Wrong folder for an `npm` command | `cd tasks-first` first |
 | The page shows `{{ title }}` as text or a blank page | `app.html` or `app.ts` was not saved, or the browser console shows an error | Save both files, read the terminal and the browser console (F12) |
-| Typical message: port 4200 is already in use | An older `npm start` is still running | Stop it with Ctrl+C, or accept the different port Angular offers |
+| Typical message: port 4200 is already in use | An older `npm start` is still running | Run Run-it step 7 (find and stop it, or use port 4300) |
 
 ## Best practice
 Pin versions and run the CLI through the project: the same command then does the same thing for everybody, today and in a year. Source: Angular, Setting up the local environment https://angular.dev/tools/cli/setup-local

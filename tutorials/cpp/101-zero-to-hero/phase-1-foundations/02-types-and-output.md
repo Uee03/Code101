@@ -8,14 +8,13 @@ title: "Types and output"
 time: 40 min
 prerequisites: [101.1.01]
 versions: { cmake: "3.28 or newer", cxx: "C++20" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, MSVC 19.52, CMake 4.3.1
 source: source/cpp/101-zero-to-hero/phase-1-foundations/02-types-and-output/
 assets: []
 ---
 
 # 02. Types and output
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -41,17 +40,36 @@ A stock card for a bakery that stores a name, a count, a price, a yes/no flag an
 ## Before you start
 - Finish lesson 01 (a working compiler and CMake). Recommended, not required.
 - Time: 40 minutes.
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
-  course repository https://github.com/Uee03/Code101 under `source/cpp/101-zero-to-hero/phase-1-foundations/02-types-and-output/` (on that page choose **Code, Download ZIP**, or run
-  `git clone https://github.com/Uee03/Code101.git`).
-- [How every lesson works](../../README.md#how-every-lesson-works) explains folders, saving, building and running.
+- Tools: [lesson 01 Step 2](01-hello-cpp.md#step-2-install-a-compiler-and-cmake) installs them. Check before you start: `cmake --version` prints 3.28 or higher.
+- Folder you work in: `$HOME/code101/cpp/lesson02` (Step 1 creates it).
+- Source (optional): every file is shown in full, so no download is needed. The finished code, starter and solution are in `source/cpp/101-zero-to-hero/phase-1-foundations/02-types-and-output/` of the downloaded repository ([Get the optional source](../../README.md#get-the-optional-source)).
+- [How every lesson works](../../README.md#how-every-lesson-works) explains saving, building and running.
 
 ## Steps
 
 ### Step 1. Create a separate working folder
-Repeat the [working-folder steps](../../README.md#working-folder) with these exact differences: folder `lesson02`, full path `$HOME/code101/cpp/lesson02`. Open only `lesson02` in VS Code, then **Terminal > New Terminal**.
+In any terminal run the commands for your system (the same as lesson 01 Step 5; only the folder name differs).
 
-To recover: PowerShell `Set-Location "$HOME/code101/cpp/lesson02"`; macOS/Linux `cd "$HOME/code101/cpp/lesson02"`. (MSYS2 users: use the folder path from lesson 01 with `lesson02`.)
+**Windows PowerShell:**
+
+**File: terminal (not a saved file)**
+```powershell
+New-Item -ItemType Directory -Force -Path "$HOME/code101/cpp/lesson02" | Out-Null
+Set-Location "$HOME/code101/cpp/lesson02"
+Get-Location
+```
+
+**macOS and Linux:**
+
+**File: terminal (not a saved file)**
+```bash
+mkdir -p "$HOME/code101/cpp/lesson02"
+cd "$HOME/code101/cpp/lesson02"
+pwd
+```
+Expected result: one line, a path ending in `lesson02`. Open only that folder in VS Code (type `code .`, or choose **File > Open Folder** and select `lesson02`), then **Terminal > New Terminal**; the new terminal starts in `lesson02`.
+
+To recover if you are in the wrong folder: PowerShell `Set-Location "$HOME/code101/cpp/lesson02"`; macOS/Linux `cd "$HOME/code101/cpp/lesson02"`.
 
 ### Step 2. Write the build recipe
 Create `CMakeLists.txt`. It is the file from lesson 01 with one difference: the program is called `types` instead of `hello` (and it builds `main.cpp`).
@@ -118,9 +136,9 @@ In `lesson02`, on every OS:
 cmake -S . -B build
 cmake --build build
 ```
-MSYS2 users add `-G Ninja` to the first command. Then run the program: Windows PowerShell `.\build\out\types.exe`; macOS/Linux `./build/out/types`.
+Configure ends with `-- Build files have been written to: ...`; build ends with no line containing `error` (otherwise see the Common mistakes table in lesson 01). MSYS2 users add `-G Ninja` to the first command. Then run the program: Windows PowerShell `.\build\out\types.exe`; macOS/Linux `./build/out/types`.
 
-Expected output (not yet run):
+Expected output (typical):
 
 **File: terminal output (not a saved file)**
 ```text
@@ -145,7 +163,7 @@ Total value: 45.00
 9. Always give a variable a starting value. `int count;` with no value contains leftover junk, and reading it is a bug. `int count{};` starts at 0.
 
 ## Try it
-**Rung 1, guided.** Copy `exercise/starter` and rename it `try02` next to `lesson02` (see [Exercise folders](../../README.md#exercise-folders)); or create `try02` and type these two files. `CMakeLists.txt` is identical to the one in Step 2.
+**Rung 1, guided.** Copy `exercise/starter` and rename it `try02` next to `lesson02` (see [Exercise folders](../../README.md#exercise-folders)); or create `try02` and type these two files. `CMakeLists.txt` is identical to the one in Step 2. Open `try02` alone in VS Code and build and run inside it with the same commands as in Run it.
 
 **File: `CMakeLists.txt (starter)`**
 ```cmake

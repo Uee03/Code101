@@ -8,14 +8,13 @@ title: "Resilience: timeouts, retries with backoff, circuit breakers, rate limit
 time: 90 min
 prerequisites: [go-301.2.05, go-301.1.01]
 versions: { go: "1.26.0 or newer", "golang.org/x/time": "v0.16.0" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Go 1.27.4 (run by the maintainer)
 source: source/go/301-super-hero-to-legendary/phase-2-architecture-and-services/06-resilience/
 assets: []
 ---
 
 # 06. Resilience: timeouts, retries with backoff, circuit breakers, rate limiting and idempotency
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -55,7 +54,7 @@ flowchart LR
 ```
 
 ## Before you start
-- Lessons 01, 04 and 05. Go 1.26.0 or newer. `golang.org/x/time` is downloaded by `go mod tidy`.
+- Lessons 01, 04 and 05. Go 1.26.0 or newer ([setup in lesson 01](../phase-1-concurrency-and-performance/01-concurrency-patterns.md#setup-for-the-whole-301-level)). No new tool to install. The module needs one dependency, `golang.org/x/time` (pinned to `v0.16.0` in `go.mod`), which `go mod tidy` downloads in the "Run it" section, so you need internet access once.
 - Time: 90 minutes; break after Step 4.
 - Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
   course repository https://github.com/Uee03/Code101 under `source/go/301-super-hero-to-legendary/phase-2-architecture-and-services/06-resilience/` (on that page choose **Code, Download ZIP**, or run
@@ -86,7 +85,7 @@ go 1.26.0
 
 require golang.org/x/time v0.16.0
 ```
-Then run `go mod tidy` once (it writes `go.sum`).
+Do **not** run `go mod tidy` yet: it deletes every `require` line that no Go file imports, and you have not written one. The "Run it" section runs it once the code exists.
 
 ### Step 2. Timeouts first: the budget idea
 Retries, breakers and limits all assume that **every call has a timeout**. Without one, a hung dependency holds a goroutine, a connection and memory for as long as the dependency stays hung; with thousands of requests per second that is minutes to exhaustion. Timeouts are set in layers, and each inner layer must be shorter than the outer one:
@@ -896,12 +895,16 @@ The tests never sleep for real (except the 20 ms in the concurrency test, which 
 **Predict before you run.** (a) The demo's first retry succeeds on the 4th call: which waits will be recorded? (b) After three failures with a threshold of three, what does the fourth call return, and does its operation run? (c) The limiter has burst 2 and refills 1 token per second: what are the first three results at the same instant, and what `Retry-After` does the third get?
 
 ## Run it
+In the `lesson06` folder (`$HOME/code101/go301/lesson06`), the one that holds `go.mod` and `main.go`:
+
 **File: terminal (not a saved file)**
 ```text
 go mod tidy
 go run .
 ```
-Expected output (derived by reading the code; not yet run):
+What you see: `go mod tidy` prints nothing (it may pause while it downloads) and creates `go.sum`; then `go run .` prints the lines below. If `go run .` says `no required module provides package golang.org/x/time/rate` or `updates to go.mod needed`, you skipped `go mod tidy`.
+
+Expected output (typical):
 ```text
 retry: err=<nil> attempts=4 waits=[10ms 20ms 40ms]
 retry: 1 attempt: permanent error on attempt 1: 400 bad request
@@ -913,7 +916,7 @@ limiter: client-a=[true true false] retry-after=1s; one second later=true; clien
 idempotency: first=201 again=201 replayed=true handler runs=1 body={"id":1}
 idempotency: same key, different body: 422
 ```
-Then the tests, including the race detector (needs a C compiler, see lesson 02):
+Then the tests, and the tests again with the race detector. `-race` needs a C compiler; if you get `-race requires cgo`, skip that line or do the compiler setup in [lesson 02, Before you start](../phase-1-concurrency-and-performance/02-memory-model-and-race-detector.md#before-you-start):
 
 **File: terminal (not a saved file)**
 ```text
@@ -973,9 +976,26 @@ Expected: `ok  	example.com/code101/go301/l06/resilience` with a duration, and `
 - [ ] A failure-injection test proves the behaviour (slow dependency, dead dependency, burst traffic).
 
 ## Try it
-Copy `exercise/starter` next to your lesson folder and rename the copy `try06`. It has `go.mod` and `main.go` only, with no dependency.
+Work in a new folder next to the lesson folder. It has no dependency, so no `go mod tidy` is needed.
 
-**File: `exercise/starter/main.go`**
+**File: terminal (not a saved file)**
+```powershell
+New-Item -ItemType Directory -Force "$HOME/code101/go301/try06" | Out-Null
+Set-Location "$HOME/code101/go301/try06"
+```
+```bash
+mkdir -p ~/code101/go301/try06
+cd ~/code101/go301/try06
+```
+Create `go.mod` and `main.go` in `try06` (the pack's `exercise/starter` holds the same files).
+
+**File: `try06/go.mod`**
+```text
+module example.com/code101/go301/l06/try
+
+go 1.26.0
+```
+**File: `try06/main.go`** (this is the starter; the solution below changes only `parseRetryAfter` and the imports)
 ```go
 package main
 
@@ -1007,7 +1027,7 @@ func main() {
 	}
 }
 ```
-1. **Guided.** Implement `parseRetryAfter` so that the program prints:
+1. **Guided.** Implement `parseRetryAfter` in `try06/main.go` (add the imports it needs) and run `go run .` in `try06`. It must print:
 ```text
 "3" -> 3s true
 "Mon, 02 Jan 2006 15:04:10 GMT" -> 5s true

@@ -2,7 +2,7 @@
   "requires": [
     "java"
   ],
-  "note": "Copy gradlew, gradlew.bat and gradle-wrapper.jar from capstones/mobile-kotlin/source/phase-1-setup/01-setup/code into code/ before a maintainer run, and make sure ANDROID_HOME points to an SDK with the compileSdk platform. Nothing in this pack has been run yet. Auth classes are copies of capstones/mobile-kotlin phase 5 (data/auth, AuthInterceptor). Changed files are shown as regions in the lesson and are therefore skipped by the static check.",
+  "note": "Copy gradlew, gradlew.bat and gradle-wrapper.jar from scripts/gradle-wrapper into code/ before a maintainer run (verify_labs.py does this for you), and make sure ANDROID_HOME points to an SDK with the compileSdk platform. Nothing in this pack has been run yet. Auth classes (data/auth, AuthInterceptor) are written in this lesson. Changed files are shown as regions in the lesson and are therefore skipped by the static check.",
   "steps": [
     {
       "name": "overlay exercise solution",

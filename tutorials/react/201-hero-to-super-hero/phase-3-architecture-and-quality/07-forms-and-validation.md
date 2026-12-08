@@ -8,14 +8,13 @@ title: "Forms and validation"
 time: 75 min
 prerequisites: [react.201.2.06]
 versions: { node: "26.13.1", npm: "11.20.0", react: "19.3.1", vite: "8.3.8", typescript: "5.9.3" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Node 26.13.1 (run by the maintainer)
 source: source/react/201-hero-to-super-hero/phase-3-architecture-and-quality/07-forms-and-validation/
 assets: []
 ---
 
 # 07. Forms and validation
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 - read a form with `FormData` instead of one state variable per field, and say when that is the right choice;
@@ -34,12 +33,10 @@ Forms are where users give you information, and where they give up. The three ru
 Project `forms-lab`: a "New task" form (title, description, priority, due date) with client validation, an error summary that takes focus, field errors tied with `aria-describedby`, and a fake server that answers 422, 500 and a "lost answer" so you can see each path.
 
 ## Before you start
-- Time: 75 minutes. New folder `code101/forms-lab`. No backend needed.
-- Unchanged: `vite.config.ts`, the three `tsconfig` files, `.gitignore`, `src/main.tsx` (lesson 01); `src/api/problem.ts`, `src/api/describe.ts` and `src/shared/ProblemPanel.tsx` (lesson 05).
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
-  course repository https://github.com/Uee03/Code101 under `source/react/201-hero-to-super-hero/phase-3-architecture-and-quality/07-forms-and-validation/` (on that page choose **Code, Download ZIP**, or run
-  `git clone https://github.com/Uee03/Code101.git`).
-- Tests are not part of this track; the pure functions below are written so a later test would be easy.
+- Time: 75 minutes. Prerequisite: [lesson 06](../phase-2-http-and-auth/06-oidc-login-and-protected-routes.md). Tools: Node 26.13.1 and npm 11.20.0 (`node --version` prints `v26.13.1`, `npm --version` prints `11.20.0`; install steps in the table of [lesson 01](../phase-1-hooks-and-state/01-hooks-in-depth.md)), VS Code and a browser. No backend is needed.
+- Folder: `code101/forms-lab` (you make it in Step 2).
+- Unchanged, copied in Step 2: `vite.config.ts`, the three `tsconfig` files, `.gitignore`, `src/main.tsx` (lesson 01, from `hooks-lab`); `src/api/problem.ts`, `src/api/describe.ts` and `src/shared/ProblemPanel.tsx` (lesson 05, from `error-lab`).
+- Source pack (optional): `source/react/201-hero-to-super-hero/phase-3-architecture-and-quality/07-forms-and-validation/` in https://github.com/Uee03/Code101 holds the finished code, the starter and the solution (**Code > Download ZIP**, or `git clone https://github.com/Uee03/Code101.git`). You can follow without it: every file is shown in full.
 
 ## Steps
 
@@ -53,7 +50,28 @@ Project `forms-lab`: a "New task" form (title, description, priority, due date) 
 
 The capstone uses the second row: native fields with `name` attributes and the same validation function on the client. `noValidate` on the `<form>` switches off the browser's bubbles so **our** messages show.
 
-### Step 2. package.json and index.html
+### Step 2. The folder, the unchanged files, package.json and index.html
+1. **Make the folder and copy the unchanged files.** In any terminal:
+
+   **Windows PowerShell**
+   ```powershell
+   Set-Location "$HOME\code101"
+   New-Item -ItemType Directory -Force "forms-lab\src\api", "forms-lab\src\components", "forms-lab\src\forms", "forms-lab\src\shared" | Out-Null
+   foreach ($name in 'vite.config.ts', 'tsconfig.json', 'tsconfig.app.json', 'tsconfig.node.json', '.gitignore', 'src\main.tsx') { Copy-Item "hooks-lab\$name" "forms-lab\$name" }
+   foreach ($name in 'api\problem.ts', 'api\describe.ts', 'shared\ProblemPanel.tsx') { Copy-Item "error-lab\src\$name" "forms-lab\src\$name" }
+   Set-Location forms-lab
+   ```
+   **macOS and Linux**
+   ```bash
+   cd "$HOME/code101"
+   mkdir -p forms-lab/src/api forms-lab/src/components forms-lab/src/forms forms-lab/src/shared
+   for name in vite.config.ts tsconfig.json tsconfig.app.json tsconfig.node.json .gitignore src/main.tsx; do cp "hooks-lab/$name" "forms-lab/$name"; done
+   for name in api/problem.ts api/describe.ts shared/ProblemPanel.tsx; do cp "error-lab/src/$name" "forms-lab/src/$name"; done
+   cd forms-lab
+   ```
+   Check: `Get-ChildItem src -Recurse -File` (macOS and Linux: `ls -R src`) lists `main.tsx`, `problem.ts`, `describe.ts` and `ProblemPanel.tsx`. If you did not build those labs, create the files from lessons 01 and 05 instead.
+2. **Open `forms-lab` in VS Code** (**File > Open Folder**, then **Terminal > New Terminal**; the prompt ends in `forms-lab`) and create the files below.
+
 **File: `package.json`**
 ```json
 {
@@ -96,7 +114,7 @@ The capstone uses the second row: native fields with `name` attributes and the s
   </body>
 </html>
 ```
-Run `npm install`. Expected result: `node_modules` and `package-lock.json` appear.
+3. In the terminal (prompt ends in `forms-lab`) run `npm install`. Expected result: a summary line such as `added 70 packages` (the number differs); `node_modules` and `package-lock.json` appear.
 
 ### Step 3. Validation as pure functions
 These functions have no React in them: they take plain values and return plain errors. The rules mirror the platform's `TaskCreate` schema (title 1 to 200 characters, description up to 10000, priority one of four values, due date `yyyy-MM-dd`). The server stays the authority: it validates again.
@@ -511,16 +529,17 @@ button {
 ```
 
 ## Run it
-**Folder: `forms-lab`**
+**Folder: `forms-lab`** (the VS Code terminal)
 ```powershell
 npm run dev
 ```
-Open `http://localhost:5173/`. Expected, derived from the code:
+Expected: a Vite banner with `Local:   http://localhost:5173/`. If it prints `Error: Port 5173 is already in use`, stop the older lab with **Ctrl+C** in its terminal. Open `http://localhost:5173/`. Expected, derived from the code:
 1. Click **Create task** with an empty title. Expected: a bordered summary appears, keyboard focus moves to its heading "There is 1 problem with the form", with one link "Enter a title."; under the Title field the red text "Error: Enter a title." (the word "Error:" is spoken by screen readers only). The title box has a red border.
 2. Click the link in the summary. Expected: focus moves to the Title box. Type `Write docs` and press Create task. Expected: "Saving..." for about 0.3 s, then "#1 Write docs (medium)" under Created tasks and the form is empty again.
 3. Type `duplicate` and submit. Expected: the 422 path: the summary shows "A task with this title already exists." and the same text under Title. Change the title and submit again: it works (a new key was used, because a 422 is a definite answer).
 4. Type `boom` and submit. Expected: the panel "The server had a problem" with a support code; no field message. Submit again (the same key is reused: a 500 is uncertain).
 5. Type `flaky` and submit. Expected: the panel "You may be offline" (the answer was lost). Press Create task again. Expected: "#N flaky ... - replayed answer, no duplicate": the same key made the server return the first result instead of creating a second task.
+6. Stop the server with **Ctrl+C** in its terminal.
 
 ## How it works
 - **Reading values:** the inputs are uncontrolled: the browser keeps their text. On submit, `new FormData(form)` reads every control by its `name`. `event.currentTarget` is the form; it must be read **before** the first `await`, because React clears it afterwards.
@@ -542,8 +561,8 @@ Open `http://localhost:5173/`. Expected, derived from the code:
 **Common misconception:** "client validation protects the data." It protects the user's time. A client can be bypassed with one line of code; the API must check everything.
 
 ## Try it
-Starter: `exercise/starter/src/forms/validate.ts` (one TODO).
-1. **Guided.** Add the rule: a due date earlier than today is an error ("Pick today or a later date."). Expected: choose yesterday in the date picker and submit; the summary and the field show the message.
+Starter: the `src/forms/validate.ts` you wrote in Step 3 is the starter (the pack's `exercise/starter/` holds the same file with a TODO comment).
+1. **Guided.** In `validate`, add the rule: a due date earlier than today is an error ("Pick today or a later date."). Replace the `if (values.dueDate !== '' && !/^...` block of `validate` by the block shown in the solution below. Expected: choose yesterday in the date picker and submit; the summary and the field show the message.
 2. **Change.** Show the character count for the title in the hint ("12 of 200 characters"). You will need state; decide whether to make only this field controlled and explain the trade-off.
 3. **Stretch (optional).** Make the 422 summary also list errors whose pointer is unknown to the form (for example `/assigneeId`) instead of dropping them. Decide where they should be shown.
 

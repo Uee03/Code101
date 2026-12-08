@@ -8,14 +8,13 @@ title: "HTTP and REST"
 time: 45 min
 prerequisites: [01-git-and-github]
 versions: { python: "3.10 or newer (only runs the stand-in API)", curl: "any version that ships with Windows 10/11, macOS or Linux" }
-verified: not yet run
+verified: 2026-12-07 on Windows 11
 source: capstones/platform/source/phase-0-primers/02-http-and-rest/
 assets: []
 ---
 
 # 02. HTTP and REST
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -384,7 +383,7 @@ Content-Type: application/problem+json
 ```
 The same create in PowerShell. `ConvertTo-Json` turns a hashtable into JSON text:
 
-**Terminal B (PowerShell)**
+**Terminal B (PowerShell; the variable `$headers` comes from Step 5. If you opened a new window since then, run its first line again: `$headers = @{ Authorization = "Bearer practice" }`)**
 ```powershell
 $body = @{ title = "Write the primer lessons"; priority = "high" } | ConvertTo-Json
 Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8000/v1/projects/9a000000-0000-4000-8000-000000000001/tasks -Headers $headers -ContentType "application/json" -Body $body | Select-Object id, title, status, priority

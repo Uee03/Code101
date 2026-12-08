@@ -1,6 +1,6 @@
 # Backend microservices, phase 5: events, broker, outbox, inbox and notifications-service
 
-RabbitMQ joins the stack. Services publish the events they wrote to their **outbox** table with publisher confirms; consumers keep an **inbox** table, acknowledge manually, retry with jitter and reject poison messages to a dead-letter queue. tasks-service keeps its copy of team facts fresh from events; the new `notifications-service` turns events into notifications (`GET /v1/notifications`). Status: **written (not run)**; nothing here has been built or started.
+RabbitMQ joins the stack. Services publish the events they wrote to their **outbox** table with publisher confirms; consumers keep an **inbox** table, acknowledge manually, retry with jitter and reject poison messages to a dead-letter queue. tasks-service keeps its copy of team facts fresh from events; the new `notifications-service` turns events into notifications (`GET /v1/notifications`).
 
 | Folder | Chapter | Outcome |
 |--------|---------|---------|
@@ -8,7 +8,7 @@ RabbitMQ joins the stack. Services publish the events they wrote to their **outb
 
 ## Prerequisites and extraction
 - Docker with Linux containers; .NET SDK 11.0.100 or newer 11.0.x (only to build the exercise); Python 3.10+; host ports 8000, 8180, 5432 and 15672 free.
-- Extract the zip (Windows: right-click, Extract All; macOS: double-click; Linux: `unzip backend-microservices-phase-5-events.zip`) and open `05-events-and-notifications/code`.
+- Extract `packs/backend-microservices.zip` once (Windows: right-click, Extract All; macOS: double-click; Linux: `unzip backend-microservices.zip`). This pack is the folder `backend-microservices/phase-5-events/` inside it (or the same folder in the repository). Open `05-events-and-notifications/code`.
 
 ## Run
 **Terminal (PowerShell; folder: `05-events-and-notifications/code`)**
@@ -32,5 +32,3 @@ docker image rm code101/ms-gateway:1.0 code101/ms-teams-service:1.0 code101/ms-t
 ```
 Fake passwords only. The broker's AMQP port is not published (only the management UI, on `127.0.0.1`).
 
-## For maintainers
-`verify.json` builds the images, runs the conformance script, checks the queues, the happy path, a duplicate delivery (exactly one notification), a poison message (in the dead-letter queue), the broker-down drill (the change succeeds, one unpublished outbox row, the notification arrives after the restart), builds the exercise solution and always cleans up. `exclusive: tasksteams`. Written without running anything: expect small typos in the first run, especially around the RabbitMQ.Client 7 calls (see `_STATE.md`).

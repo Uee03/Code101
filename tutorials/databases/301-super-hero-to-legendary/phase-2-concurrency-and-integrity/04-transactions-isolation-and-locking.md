@@ -8,14 +8,13 @@ title: "Transactions, isolation levels and locking"
 time: 120 min
 prerequisites: [301.1.03, 101.3.10]
 versions: { postgres_image: "17-alpine", postgresql: "17", compose: "5.7.0", docker: "29.9.3" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Docker 29.9.3 (run by the maintainer)
 source: source/databases/301-super-hero-to-legendary/phase-2-concurrency-and-integrity/04-transactions-isolation-and-locking/
 assets: []
 ---
 
 # 04. Transactions, isolation levels and locking
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 - Predict what two concurrent sessions see and end up with under Read Committed, Repeatable Read and Serializable, and name the anomaly each level allows.
@@ -36,28 +35,32 @@ Most concurrency bugs pass every single-user test. They appear as lost money, do
 Two accounts and a three-job queue. A single-session script shows the queue claim pattern, advisory locks and a transfer function that locks in a fixed order. Four small two-terminal scripts reproduce lock waits, a lost update and a deadlock. The exercise removes the deadlock.
 
 ## Before you start
-- **Prerequisites:** Databases 301 lesson [03, partitioning](../phase-1-performance/03-partitioning.md); [Databases 101 lesson 10, transactions](../../101-zero-to-hero/phase-3-designing/10-transactions.md).
-- Finished lessons 01 to 03 of this level and 101 lesson 10 on transactions. No host PostgreSQL needed.
-- Docker with Compose and `postgres:17-alpine`; the same Compose file as lessons 02 and 03.
-- **Two terminals** open in the lesson `code` folder for the multi-session steps.
-- Time: 120 minutes. Two sittings: break after Run it, before the two-terminal part.
-- Source pack (optional): every file is shown here. Finished code, starter and solution: https://github.com/Uee03/Code101 under `source/databases/301-super-hero-to-legendary/phase-2-concurrency-and-integrity/04-transactions-isolation-and-locking/` (**Code, Download ZIP**, or `git clone https://github.com/Uee03/Code101.git`). Generated phase pack: `databases-301-phase-2-concurrency-and-integrity.zip`.
-- **One database lab at a time:** stop other labs before using `127.0.0.1:5432`.
-- Disposable local credentials only. Nothing here has been run. Final values are derived by hand; error texts are marked typical unless they are the documented message.
+- **Prerequisite lessons:** Databases 301 lessons 01 to 03 (this level; [03, partitioning](../phase-1-performance/03-partitioning.md) is the last) and [Databases 101 lesson 10, transactions](../../101-zero-to-hero/phase-3-designing/10-transactions.md). No host PostgreSQL needed.
+- **Tools** (installed once; steps in [301 lesson 01, Before you start](../phase-1-performance/01-query-tuning-method.md#before-you-start)): Docker Engine 29.9.3 (`docker --version` prints `Docker version 29.9.3, build ...`), Docker Compose v5.7.0 (`docker compose version` prints `Docker Compose version v5.7.0`), image `postgres:17-alpine` (Step 5 prints `postgres (PostgreSQL) 17.x`). Newer Docker releases work. Locks, isolation levels and advisory locks are built into PostgreSQL 17: no extension.
+- **Folder and terminals:** `$HOME/code101/databases-301-phase-2-concurrency-and-integrity/04-transactions-isolation-and-locking/code` (created in Step 1). The two-terminal scenarios need **two** terminal windows, both in that `code` folder (instructions in the first scenario).
+- **Time:** 120 minutes. Two sittings: break after Run it, before the two-terminal part.
+- **Source pack (optional):** every file is shown here. Finished code, starter and solution: https://github.com/Uee03/Code101 under `source/databases/301-super-hero-to-legendary/phase-2-concurrency-and-integrity/04-transactions-isolation-and-locking/` (**Code, Download ZIP**) and `packs/databases.zip` under `databases/301-super-hero-to-legendary/phase-2-concurrency-and-integrity/`.
+- **One database lab at a time:** finish or clean up other labs before using `127.0.0.1:5432` (port conflict: [101 lesson 01, Step 5](../../101-zero-to-hero/phase-1-first-queries/01-what-a-database-is.md#step-5-start-and-inspect-postgresql)). Credentials are disposable local examples. Error texts below are marked typical unless they are the documented message.
 
 ## Steps
 ### Step 1. Prepare the workspace
-Follow [lesson 01, Step 1](../phase-1-performance/01-query-tuning-method.md#step-1-prepare-the-lesson-workspace) (genuinely identical), using the phase folder `databases-301-phase-2-concurrency-and-integrity` and lesson folder `04-transactions-isolation-and-locking`. To get back:
+Same steps as [301 lesson 01, Step 1](../phase-1-performance/01-query-tuning-method.md#step-1-prepare-the-lesson-workspace); only the folder names differ. Run:
 
-**Terminal (PowerShell; folder: this lesson `code/`)**
+**Terminal (PowerShell; folder: any)**
 ```powershell
-Set-Location "$HOME\code101\databases-301-phase-2-concurrency-and-integrity\04-transactions-isolation-and-locking\code"
+$lesson = "$HOME\code101\databases-301-phase-2-concurrency-and-integrity\04-transactions-isolation-and-locking"
+New-Item -ItemType Directory -Force "$lesson\code", "$lesson\exercise\starter", "$lesson\exercise\solution" | Out-Null
+Set-Location "$lesson\code"
 ```
 
-**Terminal (macOS/Linux; folder: this lesson `code/`)**
+**Terminal (macOS/Linux; folder: any)**
 ```bash
-cd "$HOME/code101/databases-301-phase-2-concurrency-and-integrity/04-transactions-isolation-and-locking/code"
+lesson="$HOME/code101/databases-301-phase-2-concurrency-and-integrity/04-transactions-isolation-and-locking"
+mkdir -p "$lesson/code" "$lesson/exercise/starter" "$lesson/exercise/solution"
+cd "$lesson/code"
 ```
+
+Expected output: nothing printed. To return to the `code` folder later (for example in a new terminal window), run the `Set-Location` (or `cd`) line again with the same path. Save every file below as UTF-8 without BOM.
 
 ### Step 2. Save the complete Compose configuration
 **File: `code/docker-compose.yml`**
@@ -87,7 +90,7 @@ volumes:
   pg_data:
 ```
 
-Identical to [lesson 02, Step 2](../phase-1-performance/02-statistics-vacuum-and-bloat.md#step-2-save-the-complete-compose-configuration); the line-by-line table is in [lesson 01, Step 2](../phase-1-performance/01-query-tuning-method.md#step-2-save-the-complete-compose-configuration). No Dockerfile; no art (`assets: []`).
+Identical to [lesson 02, Step 2](../phase-1-performance/02-statistics-vacuum-and-bloat.md#step-2-save-the-complete-compose-configuration); the line-by-line table is in [lesson 01, Step 2](../phase-1-performance/01-query-tuning-method.md#step-2-save-the-complete-compose-configuration). Change nothing in it.
 
 ### Step 3. Create the environment files
 **File: `code/.env.example`**
@@ -114,7 +117,7 @@ Copy-Item .env.example .env
 cp .env.example .env
 ```
 
-Expected output, not yet run: nothing printed.
+Expected output (typical): nothing printed.
 
 ### Step 4. Learn the model, then save the files
 New terms. **Isolation level**: how much of other sessions' concurrent work one transaction can see. **Snapshot**: the set of committed changes a statement or transaction sees. **Lost update**: two sessions read a value, both compute from it, the second write silently overwrites the first. **Row lock**: a lock on a row version taken by `UPDATE`, `DELETE` or `SELECT ... FOR UPDATE`; it does not block plain reads (MVCC). **Deadlock**: two or more transactions each waiting for a lock the other holds. **Serialization failure**: PostgreSQL aborting a transaction (SQLSTATE `40001`) because committing it would break the promised isolation; the application must retry. **Advisory lock**: an application-defined lock on a number; PostgreSQL stores it but gives it no meaning.
@@ -304,18 +307,27 @@ A locks account 1 then wants 2. B locks account 2 then wants 1. Opposite order i
 docker compose -p code101-db301-04 up -d --wait
 ```
 
-Expected output, not yet run: network, volume and `db` container created, then healthy; progress text varies.
+Expected output (typical): network, volume and `db` container created, then healthy; progress text varies.
 
 **Terminal (all OS; folder: this lesson `code/`)**
 ```powershell
 docker compose -p code101-db301-04 ps --format "{{.Service}} {{.State}} {{.Health}}"
 ```
 
-**Expected output, not yet run:**
+**Expected output (typical):**
 
 ```text
 db running healthy
 ```
+
+Check the server version:
+
+**Terminal (all OS; folder: this lesson `code/`)**
+```powershell
+docker compose -p code101-db301-04 exec -T db postgres --version
+```
+
+Expected output: `postgres (PostgreSQL) 17.x`.
 
 Optional IDE connection: as in [201 lesson 07, Step 6](../../201-hero-to-super-hero/phase-2-querying/07-indexes-and-explain.md) with display name `Code101 DB301 04`. For the two-terminal part, use two terminals; IDE consoles often share one connection.
 
@@ -327,7 +339,7 @@ Optional IDE connection: as in [201 lesson 07, Step 6](../../201-hero-to-super-h
 docker compose -p code101-db301-04 exec -T db psql -X -q -v ON_ERROR_STOP=1 -U learner -d code101 -f /scripts/lesson.sql
 ```
 
-**Expected output, not yet run (hand-derived):**
+**Expected output (typical):**
 
 ```text
 default_isolation
@@ -354,7 +366,9 @@ account_id|balance
 Why: the first claim locks and updates job 1, the second sees job 1 as running and picks job 2. Advisory locks are re-entrant for the same session, so the second attempt also succeeds, and `pg_locks` shows one lock; a transaction-level advisory lock is released at `COMMIT`. The 30.00 transfer commits (the helper reports one row from the `SELECT`); the 500.00 transfer would make account 1 negative, so the `CHECK` fails with SQLSTATE `23514` and the failed call changes nothing.
 
 ### Two-terminal scenario 1: waiting, `NOWAIT`, `SKIP LOCKED`, `lock_timeout`
-Reset the data, then use two terminals in the lesson `code` folder. Start terminal 1 and, **within about five seconds**, run terminal 2.
+First open a **second terminal window** (Windows: Start, type PowerShell, Enter; macOS: Terminal, **Shell > New Window**; Linux: a new terminal window) and run the `Set-Location` (or `cd`) line from Step 1 in it, so both windows are in the lesson `code` folder. Call the original window **terminal 1** and the new one **terminal 2**; every command below says which to use.
+
+Reset the data (in either window), then start terminal 1 and, **within about five seconds**, run terminal 2.
 
 **Terminal (all OS; folder: this lesson `code/`; run once)**
 ```powershell
@@ -371,7 +385,7 @@ docker compose -p code101-db301-04 exec -T db psql -X -q -U learner -d code101 -
 docker compose -p code101-db301-04 exec -T db psql -X -q -U learner -d code101 -f /scripts/try_lock.sql
 ```
 
-**Expected output, not yet run.** Terminal 1 prints, then waits 12 seconds:
+**Expected output (typical).** Terminal 1 prints, then waits 12 seconds:
 
 ```text
 locked_account
@@ -406,7 +420,7 @@ docker compose -p code101-db301-04 exec -T db psql -X -q -v "iso=read committed"
 docker compose -p code101-db301-04 exec -T db psql -X -q -v ON_ERROR_STOP=1 -U learner -d code101 -f /scripts/lost_update_b.sql
 ```
 
-**Expected output, not yet run (hand-derived).** B prints at once (100.00 - 50):
+**Expected output (typical).** B prints at once (100.00 - 50):
 
 ```text
 b_final
@@ -420,7 +434,7 @@ a_final
 70.00
 ```
 
-Both customers were charged but the final balance is 70.00. The correct total is 100 - 30 - 50 = 20.00. A overwrote B's change with a value computed from a stale read. Now repeat with `-v "iso=repeatable read"` in terminal 1. Expected, not yet run: B prints 50.00 as before, and A stops with an error whose documented text starts `could not serialize access due to concurrent update` (SQLSTATE `40001`) and prints no `a_final` row. The database refused the lost update; your application must **retry the whole transaction**.
+Both customers were charged but the final balance is 70.00. The correct total is 100 - 30 - 50 = 20.00. A overwrote B's change with a value computed from a stale read. Now reset with `setup.sql` and repeat with `-v "iso=repeatable read"` in terminal 1. Expected (typical): B prints 50.00 as before, and A stops with an error whose documented text starts `could not serialize access due to concurrent update` (SQLSTATE `40001`) and prints no `a_final` row. The database refused the lost update; your application must **retry the whole transaction**.
 
 ### Two-terminal scenario 3: the deadlock
 Reset, start A, then B within one second.
@@ -440,7 +454,7 @@ docker compose -p code101-db301-04 exec -T db psql -X -q -v ON_ERROR_STOP=1 -U l
 docker compose -p code101-db301-04 exec -T db psql -X -q -v ON_ERROR_STOP=1 -U learner -d code101 -f /scripts/deadlock_b.sql
 ```
 
-Expected, not yet run: **exactly one** of the two terminals fails with an error beginning `deadlock detected` (SQLSTATE `40P01`), usually after about a second (`deadlock_timeout`, default 1 s) of waiting, followed by `DETAIL` lines naming the two processes. Which one is chosen as the victim is not predictable. The survivor commits and prints its balances: if A survives, `1|90.00` and `2|110.00`; if B survives, `1|105.00` and `2|95.00`. Never write code that assumes which transaction loses.
+Expected (typical; timing-dependent): **exactly one** of the two terminals fails with an error beginning `deadlock detected` (SQLSTATE `40P01`), usually after about a second (`deadlock_timeout`, default 1 s) of waiting, followed by `DETAIL` lines naming the two processes. Which one is chosen as the victim is not predictable. The survivor commits and prints its balances: if A survives, `1|90.00` and `2|110.00`; if B survives, `1|105.00` and `2|95.00`. Never write code that assumes which transaction loses.
 
 ## How it works
 **Choose the weakest tool that is correct.** (1) Make the write atomic in SQL: `SET balance = balance - 30` needs no lock beyond the row lock the update takes and cannot lose updates. (2) If you must read, compute and write, lock the read: `SELECT ... FOR UPDATE`. (3) If you can accept an abort, use Repeatable Read or Serializable and retry. (4) An optimistic version column (`UPDATE ... WHERE version = $1`, check the row count) works across HTTP requests where holding a lock is impossible; the capstone platform uses it for `If-Match`.
@@ -496,7 +510,7 @@ COMMIT;
 SELECT account_id, balance FROM app.accounts ORDER BY account_id;
 ```
 
-2. Reset the data, start `deadlock_a.sql` in terminal 1, and within one second run your `exercise.sql` in terminal 2:
+2. Reset the data (`setup.sql` command from scenario 1), start `deadlock_a.sql` in terminal 1, and within one second run your `exercise.sql` in terminal 2. If you did not save a file with the exact name, the command prints `No such file or directory`: repeat the copy command first.
 
 **Terminal 2 (all OS; folder: this lesson `code/`)**
 ```powershell
@@ -505,7 +519,7 @@ docker compose -p code101-db301-04 exec -T db psql -X -q -v ON_ERROR_STOP=1 -U l
 
 Target for the completed program, derived by hand: B now waits for A to commit, then applies its changes. A prints after its commit, **before** B has committed, so A shows 90.00 and 110.00; B prints last and shows both transfers applied: account 1 = 100 - 10 + 5 = 95.00 and account 2 = 100 + 10 - 5 = 105.00.
 
-**Expected output, not yet run:** terminal 2
+**Expected output (typical):** terminal 2
 
 ```text
 account_id|balance
@@ -531,7 +545,7 @@ COMMIT;
 SELECT account_id, balance FROM app.accounts ORDER BY account_id;
 ```
 
-Both sessions now lock account 1 first, so one simply waits for the other and no cycle can form. If you run the solution alone, after resetting with `setup.sql` and with no terminal 1, it applies only its own transfer and prints this (expected output, not yet run):
+Both sessions now lock account 1 first, so one simply waits for the other and no cycle can form. If you run the solution alone, after resetting with `setup.sql` and with no terminal 1, it applies only its own transfer and prints this:
 
 ```text
 account_id|balance
@@ -564,7 +578,7 @@ docker compose -p code101-db301-04 stop
 docker compose -p code101-db301-04 down -v --remove-orphans
 ```
 
-Expected output, not yet run: variable stop and removal progress. `down -v` deletes this disposable project's data.
+Expected output (typical): variable stop and removal progress. `down -v` deletes this disposable project's data.
 
 ## Check yourself
 1. Under Read Committed, why can `UPDATE t SET x = x - 30` never lose an update, while read-compute-write in the application can? <details><summary>Answer</summary>The single statement is atomic: after waiting for a concurrent change it re-reads the current row version and applies the arithmetic to it. The application used a value read earlier.</details>

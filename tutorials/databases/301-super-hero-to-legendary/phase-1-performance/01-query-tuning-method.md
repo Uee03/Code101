@@ -8,14 +8,13 @@ title: "Query tuning as a method: pg_stat_statements, EXPLAIN (ANALYZE, BUFFERS)
 time: 90 min
 prerequisites: [201.2.07]
 versions: { postgres_image: "17-alpine", postgresql: "17", compose: "5.7.0", docker: "29.9.3" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Docker 29.9.3 (run by the maintainer)
 source: source/databases/301-super-hero-to-legendary/phase-1-performance/01-query-tuning-method/
 assets: []
 ---
 
 # 01. Query tuning as a method: pg_stat_statements, EXPLAIN (ANALYZE, BUFFERS) and anti-patterns
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 - Choose which query to tune from `pg_stat_statements` evidence (total time, calls, rows) instead of from intuition.
@@ -36,31 +35,56 @@ Most database slowness is one or two statements that run too often or read too m
 A 1,000-row `app.orders` table whose contents you can compute by hand, a PostgreSQL server that records statement statistics, a deterministic report of what `pg_stat_statements` counted, and a separate plan script whose output you read yourself. No plan text, cost or timing is predicted or invented in this lesson.
 
 ## Before you start
-- Finished Databases 201, in particular [lesson 07, indexes and EXPLAIN](../../201-hero-to-super-hero/phase-2-querying/07-indexes-and-explain.md). No host PostgreSQL or psql install is needed.
-- Docker in Linux-container mode with Compose, a text editor, and the `postgres:17-alpine` image used by 101 and 201. Docker/Compose versions in the front matter are the inherited authoring baseline, not a new check.
-- Time: 90 minutes including reading, typing and the exercise. Two sittings are reasonable: break after Step 5, before Run it.
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the course repository https://github.com/Uee03/Code101 under `source/databases/301-super-hero-to-legendary/phase-1-performance/01-query-tuning-method/` (on that page choose **Code, Download ZIP**, or run `git clone https://github.com/Uee03/Code101.git`). Generated phase pack: `databases-301-phase-1-performance.zip`.
-- **One database lab at a time:** stop any other 101, 201, 301 or capstone lab before using `127.0.0.1:5432`. Do not stop unrelated services. These lessons are independent; no schema carries forward.
+- **Prerequisite lesson:** Databases 201, in particular [lesson 07, indexes and EXPLAIN](../../201-hero-to-super-hero/phase-2-querying/07-indexes-and-explain.md). No host PostgreSQL or `psql` is installed or needed.
+- **Install once (all 301 lessons):** Docker. If `docker --version` and `docker compose version` already work, skip the install; otherwise follow [Databases 101 lesson 01, What to install](../../101-zero-to-hero/phase-1-first-queries/01-what-a-database-is.md#what-to-install) and the Docker install steps right below it (Windows, macOS, Linux). Download page: https://docs.docker.com/get-started/get-docker/.
+
+| Tool | Version the lessons use | Why | Check (new terminal) | Expected output |
+|---|---|---|---|---|
+| Docker Engine (Docker Desktop on Windows/macOS) | 29.9.3; newer works | Runs PostgreSQL in a container | `docker --version` | `Docker version 29.9.3, build ...` |
+| Docker Compose plugin | v5.7.0; newer works | Starts the lesson's `docker-compose.yml` | `docker compose version` | `Docker Compose version v5.7.0` |
+| PostgreSQL server and `psql` | Image `postgres:17-alpine` (17.x), downloaded by Compose in Step 5 | The database and its text client | Step 5: `postgres --version` inside the container | `postgres (PostgreSQL) 17.x` |
+| **New:** `pg_stat_statements` | 1.11 (the contrib module bundled with PostgreSQL 17; nothing to download) | Counts calls, rows and time per statement | After Run it: the check in "Check the extension" below | `pg_stat_statements\|1.11` |
+
+- **Folder:** you create `$HOME/code101/databases-301-phase-1-performance/01-query-tuning-method/` in Step 1 and work in its `code` subfolder.
+- **Source pack (optional):** every file is shown in full, so you can type everything. The finished code, starter and solution are in https://github.com/Uee03/Code101 under `source/databases/301-super-hero-to-legendary/phase-1-performance/01-query-tuning-method/` (**Code, Download ZIP**) and in `packs/databases.zip` under `databases/301-super-hero-to-legendary/phase-1-performance/`.
+- **Time:** 90 minutes. Two sittings are reasonable: break after Step 5, before Run it.
+- **One database lab at a time:** every lab publishes `127.0.0.1:5432`. Finish or clean up any other 101, 201, 301 or capstone lab first. If a start fails with "port is already allocated", see [101 lesson 01, Step 5](../../101-zero-to-hero/phase-1-first-queries/01-what-a-database-is.md#step-5-start-and-inspect-postgresql). The lessons are independent; no schema carries forward.
 - All passwords are disposable local examples; never point these scripts at real data.
-- Nothing in this lesson has been run. Result tables are derived by hand from the seed formulas; variable output is described, never invented.
 
 ## Steps
 ### Step 1. Prepare the lesson workspace
-1. In your home folder create `code101`. Obtain the source folder from the repository link above, or extract the phase ZIP (Windows **right-click > Extract All**; macOS double-click; Linux **Extract Here**), and move `databases-301-phase-1-performance` into `code101`. Keep `01-query-tuning-method/code` and its sibling `exercise` together; the Compose file mounts both.
-2. Without a pack, create the same folders by hand (`code`, `exercise/starter`, `exercise/solution`) and every file shown below.
-3. Open a terminal in the lesson `code` folder. The text before the prompt shows your current folder. To recover:
+1. Create the folders. Run this once; it creates `code101` in your home folder if it does not exist.
 
-**Terminal (PowerShell; folder: this lesson `code/`)**
+**Terminal (PowerShell; folder: any)**
+```powershell
+$lesson = "$HOME\code101\databases-301-phase-1-performance\01-query-tuning-method"
+New-Item -ItemType Directory -Force "$lesson\code", "$lesson\exercise\starter", "$lesson\exercise\solution" | Out-Null
+Set-Location "$lesson\code"
+```
+
+**Terminal (macOS/Linux; folder: any)**
+```bash
+lesson="$HOME/code101/databases-301-phase-1-performance/01-query-tuning-method"
+mkdir -p "$lesson/code" "$lesson/exercise/starter" "$lesson/exercise/solution"
+cd "$lesson/code"
+```
+
+Expected output: nothing is printed. `code` and `exercise` must stay side by side: the Compose file mounts both.
+
+2. Create each file shown in the next steps inside `code/` (the exercise files go in `exercise/starter` and `exercise/solution`). Alternatively copy the finished folders from the source pack into place.
+3. To return to the right folder later, run the `Set-Location` / `cd` line again with the path above:
+
+**Terminal (PowerShell; folder: any)**
 ```powershell
 Set-Location "$HOME\code101\databases-301-phase-1-performance\01-query-tuning-method\code"
 ```
 
-**Terminal (macOS/Linux; folder: this lesson `code/`)**
+**Terminal (macOS/Linux; folder: any)**
 ```bash
 cd "$HOME/code101/databases-301-phase-1-performance/01-query-tuning-method/code"
 ```
 
-Save files as UTF-8 without BOM. On Windows enable **View > Show > File name extensions** so `.sql.txt` cannot hide. A dot on an editor tab usually means unsaved changes.
+Save files as UTF-8 without BOM. On Windows enable **View > Show > File name extensions** in File Explorer so `.sql.txt` cannot hide. A dot on an editor tab usually means unsaved changes.
 
 ### Step 2. Save the complete Compose configuration
 This file differs from the 201 Compose file in exactly one way: the `command:` block, which starts PostgreSQL with `pg_stat_statements` loaded. Everything else is identical, so the table explains only the new lines and then the unchanged ones briefly.
@@ -112,7 +136,7 @@ volumes:
 | `healthcheck:` and its four timing keys | Runs `pg_isready` every 2 seconds; `$$` defers variable expansion to the container shell. `up --wait` uses this status. |
 | Final `volumes:` / `pg_data:` | Declares the volume, scoped by the Compose project name. |
 
-Indent with spaces. No Dockerfile or `.dockerignore`: nothing is built. No art is used (`assets: []`).
+Indent with spaces. Nothing is built, so there is no Dockerfile.
 
 ### Step 3. Create the local environment file
 **File: `code/.env.example`**
@@ -135,7 +159,7 @@ Copy-Item .env.example .env
 cp .env.example .env
 ```
 
-Expected output, not yet run: a successful copy prints nothing. The generated `.env` is identical to the example and is not shipped.
+Expected output (typical): a successful copy prints nothing. The generated `.env` is identical to the example and is not shipped.
 
 **File: `code/.gitignore`**
 ```gitignore
@@ -246,14 +270,14 @@ Use project name `code101-db301-01` consistently. `-p` isolates names and volume
 docker compose -p code101-db301-01 up -d --wait
 ```
 
-Expected output, not yet run: Compose creates the network, volume and `db` container and reports it healthy. Progress order and timings vary; no transcript is claimed. A first image download takes extra time.
+Expected output (typical): Compose creates the network, volume and `db` container and reports it healthy. Progress order and timings vary; no transcript is claimed. A first image download takes extra time.
 
 **Terminal (all OS; folder: this lesson `code/`)**
 ```powershell
 docker compose -p code101-db301-01 ps --format "{{.Service}} {{.State}} {{.Health}}"
 ```
 
-**Expected output, not yet run:**
+**Expected output (typical):**
 
 ```text
 db running healthy
@@ -261,10 +285,18 @@ db running healthy
 
 **Terminal (all OS; folder: this lesson `code/`)**
 ```powershell
-docker compose -p code101-db301-01 exec -T db psql -X -q -U learner -d code101 -c "SHOW shared_preload_libraries"
+docker compose -p code101-db301-01 exec -T db postgres --version
+docker compose -p code101-db301-01 exec -T db psql -X -A -t -U learner -d code101 -c "SHOW shared_preload_libraries"
 ```
 
-Expected output, not yet run: a table whose single value is `pg_stat_statements`. If it is empty, the `command:` block was not applied: check indentation and recreate the container.
+Expected output (the first line's minor version may be newer):
+
+```text
+postgres (PostgreSQL) 17.x
+pg_stat_statements
+```
+
+If the second line is empty, the `command:` block was not applied: check its indentation in `docker-compose.yml`, then run `docker compose -p code101-db301-01 up -d --force-recreate --wait`. (`-A -t` make psql print the bare value; `-X` skips startup files.)
 
 Optional IDE connection: repeat [201 lesson 07, Step 6](../../201-hero-to-super-hero/phase-2-querying/07-indexes-and-explain.md) with display name `Code101 DB301 01`; the host, port, database, user, password and SSL fields are unchanged (`127.0.0.1`, `5432`, `code101`, `learner`, `learn_local_only`, SSL disabled for this loopback lab only).
 
@@ -278,7 +310,7 @@ docker compose -p code101-db301-01 exec -T db psql -X -q -v ON_ERROR_STOP=1 -U l
 
 `exec -T` runs without a pseudo-terminal, `-X` ignores psql startup files, `-q` hides command tags, `-f` names the script inside the container.
 
-**Expected output, not yet run (hand-derived):**
+**Expected output (typical):**
 
 ```text
 stats_cleared
@@ -298,7 +330,23 @@ keyset_page
 
 Why each number: `count(*)` returns one row per call, so 3 calls produce 3 rows. The two `order_id` listings return 100 rows each, so 200. Different constants shared one entry because statistics store the normalised text with `$1`. Orders 24 to 47 fall on 2 January (hour 24 is 2 January 00:00, hour 48 is 3 January 00:00), so both filters count 24. Order IDs follow insertion order, so `OFFSET 995` and `order_id > 995` both return 996 to 1000.
 
-Expected stderr, not yet run: notices such as "schema ... does not exist, skipping" on a first run. They are not data rows.
+Expected stderr on a first run: notices such as "schema ... does not exist, skipping". They are not data rows.
+
+### Check the extension
+`setup.sql` has now run `CREATE EXTENSION`, so you can confirm that the extension exists and which version is active.
+
+**Terminal (all OS; folder: this lesson `code/`)**
+```powershell
+docker compose -p code101-db301-01 exec -T db psql -X -A -t -U learner -d code101 -c "SELECT extname, extversion FROM pg_extension WHERE extname = 'pg_stat_statements'"
+```
+
+Expected output:
+
+```text
+pg_stat_statements|1.11
+```
+
+If it prints nothing, `setup.sql` did not run to the `CREATE EXTENSION` line; rerun the lesson command. If a later statistics query fails with "pg_stat_statements must be loaded via shared_preload_libraries", the `command:` block is missing (see Common mistakes).
 
 ### Read your own plans
 **Terminal (all OS; folder: this lesson `code/`)**
@@ -306,7 +354,7 @@ Expected stderr, not yet run: notices such as "schema ... does not exist, skippi
 docker compose -p code101-db301-01 exec -T db psql -X -q -v ON_ERROR_STOP=1 -U learner -d code101 -f /scripts/plans.sql
 ```
 
-Expected output, not yet run: four plans. Their exact nodes, costs, times and buffer counts are intentionally not predicted. Look for the following, and write down what you see:
+Expected output (typical): four plans. Their exact nodes, costs, times and buffer counts are intentionally not predicted. Look for the following, and write down what you see:
 
 | Look at | What it tells you | Typical meaning |
 |---|---|---|
@@ -400,7 +448,7 @@ docker compose -p code101-db301-01 exec -T db psql -X -q -v ON_ERROR_STOP=1 -U l
 
 Target for the completed program, derived by hand (hours 1 to 743 after 1 January 00:00 fall in January; hour 744 is 1 February):
 
-**Expected output, not yet run:**
+**Expected output (typical):**
 
 ```text
 january_orders
@@ -449,7 +497,7 @@ docker compose -p code101-db301-01 stop
 docker compose -p code101-db301-01 down -v --remove-orphans
 ```
 
-Expected output, not yet run: variable stop and removal progress; no service should remain in this project.
+Expected output (typical): variable stop and removal progress; no service should remain in this project.
 
 ## Check yourself
 1. A statement shows `calls = 2,000,000` and `mean_exec_time = 0.4 ms`; another shows `calls = 3` and `mean_exec_time = 900 ms`. Which has more total time? <details><summary>Answer</summary>The first: about 800,000 ms against 2,700 ms. Rank by total, then judge whether mean time or call count is the lever.</details>

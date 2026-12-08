@@ -1,0 +1,58 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="p10-archive-layout" name="07 Archive layout">
+    <mxGraphModel dx="1000" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1100" pageHeight="520" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="header" value="Header&lt;br&gt;16 bytes at offset 0" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="data" value="Entry data&lt;br&gt;from offset 16" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="220" y="40" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="toc" value="TOC&lt;br&gt;toc_size bytes" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="400" y="40" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="footer" value="Footer&lt;br&gt;last 32 bytes" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1">
+          <mxGeometry x="580" y="40" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="header_d" value="magic (8)&lt;br&gt;version u16 (2)&lt;br&gt;flags u16 (2)&lt;br&gt;reserved u32 (4)" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=6;" vertex="1" parent="1">
+          <mxGeometry x="40" y="200" width="140" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell id="data_d" value="Data of entry 0 to entry N-1, back to back; no padding; ends at toc_offset" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=6;" vertex="1" parent="1">
+          <mxGeometry x="220" y="200" width="140" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell id="toc_d" value="One row per entry:&lt;br&gt;name_len u16 (2)&lt;br&gt;name (name_len)&lt;br&gt;data_offset u64 (8)&lt;br&gt;size u64 (8)&lt;br&gt;crc32 u32 (4)&lt;br&gt;mtime u64 (8)" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=6;" vertex="1" parent="1">
+          <mxGeometry x="400" y="200" width="140" height="140" as="geometry"/>
+        </mxCell>
+        <mxCell id="footer_d" value="toc_offset u64 (8)&lt;br&gt;toc_size u64 (8)&lt;br&gt;entry_count u32 (4)&lt;br&gt;toc_crc32 u32 (4)&lt;br&gt;footer_crc32 u32 (4)&lt;br&gt;end_magic (4)" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=6;" vertex="1" parent="1">
+          <mxGeometry x="580" y="200" width="140" height="120" as="geometry"/>
+        </mxCell>
+        <mxCell id="legend" value="Legend: top row = the file from first byte to last byte; bottom row = the fields of each part. All integers are little-endian." style="text;html=1;align=left;verticalAlign=top;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="40" y="400" width="680" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="e1" value="followed by" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="header" target="data" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" value="followed by" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="data" target="toc" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" value="followed by" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="toc" target="footer" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e4" value="fields" style="edgeStyle=orthogonalEdgeStyle;rounded=1;dashed=1;html=1;" edge="1" source="header" target="header_d" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e5" value="content" style="edgeStyle=orthogonalEdgeStyle;rounded=1;dashed=1;html=1;" edge="1" source="data" target="data_d" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e6" value="fields" style="edgeStyle=orthogonalEdgeStyle;rounded=1;dashed=1;html=1;" edge="1" source="toc" target="toc_d" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e7" value="fields" style="edgeStyle=orthogonalEdgeStyle;rounded=1;dashed=1;html=1;" edge="1" source="footer" target="footer_d" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

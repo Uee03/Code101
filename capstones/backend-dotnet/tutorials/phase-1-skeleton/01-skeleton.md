@@ -25,15 +25,22 @@ Conformance so far (see [the platform chapter 04](../../../platform/tutorials/ph
 
 ## Before you start
 - The platform capstone is finished or at least read (the [TDD](../../TDD.md) of this capstone links to it). You do not need Docker in this chapter.
-- .NET SDK 11.0.100 or newer 11.0.x: run `dotnet --version`. .NET 11 is a Standard Term Support release published on 10 November 2026 and supported until 14 November 2028 ([.NET support policy](https://dotnet.microsoft.com/platform/support/policy/dotnet-core)). The C# 101 track explains the SDK and `global.json`.
-- A terminal: PowerShell on Windows, Terminal on macOS or Linux. `curl` is part of Windows 10 and later, macOS and most Linux. **In Windows PowerShell write `curl.exe`, never `curl`** (see Common mistakes). The commands below show `curl.exe`; on macOS and Linux write `curl`.
-- Source pack: unzip `backend-dotnet-phase-1-skeleton.zip` and open folder `01-skeleton/code`. You can follow the steps by typing the files yourself and compare with the pack at the end.
+- Tools for this chapter (the full install table with every OS is in the [README](../../README.md#what-to-install)):
+
+| Tool | Version | Install | Check (expected output) |
+|------|---------|---------|-------------------------|
+| .NET SDK | 11.0.100 or any later 11.0 SDK | Windows: `winget install Microsoft.DotNet.SDK.11`; macOS and Linux: [C# 101 lesson 01](../../../../tutorials/csharp/101-zero-to-hero/phase-1-foundations/01-hello-csharp.md) | `dotnet --version` prints `11.0.100` (or a later `11.0.x`) |
+| curl | any | built in on Windows 10 and later, macOS and most Linux | `curl.exe --version` (Windows) or `curl --version` prints a line starting with `curl` |
+
+- .NET 11 is a Standard Term Support release published on 10 November 2026 and supported until 14 November 2028 ([.NET support policy](https://dotnet.microsoft.com/platform/support/policy/dotnet-core)). The C# 101 track explains the SDK and `global.json`.
+- A terminal: PowerShell on Windows, Terminal on macOS or Linux. **In Windows PowerShell write `curl.exe`, never `curl`** (see Common mistakes). The commands below show `curl.exe`; on macOS and Linux write `curl`.
+- Source pack (optional): unzip `packs/backend-dotnet.zip` as the [README](../../README.md#get-the-code) says (`<unzipped>` below is the folder you unzipped into) and open `<unzipped>/backend-dotnet/phase-1-skeleton/01-skeleton/code`. You can follow the steps by typing the files yourself and compare with the pack at the end.
 
 New terms (also in the [glossary](../../GLOSSARY.md)): **endpoint** (one address plus one HTTP method that does one thing), **REPR** (Request, Endpoint, Response: one class per operation), **DTO** (a plain object that only carries data in or out), **validator** (a class that checks a request before it is used), **problem details** (the standard JSON error format of RFC 9457), **middleware** (a step every request passes through), **dependency injection** (the framework hands a class the objects it needs).
 
 ## Steps
 ### Step 1. Create the solution and the project
-Folder: anywhere you keep code, for example `~/code101`. Create the folder for the whole capstone and pin the SDK, create a solution, create an empty web project in `src/TasksApi`, add the project to the solution and add the FastEndpoints package.
+Folder: a parent folder where you keep code. Windows (PowerShell): `mkdir $HOME\code101` then `cd $HOME\code101`. macOS and Linux: `mkdir ~/code101` then `cd ~/code101`. In that folder, create the folder for the whole capstone, pin the SDK, create a solution, create an empty web project in `src/TasksApi`, add the project to the solution and add the FastEndpoints package. Run the commands one block at a time in the same terminal.
 
 ```powershell
 mkdir tasksteams-api
@@ -152,9 +159,17 @@ Remove-Item -Recurse src/TasksApi/Properties
 On macOS and Linux use `rm src/TasksApi/appsettings.Development.json` and `rm -r src/TasksApi/Properties`. `launchSettings.json` would choose another port and an environment name for `dotnet run`; the API must always use the port in `appsettings.json`, so it goes.
 
 ### Step 6. Problem details: three files in `src/TasksApi/Common`
-Create the folder `src/TasksApi/Common`. All errors leave the API through these three files.
+Folder: the solution folder. First create every folder the next steps need, in one command. Windows (PowerShell):
+```powershell
+mkdir src/TasksApi/Common, src/TasksApi/Contracts, src/TasksApi/Features/Platform, src/TasksApi/Features/Teams, requests
+```
+macOS and Linux:
+```bash
+mkdir -p src/TasksApi/Common src/TasksApi/Contracts src/TasksApi/Features/Platform src/TasksApi/Features/Teams requests
+```
+Expected result: no error (PowerShell lists the created folders). All errors leave the API through the three files in `src/TasksApi/Common`.
 
-`ProblemException` is how code anywhere in a request says "stop and answer with this status". The static helpers (`NotFound`, `Conflict`, and so on) give each status a short name; chapter 2 uses all of them.
+`ProblemException` is how code anywhere in a request says "stop and answer with this status". The static helpers (`BadRequest`, `NotFound`, `Forbidden`, `Conflict`, `Unprocessable`, `PreconditionFailed` and `PreconditionRequired`) give each status a short name; chapter 2 uses them.
 
 **File: `src/TasksApi/Common/ProblemException.cs`**
 ```csharp
@@ -308,7 +323,7 @@ public sealed class ProblemExceptionHandler(ILogger<ProblemExceptionHandler> log
 ```
 
 ### Step 7. The response DTOs: `src/TasksApi/Contracts`
-Create the folder `src/TasksApi/Contracts`. These records are the JSON the API sends, named after the schemas in `openapi.yaml`: `Team` and `Me`. A `record` is a short way to write a class that only holds values.
+The folder `src/TasksApi/Contracts` exists since step 6. These records are the JSON the API sends, named after the schemas in `openapi.yaml`: `Team` and `Me`. A `record` is a short way to write a class that only holds values.
 
 **File: `src/TasksApi/Contracts/TeamDto.cs`**
 ```csharp
@@ -342,7 +357,7 @@ public sealed record MeDto(
 ```
 
 ### Step 8. The three endpoints: `src/TasksApi/Features`
-FastEndpoints groups code by **feature**, not by technical layer: each operation is one class, next to its request, response and validator. Create the folders `src/TasksApi/Features/Platform` and `src/TasksApi/Features/Teams`.
+FastEndpoints groups code by **feature**, not by technical layer: each operation is one class, next to its request, response and validator. The folders `src/TasksApi/Features/Platform` and `src/TasksApi/Features/Teams` exist since step 6.
 
 `GET /health` answers without a token, so the load balancer and Docker can ask whether the service is alive.
 
@@ -480,7 +495,7 @@ app.Run();
 ```
 
 ### Step 10. Test requests, the contract and `.gitignore`
-Two tiny JSON files are request bodies for `curl`. Create the folder `requests` next to `global.json`.
+Two tiny JSON files are request bodies for `curl`. The folder `requests` (next to `global.json`) exists since step 6.
 
 **File: `requests/empty-team.json`**
 ```json
@@ -501,7 +516,17 @@ obj/
 .env
 ```
 
-Finally copy the platform contract next to your code so you can open it while you work. It comes from the platform capstone and is not changed here: copy `capstones/platform/source/phase-4-conformance/04-conformance-script/code/openapi.yaml` to `openapi.yaml` in the root of your solution folder. (The pack already contains it. The lesson checker skips this file because chapter 01 of the platform capstone shows it in full.)
+Finally copy the platform contract next to your code so you can open it while you work. It is not changed here. Folder: the solution folder (`tasksteams-api`, the one with `global.json`). In the command, `<unzipped>` is the folder where you unzipped the pack (see the [README](../../README.md#get-the-code)); in a clone of the repository use `capstones/platform/source/phase-4-conformance/04-conformance-script/code/openapi.yaml` as the source instead.
+
+Windows (PowerShell):
+```powershell
+Copy-Item "<unzipped>\backend-dotnet\phase-1-skeleton\01-skeleton\code\openapi.yaml" .\openapi.yaml
+```
+macOS and Linux:
+```bash
+cp "<unzipped>/backend-dotnet/phase-1-skeleton/01-skeleton/code/openapi.yaml" ./openapi.yaml
+```
+Expected result: no output, and `openapi.yaml` is in the solution folder (about 1,200 lines). Chapter 01 of the platform capstone shows this file in full.
 
 Check the final layout of this chapter's code:
 ```text
@@ -613,7 +638,17 @@ Transfer-Encoding: chunked
 
 {"type":"https://code101.example/problems/not-found","title":"Not found","status":404,"instance":"/nope","traceId":"37aadb6039459a0cf5703b6cb1a4f4cc"}
 ```
-Three more mistakes a client can make. Create two small files in the solution folder: `bad.json` with the single line `{bad`, and `unknown.json` with the line `{ "name": "Ops", "color": "red" }`. Then send them, and also try the wrong method and the wrong content type:
+Three more mistakes a client can make. In the second terminal (folder: the solution folder), create two small files: `bad.json` with the single line `{bad`, and `unknown.json` with the single line `{ "name": "Ops", "color": "red" }`. Windows (PowerShell):
+```powershell
+Set-Content -Path bad.json -Value '{bad'
+Set-Content -Path unknown.json -Value '{ "name": "Ops", "color": "red" }'
+```
+macOS and Linux:
+```bash
+printf '%s\n' '{bad' > bad.json
+printf '%s\n' '{ "name": "Ops", "color": "red" }' > unknown.json
+```
+Expected result: no output, two new files. Then send them, and also try the wrong method and the wrong content type:
 ```powershell
 curl.exe -s -X POST http://127.0.0.1:8000/v1/teams -H "Content-Type: application/json" --data-binary "@bad.json"
 curl.exe -s -X POST http://127.0.0.1:8000/v1/teams -H "Content-Type: application/json" --data-binary "@unknown.json"
@@ -627,7 +662,7 @@ Expected output (one line each; broken JSON and an unknown field are 400, the wr
 {"type":"https://code101.example/problems/bad-request","title":"Method not allowed","status":405,"instance":"/health","traceId":"715ca7dea3ef8478812e2a999278efd9"}
 {"type":"https://code101.example/problems/bad-request","title":"Unsupported media type","status":415,"instance":"/v1/teams","traceId":"f9f3a38f4d3a7a33b4377064b3db991d"}
 ```
-Stop the API with Ctrl+C in the first terminal and delete `bad.json` and `unknown.json`.
+Stop the API with Ctrl+C in the first terminal. In the second terminal delete the two files: `Remove-Item bad.json, unknown.json` (macOS and Linux: `rm bad.json unknown.json`).
 
 ## How it works
 Follow one request, `POST /v1/teams` with an empty name, through the code in the order it runs.
@@ -655,7 +690,7 @@ Why these choices:
 ## Try it
 Add a fourth endpoint, `GET /v1/ping`, that answers `{"pong":true}` to anyone. The starter is a class with three TODO comments; the solution is the finished file.
 
-1. Copy `exercise/starter/src/TasksApi/Features/Platform/PingEndpoint.cs` into your `src/TasksApi/Features/Platform` folder.
+1. Get the starter file. Either copy `exercise/starter/src/TasksApi/Features/Platform/PingEndpoint.cs` from the pack folder `<unzipped>/backend-dotnet/phase-1-skeleton/01-skeleton/` into your `src/TasksApi/Features/Platform` folder, or create that file and type the starter shown below.
 2. Follow the TODOs in the file.
 3. Run `dotnet run` in `src/TasksApi` and call `curl.exe -s http://127.0.0.1:8000/v1/ping`. The log line must now say "Registered 4 endpoints".
 

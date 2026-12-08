@@ -8,14 +8,13 @@ title: "Views: string_view and span"
 time: 50 min
 prerequisites: [cpp-101, cpp-201-01]
 versions: { cmake: "3.28 or newer", cxx: "C++20" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, MSVC 19.52, CMake 4.3.1
 source: source/cpp/201-hero-to-super-hero/phase-1-modern-language/02-views-string-view-span/
 assets: []
 ---
 
 # 02. Views: string_view and span
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -44,7 +43,8 @@ A parser for a settings line such as ` name = notes ; port=8080;;broken; theme =
 - Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
   course repository https://github.com/Uee03/Code101 under `source/cpp/201-hero-to-super-hero/phase-1-modern-language/02-views-string-view-span/` (on that page choose **Code, Download ZIP**, or run
   `git clone https://github.com/Uee03/Code101.git`).
-- Folder, build and run steps are the ones from [lesson 01](01-optional-variant-bindings.md) with the folder `lesson02` and the program `views`.
+- Tools: the C++20 compiler, CMake 3.28 or newer and VS Code from [lesson 01](01-optional-variant-bindings.md#before-you-start) (install and check commands are in its table; nothing new to install).
+- Folder `lesson02`, program name `views`; the steps are the ones of lesson 01 with these names.
 
 ## Steps
 
@@ -60,10 +60,10 @@ Set-Location "$HOME/code101/cpp201/lesson02"
 mkdir -p "$HOME/code101/cpp201/lesson02"
 cd "$HOME/code101/cpp201/lesson02"
 ```
-Open only this folder in VS Code.
+Open only this folder in VS Code (**File > Open Folder**, choose `lesson02`, then **Terminal > New Terminal**).
 
 ### Step 2. Write the build recipe
-Same as lesson 01; only the program name changes to `views`.
+Create `CMakeLists.txt` in `lesson02` and save it. It is the file of lesson 01 Step 2; only the program name changes to `views`.
 
 **File: `CMakeLists.txt`**
 ```cmake
@@ -85,6 +85,8 @@ endif()
 ```
 
 ### Step 3. Write the program
+Create `main.cpp` in `lesson02`, type it whole and save it.
+
 **File: `main.cpp`**
 ```cpp
 #include <array>
@@ -166,9 +168,11 @@ In `lesson02`:
 cmake -S . -B build
 cmake --build build
 ```
+What you see: configure ends with `-- Build files have been written to: ` and your folder; the build ends without a line containing `error`. With the MSYS2 compiler add `-G Ninja` to the first command.
+
 Run: Windows PowerShell `.\build\out\views.exe`; macOS/Linux `./build/out/views`.
 
-Expected output (derived by reading the code, not yet run):
+Expected output (typical):
 
 **File: terminal output (program output only, not a saved file)**
 ```text
@@ -322,7 +326,6 @@ The messages are typical; exact wording depends on your compiler. The first rows
 | `error: no match for ... std::string + std::string_view` (typical) | `+` is not defined between `string` and `string_view` | Wrap in `std::string{view}` or append with `+=` |
 | `std::out_of_range` from `substr` | `pos` is larger than `size()` | Check `find` results against `npos` before cutting |
 | The loop never ends | `rest` was not advanced before a `continue` | Assign `rest` first, as in the program |
-| `cmake: command not found` | New terminal needed after installing CMake | Open a new terminal |
 
 ## Best practice
 Use `std::string_view` and `std::span` for read-only parameters, and never store a view that can outlive its owner. Source: C++ Core Guidelines, SL.str.2 "Use std::string_view or gsl::string_span to refer to character sequences" https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#slstr2-use-stdstring_view-or-gslstring_span-to-refer-to-character-sequences and cppreference `std::span` https://en.cppreference.com/w/cpp/container/span

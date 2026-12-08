@@ -1,0 +1,94 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="task-board-modules" name="Task board modules">
+    <mxGraphModel dx="1000" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1100" pageHeight="700" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="page" value="index.html" style="rounded=1;dashed=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="70" width="120" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="src" value="src/ (production code)" style="swimlane;startSize=30;fillColor=#f5f5f5;strokeColor=#666666;html=1;" vertex="1" parent="1">
+          <mxGeometry x="200" y="20" width="560" height="400" as="geometry"/>
+        </mxCell>
+        <mxCell id="main" value="main.ts&lt;br&gt;(wiring, add form)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="src">
+          <mxGeometry x="200" y="50" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="dom" value="dom.ts&lt;br&gt;(requireElement)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="src">
+          <mxGeometry x="380" y="50" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="mount" value="mount.ts&lt;br&gt;(clicks, hooks)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="src">
+          <mxGeometry x="20" y="170" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="store" value="store.ts&lt;br&gt;(createStore)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="src">
+          <mxGeometry x="200" y="170" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="storage" value="storage.ts&lt;br&gt;(parseBoard)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="src">
+          <mxGeometry x="380" y="170" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="render" value="render.ts&lt;br&gt;(renderBoard)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="src">
+          <mxGeometry x="20" y="290" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="board" value="board.ts&lt;br&gt;(reduceBoard, no DOM)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="src">
+          <mxGeometry x="380" y="290" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="ls" value="localStorage" style="rounded=1;dashed=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="820" y="190" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="tests" value="Tests (Vitest)" style="swimlane;startSize=30;fillColor=#f5f5f5;strokeColor=#666666;html=1;" vertex="1" parent="1">
+          <mxGeometry x="200" y="470" width="760" height="130" as="geometry"/>
+        </mxCell>
+        <mxCell id="t1" value="board.test.ts&lt;br&gt;(6 tests)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="tests">
+          <mxGeometry x="20" y="50" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="t2" value="store.test.ts&lt;br&gt;(3 tests)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="tests">
+          <mxGeometry x="200" y="50" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="t3" value="storage.test.ts&lt;br&gt;(7 tests)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="tests">
+          <mxGeometry x="380" y="50" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="t4" value="mount.test.ts&lt;br&gt;(5 tests, jsdom)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="tests">
+          <mxGeometry x="560" y="50" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="legend" value="Blue: entry and wiring&lt;br&gt;Yellow: page and DOM&lt;br&gt;Green: state and storage&lt;br&gt;Red: rules with no DOM&lt;br&gt;Dashed: outside the code" style="text;html=1;align=left;verticalAlign=top;whiteSpace=wrap;strokeColor=#666666;spacingLeft=6;" vertex="1" parent="1">
+          <mxGeometry x="800" y="300" width="180" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="e1" value="loads module" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="page" target="main" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" value="mounts board" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="main" target="mount" parent="src">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" value="creates" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="main" target="store" parent="src">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e4" value="loads, saves" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="main" target="storage" parent="src">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e5" value="finds elements" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="main" target="dom" parent="src">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e6" value="repaints" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="mount" target="render" parent="src">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e7" value="subscribes" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="mount" target="store" parent="src">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e8" value="reads rules" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="render" target="board" parent="src">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e9" value="validates shape" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="storage" target="board" parent="src">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e10" value="reads, writes" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="storage" target="ls" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e11" value="passes reducer" style="edgeStyle=orthogonalEdgeStyle;rounded=1;dashed=1;html=1;" edge="1" source="main" target="board" parent="src">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e12" value="imports, checks" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="tests" target="src" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

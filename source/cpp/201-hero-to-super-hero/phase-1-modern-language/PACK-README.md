@@ -43,4 +43,3 @@ To do an exercise, copy the `starter` folder and rename it `try01` for lesson 01
 - Complete C++ 101 first; terms continue in lesson order. The glossary is `tutorials/cpp/GLOSSARY.md`.
 
 Lesson text: `tutorials/cpp/201-hero-to-super-hero/phase-1-modern-language/` in the repository.
-Status: written, not yet run.

@@ -8,14 +8,13 @@ title: Coroutines intro and calling an HTTP API
 time: 75-90 min
 prerequisites: [04, 09]
 versions: { retrofit: "3.0.0", okhttp: "5.5.1", kotlinx-serialization-json: "1.13.0", kotlinx-coroutines: "1.11.0", kotlin: "2.4.21" }
-verified: not yet run
+verified: 2026-12-07 on Windows 11, Gradle 9.6.0, JDK 25
 source: source/kotlin/101-zero-to-hero/phase-3-data-and-polish/10-coroutines-and-http-api/
 assets: []
 ---
 
 # 10. Coroutines intro and calling an HTTP API
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -32,14 +31,13 @@ By the end of this lesson you will be able to:
 Ordering a parcel online: you press "order" and the shop does not freeze the whole shop-window until the parcel arrives. You get a receipt, and you carry on browsing; the parcel arrives later. A phone app talking to a server is the same. The network can take a fraction of a second or ten seconds, and if the screen waited, the app would freeze. **Coroutines** are Kotlin's way to write "start this, carry on, and continue here when it is done" in a straight, readable way.
 
 ## What you will build
-A button **Load sample tasks** that downloads five to-do items from a free practice server (https://jsonplaceholder.typicode.com) and adds them to the list, with a status line: loading, done, or an error message if you are offline. The app uses Retrofit and OkHttp, the same networking libraries as the capstone.
+A button **Load sample tasks** that downloads five to-do items from a free practice server (https://jsonplaceholder.typicode.com) and adds them to the list, with a status line: loading, done, or an error message if you are offline. The app uses Retrofit and OkHttp, the same networking libraries as the 201 level.
 
 ## Before you start
-- The project from lesson 09, and an emulator or phone with internet.
+- Your `tasks-start` folder after lesson 09, open in Android Studio, with an emulator or phone that has internet (an emulator uses your computer's connection). Keep editing the same folder. File rule: as in lesson 07 Step 1.
+- Tools and versions: unchanged, plus Retrofit 3.0.0, OkHttp 5.5.1 and kotlinx.serialization 1.13.0, which Step 2 adds (downloaded on sync). The server is the public practice site https://jsonplaceholder.typicode.com (HTTPS, no account, no data sent).
 - Time: about 75 to 90 minutes.
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
-  course repository https://github.com/Uee03/Code101 under `source/kotlin/101-zero-to-hero/phase-3-data-and-polish/10-coroutines-and-http-api/` (on that page choose **Code, Download ZIP**, or run
-  `git clone https://github.com/Uee03/Code101.git`).
+- Source pack (optional): every file is shown in full in this lesson. The finished code, exercise starter and solution are in `source/kotlin/101-zero-to-hero/phase-3-data-and-polish/10-coroutines-and-http-api/` of https://github.com/Uee03/Code101 (**Code > Download ZIP**, or `packs/kotlin.zip`).
 
 Files that stay **exactly as in lesson 09**: `settings.gradle.kts`, `gradle.properties`, `gradle/wrapper/gradle-wrapper.properties`, `.gitignore`, `Theme.kt`, `model/Task.kt`, `AddTaskBar.kt`, `TaskCard.kt`, `DetailScreen.kt`, `MainActivity.kt`, the four icons and the licence file. Changed or new: `build.gradle.kts` (root), `libs.versions.toml`, `app/build.gradle.kts`, the manifest, `strings.xml`, `TodoDto.kt`, `TodoApi.kt`, `TodoClient.kt` (new), `TasksViewModel.kt`, `HomeScreen.kt` and `TasksApp.kt`.
 
@@ -106,7 +104,7 @@ plugins {
 
 android {
     namespace = "com.code101.taskstart"
-    compileSdk { version = release(37) }
+    compileSdk { version = release(37) { minorApiLevel = 2 } }
 
     defaultConfig {
         applicationId = "com.code101.taskstart"
@@ -540,20 +538,12 @@ Only one line is new: `onLoadSamples = viewModel::importSamples`.
 Predict before you run: if you press the button twice quickly, how many sets of five tasks arrive, and which line of `importSamples` guards that? What does the status line show with airplane mode on?
 
 ## Run it
-Run the app with internet access and press **Load sample tasks**. Then switch the emulator to airplane mode (swipe down the quick settings) and press the button again.
+Sync Gradle, run the app with internet access and press **Load sample tasks**. Then switch the emulator to airplane mode (drag down from the top edge twice to open the quick settings and tap **Airplane mode**) and press the button again.
 
-Expected result (described, not yet seen): the status shows "Loading sample tasks..." briefly, then "Added 5 sample tasks." and five new cards appear below your tasks (their titles come from the server's practice text). In airplane mode the status shows "Could not load the sample tasks. Check your connection and try again." and the app keeps running.
+Expected result (derived from the code): the status shows "Loading sample tasks..." briefly, then "Added 5 sample tasks." and five new cards appear below your tasks (their titles come from the server's practice text). In airplane mode the status shows "Could not load the sample tasks. Check your connection and try again." and the app keeps running. Switch airplane mode off again afterwards.
 
 ### Optional: check the build from a terminal
-Android Studio creates the Gradle wrapper with the project. To build the debug app without running it, open a terminal in the project root. Windows: `gradlew.bat assembleDebug --console=plain`; macOS and Linux: `./gradlew assembleDebug --console=plain`.
-
-Expected output (typical; not yet run), the end of it:
-```text
-> Task :app:assembleDebug
-
-BUILD SUCCESSFUL in 1m 12s
-```
-The time and the number of tasks differ on your machine; the last lines must say **BUILD SUCCESSFUL**.
+In the Studio Terminal in the project root: Windows (PowerShell) `.\gradlew.bat assembleDebug --console=plain`; macOS and Linux `./gradlew assembleDebug --console=plain`. Expected: it ends with `BUILD SUCCESSFUL`.
 
 ## How it works
 **Why not just call it?** If the screen thread (the **main thread**, which draws 60 times a second) waited for the network, the app would freeze; Android even forbids network calls on it. The old fix was callbacks, which become unreadable when stacked.

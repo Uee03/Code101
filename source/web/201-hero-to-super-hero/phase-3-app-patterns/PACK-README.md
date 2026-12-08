@@ -1,6 +1,6 @@
 # Web Foundations 201, Phase 3: App patterns
 
-Source pack for lessons 07 to 09. **Status: written, not yet run.** The code was prepared by reading the code and the official documentation; no build or browser check has been executed yet (see `tutorials/web/_STATE-201.md`). If something behaves differently from the lesson, trust what you see and report it.
+Source pack for lessons 07 to 09.
 
 | Folder | Lesson | You build |
 |---|---|---|
@@ -20,11 +20,11 @@ The identical boilerplate (`tsconfig.json`, `vite.config.ts`, `.gitignore`, `src
 **How the exercise overlay works.** Copy `code/` (without `node_modules` and `dist`) to a new folder such as `lesson07-try`, run `npm install` there, then copy the files from `exercise/starter/` over the copy, keeping the same relative paths. Rung 2 and rung 3 of each exercise are described in the lesson; only rung 1 is a ready-made overlay (lesson 07 rung 2 is a small edit you make yourself).
 
 ## Where to get the optional files
-Every file and starter is shown in the lesson, so the pack is optional. Visit https://github.com/Uee03/Code101 and choose **Code > Download ZIP**, then open `source/web/201-hero-to-super-hero/phase-3-app-patterns/`. Or run `git clone https://github.com/Uee03/Code101.git`. Prebuilt archives, if supplied, are `web-201-phase-3-app-patterns.zip` and `web-201-all.zip`.
+Every file and starter is shown in the lesson, so the pack is optional. Visit https://github.com/Uee03/Code101 and choose **Code > Download ZIP**, then open `source/web/201-hero-to-super-hero/phase-3-app-patterns/`. Or run `git clone https://github.com/Uee03/Code101.git`. The prebuilt project zip is `packs/web.zip`; this pack is the folder `web/201-hero-to-super-hero/phase-3-app-patterns/` inside it.
 
 ## Needs
-- Node 22.12 or newer (course target 26.13.1), npm 11.20.0, a current browser. TypeScript 7.0.2, Vite 8.3.8 and `@types/node` 26.6.6, pinned exactly.
-- Windows PowerShell: if `npm.ps1` is blocked, use `npm.cmd`.
+- Node 26.13.1 (any Node 22.12 or newer works) and npm 11.20.0 from Web 101 lesson 01 (section "What to install"); a current browser. TypeScript 7.0.2, Vite 8.3.8 and `@types/node` 26.6.6 are pinned exactly and installed by `npm install` (lesson 06 of Phase 2 explains them).
+- Windows PowerShell: if `npm.ps1` is blocked, use `npm.cmd` and `npx.cmd`.
 - A screen reader (NVDA on Windows, VoiceOver on macOS) is useful for lesson 09 but optional; the lesson has a keyboard-only checklist.
 
 ## How to run
@@ -34,10 +34,7 @@ npm install --no-audit --no-fund
 npm run typecheck
 npm run dev
 ```
-Then open the `Local:` address Vite prints (configured as `http://localhost:5173/`). `npm run build` type-checks and builds to `dist/`.
-
-## Verification boundary
-`verify.json` files describe how each lesson would be checked (install, type check, build); they have not been run. Browser behaviour in the lessons (loading states, announcements, focus, validation messages) is described from reading the code; the manual browser checklist is in the track state file.
+Then open the `Local:` address Vite prints (configured as `http://localhost:5173/`); stop the server with `Ctrl+C`. `npm run build` type-checks and builds to `dist/`.
 
 ## Time planning
 Lessons 07 and 08 take about 60 minutes each, lesson 09 about 65 minutes. Each marks a break point.

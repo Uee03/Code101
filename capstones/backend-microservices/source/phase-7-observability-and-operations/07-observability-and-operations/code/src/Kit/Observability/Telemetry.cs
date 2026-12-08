@@ -1,3 +1,5 @@
+using Npgsql;
+using OpenTelemetry;
 using OpenTelemetry.Metrics;
 using OpenTelemetry.Resources;
 using OpenTelemetry.Trace;
@@ -6,7 +8,7 @@ namespace Code101.Kit;
 
 public static class Telemetry
 {
-    // Traces, metrics and logs through OpenTelemetry. Nothing leaves the process until OTEL_EXPORTER_OTLP_ENDPOINT is set
+    // Traces and metrics through OpenTelemetry (logs stay as JSON on standard output). Nothing leaves the process until OTEL_EXPORTER_OTLP_ENDPOINT is set
     // (chapter 7 sets it for the observability profile), so this is safe to switch on from the first chapter.
     public static WebApplicationBuilder AddKitTelemetry(this WebApplicationBuilder builder, string serviceName)
     {

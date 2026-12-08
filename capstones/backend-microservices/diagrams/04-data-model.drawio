@@ -1,0 +1,82 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="04-data-model" name="Data model per database">
+    <mxGraphModel dx="1000" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="560" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="dbteams" value="database teams (role teams_app)" style="swimlane;startSize=30;fillColor=#f5f5f5;strokeColor=#666666;html=1;" vertex="1" parent="1">
+          <mxGeometry x="20" y="20" width="500" height="470" as="geometry"/>
+        </mxCell>
+        <mxCell id="teams" value="teams&lt;br&gt;id PK, name, description,&lt;br&gt;created_by, deleting_since, version" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="dbteams">
+          <mxGeometry x="20" y="60" width="200" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell id="users" value="users&lt;br&gt;id PK, username, email,&lt;br&gt;display_name" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="dbteams">
+          <mxGeometry x="280" y="60" width="200" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell id="members" value="team_members&lt;br&gt;(team_id, user_id) PK, role,&lt;br&gt;joined_at" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="dbteams">
+          <mxGeometry x="150" y="200" width="200" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="sagas" value="team_deletion_sagas&lt;br&gt;id PK, team_id, state,&lt;br&gt;deadline_at" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="dbteams">
+          <mxGeometry x="20" y="340" width="200" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="tsupport" value="audit_log, idempotency_keys,&lt;br&gt;outbox_messages, inbox_messages" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="dbteams">
+          <mxGeometry x="280" y="340" width="200" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="dbtasks" value="database tasks (role tasks_app)" style="swimlane;startSize=30;fillColor=#f5f5f5;strokeColor=#666666;html=1;" vertex="1" parent="1">
+          <mxGeometry x="560" y="20" width="740" height="470" as="geometry"/>
+        </mxCell>
+        <mxCell id="projects" value="projects&lt;br&gt;id PK, team_id, key, name,&lt;br&gt;held_at, version" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="dbtasks">
+          <mxGeometry x="30" y="60" width="200" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell id="tasks" value="tasks&lt;br&gt;id PK, project_id, title, status,&lt;br&gt;assignee_id, version" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="dbtasks">
+          <mxGeometry x="270" y="60" width="200" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell id="comments" value="comments&lt;br&gt;id PK, task_id, author_id,&lt;br&gt;body" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="dbtasks">
+          <mxGeometry x="510" y="60" width="200" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell id="replica" value="replica tables&lt;br&gt;team_refs, member_refs,&lt;br&gt;user_refs" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="dbtasks">
+          <mxGeometry x="30" y="200" width="200" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell id="ksupport" value="audit_log, idempotency_keys,&lt;br&gt;outbox_messages, inbox_messages" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="dbtasks">
+          <mxGeometry x="270" y="200" width="200" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="dbnotif" value="database notifications (role notifications_app)" style="swimlane;startSize=30;fillColor=#f5f5f5;strokeColor=#666666;html=1;" vertex="1" parent="1">
+          <mxGeometry x="1340" y="20" width="240" height="470" as="geometry"/>
+        </mxCell>
+        <mxCell id="notifications" value="notifications&lt;br&gt;id PK, user_id, kind, title,&lt;br&gt;source_message_id, read_at" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="dbnotif">
+          <mxGeometry x="20" y="60" width="200" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell id="ninbox" value="inbox_messages&lt;br&gt;(consumer, message_id) PK" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="dbnotif">
+          <mxGeometry x="20" y="200" width="200" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="legend" value="Solid line = foreign key (one to many). Dashed line = plain uuid or copy, no foreign key. No line crosses a database except the dashed copy. Tables with the same support names exist in teams and tasks; notifications has no outbox." style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;strokeColor=none;fillColor=none;" vertex="1" parent="dbtasks">
+          <mxGeometry x="280" y="340" width="440" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell id="e1" value="created_by" style="edgeStyle=entityRelationEdgeStyle;html=1;startArrow=ERone;endArrow=ERmany;" edge="1" source="users" target="teams" parent="dbteams">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" value="team_id" style="edgeStyle=entityRelationEdgeStyle;html=1;startArrow=ERone;endArrow=ERmany;" edge="1" source="teams" target="members" parent="dbteams">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" value="user_id" style="edgeStyle=entityRelationEdgeStyle;html=1;startArrow=ERone;endArrow=ERmany;" edge="1" source="users" target="members" parent="dbteams">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e4" value="team_id, no FK" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;dashed=1;" edge="1" source="sagas" target="teams" parent="dbteams">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e5" value="project_id" style="edgeStyle=entityRelationEdgeStyle;html=1;startArrow=ERone;endArrow=ERmany;" edge="1" source="projects" target="tasks" parent="dbtasks">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e6" value="task_id" style="edgeStyle=entityRelationEdgeStyle;html=1;startArrow=ERone;endArrow=ERmany;" edge="1" source="tasks" target="comments" parent="dbtasks">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e7" value="team_id, no FK" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;dashed=1;" edge="1" source="replica" target="projects" parent="dbtasks">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e8" value="copy via events" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;dashed=1;" edge="1" source="replica" target="dbteams" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

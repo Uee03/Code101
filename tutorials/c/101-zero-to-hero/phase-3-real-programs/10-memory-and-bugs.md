@@ -8,14 +8,13 @@ title: "Memory and common bugs"
 time: 55 min
 prerequisites: [101.2.06, 101.2.07]
 versions: { c_standard: "C17", gcc: "any recent version (11 or newer)" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, gcc 16.2.0, CMake 4.3.1
 source: source/c/101-zero-to-hero/phase-3-real-programs/10-memory-and-bugs/
 assets: []
 ---
 
 # 10. Memory and common bugs
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -37,16 +36,30 @@ A program that asks how many squares to calculate, stores them in memory rented 
 ## Before you start
 - Finish lessons 06 and 07 (arrays and pointers).
 - Time: 55 minutes.
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
-  course repository https://github.com/Uee03/Code101 under `source/c/101-zero-to-hero/phase-3-real-programs/10-memory-and-bugs/` (on that page choose **Code, Download ZIP**, or run
-  `git clone https://github.com/Uee03/Code101.git`).
-- [How every lesson works](../../README.md#how-every-lesson-works) and [build and run](../../README.md#build-and-run) have the commands.
-- Working folder: `lesson10`. Recovery: PowerShell `Set-Location "$HOME/code101/c/lesson10"`; macOS/Linux `cd "$HOME/code101/c/lesson10"`.
+- Tools: the C compiler from [lesson 01, Step 2](../phase-1-foundations/01-hello-c.md#step-2-install-a-c-compiler-and-cmake). Check: `gcc --version` prints a version line (Microsoft route: `cl` in Developer PowerShell for VS prints a banner). Type all commands in Windows PowerShell (Windows route A), Developer PowerShell for VS (route B), or Terminal (macOS/Linux).
+- Working folder: `lesson10` in `$HOME/code101/c`, created in Step 1.
+- Source pack (optional): `source/c/101-zero-to-hero/phase-3-real-programs/10-memory-and-bugs/`; see [Get the optional source](../../README.md#get-the-optional-source). Every file is shown in full in this lesson.
 
 ## Steps
 
 ### Step 1. Create the working folder
-Repeat the [working-folder steps](../../README.md#working-folder) with the folder name `lesson10`. Open only `lesson10` in your editor and open a terminal there.
+Windows PowerShell (Developer PowerShell on route B):
+
+**File: terminal (not a saved file)**
+```powershell
+New-Item -ItemType Directory -Force -Path "$HOME/code101/c/lesson10" | Out-Null
+Set-Location "$HOME/code101/c/lesson10"
+```
+
+macOS/Linux:
+
+**File: terminal (not a saved file)**
+```bash
+mkdir -p "$HOME/code101/c/lesson10"
+cd "$HOME/code101/c/lesson10"
+```
+
+Nothing is printed. Check with `Get-Location` (PowerShell) or `pwd` (macOS/Linux): the path ends in `lesson10`. Open only `lesson10` in your editor (**File > Open Folder**). To come back to this folder later, run the same `Set-Location` or `cd` line.
 
 ### Step 2. The four tools
 These come from `<stdlib.h>`:
@@ -141,14 +154,23 @@ int main(void) {
 ```
 
 ## Run it
-Build the main program (gcc/clang; Microsoft `cl`: see the README table) and run `./app` (macOS/Linux) or `.\app` (Windows). Type `3` and press Enter.
+Build the main program in `lesson10`. gcc or clang (Windows route A in PowerShell, macOS, Linux):
 
 **File: terminal (not a saved file)**
 ```text
 gcc -std=c17 -Wall -Wextra -o app main.c
 ```
 
-Expected output (not yet run; the `3` you typed also appears in the terminal):
+Microsoft route B (Developer PowerShell for VS):
+
+**File: terminal (not a saved file)**
+```text
+cl /nologo /std:c17 /W4 /D_CRT_SECURE_NO_WARNINGS /Fe:app.exe main.c
+```
+
+Run with `./app` (macOS/Linux) or `.\app` (Windows PowerShell). Type `3` and press Enter.
+
+Expected output (typical; the `3` you typed also appears in the terminal):
 
 ```text
 How many squares (1 to 20)?
@@ -159,23 +181,30 @@ After growing: last is 25
 Copy: Memory, original: memory
 ```
 
-Now the broken program. A recent gcc may already warn at build time that the pointer is used after `free` (typical message: `pointer 'numbers' used after 'free'`):
+Now the broken program. Build it under another name so `app` stays. gcc or clang (a recent gcc may already warn at build time that the pointer is used after `free`; typical message: `pointer 'numbers' used after 'free'`):
 
 **File: terminal (not a saved file)**
 ```text
 gcc -std=c17 -Wall -Wextra -o bug bug.c
 ```
 
-Run it. The result is **undefined**: it may print `First number: 10`, garbage, or crash. That unpredictability is exactly what makes these bugs hard.
+Microsoft route B:
 
-**Optional: let a tool find it (Linux, macOS, or gcc/clang builds that include the sanitizer).** AddressSanitizer inserts checks when you compile:
+**File: terminal (not a saved file)**
+```text
+cl /nologo /std:c17 /W4 /D_CRT_SECURE_NO_WARNINGS /Fe:bug.exe bug.c
+```
+
+Run it with `./bug` (macOS/Linux) or `.\bug` (Windows). The result is **undefined**: it may print `First number: 10`, garbage, or crash. That unpredictability is exactly what makes these bugs hard.
+
+**Optional: let a tool find it (Linux, macOS, or a gcc/clang that includes the sanitizer).** AddressSanitizer inserts checks when you compile. Build `bug.c` again with it:
 
 **File: terminal (not a saved file)**
 ```text
 gcc -std=c17 -g -fsanitize=address -o bug bug.c
 ```
 
-Then run `./bug`. Typically the program stops and prints a report beginning with `ERROR: AddressSanitizer: heap-use-after-free` and the line of `bug.c` that used the memory; the exact text and numbers vary. If the compiler says it cannot find the sanitizer library (common with the MSYS2 gcc on Windows), skip this step; Microsoft `cl` has its own `/fsanitize=address` option described in Microsoft's documentation.
+Then run `./bug`. Typically the program stops and prints a report beginning with `ERROR: AddressSanitizer: heap-use-after-free` and the line of `bug.c` that used the memory; the exact text and numbers vary. If the compiler says it cannot find the sanitizer library (common with the MSYS2 gcc on Windows), skip this step. Microsoft `cl` has its own option, `/fsanitize=address`, described at https://learn.microsoft.com/en-us/cpp/sanitizers/asan ; it is optional and not needed for this lesson.
 
 ## How it works
 1. `malloc((size_t)count * sizeof *squares)` asks for `count` ints. `size_t` is the unsigned type used for sizes; the cast makes the multiplication happen in that type. We immediately compare with `NULL`: on a full machine `malloc` can fail, and using a `NULL` pointer would crash.
@@ -196,7 +225,7 @@ Then run `./bug`. Typically the program stops and prints a report beginning with
 Misconception: when a program ends, the operating system reclaims its memory, so leaks do not matter. For a short exercise that is true; for a program that runs for hours, or a function called many times, a leak is a real bug.
 
 ## Try it
-**Guided.** In `try10` (see [exercise folders](../../README.md#exercise-folders)) finish a program that reads `n` numbers into memory from `malloc` and prints their sum.
+**Guided.** In `try10`, a new folder next to `lesson10` (see [exercise folders](../../README.md#exercise-folders); create it with the commands of Step 1 using `try10`), finish a program that reads `n` numbers into memory from `malloc` and prints their sum. Build and run with the two commands of **Run it** (use `main.c` and `app`).
 
 **File: `main.c` (starter)**
 ```c

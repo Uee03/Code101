@@ -6,7 +6,7 @@ phase_name: events
 lesson: 05
 title: "Events: broker, outbox, inbox and the notifications-service"
 time: 150 min
-prerequisites: [capstone-backend-microservices-04, csharp-301-07, architecture-301-03]
+prerequisites: [capstone-backend-microservices-04, csharp-301-07, design-301-13]
 versions: { dotnet_sdk: "11.0.100", rabbitmq: "4.4.1", rabbitmq_client: "7.3.0", opentelemetry: "1.21.0" }
 verified: not yet run
 source: capstones/backend-microservices/source/phase-5-events/05-events-and-notifications/
@@ -35,26 +35,22 @@ If you save to the database and then publish to a broker, a crash between the tw
 ## What you will build
 RabbitMQ in the stack (management UI on `127.0.0.1:15672`); in `Kit`: a connection, a publisher with confirms, the outbox relay, a consumer host with an inbox and a dead-letter queue, and the messaging metrics; consumers in tasks-service (team events keep the local copy fresh) and in the new `notifications-service` (task and membership events become notifications, readable through `GET /v1/notifications`). Plus a small script to look at and poke the broker.
 
-```mermaid
-flowchart LR
-    TE["teams-service<br/>outbox relay"] -->|"team.created<br/>member.upserted<br/>member.removed"| EX{{"exchange<br/>tasksteams.events<br/>(topic)"}}
-    TA["tasks-service<br/>outbox relay"] -->|"task.assigned<br/>task.completed"| EX
-    EX -->|"member.*, team.*"| Q1[["tasks-service.events"]]
-    EX -->|"member.upserted<br/>task.*"| Q2[["notifications-service.events"]]
-    Q1 --> TA
-    Q2 --> NO["notifications-service"]
-    Q1 -.->|"rejected"| D1[["tasks-service.events.dlq"]]
-    Q2 -.->|"rejected"| D2[["notifications-service.events.dlq"]]
-```
+**Diagram 2: event topology.** Open [diagrams/02-event-topology.drawio](../../diagrams/02-event-topology.drawio) (VS Code extension "Draw.io Integration", id `hediet.vscode-drawio`, or drag the file onto https://app.diagrams.net).
+
+How to read it:
+- Left: the two services that publish. `teams-service` publishes `team.created`, `member.upserted`, `member.removed` (this chapter) and three saga events (chapter 6); `tasks-service` publishes `task.assigned` and `task.completed` (this chapter) and `team.content-held` (chapter 6). Each arrow into the exchange `tasksteams.events` (topic) is "publish with confirm", done by the outbox relay.
+- Middle: one durable queue per consumer, `tasks-service.events` (team events keep its copy fresh), `notifications-service.events` (member and task events), and, from chapter 6, `teams-service.events`.
+- Right: the dead-letter queue of each consumer. A dashed arrow means "rejected after 3 attempts".
+- In this chapter the queues `teams-service.events` and its dead-letter queue do not exist yet.
 
 Conformance: still expected `18 passed, 0 failed` (not yet run); the events change nothing the 18 checks read.
 
 ## Before you start
-- Chapter 4 finished (or unzip `backend-microservices-phase-5-events.zip`); Docker; Python 3.10+. Host ports 8000, 8180, 5432 and 15672 free.
-- Time: 150 minutes in two sittings; break after Step 4.
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
-  course repository https://github.com/Uee03/Code101 under `capstones/backend-microservices/source/phase-5-events/05-events-and-notifications/` (on that page choose **Code, Download ZIP**, or run
-  `git clone https://github.com/Uee03/Code101.git`).
+- **Chapter 4 finished** in the folder `microservices` (or start here from `phase-4-identity/04-identity/code` in the clone `code101/Code101/capstones/backend-microservices/source/` or in `packs/backend-microservices.zip`; copy it to `code101/microservices` first).
+- **Tools** (README, [section 2](../../README.md#2-what-to-install)): Docker Desktop running (`docker version`), Python 3.10 or newer (`python --version`; `python3` on macOS and Linux) for the scripts, the .NET SDK 11.0.100 or newer 11.0.x only for the exercise build check (`dotnet --version`). Host ports 8000, 8180, 5432 and 15672 free.
+- **Folder:** every command runs in `microservices`. On macOS and Linux write `mkdir -p a b c` (spaces, no commas) where this chapter shows `mkdir a, b, c`.
+- **Time:** 150 minutes in two sittings; break after Step 4.
+- **Files:** every file is shown in full. The finished code, the exercise starter and the solution are in `code101/Code101/capstones/backend-microservices/source/phase-5-events/05-events-and-notifications/`.
 - Unchanged from chapter 4 (keep): everything under `src/TeamsService` except `Program.cs`, everything under `src/TasksService` except `Program.cs`, all `Kit` files except `Kit.csproj` and the new `Messaging` folder, the gateway files except `Program.cs`, `db/teams*.sql`, `db/tasks*.sql`, `db/init`, `requests/` (except the new file), `keycloak/`, `contract/`, `scripts/call.py`, `scripts/conformance.py`, build files.
 
 New terms (see the [glossary](../../GLOSSARY.md)): **topic exchange**, **routing key**, **queue and binding**, **publisher confirm**, **acknowledgement (ack/nack)**, **prefetch**, **dead-letter queue**, **inbox**, **at-least-once delivery**, **poison message**.
@@ -1438,7 +1434,7 @@ Copy-Item .env.example .env -Force
 docker compose -p code101-ms up -d --build --wait
 python scripts/mq.py queues
 ```
-Expected (not yet run): one line per queue, including `tasks-service.events`, `tasks-service.events.dlq`, `notifications-service.events`, `notifications-service.events.dlq`, each with `ready=0` and `consumers=1` for the main queues. Open `http://127.0.0.1:15672` and sign in with the broker user from `.env`: the **Exchanges** tab shows `tasksteams.events` (topic) and `tasksteams.dlx` (direct).
+Expected (not yet run): one line per queue, including `tasks-service.events`, `tasks-service.events.dlq`, `notifications-service.events`, `notifications-service.events.dlq`, each with `ready=0` and `consumers=1` for the main queues. Open `http://127.0.0.1:15672` and sign in with `tasksteams` / `tasksteams_mq_local_only` (the values of `RABBITMQ_USER` and `RABBITMQ_PASSWORD` in `.env`): the **Exchanges** tab shows `tasksteams.events` (topic) and `tasksteams.dlx` (direct).
 
 **The happy path.** Assign a task to bob and read his notifications:
 ```powershell
@@ -1460,7 +1456,7 @@ Expected: `routed: True` twice, then `1`. The second delivery found its inbox ro
 python scripts/mq.py publish task.assigned --body "this is not json"
 python scripts/mq.py peek notifications-service.events.dlq
 ```
-Expected: after about a second (three attempts: 200 ms, 400 ms, plus jitter) the peek shows the message `task.assigned ... this is not json` and `1 message(s) shown; nothing was removed`. The queue behind it kept flowing: send a valid message now and bob gets his notification. In the notifications log you see two warnings `Handling task.assigned failed (attempt N); retrying` and one error `Giving up on ...`.
+Expected: after about a second (three attempts: 200 ms, 400 ms, plus jitter) the peek shows the message `task.assigned ... this is not json` and `1 message(s) shown; nothing was removed`. The queue behind it kept flowing: publish a valid message with a new id, `python scripts/mq.py publish task.assigned --body-file requests/task-assigned.json --id 22222222-2222-4222-8222-222222222222`, and read bob's notifications with `python scripts/call.py --as bob GET "/v1/notifications?unread=true"`: the list now also holds `Assigned to you: Replayed assignment`. In the notifications log (`docker compose -p code101-ms logs notifications-service --no-log-prefix`) you see two warnings `Handling task.assigned failed (attempt N); retrying` and one error `Giving up on ...`.
 
 **(a) Broker down.** The most important drill:
 ```powershell
@@ -1472,7 +1468,7 @@ python scripts/call.py --as alice GET "/v1/notifications?unread=true"
 ```
 Expected: the `POST` answers `200` with `"status": "done"` (**the broker's absence does not fail the request**: the event is in the outbox); the count is `1`; after the broker is back (and the relay's next poll, several seconds because of the automatic recovery interval of 5 seconds) alice has a notification `Completed: Write the getting started guide`. `docker compose -p code101-ms logs tasks-service` shows the relay's warnings while the broker was away.
 
-**Expected output of the checks in detail (not yet run).** `python scripts/mq.py queues` prints one line per queue:
+**Expected output of the checks in detail (not yet run).** Right after the first start, `python scripts/mq.py queues` prints one line per queue:
 ```text
 notifications-service.events                  ready=0    unacked=0    consumers=1
 notifications-service.events.dlq              ready=0    unacked=0    consumers=0
@@ -1480,6 +1476,8 @@ tasks-service.events                          ready=0    unacked=0    consumers=
 tasks-service.events.dlq                      ready=0    unacked=0    consumers=0
 ```
 The assignment, the broker-down `POST` and bob's and alice's notification reads each print `HTTP 200 OK` (the `PATCH` with `ETag: "2"`, the completion with `"status": "done"`). After you copy the solution of the exercise over the project, `dotnet build src/NotificationsService/NotificationsService.csproj --nologo` ends with `0 Error(s)`.
+
+**Clean up** when you stop: `docker compose -p code101-ms down -v --remove-orphans`. The next chapter starts with `up` again.
 
 ## How it works
 1. **Where each guarantee comes from.** *No lost event:* outbox row in the business transaction + a relay that retries until the broker's confirm. *No lost message after the broker confirmed it:* persistent messages in a durable queue. *No lost message while a consumer is down:* the queue holds it. *No double effect:* the inbox row, in the same transaction as the handler's changes, plus idempotent statements. *No blocked queue:* bounded retries then the dead-letter queue.
@@ -1489,7 +1487,7 @@ The assignment, the broker-down `POST` and bob's and alice's notification reads 
 5. **Misconception to correct.** "A message broker makes the system consistent." It moves the inconsistency window from *forever* (lost event) to *seconds*. The system is **eventually** consistent, and every reader must be designed for the window.
 
 ## Try it
-Starter: `exercise/starter/src/NotificationsService/Messaging/NotificationHandlers.cs`; solution: `exercise/solution/`.
+Starter: `exercise/starter/src/NotificationsService/Messaging/NotificationHandlers.cs`; solution: `exercise/solution/src/NotificationsService/Messaging/NotificationHandlers.cs`. The starter is your `src/NotificationsService/Messaging/NotificationHandlers.cs` plus `TODO` comments, so edit your own file (folder `microservices`). After editing, rebuild: `docker compose -p code101-ms up -d --build --wait notifications-service`.
 1. **Guided.** When a member is added with the role `lead`, the notification title must be `You now lead {team name}` and the body `You can add members and projects.` (TODO 1).
 2. **Change.** A `member.upserted` message with an empty team name is useless to a person: skip it quietly instead of failing (TODO 2). Then explain why *skipping* is right here and *failing* (dead-letter) would be right for an unreadable body.
 3. **Stretch (design).** `member.upserted` is published both when a member is added and when a role changes. Is "You are now in X" correct for a role change? Propose two ways to tell them apart (a new field, a new event type), and state which one needs a schema version bump and which keeps old consumers working.

@@ -11,7 +11,7 @@ Four short background lessons for developers who have not met Git, HTTP and REST
 
 ## Prerequisites and extraction
 - Lesson 01: Git 2.28 or newer, a GitHub account for Step 9. Lesson 02: Python 3.10+ and `curl` (`curl.exe` on Windows). Lesson 03: Python 3.10+ and `pip` (installs PyYAML 6.0.4). Lesson 04: Python 3.10+ only.
-- Windows: right-click the zip, **Extract All**. macOS: double-click. Linux: `unzip platform-phase-0-primers.zip`. Each lesson folder holds `code`, and `exercise/starter` and `exercise/solution`.
+- Windows: right-click `packs/platform.zip`, **Extract All**. macOS: double-click. Linux: `unzip platform.zip`. This pack is the folder `platform/phase-0-primers/` inside it (or the same folder in the repository). Each lesson folder holds `code`, and `exercise/starter` and `exercise/solution`.
 - Port 8000 must be free in lesson 02 (the stand-in API uses it; stop it before running a real backend).
 
 ## Run
@@ -28,6 +28,3 @@ In a second terminal in the same folder: `curl.exe -i http://127.0.0.1:8000/heal
 - All passwords in these lessons (`alice-local-fake`, `bob-local-fake`, `kcadmin_local_only`, `tasks_admin_local_only`) are public, fake and for local practice only.
 - Lesson 01 teaches the rule: commit `.env.example`, never `.env`.
 - The stand-in API of lesson 02 accepts any bearer token; it is for learning HTTP and must never be exposed.
-
-## For maintainers
-No lesson text or code has been run (project rule for this batch). `verify.json` files are prepared for a later run of `scripts/verify_labs.py`: lesson 01 needs `git` and `python`; lesson 02 starts `mock_api.py` in the background and needs `curl`; lesson 03 installs PyYAML into a throwaway `.deps` folder; lesson 04 needs only `python`. Lesson 03 reuses text copied from `phase-1-contract/.../openapi.yaml`, lesson 04 from `phase-3-identity/.../realm-tasksteams.json`; if those files change, update the excerpts.

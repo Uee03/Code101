@@ -8,14 +8,13 @@ title: "gRPC services: protobuf, unary and streaming calls, buf"
 time: 90 min
 prerequisites: [go-301.2.04, go-301.1.01]
 versions: { go: "1.26.0 or newer", "google.golang.org/grpc": "v1.85.0", "google.golang.org/protobuf": "v1.36.12", buf: "v1.75.0", protoc-gen-go-grpc: "v1.6.2" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Go 1.27.4 (run by the maintainer)
 source: source/go/301-super-hero-to-legendary/phase-2-architecture-and-services/05-grpc-services/
 assets: []
 ---
 
 # 05. gRPC services: protobuf, unary and streaming calls, buf
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -54,16 +53,24 @@ flowchart LR
 ```
 
 ## Before you start
-- Lessons 01 and 04. Go 1.26.0 or newer.
-- Three tools, installed with `go install` (this puts them in `$(go env GOPATH)/bin`, which must be on your `PATH`; open a new terminal after changing `PATH`):
+- Lessons 01 and 04. Go 1.26.0 or newer ([setup in lesson 01](../phase-1-concurrency-and-performance/01-concurrency-patterns.md#setup-for-the-whole-301-level)), including part 3 there (the `go install` folder on your `PATH`).
+- **New tools: three programs installed with `go install`.** They are not dependencies of your module; they run on your machine while you generate code. Run these three lines in any folder, in PowerShell, Terminal or a Linux shell (they are the same on every system):
 
-**File: terminal (not a saved file)**
-```text
-go install github.com/bufbuild/buf/cmd/buf@v1.75.0
-go install google.golang.org/protobuf/cmd/protoc-gen-go@v1.36.12
-go install google.golang.org/grpc/cmd/protoc-gen-go-grpc@v1.6.2
-```
-Check with `buf --version`. Pinning exact versions is deliberate: generated code depends on the plugin version, and a different plugin can produce a different file for the same proto (lesson 08 covers pinning tools).
+  ```text
+  go install github.com/bufbuild/buf/cmd/buf@v1.75.0
+  go install google.golang.org/protobuf/cmd/protoc-gen-go@v1.36.12
+  go install google.golang.org/grpc/cmd/protoc-gen-go-grpc@v1.6.2
+  ```
+  What you see: no output on success; the first one downloads many modules and can take several minutes. `buf` v1.75.0 itself is built with Go 1.26.7 or newer. If your Go is older (but 1.21 or newer), the `go` command downloads that toolchain for this one command and prints lines starting `go: downloading go1.26.7`; that is normal and needs `go env GOTOOLCHAIN` to print `auto`. If the command fails with `toolchain not available`, upgrade Go (lesson 01 setup, part 2).
+
+  | Tool | Version | Why | Check (new terminal) | What you see |
+  |---|---|---|---|---|
+  | `buf` | `v1.75.0` | lints the proto and runs the generators | `buf --version` | `1.75.0` |
+  | `protoc-gen-go` | `v1.36.12` | generates the message types | `protoc-gen-go --version` | `protoc-gen-go v1.36.12` |
+  | `protoc-gen-go-grpc` | `v1.6.2` | generates the client and server stubs | `protoc-gen-go-grpc --version` | `protoc-gen-go-grpc 1.6.2` |
+
+  If a check says `not recognized` (PowerShell) or `command not found`, the terminal does not see the `go install` folder: do part 3 of the lesson 01 setup and open a new terminal. Pinning exact versions is deliberate: generated code depends on the plugin version, and a different plugin can produce a different file for the same proto (lesson 08 covers pinning tools). Official pages: https://buf.build/docs/installation/ and https://grpc.io/docs/languages/go/quickstart/.
+- Port **50051** on `127.0.0.1` must be free (the server's default; `GRPC_ADDR` changes it). Check: Windows `netstat -ano | findstr :50051`, macOS and Linux `lsof -i :50051`; no output means free.
 - Time: 90 minutes; break after Step 5.
 - Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
   course repository https://github.com/Uee03/Code101 under `source/go/301-super-hero-to-legendary/phase-2-architecture-and-services/05-grpc-services/` (on that page choose **Code, Download ZIP**, or run
@@ -178,6 +185,8 @@ Line by line:
 - proto3 has no `required`: every field has a default (empty string, 0, false), so you cannot tell "sent 0" from "not sent" unless you use `optional` or a wrapper. Design so that the default is a safe, meaningful value.
 
 ### Step 3. Tool configuration
+Create both files in the `lesson05` folder, next to `go.mod` (not inside `proto`).
+
 **File: `buf.yaml`**
 ```yaml
 version: v2
@@ -212,12 +221,16 @@ plugins:
 - If you prefer `protoc`, the equivalent is: `protoc --proto_path=proto --go_out=gen --go_opt=paths=source_relative --go-grpc_out=gen --go-grpc_opt=paths=source_relative proto/inventory/v1/inventory.proto` (create the folder `gen` first). `buf` is easier to pin and to run in CI, and adds linting and breaking-change checks.
 
 ### Step 4. Lint and generate
+In the `lesson05` folder, with your three files so far (`go.mod`, `buf.yaml`, `buf.gen.yaml`) and the proto from Step 2:
+
 **File: terminal (not a saved file)**
 ```text
 buf lint
 buf generate
 ```
-Expected: `buf lint` prints nothing when the proto is clean. `buf generate` prints nothing and creates `gen/inventory/v1/inventory.pb.go` and `gen/inventory/v1/inventory_grpc.pb.go`. Open `inventory_grpc.pb.go` and find three things: the interface `InventoryServiceServer` (what you must implement), `UnimplementedInventoryServiceServer` (a struct you embed), and `NewInventoryServiceClient` (the client constructor). **Do not edit generated files**; they start with a `Code generated ... DO NOT EDIT.` line.
+What you see: `buf lint` prints nothing when the proto is clean. `buf generate` prints nothing and creates `gen/inventory/v1/inventory.pb.go` and `gen/inventory/v1/inventory_grpc.pb.go`. Check with `Get-ChildItem gen -Recurse -File` (PowerShell) or `find gen -type f` (macOS, Linux): two `.go` files. Open `inventory_grpc.pb.go` and find three things: the interface `InventoryServiceServer` (what you must implement), `UnimplementedInventoryServiceServer` (a struct you embed), and `NewInventoryServiceClient` (the client constructor). **Do not edit generated files**; they start with a `Code generated ... DO NOT EDIT.` line.
+
+Most likely failures: `buf lint` prints lines of the form `proto/inventory/v1/inventory.proto:LINE:COL:message` (typical): fix that line in the proto. `buf generate` ending with `plugin protoc-gen-go: ... executable file not found in $PATH` (typical message) means the plugin is not on `PATH`: repeat the install check in Before you start.
 
 ### Step 5. The server implementation
 **File: `internal/server/server.go`**
@@ -690,19 +703,19 @@ func run() error {
 **Predict before you run:** what quantity will `CheckStock` report for `A-100` and for `C-300`? (Hint: `UploadStock` ran just before.) What will the second run of the client print for `GetItem A-100`?
 
 ## Run it
-Terminal 1, in the lesson folder:
+Terminal 1, in the lesson folder (`$HOME/code101/go301/lesson05`):
 
 **File: terminal (not a saved file)**
 ```text
 go run ./cmd/server
 ```
-Expected: one log line like `time=... level=INFO msg=listening addr=127.0.0.1:50051` (the time differs). Terminal 2, same folder:
+What you see: one log line like `time=... level=INFO msg=listening addr=127.0.0.1:50051` (the time differs); the terminal then stays busy, which is correct. Open **Terminal 2** (in VS Code: **Terminal > New Terminal**), move to the same folder (`Set-Location "$HOME/code101/go301/lesson05"` on Windows, `cd ~/code101/go301/lesson05` on macOS and Linux) and run:
 
 **File: terminal (not a saved file)**
 ```text
 go run ./cmd/client
 ```
-Expected output on a freshly started server (derived by reading the code; not yet run):
+Expected output on a freshly started server (typical):
 ```text
 GetItem A-100: Widget qty=10
 GetItem Z-999: code=NotFound message=item "Z-999" not found
@@ -775,10 +788,37 @@ Run `buf breaking --against '.git#branch=main'` in CI to catch these automatical
 - [ ] Unary and stream interceptors provide logs, metrics and traces.
 
 ## Try it
-This exercise is an **overlay** on the finished lesson: copy the whole lesson folder to a new folder named `try05`, then make the changes there.
-1. **Guided.** Add a unary RPC `DeleteItem(DeleteItemRequest) returns (DeleteItemResponse)` to the proto, with `DeleteItemRequest { string sku = 1; }` and `DeleteItemResponse { bool deleted = 1; }`. Run `buf lint` and `buf generate`, then `go build ./...`: it still builds, because the embedded `UnimplementedInventoryServiceServer` provides a default `DeleteItem` that answers `codes.Unimplemented`. Then implement `DeleteItem` in a new file `internal/server/delete.go` following the rules in the starter file.
+This exercise is an **overlay** on the finished lesson: you copy the whole `lesson05` folder (with its generated `gen` folder and `go.sum`) to `try05` and change the copy.
 
-**File: `exercise/starter/internal/server/delete.go`**
+**File: terminal (not a saved file)**
+```powershell
+Copy-Item -Recurse "$HOME/code101/go301/lesson05" "$HOME/code101/go301/try05"
+Set-Location "$HOME/code101/go301/try05"
+```
+```bash
+cp -r ~/code101/go301/lesson05 ~/code101/go301/try05
+cd ~/code101/go301/try05
+```
+1. **Guided.** (a) Open `proto/inventory/v1/inventory.proto` in `try05`. Inside `service InventoryService { ... }`, after the `rpc CheckStock(...)` line and before the closing `}`, insert these two lines:
+```proto
+
+  // Unary: remove an item.
+  rpc DeleteItem(DeleteItemRequest) returns (DeleteItemResponse);
+```
+(b) At the very end of the file, after the `CheckStockResponse` message, add:
+```proto
+
+message DeleteItemRequest {
+  string sku = 1;
+}
+
+message DeleteItemResponse {
+  bool deleted = 1;
+}
+```
+(c) Save, then run `buf lint`, `buf generate` and `go build ./...` in `try05`. What you see: no output from any of them. The build still works because the embedded `UnimplementedInventoryServiceServer` provides a default `DeleteItem` that answers `codes.Unimplemented`. (d) Create `internal/server/delete.go` with this content and implement the method following the rules in its comment:
+
+**File: `try05/internal/server/delete.go`**
 ```go
 package server
 
@@ -792,7 +832,6 @@ package server
 //
 // Until you do, the generated Unimplemented type answers codes.Unimplemented.
 ```
-The proto edit (TODO 1) is described in `exercise/starter/proto/inventory/v1/TODO.txt`: the new RPC line and the two messages.
 2. **Change.** Write `internal/server/delete_test.go` using `newClient(t)`: delete `A-100`, expect `GetItem` to return `NotFound` afterwards, and a second delete to return `NotFound` too.
 3. **Stretch (no single answer).** `DeleteItem` is not idempotent in the "second call returns an error" sense. A client that retries after a timeout cannot tell whether its first attempt worked. Write down two designs (for example "deleting a missing item succeeds", or an idempotency key) and the trade-off of each. Lesson 06 continues this question.
 

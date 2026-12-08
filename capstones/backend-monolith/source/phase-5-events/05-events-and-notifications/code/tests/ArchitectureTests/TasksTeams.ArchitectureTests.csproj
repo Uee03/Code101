@@ -12,6 +12,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\..\src\SharedKernel\TasksTeams.SharedKernel.csproj" />
     <ProjectReference Include="..\..\src\Identity.Contracts\TasksTeams.Identity.Contracts.csproj" />
     <ProjectReference Include="..\..\src\Identity\TasksTeams.Identity.csproj" />

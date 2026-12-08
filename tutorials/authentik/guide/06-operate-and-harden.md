@@ -115,7 +115,7 @@ Tick each line before real users arrive.
 | 13 | SMTP configured and tested (`ak test_email`) | [05](05-beyond-oidc.md) |
 | 14 | PostgreSQL TLS mode set explicitly; backups scheduled, off-host, **restore tested** | [01](01-install.md) |
 | 15 | Health checks and metrics monitored; logs forwarded; event retention decided | this page |
-| 16 | Blueprints in Git, mounted read-only; config-changing API paths restricted if appropriate | [03](03-blueprints.md) |
+| 16 | Blueprints in Git, mounted read-only; the config-changing API paths listed above blocked at the reverse proxy (only if no one edits them live) | [03](03-blueprints.md) |
 | 17 | Sizing measured; replicas or a failover plan for the availability you promise | this page |
 | 18 | Upgrade and rollback rehearsed on a copy | [01](01-install.md) |
 

@@ -8,14 +8,13 @@ title: Build cache, BuildKit and .dockerignore tuning
 time: 30 min
 prerequisites: [201.1.01]
 versions: { docker: "29.9.3", compose: "5.7.0" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Docker 29.9.3
 source: source/docker/201-hero-to-super-hero/phase-1-better-images/02-build-cache-and-buildkit/
 assets: []
 ---
 
 # 02. Build cache, BuildKit and .dockerignore tuning
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -53,7 +52,13 @@ flowchart TD
 - Docker 29.9.3 with BuildKit (the default builder). `docker info` must show a Server section.
 - Time: 30 minutes. Windows: PowerShell 5.1 and `curl.exe`. macOS/Linux: `curl`. Ubuntu Engine users prefix Docker commands with `sudo`.
 - Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the course repository https://github.com/Uee03/Code101 under `source/docker/201-hero-to-super-hero/phase-1-better-images/02-build-cache-and-buildkit/` (on that page choose **Code, Download ZIP**, or run `git clone https://github.com/Uee03/Code101.git`).
-- Image tag used: `python:3.13-slim` (as in Docker 101).
+- **New image and package this lesson uses** (pulled automatically by the first build; no install on your computer):
+
+| Item | Version | Why | Pull / install | Check and expected output |
+|---|---|---|---|---|
+| `python` image | tag `3.13-slim` (as in Docker 101) | Base image of both Dockerfiles | `docker pull python:3.13-slim` | `docker run --rm python:3.13-slim python --version` prints `Python 3.13.<patch>` |
+| `psycopg[binary]` | `3.2.9` (pinned in `requirements.txt`, installed inside the image by `pip`) | The one dependency that gives the install layer something to cache | done by `RUN pip install` in Step 4 | Step 6 prints `"psycopg": "3.2.9"` |
+- No other tools are needed. In Step 7 you create a 50 MB file; check that the drive has 200 MB free.
 
 ## Steps
 
@@ -169,9 +174,9 @@ Build the slow file and the fast file once. From `lesson02`:
 docker build -f Dockerfile.bad -t code101-cache-bad:201 .
 docker build -t code101-cache:201 .
 ```
-Expected result: both builds finish and print `naming to docker.io/library/code101-cache-bad:201` and `naming to docker.io/library/code101-cache:201` (expected output, not yet run). The first build downloads the base image and the driver, so it is slow.
+Expected result: both builds finish and print `naming to docker.io/library/code101-cache-bad:201` and `naming to docker.io/library/code101-cache:201`. The first build downloads the base image and the driver, so it is slow.
 
-Now change `app.py`: in the JSON, change the message `Hello from a cached build` to `Hello again from a cached build`, and save.
+Now change `app.py`: open it in your editor, in the line starting `body = json.dumps(` change the message `Hello from a cached build` to `Hello again from a cached build`, and save.
 
 **Predict before you run:** when you rebuild both images, which build will **reuse** the `pip install` layer (print `CACHED` for it), and which will run `pip` again? Write your answer down.
 
@@ -247,7 +252,7 @@ docker buildx du
 docker builder prune --filter until=24h
 docker image rm code101-cache:201 code101-cache-bad:201
 ```
-`docker buildx du` lists build-cache records and their sizes. `docker builder prune --filter until=24h` removes build cache not used in the last 24 hours and asks you to confirm; it never touches images or volumes. Remove `data/` when you finish with it.
+`docker buildx du` lists build-cache records and their sizes. `docker builder prune --filter until=24h` removes build cache not used in the last 24 hours and asks `Are you sure you want to continue? [y/N]`: type `y` and press Enter. It never touches images or volumes. Remove the 50 MB file when you finish with it. Windows PowerShell from `lesson02`: `Remove-Item -Recurse -Force data`. macOS/Linux from `lesson02`: `rm -rf data`.
 
 ## How it works
 Every instruction produces a **layer**. For each instruction BuildKit asks: did its inputs change? The inputs are the instruction text, the base layer and, for `COPY`/`ADD`, the **content** of the copied files. If nothing changed, the stored layer is reused (`CACHED`). If one layer changes, every later layer is invalid, because each depends on the one before it. So: put things that change rarely first and things that change often last.
@@ -264,10 +269,26 @@ A **cache mount** (`RUN --mount=type=cache`) is different from the layer cache: 
 | `docker build --no-cache` | You suspect a stale layer, or need fresh OS patches | Rebuilds everything; slow |
 
 ## Try it
-Copy the pack folder `exercise/starter` (or create the two files below) into a folder named `practice` next to your `lesson02` folder, and copy `app.py` and `requirements.txt` from `lesson02` into `practice`. Do not copy `Dockerfile` or `.dockerignore`: the starter versions replace them.
+Create the practice folder with the two app files. Windows PowerShell, from any folder:
 
-1. **Guided:** in `practice/Dockerfile` finish `TODO 1` (copy only `requirements.txt`, install, then copy the rest) and `TODO 2` (use a cache mount). In `practice/.dockerignore` finish `TODO 3`. Create `practice/data/junk.bin` as in Step 7 and build with `--progress=plain`.
-2. **Change:** after the first build, edit `app.py` and rebuild. Confirm the install step prints `CACHED`. Then add a second pinned line of your choice to `requirements.txt` and predict which layers rebuild.
+**Commands: folder `any folder`**
+```powershell
+New-Item -ItemType Directory -Force "$HOME\code101\docker201\practice02" | Out-Null
+Copy-Item "$HOME\code101\docker201\lesson02\app.py", "$HOME\code101\docker201\lesson02\requirements.txt" "$HOME\code101\docker201\practice02"
+Set-Location "$HOME\code101\docker201\practice02"
+```
+macOS/Linux:
+
+**Commands: folder `any folder`**
+```bash
+mkdir -p ~/code101/docker201/practice02
+cp ~/code101/docker201/lesson02/app.py ~/code101/docker201/lesson02/requirements.txt ~/code101/docker201/practice02/
+cd ~/code101/docker201/practice02
+```
+Do not copy `Dockerfile` or `.dockerignore`: create them from the two starter files shown below (also in the pack under `exercise/starter/`).
+
+1. **Guided:** in `practice02/Dockerfile` finish `TODO 1` (copy only `requirements.txt`, install, then copy the rest) and `TODO 2` (use a cache mount). In `practice02/.dockerignore` finish `TODO 3`. Create `practice02/data/junk.bin` as in Step 7 and build with `docker build --progress=plain -t code101-cache-practice:201 .`. Success: the `transferring context` line shows a small size, not 50 MB. Clean up with `docker image rm code101-cache-practice:201`.
+2. **Change:** after the first build, edit `app.py` and rebuild with the same command. Confirm the install step prints `CACHED`. Then add a second pinned line to `requirements.txt` (for example `six==1.17.0`) and predict which layers rebuild.
 3. **Stretch:** a Dockerfile runs `RUN apt-get update` on one line and `RUN apt-get install -y curl` on the next. Describe how the cache can leave you with an outdated package list, and how you would fix it.
 
 **File: `exercise/starter/Dockerfile`**

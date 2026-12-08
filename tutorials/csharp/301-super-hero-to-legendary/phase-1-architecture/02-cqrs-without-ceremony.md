@@ -8,14 +8,13 @@ title: "CQRS without ceremony"
 time: 60-80 min
 prerequisites: [csharp 301.1.01, csharp 201.1.02, csharp 201.1.04]
 versions: { dotnet_sdk: "11.0.100", target_framework: "net11.0" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, .NET SDK 11.0.100
 source: source/csharp/301-super-hero-to-legendary/phase-1-architecture/02-cqrs-without-ceremony/
 assets: []
 ---
 
 # 02. CQRS without ceremony
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -38,8 +37,20 @@ A stock ledger console program. Two commands (`ReceiveStock`, `ShipStock`), two 
 
 ## Before you start
 - **Prerequisites:** [C# 301 lesson 01, clean architecture and vertical slices](01-clean-architecture-and-vertical-slices.md); C# 201 lessons [02, generics and collections](../../201-hero-to-super-hero/phase-1-core-skills/02-generics-and-collections.md) and [04, async/await and Task](../../201-hero-to-super-hero/phase-1-core-skills/04-async-await-and-task.md).
-- Tools: .NET SDK **11.0.100**, a terminal and an editor. Time: 60-80 minutes.
-- Folder: repeat lesson 01 Step 1 for the folder name `lesson02` under `~/code101/csharp301` (`mkdir` and `cd`), but create only `lesson02` itself, no `src` folders. All files go directly in `lesson02`. `global.json` is identical to lesson 01 Step 2; copy it into `lesson02`.
+- **Tools:** only the .NET SDK, installed once in [C# 101 lesson 01, Steps 2 and 3](../../101-zero-to-hero/phase-1-foundations/01-hello-csharp.md). Check: `dotnet --version` prints `11.0.100` or a later `11.0.1xx`. **New packages in this lesson: none** (no NuGet package, no Docker image, no extra tool). Time: 60-80 minutes.
+- **Folder:** create `lesson02` next to `lesson01` and work in it; all files go directly in `lesson02` (no `src` folder). Run from `$HOME\code101\csharp301` (Windows PowerShell):
+  ```powershell
+  mkdir lesson02
+  Copy-Item lesson01\global.json lesson02\global.json
+  cd lesson02
+  ```
+  macOS and Linux, from `~/code101/csharp301`:
+  ```bash
+  mkdir -p lesson02
+  cp lesson01/global.json lesson02/global.json
+  cd lesson02
+  ```
+  If you skipped lesson 01, create `global.json` yourself with the content shown in [lesson 01, Step 2](01-clean-architecture-and-vertical-slices.md). Expected: `dotnet --version` run in `lesson02` prints `11.0.100` or a later `11.0.1xx`. Create every file below in this folder with your editor (VS Code: **File > Open Folder**, `lesson02`, then **New File**).
 - Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
   course repository https://github.com/Uee03/Code101 under `source/csharp/301-super-hero-to-legendary/phase-1-architecture/02-cqrs-without-ceremony/` (on that page choose **Code, Download ZIP**, or run
   `git clone https://github.com/Uee03/Code101.git`).
@@ -231,11 +242,11 @@ In an ASP.NET Core app you register each handler with `AddScoped<ICommandHandler
 ## Run it
 **Predict first.** Starting from empty, PEN receives 10 then ships 7, then ships 9. Which line will say `failed`, and what number will it print? What will the low-stock line list?
 
-In `lesson02`:
+In `lesson02` (the folder that contains `Ledger.csproj`), in any shell:
 ```text
 dotnet run --project . --nologo
 ```
-Expected output (not yet run; derived from the code):
+Expected output (typical):
 ```text
 ReceiveStock: ok
 ReceiveStock: ok
@@ -245,7 +256,7 @@ ReceiveStock: failed (Quantity must be positive.)
 PEN level: 3
 Low stock (below 5): CUP=3, PEN=3
 ```
-The first run also restores and builds. `CUP` comes before `PEN` because the list is sorted by ordinal SKU.
+The first run also restores and builds (a few seconds); the program prints the lines and exits by itself, so there is nothing to stop. `CUP` comes before `PEN` because the list is sorted by ordinal SKU.
 
 ## How it works
 ```mermaid
@@ -301,7 +312,19 @@ flowchart LR
 
 ## Try it
 Add a `ListOutOfStock` query that returns every SKU whose level is exactly 0.
-1. **Guided.** Copy your finished `lesson02` folder to `exercise02` and add the starter file:
+1. **Guided.** Copy your finished folder, without build output, and add the starter file. From `$HOME\code101\csharp301` (PowerShell):
+```powershell
+Copy-Item lesson02 exercise02 -Recurse
+Remove-Item exercise02\bin, exercise02\obj -Recurse -Force -ErrorAction SilentlyContinue
+cd exercise02
+```
+macOS and Linux, from `~/code101/csharp301`:
+```bash
+cp -r lesson02 exercise02
+rm -rf exercise02/bin exercise02/obj
+cd exercise02
+```
+Create this file in `exercise02`:
 
 **File: `OutOfStock.cs`**
 ```csharp
@@ -326,7 +349,7 @@ await ship.HandleAsync(new ShipStock("PEN", 3), ct);
 var empty = await outOfStock.HandleAsync(new ListOutOfStock(), ct);
 Console.WriteLine($"Out of stock: {string.Join(", ", empty.Select(line => line.Sku))}");
 ```
-Expected new last lines: `ShipStock: ok` and `Out of stock: PEN`.
+Expected new last lines: `ShipStock: ok` and `Out of stock: PEN`. Run `dotnet run --project . --nologo` in `exercise02`; before you finish the TODO the last line is `Out of stock: ` (empty list).
 
 2. **Change.** Write a `CountingDecorator<TCommand>` that counts failures and a line at the end of `Program.cs` that prints `Failures: 2` (two commands fail in this program). Which object must be shared between the decorators for the count to be total?
 3. **Stretch.** Sketch (in words or a diagram) how you would move to CQRS level 2 for `ListLowStock`: what event triggers the projection, where is it stored, and what does a caller see if the projection is 2 seconds late?

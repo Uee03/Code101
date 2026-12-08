@@ -24,9 +24,17 @@ Real token validation with `Microsoft.AspNetCore.Authentication.JwtBearer` again
 Conformance after this chapter: **17 passed, 1 failed**. The only failing check is `me`, which wants the `RateLimit-*` headers of chapter 5.
 
 ## Before you start
-- Chapter 02 done or its pack unzipped. The `code` folder holds the whole project and the platform files (not shown again: they are unchanged).
-- Docker running, Python 3.10+, .NET SDK 11.0.100 or newer, ports 5432, 8180 and 8000 free.
-- Source pack: unzip `backend-dotnet-phase-3-identity.zip` and open `03-identity/code`.
+- Chapter 02 done (your folder `tasksteams-api`) or its pack unzipped. "The solution folder" in this chapter is that folder (it is called `code` in the pack): the one that contains `global.json`. It holds the whole project and the platform files (not shown again: they are unchanged).
+- Tools (full install table with every OS: [README](../../README.md#what-to-install)):
+
+| Tool | Version | Install | Check (expected output) |
+|------|---------|---------|-------------------------|
+| Docker Desktop with Compose v2, Linux containers, **running** | Docker 29.9.3, Compose 5.7.0 or newer | see chapter 02 | `docker compose version` prints `Docker Compose version v5.7.0` (or newer); `docker info --format "{{.OSType}}"` prints `linux` |
+| Python | 3.10 or newer | see chapter 02 | `python --version` prints `Python 3.10.0` or higher (macOS and Linux: `python3`) |
+| .NET SDK | 11.0.100 or any later 11.0 SDK | see chapter 01 | `dotnet --version` prints `11.0.100` (or a later `11.0.x`) |
+
+- Host ports 5432, 8180 and 8000 free. To find what uses a port: Windows `Get-NetTCPConnection -LocalPort 8000 -State Listen`; macOS and Linux `lsof -i :8000`.
+- Source pack (optional): unzip `packs/backend-dotnet.zip` as the [README](../../README.md#get-the-code) says (`<unzipped>` below is the folder you unzipped into) and open `<unzipped>/backend-dotnet/phase-3-identity/03-identity/code`.
 
 New terms (see the [glossary](../../GLOSSARY.md)): **bearer token**, **JWT**, **claim**, **audience**, **authorization policy**.
 
@@ -335,7 +343,7 @@ app.UseFastEndpoints(config =>
 app.Run();
 ```
 
-Every other file of chapter 02 is unchanged, including `Security/AccessPolicies.cs` and `Security/TeamAccess.cs`, the two files that decide what a valid token may do. They are not shown again; the lesson checker skips them.
+Every other file of chapter 02 is unchanged, including `Security/AccessPolicies.cs` and `Security/TeamAccess.cs`, the two files that decide what a valid token may do. They are not shown again because they are the same as in chapter 02.
 
 #### The `.gitignore` of this chapter (unchanged from chapter 01)
 Your `.env` now also holds the Keycloak settings, so it must stay out of Git. The `.gitignore` is the same file as in chapter 01; it is shown again so you can check your copy.
@@ -519,7 +527,7 @@ Content-Type: application/problem+json
 Microsoft.IdentityModel.Tokens.SecurityTokenInvalidAudienceException: IDX10214: Audience validation failed. See https://aka.ms/identitymodel/app-context-switches
 Bearer was not authenticated. Failure message: IDX10214: Audience validation failed. See https://aka.ms/identitymodel/app-context-switches
 ```
-The client only learns "invalid token"; the reason is for the operator, in the log. Stop the API with Ctrl+C, remove the two variables (`Remove-Item env:Auth__Audience`, `Remove-Item "env:Logging__LogLevel__Microsoft.AspNetCore.Authentication"`) and remove the stack:
+The client only learns "invalid token"; the reason is for the operator, in the log. Stop the API with Ctrl+C, remove the two variables (`Remove-Item env:Auth__Audience`, `Remove-Item "env:Logging__LogLevel__Microsoft.AspNetCore.Authentication"`; macOS and Linux: nothing to remove, the variables lived only for that one command). Then, in the solution folder (the one with `docker-compose.yml`; `cd ../..` in the first terminal, or use the second one), remove the stack:
 ```powershell
 docker compose -p bdn down -v --remove-orphans
 ```
@@ -527,7 +535,7 @@ docker compose -p bdn down -v --remove-orphans
 ## How it works
 A signed-in request travels like this.
 
-1. **Authentication middleware.** `UseAuthentication` finds `Authorization: Bearer <token>` and asks the JWT bearer handler to validate it. The first token triggers one download of the discovery document from `MetadataAddress` and of the signing keys it points to; the keys are cached, and an unknown `kid` makes the handler refresh them (key rotation). Validation checks the signature with the key named by `kid`, then `iss`, `aud`, `exp` and `nbf` with 30 seconds of skew. A token that fails is not an error page: the request simply continues as anonymous and the next step decides.
+1. **Authentication middleware.** `UseAuthentication` finds `Authorization: Bearer <token>` and asks the JWT bearer handler to validate it. The first token triggers one download of the discovery document from `MetadataAddress` and of the signing keys it points to; the keys are cached, and an unknown `kid` makes the handler refresh them (key rotation). Validation checks the signature with the key named by `kid`, then `iss`, `aud`, `exp` and `nbf` with 30 seconds of skew. A token that fails is not an error page: the request continues as anonymous and the next step decides.
 2. **Authorization middleware.** Each endpoint named a policy in `Configure()` (`Policies(AccessPolicies.Write)`). `TokenRequirementHandler` reads the claims with `CurrentUser.From`, and records `Fail(reason)` for a missing scope or role. Anonymous requests fail the policy's `RequireAuthenticatedUser()` first: that is a **challenge**, answered by `OnChallenge` as 401. An authenticated request that fails a requirement is **forbidden**: `ProblemAuthorizationHandler` answers 403 with the recorded reason.
 3. **User provisioning.** After authorization `UserProvisioningMiddleware` makes sure the `users` row exists (the Keycloak `sub`, `preferred_username`, `email`, `name`).
 4. **The endpoint.** It builds on `CurrentUser` (id, roles, scopes) and `TeamAccess` (membership), as in chapter 02.
@@ -559,8 +567,8 @@ Authentik appendix (identity provider alternative, same code): replace `Auth:Met
 ## Try it
 Add `GET /v1/me/permissions` which tells the caller what the token allows, without touching the database: `{"id": "...", "isAdmin": false, "canWrite": true}`. The starter is an endpoint with empty methods.
 
-1. Copy `exercise/starter/src/TasksApi/Features/Platform/PermissionsEndpoint.cs` into `Features/Platform` and follow the TODO.
-2. Restart the API and call `python scripts/call.py --as bob GET /v1/me/permissions`. Expected: `isAdmin` false, `canWrite` true. For alice `isAdmin` is true.
+1. Get the starter file. Either copy `exercise/starter/src/TasksApi/Features/Platform/PermissionsEndpoint.cs` from the pack folder `<unzipped>/backend-dotnet/phase-3-identity/03-identity/` into your `src/TasksApi/Features/Platform` folder, or create that file and type the starter shown below. Then follow the TODO.
+2. Restart the API (Ctrl+C in its terminal, then `dotnet run` in `src/TasksApi`) and call `python scripts/call.py --as bob GET /v1/me/permissions` from the solution folder. Expected: `isAdmin` false, `canWrite` true. For alice `isAdmin` is true.
 
 Starter:
 
@@ -624,7 +632,7 @@ public sealed class PermissionsEndpoint(CurrentUser user) : EndpointWithoutReque
 ## Common mistakes
 | Symptom or error text | Cause | Fix |
 |---|---|---|
-| `git status` lists `.env`, `bin/` or `obj/` as new files, or a password appears in a commit | `.gitignore` is missing, or it was created after the files were already tracked | Create the `.gitignore` shown above; for files already tracked run `git rm --cached .env` (and `git rm -r --cached bin obj`), commit, and replace any real secret that was ever committed |
+| `git status` lists `.env`, `bin/` or `obj/` as new files, or a password appears in a commit | `.gitignore` is missing, or it was created after the files were already tracked | Create the `.gitignore` of chapter 01 (step 10); for files already tracked run `git rm --cached .env` (and `git rm -r --cached bin obj`), commit, and replace any real secret that was ever committed |
 | Every request is a 500; the log says `System.InvalidOperationException: The MetadataAddress or Authority must use HTTPS unless disabled for development by setting RequireHttpsMetadata=false.` | `RequireHttpsMetadata` is `true` (the default) and `MetadataAddress` is an http address | Use an https address in production; locally set `Auth:RequireHttpsMetadata` to `false` |
 | 401 with `WWW-Authenticate: ... error="invalid_token"` and the log says `IDX10214: Audience validation failed.` | The token was issued for another API; `Auth:Audience` does not appear in its `aud` | Request the token with the audience mapper of the `tasks-api-audience` scope (the realm already does this), or fix `Auth:Audience` |
 | 401, and the log says `Bearer was not authenticated. Failure message: The token issuer is not the configured issuer.` | `Auth:Issuer` is not exactly the `iss` of the token (for example `127.0.0.1` instead of `localhost`) | Copy the `iss` value from `python scripts/show_token.py`; Keycloak writes its configured hostname |

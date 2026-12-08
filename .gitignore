@@ -26,3 +26,4 @@ local.properties
 verify-logs/
 .tools/
 .env.bak*
+/work/

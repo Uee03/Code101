@@ -39,7 +39,7 @@ Ordered by how likely they are to fail. Fix the code or the lesson text, then re
 - Capture the real output of every row marked "typical", replace it, then remove the draft notice (`python scripts\add_draft_notice.py --remove`) and set `verified:`.
 - Walk lessons 10 and 11 on Windows (MSVC), macOS and Linux; confirm vcpkg's Linux package list and SDL3 versions; take real screenshots only if the owner wants them.
 - Beginner/intermediate/senior walk-throughs of 201 (intermediate persona first).
-- Build packs: `python scripts\build_packs.py c-201` (not run).
+- Build packs: `python scripts\build_packs.py c` (not run; one project zip, `packs/c.zip`).
 
 ## Decisions
 - 11 lessons, not 10: sanitizers and Valgrind (06) are separate from undefined behavior (05) because the tool commands need their own space; hash tables (02) are separate from the list lesson (01).

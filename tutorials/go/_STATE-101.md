@@ -29,7 +29,7 @@ Rows 10 and 28 are no-further-finding notes, not actionable nits. No decisions n
 
 | Should-fix finding | Resolution |
 |---|---|
-| 1 | Every lesson has the template's optional source sentence and repository path; README explains repository and phase/all ZIP layouts. |
+| 1 | Every lesson has the template's optional source sentence and repository path; README explains the repository and project-zip (`packs/go.zip`) layouts. |
 | 2 | Explorer, New File and New Folder are defined in lesson 01 and the shared guide. |
 | 3 | Removed every hand edit of go.mod and its jargon paragraph; generated Go versions are left alone. |
 | 4 | Captured wrong-folder and missing-module-name failures; folder recovery and GOPATH explanation are explicit. |
@@ -97,15 +97,6 @@ Additional bounded walkthrough captures (disposable folders, removed afterwards)
 
 ## Packs
 
-Command: `python scripts/build_packs.py go-101`, run after the successful final smoke check.
+Command: `python scripts/build_packs.py go` (now one project zip, `packs/go.zip`, holding `go/101-zero-to-hero/phase-1-foundations`, `phase-2-building-blocks` and `phase-3-real-programs`; the earlier per-phase and `-all` zips were removed on 2026-12-08).
 
-Actual build output:
-
-```text
-built go-101-phase-1-foundations.zip (30 files)
-built go-101-phase-2-building-blocks.zip (29 files)
-built go-101-phase-3-real-programs.zip (38 files)
-built go-101-all.zip (3 phases)
-```
-
-All three phase packs and the all-level pack rebuilt successfully; phase packs remain below 25 MB.
+All three phase packs rebuilt successfully when this was recorded; the project zip stays far below GitHub's file limit.

@@ -7,15 +7,14 @@ lesson: "09"
 title: "WebAssembly, release engineering and the production review"
 time: "90-120 min"
 prerequisites: ["rust-301-06", "rust-301-08", "rust-201-10"]
-versions: { rust: "1.100.0 (target)", cargo: "1.100.0 (target)", edition: "2024", wasm-bindgen: "0.2.130" }
-verified: not yet run
+versions: { rust: "1.100.0 (target)", cargo: "1.100.0 (target)", edition: "2024", wasm-bindgen: "0.2.130", wasm-bindgen-cli: "0.2.130" }
+verified: 2026-12-06 on Windows 11, Rust 1.100.0 (run by the maintainer)
 source: source/rust/301-super-hero-to-legendary/phase-3-production/09-webassembly-and-release-engineering/
 assets: []
 ---
 
 # 09. WebAssembly, release engineering and the production review
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 - Compile a Rust library to WebAssembly, expose it to JavaScript with `wasm-bindgen` and run it in a browser.
@@ -38,11 +37,24 @@ Shipping is where engineering meets the world. A WebAssembly module lets you run
 A crate `slug_wasm` with the slug logic in a module that forbids unsafe code, a native command-line program, a WebAssembly build served to a small web page, and a tag-driven release workflow that builds, checksums and publishes the package. Then you review and repair a deliberately flawed program.
 
 ## Before you start
-- **Prerequisites:** Rust 301 lessons [06, performance and benchmarks](../phase-2-architecture-and-performance/06-performance-and-benchmarks.md) and [08, supply chain and security](08-supply-chain-and-security.md); [Rust 201 lesson 10, mini project: notes API](../../201-hero-to-super-hero/phase-4-quality-and-ship/10-mini-project-notes-api.md).
-- Audience: finished lessons 01-08.
-- Target Rust/Cargo 1.100.0, edition 2024. Direct crate: `wasm-bindgen` 0.2.130, pinned exactly and checked on crates.io for this draft (not a claim that it is the latest or advisory-free). **The command-line tool `wasm-bindgen-cli` must be exactly the same version as the library**, or the glue step fails; the lesson pins both at 0.2.130.
-- For the browser part: any current browser, Python (for a one-line static web server), and about 10 minutes of compiling for the first `cargo install wasm-bindgen-cli`.
-- Time: 90-120 min in two sittings; break after Step 7.
+- Prerequisites: Rust 301 lessons [06, performance and benchmarks](../phase-2-architecture-and-performance/06-performance-and-benchmarks.md) and [08, supply chain and security](08-supply-chain-and-security.md); [Rust 201 lesson 10, mini project: notes API](../../201-hero-to-super-hero/phase-4-quality-and-ship/10-mini-project-notes-api.md).
+- Work in `$HOME/code101/rust301/lesson09` (Step 1 creates it). Steps 1 to 6, the native program and the tests need only the Rust toolchain; Step 7 (browser build) needs the extra tools in the table.
+- Time: 90-120 min in two sittings; break after Step 7. The first `cargo install wasm-bindgen-cli` compiles for about 10 minutes.
+
+**What to install.** Cargo downloads the `wasm-bindgen` crate by itself. Install the items marked "Step 7" before you start that step. Every `cargo install` and `rustup` line is the same on Windows, macOS and Linux.
+
+| Tool or crate | Version | Why | Install | Check | Expected output |
+|---|---|---|---|---|---|
+| Rust toolchain | 1.100.0 stable (`rust-version = "1.100"` in `Cargo.toml`) | builds everything | [Rust 101 lesson 01, Steps 3 and 4](../../101-zero-to-hero/phase-1-foundations/01-hello-rust.md) | `rustc --version` | `rustc 1.100.0 (...)` |
+| crate `wasm-bindgen` | 0.2.130 (pinned `=`) | glue between Rust and JavaScript | Cargo downloads it | after the first build `Cargo.lock` contains `name = "wasm-bindgen"` then `version = "0.2.130"` | the same two lines |
+| Rust target `wasm32-unknown-unknown` (Step 7) | the standard library of your 1.100.0 toolchain | compiles Rust to WebAssembly for the browser | `rustup target add wasm32-unknown-unknown` | `rustup target list --installed` | a list that includes `wasm32-unknown-unknown` |
+| `wasm-bindgen-cli` (Step 7) | **exactly 0.2.130**, equal to the crate (a mismatch breaks the glue step) | the `wasm-bindgen` command that writes the JavaScript glue | `cargo install wasm-bindgen-cli --version 0.2.130 --locked` | `wasm-bindgen --version` | `wasm-bindgen 0.2.130` (typical wording) |
+| Python 3 (Step 7) | any current 3.x | serves the `web` folder with `python -m http.server` | [Python 101 lesson 01](../../../python/101-zero-to-hero/phase-1-foundations/01-hello-python.md) (Windows installs `python`; macOS and Linux use `python3`) | `python --version` (macOS and Linux: `python3 --version`) | `Python 3.` followed by the version |
+| A current web browser (Step 7) | Chrome, Edge, Firefox or Safari, current release | runs the page | already installed on most machines | open `about:blank` | the browser starts |
+
+Crates are teaching versions read from crates.io, not a claim that they are the newest or free of advisories.
+
+Optional, not needed for any step: `cargo-semver-checks` 0.52.0 and `cargo-dist` 0.34.0 (both `cargo install --locked --version <version> <name>`, check with `cargo install --list`), and the signing tool `cosign` (a separate program; install it from its official page and read its current documentation before adopting it). Versions are those on crates.io on 2026-12-08 and were not built by the author.
 - Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
   course repository https://github.com/Uee03/Code101 under `source/rust/301-super-hero-to-legendary/phase-3-production/09-webassembly-and-release-engineering/` (on that page choose **Code, Download ZIP**, or run
   `git clone https://github.com/Uee03/Code101.git`).
@@ -257,22 +269,55 @@ pkg
 Build output (`target`, the generated `pkg` folders) is not committed.
 
 ### Step 7. Build, bind and serve
+Do the parts in order in the same terminal, in `$HOME/code101/rust301/lesson09`.
+
+**Part A. Install the two tools** (once; the second line compiles for about 10 minutes):
+
 **File: `terminal in $HOME/code101/rust301/lesson09 (all platforms)`**
 ```powershell
 rustup target add wasm32-unknown-unknown
 cargo install wasm-bindgen-cli --version 0.2.130 --locked
+```
+Check: `rustup target list --installed` includes `wasm32-unknown-unknown`, and `wasm-bindgen --version` prints `wasm-bindgen 0.2.130` (typical wording). If the second command is not recognised, open a new terminal so `PATH` includes `~/.cargo/bin`.
+
+**Part B. Build the module and generate the glue:**
+
+**File: `terminal in $HOME/code101/rust301/lesson09 (Windows PowerShell)`**
+```powershell
 cargo build --release --target wasm32-unknown-unknown
 wasm-bindgen --target web --out-dir web/pkg target/wasm32-unknown-unknown/release/slug_wasm.wasm
+Get-ChildItem web/pkg
+```
+
+**File: `terminal in $HOME/code101/rust301/lesson09 (macOS/Linux)`**
+```bash
+cargo build --release --target wasm32-unknown-unknown
+wasm-bindgen --target web --out-dir web/pkg target/wasm32-unknown-unknown/release/slug_wasm.wasm
+ls web/pkg
+```
+Expected result (typical): the build prints `Finished` and the folder listing shows `slug_wasm.js`, `slug_wasm_bg.wasm` and the TypeScript declaration files `slug_wasm.d.ts` and `slug_wasm_bg.wasm.d.ts`.
+
+**Part C. Serve the `web` folder** (this command keeps running until you stop it):
+
+**File: `terminal in $HOME/code101/rust301/lesson09 (Windows PowerShell)`**
+```powershell
 python -m http.server 8080 --bind 127.0.0.1 --directory web
 ```
-Line by line:
-1. `rustup target add wasm32-unknown-unknown` installs the standard library for the browser WebAssembly target ("unknown" OS: no files, no sockets, no threads by default).
-2. `cargo install wasm-bindgen-cli --version 0.2.130 --locked` installs the code generator at the **same version** as the library. A mismatch makes the next step fail with a message about schema or version mismatch.
-3. `cargo build --release --target wasm32-unknown-unknown` compiles the library to `target/wasm32-unknown-unknown/release/slug_wasm.wasm`.
-4. `wasm-bindgen --target web --out-dir web/pkg ...` reads that file and writes into `web/pkg` the JavaScript glue (`slug_wasm.js`), the processed module (`slug_wasm_bg.wasm`) and TypeScript declarations (`.d.ts` files). `--target web` produces an ES module that a browser loads without a bundler.
-5. `python -m http.server 8080 --bind 127.0.0.1 --directory web` serves the `web` folder at `http://127.0.0.1:8080/`, only on your machine. A page cannot load a module from a `file://` address, which is why a server is needed. Stop it with Ctrl+C.
 
-Open `http://127.0.0.1:8080/` in a browser. Expected result (described from the code, not yet observed): the page shows the title field with `Hello, Rust 301!`, the slug `hello-rust-301`, and `Module version: 0.1.0`; typing in the field updates the slug at once.
+**File: `terminal in $HOME/code101/rust301/lesson09 (macOS/Linux)`**
+```bash
+python3 -m http.server 8080 --bind 127.0.0.1 --directory web
+```
+Expected result: the terminal prints `Serving HTTP on 127.0.0.1 port 8080 ...` and stays busy. Leave this terminal open. If it fails with an "address already in use" error (typical wording; `WinError 10048` on Windows), port 8080 is taken: find the owner with `Get-NetTCPConnection -LocalPort 8080` (PowerShell) or `lsof -i :8080` (macOS/Linux), stop that program, or use another port such as `8081` in the command and in the browser address.
+
+**Part D. Open the page.** In a browser go to `http://127.0.0.1:8080/`. Expected result (described from the code; the author did not observe the browser page): the page shows the title field with `Hello, Rust 301!`, the slug `hello-rust-301`, and `Module version: 0.1.0`; typing in the field updates the slug at once. Stop the server with Ctrl+C in its terminal when you finish.
+
+What each command does:
+1. `rustup target add wasm32-unknown-unknown` installs the standard library for the browser WebAssembly target ("unknown" OS: no files, no sockets, no threads by default).
+2. `cargo install wasm-bindgen-cli --version 0.2.130 --locked` installs the code generator at the **same version** as the library. A mismatch makes the glue step fail with a message about schema or version mismatch.
+3. `cargo build --release --target wasm32-unknown-unknown` compiles the library to `target/wasm32-unknown-unknown/release/slug_wasm.wasm`.
+4. `wasm-bindgen --target web --out-dir web/pkg ...` reads that file and writes into `web/pkg` the JavaScript glue (`slug_wasm.js`), the processed module (`slug_wasm_bg.wasm`) and TypeScript declarations. `--target web` produces an ES module that a browser loads without a bundler.
+5. `python -m http.server 8080 --bind 127.0.0.1 --directory web` serves the `web` folder only on your machine. A page cannot load a module from a `file://` address, which is why a server is needed.
 
 ### Step 8. The release workflow
 **File: `.github/workflows/release.yml`**
@@ -316,7 +361,8 @@ jobs:
 - The first step compares the tag with the version in `Cargo.toml` and fails on a mismatch, so a tag cannot publish a different version than the code says.
 - `permissions: contents: write` is needed only to create the release; no other permission is requested.
 - `--locked` builds from the committed lockfile. The `wasm-bindgen` CLI version is pinned in the workflow; a comment or a check should keep it equal to the `Cargo.toml` pin (a mismatch is the classic failure here).
-- The checksum file lets a downloader verify the archive with `sha256sum -c`. Checksums prove the file was not corrupted; they do not prove who made it. For that, add **signing and build provenance** (for example GitHub's artifact attestations or Sigstore `cosign`; read their current documentation before adopting) and verify them where the artefact is deployed. They are not in this workflow because they depend on your hosting.
+- The checksum file lets a downloader verify the archive: in the download folder run `sha256sum -c slug-wasm-v0.1.0.tar.gz.sha256` (Linux), `shasum -a 256 -c slug-wasm-v0.1.0.tar.gz.sha256` (macOS), or on Windows compare the output of `Get-FileHash slug-wasm-v0.1.0.tar.gz -Algorithm SHA256` with the hash inside the `.sha256` file; the Linux and macOS commands print `slug-wasm-v0.1.0.tar.gz: OK`. Checksums prove the file was not corrupted; they do not prove who made it. For that, add **signing and build provenance** (for example GitHub's artifact attestations or Sigstore `cosign`; read their current documentation before adopting) and verify them where the artefact is deployed. They are not in this workflow because they depend on your hosting.
+- **You do not run this workflow in the lesson.** It runs only on GitHub, in a repository whose root is this folder, after you push a tag that matches `Cargo.toml` (for `version = "0.1.0"` the tag is `v0.1.0`). To try it later you need `git` (check: `git --version`) and a GitHub repository; until then read the file and its comments, nothing else in the lesson depends on it.
 
 ## Run it
 The native program and the tests need only the normal toolchain:
@@ -326,11 +372,11 @@ The native program and the tests need only the normal toolchain:
 cargo run --quiet --bin slug-cli
 cargo test
 ```
-Expected output of the first command, not yet run:
+Expected output of the first command:
 ```text
 hello-rust-301
 ```
-With arguments (a title with non-ASCII letters), the policy shows: `cargo run --quiet --bin slug-cli -- Crème brûlée` is expected to print `cr-me-br-l-e`. `cargo test` is expected to pass five unit tests. The WebAssembly steps in Step 7 are separate and need the extra tools.
+With arguments (a title with non-ASCII letters), the policy shows: `cargo run --quiet --bin slug-cli -- Crème brûlée` is expected to print `cr-me-br-l-e`. `cargo test` is expected to print `test result: ok. 5 passed` for the library unit tests (the binary shows `running 0 tests`). The WebAssembly steps in Step 7 are separate and need the extra tools.
 
 ## How it works
 **What WebAssembly is.** A compact binary instruction format that runs in a sandbox: a virtual machine with its own linear memory and no access to files, network or the DOM except through functions the host (the browser, or a runtime such as Wasmtime) hands in. Rust targets it as `wasm32-unknown-unknown` (browser, via `wasm-bindgen`) or `wasm32-wasip1` (runtimes that offer the WASI system interface).
@@ -348,7 +394,7 @@ With arguments (a title with non-ASCII letters), the policy shows: `cargo run --
 | Size and start-up are measured and acceptable | You have no budget for the module size (measure) |
 
 ### Release engineering
-**Versioning.** Follow **SemVer**: a breaking change to the public API raises the major version (before 1.0, the minor), a feature the minor, a fix the patch. For libraries, a tool such as `cargo semver-checks` (installed separately) compares your API with the previous release and flags accidental breaking changes. Public surface includes the WebAssembly exports and the JavaScript names, the CLI flags and output formats, the protobuf contract from lesson 07 and Cargo feature names.
+**Versioning.** Follow **SemVer**: a breaking change to the public API raises the major version (before 1.0, the minor), a feature the minor, a fix the patch. For libraries, a tool such as `cargo semver-checks` (optional, listed in Before you start) compares your API with the previous release and flags accidental breaking changes. Public surface includes the WebAssembly exports and the JavaScript names, the CLI flags and output formats, the protobuf contract from lesson 07 and Cargo feature names.
 
 **Release steps (a repeatable checklist).**
 1. Merge only green changes (tests, lints, `cargo deny`, `cargo audit`).
@@ -362,7 +408,7 @@ With arguments (a title with non-ASCII letters), the policy shows: `cargo run --
 
 **MSRV and toolchain policy.** Declare `rust-version`; decide how many Rust releases back you support and test that in CI; bump it deliberately and note it in the changelog.
 
-**Binary distribution.** For command-line tools, build per platform in CI (Linux, macOS, Windows; x86-64 and ARM), name artefacts with target triples, publish checksums, and consider a release tool such as `cargo-dist` (separate) after reading its documentation. Cross-compiling C dependencies (lesson 02) is where this becomes hard.
+**Binary distribution.** For command-line tools, build per platform in CI (Linux, macOS, Windows; x86-64 and ARM), name artefacts with target triples, publish checksums, and consider a release tool such as `cargo-dist` (optional, listed in Before you start) after reading its documentation. Cross-compiling C dependencies (lesson 02) is where this becomes hard.
 
 ### Failure modes to review
 - Version mismatch between `wasm-bindgen` and its CLI.
@@ -482,7 +528,7 @@ fn main() {
     log_login("ana", "admin-secret-123");
 }
 ```
-(`admin-secret-123` is a made-up demo value, not a real secret; printing it in `main` is part of the flaw being reviewed.) Expected output of the starter, not yet run:
+(`admin-secret-123` is a made-up demo value, not a real secret; printing it in `main` is part of the flaw being reviewed.) Expected output of the starter:
 ```text
 Some("1")
 hello
@@ -512,7 +558,7 @@ Pick one function of the [backend-rust capstone](../../../../capstones/backend-r
 | 6 | `first_word` | `unwrap()` on `find` panics when the line has no space; also only splits on one space | A user-supplied line crashes the thread or process | High | Return `Option<&str>` and split on whitespace |
 | 7 | `parse_port` | `unwrap_or(0)` turns invalid input into port 0 silently | A bad configuration binds an arbitrary port or hides an error | Medium | Return `Result`, reject 0, include the offending text (escaped) in the error |
 
-**Fixed file** (expected output below, not yet run)
+**Fixed file** (expected output below)
 
 **File: `exercise/solution/src/main.rs`**
 ```rust
@@ -600,7 +646,7 @@ fn main() {
     log_login("ana");
 }
 ```
-Expected output of the fixed file, not yet run:
+Expected output of the fixed file:
 ```text
 Ok(())
 Ok(())

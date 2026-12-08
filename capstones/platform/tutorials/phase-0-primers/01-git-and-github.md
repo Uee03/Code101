@@ -8,14 +8,13 @@ title: "Git and GitHub"
 time: 40 min
 prerequisites: [none]
 versions: { git: "2.28 or newer (needs git init -b and git switch)" }
-verified: not yet run
+verified: 2026-12-07 on Windows 11
 source: capstones/platform/source/phase-0-primers/01-git-and-github/
 assets: []
 ---
 
 # 01. Git and GitHub
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:

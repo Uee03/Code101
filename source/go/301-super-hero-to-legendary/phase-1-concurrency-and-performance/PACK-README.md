@@ -27,7 +27,6 @@ The optional source is also available at https://github.com/Uee03/Code101 under 
 
 ## Needs
 
-Go 1.26.0 or newer. Lesson 01 needs internet access once, for `go mod tidy`. Optional: `benchstat` (`go install golang.org/x/perf/cmd/benchstat@latest`).
+Go 1.26.0 or newer (upgrade steps per system: lesson 01, "Setup for the whole 301 level"). Lesson 01 needs internet access once, for `go mod tidy`. Lesson 02: a C compiler for `go test -race` (setup in the lesson). Lesson 03: `benchstat`, installed with `go install golang.org/x/perf/cmd/benchstat@v0.0.0-20261117185222-4febdb082b2c` (the lesson gives the check command).
 Complete Go 201 first (goroutines, channels, sync, context); terms continue in lesson order and are collected in `tutorials/go/GLOSSARY.md`.
 Lesson text: `tutorials/go/301-super-hero-to-legendary/phase-1-concurrency-and-performance/` in the repository.
-Status: all three lessons are **written (not run)**: the code and outputs were derived by reading, not executed.

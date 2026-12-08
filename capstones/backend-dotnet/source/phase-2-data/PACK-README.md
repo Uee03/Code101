@@ -9,7 +9,7 @@ All 27 operations of the contract on EF Core 11 and Npgsql, with the platform's 
 ## Prerequisites and extraction
 - Docker running in Linux-container mode; Python 3.10+; .NET SDK 11.0.100 or newer.
 - Host ports 5432, 8180 and 8000 free.
-- Extract the zip as in phase 1 and open `02-data-access/code`. It holds the whole project plus the platform files (`db/`, `keycloak/`, `docker-compose.yml`, `scripts/conformance.py`, `openapi.yaml`, `.env.example`), copied unchanged from the platform capstone.
+- Extract `packs/backend-dotnet.zip` as in phase 1 (this pack is the folder `backend-dotnet/phase-2-data/` inside it) and open `02-data-access/code`. It holds the whole project plus the platform files (`db/`, `keycloak/`, `docker-compose.yml`, `scripts/conformance.py`, `openapi.yaml`, `.env.example`), copied unchanged from the platform capstone.
 
 ## Run
 **Terminal (PowerShell; folder: `02-data-access/code`)**
@@ -29,6 +29,3 @@ Fake local passwords only. Stop the API with Ctrl+C and remove the stack includi
 ```powershell
 docker compose -p bdn down -v --remove-orphans
 ```
-
-## For maintainers
-`verify.json` starts a throwaway project (`-p {project}`), builds, runs the API on the host, runs `scripts/conformance.py` once (retries for slow Keycloak) and expects exactly the partial result above, builds the exercise solution and always runs `down -v --remove-orphans`. Platform files and files shown in chapter 01 are in `skip_lesson_check`. Never run it while another capstone lab uses the ports: it sets `"exclusive": "tasksteams"`.

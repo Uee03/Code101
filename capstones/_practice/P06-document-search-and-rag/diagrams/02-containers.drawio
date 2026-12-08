@@ -1,0 +1,61 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="p06-containers" name="P06 containers">
+    <mxGraphModel dx="1000" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1100" pageHeight="620" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="web" value="Web client&lt;br&gt;(React, Vite :5606)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="api" value="API&lt;br&gt;(FastAPI, uvicorn :8606)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="400" y="40" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="worker" value="Worker&lt;br&gt;(python -m app.worker)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="400" y="160" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="cli" value="CLI&lt;br&gt;(python -m app.cli)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="400" y="280" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="db" value="Postgres + pgvector&lt;br&gt;(Docker, 127.0.0.1:55433)" style="shape=cylinder3;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="740" y="30" width="140" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="store" value="Upload store&lt;br&gt;(data/uploads)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="760" y="160" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="ollama" value="Ollama&lt;br&gt;(native, 127.0.0.1:11434)" style="rounded=1;dashed=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="760" y="280" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="legend" value="Legend: blue = code you write, green = storage, yellow dashed = external model server. The CLI imports the same service modules as the API." style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="40" y="400" width="860" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="e1" value="HTTP JSON, SSE" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="web" target="api" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" value="SQL" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="api" target="db" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" value="writes files" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="api" target="store" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e4" value="HTTP embed, chat" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="api" target="ollama" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e5" value="SQL" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="worker" target="db" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e6" value="reads files" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="worker" target="store" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e7" value="HTTP embed" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="worker" target="ollama" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e8" value="SQL" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="cli" target="db" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e9" value="HTTP embed, chat" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="cli" target="ollama" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

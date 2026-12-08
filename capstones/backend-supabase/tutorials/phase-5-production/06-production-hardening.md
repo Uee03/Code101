@@ -41,10 +41,11 @@ A shop that works on the opening day is not yet a shop that stays safe: doors ne
 Expected end state (expected output, not yet run): `prod_check.py --file .env.production.example` prints `3 passed, 4 failed` (the template still has placeholders); with a filled file it prints `7 passed, 0 failed`; the 18 conformance checks still pass.
 
 ## Before you start
-- Chapter 05 done, or unzip `backend-supabase-phase-5-production.zip` and open `06-production-hardening/code`.
-- To follow the hosting part for real you need a Supabase account and a project. The free plan is enough to try, but note: the free plan has no daily backups to download (use `db dump`) and may pause inactive projects. Nothing in this chapter is required for the local tests.
+- Chapter 05 done (folder `tasksteams-supabase`), or unzip `packs/backend-supabase.zip` and open `backend-supabase/phase-5-production/06-production-hardening/code` (README, "Get the code").
+- Tools, checked in a terminal: Docker Desktop running (`docker compose version`); `supabase --version` prints `3.5.0`; `python --version` prints `Python 3.10` or newer (Windows: `py --version`); `curl.exe --version` (macOS and Linux: `curl --version`) prints `curl 8...`.
+- To follow the hosting part for real you need a Supabase account (https://supabase.com/dashboard) and a project. The free plan is enough to try, but note: the free plan has no daily backups to download (use `db dump`) and may pause inactive projects. For Step 3 of the checklist you also need either `psql` (the PostgreSQL command-line client: https://www.postgresql.org/download/ ; the Windows installer lets you select only **Command Line Tools**; check with `psql --version`) or the **SQL Editor** of the dashboard, which needs nothing installed. Nothing in this chapter is required for the local tests.
 - Time: 90 minutes. The hosted deployment adds time; it is a checklist you can do later.
-- Source pack (optional): every new file is shown in full in this lesson. The finished code, the exercise starter and the solution are in the course repository https://github.com/Uee03/Code101 under `capstones/backend-supabase/source/phase-5-production/06-production-hardening/` (on that page choose **Code, Download ZIP**, or run `git clone https://github.com/Uee03/Code101.git`). Files unchanged from chapter 05 are not repeated.
+- Source pack (optional): every new file is shown in full in this lesson. The finished code, the exercise starter and the solution are in your clone under `capstones/backend-supabase/source/phase-5-production/06-production-hardening/`. Files unchanged from chapter 05 are not repeated.
 
 ## Steps
 ### Step 1. The hardening migration
@@ -223,52 +224,70 @@ PASS  no SUPABASE_ names and no service key in the file
 The checks encode the rules of this chapter: https everywhere, no wildcard or local origin in CORS, the database URL uses the limited role with a password that is not one of the lesson's fake ones, and no reserved or powerful names in the file.
 
 ### Step 5. Predict, then test the database and the limiter
-**Predict before you run.** Set `RATE_LIMIT_ANONYMOUS_PER_MINUTE=3` in `supabase/functions/.env`, restart the stack, and send five `GET /health` requests within a minute. How many answer 200, and what do the others return?
+**Predict before you run.** With `RATE_LIMIT_ANONYMOUS_PER_MINUTE=3`, five `GET /health` requests within a minute: how many answer 200, and what do the others return? Write your answer down.
 
-**Terminal (folder `tasksteams-supabase`)**
-```bash
-python scripts/make_signing_key.py
-python scripts/use_mode.py supabase
-supabase stop
-supabase start
-supabase db reset
-python scripts/create_fixture_users.py
-supabase test db
-docker compose -p tasksteams-supabase up -d --wait
-for i in 1 2 3 4 5; do curl -s -o /dev/null -w "%{http_code}\n" http://127.0.0.1:8000/health; done
-```
-(`db reset` applies migration 0500; the loop is bash, in PowerShell use `1..5 | ForEach-Object { curl.exe -s -o NUL -w "%{http_code}`n" http://127.0.0.1:8000/health }`. The first two scripts print `wrote supabase/signing_keys.json with 1 ES256 key (git-ignored, never commit it)` or `kept ...`, and `mode supabase: copied .env.supabase.example to .env; restart the stack (supabase stop, supabase start)`; `create_fixture_users.py` ends with `fixture users ready: 3`.)
+1. Apply the migration, create the users and run all database tests. **Terminal (folder `tasksteams-supabase`)**:
+   ```bash
+   python scripts/make_signing_key.py
+   python scripts/use_mode.py supabase
+   supabase stop
+   supabase start
+   supabase db reset
+   python scripts/create_fixture_users.py
+   supabase test db
+   ```
+   (Windows: `py` instead of `python` if needed. `db reset` applies migration 0500. The first two scripts print `wrote supabase/signing_keys.json with 1 ES256 key (git-ignored, never commit it)` or `kept ...`, and `mode supabase: copied .env.supabase.example to .env; restart the stack (supabase stop, supabase start)`; `create_fixture_users.py` ends with `fixture users ready: 3`.) Expected from `supabase test db` (typical `pg_prove` output):
+   ```text
+   ./supabase/tests/database/01_schema.test.sql ... ok
+   ./supabase/tests/database/02_rls.test.sql ...... ok
+   ./supabase/tests/database/03_hardening.test.sql  ok
+   All tests successful.
+   Files=3, Tests=41, ...
+   Result: PASS
+   ```
+2. Lower the anonymous budget. `use_mode.py` copies the template over `supabase/functions/.env`, so edit the file **after** step 1: open `supabase/functions/.env` and change the line `RATE_LIMIT_ANONYMOUS_PER_MINUTE=30` to `RATE_LIMIT_ANONYMOUS_PER_MINUTE=3`. Save it, then restart so the function reads it, and start the proxy:
+   ```bash
+   supabase stop
+   supabase start
+   docker compose -p tasksteams-supabase up -d --wait
+   ```
+   Expected: `supabase start` ends with `Started supabase local development setup.`; the proxy is `Healthy`.
+3. Send five requests within a minute.
 
-Expected output (derived from the code; the test summary is typical `pg_prove` output):
-```text
-./supabase/tests/database/01_schema.test.sql ... ok
-./supabase/tests/database/02_rls.test.sql ...... ok
-./supabase/tests/database/03_hardening.test.sql  ok
-All tests successful.
-Files=3, Tests=41, ...
-Result: PASS
-200
-200
-200
-429
-429
-```
-**Answer:** three requests are within the budget; the fourth and fifth are refused with `429`, a problem of type `.../rate-limited` and a `Retry-After` of the seconds left in the window. (Locally the gateway may hide the client address, so all anonymous callers can share one bucket.) Put the setting back to `30` and restart when you are done.
+   **PowerShell**
+   ```powershell
+   1..5 | ForEach-Object { curl.exe -s -o NUL -w "%{http_code}`n" http://127.0.0.1:8000/health }
+   ```
+   **bash**
+   ```bash
+   for i in 1 2 3 4 5; do curl -s -o /dev/null -w "%{http_code}\n" http://127.0.0.1:8000/health; done
+   ```
+   Expected output (derived from the code):
+   ```text
+   200
+   200
+   200
+   429
+   429
+   ```
+4. Put the setting back: `python scripts/use_mode.py supabase` copies the template again (the value is `30` in it), then `supabase stop` and `supabase start`.
+
+**Answer:** three requests are within the budget; the fourth and fifth are refused with `429`, a problem of type `.../rate-limited` and a `Retry-After` of the seconds left in the window. (Locally the gateway may hide the client address, so all anonymous callers can share one bucket.)
 
 ## Run it
 The checks you can run now are in Step 4 and Step 5. To run the whole local regression: `python scripts/conformance_supabase.py` must still print `18 passed, 0 failed`.
 
 ## Hosting on Supabase: the checklist
-Nothing below was run for this lesson; every command comes from the CLI reference and the guides named under "Best practice". Do it once on a throwaway project, in this order.
+Every command below comes from the CLI reference and the guides named under "Best practice". Do it once on a throwaway project, in this order.
 
-1. **Create the project** in the dashboard (choose the region near your users; the **database password** you set is for the `postgres` role: put it in a password manager). Note the project ref.
-2. **Link and push the schema.**
+1. **Create the project** in the dashboard (https://supabase.com/dashboard, **New project**; choose the region near your users; the **database password** you set is for the `postgres` role: put it in a password manager). Note the project ref: it is the 20-letter part of the dashboard address `https://supabase.com/dashboard/project/<ref>` and is also shown under **Project Settings, General, Reference ID**.
+2. **Link and push the schema** (folder `tasksteams-supabase`).
    ```bash
    supabase login
    supabase link --project-ref <ref>
    supabase db push --remote
    ```
-   (CLI 3 names the flag `--remote`; in CLI 2.x it was `--linked`. Use `supabase db push --help` to confirm.) This applies migrations 0100 to 0500. It does **not** run `seed.sql`: the demo data stays on your laptop. If the CLI complains that the remote has migrations your folder does not (or the reverse), read the message; never "fix" it by editing an applied migration.
+   `supabase login` opens a browser page to confirm; `supabase link` may ask for the database password of step 1. (CLI 3 names the flag `--remote`; in CLI 2.x it was `--linked`. Use `supabase db push --help` to confirm.) Expected: `db push` lists the migrations it will apply and asks for confirmation; answer `y`. This applies migrations 0100 to 0500. It does **not** run `seed.sql`: the demo data stays on your laptop. If the CLI complains that the remote has migrations your folder does not (or the reverse), read the message; never "fix" it by editing an applied migration.
 3. **Replace the fake role password immediately.** Migration 0100 created `tasks_app` with `tasks_app_local_only`. Connect as `postgres` with `psql` (connection string from the dashboard's **Connect** dialog) and run `\password tasks_app`, which asks for the new password twice without echoing it or writing it into your shell history. Use a long random one from your password manager.
 4. **JWT signing keys.** In the dashboard open **Settings, JWT signing keys**. The function needs an **asymmetric** key (ES256 or RS256) to be the *current* key, because it verifies with the public key set. New projects may already have one; older ones use the legacy secret and the dashboard offers *Migrate JWT secret* and *Rotate keys*. After rotation, the keys endpoint is cached by the platform edge for 10 minutes: wait at least 20 minutes before revoking the previous key, as the signing-keys page recommends.
 5. **Authentication settings** (dashboard **Authentication**): turn **sign-ups off**; set the site URL and exact redirect URLs; configure a real **SMTP** provider (the built-in mail sender is for trying out, with a low hourly limit); set the password rules; review the rate limits; consider a CAPTCHA. Enable the **custom access token hook** `public.custom_access_token_hook` under **Authentication, Hooks** (the local `[auth.hook...]` block is for the CLI stack; `supabase config push` can send the Auth part of `config.toml` to the project, but read what it will change first).
@@ -277,7 +296,7 @@ Nothing below was run for this lesson; every command comes from the CLI referenc
    insert into app_roles (user_id, role) values ('<the user id>', 'admin');
    ```
    Do **not** create alice, bob and carol in production: their passwords are public.
-7. **Settings and secrets.** Copy `.env.production.example` to `.env.production`, fill every placeholder, then:
+7. **Settings and secrets.** Copy the template and fill it (PowerShell `Copy-Item .env.production.example .env.production`; bash `cp .env.production.example .env.production`): open `.env.production`, replace every `<ref>`, `<password>` and `<pooler-host>`, and the example origin, as described in Step 3. Then:
    ```bash
    python scripts/prod_check.py --file .env.production
    supabase secrets set --env-file .env.production
@@ -303,15 +322,21 @@ Nothing below was run for this lesson; every command comes from the CLI referenc
 | Database connections | depends on the compute size; Edge Functions open their own | use the pooler URL (Step 3); keep `max: 5` or lower |
 | Auth | built-in rate limits per IP; email sending limited unless you bring SMTP | tune `auth.rate_limit`, use your own SMTP |
 
-**Measure, do not guess.** The platform target is a p95 under 200 ms on the seed data. Take 25 timed requests and keep the numbers in `_STATE.md`:
+**Measure, do not guess.** The platform target is a p95 under 200 ms on the seed data. Take 25 timed requests and write the numbers down. First run the token block of the [README, "Get a token and call the API by hand"](../../README.md#get-a-token-and-call-the-api-by-hand) (it sets `$TOKEN`), with the local stack and the proxy running:
+
+**PowerShell**
+```powershell
+1..25 | ForEach-Object { curl.exe -s -o NUL -w "%{time_total}`n" -H "Authorization: Bearer $TOKEN" http://127.0.0.1:8000/v1/me }
+```
+**bash**
 ```bash
 for i in $(seq 25); do curl -s -o /dev/null -w "%{time_total}\n" -H "Authorization: Bearer $TOKEN" http://127.0.0.1:8000/v1/me; done
 ```
-(PowerShell: `1..25 | ForEach-Object { curl.exe -s -o NUL -w "%{time_total}`n" -H "Authorization: Bearer $env:TOKEN" http://127.0.0.1:8000/v1/me }`.) The first request after a pause includes a cold start; compare it with the others.
+Expected: 25 numbers (seconds per request, for example `0.043`; your values differ). The first request after a pause includes a cold start; compare it with the others.
 
 ## Backups and restore
 - **Daily backups** exist for paid plans (7 days on Pro, 14 on Team, 30 on Enterprise); **point-in-time recovery** is an add-on. The free plan has none: take your own with `supabase db dump`.
-- A logical backup of the linked project: `supabase db dump --remote -f backup.sql` (schema and data; `--role-only` for roles, `--data-only` for data; check `supabase db dump --help`). Keep copies **off** the project's provider and encrypt them: they contain every user's data.
+- A logical backup of the linked project, one command per part (folder `tasksteams-supabase`, project linked): `supabase db dump --remote -f schema.sql` (schema only: the default dump contains **no** data and no custom roles), `supabase db dump --remote --data-only -f data.sql` (data) and `supabase db dump --remote --role-only -f roles.sql` (custom roles). The CLI reference says the dump leaves out Supabase-managed schemas such as `auth` and `storage`, so these files do **not** hold your Auth users: re-create the administrator (checklist step 6) after a restore, or rely on the plan's backups. Keep copies **off** the project's provider and encrypt them: they contain your data.
 - **Backups do not contain the passwords of custom roles.** After a restore you must set the `tasks_app` password again (Step 3 of the checklist), or the function cannot connect and answers 503.
 - Backups do not include Storage objects (unused here).
 - **A backup you never restored is a hope.** Once a quarter: restore into a throwaway project, set the `tasks_app` password, point a copy of the function at it and run the conformance script. Write down how long it took: that is your real recovery time.
@@ -324,7 +349,7 @@ for i in $(seq 25); do curl -s -o /dev/null -w "%{time_total}\n" -H "Authorizati
 5. **Misconception:** "RLS makes the API safe". RLS protects the Data API. The write path is protected by the function's checks and the limited role; both need review.
 
 ## Try it
-**Rung 1, guided.** The production rule for `CORS_ORIGINS` as a function that lists the problems. Copy the `starter` folder, rename the copy `try06` and fill the five TODOs.
+**Rung 1, guided.** The production rule for `CORS_ORIGINS` as a function that lists the problems. Create a folder `try06` next to `tasksteams-supabase`, save the file below in it as `cors_problems.py` (or copy `exercise/starter/cors_problems.py` from your clone), and fill the five TODOs. Run it inside `try06` with `python cors_problems.py` (Windows: `py cors_problems.py`).
 
 **File: `exercise/starter/cors_problems.py`**
 ```python
@@ -421,9 +446,9 @@ An origin is `scheme://host[:port]` and nothing else, so a path makes it "not an
 Treat production as a separate environment: its own project, its own secrets, a gate before every deploy, and a restore you have actually rehearsed. Source: Supabase, "Production checklist" https://supabase.com/docs/guides/deployment/going-into-prod and "Database backups" https://supabase.com/docs/guides/platform/backups
 
 ## Going further
-- Supabase 201 lesson [09 security and performance checklist](../../../../tutorials/supabase/201-hero-to-super-hero/phase-3-functions-realtime-and-ship/09-security-and-performance-checklist.md) and [10 multi-tenant task board](../../../../tutorials/supabase/201-hero-to-super-hero/phase-3-functions-realtime-and-ship/10-project-multi-tenant-task-board.md).
+- Supabase docs: [production checklist](https://supabase.com/docs/guides/deployment/going-into-prod) and [platform performance](https://supabase.com/docs/guides/platform/performance).
 - The [capstone rubric](../../../RUBRIC.md) lists what "done" means for a backend, including the reflection you should write.
-- Open items for the first real run are in [_STATE.md](../../_STATE.md); contract gaps found while writing are in [CONTRACT-NOTES.md](../../CONTRACT-NOTES.md).
+- Contract gaps found while writing this capstone are in [CONTRACT-NOTES.md](../../CONTRACT-NOTES.md).
 
 ## Summary
 - You wrote and tested a hardening migration.
@@ -432,4 +457,4 @@ Treat production as a separate environment: its own project, its own secrets, a 
 - You planned backups and a restore drill, including the role password they do not hold.
 
 ## Next lesson
-This is the last chapter. Next: run the first-run checklist in `_STATE.md`, write the reflection of the [rubric](../../../RUBRIC.md), then pair this backend with a client capstone of your choice.
+This is the last chapter. Next: write the reflection of the [rubric](../../../RUBRIC.md), then pair this backend with a client capstone of your choice (README, "Which client works with it").

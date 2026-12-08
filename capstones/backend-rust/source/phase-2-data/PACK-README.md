@@ -8,7 +8,7 @@ The whole project with a database: a SQLx pool, a store module for every resourc
 
 ## Prerequisites and extraction
 - Phase 1 tools, plus the platform Postgres on port 5432.
-- Extract `backend-rust-phase-2-data.zip` and open `02-data-and-stored-functions/code`. The pack holds the whole project at the end of phase 2.
+- Extract `packs/backend-rust.zip` (this pack is the folder `backend-rust/phase-2-data/` inside it) and open `02-data-and-stored-functions/code`. The pack holds the whole project at the end of phase 2.
 
 ## Run
 **Terminal (folder: `02-data-and-stored-functions/code`)**
@@ -24,6 +24,3 @@ Second terminal: `python scripts/api.py --as alice GET /v1/teams`, then `python 
 
 ## Safety and cleanup
 `docker compose -p backend down -v --remove-orphans`. The API connects as the limited role `tasks_app`.
-
-## For maintainers
-`verify.json` adds a seeded read and the conformance run (17 passed, 1 failed). Files unchanged since chapter 01, and files whose full text is in the chapter text of chapter 02 itself, are checked; the platform copies, `Cargo.lock` and unchanged chapter 01 files are in `skip_lesson_check`.

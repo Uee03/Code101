@@ -8,14 +8,13 @@ title: "Component inputs and outputs"
 time: 65 min
 prerequisites: [angular-101.1.04]
 versions: { node: "26.13.1", angular: "22.3.0", typescript: "6.0.3" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Node 26.13.1
 source: source/angular/101-zero-to-hero/phase-2-building/05-component-inputs-and-outputs/
 assets: []
 ---
 
 # 05. Component inputs and outputs
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -42,16 +41,16 @@ flowchart LR
 The task list from lesson 04, with each row moved into its own `TaskItem` component. The row has a checkbox and a **Remove** button. The parent still owns the data.
 
 ## Before you start
-- Lesson 04 done and `npm start` running. Time: about 65 minutes.
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
-  course repository https://github.com/Uee03/Code101 under `source/angular/101-zero-to-hero/phase-2-building/05-component-inputs-and-outputs/` (on that page choose **Code, Download ZIP**, or run
-  `git clone https://github.com/Uee03/Code101.git`).
-- The files `package.json`, `angular.json`, `tsconfig.json`, `tsconfig.app.json`, `src/index.html`, `src/main.ts`, `src/app/app.config.ts` and `src/app/app.routes.ts` are the ones you created in lesson 01 and have not changed; the source pack contains them.
+- **Lesson 04 done.** You work in the `tasks-first` project from [lesson 01](../phase-1-first-app/01-install-node-and-first-app.md). Time: about 65 minutes.
+- **Tools:** Node and npm from lesson 01 (check: `node --version` prints `v26.13.1` and `npm --version` prints `11.20.0`; any Node 22.22.3+, 24.15+ or 26.x works). Nothing new to install.
+- **Dev server:** in a terminal in `tasks-first` run `npm start`, wait for `Local:   http://localhost:4200/`, keep it open; use a second terminal for other commands. Stop with Ctrl+C.
+- **Source pack (optional):** only needed for the Try it starter files; see [Get the optional source](../../README.md#get-the-optional-source). This lesson's folder: `source/angular/101-zero-to-hero/phase-2-building/05-component-inputs-and-outputs/`.
+- Files from lesson 01 that stay unchanged: `package.json`, `angular.json`, `tsconfig.json`, `tsconfig.app.json`, `src/index.html`, `src/main.ts`, `src/app/app.config.ts`, `src/app/app.routes.ts`.
 
 ## Steps
 
 ### Step 1. Write the child component
-Make the folder `src/app/task-item` and create three files.
+Make the folder `src/app/task-item` (VS Code Explorer: right-click `app`, **New Folder**, type `task-item`) and create three files in it (right-click `task-item`, **New File**): `task-item.ts`, `task-item.html` and `task-item.css`.
 
 **File: `src/app/task-item/task-item.ts`**
 ```ts
@@ -255,7 +254,7 @@ button.active {
 ```
 
 ## Run it
-Save everything and open http://localhost:4200/.
+**Where: the `tasks-first` folder, terminal 1** (`npm start` running; if not, start it and wait for `Local:   http://localhost:4200/`). Save all files and open http://localhost:4200/.
 
 **Predict:** you click **Remove** on "Create the app". What happens to the numbers in front of the other titles?
 
@@ -273,8 +272,13 @@ This is called **one-way data flow**: data goes down through inputs, events go u
 **Other kind.** There is also `model()` for a two-way pair of input and output (used for custom form-like components). You will not need it yet; see the guide in Going further.
 
 ## Try it
-Starter files are in `exercise/starter/src/app/` (`task-item/task-item.ts` and `app.html`).
-1. **Guided:** add a `highlight` input (default `false`) and the matching host class binding, then pass `[highlight]="task.id === 3"` from the parent. Copy `task-item.css` from the solution folder for the yellow rule (or write your own).
+Starter files are in `exercise/starter/src/app/` (`task-item/task-item.ts` and `app.html`); apply them with the [starter recipe](../../README.md#apply-an-exercise-starter) (the source folder is named in Before you start).
+1. **Guided:** add a `highlight` input (default `false`) and the matching host class binding, then pass `[highlight]="task.id === 3"` from the parent. Add this rule at the end of `src/app/task-item/task-item.css` (the same text is in the solution block below):
+   ```css
+   :host(.highlight) {
+     background: #fff4cc;
+   }
+   ```
 2. **Change:** add an output `edited` that emits the task id when you double-click the title (`(dblclick)`), and log it in the parent with `console.log`. Predict what the browser console shows.
 3. **Stretch (optional):** decide: should the "Remove" confirmation (an "Are you sure?" step) live in the child or in the parent? Write down your reasoning.
 

@@ -15,7 +15,7 @@ Source pack for lessons 01 to 03 of **Docker 301 (Super Hero to Legendary)**. St
 - `verify.json`: maintainer specification for a later verification run. The lessons were **not executed** when they were written.
 
 ## Unzip and run
-1. Windows: right-click the zip > **Extract All**; macOS: double-click; Linux: `unzip <pack>.zip`.
+1. Windows: right-click `packs/docker.zip` > **Extract All**; macOS: double-click; Linux: `unzip docker.zip`. This pack is the folder `docker/301-super-hero-to-legendary/phase-1-secure-supply-chain/` inside it (or the same folder in the repository).
 2. Open a terminal in the lesson's `code` folder (Windows: PowerShell; macOS/Linux: Terminal). Do not run from the phase root.
 3. Follow the lesson's Steps in order. Lessons 01 and 02 need Python 3.13 (or the container route shown in lesson 01). Lessons 02 and 03 need Docker running.
 4. Exercises: copy the starter files into your own `exercise` folder as the lesson says; keep the finished solution closed until you have tried.

@@ -8,14 +8,13 @@ title: "CTEs and recursive queries"
 time: 45 min
 prerequisites: [201.1.03]
 versions: { postgres_image: "17-alpine", postgresql: "17", compose: "5.7.0", docker: "29.9.3" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Docker 29.9.3 (run by the maintainer)
 source: source/databases/201-hero-to-super-hero/phase-2-querying/04-ctes-and-recursive-queries/
 assets: []
 ---
 
 # 04. CTEs and recursive queries
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 - Factor an aggregate query into a named CTE.
@@ -36,16 +35,26 @@ A four-node category tree, direct-child counts and a depth report with cycle pro
 
 ## Before you start
 - Finished [Databases 101](../../101-zero-to-hero/phase-3-designing/12-library-project.md): Docker PostgreSQL, psql/IDE connections, joins, transactions and basic indexes. No host PostgreSQL or psql install is needed.
-- Docker in Linux-container mode with Compose, a text editor, and the same `postgres:17-alpine` image as 101. Docker/Compose versions above are the inherited authoring baseline, not a new runtime check. The tag pins major version/flavour, not a patch digest.
+- Tools: nothing new to install. Docker, Compose and the PostgreSQL image `postgres:17-alpine` are the same as in Databases 101 ([lesson 01, "What to install"](../../101-zero-to-hero/phase-1-first-queries/01-what-a-database-is.md#what-to-install)); a text editor is the only other tool. The lessons use Docker 29.9.3 and Compose 5.7.0 (newer releases work). On Linux put `sudo` before every `docker` command in this lesson.
 - Time: 45 minutes including reading, typing and exercise. Allow extra time if retyping files.
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the course repository https://github.com/Uee03/Code101 under `source/databases/201-hero-to-super-hero/phase-2-querying/04-ctes-and-recursive-queries/` (on that page choose **Code, Download ZIP**, or run `git clone https://github.com/Uee03/Code101.git`). Generated phase pack: `databases-201-phase-2-querying.zip`.
+- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the course repository https://github.com/Uee03/Code101 under `source/databases/201-hero-to-super-hero/phase-2-querying/04-ctes-and-recursive-queries/` (on that page choose **Code, Download ZIP**, or run `git clone https://github.com/Uee03/Code101.git`). The same folder is in `packs/databases.zip` at `databases/201-hero-to-super-hero/phase-2-querying/`.
 - **One database lab at a time:** stop the previous 101/201 or capstone lab before using 127.0.0.1:5432. Do not stop unrelated services. These lessons are independent; do not carry a schema forward.
 - All reset scripts/passwords are disposable local examples. Never aim them at work data. `learner` is the official image's initial administrative user, not an application login design.
-- SQL, Docker, negative cases and IDE steps have not been run for this lesson. Result rows are derived by hand; variable tool output is described, not invented.
+
+**Check your tools before Step 1.** Open a terminal in any folder (Docker Desktop must be running on Windows and macOS) and run:
+
+**Terminal (PowerShell or shell; folder: any)**
+```powershell
+docker --version
+docker compose version
+docker info --format "{{.ServerVersion}} | {{.OSType}}"
+```
+
+Expected output: `Docker version 29.9.3, build ...`, `Docker Compose version v5.7.0` and `29.9.3 | linux` (your numbers may be higher; the last word must be `linux`). If the third command cannot connect to the Docker daemon, start Docker Desktop and wait for **Engine running**; if a command is not found, install Docker with the 101 lesson linked above.
 
 ## Steps
 ### Step 1. Prepare the lesson workspace
-1. In your home folder create `code101` with your file manager. Obtain the source folder from the repository link above, or extract the phase ZIP: Windows **right-click > Extract All**; macOS double-click; Linux use your archive manager's **Extract Here**. Move `databases-201-phase-2-querying` into `code101`. Keep `04-ctes-and-recursive-queries/code` and its sibling `exercise` together.
+1. In your home folder create `code101` with your file manager. Obtain the source folder from the repository link above, or extract `packs/databases.zip`: Windows **right-click > Extract All**; macOS double-click; Linux use your archive manager's **Extract Here**. Move the phase folder `databases/201-hero-to-super-hero/phase-2-querying` into `code101` and rename it `databases-201-phase-2-querying`. Keep `04-ctes-and-recursive-queries/code` and its sibling `exercise` together.
 2. Without a pack, create the same `databases-201-phase-2-querying/04-ctes-and-recursive-queries/code` structure and sibling `exercise/starter` and `exercise/solution` folders using **New Folder**. You will create every file shown below. Leave the finished solution unopened until you try the exercise.
 3. Open a terminal (Windows: type `powershell` in File Explorer's address bar in the code folder; macOS/Linux: open Terminal). Do not type a prompt's `>` or `$`. The text before the prompt shows your current directory. Recover to this exact folder if needed:
 
@@ -59,7 +68,7 @@ Set-Location "$HOME\code101\databases-201-phase-2-querying\04-ctes-and-recursive
 cd "$HOME/code101/databases-201-phase-2-querying/04-ctes-and-recursive-queries/code"
 ```
 
-Expected result, not yet run: the prompt is in this lesson code folder; Set-Location/cd normally print no text. Using the repository directly is also fine: open its matching source code folder and use the same subsequent relative commands.
+Expected result (typical): the prompt is in this lesson code folder; Set-Location/cd normally print no text. Using the repository directly is also fine: open its matching source code folder and use the same subsequent relative commands.
 
 4. Open that folder in your editor. For each file caption choose **File > New File > Save As** at the shown path relative to the lesson root (`code/` is where your terminal is). If supplied, open and compare instead of creating duplicates. Create displayed subfolders first. Save as UTF-8 without BOM; use LF for shell files. On Windows enable **View > Show > File name extensions** so `.sql.txt` cannot hide. Save with Ctrl+S (Cmd+S on macOS); an editor-tab dot often means unsaved changes.
 
@@ -131,7 +140,7 @@ Copy-Item .env.example .env
 cp .env.example .env
 ```
 
-Expected output, not yet run: a successful copy prints no text. The complete generated local file is:
+Expected output (typical): a successful copy prints no text. The complete generated local file is:
 
 **File: `code/.env`** (local copy, not shipped)
 ```dotenv
@@ -228,14 +237,14 @@ From this code folder use project `code101-db201-04` consistently. `-p` isolates
 docker compose -p code101-db201-04 up -d --wait
 ```
 
-Expected output, not yet run: Compose creates the network, volume and db container, then reports healthy readiness. Progress order, IDs and timings vary; no startup transcript is claimed.
+Expected output: Compose creates the network, volume and `db` container, then reports the container healthy. The line order and IDs vary. If port 5432 is already taken, see Common mistakes.
 
 **Terminal (all OS; folder: this lesson `code/`)**
 ```powershell
 docker compose -p code101-db201-04 ps --format "{{.Service}} {{.State}} {{.Health}}"
 ```
 
-**Expected output, not yet run:**
+**Expected output (typical):**
 
 ```text
 db running healthy
@@ -246,28 +255,31 @@ db running healthy
 docker compose -p code101-db201-04 logs --no-log-prefix --tail 10 db
 ```
 
-Expected output, not yet run: timestamped PostgreSQL log lines indicating readiness to accept connections. Exact timestamps/process IDs are unpredictable. Read real logs if startup fails.
+Expected output: timestamped PostgreSQL log lines, the last ones saying the database system is ready to accept connections. Timestamps and process IDs differ on your machine. If startup failed, the log names the reason.
 
-### Step 6. Connect using the existing 101 IDE pattern (optional)
-The psql command below is sufficient. Repeat [101 lesson 02's IDE steps](../../101-zero-to-hero/phase-1-first-queries/02-connect-with-a-tool.md) with these fields; the differences are this lesson workspace and display name. No server install or Azure sign-in is needed for local access.
+Confirm the server version:
+
+**Terminal (all OS; folder: this lesson `code/`)**
+```powershell
+docker compose -p code101-db201-04 exec -T db postgres --version
+```
+
+Expected output: `postgres (PostgreSQL) 17.x` (any 17 patch release).
+
+### Step 6. Connect from an IDE (optional)
+The psql commands in this lesson are enough; skip this step if you do not use an IDE. To connect an IDE, follow [Databases 101 lesson 02, Step 6](../../101-zero-to-hero/phase-1-first-queries/02-connect-with-a-tool.md) (JetBrains and VS Code extension `ms-ossdata.vscode-pgsql`) with these field values:
 
 | Field | Value |
 |---|---|
-| Host / Server | `127.0.0.1` (IPv4 localhost) |
+| Host / Server | `127.0.0.1` |
 | Port | `5432` |
 | Database | `code101` |
 | User | `learner` |
-| Password | `learn_local_only` (local only) |
-| Authentication | Password / User & Password |
-| SSL mode | Disable, only for this loopback lab |
-| SSH tunnel | off |
+| Password | `learn_local_only` |
+| SSL mode | Disable (only for this loopback lab) |
 | Display name | `Code101 DB201 04` |
 
-- JetBrains: **Database / Database Explorer > + > Data Source > PostgreSQL**; enter General fields, **Download missing driver files** if offered, then **SSH/SSL** off for this local lab, **Test Connection > OK > New Query Console**. Run selected SQL with Ctrl+Enter (Cmd+Enter on macOS).
-- VS Code: Microsoft's **PostgreSQL** extension (`ms-ossdata.vscode-pgsql`), **PostgreSQL > Connections > + / Add New Connection > Parameters**; enter fields, **Advanced** port/SSL, then **Test Connection > Save & Connect > New Query**. Run selected SQL with Ctrl+Shift+E (Cmd+Shift+E on macOS). UI labels may vary; 101 links the vendor directions.
-- Visual Studio is not VS Code. Built-in SQL Server Object Explorer is not a PostgreSQL tool; Npgsql alone does not install a Server Explorer provider. Use the existing provider if available, or the terminal/IDE routes above.
-
-Run only selected queries after setup; do not casually reapply destructive setup. A socket connection inside db does not prove a host-network password works. Require TLS for remote production connections; disabling SSL is only for local practice.
+Run only selected server SQL in an IDE, never the backslash lines; run whole `.sql` files with psql. Require TLS for any remote production connection.
 
 ## Run it
 **Predict first:** Predict the number of rows at depths 0, 1 and 2. Would the foreign key reject setting Shop.parent_id to Notebooks?
@@ -280,7 +292,7 @@ From this code folder run the entry file. `exec -T` runs the container client wi
 docker compose -p code101-db201-04 exec -T db psql -X -q -v ON_ERROR_STOP=1 -U learner -d code101 -f /scripts/lesson.sql
 ```
 
-**Expected output, not yet run:**
+**Expected output (typical):**
 
 ```text
 title|direct_children
@@ -295,17 +307,38 @@ category_id|title|depth
 
 Shop has two direct children and Paper has one. Recursion starts with Shop, then finds Paper/Writing, then Notebooks. Sorting by depth and category_id fixes the displayed order.
 
-These are hand-derived unaligned result tables, not captured output. Missing-schema/dependency notices may appear on stderr; they are not data rows. An unexpected error means stop and inspect the first failing file/statement before continuing.
+On the first run psql may also print `NOTICE:  schema "app" does not exist, skipping` on stderr: it is a notice, not a data row. If an error appears instead, fix the first failing statement before continuing (see Common mistakes).
 
 ## How it works
 The first CTE aggregates before joining, giving one direct-child count per parent. It counts only immediate children, not descendants. The second CTE starts from category 1 even if that node is later given a parent. Each round joins child.parent_id to the current node ID. UNION ALL preserves paths; substituting UNION is not reliable cycle protection when depth changes on each visit.
 
 **Why this, not that:** use recursion for a variable-depth hierarchy, not a series of five hand-written joins. Use a simple join for one known level. On PostgreSQL 17 a side-effect-free, non-recursive CTE referenced once may be folded into its parent query; multiply referenced ones are normally materialized. MATERIALIZED and NOT MATERIALIZED are tools for a measured need, not default decorations.
 
-Safety check: inside a disposable IDE transaction, set category 1 parent_id to 4, run the recursive SELECT, then ROLLBACK. CYCLE should keep the visible set at four categories. A disconnected cycle is not reachable from this anchor, so this traversal is not a whole-database integrity check. Do not rely on an outer LIMIT as a general recursion safety mechanism.
+Safety check (optional): create `code/cycle_check.sql` with the content below, save it, and run it with the Run it command, replacing `lesson.sql` with `cycle_check.sql`. It makes Shop a child of Notebooks, which closes a loop, runs the recursive query, then rolls the change back.
+
+```sql
+\set ON_ERROR_STOP on
+\pset format unaligned
+\pset footer off
+\ir /scripts/setup.sql
+BEGIN;
+UPDATE app.categories SET parent_id = 4 WHERE category_id = 1;
+WITH RECURSIVE tree AS (
+    SELECT category_id, parent_id, title, 0 AS depth
+    FROM app.categories WHERE category_id = 1
+    UNION ALL
+    SELECT c.category_id, c.parent_id, c.title, t.depth + 1
+    FROM app.categories AS c
+    JOIN tree AS t ON c.parent_id = t.category_id
+) CYCLE category_id SET is_cycle USING path
+SELECT COUNT(DISTINCT category_id) AS visible_categories FROM tree;
+ROLLBACK;
+```
+
+Expected output: `visible_categories` then `4`, and the query finishes instead of looping. A disconnected cycle is not reachable from this anchor, so this traversal is not a whole-database integrity check. Do not rely on an outer LIMIT as a general recursion safety mechanism.
 
 ## Try it
-Keep db running after Run it. The starter resets the disposable schema, except lesson 03 which expects the already-applied migrations and rolls back its trial column.
+Keep db running after Run it. The starter includes `setup.sql`, so it resets the disposable schema itself.
 
 1. **Guided:** Complete the anchor and join for the Paper subtree. Return Paper at depth 0 and Notebooks at depth 1.
 2. Copy the single starter file into your code folder. This is a file copy, not a folder copy; setup includes use the absolute container /scripts path. Without a pack create the file from the complete starter listing. Edit only your working copy and save it.
@@ -320,7 +353,7 @@ Copy-Item ..\exercise\starter\exercise.sql .\exercise.sql
 cp ../exercise/starter/exercise.sql ./exercise.sql
 ```
 
-Expected output, not yet run: no text after a successful copy.
+Expected output (typical): no text after a successful copy.
 
 **File: `exercise/starter/exercise.sql`** (copy to `code/exercise.sql`)
 ```sql
@@ -349,7 +382,7 @@ docker compose -p code101-db201-04 exec -T db psql -X -q -v ON_ERROR_STOP=1 -U l
 
 Target after completing the TODOs:
 
-**Expected output, not yet run:**
+**Expected output (typical):**
 
 ```text
 title|depth
@@ -359,8 +392,14 @@ Notebooks|1
 
 The target is for the completed program, not the untouched starter, which deliberately may return no rows or an uncorrected value.
 
-4. **Change:** Change only the anchor to Writing (category 3). Predict the single returned row before running.
-5. **Stretch (optional):** Describe a write-time strategy to forbid cycles, including the race when two concurrent writers change different parents.
+4. **Change:** In your working `code/exercise.sql` change only the anchor from category 2 to category 3 (Writing), save, and run it with the step 3 command. Predict the single returned row first. Expected output:
+
+```text
+title|depth
+Writing|0
+```
+
+5. **Stretch (optional):** Describe a write-time strategy to forbid cycles, including the race when two concurrent writers change different parents. The answer is in the solution section.
 
 <details><summary>Solution (open after trying)</summary>
 
@@ -392,6 +431,8 @@ Copy-Item ..\exercise\solution\exercise.sql .\exercise.sql
 cp ../exercise/solution/exercise.sql ./exercise.sql
 ```
 
+Stretch answer: validate on write with a trigger (lesson 10 teaches triggers) that walks up from the new `parent_id` with a recursive query and rejects the write if it reaches the row being changed. Two concurrent writers can each pass that check against the old tree and together create a loop, so serialize cycle-affecting writes: take one lock around them (for example `LOCK TABLE app.categories IN SHARE ROW EXCLUSIVE MODE` in the same transaction) or use SERIALIZABLE isolation and retry on a serialization failure.
+
 </details>
 
 ### Stop and clean up before the next lab
@@ -403,7 +444,7 @@ docker compose -p code101-db201-04 stop
 docker compose -p code101-db201-04 ps -a --format "{{.Service}} {{.State}}"
 ```
 
-Expected output, not yet run: variable stop progress, then:
+Expected output (typical): variable stop progress, then:
 
 ```text
 db exited
@@ -414,14 +455,14 @@ db exited
 docker compose -p code101-db201-04 down -v --remove-orphans
 ```
 
-Expected output, not yet run: Compose removes this project container/network and saved volume; exact progress text varies. **-v destroys saved database data**, including the restored target in lesson 11. It does not erase other projects or the host dump file. Never use it on valuable data.
+Expected output: Compose removes this project's container, network and volume; the progress text varies. **-v destroys the saved database data** of this disposable lab. It does not touch other projects. Never use it on valuable data.
 
 **Terminal (all OS; folder: this lesson `code/`)**
 ```powershell
 docker compose -p code101-db201-04 ps -a --format "{{.Service}} {{.State}}"
 ```
 
-Expected output, not yet run: no service rows; port 5432 is no longer held by this project.
+Expected output (typical): no service rows; port 5432 is no longer held by this project.
 
 ## Check yourself
 1. Is child_counts a persisted table?
@@ -432,13 +473,13 @@ Expected output, not yet run: no service rows; port 5432 is no longer held by th
    <details><summary>Answer</summary>Cycle handling does not promise result order. The outer ORDER BY defines it.</details>
 
 ## Common mistakes
-No new error transcript has been captured. These are symptoms; wording marked typical message is illustrative, not observed output.
+Real messages are quoted; "(typical message)" means the wording varies by version.
 
 | Symptom | Cause | Fix |
 |---|---|---|
-| Compose cannot find its configuration (typical message) | Terminal is in the wrong folder | Recover to code using Step 1; keep code/exercise siblings. |
+| `no configuration file provided: not found` | Terminal is in the wrong folder | Run the Step 1 `Set-Location`/`cd` command; keep `code` and `exercise` as siblings. |
 | Old behavior persists | Unsaved file, hidden .sql.txt extension or wrong project | Save, check filename extensions and use the exact -p name in every command. |
-| Startup cannot claim 5432 (typical message) | Another lab owns the host port | Stop the previous lab from its own code folder; never kill unrelated processes. |
+| `Bind for 127.0.0.1:5432 failed: port is already allocated` (typical message) | Another lab owns the host port | Run `docker ps --filter publish=5432`, then stop that lab with `down -v --remove-orphans` from its own code folder. For a non-Docker owner see [101 lesson 01, Step 5](../../101-zero-to-hero/phase-1-first-queries/01-what-a-database-is.md). Never kill unrelated processes. |
 | The traversal loops or repeats changing depths | Cycle protection was removed; UNION alone need not help | Restore CYCLE and exclude the flagged closing rows. |
 | Counts include only immediate children | The aggregate query does not recurse | Use the recursive result for descendants, with an explicit counting rule. |
 | An IDE rejects a backslash line (typical message) | psql meta-commands were sent as SQL | Use psql for whole scripts; select only server SQL in an IDE. |
@@ -447,16 +488,13 @@ No new error transcript has been captured. These are symptoms; wording marked ty
 Make termination and result ordering explicit for recursive queries. Source: [PostgreSQL 17: WITH queries and CYCLE](https://www.postgresql.org/docs/17/queries-with.html).
 
 ## Going further
-Official PostgreSQL **17** references checked for this draft:
+Official PostgreSQL **17** references:
 - [PostgreSQL 17: WITH queries and CYCLE](https://www.postgresql.org/docs/17/queries-with.html)
-
-This returns in [lesson 11](../phase-4-operations-and-security/11-roles-rls-backup-and-pooling.md): every schema/query/routine decision also needs a permission and recovery story.
 
 ## Summary
 - You worked through how to factor an aggregate query into a named CTE.
 - You worked through how to traverse an unknown-depth hierarchy with an anchor and recursive term.
 - You worked through how to prevent recursive cycles and explicitly sort the result.
-- The code and derived output remain written but not run; the draft notice is intentional.
 
 ## Next lesson
 [05. Window functions](../phase-2-querying/05-window-functions.md): Rank detail rows per partition with deliberate tie behavior.

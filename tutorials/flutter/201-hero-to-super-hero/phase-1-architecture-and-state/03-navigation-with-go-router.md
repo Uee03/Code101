@@ -8,14 +8,13 @@ title: "Navigation with go_router"
 time: "75-95 min"
 prerequisites: ["flutter-201-02"]
 versions: { flutter: "3.50.1", dart: "3.14.0", material_ui: "1.11.1", flutter_riverpod: "3.5.0", go_router: "18.1.4", flutter_svg: "2.5.0" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Flutter 3.50.1
 source: source/flutter/201-hero-to-super-hero/phase-1-architecture-and-state/03-navigation-with-go-router/
 assets: [ui/list, ui/settings]
 ---
 
 # 03. Navigation with go_router
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 - Declare an app's routes as a table with path parameters, and move with `go` and `push`.
@@ -45,18 +44,17 @@ flowchart TD
 ```
 
 ## Before you start
-- Lesson 02 finished: continue in `tasks_app`.
-- Time: 75-95 minutes.
+- Prerequisite: lesson 02 finished. Continue in `tasks_app` (`$HOME\code101\flutter201\tasks_app` on Windows, `~/code101/flutter201/tasks_app` on macOS and Linux); all commands run there.
+- Tools: Flutter 3.50.1 with Dart 3.14.0 (`flutter --version`), an emulator or phone (`flutter devices`). Install steps: [Flutter 101 lesson 01](../../101-zero-to-hero/phase-1-first-app/01-install-and-first-app.md). New packages (Step 1 adds them): `go_router` 18.1.4, `flutter_svg` 2.5.0.
 - Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
   course repository https://github.com/Uee03/Code101 under `source/flutter/201-hero-to-super-hero/phase-1-architecture-and-state/03-navigation-with-go-router/` (on that page choose **Code, Download ZIP**, or run
   `git clone https://github.com/Uee03/Code101.git`).
-- Unchanged from lesson 02 and not repeated: `lib/main.dart`, `lib/core/result.dart`, `lib/data/models/task.dart`, `lib/data/services/task_dto.dart`, `lib/data/services/fake_task_service.dart`, `lib/data/repositories/task_repository.dart`, `lib/features/tasks/view_model/tasks_view_model.dart`, `lib/features/tasks/view/task_composer.dart`.
-- Two icons from the CC0 art library (`ui/list`, `ui/settings`) are needed: copy `list.svg` and `settings.svg` from the course repository folder `assets/art/icons/ui/` (or from this lesson's source pack) into `assets/icons/`, plus `LICENSE-ICONS-CC0.txt` into `assets/`. They are not shown again; they are the same files as in Flutter 101 lesson 08 (`list`) and the standard settings gear.
+- Keep these files from lesson 02 exactly as they are: `lib/main.dart`, `lib/core/result.dart`, `lib/data/models/task.dart`, `lib/data/services/task_dto.dart`, `lib/data/services/fake_task_service.dart`, `lib/data/repositories/task_repository.dart`, `lib/features/tasks/view_model/tasks_view_model.dart`, `lib/features/tasks/view/task_composer.dart`.
 - Capstone link: [mobile-flutter chapter 02](../../../../capstones/mobile-flutter/tutorials/phase-2-auth/02-auth.md) uses this router with real sign-in and an Android deep link.
 
 ## Steps
 ### Step 1. `pubspec.yaml`
-Replace the file: adds `go_router` and `flutter_svg` and lists the two icons. Run `flutter pub get`.
+Open `pubspec.yaml` in `tasks_app`, replace its whole content with the file below (new: `go_router`, `flutter_svg` and the `assets:` list of two icons) and save.
 
 **File: `pubspec.yaml`**
 ```yaml
@@ -86,14 +84,53 @@ flutter:
     - assets/icons/settings.svg
 ```
 
-Expected output of `flutter pub get` (typical; not yet run):
+Then run, in `tasks_app`:
+
+**File: `terminal (folder tasks_app)`**
+```text
+flutter pub get
+```
+Expected output (typical):
 ```text
 Resolving dependencies...
 Got dependencies!
 ```
 
-### Step 2. The icon widget
-The same `ArtIcon` as in Flutter 101 lesson 08, now in `lib/core/widgets/art_icon.dart`. It draws a bundled SVG tinted with the current icon colour.
+### Step 2. The icon files and the icon widget
+The two icons (CC0, public domain) are small SVG files. Create the folder and the three files below. Windows PowerShell: `New-Item -ItemType Directory -Force assets\icons, lib\core\widgets | Out-Null`; macOS and Linux: `mkdir -p assets/icons lib/core/widgets` (run in `tasks_app`). `list.svg` is the file from Flutter 101 lesson 08.
+
+**File: `assets/icons/list.svg`**
+```xml
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="List">
+  <line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>
+</svg>
+```
+
+**File: `assets/icons/settings.svg`**
+```xml
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Settings">
+  <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+</svg>
+```
+
+**File: `assets/LICENSE-ICONS-CC0.txt`**
+```text
+Creative Commons Legal Code
+
+CC0 1.0 Universal
+
+The person who associated a work with this deed has dedicated the work to the
+public domain by waiving all of his or her rights to the work worldwide under
+copyright law, including all related and neighboring rights, to the extent
+allowed by law.
+
+You can copy, modify, distribute and perform the work, even for commercial
+purposes, all without asking permission.
+
+For the full legal text, see: https://creativecommons.org/publicdomain/zero/1.0/legalcode
+```
+
+Then the same `ArtIcon` widget as in Flutter 101 lesson 08, now in `lib/core/widgets/art_icon.dart`. It draws a bundled SVG tinted with the current icon colour.
 
 **File: `lib/core/widgets/art_icon.dart`**
 ```dart
@@ -132,7 +169,19 @@ class ArtIcon extends StatelessWidget {
 ```
 
 ### Step 3. A demo sign-in state and the default project
-First `lib/app/providers.dart` gets one more provider: which project to open after sign-in (the router must not know about the fake service).
+Create the remaining folders first (in `tasks_app`).
+
+**File: `terminal (Windows PowerShell, folder tasks_app)`**
+```powershell
+New-Item -ItemType Directory -Force lib\features\login\view, lib\features\login\view_model, lib\features\settings\view, lib\features\task_detail\view, lib\features\task_detail\view_model | Out-Null
+```
+
+**File: `terminal (macOS or Linux, folder tasks_app)`**
+```bash
+mkdir -p lib/features/login/view lib/features/login/view_model lib/features/settings/view lib/features/task_detail/view lib/features/task_detail/view_model
+```
+
+Replace `lib/app/providers.dart`: it gets one more provider, the project to open after sign-in (the router must not know about the fake service).
 
 **File: `lib/app/providers.dart`**
 ```dart
@@ -629,28 +678,34 @@ class TasksApp extends ConsumerWidget {
 ```
 
 ## Run it
-Check the project before you run it (the lab check runs the same commands):
+1. Check the code. In `tasks_app`:
 
-**File: `terminal (folder tasks)`**
+**File: `terminal (folder tasks_app)`**
 ```text
 flutter analyze --no-pub
-flutter build apk --debug --no-pub
 ```
-
-Expected output (typical; not yet run; timings and paths differ on your machine):
+Expected output (typical; timings differ on your machine):
 ```text
 Analyzing tasks...
 No issues found! (ran in 2.1s)
-...
-Running Gradle task 'assembleDebug'...
+```
+2. Build an installable debug file once (needs no emulator; the first build after a change takes minutes):
+
+**File: `terminal (folder tasks_app)`**
+```text
+flutter build apk --debug --no-pub
+```
+Expected output ends with (typical; the path separator is `/` on macOS and Linux):
+```text
 ✓ Built build\app\outputs\flutter-apk\app-debug.apk
 ```
+3. Start the emulator or connect the phone (`flutter devices` must list it), then run the app. To stop it press `q` in the terminal.
 
 **File: `terminal (folder tasks_app)`**
 ```text
 flutter run
 ```
-Expected behaviour (described from the code, not yet seen): a spinner for about 0.6 s, then the login screen with **Sign in (demo)**. Tapping it opens the Tasks tab (the three demo tasks) with a bottom bar showing Tasks and Settings. Tapping a task opens a full-screen detail page (the bar disappears) and the Back arrow returns. In Settings, **Sign out** returns you to login. Hot restart (`R`) while on a task detail: you pass the splash, land on login (signed out again), and after signing in the router sends you to the default Tasks tab.
+Expected behaviour: a spinner for about 0.6 s, then the login screen with **Sign in (demo)**. Tapping it opens the Tasks tab (the three demo tasks) with a bottom bar showing Tasks and Settings. Tapping a task opens a full-screen detail page (the bar disappears) and the Back arrow returns. In Settings, **Sign out** returns you to login. Hot restart (`R`) while on a task detail: you pass the splash, land on login (signed out again), and after signing in the router sends you to the default Tasks tab.
 
 ## How it works
 **Routes are a table.** Each `GoRoute` maps a `path` to a `builder`. `:projectId` and `:taskId` are **path parameters**, read with `state.pathParameters`. A route list is easy to read and to check against the screens list of the TDD.
@@ -678,7 +733,31 @@ Expected behaviour (described from the code, not yet seen): a spinner for about 
 Common misconception: "Redirect is only for the first screen." It runs on every navigation and on `refreshListenable` notifications, which is why one rule protects the whole app.
 
 ## Try it
-Make a Flutter project `try03` (add `go_router: 18.1.4` to its `pubspec.yaml`) and replace `lib/main.dart` with the starter:
+Set up a separate Flutter project `try03` once:
+1. Create it (outside `tasks_app`):
+
+**File: `terminal (Windows PowerShell)`**
+```powershell
+Set-Location "$HOME\code101\flutter201"
+flutter create --org com.code101 --project-name try03 --platforms=android try03
+Set-Location try03
+Remove-Item -Recurse -Force test
+```
+
+**File: `terminal (macOS or Linux)`**
+```bash
+cd ~/code101/flutter201
+flutter create --org com.code101 --project-name try03 --platforms=android try03
+cd try03
+rm -rf test
+```
+2. Open `pubspec.yaml` of `try03`. Under `dependencies:`, directly after `sdk: flutter` (same indentation as `flutter:`), insert:
+```yaml
+  material_ui: 1.11.1
+  go_router: 18.1.4
+```
+3. Run `flutter pub get` in `try03` (it ends with `Got dependencies!`).
+4. Replace `lib/main.dart` with the starter below, save, and run it with `flutter run` (emulator or phone running).
 
 **File: `exercise/starter/lib/main.dart`**
 ```dart
@@ -888,8 +967,7 @@ class SecretScreen extends StatelessWidget {
 Keep all routing rules in one file and validate any location that came from outside the app. Source: [go_router](https://pub.dev/packages/go_router/versions/18.1.4) and [Flutter: Navigation and routing](https://docs.flutter.dev/ui/navigation)
 
 ## Going further
-- Android App Links (HTTPS links verified by a file on your server) are a production-grade way to open the app from links; the capstone uses a custom scheme and says so honestly.
-- [Deep linking](https://docs.flutter.dev/ui/navigation/deep-linking).
+- [Deep linking](https://docs.flutter.dev/ui/navigation/deep-linking): Android App Links (HTTPS links verified by a file on your server) are the production-grade way to open the app from links; the capstone uses a custom scheme instead.
 
 ## Summary
 - You wrote a route table with path parameters and used `go`, `push`, and a stateful shell.

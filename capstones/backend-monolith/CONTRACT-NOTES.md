@@ -1,6 +1,6 @@
 # Contract notes (backend-monolith)
 
-For the platform maintainers and for anyone comparing the five backends. The contract file `openapi.yaml` is **unchanged** (byte-identical copy of the platform's). The items below are where this backend's behaviour or implementation differs from the single-project [backend-dotnet](../backend-dotnet/README.md), or where it repeats a gap that the platform's section 12.1 already lists. Nothing here was run: statements about behaviour are derived by reading the code against `scripts/conformance.py`.
+For the platform maintainers and for anyone comparing the five backends. The contract file `openapi.yaml` is **unchanged** (byte-identical copy of the platform's). The items below are where this backend's behaviour or implementation differs from the single-project [backend-dotnet](../backend-dotnet/README.md), or where it repeats a gap that the platform's section 12.1 already lists. The behaviour was checked against `scripts/conformance.py` (18 checks, all pass in chapter 6).
 
 ## Behaviour that clients can notice
 | Topic | This backend | Why | Suggested contract note |
@@ -34,4 +34,4 @@ For the platform maintainers and for anyone comparing the five backends. The con
 | One container, one connection string | Two connection strings (runtime and migration); the API container holds only the runtime one |
 | `GET /v1/me` in the single endpoint set | Composed in the Host from `IIdentityApi` and `ITeamsApi` |
 
-If you run the conformance script against this backend and a check disagrees with the "predicted" results in the README, trust the real output and update this file.
+If a check of the conformance script disagrees with this file, trust the script's output and update this file.

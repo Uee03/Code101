@@ -1,0 +1,70 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="deployment" name="Compose deployment on your computer">
+    <mxGraphModel dx="1000" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1100" pageHeight="640" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="host" value="Your computer (Windows, macOS or Linux) running Docker" style="swimlane;startSize=30;fillColor=#f5f5f5;strokeColor=#666666;html=1;" vertex="1" parent="1">
+          <mxGeometry x="20" y="20" width="1040" height="520" as="geometry"/>
+        </mxCell>
+        <mxCell id="port-db" value="127.0.0.1:5432" style="rounded=1;dashed=1;whiteSpace=wrap;html=1;" vertex="1" parent="host">
+          <mxGeometry x="30" y="100" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="port-api" value="127.0.0.1:8000" style="rounded=1;dashed=1;whiteSpace=wrap;html=1;" vertex="1" parent="host">
+          <mxGeometry x="30" y="245" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="port-kc" value="127.0.0.1:8180" style="rounded=1;dashed=1;whiteSpace=wrap;html=1;" vertex="1" parent="host">
+          <mxGeometry x="30" y="390" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="net" value="Docker network tasksteams-net" style="swimlane;startSize=30;fillColor=#f5f5f5;strokeColor=#666666;html=1;" vertex="1" parent="host">
+          <mxGeometry x="260" y="40" width="360" height="470" as="geometry"/>
+        </mxCell>
+        <mxCell id="c-db" value="db container&lt;br&gt;postgres:17-alpine&lt;br&gt;listens on 5432" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="net">
+          <mxGeometry x="40" y="50" width="280" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell id="c-api" value="api container&lt;br&gt;image built from Dockerfile, listens on 8000&lt;br&gt;user 10001, read-only root, tmpfs /tmp&lt;br&gt;mem_limit 256m, pids_limit 200, cpus 1.0" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="net">
+          <mxGeometry x="40" y="190" width="280" height="110" as="geometry"/>
+        </mxCell>
+        <mxCell id="c-kc" value="keycloak container&lt;br&gt;quay.io/keycloak/keycloak:26.8.2&lt;br&gt;start-dev --import-realm, listens on 8080" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="net">
+          <mxGeometry x="40" y="340" width="280" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell id="vol" value="volume pg_data&lt;br&gt;Postgres data" style="shape=cylinder3;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="host">
+          <mxGeometry x="720" y="80" width="160" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="f-sql" value="db/schema.sql, db/seed.sql&lt;br&gt;mounted read-only" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="host">
+          <mxGeometry x="720" y="200" width="200" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="f-realm" value="keycloak/realm-tasksteams.json&lt;br&gt;mounted read-only" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="host">
+          <mxGeometry x="720" y="390" width="220" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="legend" value="Container names are the folder name plus the service and a number, for example code-api-1 when you run from a folder called code. The Compose file docker-compose.yml (platform) defines db, keycloak and the network; docker-compose.override.yml adds the api service. Dashed boxes are ports on your computer; every one listens on 127.0.0.1 only." style="text;whiteSpace=wrap;html=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="20" y="550" width="1040" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="e1" value="published" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="port-db" target="c-db" parent="host">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" value="published" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="port-api" target="c-api" parent="host">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" value="published" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="port-kc" target="c-kc" parent="host">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e4" value="SQL, db:5432" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="c-api" target="c-db" parent="net">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e5" value="JWKS, keycloak:8080" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="c-api" target="c-kc" parent="net">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e6" value="stores data" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="c-db" target="vol" parent="host">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e7" value="runs once" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="f-sql" target="c-db" parent="host">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e8" value="imports realm" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="f-realm" target="c-kc" parent="host">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

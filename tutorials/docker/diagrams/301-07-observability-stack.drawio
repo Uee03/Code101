@@ -1,0 +1,61 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="docker-301-07-observability-stack" name="Observability stack topology">
+    <mxGraphModel dx="1000" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="900" pageHeight="600" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="you" value="You&lt;br&gt;(curl, browser)" style="rounded=1;dashed=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="200" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="net" value="Compose project code101-observability (one network, service names are host names)" style="swimlane;startSize=30;fillColor=#f5f5f5;strokeColor=#666666;html=1;" vertex="1" parent="1">
+          <mxGeometry x="260" y="20" width="540" height="470" as="geometry"/>
+        </mxCell>
+        <mxCell id="otel" value="otel-collector&lt;br&gt;(no host port)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="net">
+          <mxGeometry x="30" y="60" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="api" value="api&lt;br&gt;host 8090" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="net">
+          <mxGeometry x="30" y="160" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="prom" value="prometheus&lt;br&gt;host 9090" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="net">
+          <mxGeometry x="30" y="270" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="graf" value="grafana&lt;br&gt;host 3000" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="net">
+          <mxGeometry x="30" y="380" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="pdata" value="prometheus-data" style="shape=cylinder3;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="net">
+          <mxGeometry x="350" y="265" width="120" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="gdata" value="grafana-data" style="shape=cylinder3;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="net">
+          <mxGeometry x="350" y="375" width="120" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="legend" value="Green = your instrumented service. Blue = trace collector. Yellow = metrics store and dashboards. Cylinders = named volumes. Host ports are bound to 127.0.0.1 only." style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="40" y="510" width="760" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="e1" value="curl :8090" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="you" target="api" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" value="browser :9090" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="you" target="prom" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" value="browser :3000" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="you" target="graf" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e4" value="OTLP spans :4318" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="api" target="otel" parent="net">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e5" value="scrapes /metrics" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="prom" target="api" parent="net">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e6" value="PromQL queries" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="graf" target="prom" parent="net">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e7" value="stores samples" style="edgeStyle=orthogonalEdgeStyle;rounded=1;dashed=1;html=1;" edge="1" source="prom" target="pdata" parent="net">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e8" value="stores state" style="edgeStyle=orthogonalEdgeStyle;rounded=1;dashed=1;html=1;" edge="1" source="graf" target="gdata" parent="net">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

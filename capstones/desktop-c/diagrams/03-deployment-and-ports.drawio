@@ -1,0 +1,49 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="deployment-and-ports" name="Deployment and ports">
+    <mxGraphModel dx="1000" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1100" pageHeight="560" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="host" value="Your computer (Windows, macOS or Linux)" style="swimlane;startSize=30;fillColor=#f5f5f5;strokeColor=#666666;html=1;" vertex="1" parent="1">
+          <mxGeometry x="20" y="20" width="1060" height="500" as="geometry"/>
+        </mxCell>
+        <mxCell id="app" value="tasksteams (native process)&lt;br&gt;opens 127.0.0.1:random port only while signing in" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="host">
+          <mxGeometry x="40" y="100" width="220" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="browser" value="Default browser" style="rounded=1;dashed=1;whiteSpace=wrap;html=1;" vertex="1" parent="host">
+          <mxGeometry x="40" y="320" width="220" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="docker" value="Docker Compose project (backend-python, phase 5) on network tasksteams-net" style="swimlane;startSize=30;fillColor=#fff2cc;strokeColor=#d6b656;html=1;" vertex="1" parent="host">
+          <mxGeometry x="400" y="50" width="620" height="420" as="geometry"/>
+        </mxCell>
+        <mxCell id="api" value="api container&lt;br&gt;host 127.0.0.1:8000" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="docker">
+          <mxGeometry x="40" y="70" width="200" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="kc" value="keycloak container (26.8.2)&lt;br&gt;host 127.0.0.1:8180, inside 8080" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="docker">
+          <mxGeometry x="340" y="70" width="240" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="db" value="db container (postgres:17-alpine)&lt;br&gt;host 127.0.0.1:5432" style="shape=cylinder3;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="docker">
+          <mxGeometry x="40" y="270" width="240" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell id="e1" value="HTTP :8000" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="app" target="api" parent="host">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" value="HTTP :8180 token" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="app" target="kc" parent="host">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" value="HTTP :8180 login" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="browser" target="kc" parent="host">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e4" value="GET /callback" style="edgeStyle=orthogonalEdgeStyle;rounded=1;dashed=1;html=1;" edge="1" source="browser" target="app" parent="host">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e5" value="SQL db:5432" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="api" target="db" parent="docker">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e6" value="JWKS keycloak:8080" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="api" target="kc" parent="docker">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

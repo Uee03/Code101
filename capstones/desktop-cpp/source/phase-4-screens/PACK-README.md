@@ -1,16 +1,14 @@
 # Desktop C++ phase 4: Screens, threading and state
 
-Status: written (not run). No verification claim applies to this snapshot.
-
 ## Open
-Extract the zip. Open `04-screens-threading-state/code`. The folder holds the whole project at the end of this chapter, not a patch.
+Extract `packs/desktop-cpp.zip` (this pack is the folder `desktop-cpp/phase-4-screens/` inside it). Open `04-screens-threading-state/code`. The folder holds the whole project at the end of this chapter, not a patch.
 Read `tutorials/phase-4-screens/04-screens-threading-state.md` in the capstone repository.
 
 ## Prerequisites
 Everything from phase 3: platform, one backend on port 8000, the imported `tasks-desktop` Keycloak client, a browser.
 For the conflict check, start a second copy of the app.
 
-## Later commands (not executed during this writing-only block)
+## Commands
 ```powershell
 cmake --preset windows
 cmake --build --preset windows-debug

@@ -1,0 +1,58 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="docker-301-04-promotion-pipeline" name="Promotion pipeline">
+    <mxGraphModel dx="1000" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="800" pageHeight="420" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="commit" value="Commit" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="build" value="Build once" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="220" y="40" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="ci" value="ci repository&lt;br&gt;tag 1.0.0-abc1234" style="shape=cylinder3;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="420" y="30" width="120" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="test" value="Test, scan, sign" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="580" y="40" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="staging" value="staging repository" style="shape=cylinder3;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="590" y="190" width="120" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="approve" value="Approval" style="rhombus;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1">
+          <mxGeometry x="400" y="190" width="140" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="prod" value="prod repository" style="shape=cylinder3;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="230" y="190" width="120" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="deploy" value="Deploy by digest" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="40" y="200" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="legend" value="Blue = pipeline step. Yellow = registry repository. Red = human decision. Green = run. The digest never changes along the path; only the name does." style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="40" y="320" width="680" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="e1" value="trigger" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="commit" target="build" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" value="push" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="build" target="ci" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" value="pull" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="ci" target="test" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e4" value="promote same digest" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="test" target="staging" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e5" value="ready" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="staging" target="approve" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e6" value="promote same digest" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="approve" target="prod" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e7" value="digest recorded" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="prod" target="deploy" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

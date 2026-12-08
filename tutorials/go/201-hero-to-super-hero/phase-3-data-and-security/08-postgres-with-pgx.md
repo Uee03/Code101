@@ -8,14 +8,13 @@ title: "Postgres with pgx: pool, queries, transactions and a stored function"
 time: 60 min
 prerequisites: [go.201.1.03, go.201.2.07]
 versions: { go: "1.22.0 or newer", postgres: "17", pgx: "v5.7.2", docker: "Docker Engine with Compose v2" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Go 1.27.4 (run by the maintainer)
 source: source/go/201-hero-to-super-hero/phase-3-data-and-security/08-postgres-with-pgx/
 assets: []
 ---
 
 # 08. Postgres with pgx: pool, queries, transactions and a stored function
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -54,19 +53,37 @@ flowchart LR
 ```
 
 ## Before you start
-- **Prerequisites:** Go 201 lessons [03, sync, context and cancellation](../phase-1-core-skills/03-sync-context-cancellation.md) and [07, config, slog and shutdown](../phase-2-http-and-json/07-config-slog-shutdown.md).
-- Phases 1 and 2 finished. Go 1.22.0 or newer, internet access for `go mod tidy` (it downloads `pgx`), and Docker with Compose v2 (`docker compose version` works; Docker Desktop on Windows and macOS, Docker Engine on Linux). The Docker engine must be **running**.
-- Port **5433** free on your machine (the container's 5432 is published as 5433 so it does not clash with a Postgres you may already have).
-- Time: 60 minutes (the first start downloads the Postgres image).
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
-  course repository https://github.com/Uee03/Code101 under `source/go/201-hero-to-super-hero/phase-3-data-and-security/08-postgres-with-pgx/` (on that page choose **Code, Download ZIP**, or run
-  `git clone https://github.com/Uee03/Code101.git`).
+- **Prerequisites:** Go 201 lessons [03, sync, context and cancellation](../phase-1-core-skills/03-sync-context-cancellation.md) and [07, config, slog and shutdown](../phase-2-http-and-json/07-config-slog-shutdown.md) (phases 1 and 2 finished). Time: 60 minutes (the first start downloads the Postgres image).
+- **What you need, and how to check it** (the install itself is done once, in the lessons linked here):
+
+| Tool | Version this lesson uses | Why | Install | Check, and expected output |
+|---|---|---|---|---|
+| Go | 1.22.0 or newer | builds and runs the program | [Go 101 lesson 01, Step 2](../../101-zero-to-hero/phase-1-foundations/01-hello-go.md#step-2-install-go-for-your-os) | `go version` prints a line such as `go version go1.27.4 windows/amd64` |
+| Docker Desktop (Windows, macOS) or Docker Engine with the Compose plugin (Linux) | Compose v2 or newer | runs PostgreSQL in a container | [Docker 101 lesson 01](../../../docker/101-zero-to-hero/phase-1-containers/01-what-is-a-container.md) (Windows `winget install -e --id Docker.DockerDesktop`; macOS `brew install --cask docker-desktop`; Linux: the official steps in that lesson) | `docker compose version` prints a line starting `Docker Compose version v2` or higher; `docker info` prints a `Server:` section (if it prints `failed to connect to the docker API`, the engine is not running: start Docker Desktop and wait until it says it is running) |
+| `postgres:17-alpine` image | PostgreSQL 17 | the database | pulled automatically by Step 5 (about 100 MB, so internet access is needed) | `docker image ls postgres` lists `17-alpine` after Step 5 |
+| `github.com/jackc/pgx/v5` | v5.7.2 | the Go driver and pool | downloaded by `go mod tidy` in Step 9 (internet access needed) | `go list -m github.com/jackc/pgx/v5` prints `github.com/jackc/pgx/v5 v5.7.2` after Step 9 |
+
+- No `psql` on your machine is needed: Step 5 runs it inside the container.
+- Port **5433** must be free on your machine (the container's 5432 is published as 5433, so it does not clash with a Postgres you may already have). To see who uses it: Windows PowerShell `Get-NetTCPConnection -LocalPort 5433`; macOS and Linux `lsof -i :5433`. No output means it is free.
+- Folder: `$HOME/code101/go201/lesson08`, created in Step 1. Source pack (optional): [level 201 guide, "Get the optional source"](../README.md#get-the-optional-source).
 - Passwords in this lesson are for a disposable local database only. Never reuse them anywhere else.
 
 ## Steps
 
-### Step 1. Create the folder and the module
-As in [lesson 01, Step 1](../phase-1-core-skills/01-interfaces-and-embedding.md#step-1-create-the-folder-and-the-module), with folder `lesson08`. Do **not** run `go mod init` yet; you will write `go.mod` yourself in Step 6 so the `pgx` version is pinned. Inside `lesson08` create a folder `db`.
+### Step 1. Create the folders
+Same as [lesson 01, Step 1](../phase-1-core-skills/01-interfaces-and-embedding.md#step-1-create-the-folder-and-the-module) but **without `go mod init`**: you write `go.mod` yourself in Step 6 so the `pgx` version is pinned. Also create the `db` folder.
+
+PowerShell (Windows):
+```powershell
+New-Item -ItemType Directory -Force -Path "$HOME/code101/go201/lesson08/db" | Out-Null
+Set-Location "$HOME/code101/go201/lesson08"
+```
+macOS and Linux:
+```bash
+mkdir -p "$HOME/code101/go201/lesson08/db"
+cd "$HOME/code101/go201/lesson08"
+```
+Every command in the rest of this lesson runs in `lesson08` unless it says otherwise.
 
 ### Step 2. Environment files
 Compose and the Go program need a few settings. Create `.env.example` (a template you commit) and `.gitignore`:
@@ -96,7 +113,16 @@ macOS and Linux:
 ```bash
 cp .env.example .env
 ```
-Compose reads `.env` from the folder you run it in. `.env` is the file you may change (it never gets committed, because `.gitignore` lists it); `.env.example` documents the keys. `POSTGRES_PORT=5433` is the *host* port. `DATABASE_URL` is read by the Go program, not by Compose.
+What each key does, and what you may change:
+| Key | Meaning | Change it? |
+|---|---|---|
+| `POSTGRES_USER` | the database user the container creates on first start | No; the Go URL and the `psql` command in Step 5 use `app` |
+| `POSTGRES_PASSWORD` | that user's password | Leave it for this local lesson. If you change it, change it in `DATABASE_URL` too, and do it **before** the first `docker compose up` (see "Common mistakes") |
+| `POSTGRES_DB` | the database created on first start | No; the URL and Step 5 use `wallet` |
+| `POSTGRES_PORT` | the **host** port that forwards to the container's 5432 | Only if 5433 is busy; then change the port in `DATABASE_URL` as well |
+| `DATABASE_URL` | the connection string the Go program reads; Compose ignores it | Only together with the keys above |
+
+Compose reads `.env` from the folder you run it in. `.env` is the file you may change (it never gets committed, because `.gitignore` lists it); `.env.example` documents the keys.
 
 ### Step 3. The Compose file
 Create `docker-compose.yml`.
@@ -190,7 +216,7 @@ Why it looks like this:
 - **When to use a stored function:** logic that must be identical for every client (several services, reports, manual SQL), or that benefits from fewer round trips. **When not:** logic that changes with the application and needs normal testing, review and deployment; keep that in Go. Most code in this lesson is in Go; the function is here so you see how to call one.
 
 ### Step 5. Start the database
-In `lesson08`:
+In `lesson08` (the folder with `docker-compose.yml` and `.env`):
 ```text
 docker compose up -d --wait
 ```
@@ -198,6 +224,7 @@ docker compose up -d --wait
 ```text
  Container code101-go201-lesson08-db-1  Healthy
 ```
+If it fails with `Cannot connect to the Docker daemon` or `failed to connect to the docker API`, start Docker Desktop, wait until it reports it is running, and repeat.
 Check the status and the logs:
 ```text
 docker compose ps
@@ -391,7 +418,7 @@ func (s *Store) Deposit(ctx context.Context, id int, amountCents int64) (int64, 
 ```
 
 The pieces, in order of appearance:
-1. **Sentinel errors and `translate`.** The rest of the program should not know about Postgres codes. `errors.As` pulls the `*pgconn.PgError` out of the error chain; its `Code` is the SQLSTATE and `ConstraintName` names the broken constraint. Mapping them to `ErrOwnerTaken`, `ErrInsufficientFunds` and so on keeps the storage details inside `Store`.
+1. **Sentinel errors and `translate`.** The rest of the program should not know about Postgres codes. `errors.As` pulls the `*pgconn.PgError` out of the error chain; its `Code` is the SQLSTATE and `ConstraintName` names the broken constraint. Mapping them to `ErrOwnerTaken`, `ErrInsufficientFunds`, `ErrInvalidAmount` and `ErrNotFound` keeps the storage details inside `Store`.
 2. **Placeholders `$1`, `$2`.** Values travel separately from the SQL text, so the database never interprets them as SQL: this is what prevents SQL injection. **Never** build a query with `fmt.Sprintf` and user input. Placeholders only stand for *values*; table and column names cannot be parameters.
 3. **`QueryRow(...).Scan(...)`** runs a query that returns at most one row and copies the columns into your variables, which must match in number and order. `INSERT ... RETURNING id` returns the generated key in the same round trip. When no row matches, `Scan` returns `pgx.ErrNoRows`, which `Get` turns into `ErrNotFound`.
 4. **`Query` and `CollectRows`.** `Query` returns rows you must close. `pgx.CollectRows(rows, pgx.RowToStructByName[Account])` reads them all into a slice of structs and closes the rows; the `db` tags give the column names.
@@ -615,7 +642,21 @@ Notes on `main.go`:
 In `lesson08`:
 ```text
 go mod tidy
-```n`go mod tidy` reads your imports, downloads `pgx` and the libraries it needs, adds them to `go.mod` as indirect requirements and **creates `go.sum`**, a file of checksums that makes later downloads verifiable. The pack does not include `go.sum` for that reason. Commit `go.sum` in your own projects.
+```
+Expected output (typical; the list of downloaded modules varies):
+```text
+go: downloading github.com/jackc/pgx/v5 v5.7.2
+go: downloading github.com/jackc/pgpassfile v1.0.0
+...
+```
+`go mod tidy` reads your imports, downloads `pgx` and the libraries it needs, adds them to `go.mod` as indirect requirements and **creates `go.sum`**, a file of checksums that makes later downloads verifiable. The pack does not include `go.sum` for that reason. Commit `go.sum` in your own projects. Check the pinned version:
+```text
+go list -m github.com/jackc/pgx/v5
+```
+Expected output:
+```text
+github.com/jackc/pgx/v5 v5.7.2
+```
 
 ### Step 10. Predict, then run
 Before you run it, predict: (1) the balances after the first transfer; (2) the balances after the transfer of 99,999 cents; (3) what `Deposit` with -5 returns, and who raised that error, Go or Postgres.
@@ -637,7 +678,7 @@ In `lesson08`:
 ```text
 go run .
 ```
-Expected output (derived by reading the code, not yet run):
+Expected output (typical):
 ```text
 connected: db=wallet user=app
 created ada (id 1) balance 10000
@@ -660,11 +701,11 @@ go test ./...
 ```
 It should end with a line starting `ok`. Without `DATABASE_URL` the database tests are skipped; `go test -v ./...` shows `--- SKIP:` for them.
 
-Stop and clean up when you are done:
+Stop and clean up (in `lesson08`) when you have also finished "Try it" below, which reuses this database:
 ```text
-docker compose down
+docker compose down -v --remove-orphans
 ```
-That removes the container and keeps the data. `docker compose down -v` also deletes the volume (use it to start from scratch).
+This removes the container, the network and the data volume (`-v`), so nothing keeps running or taking disk space. Without `-v` the data survives for the next `docker compose up`. Verify with `docker compose ps`, which lists no containers.
 
 ## How it works
 1. `newPool` opens up to five connections lazily and checks one. Every `Store` method borrows a connection for the duration of one call and returns it.
@@ -688,7 +729,19 @@ That removes the container and keeps the data. `docker compose down -v` also del
 | Money | Integer cents | `float64` | Exact arithmetic |
 
 ## Try it
-This exercise adds to your lesson folder instead of starting a new program. Copy the whole `lesson08` folder to a new folder `try08` beside it (copy the folder, rename the copy `try08`; do not put it inside `lesson08`). Keep your `.env` file in it. Then add the three files from `exercise/starter` into `try08` (the `db` folder first, then the two `.go` files). The starter files are shown below.
+This exercise adds to your lesson folder instead of starting a new program. Copy the whole `lesson08` folder (it includes the hidden `.env` and `go.sum`) to a new folder `try08` beside it; do not put the copy inside `lesson08`.
+
+PowerShell (Windows):
+```powershell
+Copy-Item -Recurse -Force "$HOME/code101/go201/lesson08" "$HOME/code101/go201/try08"
+Set-Location "$HOME/code101/go201/try08"
+```
+macOS and Linux:
+```bash
+cp -R "$HOME/code101/go201/lesson08" "$HOME/code101/go201/try08"
+cd "$HOME/code101/go201/try08"
+```
+Then add the three starter files below to `try08`, keeping their relative folders: `db/02-withdraw.sql` goes next to `db/01-schema.sql`, `withdraw.go` and `withdraw_test.go` go next to `store.go`. (From the source download, copy the contents of `exercise/starter` into `try08`.) The compose file has a fixed project name, so `try08` and `lesson08` share one database container and volume; the `docker compose down -v` below acts on it.
 
 1. **Guided.** Write the SQL function `app.withdraw` in `db/02-withdraw.sql`, the mirror image of `deposit`.
 2. **Change.** Write `Store.Withdraw` in `withdraw.go`: it calls the function and returns the new balance with the same error mapping as `Deposit`. A test file is given and already describes the behaviour, including what must happen when the balance is too small.
@@ -761,7 +814,10 @@ Then, with `DATABASE_URL` set, run:
 go mod tidy
 go test ./...
 ```
-With the starter's stub, the test fails at the first check (the message names the call): `withdraw 300: got 0, not implemented; want 700, nil`. When you are finished the last line starts with `ok`.
+With the starter's stub, the test fails at the first check (the message names the call): `withdraw 300: got 0, not implemented; want 700, nil`. When you are finished the last line starts with `ok`. Then clean up, in `try08`:
+```text
+docker compose down -v --remove-orphans
+```
 
 <details><summary>Solution</summary>
 

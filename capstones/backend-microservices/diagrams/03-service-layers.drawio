@@ -1,0 +1,79 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="03-service-layers" name="Layers inside a service">
+    <mxGraphModel dx="1000" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1100" pageHeight="660" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="program" value="Program.cs&lt;br&gt;composition root" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="440" y="20" width="200" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="endpoints" value="Endpoints/&lt;br&gt;static &lt;Area&gt;Endpoints&lt;br&gt;Map&lt;Area&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="40" y="140" width="200" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="access" value="Access/&lt;br&gt;TeamAccess&lt;br&gt;(teams-service, tasks-service)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="300" y="140" width="200" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="messaging" value="Messaging/&lt;br&gt;Events and handlers&lt;br&gt;(all three services)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="560" y="140" width="200" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="sagas" value="Sagas/&lt;br&gt;TeamDeletionSaga&lt;br&gt;(teams-service only)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="820" y="140" width="200" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="data" value="Data/&lt;br&gt;DbContext, Entities, Dtos&lt;br&gt;(all three services)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="1">
+          <mxGeometry x="440" y="300" width="200" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="kit" value="Kit (shared project: cross-cutting code only)" style="swimlane;startSize=30;fillColor=#f5f5f5;strokeColor=#666666;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="440" width="980" height="190" as="geometry"/>
+        </mxCell>
+        <mxCell id="kproblems" value="Kit/Problems&lt;br&gt;RFC 9457 responses" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="kit">
+          <mxGeometry x="20" y="40" width="150" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="khttp" value="Kit/Http&lt;br&gt;ETag, paging, correlation" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="kit">
+          <mxGeometry x="190" y="40" width="150" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="kdata" value="Kit/Data&lt;br&gt;transactions, idempotency" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="kit">
+          <mxGeometry x="360" y="40" width="150" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="ksecurity" value="Kit/Security&lt;br&gt;JWT, policies" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="kit">
+          <mxGeometry x="530" y="40" width="150" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="kmessaging" value="Kit/Messaging&lt;br&gt;outbox relay, consumer host" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="kit">
+          <mxGeometry x="20" y="110" width="150" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="kobs" value="Kit/Observability&lt;br&gt;OpenTelemetry" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="kit">
+          <mxGeometry x="190" y="110" width="150" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="kresil" value="Kit/Resilience&lt;br&gt;timeouts, retries, breaker" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="kit">
+          <mxGeometry x="360" y="110" width="150" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="rule" value="Rule: a service uses Kit and itself, never another service&#x27;s project. Data/ uses only Kit. Colours: blue = edge, green = service, purple = data, yellow = broker or observability, red = identity, grey dashed = outside the stack." style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;strokeColor=none;fillColor=none;" vertex="1" parent="kit">
+          <mxGeometry x="710" y="40" width="250" height="130" as="geometry"/>
+        </mxCell>
+        <mxCell id="e1" value="maps routes" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="program" target="endpoints" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" value="registers handlers" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="program" target="messaging" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" value="authorizes with" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="endpoints" target="access" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e4" value="queries" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="endpoints" target="data" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e5" value="reads" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="access" target="data" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e6" value="writes" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="messaging" target="data" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e7" value="writes" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="sagas" target="data" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e8" value="uses" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="data" target="kit" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

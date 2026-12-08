@@ -16,26 +16,26 @@ The docs call this method "for test setups and small-scale production setups". R
 
 ### A1. Make a folder and download the official file
 
-Never run a file you have not read. The file is shown in full in A2.
+Never run a file you have not read. The file is shown in full in A2. This download is the compose file of the **2026.8 documentation site**, whose default tag is the pinned 2026.8.7; the main site https://docs.goauthentik.io/compose.yml serves the newest release (2026.11.0 on 2026-12-08), which is what you use when you upgrade (E).
 
 **Folder: `~/authentik-guide`** (Windows: `$HOME\authentik-guide`)
 
 ```powershell
 New-Item -ItemType Directory -Force "$HOME\authentik-guide" | Out-Null
 Set-Location "$HOME\authentik-guide"
-curl.exe -fsSL https://docs.goauthentik.io/compose.yml -o compose.yml
+curl.exe -fsSL https://version-2026-8.goauthentik.io/compose.yml -o compose.yml
 ```
 
 ```bash
 mkdir -p ~/authentik-guide && cd ~/authentik-guide
-curl -fsSL https://docs.goauthentik.io/compose.yml -o compose.yml
+curl -fsSL https://version-2026-8.goauthentik.io/compose.yml -o compose.yml
 ```
 
-`curl.exe` and not `curl` in Windows PowerShell 5.1, where `curl` is an alias of another command. The folder name becomes the Compose **project name** (`authentik-guide`), which names the containers, network and volumes.
+`curl.exe` and not `curl` in Windows PowerShell 5.1, where `curl` is an alias of another command. Expected: no output; the first line of `compose.yml` is `services:`. The folder name becomes the Compose **project name** (`authentik-guide`), which names the containers, network and volumes.
 
 ### A2. The official `compose.yml`, line by line
 
-The docs say the file "statically references the latest version available at the time of downloading". The text below is the file as served on 2026-12-01 (the key order is the order of the download).
+The docs say the file "statically references the latest version available at the time of downloading". The text below is the file as served for 2026.8.7 (the key order is the order of the download).
 
 **File: `compose.yml`**
 

@@ -22,8 +22,11 @@ A food truck is a kitchen packed into a van: it has everything it needs, nothing
 A multi-stage `Dockerfile` (a build stage that compiles in release mode and a tiny runtime stage), a `.dockerignore`, a `healthcheck` mode inside the program (the image has no `curl`), and a `docker-compose.override.yml` that adds the API to the platform stack on the network `tasksteams-net` and publishes `127.0.0.1:8000`. One command starts Postgres, Keycloak and the Rust API; the conformance score stays at **17 of 18**.
 
 ## Before you start
-- Chapter 03 done (or its pack unzipped). This chapter's pack is `backend-rust-phase-4-run-and-ship.zip`, folder `04-docker-image-and-compose/code`.
-- Docker running in Linux-container mode, host ports 5432, 8000 and 8180 free. **Stop a `cargo run` of the API first** (it uses port 8000).
+- Chapter 03 done (or its pack unzipped). This chapter's pack is `backend-rust/phase-4-run-and-ship/` in `packs/backend-rust.zip`, folder `04-docker-image-and-compose/code`. If you work from the pack, copy `.env.example` to `.env` in that folder first (**Windows PowerShell** `Copy-Item .env.example .env`, macOS and Linux `cp .env.example .env`).
+- Tools: Docker with Compose v2 and Python 3.10 or newer (README, ["What to install"](../../README.md#what-to-install)). Check: `docker compose version`, `docker info` (prints a `Server:` section). Rust is not needed for this chapter's run: the image builds with its own compiler.
+- Host ports 5432, 8000 and 8180 are free. **Stop a `cargo run` of the API first** (it uses port 8000), and stop the Compose stack of chapter 03 (`docker compose -p backend down -v --remove-orphans`).
+- Work in the folder `tasks-api` (or the pack folder). Every command below runs there unless it says otherwise. macOS and Linux: type `python3` where the text says `python`.
+- The file `Cargo.lock` must exist next to `Cargo.toml`: Cargo created it the first time you ran `cargo run` in chapters 01 to 03 (the pack contains it). The Dockerfile copies it and builds with `--locked`.
 - Unchanged from earlier chapters, so not repeated here: `.env.example`, `.gitignore`, `rustfmt.toml`, `docker-compose.yml`, `db/`, `keycloak/`, `scripts/` and every file of `src/` except `main.rs`.
 - Image tags checked on Docker Hub and the distroless registry on 2026-11-23: `rust:1.100.0-slim-trixie` (Rust 1.100.0 on Debian 13 "trixie", slim variant) and `gcr.io/distroless/cc-debian13:nonroot` (Debian 13 runtime libraries: glibc and nothing else, user `nonroot`). The build and the run image use the same Debian release, so the glibc of the compiled program matches the one it runs on.
 
@@ -188,7 +191,7 @@ Line by line:
 !Cargo.lock
 !src/
 ```
-The *build context* is the folder Docker sends to the builder. `*` excludes everything, and the three `!` lines let back in only what the image needs. This is an *allow-list*: your `.env` (with settings), `target/` (gigabytes), `.git` and the `db/` folder can never end up in the image or its cache, even if you add files later. Remove the `*` approach and a copied `.env` would be baked into a layer that anyone who gets the image can read.
+The *build context* is the folder Docker sends to the builder. `*` excludes everything, and the three `!` lines let back in only what the image needs. This is an *allow-list*: your `.env` (with settings), `target/` (gigabytes), `.git` and the `db/` folder can never end up in the image or its cache, even if you add files later. Without the `*` line (a plain list of excluded names), a copied `.env` would be baked into a layer that anyone who gets the image can read.
 
 ### Step 5. The Compose override: `docker-compose.override.yml`
 Compose automatically merges `docker-compose.override.yml` into `docker-compose.yml` when both are in the folder. The platform file stays untouched and we only add one service.
@@ -244,19 +247,19 @@ docker compose -p backend up -d --build --wait
 ```
 The first build compiles everything and takes a minute or three. The end of the output:
 ```text
- Container devrust-db-1 Healthy 
- Container devrust-keycloak-1 Healthy 
- Container devrust-api-1 Healthy 
+ Container backend-db-1 Healthy 
+ Container backend-keycloak-1 Healthy 
+ Container backend-api-1 Healthy 
 ```
-(The container names start with the project name you gave with `-p`; with `-p backend` they read `backend-api-1` and so on.)
+(The container names start with the project name you gave with `-p`; with `-p backend` they read `backend-db-1` and so on. The spacing of these lines differs between Compose versions.)
 ```text
 docker compose -p backend ps
 ```
 ```text
 NAME                 IMAGE                              COMMAND                  SERVICE    CREATED          STATUS                    PORTS
-devrust-api-1        code101/tasks-api-rust:local       "/usr/local/bin/task…"   api        29 seconds ago   Up 3 seconds (healthy)    127.0.0.1:8000->8000/tcp
-devrust-db-1         postgres:17-alpine                 "docker-entrypoint.s…"   db         29 seconds ago   Up 29 seconds (healthy)   127.0.0.1:5432->5432/tcp
-devrust-keycloak-1   quay.io/keycloak/keycloak:26.8.2   "/opt/keycloak/bin/k…"   keycloak   29 seconds ago   Up 29 seconds (healthy)   127.0.0.1:8180->8080/tcp
+backend-api-1        code101/tasks-api-rust:local       "/usr/local/bin/task…"   api        29 seconds ago   Up 3 seconds (healthy)    127.0.0.1:8000->8000/tcp
+backend-db-1         postgres:17-alpine                 "docker-entrypoint.s…"   db         29 seconds ago   Up 29 seconds (healthy)   127.0.0.1:5432->5432/tcp
+backend-keycloak-1   quay.io/keycloak/keycloak:26.8.2   "/opt/keycloak/bin/k…"   keycloak   29 seconds ago   Up 29 seconds (healthy)   127.0.0.1:8180->8080/tcp
 ```
 Read the log and ask the API for its health (the first log line is the JSON line you know):
 ```text
@@ -330,7 +333,11 @@ PASS  audit log (task create and update are in the audit trail)
 PASS  cleanup (team deleted, then 404)
 17 passed, 1 failed
 ```
-Same 17 as before: the code did not change, only where it runs. **The cache at work.** Edit any line of a file in `src/` (a comment is enough) and build again; the dependency layer is reused, only layer B runs. This is the output filtered for the interesting lines (`CACHED` means reused), and it took 25 seconds instead of the full build:
+Same 17 as before: the code did not change, only where it runs. **The cache at work.** Open any file in `src/` (for example `src/validation.rs`), add a comment line such as `// cache test` at the top and save (delete the line again afterwards). Build again with plain progress output:
+```text
+docker compose -p backend --progress plain build api
+```
+The dependency layer is reused and only layer B runs. Among the many lines, these are the interesting ones (`CACHED` means reused; the step numbers `#3`, `#10` and so on and the times differ in your run), and the build took 25 seconds instead of the full build:
 ```text
 #3 CACHED
 #10 CACHED
@@ -339,7 +346,7 @@ Same 17 as before: the code did not change, only where it runs. **The cache at w
 #14 0.360    Compiling tasks-api v1.0.0 (/app)
 #14 22.38     Finished `release` profile [optimized] target(s) in 22.18s
 #15 CACHED
-#16 naming to docker.io/code101/tasks-api-rust:dbg done
+#16 naming to docker.io/code101/tasks-api-rust:local done
 ```
 Clean up (stops and removes the containers, the network and the volume, then the image):
 ```text
@@ -356,7 +363,7 @@ Expected result: `docker ps -a`, `docker volume ls` and `docker network ls` show
 New terms: **image**, **container**, **multi-stage build**, **layer** and **build cache**, **build context**, **distroless**, **health check**, **override file**, **service name** (the host name of a container on a Compose network).
 
 ## Try it
-Starter: `exercise/starter` (a tiny Cargo project, no dependencies). The health check of this chapter reads the first line of the raw HTTP reply. Write `is_healthy`: true only when the first line starts with `HTTP/1.1 200` **followed by a space** (so `HTTP/1.1 2000 Odd` and an empty reply are not healthy). Make `cargo run` print `true false false false`, one per line.
+Starter: a tiny Cargo project without dependencies. Create it in your work folder (next to `tasks-api`) with `cargo new health-reply`, replace `src/main.rs` and `Cargo.toml` with the two files below (or copy the pack folder `backend-rust/phase-4-run-and-ship/04-docker-image-and-compose/exercise/starter`) and run `cargo run` inside it. The health check of this chapter reads the first line of the raw HTTP reply. Write `is_healthy`: true only when the first line starts with `HTTP/1.1 200` **followed by a space** (so `HTTP/1.1 2000 Odd` and an empty reply are not healthy). Make `cargo run` print `true false false false`, one per line.
 
 **File: `exercise/starter/src/main.rs`**
 ```rust
@@ -378,7 +385,13 @@ fn main() {
     }
 }
 ```
-The starter folder also holds a `Cargo.toml` (`name = "health-reply"`, `edition = "2024"`).
+The `Cargo.toml` of the exercise (the solution folder has the same file):
+```toml
+[package]
+name = "health-reply"
+version = "0.1.0"
+edition = "2024"
+```
 
 <details><summary>Solution</summary>
 
@@ -423,13 +436,15 @@ false
 ## Common mistakes
 | Symptom or error text | Cause | Fix |
 |---|---|---|
-| ``container devrust-api-1 exited (0)`` right after `up --wait`, and `docker compose logs api` shows nothing | The image contains the **stub** `fn main() {}` of the dependency layer: Cargo did not rebuild after `COPY src`, because the copied files looked older than the stub build (Cargo 1.100 moved its build files into `target/release/build/<package>/`, so tricks that delete old fingerprints silently stop working) | Keep `RUN touch src/lib.rs src/main.rs && cargo build ...` after `COPY src ./src` |
+| ``container backend-api-1 exited (0)`` right after `up --wait`, and `docker compose logs api` shows nothing | The image contains the **stub** `fn main() {}` of the dependency layer: Cargo did not rebuild after `COPY src`, because the copied files looked older than the stub build (Cargo 1.100 moved its build files into `target/release/build/<package>/`, so tricks that delete old fingerprints silently stop working) | Keep `RUN touch src/lib.rs src/main.rs && cargo build ...` after `COPY src ./src` |
 | `Error response from daemon: failed to set up container networking: ...` and ``Bind for 127.0.0.1:8000 failed: port is already allocated`` | Another program or container already listens on port 8000 (an old `cargo run`, another backend) | Stop it (`docker ps`, `docker rm -f NAME`, or Ctrl+C in its terminal) and run `up` again |
 | ``Error: "DATABASE_URL is not set"`` when you start the image with `docker run` | The image has no `.env` (on purpose) and you passed no `-e` settings | Start it through Compose, which sets the environment |
 | `OCI runtime exec failed: ... exec: "id": executable file not found in $PATH` | There is no shell or tool in a distroless image | That is the point. To debug, read the logs (`docker compose logs api`) or build a temporary image from `debian:trixie-slim` |
 | `error: cannot update the lock file ...\Cargo.lock because --locked was passed to prevent this` (the Docker build prints `/app/Cargo.lock`) | `Cargo.toml` changed (here a new dependency) but `Cargo.lock` was not updated and committed | Run `cargo build` on your machine, commit the new `Cargo.lock`, build the image again |
+| ``failed to connect to the docker API at npipe:////./pipe/dockerDesktopLinuxEngine`` (Windows, typical message) | Docker Desktop is not running | Start it, wait until `docker info` prints a `Server:` section, run `up` again |
+| The build stops with `exit code 137` or `Killed` | Docker ran out of memory while compiling (`lto = "thin"` and `codegen-units = 1` need memory) | Give Docker more memory (Docker Desktop, Settings, Resources; with the WSL 2 engine `memory=8GB` under `[wsl2]` in `%UserProfile%\.wslconfig`, then `wsl --shutdown`) and run `up --build` again |
 
-The rows are real output of this chapter's setup (shortened); the first was a real bug of the first version of this Dockerfile, the port message appears when you start another container with `-p 127.0.0.1:8000:80` first, and the last one when a dependency is added to `Cargo.toml` without updating the lock file.
+The rows are real output of this chapter's setup (shortened); the first was a real bug of the first version of this Dockerfile, the port message appears when you start another container with `-p 127.0.0.1:8000:80` first, and the lock-file row when a dependency is added to `Cargo.toml` without updating the lock file. The last two rows are typical Docker messages, not captured output.
 
 ## Best practice
 Build in one stage, run in another, pin every image tag, run as a non-root user with a read-only file system and no capabilities, keep secrets out of the image (an allow-list `.dockerignore`) and make the health check part of the image. Source: Docker documentation, Multi-stage builds https://docs.docker.com/build/building/multi-stage/ and Best practices for building images https://docs.docker.com/build/building/best-practices/

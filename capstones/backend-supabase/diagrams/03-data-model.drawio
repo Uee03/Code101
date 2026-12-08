@@ -1,0 +1,64 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="data-model" name="Data model">
+    <mxGraphModel dx="1000" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1100" pageHeight="800" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="teams" value="&lt;b&gt;teams&lt;/b&gt;&lt;br&gt;id (PK)&lt;br&gt;name, description&lt;br&gt;created_by (FK users)&lt;br&gt;version, created_at, updated_at" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="200" height="110" as="geometry"/>
+        </mxCell>
+        <mxCell id="team_members" value="&lt;b&gt;team_members&lt;/b&gt;&lt;br&gt;team_id (PK, FK teams)&lt;br&gt;user_id (PK, FK users)&lt;br&gt;role: lead or member&lt;br&gt;joined_at" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="300" y="40" width="200" height="110" as="geometry"/>
+        </mxCell>
+        <mxCell id="users" value="&lt;b&gt;users&lt;/b&gt;&lt;br&gt;id (PK, the token sub)&lt;br&gt;username, email&lt;br&gt;display_name&lt;br&gt;created_at, updated_at" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="560" y="40" width="200" height="110" as="geometry"/>
+        </mxCell>
+        <mxCell id="app_roles" value="&lt;b&gt;app_roles&lt;/b&gt;&lt;br&gt;user_id (PK, equals users.id, no FK)&lt;br&gt;role: admin or member&lt;br&gt;updated_at&lt;br&gt;read by the token hook" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="820" y="40" width="200" height="110" as="geometry"/>
+        </mxCell>
+        <mxCell id="projects" value="&lt;b&gt;projects&lt;/b&gt;&lt;br&gt;id (PK)&lt;br&gt;team_id (FK teams)&lt;br&gt;key, name, description&lt;br&gt;archived, created_by (FK users)&lt;br&gt;version, created_at, updated_at" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="40" y="240" width="200" height="120" as="geometry"/>
+        </mxCell>
+        <mxCell id="tasks" value="&lt;b&gt;tasks&lt;/b&gt;&lt;br&gt;id (PK)&lt;br&gt;project_id (FK projects)&lt;br&gt;title, description&lt;br&gt;status, priority, due_date&lt;br&gt;assignee_id, created_by (FK users)&lt;br&gt;completed_at, version&lt;br&gt;created_at, updated_at" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="300" y="230" width="200" height="140" as="geometry"/>
+        </mxCell>
+        <mxCell id="comments" value="&lt;b&gt;comments&lt;/b&gt;&lt;br&gt;id (PK)&lt;br&gt;task_id (FK tasks)&lt;br&gt;author_id (FK users)&lt;br&gt;body, created_at" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="560" y="240" width="200" height="110" as="geometry"/>
+        </mxCell>
+        <mxCell id="audit_log" value="&lt;b&gt;audit_log&lt;/b&gt;&lt;br&gt;id (PK, bigint)&lt;br&gt;occurred_at, actor_id&lt;br&gt;action, entity_type, entity_id&lt;br&gt;details (jsonb)&lt;br&gt;written by triggers" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="820" y="240" width="200" height="120" as="geometry"/>
+        </mxCell>
+        <mxCell id="idempotency_keys" value="&lt;b&gt;idempotency_keys&lt;/b&gt;&lt;br&gt;user_id, key (PK)&lt;br&gt;request_hash&lt;br&gt;status_code, response_body&lt;br&gt;created_at, expires_at" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="40" y="460" width="200" height="110" as="geometry"/>
+        </mxCell>
+        <mxCell id="rate_limits" value="&lt;b&gt;rate_limits&lt;/b&gt; (UNLOGGED)&lt;br&gt;bucket (PK)&lt;br&gt;window_start&lt;br&gt;hits" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=8;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="300" y="460" width="200" height="110" as="geometry"/>
+        </mxCell>
+        <mxCell id="legend" value="Blue: platform tables (migration 0100). Yellow: added by this capstone (migrations 0200 and 0400). Grey: no foreign keys. Every edge is a foreign key from the many side to the one side." style="text;whiteSpace=wrap;html=1;align=left;" vertex="1" parent="1">
+          <mxGeometry x="560" y="460" width="460" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="e1" value="team_id" style="edgeStyle=entityRelationEdgeStyle;html=1;" edge="1" source="team_members" target="teams" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" value="user_id" style="edgeStyle=entityRelationEdgeStyle;html=1;" edge="1" source="team_members" target="users" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" value="team_id" style="edgeStyle=entityRelationEdgeStyle;html=1;" edge="1" source="projects" target="teams" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e4" value="project_id" style="edgeStyle=entityRelationEdgeStyle;html=1;" edge="1" source="tasks" target="projects" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e5" value="task_id" style="edgeStyle=entityRelationEdgeStyle;html=1;" edge="1" source="comments" target="tasks" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e6" value="author_id" style="edgeStyle=entityRelationEdgeStyle;html=1;" edge="1" source="comments" target="users" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e7" value="assignee_id, created_by" style="edgeStyle=entityRelationEdgeStyle;html=1;" edge="1" source="tasks" target="users" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

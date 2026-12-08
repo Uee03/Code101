@@ -51,7 +51,7 @@ internal sealed class CreateProjectEndpoint(TasksDbContext db, ICurrentUser user
     public override async Task HandleAsync(CreateProjectRequest req, CancellationToken ct)
     {
         await access.RequireTeamAsync(req.TeamId, TeamLevel.Lead, ct);
-        var (project, replayed) = await Idempotency.RunAsync(db, user.Id, HttpContext, req.IdempotencyKey, req, async () =>
+        var (project, replayed) = await TasksTeams.BuildingBlocks.Data.Idempotency.RunAsync(db, user.Id, HttpContext, req.IdempotencyKey, req, async () =>
         {
             var entity = new Project
             {

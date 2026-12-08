@@ -8,14 +8,13 @@ title: State and recomposition (remember)
 time: 60-75 min
 prerequisites: [05, 06]
 versions: { compose-bom: "2026.11.01", kotlin: "2.4.21" }
-verified: not yet run
+verified: 2026-12-07 on Windows 11, Gradle 9.6.0, JDK 25
 source: source/kotlin/101-zero-to-hero/phase-2-compose-basics/07-state-and-recomposition/
 assets: [ui/plus]
 ---
 
 # 07. State and recomposition (remember)
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -36,11 +35,10 @@ A whiteboard shows what was written on it. If you wipe it and redraw, it shows t
 The home screen becomes interactive: a text field and an "Add" button put a new task into the list, a checkbox on each card toggles done, and a heading counts the open tasks. You also try a small click counter in the preview.
 
 ## Before you start
-- The project from lesson 06.
+- Your `tasks-start` folder after lesson 06, open in Android Studio, with an emulator or phone ready (lesson 05, Step 8). Keep editing the same folder.
+- Tools and versions: unchanged (Android Gradle Plugin 9.5.1, Gradle 9.6.0, Kotlin 2.4.21, Compose BOM 2026.11.01). Nothing new to install.
 - Time: about 60 to 75 minutes.
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
-  course repository https://github.com/Uee03/Code101 under `source/kotlin/101-zero-to-hero/phase-2-compose-basics/07-state-and-recomposition/` (on that page choose **Code, Download ZIP**, or run
-  `git clone https://github.com/Uee03/Code101.git`).
+- Source pack (optional): every file is shown in full in this lesson. The finished code, exercise starter and solution are in `source/kotlin/101-zero-to-hero/phase-2-compose-basics/07-state-and-recomposition/` of https://github.com/Uee03/Code101 (**Code > Download ZIP**, or `packs/kotlin.zip`).
 
 Files that stay **exactly as in lesson 06**: all build files, the manifest, `Theme.kt`, `MainActivity.kt`, `model/Task.kt`, the four `ic_*.xml` drawables and `LICENSE-ICONS-CC0.txt`. Changed or new: `strings.xml`, `TaskCard.kt`, `AddTaskBar.kt`, `HomeScreen.kt` and `ClickCounter.kt`.
 
@@ -49,6 +47,9 @@ New words: state, recomposition, `remember`, `mutableStateOf`, `by` delegate, `r
 ## Steps
 
 ### Step 1. Update the strings
+Rule for every **File:** label in this and the next lessons: if the file exists, open it, select everything (**Ctrl+A**, macOS **Cmd+A**) and replace it with the content shown; if it is new, create it with **New > File** in the folder named in its path (create the folder with **New > Directory** first if needed). Then run the app only when all files of the lesson are done.
+
+Open `app/src/main/res/values/strings.xml` and replace it with:
 **File: `app/src/main/res/values/strings.xml`**
 ```xml
 <resources>
@@ -104,7 +105,7 @@ Open the file in **Split** view and press **Start Interactive Mode** (the hand i
 
 Predict first: what does the button show after three clicks? And what would it show if `count` were a plain `var count = 0` without `remember`?
 
-Expected result (described, not yet seen): the button text changes to `Taps: 1`, `Taps: 2`, `Taps: 3`.
+Expected result (derived from the code): the button text changes to `Taps: 1`, `Taps: 2`, `Taps: 3`.
 
 Try the experiment: change line `var count by remember { mutableStateOf(0) }` into `var count = 0` and see that clicking changes nothing (and `count` cannot be seen by Compose). Put it back before you go on.
 
@@ -302,12 +303,12 @@ fun HomeScreenPreview() {
     }
 }
 ```
-Predict before you run: you type "Walk dog", press Add, then rotate the emulator (**Ctrl+Left** or the rotate buttons in the emulator toolbar). Which of these survive the rotation: the three original tasks, the new task, the text still in the field?
+Predict before you run: you type "Walk dog", press Add, then rotate the emulator (**Ctrl+Left** on Windows and Linux, **Cmd+Left** on macOS, or the rotate buttons in the emulator toolbar). Which of these survive the rotation: the three original tasks, the new task, the text still in the field?
 
 ## Run it
 Run the app. Type a task name and press **Add**. Tick a checkbox. Then rotate the device.
 
-Expected result (described, not yet seen):
+Expected result (derived from the code):
 - the new card appears at the bottom and the heading changes, for example from `2 open` to `3 open`;
 - ticking a box strikes the title through, changes "Open" to "Done" and lowers the open count by one;
 - after the rotation the list is back to the three original tasks (the new task is lost), but text you had typed and not yet added is still in the field.
@@ -315,15 +316,7 @@ Expected result (described, not yet seen):
 The loss of the new task is not a mistake in your typing: it is exactly what lesson 09 fixes.
 
 ### Optional: check the build from a terminal
-Android Studio creates the Gradle wrapper with the project. To build the debug app without running it, open a terminal in the project root. Windows: `gradlew.bat assembleDebug --console=plain`; macOS and Linux: `./gradlew assembleDebug --console=plain`.
-
-Expected output (typical; not yet run), the end of it:
-```text
-> Task :app:assembleDebug
-
-BUILD SUCCESSFUL in 1m 12s
-```
-The time and the number of tasks differ on your machine; the last lines must say **BUILD SUCCESSFUL**.
+In the Studio Terminal in the project root: Windows (PowerShell) `.\gradlew.bat assembleDebug --console=plain`; macOS and Linux `./gradlew assembleDebug --console=plain`. Expected: it ends with `BUILD SUCCESSFUL` (as in lesson 05).
 
 ## How it works
 **State and recomposition.** `mutableStateOf(0)` creates an object that holds a value and **tells Compose when the value changes**. Every composable that read it is run again (recomposed) with the new value. Compose may re-run a composable many times, in any order, so a composable must not do work that you would not want repeated.

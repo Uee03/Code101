@@ -1,0 +1,61 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="07-telemetry-flow" name="Telemetry flow (observability profile)">
+    <mxGraphModel dx="1000" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1100" pageHeight="480" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="gateway" value="gateway" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="teams" value="teams-service" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="40" y="140" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="tasks" value="tasks-service" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="40" y="240" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="notif" value="notifications-service" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="40" y="340" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="collector" value="otel-collector&lt;br&gt;OTLP in on 4317&lt;br&gt;metrics out on 8889" style="rounded=1;whiteSpace=wrap;html=1;dashed=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="320" y="180" width="180" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="jaeger" value="jaeger&lt;br&gt;UI 127.0.0.1:16686" style="rounded=1;whiteSpace=wrap;html=1;dashed=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="620" y="80" width="180" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="prometheus" value="prometheus&lt;br&gt;UI 127.0.0.1:9090" style="rounded=1;whiteSpace=wrap;html=1;dashed=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="620" y="300" width="180" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="observe" value="scripts/observe.py" style="rounded=1;dashed=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="880" y="190" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="legend" value="Dashed yellow boxes start only with COMPOSE_PROFILES=observability and OTEL_EXPORTER_OTLP_ENDPOINT set. Logs are not sent anywhere: they stay as JSON on standard output. Colours: blue = edge, green = service, purple = data, yellow = broker or observability, red = identity, grey dashed = outside the stack." style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;strokeColor=none;fillColor=none;" vertex="1" parent="1">
+          <mxGeometry x="320" y="400" width="700" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="e1" value="OTLP" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="gateway" target="collector" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" value="OTLP" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="teams" target="collector" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" value="OTLP" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="tasks" target="collector" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e4" value="OTLP" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="notif" target="collector" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e5" value="traces" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="collector" target="jaeger" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e6" value="scrapes 8889" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="prometheus" target="collector" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e7" value="queries" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;dashed=1;" edge="1" source="observe" target="jaeger" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e8" value="queries" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;dashed=1;" edge="1" source="observe" target="prometheus" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -53,7 +53,7 @@ docker compose --profile keycloak up -d        # adds Keycloak to whatever COMPO
 
 - **Backends and web clients on your computer** read `TOKEN_ISSUER`, `TOKEN_AUDIENCE`, `JWKS_URL`, `DATABASE_URL`, `CORS_ORIGINS` and the `VITE_*` keys from this file. Copy the lines you need into the lab's own `.env`, or point the lab at this file.
 - **Keycloak labs** (the `platform` capstone and everything built on it) work with this stack as it is: same realm, same sample users, same ports unless you changed them.
-- **Authentik labs** ([the guide](../tutorials/authentik/GUIDE.md), [the lesson](../tutorials/authentik/101-zero-to-hero/phase-1-identity-with-authentik/01-authentik-zero-to-hero.md) and the [platform-authentik capstone](../capstones/platform-authentik/README.md)) start from this running Authentik and skip the first-start steps; the sign-in is `akadmin` with the bootstrap password above. The capstone's blueprint can be mounted into `authentik-server` at `/blueprints/custom` (it reads the `TASKS_*_PASSWORD` keys).
+- **Authentik labs** ([the guide](../tutorials/authentik/GUIDE.md) and [the lesson](../tutorials/authentik/101-zero-to-hero/phase-1-identity-with-authentik/01-authentik-zero-to-hero.md)) start from this running Authentik and skip the first-start steps; the sign-in is `akadmin` with the bootstrap password above.
 - **The lab verifier** starts its own throwaway projects named `code101-verify-...`; they do not clash with `c101` unless you leave the same host ports in use. Change the ports in `.env` if you want both running.
 
 ## Things that go wrong

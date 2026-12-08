@@ -22,14 +22,12 @@ A telephone number needs an area code and the right person at the other end. A d
 One verified connection using psql, then an optional IDE connection using exact local settings.
 
 ## Before you start
-- Docker installed and running in Linux-container mode. Follow [Docker 101 lesson 01](../../../docker/101-zero-to-hero/phase-1-containers/01-what-is-a-container.md) first if needed. No system-wide PostgreSQL or psql install, and no host programming language needed.
-- Author baseline: Windows 11, Docker CLI/Engine 29.9.3, Compose 5.7.0, official postgres:17-alpine. A plain-text editor is enough (Notepad on Windows works); optional IDE setup is in lesson 02.
-- Time: about 25 minutes (about 5 minutes per new idea plus setup); installing the optional IDE adds about 10.
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
-  course repository https://github.com/Uee03/Code101 under `source/databases/101-zero-to-hero/phase-1-first-queries/02-connect-with-a-tool/` (on that page choose **Code, Download ZIP**, or run
-  `git clone https://github.com/Uee03/Code101.git`). Either way, keep a `code` folder and an `exercise` folder side by side: Compose mounts both.
-- Work on **one database lesson at a time**. Finish the previous lesson's stop/cleanup before starting this one: every lab deliberately uses host port 5432.
-- All data and credentials here are disposable local examples. The SQL reset scripts remove their sample schema; never point them at your own or an employer's data. Do not share the tutorial password with a real service.
+- Docker running with the Linux engine, as set up in [lesson 01, What to install](01-what-a-database-is.md#what-to-install). Check: `docker info --format "{{.ServerVersion}} | {{.OSType}}"` prints a version, then `| linux`. On Linux put `sudo` before every `docker` command.
+- Lesson 01 completed, including its `down -v --remove-orphans` cleanup, so port 5432 is free. The connection values used here (host `localhost`, port `5432`, database `code101`, user `learner`, password `learn_local_only`) are the table in [lesson 01, Step 3](01-what-a-database-is.md#step-3-create-the-local-environment-file).
+- Nothing else to install. An IDE in Step 6 is optional and adds about 10 minutes.
+- Time: about 25 minutes.
+- Source pack (optional): every file is shown in full in this lesson. The finished code, the exercise starter and the solution are in [`packs/databases.zip`](../../../../packs/databases.zip) under `databases/101-zero-to-hero/phase-1-first-queries/02-connect-with-a-tool/`, or in https://github.com/Uee03/Code101 under `source/databases/101-zero-to-hero/phase-1-first-queries/02-connect-with-a-tool/`. Keep a `code` folder and an `exercise` folder side by side: Compose mounts both.
+- All data and credentials here are disposable local examples; never point the SQL scripts at your own or an employer's data.
 
 ## Steps
 ### Step 1. Make your lesson folder and open a terminal
@@ -141,7 +139,7 @@ A **connection** is the communication channel from client to server. A **connect
 
 `current_database()` is a **function**, a built-in operation that returns a value; the empty parentheses mean it needs no arguments. `current_user` is the SQL expression for the current role name. The aliases make the headings friendly. psql inside the container connects through a local socket, an internal connection that does not need the published host port. IDEs on your computer connect over the published network port and must supply the password.
 
-Lines beginning with a backslash are **psql commands**, interpreted by the client, not SQL sent to the server. `\set ON_ERROR_STOP on` stops a script on its first error. `\pset null '(none)'` makes missing values visible. `\ir` reads another file relative to the including script, or at the shown absolute container path. Run these whole files with psql, not an IDE SQL runner; an IDE can run the SQL statements alone.
+Lines beginning with a backslash are **psql commands**, interpreted by the client, not SQL sent to the server. `\set ON_ERROR_STOP on` stops a script on its first error. `\pset null '(none)'` makes missing values visible. Run these whole files with psql, not an IDE SQL runner; an IDE can run the SQL statements alone.
 
 **File: `code/lesson.sql`**
 ```sql
@@ -152,7 +150,7 @@ SELECT 'Connection works' AS message;
 ```
 
 ### Step 5. Start and inspect PostgreSQL
-In this code folder, keep Docker Desktop open. `-p` chooses a project name; use this same name for all commands in this lesson. `up` creates/starts the service, `-d` leaves it in the background, and `--wait` waits for the healthcheck. The first run downloads the image if necessary.
+Port 5432 must be free (the check commands are at the start of [lesson 01, Step 5](01-what-a-database-is.md#step-5-start-and-inspect-postgresql)). In this code folder, run the next command. `-p` chooses a project name; use this same name for all commands in this lesson. `up` creates/starts the service, `-d` leaves it in the background, and `--wait` waits for the healthcheck. The image is already downloaded, so this takes a few seconds.
 
 **Terminal (PowerShell; folder: `databases-101-phase-1-first-queries/02-connect-with-a-tool/code`)**
 ```powershell
@@ -209,7 +207,7 @@ Open the client **inside** the already-running container. `exec` means execute a
 docker compose -p code101-db02 exec db psql
 ```
 
-You enter psql rather than your operating-system shell. Type the SQL below, including its semicolon, and press Enter.
+You enter psql rather than your operating-system shell: the prompt changes to `code101=#`. Type the SQL below, including its semicolon, and press Enter.
 
 **psql session (not a file)**
 ```sql
@@ -232,11 +230,27 @@ SELECT 'Connection works' AS message;
 
 Type `\q` and press Enter to leave psql and return to the PowerShell/terminal prompt. Commands beginning docker belong in that terminal, never inside psql. The scripted form in Run it gives the same query results without staying in an interactive session.
 
-### Step 6. Connect from your IDE
+### Step 6. Connect from your IDE (optional)
 
-An IDE is an editor with development tools. Choose **one** optional route below; psql is the supported baseline, so no IDE is required. Do not install a system-wide PostgreSQL server or client. UI directions were checked against the vendors' documentation on 2026-11-23, not by clicking through the IDEs, so menu names may differ slightly in your version.
+An IDE is an editor with development tools. psql from Step 5 is the supported baseline, so no IDE is required: if you skip this step, go on to **Run it**. Choose **one** route below. Do not install a PostgreSQL server or client on your computer. These directions follow the vendors' documentation (linked at the end of this step); menu names may differ slightly in your version.
 
-All local connection fields (if you changed .env, substitute its values):
+**6.1 Check that your computer can reach the published port.** The database container from Step 5 must be running. The first command asks Docker which address the container port is published on; the second opens a network connection to it from your computer.
+
+**Terminal (PowerShell; folder: `databases-101-phase-1-first-queries/02-connect-with-a-tool/code`)**
+```powershell
+docker compose -p code101-db02 port db 5432
+Test-NetConnection 127.0.0.1 -Port 5432
+```
+
+**Terminal (macOS/Linux; folder: `databases-101-phase-1-first-queries/02-connect-with-a-tool/code`)**
+```bash
+docker compose -p code101-db02 port db 5432
+nc -vz 127.0.0.1 5432
+```
+
+The first command prints `127.0.0.1:5432`. `Test-NetConnection` ends with a list that contains `TcpTestSucceeded : True`; `nc` prints a line containing `succeeded` (typical message). If it fails, the container is stopped or another program uses the port: see Common mistakes.
+
+**6.2 The connection fields.** Use exactly these values (they are the table from lesson 01, Step 3):
 
 | Field | Exact value |
 |---|---|
@@ -300,10 +314,10 @@ docker compose -p code101-db02 exec -T db psql -X -q -v ON_ERROR_STOP=1 -U learn
 (1 row)
 ```
 
-Notices about a schema being absent (first run) or dependent objects being dropped (repeat reset) go to a separate diagnostic stream. They do not change these result tables. Quiet mode hides CREATE/INSERT/BEGIN command tags, not errors.
+Quiet mode hides command tags such as CREATE or INSERT, not errors.
 
 ## How it works
-The Compose service starts first. psql reads lesson.sql, applies its client display/error settings, includes setup.sql if present, and sends the SQL statements in file order. SQL semicolons, not line breaks, separate statements. The server returns the result tables above.
+The Compose service starts first. psql reads lesson.sql, applies its display and error settings, and sends the SQL statements in file order. SQL semicolons, not line breaks, separate statements. The server returns the result tables above.
 
 New terms for this lesson (also in the track glossary):
 
@@ -341,7 +355,7 @@ cp ../exercise/starter/exercise.sql ./exercise.sql
 SELECT 'Try the exercise' AS next_step;
 ```
 
-The initialisation include, where present, resets the sample; leave it in place. Replace the TODO comment and placeholder SELECT with your answer and save. This reset makes the exercise independent of writes in Run it. If you run the unchanged starter, it prints:
+The setup is not part of this lesson (there is no `\ir` include yet), so the file is exactly what you copied. Replace the TODO comment and placeholder SELECT with your answer and save. If you run the unchanged starter, it prints:
 
 **Captured unchanged starter output**
 ```text
@@ -379,7 +393,7 @@ An answer matching the supplied solution produces:
 SELECT current_user AS connected_as;
 ```
 
-The setup runs again first, then only the exercise changes or query, which is why the result does not depend on a previous attempt.
+The solution replaces the placeholder SELECT with one query that answers the exercise.
 
 </details>
 
@@ -437,15 +451,15 @@ docker compose -p code101-db02 down -v --remove-orphans
 ## Common mistakes
 | Symptom or real error text | Cause | Fix |
 |---|---|---|
-| `Bind for 127.0.0.1:5432 failed: port is already allocated` | Another container or program already owns 5432 | Stop your previous database lab from its own code folder. Inspect Docker Desktop Containers or docker ps to identify it; do not kill unrelated services or change the course port. |
+| `Bind for 127.0.0.1:5432 failed: port is already allocated` | Another container or program already owns 5432 | Identify the owner with the port commands at the start of [lesson 01, Step 5](01-what-a-database-is.md#step-5-start-and-inspect-postgresql). Stop your previous database lab from its own code folder (`down -v --remove-orphans`). Do not kill unrelated services or change the course port. |
 | `Connection refused` | The database container is stopped, or the host/port is wrong | In this lesson code folder run the up command in Step 5, then confirm db running healthy. An IDE uses localhost, not db. |
 | `FATAL:  password authentication failed for user "learner"` | Wrong password for the saved database volume | Use learn_local_only for this unchanged lab. Editing .env does not reset an existing database password. For disposable data only, down -v then up initialises again. |
-| `ERROR:  syntax error at or near "SELEC"` | Deliberately typed SELEC rather than SELECT | Correct the keyword, keep text in single quotes, save the file, and rerun. In interactive psql a missing semicolon means it is still waiting; add it. |
+| `ERROR:  syntax error at or near "SELEC"` | A keyword is misspelled, here SELEC instead of SELECT | Correct the keyword, keep text in single quotes, save the file, and rerun. In interactive psql a missing semicolon means it is still waiting; add it. |
 | `no configuration file provided: not found` (typical message) | You ran `docker compose` in the wrong folder, one without `docker-compose.yml` | Move to this lesson's `code` folder (the `Set-Location` or `cd` command in Step 1) and run the command again. |
 | `error during connect` or `failed to connect to the docker API` ... `check if the path is correct and if the daemon is running` (typical message) | Docker Desktop is not running | Start Docker Desktop, wait until it says the engine is running, then repeat the command. |
 | `The "POSTGRES_PASSWORD" variable is not set. Defaulting to a blank string.` (typical message), then the container exits | You forgot to copy `.env.example` to `.env` in the code folder | Run the copy command from the `.env` step in the code folder, then `docker compose -p code101-db02 down -v` and the up command again. |
 
-These error strings (apart from the three marked typical message, which were not captured here) were deliberately triggered, not reconstructed from memory. The refused-connection capture used a temporary Docker client pointed at host.docker.internal while the server was down; an IDE on your computer calls that same destination localhost. Local socket or loopback access *inside* the official image can be trusted without a password, so a successful local psql session is not proof your IDE password is correct.
+Rows marked typical message show the usual wording; your Docker version may phrase them slightly differently. A successful `docker compose exec db psql` (Step 5) is not proof that the password you type in an IDE is correct: connections inside the container are trusted, so the IDE's **Test Connection** is the real password test.
 
 ## Best practice
 Keep credentials out of saved connection URLs in shared files; use a tool credential store when appropriate. Source: [JetBrains PostgreSQL connections](https://www.jetbrains.com/help/datagrip/postgresql.html).

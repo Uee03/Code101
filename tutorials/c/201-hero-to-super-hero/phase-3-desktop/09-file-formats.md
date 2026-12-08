@@ -8,14 +8,13 @@ title: "File formats: binary and text, byte order, versions"
 time: "70-90 min"
 prerequisites: ["c-201-03", "c-201-05", "c-101-11"]
 versions: { c_standard: "C17", gcc: "11 or newer (or clang, or MSVC 2019 16.8+)" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, gcc 16.2.0, CMake 4.3.1
 source: source/c/201-hero-to-super-hero/phase-3-desktop/09-file-formats/
 assets: []
 ---
 
 # 09. File formats: binary and text, byte order, versions
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -54,7 +53,8 @@ flowchart LR
 ```
 
 ## Before you start
-- Lessons 03 and 05 done: status enums, `goto cleanup`, defined versus undefined arithmetic. A C17 compiler as in C 101 lesson 01.
+- Knowledge: lessons 03 and 05 done (status enums, `goto cleanup`, defined versus undefined arithmetic); C 101 lesson 11 (files).
+- Tools (nothing new to install): a C17 compiler from [C 101 lesson 01, Step 2](../../101-zero-to-hero/phase-1-foundations/01-hello-c.md#step-2-install-a-c-compiler-and-cmake): gcc 11 or newer, or clang (any recent), or Microsoft `cl` (Visual Studio 2019 16.8 or newer). Check: `gcc --version` (macOS: `clang --version`; Windows route B, in Developer PowerShell for VS 2022: `cl`). Expected first line: `gcc (...) 14.2.0` or any version 11 or newer (MSYS2 starts it with `gcc.exe`), `Apple clang version ...`, or `Microsoft (R) C/C++ Optimizing Compiler Version 19...`.
 - Time: 70 to 90 minutes for a first read, typing and the exercise.
 - Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
   course repository https://github.com/Uee03/Code101 under `source/c/201-hero-to-super-hero/phase-3-desktop/09-file-formats/` (on that page choose **Code, Download ZIP**, or run
@@ -555,7 +555,7 @@ cl /nologo /std:c17 /W4 /D_CRT_SECURE_NO_WARNINGS /Fe:app.exe main.c scorefile.c
 ```
 Run: macOS/Linux `./app`, Windows PowerShell `.\app`.
 
-Expected output (derived by reading the code, not yet run; `little` assumes a desktop CPU):
+Expected output (typical; `little` assumes a desktop CPU):
 ```text
 host byte order: little
 in-memory Score: 24 bytes
@@ -601,7 +601,7 @@ Each damaged file triggers a different early return: the first four bytes are wr
 > | Write directly to the target | simple (this lesson) | write to a temporary file and rename it over the old one, so a crash cannot leave half a file (`rename` over an existing file differs between Windows and POSIX) |
 
 ## Try it
-Copy the starter into a folder `try09` next to `lesson09` and open only that folder.
+**Set up the exercise.** Create the folder `try09` next to `lesson09`, and in it the file `exercise.c` with the starter code below (the same file is in the repository at `source/c/201-hero-to-super-hero/phase-3-desktop/09-file-formats/exercise/starter/exercise.c`). Windows PowerShell: `New-Item -ItemType Directory -Force -Path "$HOME/code101/c201/try09" | Out-Null; Set-Location "$HOME/code101/c201/try09"`. macOS/Linux: `mkdir -p "$HOME/code101/c201/try09"; cd "$HOME/code101/c201/try09"`. Open only `try09` in your editor.
 
 **Rung 1, guided.** Fill in `put_u32_be` and `get_u32_be`, the **big-endian** versions of the helpers (most significant byte first, as in network protocols). Expected output: `bytes: 12 34 56 78`, `back: 0x12345678`, `high byte only: 4278190080`. Cast to `uint32_t` before you shift: the third line is the test for it.
 
@@ -638,9 +638,9 @@ int main(void) {
     return EXIT_SUCCESS;
 }
 ```
-Build: `gcc -std=c17 -Wall -Wextra -Wpedantic -o exercise exercise.c`. Before you edit, it prints zeros.
+Build in `try09`: `gcc -std=c17 -Wall -Wextra -Wpedantic -o exercise exercise.c` (Microsoft: `cl /nologo /std:c17 /W4 /D_CRT_SECURE_NO_WARNINGS /Fe:exercise.exe exercise.c`); run `./exercise` (Windows PowerShell: `.\exercise`). Before you edit, it prints zeros.
 
-**Rung 2, change.** Add a **version 3** of the binary format to the lesson code: a record gets one more byte, `flags` (store 0). Change only the size constants, `score_save_binary`, `score_load_binary` and the check `version != 1 && version != 2`. Keep a copy of the *old* `scorefile.c`, write a version 3 file with the new program and read it with a program built from the old one. Predict the message before you try. (Hint: the file `bad_version.bin` is the model.)
+**Rung 2, change.** Add a **version 3** of the binary format to the lesson code: a record gets one more byte, `flags` (store 0). Steps: (1) in the folder that holds `lesson09`, copy the finished lesson to `lesson09_old` (PowerShell `Copy-Item -Recurse "$HOME/code101/c201/lesson09" "$HOME/code101/c201/lesson09_old"`; macOS/Linux `cp -r "$HOME/code101/c201/lesson09" "$HOME/code101/c201/lesson09_old"`); this copy is the "old reader". (2) In `lesson09`, change only the size constants, `score_save_binary`, `score_load_binary` and the check `version != 1 && version != 2`, and add the line `score_save_binary("scores_v3.bin", scores, count, 3);` in `main.c` after the version 1 save; build and run it once. (3) In `lesson09_old`, add the line `load_and_print("../lesson09/scores_v3.bin", score_load_binary);` before `return EXIT_SUCCESS;` at the end of `main.c`, build, run, and read the last output line. Predict that line before you run it. (Hint: `bad_version.bin` is the model.)
 
 **Rung 3, stretch (no single answer).** The binary loader gives up at the first bad record. Decide whether a game that loses its high-score file because of one corrupt record should (a) refuse the whole file, (b) skip bad records, or (c) restore from a backup. Write down the cost of each in code and in what the user may lose.
 
@@ -660,7 +660,7 @@ static uint32_t get_u32_be(const unsigned char *p) {
     return ((uint32_t)p[0] << 24) | ((uint32_t)p[1] << 16) | ((uint32_t)p[2] << 8) | (uint32_t)p[3];
 }
 ```
-Expected output (not yet run):
+Expected output (typical):
 ```text
 bytes: 12 34 56 78
 back: 0x12345678

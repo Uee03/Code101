@@ -8,14 +8,13 @@ title: "Project: expense tracker"
 time: 90 min
 prerequisites: [101.2.07, 101.2.08, 101.2.09, 101.3.10, 101.3.11]
 versions: { c_standard: "C17", gcc: "any recent version (11 or newer)", cmake: "3.21 or newer", make: "GNU Make 3.81 or newer" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, gcc 16.2.0, CMake 4.3.1
 source: source/c/101-zero-to-hero/phase-3-real-programs/12-expense-tracker/
 assets: []
 ---
 
 # 12. Project: expense tracker
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -48,16 +47,30 @@ It loads `expenses.csv` when it starts, so your data survives between runs.
 ## Before you start
 - Finish lessons 07, 08, 09, 10 and 11 (pointers, structs, headers, memory, files).
 - Time: 90 minutes in two sittings. **Break point: after Step 4** (the two library files exist; you cannot run the program until Step 5).
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
-  course repository https://github.com/Uee03/Code101 under `source/c/101-zero-to-hero/phase-3-real-programs/12-expense-tracker/` (on that page choose **Code, Download ZIP**, or run
-  `git clone https://github.com/Uee03/Code101.git`).
-- [How every lesson works](../../README.md#how-every-lesson-works) and [build and run](../../README.md#build-and-run) have the commands.
-- Working folder: `lesson12`. Recovery: PowerShell `Set-Location "$HOME/code101/c/lesson12"`; macOS/Linux `cd "$HOME/code101/c/lesson12"`.
+- Tools: the C compiler from [lesson 01, Step 2](../phase-1-foundations/01-hello-c.md#step-2-install-a-c-compiler-and-cmake), GNU Make 3.81 or newer (not on Microsoft route B) and CMake 3.21 or newer. Check: `gcc --version` (route B: `cl`), `make --version` (macOS/Linux) or `mingw32-make --version` (Windows route A), and `cmake --version`; each prints a version line, and the `cmake` line must read `cmake version 3.21` or higher. Type all commands in Windows PowerShell (Windows route A), Developer PowerShell for VS (route B), or Terminal (macOS/Linux).
+- Working folder: `lesson12` in `$HOME/code101/c`, created in Step 1.
+- Source pack (optional): `source/c/101-zero-to-hero/phase-3-real-programs/12-expense-tracker/`; see [Get the optional source](../../README.md#get-the-optional-source). Every file is shown in full in this lesson.
 
 ## Steps
 
 ### Step 1. Create the working folder
-Repeat the [working-folder steps](../../README.md#working-folder) with the folder name `lesson12`. Open only `lesson12` in your editor and open a terminal there.
+Windows PowerShell (Developer PowerShell on route B):
+
+**File: terminal (not a saved file)**
+```powershell
+New-Item -ItemType Directory -Force -Path "$HOME/code101/c/lesson12" | Out-Null
+Set-Location "$HOME/code101/c/lesson12"
+```
+
+macOS/Linux:
+
+**File: terminal (not a saved file)**
+```bash
+mkdir -p "$HOME/code101/c/lesson12"
+cd "$HOME/code101/c/lesson12"
+```
+
+Nothing is printed. Check with `Get-Location` (PowerShell) or `pwd` (macOS/Linux): the path ends in `lesson12`. Open only `lesson12` in your editor (**File > Open Folder**). To come back to this folder later, run the same `Set-Location` or `cd` line. Run the program from this folder every time: it reads and writes `expenses.csv` in the folder you are in.
 
 ### Step 2. The design
 - **Money as whole cents.** Decimal numbers cannot store every amount exactly, so we convert the typed amount once into an `int` number of cents (12.50 becomes 1250) and add whole numbers from then on. We print cents as `12.50` again.
@@ -298,21 +311,21 @@ int main(void) {
 Save it.
 
 ### Step 6. Build by hand and try it
-In `lesson12`, gcc or clang:
+In `lesson12`, gcc or clang (Windows route A in PowerShell, macOS, Linux):
 
 **File: terminal (not a saved file)**
 ```text
 gcc -std=c17 -Wall -Wextra -o app main.c expense.c
 ```
 
-Microsoft `cl`:
+Microsoft `cl` (route B, Developer PowerShell for VS):
 
 **File: terminal (not a saved file)**
 ```text
 cl /nologo /std:c17 /W4 /D_CRT_SECURE_NO_WARNINGS /Fe:app.exe main.c expense.c
 ```
 
-Run `./app` (macOS/Linux) or `.\app` (Windows). **Predict first:** after you type the six lines in **Run it**, what will the total be, and what will the file `expenses.csv` contain?
+gcc prints nothing when it works; `cl` prints `main.c` and `expense.c`. Run `./app` (macOS/Linux) or `.\app` (Windows PowerShell). **Predict first:** after you type the six lines in **Run it**, what will the total be, and what will the file `expenses.csv` contain?
 
 ## Run it
 Type these lines, pressing Enter after each:
@@ -327,7 +340,7 @@ total
 quit
 ```
 
-Expected output (not yet run; the lines you type also appear in the terminal, after each `> `):
+Expected output (typical; the lines you type also appear in the terminal; after each `> `):
 
 ```text
 Expense tracker. 0 expense(s) loaded. Type help for commands.
@@ -362,8 +375,8 @@ Expense tracker. 3 expense(s) loaded. Type help for commands.
 
 Try bad input as well: `add food abc` prints the usage line, `add food -5` prints the amount message and `dance` prints `Unknown command: dance (type help)`.
 
-### Build with a Makefile (gcc or clang; Windows MSYS2 uses `mingw32-make`)
-Create `Makefile`. Every command line starts with a **Tab**, not spaces (lesson 09 explains the format). The only differences from lesson 09 are the file names `expense.c` / `expense.o` / `expense.h` in place of `rectangle`.
+### Build with a Makefile (macOS, Linux, Windows route A; Microsoft route B skips this part)
+Create `Makefile` (no extension) in `lesson12`. Every command line starts with a **Tab**, not spaces (lesson 09 explains the format). The only differences from lesson 09 are the file names `expense.c` / `expense.o` / `expense.h` in place of `rectangle`.
 
 **File: `Makefile`**
 ```make
@@ -384,7 +397,7 @@ clean:
 	rm -f app app.exe main.o expense.o
 ```
 
-Run `make` (macOS/Linux) or `mingw32-make` (Windows). Expected output (not yet run):
+Run `make` in `lesson12` on macOS/Linux, or `mingw32-make` on Windows route A. Expected output (typical):
 
 ```text
 gcc -std=c17 -Wall -Wextra -c main.c
@@ -392,8 +405,10 @@ gcc -std=c17 -Wall -Wextra -c expense.c
 gcc -std=c17 -Wall -Wextra -o app main.o expense.o
 ```
 
+Then run `./app` or `.\app` as before.
+
 ### Build with CMake (every operating system)
-**CMake** is a tool that reads a description of your project and writes the build files for whatever compiler you have (a Makefile, a Visual Studio project, ...). Create `CMakeLists.txt`:
+**CMake** is a tool that reads a description of your project and writes the build files for whatever compiler you have (a Makefile, a Visual Studio project, ...). Create `CMakeLists.txt` in `lesson12`:
 
 **File: `CMakeLists.txt`**
 ```cmake
@@ -416,7 +431,7 @@ endif()
 
 Line by line: `cmake_minimum_required` names the oldest CMake that understands the file (C17 needs 3.21). `project(expense_tracker C)` names the project and says it is written in C. The three `set` lines ask for C17 exactly and no compiler-specific extensions. `add_executable(app main.c expense.c)` makes a program called `app` from those two files. The `if(MSVC)` block gives the Microsoft compiler its warning flag and the notice-hiding definition; every other compiler gets `-Wall -Wextra`.
 
-Build in a separate `build` folder so generated files stay out of your source folder. macOS and Linux:
+Build in a separate `build` folder so generated files stay out of your source folder. Run these in `lesson12`. macOS and Linux:
 
 **File: terminal (not a saved file)**
 ```text
@@ -425,7 +440,7 @@ cmake --build build
 ./build/app
 ```
 
-Windows with MSYS2 (PowerShell):
+Windows route A (MSYS2, PowerShell):
 
 **File: terminal (not a saved file)**
 ```text
@@ -434,7 +449,7 @@ cmake --build build
 .\build\app
 ```
 
-Windows with Microsoft (Developer PowerShell for VS):
+Windows route B (Microsoft, Developer PowerShell for VS):
 
 **File: terminal (not a saved file)**
 ```text
@@ -443,7 +458,7 @@ cmake --build build --config Release
 .\build\Release\app.exe
 ```
 
-`-S .` means "the source is here" and `-B build` means "put the build files in `build`". CMake prints a series of configuring and building lines whose exact text depends on your version; it ends without an `error` line when it worked. Start the program from `lesson12` (as shown) so `expenses.csv` is read and written beside your sources. If you switch generator or compiler, delete the `build` folder first (`Remove-Item -Recurse build` in PowerShell, `rm -rf build` in macOS/Linux).
+`-S .` means "the source is here" and `-B build` means "put the build files in `build`". `-G "MinGW Makefiles"` names the generator (the kind of build files) that matches MSYS2; `--config Release` picks the Release build of the Visual Studio generator. CMake prints a series of configuring and building lines whose exact text depends on your version; it ends without an `error` line when it worked, and the program then starts and prints the `Expense tracker. ...` line. Start the program from `lesson12` (as shown) so `expenses.csv` is read and written beside your sources. If you switch generator or compiler, delete the `build` folder first (`Remove-Item -Recurse build` in PowerShell, `rm -rf build` in macOS/Linux).
 
 ## How it works
 1. **Layering.** `main.c` talks to the user and decides what the commands mean; `expense.c` stores and saves. Because `main.c` only includes `expense.h`, you could replace the file format without touching `main.c`.
@@ -454,7 +469,7 @@ cmake --build build --config Release
 6. **Limits to know.** A line longer than 99 characters is read in pieces, so the rest is treated as a new command. Categories are one word. The program saves on `quit` or at the end of input, not if you close the terminal window or press Ctrl+C: keep a copy of data you care about.
 
 ## Try it
-**Guided.** Add a `count` command that prints how many expenses there are, in `try12` (see [exercise folders](../../README.md#exercise-folders)). The starter has the same three files as this lesson: `expense.h` and `expense.c` are identical to Steps 3 and 4. In `main.c` the only difference is one extra comment line in `main`, shown here with its surrounding lines:
+**Guided.** Add a `count` command that prints how many expenses there are, in `try12`, a new folder next to `lesson12` (see [exercise folders](../../README.md#exercise-folders); create it with the commands of Step 1 using `try12`). The starter has the same three files as this lesson: `expense.h` and `expense.c` are identical to Steps 3 and 4, and `main.c` is identical to Step 5 apart from one extra comment line in `main`, shown here with its surrounding lines:
 
 **File: `main.c` (starter, region around the TODO)**
 ```c
@@ -467,7 +482,7 @@ cmake --build build --config Release
             do_add(&list, rest);
 ```
 
-Build with `gcc -std=c17 -Wall -Wextra -o app main.c expense.c` in `try12`. With a fresh folder (no `expenses.csv`) and the input below, aim for the output shown:
+Build with the Step 6 commands in `try12` (gcc: `gcc -std=c17 -Wall -Wextra -o app main.c expense.c`; route B: `cl /nologo /std:c17 /W4 /D_CRT_SECURE_NO_WARNINGS /Fe:app.exe main.c expense.c`). With a fresh folder (no `expenses.csv`) and the input below, aim for the output shown:
 
 **File: keyboard input (not a saved file)**
 ```text

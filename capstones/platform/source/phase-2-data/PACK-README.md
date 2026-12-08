@@ -9,7 +9,7 @@ Postgres 17 in Docker with the Tasks and Teams schema, triggers, stored function
 ## Prerequisites and extraction
 - Docker running in Linux-container mode. Author baseline: Docker 29.9.3, Compose 5.7.0, `postgres:17-alpine`.
 - Host port **5432 must be free**; the Databases track labs use it too. Run one lab at a time.
-- Extract the zip as in phase 1; open `02-database-and-procedures/code` and keep the `exercise` folder beside it.
+- Extract `packs/platform.zip` as in phase 1 (this pack is the folder `platform/phase-2-data/` inside it); open `02-database-and-procedures/code` and keep the `exercise` folder beside it.
 
 ## Run
 **Terminal (PowerShell; folder: `02-database-and-procedures/code`)**
@@ -28,6 +28,3 @@ The passwords are public and fake; never reuse them. `down -v` deletes the data 
 ```powershell
 docker compose -p platform down -v --remove-orphans
 ```
-
-## For maintainers
-`verify.json` requires Docker, copies `.env.example` to `.env` in a temporary copy, starts a `code101-verify-*` project with `--wait` (retried because of image pulls), runs each smoke step once and always removes the project with `down -v --remove-orphans`. `openapi.yaml`, `requirements.txt` and `scripts/check_openapi.py` are unchanged from phase 1 and are in `skip_lesson_check`. No custom image is built, no art is used.

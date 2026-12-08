@@ -1,10 +1,8 @@
 # Python 301 - Phase 2: Performance and concurrency
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
+Three lessons, about 265 minutes including measurements and exercises. Prerequisite: phase 1 and Python 3.14 or newer (install and check steps: [lesson 01, What to install](https://github.com/Uee03/Code101/blob/main/tutorials/python/301-super-hero-to-legendary/phase-1-architecture/01-clean-and-hexagonal-architecture.md#what-to-install)). Lesson 05 lists py-spy 0.4.4 and Docker under [What to install](https://github.com/Uee03/Code101/blob/main/tutorials/python/301-super-hero-to-legendary/phase-2-performance-and-concurrency/05-profiling-and-optimisation.md#what-to-install). Full lessons: https://github.com/Uee03/Code101/tree/main/tutorials/python/301-super-hero-to-legendary/phase-2-performance-and-concurrency . Glossary: https://github.com/Uee03/Code101/blob/main/tutorials/python/GLOSSARY.md . No art is used.
 
-Three lessons, about 265 minutes including measurements and exercises. Prerequisite: phase 1 and Python 3.14 or newer. Full lessons: https://github.com/Uee03/Code101/tree/main/tutorials/python/301-super-hero-to-legendary/phase-2-performance-and-concurrency . Glossary: https://github.com/Uee03/Code101/blob/main/tutorials/python/GLOSSARY.md . No art is used.
-
-Extract first: Windows **Extract All > Extract**, macOS double-click, Linux archive-manager **Extract**. Open the extracted `python-301-phase-2-performance-and-concurrency` folder. Commands state their starting folder; Windows uses `py -3.14`, macOS and Linux `python3.14`. Work in a copy.
+Extract first: Windows **Extract All > Extract**, macOS double-click, Linux archive-manager **Extract**. Open this pack, the folder `python/301-super-hero-to-legendary/phase-2-performance-and-concurrency/` inside the extracted project zip `packs/python.zip` (or the same folder in the repository). Commands state their starting folder; Windows uses `py -3.14`, macOS and Linux `python3.14`. Work in a copy.
 
 | Lesson | Focus | Time |
 |---|---|---|
@@ -54,4 +52,4 @@ docker compose down -v --remove-orphans
 Redis is published on `127.0.0.1:6390` only, with persistence off and a memory limit. Stop and remove the container when you finish.
 
 ## Exercises and phase review
-Copy the chosen `exercise/starter` folder itself and rename the copy `try04`, `try05` or `try06`. Answers are in `exercise/solution`. The phase review is the "Check yourself" set of lesson 06 together with the recap questions of each lesson; the lesson 04 and 05 measurement tables are the evidence you keep. Continue with phase 3 for observability, security and release.
+In your own lesson workspace create a folder `try04`, `try05` or `try06` and copy that lesson's `exercise/starter/exercise.py` into it; run it from there. Answers are in `exercise/solution`. The phase review is the "Check yourself" set of lesson 06 together with the recap questions of each lesson; the lesson 04 and 05 measurement tables are the evidence you keep. Continue with phase 3 for observability, security and release.

@@ -23,9 +23,9 @@ Every restaurant in a city passes the same health inspection: the inspector uses
 
 ## Before you start
 - Chapter 03 done or its pack unzipped. This chapter's `code` folder holds the whole platform project (contract, database, Keycloak, Compose); the new file is `scripts/conformance.py`. Everything else is unchanged from earlier chapters.
-- Docker running; host ports 5432 and 8180 free.
-- Python 3.10+.
-- Source pack: unzip `platform-phase-4-conformance.zip`, open `04-conformance-script/code`.
+- **Docker Desktop running** (check: `docker info --format "{{.ServerVersion}} | {{.OSType}}"` prints `29.9.3 | linux` or newer, ending in `linux`); host ports 5432 and 8180 free (see "Fix a port conflict" in the [README](../../README.md#configure)).
+- **Python 3.10 or newer.** Check: PowerShell `python --version`; macOS and Linux `python3 --version`.
+- **Folder:** unzip `packs/platform.zip` as the README's "Get the code" shows and open `platform/phase-4-conformance/04-conformance-script/code` (in a clone: `capstones/platform/source/phase-4-conformance/04-conformance-script/code`). Keep the `exercise` folder next to it.
 
 ## Steps
 ### Step 1. Compare with chapter 03
@@ -437,7 +437,7 @@ if __name__ == "__main__":
 The order of the list **is** the contract: checks later in the list depend on earlier ones. `RawDescriptionHelpFormatter` keeps the docstring's line breaks in `--help`. The exit code makes the script usable in CI.
 
 #### The `.gitignore` of this chapter (unchanged from chapter 01)
-The conformance script reads your `.env`, so keep it out of Git. The `.gitignore` is the same as in chapter 01, shown again so you can check your copy.
+Your `.env` (copied from `.env.example`) holds the Compose settings. The script itself reads operating-system environment variables, not `.env`. Keep `.env` out of Git: the `.gitignore` is the same as in chapter 01, shown again so you can check your copy.
 
 <details>
 <summary><code>code/.gitignore</code> (same as chapter 01)</summary>
@@ -496,7 +496,11 @@ docker compose -p platform down -v --remove-orphans
 - **Terms.** *Idempotent*: repeating the request has the same effect as sending it once. *Conformance*: matching a specification. *Black-box test*: tests behaviour without looking at the code. *Smoke test*: the quickest check that the whole thing works.
 
 ## Try it
-Starter: `exercise/starter/check_complete_task.py`. Write a 19th check for `POST /v1/tasks/{taskId}/complete` (R-06): read the task id and its current ETag, complete the task with `If-Match`, expect 200, status `done` and a non-empty `completedAt`. Paste your function into `scripts/conformance.py` above `run`, and add `("complete task", check_complete_task)` to the list after `audit log`. It cannot pass until a backend exists, but the file must compile.
+Starter: `exercise/starter/check_complete_task.py` (next to `code`). Write a 19th check for `POST /v1/tasks/{taskId}/complete` (R-06): read the task id and its current ETag, complete the task with `If-Match`, expect 200, status `done` and a non-empty `completedAt`. Steps:
+1. Open the starter and finish its four `TODO` comments inside `check_complete_task`.
+2. Copy your finished function into `code/scripts/conformance.py`, on its own, above the line `def run(name, check):` (part 5).
+3. In the `checks +=` list inside `main`, add the line `("complete task", check_complete_task),` between `("audit log", check_audit_log),` and `("cleanup", check_cleanup),`.
+4. Check the syntax of your starter file (folder: `04-conformance-script/exercise/starter`): `python -m py_compile check_complete_task.py`; no output means success. The function cannot pass until a backend exists, because it calls the API.
 
 <details><summary>Solution</summary>
 
@@ -537,6 +541,7 @@ The `GET` first reads the **current** ETag, because earlier checks changed the t
 | `FAIL  keycloak discovery: Remote end closed connection without response` | Keycloak is not ready yet. | Wait for `docker compose -p platform up -d --wait` to finish. |
 | `FAIL  postgres reachable: [WinError 10061] No connection could be made because the target machine actively refused it` | Postgres is not running or `POSTGRES_PORT` differs. | Start the stack; on macOS and Linux the same cause shows `Connection refused`. |
 | API checks fail with `needs the result of an earlier check (team)` | `create team` failed first. | Read the first FAIL line, not the later ones. |
+| `FAIL  health: <urlopen error [WinError 10061] ...>` (typical; macOS and Linux say `Connection refused`) | You ran the script without `--infra-only` and no backend listens on port 8000 yet. | Add `--infra-only`, or start a backend capstone first. |
 | `403` where `201` is expected in `create team` | The token is bob's, or the backend checks the wrong claim. | `create team` uses alice; confirm the backend reads `realm_access.roles`. |
 
 ## Best practice

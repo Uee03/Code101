@@ -1,0 +1,55 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="p10-modules" name="06 Modules">
+    <mxGraphModel dx="1000" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1100" pageHeight="640" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="bwarch" value="apps\bwarch&lt;br&gt;(window, wiring)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="sdl3" value="SDL3&lt;br&gt;(vcpkg)" style="rounded=1;dashed=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="220" y="40" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="bwa" value="apps\bwa&lt;br&gt;(CLI)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="580" y="40" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="bw_watcher" value="bw_watcher&lt;br&gt;(settle, rules, mover, journal)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="40" y="160" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="bw_archive" value="bw_archive&lt;br&gt;(writer, reader, verify, extract)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="400" y="160" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="bw_plat" value="bw_plat&lt;br&gt;(plat_* interface)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1">
+          <mxGeometry x="220" y="280" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="bw_base" value="bw_base&lt;br&gt;(status, CRC, allocators)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="220" y="400" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="legend" value="Legend: arrows point at the module that is used; dependencies only point down. Blue = programs; yellow = libraries above the platform layer; red = platform boundary; green = base; dashed grey = external library. Each test program links one module." style="text;html=1;align=left;verticalAlign=top;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="40" y="500" width="680" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="e1" value="uses" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="bwarch" target="bw_watcher" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" value="links" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="bwarch" target="sdl3" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" value="uses" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="bwa" target="bw_archive" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e4" value="packs with" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="bw_watcher" target="bw_archive" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e5" value="uses" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="bw_watcher" target="bw_plat" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e6" value="uses" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="bw_archive" target="bw_plat" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e7" value="uses" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="bw_plat" target="bw_base" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

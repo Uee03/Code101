@@ -15,9 +15,10 @@ Plain-language definitions for C# 101. Lesson links point to the first introduct
 | SDK | Software development kit: tools for building apps, including the runtime. | [01](101-zero-to-hero/phase-1-foundations/01-hello-csharp.md) |
 | Runtime | Software that executes built .NET applications. | [01](101-zero-to-hero/phase-1-foundations/01-hello-csharp.md) |
 | PATH | The list of folders searched for commands. | [01](101-zero-to-hero/phase-1-foundations/01-hello-csharp.md) |
+| winget | The Windows Package Manager, a command-line program that installs software. | [01](101-zero-to-hero/phase-1-foundations/01-hello-csharp.md) |
 | STS | Standard-term support, the supported release category chosen here. | [01](101-zero-to-hero/phase-1-foundations/01-hello-csharp.md) |
 | Editor | A tool for editing plain-text source files. | [01](101-zero-to-hero/phase-1-foundations/01-hello-csharp.md) |
-| Extension | An editor add-on, such as C# Dev Kit. | [01](101-zero-to-hero/phase-1-foundations/01-hello-csharp.md) |
+| Extension | An editor add-on, such as the Microsoft C# extension. | [01](101-zero-to-hero/phase-1-foundations/01-hello-csharp.md) |
 | Source file | The editable instructions, such as Program.cs. | [01](101-zero-to-hero/phase-1-foundations/01-hello-csharp.md) |
 | Project manifest | The .csproj file describing build settings. | [01](101-zero-to-hero/phase-1-foundations/01-hello-csharp.md) |
 | XML | Extensible Markup Language; settings structured with named tags. | [01](101-zero-to-hero/phase-1-foundations/01-hello-csharp.md) |
@@ -139,8 +140,6 @@ Plain-language definitions for C# 101. Lesson links point to the first introduct
 | Self-check | A small internal check of an expected behaviour. | [12](101-zero-to-hero/phase-3-real-programs/12-expense-tracker.md) |
 | Assertion | A condition that fails visibly if false. | [12](101-zero-to-hero/phase-3-real-programs/12-expense-tracker.md) |
 | Round trip | Converting a value to another representation and back. | [12](101-zero-to-hero/phase-3-real-programs/12-expense-tracker.md) |
-| Accumulator | A variable updated repeatedly to collect a total. | [12](101-zero-to-hero/phase-3-real-programs/12-expense-tracker.md) |
-| Serialization | Converting values into a stored text form, CSV here. | [12](101-zero-to-hero/phase-3-real-programs/12-expense-tracker.md) |
 | throw | Explicitly signal an exception. | [12](101-zero-to-hero/phase-3-real-programs/12-expense-tracker.md) |
 | IOException | An exception reporting an input/output failure. | [12](101-zero-to-hero/phase-3-real-programs/12-expense-tracker.md) |
 | UnauthorizedAccessException | An exception reporting a denied file or folder operation. | [12](101-zero-to-hero/phase-3-real-programs/12-expense-tracker.md) |
@@ -227,6 +226,10 @@ Terms first introduced in C# 201 (Hero to Super Hero). Lesson links use the form
 | Multi-stage build | A Dockerfile with several `FROM` stages so only the final, small stage is shipped. | [201-11](201-hero-to-super-hero/phase-4-security-and-quality/11-testing-and-notes-api.md) |
 | Non-root container | A container whose process runs as an unprivileged user. | [201-11](201-hero-to-super-hero/phase-4-security-and-quality/11-testing-and-notes-api.md) |
 | Composition root | The one place (usually `Program.cs`) that decides which implementation each interface gets. | [201-11](201-hero-to-super-hero/phase-4-security-and-quality/11-testing-and-notes-api.md) |
+| Foreign key | A column that holds the id of a row in another table, so the database can enforce the relationship (a note's `NotebookId`). | [201-08](201-hero-to-super-hero/phase-3-data/08-ef-core-and-postgres.md) |
+| Insecure direct object reference | A bug where a caller can read or change another user's record by sending its id, because the code never checks who owns it. | [201-10](201-hero-to-super-hero/phase-4-security-and-quality/10-jwt-authentication-and-authorization.md) |
+| Seam | A place where one part can be replaced by another without editing the code around it, usually an interface (`INoteRepository`). | [201-11](201-hero-to-super-hero/phase-4-security-and-quality/11-testing-and-notes-api.md) |
+| Mock | A generated test object that records which calls it received; a fake, by contrast, has working behaviour. | [201-11](201-hero-to-super-hero/phase-4-security-and-quality/11-testing-and-notes-api.md) |
 
 ## C# 301 terms
 

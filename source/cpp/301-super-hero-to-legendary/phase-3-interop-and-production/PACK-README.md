@@ -1,6 +1,6 @@
 # C++ 301, Phase 3: Interop and Production
 
-**Written (not run).** The code, the expected output and the library facts of these lessons were prepared by reading the code and the official documentation. Nothing has been compiled or executed yet. If a result differs, trust your tool's real output and report it.
+**Verification.** The Windows steps of every lab of this phase (plain builds, the host, the Python script, the install and CPack steps) were run on Windows 11 (MSVC 19.52, CMake 4.3.1) on 2026-12-06; the live record is `docs/VERIFY-STATUS.md` in the repository. The MSVC `/analyze` recipe is the one of the desktop-cpp capstone. clang-tidy, libFuzzer, the hardening-flag checks on Linux and all Linux and macOS commands were not run. If a result differs on your machine, trust your tool's real output.
 
 Source pack for lessons 07 to 09 of **C++ 301 (Super Hero to Legendary)**: the C ABI, shared libraries and plugins; enforcement, hardening and fuzzing; packaging and the production review.
 The optional source is also available at https://github.com/Uee03/Code101 under `source/cpp/301-super-hero-to-legendary/phase-3-interop-and-production/` (**Code > Download ZIP**, then extract the repository). Every file needed is shown in the lessons.
@@ -34,7 +34,8 @@ To do an exercise, copy the `starter` folder and rename it `try07`, `try08` or `
 
 ## Needs
 
-- A C++20 compiler (Visual Studio 2022 or newer, GCC 11+, Clang 14+), CMake 3.28 or newer; Python (lesson 07); Clang and clang-tidy for the Linux-only parts of lesson 08.
+- A C++20 compiler (Visual Studio 2022 or newer, GCC 11+, Clang 14+) and CMake 3.28 or newer, both from C++ 101 lesson 01.
+- Lesson 07: Python 3.8 or newer, 64-bit (`python --version`). Lesson 08: clang-tidy 18 or newer, Clang with libFuzzer and Ninja on Linux, macOS or Ubuntu in WSL 2 (install and check commands in the lesson's "Before you start"). Lesson 09: nothing besides CMake (`cmake --install` and `cpack` come with it).
 - Complete C++ 201 first, and lesson 04 to 06 of this level for context; the glossary is `tutorials/cpp/GLOSSARY.md`.
 
 ## Limits
@@ -42,4 +43,3 @@ To do an exercise, copy the `starter` folder and rename it `try07`, `try08` or `
 Loading code at run time, installing, signing and fuzzing have security consequences: the lessons explain them, and only the commands marked as run on Windows have a chance to run there. Nothing in this pack starts a server or a container.
 
 Lesson text: `tutorials/cpp/301-super-hero-to-legendary/phase-3-interop-and-production/` in the repository.
-Status: written, not yet run.

@@ -47,14 +47,4 @@ This confirms Markdown/source/output parity and JSON parsing only. It does not v
 - No compiler diagnostics are fabricated. Variable logs/headers/progress are described as expected, not captured. No art or credentials are shipped.
 
 ## Packaging
-Ran `python scripts\build_packs.py rust-201` after the clean static gate. Actual output:
-
-```text
-built rust-201-phase-1-core-skills.zip (41 files)
-built rust-201-phase-2-async-and-web.zip (27 files)
-built rust-201-phase-3-data-and-security.zip (39 files)
-built rust-201-phase-4-quality-and-ship.zip (45 files)
-built rust-201-all.zip (4 phases)
-```
-
-Five generated archives are under dist/packs, the explicitly allowed output exception. Packaging only copied/compressed source files: no Rust compilation, feature test, server or Docker action ran. No ZIP integrity test or other extra check was run under the restricted verification scope.
+`python scripts\build_packs.py rust` now builds the one project zip `packs\rust.zip` (the 201 packs are `rust/201-hero-to-super-hero/phase-1-core-skills`, `phase-2-async-and-web`, `phase-3-data-and-security` and `phase-4-quality-and-ship` inside it); the earlier per-phase and `-all` zips were removed on 2026-12-08. Packaging only copied/compressed source files: no Rust compilation, feature test, server or Docker action ran. No ZIP integrity test or other extra check was run under the restricted verification scope.

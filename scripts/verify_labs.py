@@ -46,6 +46,8 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from verify_state import record_result, write_report  # noqa: E402
+import verify_docker as vd  # noqa: E402
 ROOT = Path(__file__).resolve().parent.parent
 SOURCE = ROOT / "source"
 WORK_BASE = ROOT / ".scratch-verify"  # git-ignored (.scratch*/)
@@ -57,6 +59,8 @@ TEXT_EXT = {".py", ".cs", ".c", ".h", ".cpp", ".hpp", ".go", ".rs", ".ts", ".tsx
 TEXT_NAMES = {"Dockerfile", "Makefile", "Caddyfile", ".gitignore", ".dockerignore", ".editorconfig", ".gitattributes", ".env.example", "Jenkinsfile", "Containerfile"}
 IGNORE_DIRS = {"__pycache__", "node_modules", "bin", "obj", ".venv", ".pytest_cache", ".mypy_cache", "target", ".angular", ".gradle", ".dart_tool"}
 STATIC_ONLY = False
+DOCKER_MODE = False       # --docker: run SDK steps of a service capstone inside its tools container
+ACTIVE_TOOLCHAIN = None   # the vd.Toolchain of the lab that is running in Docker mode
 # Tool output that differs by tool state but means the same thing: Dart prints "Changed N dependencies!" when
 # `flutter pub get` changed something (the first run) and "Got dependencies!" when nothing changed.
 OUTPUT_ALIASES = {"Got dependencies!": [r"Changed \d+ dependencies!"]}
@@ -166,10 +170,39 @@ def lesson_markdown(lesson: Path) -> Path | None:
     return None
 
 
+GRADLE_WRAPPER_SOURCE = ROOT / "scripts" / "gradle-wrapper"
+GRADLE_WRAPPER_FILES = ("gradlew", "gradlew.bat", "gradle/wrapper/gradle-wrapper.jar")
+
+
+def is_gradle_output(path: Path, root: Path) -> bool:
+    """True for a Gradle `build/` folder (the folder next to a build.gradle[.kts]) left behind by an earlier run."""
+    for parent in path.relative_to(root).parents:
+        if parent.name == "build" and any((root / parent.parent / n).exists() for n in ("build.gradle.kts", "build.gradle")):
+            return True
+    return False
+
+
 def copy_clean(lesson: Path, dest: Path) -> None:
-    def ignore(_dir: str, names: list[str]) -> set[str]:
-        return {n for n in names if n in IGNORE_DIRS}
+    def ignore(directory: str, names: list[str]) -> set[str]:
+        skipped = {n for n in names if n in IGNORE_DIRS}
+        if "build" in names and ({"build.gradle.kts", "build.gradle"} & set(names)):
+            skipped.add("build")
+        return skipped
     shutil.copytree(lesson, dest, ignore=ignore)
+    # Shell scripts run in Linux containers: a CRLF checkout (Git for Windows with core.autocrlf) breaks them.
+    for script in dest.rglob("*.sh"):
+        data = script.read_bytes()
+        if b"\r\n" in data:
+            script.write_bytes(data.replace(b"\r\n", b"\n"))
+    # Android Studio creates the Gradle wrapper for learners, so lessons do not ship gradlew or its jar.
+    # Lend the verifier a copy from scripts/gradle-wrapper; the lesson's own gradle-wrapper.properties still chooses the Gradle version.
+    code = dest / "code"
+    if (code / "gradle" / "wrapper" / "gradle-wrapper.properties").exists() and not (code / "gradlew.bat").exists():
+        for name in GRADLE_WRAPPER_FILES:
+            source = GRADLE_WRAPPER_SOURCE / name
+            if source.exists():
+                (code / name).parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(source, code / name)
     # Steps that overlay exercise/solution onto code/ copy files with their old modification times (copytree, copy_directory),
     # and build tools then think nothing changed and reuse the old build. A future time makes the overlaid files look newer.
     future = time.time() + 3600
@@ -200,12 +233,41 @@ def run_step_once(step: dict, workdir: Path, background: list[subprocess.Popen])
     # a variable in the environment overrides the lesson's own .env file in Docker Compose.
     for leaked in ("POSTGRES_PORT", "POSTGRES_USER", "POSTGRES_PASSWORD", "POSTGRES_DB", "COMPOSE_PROJECT_NAME", "COMPOSE_FILE"):
         env.pop(leaked, None)
+    # Also drop every variable the lesson itself defines in an .env.example (for example COMPOSE_PORT_HTTP), so its own file wins.
+    for example in {workdir / "code" / ".env.example", cwd / ".env.example"}:
+        if example.is_file():
+            for line in example.read_text(encoding="utf-8", errors="replace").splitlines():
+                key = line.split("=", 1)[0].strip()
+                if "=" in line and key and not key.startswith("#"):
+                    env.pop(key, None)
+    if "ANDROID_HOME" not in env and "ANDROID_SDK_ROOT" not in env:
+        # Android Studio's default SDK folder; Gradle cannot find it by itself without local.properties or this variable.
+        for candidate in (Path(os.environ.get("LOCALAPPDATA", "")) / "Android" / "Sdk", Path.home() / "Library" / "Android" / "sdk",
+                          Path.home() / "Android" / "Sdk"):
+            if candidate.is_dir():
+                env["ANDROID_HOME"] = str(candidate)
+                break
     if os.name == "nt" and "PUB_CACHE" not in env:
         # Kotlin's incremental compiler fails ("Could not close incremental caches") when a Flutter plugin's sources (the pub cache,
         # on C: by default) and the project are on different drives. Keep the cache on the same drive as this repository.
         env["PUB_CACHE"] = str(ROOT / ".tools" / "pub-cache")
     name = step.get("name", cmd)
-    if step.get("bg"):
+    toolchain = ACTIVE_TOOLCHAIN
+    argv: list[str] | None = None
+    if toolchain is not None and toolchain.routes(step, step["cmd"]):
+        project = project_name(workdir)
+        if step.get("bg"):
+            logname = f"bg-{len(background)}-{re.sub(r'[^a-z0-9]+', '-', name.lower())}.log"
+            started = subprocess.run(toolchain.argv(step["cmd"], step.get("cwd", "."), project, detach_log=f"/work/{logname}"),
+                                     capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120, env=toolchain.env)
+            background.append(None)  # keeps the bg-N numbering; the process lives and dies with the tools container
+            if started.returncode != 0:
+                return [f"{name}: could not start in the tools container\n{started.stderr.strip()}"]
+            time.sleep(step.get("wait", 2))
+            return []
+        argv = toolchain.argv(step["cmd"], step.get("cwd", "."), project)
+        env = toolchain.env
+    if argv is None and step.get("bg"):
         # Output goes to a log next to the work folder so a later failed step can show why the server did not answer.
         log = open(workdir.parent / f"bg-{len(background)}-{re.sub(r'[^a-z0-9]+', '-', name.lower())}.log", "wb")
         proc = subprocess.Popen(cmd, cwd=cwd, shell=True, env=env, stdout=log, stderr=subprocess.STDOUT,
@@ -215,19 +277,21 @@ def run_step_once(step: dict, workdir: Path, background: list[subprocess.Popen])
         time.sleep(step.get("wait", 2))
         return [f"{name}: background process exited early with code {proc.returncode}"] if proc.poll() is not None else []
     try:
-        proc = subprocess.run(cmd, cwd=cwd, shell=True, input=step.get("stdin", ""), capture_output=True,
-                              text=True, encoding="utf-8", errors="replace", timeout=step.get("timeout", 180), env=env)
+        proc = subprocess.run(argv if argv is not None else cmd, cwd=None if argv is not None else cwd, shell=argv is None,
+                              input=step.get("stdin", ""), capture_output=True, text=True, encoding="utf-8", errors="replace",
+                              timeout=step.get("timeout", 180), env=env)
     except subprocess.TimeoutExpired:
         return [f"{name}: timed out"]
     out = norm(proc.stdout)
+    both = out + "\n" + norm(proc.stderr)  # steps that expect a failure (a refused DROP, a 4xx from curl -f) print their message on stderr
     expected_exit = step.get("expect_exit", 0)
     if proc.returncode != expected_exit:
         errors.append(f"{name}: exit {proc.returncode}, expected {expected_exit}\n--- stdout\n{out}\n--- stderr\n{norm(proc.stderr)}")
     if "expect_stdout" in step and out != norm(step["expect_stdout"]):
         errors.append(f"{name}: stdout differs\n--- expected\n{norm(step['expect_stdout'])}\n--- actual\n{out}")
     for frag in step.get("expect_contains", []):
-        if frag not in out and not any(re.search(alt, out) for alt in OUTPUT_ALIASES.get(frag, [])):
-            errors.append(f"{name}: output missing {frag!r}")
+        if frag not in both and not any(re.search(alt, both) for alt in OUTPUT_ALIASES.get(frag, [])):
+            errors.append(f"{name}: output missing {frag!r}\n--- stdout\n{out[-600:]}\n--- stderr\n{norm(proc.stderr)[-600:]}")
     return errors
 
 
@@ -261,7 +325,7 @@ def check_lesson_text(lesson: Path, spec: dict, steps: list[dict]) -> list[str]:
     if code_dir.exists():
         for f in sorted(code_dir.rglob("*")):
             rel = f.relative_to(lesson).as_posix()
-            if not f.is_file() or rel in skip or IGNORE_DIRS & set(f.parts):
+            if not f.is_file() or rel in skip or IGNORE_DIRS & set(f.parts) or is_gradle_output(f, lesson):
                 continue
             if f.suffix.lower() not in TEXT_EXT and f.name not in TEXT_NAMES:
                 continue
@@ -289,13 +353,29 @@ def port_holder(port: int) -> str:
     return "another program"
 
 
+def capstone_dir(lesson: Path) -> Path:
+    """capstones/<name>/source/<phase>/<NN-slug> -> capstones/<name>"""
+    parts = lesson.resolve().relative_to(ROOT).parts
+    return ROOT / parts[0] / parts[1]
+
+
 def verify(lesson: Path) -> tuple[str, list[str]]:
     spec = json.loads((lesson / "verify.json").read_text(encoding="utf-8"))
     if STATIC_ONLY:
         # No execution: only check that lesson text contains the code files and expected outputs.
         errors = check_lesson_text(lesson, spec, spec.get("steps", []))
         return ("FAIL" if errors else "STATIC"), errors
+    if DOCKER_MODE:
+        parts = lesson.resolve().relative_to(ROOT).parts
+        if parts[0] != "capstones" or not vd.Toolchain.exists(capstone_dir(lesson)):
+            return "UNVERIFIED", ["no Docker toolchain for this lab (capstones/<name>/toolchain/); --docker covers the service capstones"]
+        if not vd.available():
+            return "UNVERIFIED", ["Docker is not running"]
+    if "docker" in spec.get("requires", []) and not vd.ensure_engine():
+        return "UNVERIFIED", ["the Docker engine is not running and Docker Desktop could not be started; start it and run this lesson again"]
     for tool in spec.get("requires", []):
+        if DOCKER_MODE and tool in ("dotnet", "go", "cargo", "node", "npm", "npx", "deno", "git", "python", "supabase"):
+            continue  # provided by the tools container
         if tool != "python" and shutil.which(tool) is None and not install_missing_tool(tool):
             return "UNVERIFIED", [f"tool not installed: {tool}"]
     for port in spec.get("ports", []):
@@ -324,20 +404,32 @@ def _verify_locked(lesson: Path, spec: dict) -> tuple[str, list[str]]:
     try:
         work = run_dir / lesson.name
         copy_clean(lesson, work)
+        global ACTIVE_TOOLCHAIN
+        toolchain = None
+        if DOCKER_MODE:
+            toolchain = vd.Toolchain(capstone_dir(lesson), work, project_name(work), spec["steps"])
+            start_errors = toolchain.up()
+            errors += start_errors
+            ACTIVE_TOOLCHAIN = toolchain if not start_errors else None
         try:
-            for step in spec["steps"]:
-                errors += run_step(step, work, background)
+            if not errors:
+                for step in spec["steps"]:
+                    errors += run_step(step, work, background)
         finally:
             for proc in background:
-                kill_tree(proc)
+                if proc is not None:
+                    kill_tree(proc)
             if errors:
-                for log in sorted(run_dir.glob("bg-*.log")):
+                for log in sorted(list(run_dir.glob("bg-*.log")) + list(work.glob("bg-*.log"))):
                     tail = log.read_text(encoding="utf-8", errors="replace").strip().splitlines()[-15:]
                     errors.append(f"background output {log.name}:\n" + "\n".join(tail))
             for step in spec.get("cleanup", []):
                 cleanup_errors = run_step(step, work, background)
                 if cleanup_errors:
                     errors += [f"CLEANUP FAILED: {e}" for e in cleanup_errors]
+            if toolchain is not None:
+                ACTIVE_TOOLCHAIN = None
+                toolchain.down()
     finally:
         shutil.rmtree(run_dir, ignore_errors=True)
     errors += check_lesson_text(lesson, spec, spec["steps"])
@@ -345,22 +437,46 @@ def _verify_locked(lesson: Path, spec: dict) -> tuple[str, list[str]]:
 
 
 def main() -> int:
-    global STATIC_ONLY
+    global STATIC_ONLY, DOCKER_MODE
     refresh_windows_path()
     add_project_tools_to_path()
-    args = [a for a in sys.argv[1:] if a != "--static"]
+    flags = {"--static", "--docker", "--keep-images"}
+    args = [a for a in sys.argv[1:] if a not in flags]
     STATIC_ONLY = "--static" in sys.argv[1:]
+    DOCKER_MODE = "--docker" in sys.argv[1:]
+    keep_images = "--keep-images" in sys.argv[1:]
     lessons = find_lessons(args)
     if not lessons:
         print("no lessons with verify.json found")
         return 1
     counts = {"PASS": 0, "STATIC": 0, "FAIL": 0, "UNVERIFIED": 0}
-    for lesson in lessons:
-        status, errors = verify(lesson)
-        counts[status] += 1
-        print(f"[{status:10}] {lesson.relative_to(ROOT).as_posix()}")
-        for e in errors:
-            print("    - " + e.replace("\n", "\n      "))
+    cleanup = not STATIC_ONLY and vd.available()
+    images_before: set[str] = set()
+    if cleanup:
+        images_before = vd.snapshot_images()
+        vd.sweep()  # leftovers of an interrupted run (stopped containers, their volumes and networks)
+    try:
+        for lesson in lessons:
+            status, errors = verify(lesson)
+            counts[status] += 1
+            print(f"[{status:10}] {lesson.relative_to(ROOT).as_posix()}" + ("  (docker mode)" if DOCKER_MODE else ""))
+            for e in errors:
+                print("    - " + e.replace("\n", "\n      "))
+            if not STATIC_ONLY:
+                record_result(lesson, status, errors, mode="docker" if DOCKER_MODE else "host")
+    finally:
+        if cleanup:
+            vd.sweep()
+            if not keep_images:
+                removed = vd.remove_new_images(images_before)
+                print(f"\nDocker cleanup: removed {removed} image(s) pulled or built by this run and the build cache (--keep-images to keep them)")
+        if not STATIC_ONLY:
+            try:
+                totals = write_report()
+                print(f"\nRecorded in docs/verify-results.json; report: docs/VERIFY-STATUS.md "
+                      f"({totals['pass'] + totals['stale']} passed, {totals['fail']} failing, {totals['none']} never run, across all lessons)")
+            except Exception as exc:
+                print(f"\n(could not write docs/VERIFY-STATUS.md: {exc})")
     print(f"\n{counts['PASS']} passed, {counts['STATIC']} static-checked (not run), {counts['FAIL']} failed, {counts['UNVERIFIED']} unverified (missing tools)")
     return 1 if counts["FAIL"] else 0
 

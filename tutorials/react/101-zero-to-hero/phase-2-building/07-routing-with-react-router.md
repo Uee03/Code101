@@ -8,14 +8,13 @@ title: "Routing with React Router"
 time: 75 min
 prerequisites: [react.101.2.06]
 versions: { node: "26.13.1", npm: "11.20.0", react: "19.3.1", vite: "8.3.8", typescript: "5.9.3", react-router: "8.5.2" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Node 26.13.1 (run by the maintainer)
 source: source/react/101-zero-to-hero/phase-2-building/07-routing-with-react-router/
 assets: []
 ---
 
 # 07. Routing with React Router
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 - explain what a single-page app is and what a router does;
@@ -35,10 +34,8 @@ Three screens: the book list at `/`, a detail page for one book at `/books/1`, `
 
 ## Before you start
 - Time: 75 minutes. Project `react-app` after lesson 06.
-- Stop the dev server (Ctrl+C in its terminal) before Step 1.
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
-  course repository https://github.com/Uee03/Code101 under `source/react/101-zero-to-hero/phase-2-building/07-routing-with-react-router/` (on that page choose **Code, Download ZIP**, or run
-  `git clone https://github.com/Uee03/Code101.git`).
+- Stop the dev server (click in its terminal, press Ctrl+C) before Step 1. Step 1 installs a package, and you start the server again in Run it.
+- Source pack (optional): every file is shown in full, see [How to get the source](../../README.md#how-to-get-the-source-optional). This lesson's folder is `source/react/101-zero-to-hero/phase-2-building/07-routing-with-react-router/`.
 - Unchanged: `vite.config.ts`, the three `tsconfig` files, `index.html`, `.gitignore`, `public/books.json`, `books.ts`, `Header.tsx`, `Footer.tsx`, `Panel.tsx`, `AddBookForm.tsx`, `Counter.tsx` and `BookList.tsx`.
 
 ## Steps

@@ -1,0 +1,88 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="data-model" name="Data model of the platform database">
+    <mxGraphModel dx="1000" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="840" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="teams" value="teams" style="swimlane;fontStyle=1;startSize=26;fillColor=#dae8fc;strokeColor=#6c8ebf;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="280" height="160" as="geometry"/>
+        </mxCell>
+        <mxCell id="teams-c" value="PK id: uuid&lt;br&gt;name: text, unique (lower)&lt;br&gt;description: text&lt;br&gt;FK created_by: uuid (users)&lt;br&gt;version: integer&lt;br&gt;created_at, updated_at" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;" vertex="1" parent="teams">
+          <mxGeometry y="26" width="280" height="134" as="geometry"/>
+        </mxCell>
+        <mxCell id="projects" value="projects" style="swimlane;fontStyle=1;startSize=26;fillColor=#dae8fc;strokeColor=#6c8ebf;html=1;" vertex="1" parent="1">
+          <mxGeometry x="380" y="40" width="280" height="194" as="geometry"/>
+        </mxCell>
+        <mxCell id="projects-c" value="PK id: uuid&lt;br&gt;FK team_id: uuid&lt;br&gt;key: text, unique per team&lt;br&gt;name: text&lt;br&gt;description: text&lt;br&gt;archived: boolean&lt;br&gt;FK created_by: uuid (users)&lt;br&gt;version: integer&lt;br&gt;created_at, updated_at" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;" vertex="1" parent="projects">
+          <mxGeometry y="26" width="280" height="168" as="geometry"/>
+        </mxCell>
+        <mxCell id="tasks" value="tasks" style="swimlane;fontStyle=1;startSize=26;fillColor=#dae8fc;strokeColor=#6c8ebf;html=1;" vertex="1" parent="1">
+          <mxGeometry x="720" y="40" width="280" height="238" as="geometry"/>
+        </mxCell>
+        <mxCell id="tasks-c" value="PK id: uuid&lt;br&gt;FK project_id: uuid&lt;br&gt;title: text&lt;br&gt;description: text&lt;br&gt;status: text (5 values)&lt;br&gt;priority: text (4 values)&lt;br&gt;FK assignee_id: uuid, null&lt;br&gt;due_date: date, null&lt;br&gt;completed_at: timestamptz, null&lt;br&gt;FK created_by: uuid (users)&lt;br&gt;version: integer&lt;br&gt;created_at, updated_at" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;" vertex="1" parent="tasks">
+          <mxGeometry y="26" width="280" height="212" as="geometry"/>
+        </mxCell>
+        <mxCell id="comments" value="comments" style="swimlane;fontStyle=1;startSize=26;fillColor=#dae8fc;strokeColor=#6c8ebf;html=1;" vertex="1" parent="1">
+          <mxGeometry x="1060" y="40" width="280" height="119" as="geometry"/>
+        </mxCell>
+        <mxCell id="comments-c" value="PK id: uuid&lt;br&gt;FK task_id: uuid&lt;br&gt;FK author_id: uuid (users)&lt;br&gt;body: text&lt;br&gt;created_at" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;" vertex="1" parent="comments">
+          <mxGeometry y="26" width="280" height="93" as="geometry"/>
+        </mxCell>
+        <mxCell id="members" value="team_members" style="swimlane;fontStyle=1;startSize=26;fillColor=#dae8fc;strokeColor=#6c8ebf;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="340" width="280" height="102" as="geometry"/>
+        </mxCell>
+        <mxCell id="members-c" value="PK, FK team_id: uuid&lt;br&gt;PK, FK user_id: uuid&lt;br&gt;role: lead or member&lt;br&gt;joined_at: timestamptz" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;" vertex="1" parent="members">
+          <mxGeometry y="26" width="280" height="76" as="geometry"/>
+        </mxCell>
+        <mxCell id="users" value="users" style="swimlane;fontStyle=1;startSize=26;fillColor=#dae8fc;strokeColor=#6c8ebf;html=1;" vertex="1" parent="1">
+          <mxGeometry x="720" y="340" width="280" height="136" as="geometry"/>
+        </mxCell>
+        <mxCell id="users-c" value="PK id: uuid (= Keycloak sub)&lt;br&gt;username: text, unique (lower)&lt;br&gt;email: text, unique (lower)&lt;br&gt;display_name: text&lt;br&gt;created_at, updated_at" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;" vertex="1" parent="users">
+          <mxGeometry y="26" width="280" height="110" as="geometry"/>
+        </mxCell>
+        <mxCell id="audit" value="audit_log (written by triggers)" style="swimlane;fontStyle=1;startSize=26;fillColor=#fff2cc;strokeColor=#d6b656;html=1;" vertex="1" parent="1">
+          <mxGeometry x="1060" y="340" width="280" height="152" as="geometry"/>
+        </mxCell>
+        <mxCell id="audit-c" value="PK id: bigint (identity)&lt;br&gt;occurred_at: timestamptz&lt;br&gt;actor_id: uuid (no FK)&lt;br&gt;action: create, update, delete&lt;br&gt;entity_type: text&lt;br&gt;entity_id: uuid&lt;br&gt;details: jsonb" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;" vertex="1" parent="audit">
+          <mxGeometry y="26" width="280" height="126" as="geometry"/>
+        </mxCell>
+        <mxCell id="idem" value="idempotency_keys" style="swimlane;fontStyle=1;startSize=26;fillColor=#fff2cc;strokeColor=#d6b656;html=1;" vertex="1" parent="1">
+          <mxGeometry x="720" y="560" width="280" height="136" as="geometry"/>
+        </mxCell>
+        <mxCell id="idem-c" value="PK user_id: uuid (no FK)&lt;br&gt;PK key: text, 8 to 128 characters&lt;br&gt;request_hash: text&lt;br&gt;status_code: integer, null&lt;br&gt;response_body: jsonb, null&lt;br&gt;created_at, expires_at" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;" vertex="1" parent="idem">
+          <mxGeometry y="26" width="280" height="110" as="geometry"/>
+        </mxCell>
+        <mxCell id="legend" value="Blue: tables the API reads and writes. Yellow: audit_log is written only by triggers and idempotency_keys only by run_idempotent. Solid line: foreign key, the crow's foot is the many side. Dashed line: a plain uuid column with no foreign key. teams.created_by and projects.created_by also reference users (lines not drawn)." style="text;whiteSpace=wrap;html=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="40" y="500" width="600" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="e1" value="team_id" style="edgeStyle=entityRelationEdgeStyle;startArrow=ERmany;endArrow=ERone;html=1;" edge="1" source="projects" target="teams" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" value="project_id" style="edgeStyle=entityRelationEdgeStyle;startArrow=ERmany;endArrow=ERone;html=1;" edge="1" source="tasks" target="projects" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" value="task_id" style="edgeStyle=entityRelationEdgeStyle;startArrow=ERmany;endArrow=ERone;html=1;" edge="1" source="comments" target="tasks" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e4" value="team_id" style="edgeStyle=entityRelationEdgeStyle;startArrow=ERmany;endArrow=ERone;html=1;" edge="1" source="members" target="teams" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e5" value="user_id" style="edgeStyle=entityRelationEdgeStyle;startArrow=ERmany;endArrow=ERone;html=1;" edge="1" source="members" target="users" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e6" value="assignee_id, created_by" style="edgeStyle=entityRelationEdgeStyle;startArrow=ERmany;endArrow=ERone;html=1;" edge="1" source="tasks" target="users" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e7" value="author_id" style="edgeStyle=entityRelationEdgeStyle;startArrow=ERmany;endArrow=ERone;html=1;" edge="1" source="comments" target="users" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e8" value="actor_id" style="edgeStyle=entityRelationEdgeStyle;startArrow=ERmany;endArrow=ERone;dashed=1;html=1;" edge="1" source="audit" target="users" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e9" value="user_id" style="edgeStyle=entityRelationEdgeStyle;startArrow=ERmany;endArrow=ERone;dashed=1;html=1;" edge="1" source="idem" target="users" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

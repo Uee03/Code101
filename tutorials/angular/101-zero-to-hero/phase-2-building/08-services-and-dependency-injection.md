@@ -8,14 +8,13 @@ title: "Services and dependency injection"
 time: 65 min
 prerequisites: [angular-101.2.07]
 versions: { node: "26.13.1", angular: "22.3.0", typescript: "6.0.3" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Node 26.13.1
 source: source/angular/101-zero-to-hero/phase-2-building/08-services-and-dependency-injection/
 assets: []
 ---
 
 # 08. Services and dependency injection
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -45,15 +44,17 @@ flowchart TB
 ```
 
 ## Before you start
-- Lesson 07 done. Time: about 65 minutes.
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
-  course repository https://github.com/Uee03/Code101 under `source/angular/101-zero-to-hero/phase-2-building/08-services-and-dependency-injection/` (on that page choose **Code, Download ZIP**, or run
-  `git clone https://github.com/Uee03/Code101.git`).
-- The files `package.json`, `angular.json`, `tsconfig.json`, `tsconfig.app.json`, `src/index.html` and `src/main.ts` are the ones you created in lesson 01 and have not changed; the source pack contains them.
+- **Lesson 07 done.** You work in the `tasks-first` project from [lesson 01](../phase-1-first-app/01-install-node-and-first-app.md). Time: about 65 minutes.
+- **Tools:** Node and npm from lesson 01 (check: `node --version` prints `v26.13.1` and `npm --version` prints `11.20.0`; any Node 22.22.3+, 24.15+ or 26.x works). Nothing new to install.
+- **Dev server:** in a terminal in `tasks-first` run `npm start`, wait for `Local:   http://localhost:4200/`, keep it open; use a second terminal for other commands. Stop with Ctrl+C.
+- **Source pack (optional):** only needed for the Try it starter file; see [Get the optional source](../../README.md#get-the-optional-source). This lesson's folder: `source/angular/101-zero-to-hero/phase-2-building/08-services-and-dependency-injection/`.
+- Files from lesson 01 that stay unchanged: `package.json`, `angular.json`, `tsconfig.json`, `tsconfig.app.json`, `src/index.html`, `src/main.ts`.
 
 ## Steps
 
 ### Step 1. Write the service
+Create the file `src/app/task-store.ts` (VS Code Explorer: right-click the `app` folder, **New File**, type `task-store.ts`).
+
 **File: `src/app/task-store.ts`**
 ```ts
 import { computed, Injectable, signal } from '@angular/core';
@@ -86,7 +87,7 @@ export class TaskStore {
 }
 ```
 
-- `@Injectable({ providedIn: 'root' })` tells Angular: "this class can be injected, and there is one instance for the whole app (the **root** injector)". Angular creates it the first time somebody asks for it. (Angular 22 also offers a shorter `@Service()` decorator for the same job; the long form works in every version and is what you will meet in most code.)
+- `@Injectable({ providedIn: 'root' })` tells Angular: "this class can be injected, and there is one instance for the whole app (the **root** injector)". Angular creates it the first time somebody asks for it. `@Injectable({ providedIn: 'root' })` is the form you will meet in most code.
 - `private readonly items = signal<Task[]>(...)` is the real state. **`private`** keeps components from replacing the list.
 - `readonly tasks = this.items.asReadonly()` exposes the list as a **read-only signal**: components can read `tasks()` but cannot call `set` or `update` on it. Changes can only go through the methods, so there is one place to look for bugs.
 - `remaining` is a `computed` shared by everybody.
@@ -278,7 +279,7 @@ export class App {
 The navigation reads `store.remaining()`, so it changes the instant any page changes the list.
 
 ## Run it
-Save everything and open http://localhost:4200/.
+**Where: the `tasks-first` folder, terminal 1** (`npm start` running; if you stopped it or it stopped on an error, run `npm start` again and wait for `Local:   http://localhost:4200/`). Save all files and open http://localhost:4200/.
 
 **Predict:** you add the task "Buy milk" on the Tasks page, click **Home**, then open the detail page of the new task from the list. What do you see on each page?
 
@@ -297,8 +298,8 @@ Expected behaviour (described from the code, not yet seen in a browser):
 **Misconception:** "a service is a special Angular thing." It is an ordinary class. What makes it a service is that it is provided to the injector, and what makes it shared is the single instance.
 
 ## Try it
-Starter file: `exercise/starter/src/app/task-store.ts`.
-1. **Guided:** finish the two TODOs in the store (`doneCount` and `clearDone()`), then add a "Clear finished" button to the Tasks page that is disabled while no task is done.
+Starter file: `exercise/starter/src/app/task-store.ts` (apply it with the [starter recipe](../../README.md#apply-an-exercise-starter); the source folder is named in Before you start).
+1. **Guided:** finish the two TODOs in the store (`doneCount` and `clearDone()`), then add a "Clear finished" button to the Tasks page that is disabled while no task is done: in `src/app/pages/tasks/tasks.html`, directly under the closing `</ul>`, add the line from the solution note below.
 2. **Change:** show "N finished" on the Home page using `store.doneCount()`. Predict the number before you look.
 3. **Stretch (optional):** add a token `MAX_TASKS` (default 10) and make `add()` ignore new tasks beyond it. Where should the check live: in the store or in the form? Argue for your choice.
 
@@ -341,7 +342,7 @@ export class TaskStore {
 }
 ```
 
-In `tasks.html`, the button is `<button type="button" [disabled]="store.doneCount() === 0" (click)="store.clearDone()">Clear finished</button>`.
+In `tasks.html`, the button (the line to add under `</ul>`) is `<button type="button" [disabled]="store.doneCount() === 0" (click)="store.clearDone()">Clear finished</button>`.
 
 </details>
 

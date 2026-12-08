@@ -8,14 +8,13 @@ title: Your first Compose app
 time: 90-120 min (two sittings are fine; break after Step 7)
 prerequisites: [01, 02, 03, 04]
 versions: { android-gradle-plugin: "9.5.1", kotlin: "2.4.21", gradle: "9.6.0", compose-bom: "2026.11.01", activity-compose: "1.13.0", compileSdk: "37", minSdk: "26" }
-verified: not yet run
+verified: 2026-12-07 on Windows 11, Gradle 9.6.0, JDK 25
 source: source/kotlin/101-zero-to-hero/phase-2-compose-basics/05-first-compose-app/
 assets: []
 ---
 
 # 05. Your first Compose app
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -35,18 +34,22 @@ Until now the output was text in a window. An Android app draws a screen. **Jetp
 An app called **Tasks Start** that shows one line, "Hello, Tasks!", on a phone. It is small on purpose: every file of a real Android project appears here once, so later lessons only change a few of them.
 
 ## Before you start
-- Android Studio installed (lesson 01) and internet for downloads.
+- Done in lesson 01: Android Studio, a JDK 17 or newer (`java -version` works in a new terminal), the SDK pieces of Step 5 and the virtualization check of Step 1.
+- Versions this lesson uses: Android Gradle Plugin 9.5.1, Gradle 9.6.0, Kotlin 2.4.21, Compose BOM 2026.11.01, compileSdk 37, minSdk 26. All of them are named in files you create below; you install none of them by hand.
 - Time: 90 to 120 minutes, mostly downloads and typing the project files. Take a break after Step 7.
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
-  course repository https://github.com/Uee03/Code101 under `source/kotlin/101-zero-to-hero/phase-2-compose-basics/05-first-compose-app/` (on that page choose **Code, Download ZIP**, or run
-  `git clone https://github.com/Uee03/Code101.git`). If you use the pack, open its `code` folder and skip to Step 5.
+- Folder you work in: a new folder `code101/tasks-start` inside Documents (created in Step 1). Lessons 06 to 12 keep editing this same folder.
+- Source pack (optional): every file is shown in full in this lesson. The finished code, exercise starter and solution are in `source/kotlin/101-zero-to-hero/phase-2-compose-basics/05-first-compose-app/` of https://github.com/Uee03/Code101 (**Code > Download ZIP**, or `packs/kotlin.zip`). If you use the pack, open its `code` folder in Studio, skip to Step 7 and also do the wrapper part of Step 7.
 
 New words: Android app, activity, manifest, resource, composable function, `@Composable`, `Modifier`, `Scaffold`, preview, emulator, AVD, theme, `strings.xml`.
 
 ## Steps
 
 ### Step 1. Make and open the project folder
-Create `Documents/code101/tasks-start`. In Android Studio choose **File > Open** and select that folder (use **Trust Project**). In the Project panel choose the **Project** view in the drop-down, as in lesson 01.
+1. Create the folder. Windows (PowerShell): `New-Item -ItemType Directory -Force -Path (Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'code101\tasks-start')`. macOS and Linux (Terminal): `mkdir -p ~/Documents/code101/tasks-start`.
+2. In Android Studio choose **File > Open**, select `tasks-start` and press **OK**. If Studio asks whether to open it in this window or a new one, either works; choose **New Window** to keep `kotlin-basics` open. Choose **Trust Project**.
+3. In the Project panel choose the **Project** view in the drop-down, as in lesson 01.
+
+Expected result: an empty `tasks-start` folder in the Project panel.
 
 ### Step 2. The settings file
 Create the files below with right-click **New > File** (type a path with slashes to create folders; if Studio refuses, create the folder first with **New > Directory**).
@@ -130,7 +133,7 @@ validateDistributionUrl=true
 zipStoreBase=GRADLE_USER_HOME
 zipStorePath=wrapper/dists
 ```
-Identical to lesson 01 (it pins Gradle 9.6.0). Android Studio creates `gradlew`, `gradlew.bat` and the wrapper jar for you; do not copy them from anywhere.
+Identical to lesson 01 (it pins Gradle 9.6.0). The files `gradlew`, `gradlew.bat` and `gradle/wrapper/gradle-wrapper.jar` are not typed: Step 7 generates them.
 
 **File: `.gitignore`**
 ```text
@@ -154,7 +157,7 @@ plugins {
 
 android {
     namespace = "com.code101.taskstart"
-    compileSdk { version = release(37) }
+    compileSdk { version = release(37) { minorApiLevel = 2 } }
 
     defaultConfig {
         applicationId = "com.code101.taskstart"
@@ -193,10 +196,10 @@ dependencies {
 - `compileSdk` is the Android version the code is built against (37 here). `minSdk = 26` is the oldest Android (8.0) that may install the app; `targetSdk = 36` is the version the app declares it was tested for.
 - `buildFeatures { compose = true }` switches Compose support on.
 - `implementation(platform(libs.compose.bom))` imports the BOM; the next lines add Compose libraries. `debugImplementation` adds the preview tooling only to debug builds, not to a release.
-- A note for later: the finished capstone project writes `release(37) { minorApiLevel = 2 }` because the author installed platform 37.2; you only need the Android 37 platform that your SDK Manager offers.
+- `compileSdk { version = release(37) { minorApiLevel = 2 } }` builds against Android platform 37.2. Step 7 says what to do when your SDK Manager lists a different 37.x.
 
 ### Step 5. The manifest and the text resources
-Create the folders `app/src/main/res/values` and then the files.
+Right-click `app` in the Project panel, choose **New > Directory** and type `src/main/res/values` (Studio creates all the folders in the path). Then create the two files below.
 
 **File: `app/src/main/AndroidManifest.xml`**
 ```xml
@@ -233,7 +236,7 @@ The **manifest** is the app's ID card for Android.
 A **resource** is a file that is not code, such as text or pictures. Texts belong here so that they can be translated later. `%1$s` is a **placeholder**: the first value (`1`) is inserted as a string (`s`).
 
 ### Step 6. The theme and the activity
-Create the folders `app/src/main/kotlin/com/code101/taskstart/ui/theme`.
+Right-click `app` > **New > Directory** and type `src/main/kotlin/com/code101/taskstart/ui/theme`. Then create the two files below (`Theme.kt` in `ui/theme`, `MainActivity.kt` in `com/code101/taskstart`).
 
 **File: `app/src/main/kotlin/com/code101/taskstart/ui/theme/Theme.kt`**
 ```kotlin
@@ -312,39 +315,43 @@ fun GreetingPreview() {
 }
 ```
 
-### Step 7. Sync, then check the SDK
-Click **Sync Now** (or the elephant icon). The first sync downloads Gradle 9.6.0, the Android plugin and Compose libraries: expect several minutes.
+### Step 7. Sync, check the SDK, generate the wrapper
+1. Click **Sync Now** in the banner (or the elephant icon, **Sync Project with Gradle Files**). The first sync downloads Gradle 9.6.0, the Android plugin and the Compose libraries: expect several minutes. Watch **View > Tool Windows > Build**.
+2. If the Build window says that an SDK platform is missing (typical wording: a license or `failed to find Platform SDK with path: platforms;android-37`), click the link it offers to install it. Or open **Settings > Languages & Frameworks > Android SDK > SDK Platforms** (macOS: **Android Studio > Settings**), tick the newest **Android 37** entry (**Show Package Details** lists `37.x` packages; `release(37) { minorApiLevel = 2 }` in `app/build.gradle.kts` means platform 37.2, so tick **Android SDK Platform 37.2** if it is listed; if the highest listed minor version is lower, change `minorApiLevel = 2` to that number), press **Apply** and accept the license. Android Studio then writes `local.properties` for you (it holds your SDK path; never share it).
+3. If Studio says your Android Studio version is too old for Android Gradle Plugin 9.5.1, use **Help > Check for Updates** (macOS: **Android Studio > Check for Updates**). The compatibility table is in the official release notes: https://developer.android.com/build/releases/agp-9-5-0-release-notes
+4. Generate the wrapper files, exactly as in lesson 01 Step 10: **View > Tool Windows > Gradle**, expand `TasksStart` > **Tasks** > **build setup**, double-click **wrapper** (if there is no **Tasks** node, use the **Execute Gradle Task** button in that window, type `wrapper`, press **Enter**). `gradlew`, `gradlew.bat` and `gradle/wrapper/gradle-wrapper.jar` appear in the Project panel.
 
-If the Build window says that an SDK platform is missing (typical wording: a license or "failed to find Platform SDK with path: platforms;android-37"), click the link it offers to install it, or open **Settings > Languages & Frameworks > Android SDK > SDK Platforms**, tick **Android 37** (the entry may show the newest 37.x), press **Apply** and accept the license. Android Studio then writes `local.properties` for you.
+Expected result: the Build window finishes without red errors and the three wrapper files exist. **Break point:** you can stop here and continue later.
 
-If Studio says your Android Studio version is too old for Android Gradle Plugin 9.5.1, use **Help > Check for Updates**. The compatibility table is in the official release notes: https://developer.android.com/build/releases/agp-9-5-0-release-notes
+### Step 8. Create an emulator (or connect a phone)
+An **emulator** is a pretend phone that runs on your computer. An **AVD** (Android Virtual Device) is the saved definition of one.
+1. Open **View > Tool Windows > Device Manager** (on the Welcome window: **More Actions > Virtual Device Manager**). Press **+**, then **Create Virtual Device**.
+2. **Select Hardware:** choose category **Phone** and a **Pixel** model, press **Next**.
+3. **System Image:** on the **Recommended** tab choose the newest image whose API level is 26 or higher (our `minSdk`). Studio lists images that fit your processor (x86_64 on Intel and AMD, arm64 on Apple silicon). A download arrow beside it means it is not on your disk yet: press the arrow and wait (it is large), then **Next**.
+4. Keep the suggested name (for example `Pixel 8 API 37`; yours may differ), press **Finish**.
 
-Expected result: the Build window finishes without red errors. **Break point:** you can stop here and continue later.
+Expected result: the new device appears in the Device Manager list. Press its **play** triangle once to start it; a phone window opens and shows the Android home screen after a minute or two. Close it with its **X**, or leave it open.
 
-### Step 8. Create an emulator
-An **emulator** is a pretend phone that runs on your computer. Open **View > Tool Windows > Device Manager**, press **+** (**Create Virtual Device**), choose a **Phone** such as a Pixel model, press **Next**, pick a recent system image (download it if it shows a download arrow; it is large), press **Next** and **Finish**. An **AVD** (Android Virtual Device) is the saved emulator.
+Check acceleration (optional): in a terminal run the emulator program from your SDK folder. Windows (PowerShell): `& "$env:LOCALAPPDATA\Android\Sdk\emulator\emulator.exe" -accel-check`; macOS: `~/Library/Android/sdk/emulator/emulator -accel-check`; Linux: `~/Android/Sdk/emulator/emulator -accel-check`. Expected: a line such as `WHPX(...) is installed and usable.` (Windows), `Hypervisor.Framework OS X Version ...` (macOS) or `KVM (version ...) is installed and usable.` (Linux).
 
-If the emulator refuses to start, your computer may need hardware virtualization switched on (BIOS) or a Windows feature; the official guide is https://developer.android.com/studio/run/emulator-acceleration. You can use a real phone instead: on the phone open **Settings > About phone**, tap **Build number** seven times, then **Settings > System > Developer options > USB debugging**, connect with a USB cable and accept the "Allow USB debugging" prompt.
+If the emulator refuses to start, hardware virtualization is probably not available: repeat lesson 01 Step 1 (official guide: https://developer.android.com/studio/run/emulator-acceleration) or use a real phone:
+1. On the phone open **Settings > About phone** and tap **Build number** seven times.
+2. Open **Settings > System > Developer options** and switch on **USB debugging** (menu names vary a little by maker).
+3. Connect it with a USB cable and accept the **Allow USB debugging** prompt on the phone.
+4. In Studio the phone appears in the device drop-down next to **app**.
 
 Predict before you run: where on the screen will the text appear, and why do you think `innerPadding` is used?
 
 ## Run it
-Choose the device in the drop-down at the top (**app** next to it), then press the green **Run** triangle. The first build takes a few minutes; the emulator starts and installs the app.
+1. In the toolbar choose your device in the drop-down (next to **app**).
+2. Press the green **Run** triangle. The first build takes a few minutes; the emulator starts (if it is not running yet), installs the app and opens it.
 
-Expected result (described, not yet seen): a white screen (or dark, if the phone is in dark mode) with the text **Hello, Tasks!** near the top, below the status bar.
+Expected result (derived from the code): a white screen (or dark, if the phone is in dark mode) with the text **Hello, Tasks!** near the top, below the status bar.
 
 To see the screen without running, open `MainActivity.kt`, choose **Split** at the top right of the editor, and press **Build & Refresh** if shown: the **Preview** pane shows `GreetingPreview`, with the text "Hello, Preview!".
 
 ### Optional: check the build from a terminal
-Android Studio creates the Gradle wrapper with the project. To build the debug app without running it, open a terminal in the project root. Windows: `gradlew.bat assembleDebug --console=plain`; macOS and Linux: `./gradlew assembleDebug --console=plain`.
-
-Expected output (typical; not yet run), the end of it:
-```text
-> Task :app:assembleDebug
-
-BUILD SUCCESSFUL in 1m 12s
-```
-The time and the number of tasks differ on your machine; the last lines must say **BUILD SUCCESSFUL**.
+In the Studio Terminal (lesson 01, Step 10), in the project root: Windows (PowerShell) `.\gradlew.bat assembleDebug --console=plain`; macOS and Linux `./gradlew assembleDebug --console=plain`. Expected: the last lines are `> Task :app:assembleDebug` and `BUILD SUCCESSFUL in 1m 12s` (time and task count differ). The same check works in lessons 06 to 12.
 
 ## How it works
 **Activity.** Android starts your app by creating `MainActivity`, a subclass of `ComponentActivity`. `onCreate` runs once when the screen is created. `super.onCreate(...)` lets Android do its own set-up first. `enableEdgeToEdge()` lets your content draw behind the system bars.
@@ -360,7 +367,7 @@ The time and the number of tasks differ on your machine; the last lines must say
 **Preview.** `@Preview` lets Android Studio draw a composable without running the app. A misconception: the preview is not the real app; it cannot run the activity, only the composable you mark.
 
 ## Try it
-1. **Guided:** in your project replace `MainActivity.kt` by this starter and `strings.xml` by the one below, then finish the two TODOs. The new `Column` stacks its children vertically.
+1. **Guided:** in `MainActivity.kt` select everything (**Ctrl+A**, macOS **Cmd+A**) and replace it with this starter, replace `strings.xml` by the one below, then finish the two TODOs. The new `Column` stacks its children vertically.
 
 **File: `app/src/main/kotlin/com/code101/taskstart/MainActivity.kt`**
 ```kotlin
@@ -513,7 +520,7 @@ fun GreetingPreview() {
 | Sync error about the Android Gradle Plugin and the Studio version (typical) | Android Studio is older than AGP 9.5.1 needs | Update Android Studio, then sync again |
 | `Unresolved reference` on a Compose name | A missing `import` | Press **Alt+Enter** on the red name and choose the import |
 | `@Composable invocations can only happen from the context of a @Composable function` (typical) | A composable was called from a normal function | Make the caller `@Composable`, or call it inside `setContent` |
-| The emulator does not start | Virtualization is off or no system image is installed | Follow the acceleration guide in Step 8, or use a real phone |
+| The emulator does not start | Virtualization is off or no system image is installed | Redo lesson 01 Step 1, check that your AVD has a system image (Step 8 here), or use a real phone |
 
 ## Best practice
 Give every composable a `modifier: Modifier = Modifier` parameter as its first optional parameter, and keep texts in resources. Source: Compose API guidelines https://github.com/androidx/androidx/blob/androidx-main/compose/docs/compose-api-guidelines.md and Android resources overview https://developer.android.com/guide/topics/resources/providing-resources

@@ -1,16 +1,14 @@
 # Desktop C++ phase 1: Setup and window
 
-Status: written (not run). No verification claim applies to this snapshot.
-
 ## Open
-Extract the zip. Open `01-setup-and-window/code` in your editor or terminal. The folder holds the whole project at the end of this chapter, not a patch.
+Extract `packs/desktop-cpp.zip` once (Windows PowerShell: `Expand-Archive -Path .\packs\desktop-cpp.zip -DestinationPath C:\code101`; macOS and Linux: `unzip packs/desktop-cpp.zip -d ~/code101`). This pack is the folder `desktop-cpp/phase-1-setup/` inside it (or the same folder in the repository). Open `01-setup-and-window/code` in your editor or terminal. The folder holds the whole project at the end of this chapter, not a patch.
 Read `tutorials/phase-1-setup/01-setup-and-window.md` in the capstone repository.
 
 ## Prerequisites
-A C++20 compiler (Visual Studio 2022 or newer with the C++ workload, GCC 12+ or Clang 15+), CMake 3.28+, Git, and vcpkg with `VCPKG_ROOT` set (lesson step 1).
-Linux needs a few system packages for SDL3; the first configure lists what is missing.
+A C++20 compiler (Visual Studio 2022 or newer with the C++ workload, GCC 12+ or Clang 15+), CMake 3.28+, Git, and vcpkg with `VCPKG_ROOT` set (lesson step 1). The capstone README, section "What to install", lists every tool with its install command per system.
+Linux needs the SDL3 development packages (the lesson's step 1 gives the `apt install` command).
 
-## Later commands (not executed during this writing-only block)
+## Commands
 From `01-setup-and-window/code`:
 
 ```powershell

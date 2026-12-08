@@ -8,14 +8,13 @@ title: "Security hardening: dependencies, secrets, validation, SSRF and the OWAS
 time: "95 min"
 prerequisites: [301.1.03, 301.3.07, 201.3.10]
 versions: { python: "3.14 or newer", pydantic: "2.14.4", pip-audit: "2.10.1" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Python 3.15.2
 source: source/python/301-super-hero-to-legendary/phase-3-production/08-security-hardening/
 assets: []
 ---
 
 # 08. Security hardening: dependencies, secrets, validation, SSRF and the OWASP API Top 10
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 - Audit a Python project's dependencies for known vulnerabilities and explain what the audit cannot tell you.
@@ -48,8 +47,10 @@ Five small controls, each with tests, plus a mapping of the OWASP API Security T
 ## Before you start
 - **Prerequisites:** Python 301 lessons [03, API design at scale](../phase-1-architecture/03-api-design-at-scale.md) and [07, observability](07-observability.md); [Python 201 lesson 10, authentication basics](../../201-hero-to-super-hero/phase-3-apis-and-data/10-authentication-basics.md).
 - Time: 95 min. Break after Step 7.
-- Python **3.14 or newer**; Windows `py -3.14`, macOS and Linux `python3.14`. A network connection for `pip install` and, optionally, `pip-audit`.
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the course repository https://github.com/Uee03/Code101 under `source/python/301-super-hero-to-legendary/phase-3-production/08-security-hardening/` (on that page choose **Code, Download ZIP**, or run `git clone https://github.com/Uee03/Code101.git`).
+- Tools: Python **3.14 or newer** and VS Code (install and check steps: [lesson 01, What to install](../phase-1-architecture/01-clean-and-hexagonal-architecture.md#what-to-install)). Check: Windows `py -3.14 --version`, macOS and Linux `python3.14 --version`; expected `Python 3.14.` followed by a patch number.
+- Packages (installed in Step 2 into the lesson's `.venv`, network needed once): `pydantic==2.14.4` (runtime) and `pip-audit==2.10.1` (development tool, Step 3). Check after Step 2: **PowerShell** `& .\.venv\Scripts\python.exe -m pip_audit --version`, **macOS/Linux** `.venv/bin/python -m pip_audit --version`; expected a line containing `2.10.1`. Step 3 also needs network access to the vulnerability database.
+- Folder: `~/code101/python301/lesson08` (Step 1 creates it, with a `.venv` inside).
+- Source pack (optional): `source/python/301-super-hero-to-legendary/phase-3-production/08-security-hardening/` in the course repository https://github.com/Uee03/Code101 (on that page choose **Code, Download ZIP**). Every file is also shown in full below.
 - Never test the SSRF guard against real internal addresses on a network you do not own. The lesson uses a fake resolver so nothing is contacted.
 
 ## Steps
@@ -69,7 +70,7 @@ cd ~/code101/python301/lesson08
 python3.14 -m venv .venv
 code .
 ```
-Create the files below in this folder (flat). If lost: `cd ~/code101/python301/lesson08`.
+Create the files below in this folder (flat). Check the environment: **PowerShell** `& .\.venv\Scripts\python.exe --version`, **macOS/Linux** `.venv/bin/python --version`; expected `Python 3.14.` followed by a patch number. Open the built-in terminal with **Terminal > New Terminal**; its prompt must end with `lesson08`. If lost: `cd ~/code101/python301/lesson08`.
 
 ### Step 2. Dependency files
 **File: `requirements.txt`**
@@ -105,7 +106,7 @@ Expected result: pip ends with `Successfully installed` and lists `pydantic`, `p
 ```bash
 .venv/bin/python -m pip_audit -r requirements.txt
 ```
-Expected result, not yet run: either `No known vulnerabilities found` or a table with the columns name, version, vulnerability id, fix versions. The exit code is 0 when nothing is found and non-zero otherwise, which is what makes it usable as a CI gate. The command needs network access, because it queries a vulnerability database for each pinned version.
+Expected result (typical): either `No known vulnerabilities found` or a table with the columns name, version, vulnerability id, fix versions. The exit code is 0 when nothing is found and non-zero otherwise, which is what makes it usable as a CI gate. The command needs network access, because it queries a vulnerability database for each pinned version.
 
 How to read the result:
 - A finding is a **known** vulnerability in that exact version. It is not proof that you are exploitable (maybe you never call the affected code) and a clean report is not proof that you are safe (unknown or unreported flaws, malicious packages and typosquats do not appear).
@@ -343,7 +344,7 @@ The fake resolver says `metadata.partner.example` resolves to `169.254.169.254`,
 ```bash
 .venv/bin/python demo.py
 ```
-Expected output, not yet run:
+Expected output (typical):
 ```text
 allowed: hooks.partner.example -> 8.8.8.8:443
 refused: only https is allowed
@@ -483,7 +484,7 @@ if __name__ == "__main__":
 ```bash
 .venv/bin/python -m unittest -v
 ```
-Expected output, not yet run: fifteen tests ending in `ok`, then `Ran 15 tests in <time>s` and `OK`.
+Expected output (typical): fifteen tests ending in `ok`, then `Ran 15 tests in <time>s` and `OK`.
 
 ## How it works
 The OWASP API Security Top 10 (2023) mapped to controls, and where the capstone applies them:
@@ -537,7 +538,7 @@ The OWASP API Security Top 10 (2023) mapped to controls, and where the capstone 
 - [ ] Rate limits and body-size limits exist at the edge and in the application.
 
 ## Try it
-Starter: `exercise/starter/exercise.py`. Copy the `starter` folder itself and rename the copy `try08`, then work in `try08`.
+Starter: `exercise/starter/exercise.py`. Do the exercise in its own folder: create the folder `try08` inside `lesson08` (PowerShell: `New-Item -ItemType Directory -Path "$HOME/code101/python301/lesson08/try08" -Force | Out-Null`; macOS/Linux: `mkdir -p ~/code101/python301/lesson08/try08`), create `try08/exercise.py` with the starter file shown below and run it from `try08`.
 1. **Guided:** implement `is_safe_redirect`, the check used after login so that `?next=` cannot send users to an attacker's site (an open redirect). The program prints the verdict for six targets.
 2. **Change:** add the SSRF guard's missing property: a maximum response size. Write a function `read_limited(stream, limit)` that reads at most `limit` bytes from a file-like object and raises `ValueError` if the data is longer, and test both outcomes with `io.BytesIO`.
 3. **Stretch (no single answer):** your partners need to call you back from changing IP addresses and you need to call them. Compare an allow-list in code, an allow-list in configuration reloaded at run time, and an egress proxy that is the only route to the internet. For each, say who can change it, how a change is reviewed and what failure looks like.
@@ -559,7 +560,16 @@ if __name__ == "__main__":
     for target in ["/dashboard", "//evil.example/x", "https://app.example/home", "https://evil.example/", "javascript:alert(1)", "/\\evil.example"]:
         print(target, "->", is_safe_redirect(target, allowed))
 ```
-Expected output once complete:
+**PowerShell - folder: `~/code101/python301/lesson08/try08`**
+```powershell
+py -3.14 exercise.py
+```
+
+**macOS/Linux - folder: `~/code101/python301/lesson08/try08`**
+```bash
+python3.14 exercise.py
+```
+Before you implement anything it stops at once with `NotImplementedError`. Expected output once complete:
 ```text
 /dashboard -> True
 //evil.example/x -> False

@@ -24,50 +24,45 @@ A profile with string, number and boolean fields, compiled to JavaScript and run
 ## Before you start
 - Time: 90-120 min. Two sittings; use the marked break in Steps.
 - Complete lessons 01 to 09. Keep the [Web glossary](../../GLOSSARY.md) nearby.
-- VS Code (an editor, an app for plain-text files) and a current Edge, Chrome or Firefox browser. Use the VS Code installed in lesson 01.
-- Node 26.13.1 and npm 11.20.0; installation is shown below. TypeScript 7.0.2 is installed per project below.
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
-  course repository https://github.com/Uee03/Code101 under `source/web/101-zero-to-hero/phase-3-typescript-and-project/10-typescript-first-steps/` (on that page choose **Code, Download ZIP**, or run
-  `git clone https://github.com/Uee03/Code101.git`).
-- Create your own lesson10 first and use code/ to compare. Exercises have separate starter/solution folders; do not edit another lesson by accident.
+- Tools: VS Code, a current Edge, Chrome or Firefox browser, and Node 26.13.1 with npm 11.20.0, all installed in [lesson 01](../phase-1-html-and-css/01-first-html-page.md#what-to-install). Step 2 checks Node again. TypeScript 7.0.2 is installed per project in Step 7.
+- Folder: code101/lesson10 (Step 1).
+- Source (optional): `source/web/101-zero-to-hero/phase-3-typescript-and-project/10-typescript-first-steps/` in https://github.com/Uee03/Code101, only to compare with your own folder; every file is shown in full below.
 
 ## Steps
 
 ### Step 1. Make and open your own folder
-Open your user folder: **Windows**, press Win+E, click the address bar, type %USERPROFILE% and Enter; **macOS**, Finder > Go > Home; **Linux**, your file manager > Home. If **code101** already exists, open it. Otherwise, in an empty area use **right-click > New > Folder** on Windows, **File > New Folder** on macOS, or **New Folder** on Linux; name it **code101** and open it. Inside it, use the same folder-creation clicks and name the new folder **lesson10**. In VS Code choose **File > Open Folder**, select code101/lesson10, then **Select Folder** or **Open**. If asked **Do you trust the authors of the files in this folder?**, choose **Yes, I trust the authors** only for your own folder. Expected result: the left explorer's top folder is lesson10.
+1. Open your user folder and then the **code101** folder from [lesson 01 Step 5](../phase-1-html-and-css/01-first-html-page.md#step-5-make-and-open-your-own-folder) (Windows: Win+E, address bar, `%USERPROFILE%`; macOS: Finder > Go > Home; Linux: Home).
+2. Inside code101 create a new folder named **lesson10** (Windows: right-click > New > Folder; macOS: File > New Folder; Linux: New Folder).
+3. In VS Code choose **File > Open Folder**, select code101/lesson10, then **Select Folder** (macOS: **Open**). If asked **Do you trust the authors of the files in this folder?**, choose **Yes, I trust the authors**.
 
-Windows: enable **View > Show > File name extensions** (Windows 10: View > File name extensions). This prevents index.html.txt. In VS Code the **Explorer** is the left file panel. Hover beside its top folder name and click **New File** (the small page icon with a plus). Use the exact file name shown. First copy the complete listing from this lesson (not the surrounding backticks), click inside the new file and paste it, press **Ctrl+S** (macOS **Command+S**). A dot on an editor tab means unsaved; save until it disappears. A **folder** groups files; a **file** stores saved text.
+Expected result: the Explorer's top folder is lesson10. Create every file as in lesson 01 Step 5: **New File** icon beside the top folder name, the exact file name, paste the full listing, **Ctrl+S** (macOS **Command+S**) until the tab's dot disappears.
 
-### Step 2. Install or confirm Node LTS, then open a terminal
-1. Visit [Node 26.13.1's official archive](https://nodejs.org/en/download/archive/v26.13.1). The [release table](https://nodejs.org/en/about/previous-releases) marks v26 as **LTS**, Long-Term Support, a release line receiving extended fixes. Do not choose v27 Alpha. This course pins Node 26.13.1 and bundled npm 11.20.0, checked on 2026-11-23.
-2. **Windows:** Settings > System > About lists System type. Most PCs are x64; choose ARM64 only for an ARM-based PC. Download node-v26.13.1-x64.msi (or ARM64 .msi) from the archive. Open it, choose Next, accept the license, keep the default folder and npm/Add to PATH features, then Next > Install > Finish. Optional native-addon build tools are not needed. Approve the installer prompt if your organization permits it.
-3. **macOS:** download node-v26.13.1.pkg from the archive, open it, then Continue, accept the license, Install, and Close. Enter your Mac password when requested.
-4. **Linux (Ubuntu/Debian x64):** use your browser to download node-v26.13.1-linux-x64.tar.xz from the archive. In Files > Downloads, right-click it > Extract Here. Move the extracted node-v26.13.1-linux-x64 folder into Home. On ARM64 use linux-arm64 and replace x64 with arm64 in the path below. For other platforms choose the matching official binary and documentation. If this archive route does not fit your distribution, use the [official Node download selector](https://nodejs.org/en/download) instead: select **Linux** and your architecture and follow its displayed package-manager instructions for your system. Do not run both install routes.
-5. Close VS Code and reopen it: old terminals may not see new **PATH** entries. PATH is the list of folders searched for commands. Open the lesson folder, then **Terminal > New Terminal**; on Windows choose PowerShell if asked. Text before > (or $ on macOS/Linux) is the **prompt**, not part of a command; never type it. If Windows PowerShell blocks npm.ps1, use npm.cmd and npx.cmd; the captured message and workaround are immediately below the version check.
+### Step 2. Open a terminal and check Node
+Node 26.13.1 and npm 11.20.0 were installed in [lesson 01 Steps 3 and 4](../phase-1-html-and-css/01-first-html-page.md#step-3-install-nodejs-it-includes-npm).
 
-**Folder: home (Linux x64 only)**
+1. Choose **Terminal > New Terminal** (your lesson10 folder is open from Step 1); on Windows choose PowerShell if asked. If you installed Node after opening VS Code, close VS Code completely and reopen it first: old terminals do not see new **PATH** entries. Text before > (or $ on macOS/Linux) is the **prompt**, not part of a command; never type it.
+2. **Linux archive route only:** type this in every new terminal (ARM64 users write arm64):
+
+**Folder: any (Linux x64)**
 ```bash
 export PATH="$HOME/node-v26.13.1-linux-x64/bin:$PATH"
 ```
-Expected result: silence. This sets PATH for this terminal; repeat it in each new terminal. ARM64 users substitute arm64 for x64 in the folder name. No shell configuration file is needed.
+Expected result: no output.
 
-**Folder: your lesson folder (Windows PowerShell; identical commands on macOS/Linux)**
+3. Run the version checks:
+
+**Folder: lesson10 (Windows PowerShell; identical commands on macOS/Linux)**
 ```powershell
 node --version
 npm --version
 ```
-Expected output from the pinned tools, captured on the author machine:
+Expected output from the pinned tools:
 ```text
 v26.13.1
 11.20.0
 ```
 
-**If npm is blocked in Windows PowerShell**, this captured message identifies the script-policy trap (installation folder replaced):
-```text
-npm : File <node-install>\npm.ps1 cannot be loaded because running scripts is disabled on this system. For
-more information, see about_Execution_Policies at https:/go.microsoft.com/fwlink/?LinkID=135170.
-```
-Use `npm.cmd --version` instead (11.20.0); substitute **npm.cmd** and **npx.cmd** for every later npm/npx command if needed. No execution-policy change is required. On an organization-managed PC ask IT rather than weakening policy. macOS/Linux keep npm/npx.
+If Windows PowerShell blocks npm with `npm.ps1 cannot be loaded because running scripts is disabled on this system`, use **npm.cmd --version** (it prints 11.20.0) and write **npm.cmd** and **npx.cmd** for every later npm/npx command. The full message and reason are in lesson 01 Step 4; no execution-policy change is needed, and on a managed PC ask IT rather than weakening policy. macOS/Linux keep npm/npx.
 
 
 
@@ -143,7 +138,22 @@ Expected result: the file appears at the exact path in the explorer; no unsaved 
 
 package.json names the project and pins the development compiler. private prevents accidental publication; type module selects import/export files. scripts.build provides an optional build command; engines records the expected Node/npm versions. devDependencies lists build-time tools.
 
-Keep this configuration exactly as shown: TypeScript reads editable files in **src**, checks them strictly, and writes JavaScript in **dist**. On a compile error it writes no new JavaScript, but old output may remain: **do not run after an error**. You do not need to memorize the option names; the [official configuration reference](https://www.typescriptlang.org/tsconfig/) explains alternatives.
+Keep this configuration exactly as shown. What each key does (all are from the [official configuration reference](https://www.typescriptlang.org/tsconfig/), which lists alternatives):
+
+| Key | Value | Meaning |
+|---|---|---|
+| `target` | `ES2022` | Which JavaScript version the generated files use |
+| `module` | `ES2022` | Generated files use `import`/`export` (modules) |
+| `moduleResolution` | `Bundler` | How TypeScript finds the files an import names; lesson 11 imports `./profile.js` |
+| `lib` | `ES2022`, `DOM` | Built-in type definitions: standard JavaScript plus browser objects such as `document` and `fetch` |
+| `rootDir` | `src` | Where your editable TypeScript lives |
+| `outDir` | `dist` | Where the generated JavaScript is written |
+| `strict` | `true` | Turns on TypeScript's strict checks |
+| `noEmitOnError` | `true` | On a compile error, write no new JavaScript; old output may remain, so **do not run it after an error** |
+| `skipLibCheck` | `true` | Skips type-checking of other packages' declaration files (faster; your own files are still checked) |
+| `include` | `src/**/*.ts` | Compile every `.ts` file under src |
+
+You change none of these in this level.
 
 **Break - end of sitting 1.** Your two configuration files are saved. In sitting 2, write the profile, install the compiler and run it.
 
@@ -181,7 +191,7 @@ added 2 packages in 2s
 ```
 A repeated install can say **up to date** instead. npm creates **node_modules** (downloaded tools) and **package-lock.json** (exact resolved versions). Do not open or type these generated files. The optional source folder keeps a full lockfile for reproducible installs; when using it, run `npm install --no-audit --no-fund` instead of the download command above.
 
-**Before any `npx tsc`:** check that your terminal is in this lesson's folder containing package.json, and that npm install succeeded. npx uses the **locally installed TypeScript compiler only when it is present**. Outside the project it may ask to install the unrelated package **tsc**: answer **n**, return to the correct folder, run npm install, then retry. Do not accept that package prompt. The Windows policy workaround from lesson 08 is still npm.cmd/npx.cmd.
+**Before any `npx tsc`:** check that your terminal is in this lesson's folder containing package.json, and that npm install succeeded. npx uses the **locally installed TypeScript compiler only when it is present**. Outside the project it may ask to install the unrelated package **tsc**: answer **n**, return to the correct folder, run npm install, then retry. Do not accept that package prompt. The Windows policy workaround from Step 2 still applies: npm.cmd/npx.cmd.
 
 ## Run it
 **Folder: lesson10 (all operating systems)**
@@ -282,8 +292,6 @@ function describe(profile: Profile): string {
 const profile: Profile = { name: "Ada", sessions: 3, active: false };
 console.log(describe(profile));
 ```
-
-Only the requested changes are made; unchanged surrounding code is included so you need not infer it. Keep the manifest, compiler config and generated lockfile unchanged. 
 
 Expected Node output (captured from solution):
 **Output**

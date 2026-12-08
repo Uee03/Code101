@@ -1,0 +1,52 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="p10-context" name="01 Context">
+    <mxGraphModel dx="1000" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1100" pageHeight="640" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="customers" value="Customers&lt;br&gt;(copy artwork files)" style="rounded=1;dashed=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="760" y="40" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="rosa" value="Rosa&lt;br&gt;press operator" style="rounded=1;dashed=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="160" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="kwame" value="Kwame&lt;br&gt;shop owner" style="rounded=1;dashed=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="280" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="lena" value="Lena&lt;br&gt;freelance sysadmin" style="rounded=1;dashed=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="400" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="system" value="Hot Folder Archiver&lt;br&gt;bwarch.exe and bwa.exe" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="400" y="250" width="180" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="root" value="Root folder&lt;br&gt;(NTFS)" style="shape=cylinder3;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="780" y="160" width="100" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="win32" value="Windows file API&lt;br&gt;(Win32)" style="rounded=1;dashed=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="760" y="400" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="legend" value="Legend: dashed = person or external system; blue = the system we build; green = storage." style="text;html=1;align=left;verticalAlign=top;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="40" y="540" width="520" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="e1" value="copy files" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="customers" target="root" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" value="watches window" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="rosa" target="system" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" value="packs, verifies" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="kwame" target="system" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e4" value="runs, reads journal" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="lena" target="system" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e5" value="moves, appends" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="system" target="root" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e6" value="calls" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="system" target="win32" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

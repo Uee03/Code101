@@ -1,6 +1,6 @@
 # Web Foundations glossary
 
-Use this as a quick reference; the numbered lesson explains each term in context.
+Quick reference for the 101 terms, then the 201 and 301 terms; the numbered lesson explains each term in context.
 
 | Term | First lesson | Meaning |
 |---|---|---|
@@ -9,6 +9,7 @@ Use this as a quick reference; the numbered lesson explains each term in context
 | Anchor | 02 | An HTML a element that creates a link. |
 | Append | 11 | Insert a node or text after existing children. |
 | Argument | 08 | The actual value passed into a function call. |
+| ARIA | 09 | Accessible Rich Internet Applications: aria- attributes give screen readers extra information. |
 | Array | 08 | An ordered collection of values. |
 | Arrow function | 12 | A compact function expression written with =>. |
 | Asynchronous | 11 | Completes later rather than immediately. |
@@ -26,13 +27,14 @@ Use this as a quick reference; the numbered lesson explains each term in context
 | CC0 | 02 | A public-domain dedication permitting reuse of the provided icons. |
 | Class | 04 | A reusable HTML label selected in CSS with a dot. |
 | Client | 01 | The program making a request, here a browser. |
-| Closure | 12 | A function retaining access to its surrounding variables. |
 | Compilation | 10 | Checking and converting source code into runnable code. |
 | Compiler | 10 | A tool that checks and converts source code. |
 | Condition | 08 | A yes/no expression deciding whether code runs. |
 | Console | 08 | A place for program messages and direct JavaScript input. |
 | Const | 08 | A declaration preventing reassignment of its name. |
 | Content | 05 | The innermost text/image area of a box. |
+| Content-box | 05 | The default sizing rule: width counts content alone; padding and borders add to the outer width. |
+| CreateElement | 11 | Creates a new page element in memory before it is added to the page. |
 | Cross axis | 06 | The direction perpendicular to the main flex axis. |
 | CSS | 04 | Cascading Style Sheets: a language describing appearance. |
 | Declaration | 04 | A CSS property/value pair. |
@@ -40,10 +42,13 @@ Use this as a quick reference; the numbered lesson explains each term in context
 | Dependency | 10 | A reusable package a project needs. |
 | Developer tools (DevTools) | 05 | Built-in browser panels for inspecting page elements, layout, Console messages and Network requests. |
 | Development dependency | 10 | A package needed during building, not by the finished browser page. |
+| Device mode | 05 | A DevTools phone/tablet view with a Responsive width box for setting page viewport size. |
 | DOM | 09 | Document Object Model: the browser in-memory HTML representation. |
 | Element | 01 | An HTML opening tag, contents and closing tag, or a void element. |
+| Encoding | 03 | Replacing characters with address-safe forms, such as %40 for @ in a query string. |
 | Event | 09 | A notification such as a click or form submission. |
 | Event handler | 09 | A function responding to an event. |
+| Explorer | 01 | The left VS Code panel listing the open folder and its files. |
 | Export | 11 | Make code or a type available from a module. |
 | File | 01 | Saved content with a name. |
 | File extension | 02 | The ending such as .html identifying a file kind. |
@@ -61,26 +66,27 @@ Use this as a quick reference; the numbered lesson explains each term in context
 | Grid | 07 | A two-axis layout organizing rows and columns. |
 | Grid container | 07 | An element with display:grid. |
 | Hexadecimal color | 04 | A compact red/green/blue color number written after #. |
-| Hoisting | 12 | A declaration being available earlier in its scope. |
 | HTML | 01 | Hypertext Markup Language: describes page structure. |
 | HTTP | 01 | Hypertext Transfer Protocol: rules for requests and responses. |
 | HTTPS | 01 | HTTP protected by encryption in transport. |
 | ID | 03 | A unique element identifier; CSS selects it with #. |
 | Import | 11 | Bring exports or types from another module into this file. |
 | Inheritance | 04 | A child using a parent property when it has no own setting. |
-| Integrity hash | 10 | A checksum npm uses to detect altered downloads. |
+| Instanceof | 12 | Checks whether a value has a particular object or element kind, such as HTMLInputElement. |
 | Interface | 10 | A named expected object shape used by TypeScript checking. |
+| JavaScript | 08 | The programming language used here to perform actions and make decisions. |
 | JSON | 10 | JavaScript Object Notation: plain-text structured data. |
 | JSON.parse | 12 | Convert JSON text into program values. |
 | JSON.stringify | 12 | Convert program values into JSON text. |
 | Label | 03 | An explicit visible name connected to a form control. |
 | Landmark | 03 | A recognizable page region assistive tools can navigate. |
+| Length | 12 | An array property giving the number of items. |
 | Let | 08 | A variable declaration allowing reassignment. |
 | Local web server | 11 | A program serving local files through HTTP. |
 | LocalStorage | 12 | Persistent browser string key/value storage for one origin. |
 | Lockfile | 10 | Generated records of exact resolved packages and integrity checks. |
 | Loop | 08 | Code repeating a block, here once per array item. |
-| LTS | 08 | Long-Term Support: a release line receiving extended fixes. |
+| LTS | 01 | Long-Term Support: a release line receiving extended fixes. |
 | Main axis | 06 | The primary direction of a flex layout. |
 | Manifest | 10 | Project metadata and dependencies in package.json. |
 | Margin | 05 | Space outside a box border. |
@@ -89,8 +95,8 @@ Use this as a quick reference; the numbered lesson explains each term in context
 | Mock data | 11 | A small stand-in for a service response. |
 | Module | 10 | A file sharing code through import/export. |
 | Nesting | 01 | Placing one element inside another. |
-| Node.js | 08 | A runtime running JavaScript outside the browser. |
-| npm | 08 | The package manager bundled with Node. |
+| Node.js | 01 | A runtime running JavaScript outside the browser. |
+| npm | 01 | The package manager bundled with Node. |
 | npx | 10 | Runs a command from a project dependency when installed locally; otherwise it may offer to download a package, so check the folder and installation first. |
 | Null | 09 | An explicit absent result, such as a selector finding nothing. |
 | Nullish coalescing | 12 | ?? uses a fallback only for null or undefined. |
@@ -101,11 +107,13 @@ Use this as a quick reference; the numbered lesson explains each term in context
 | Package | 10 | Reusable code distributed with metadata. |
 | Padding | 05 | Space between content and border. |
 | Parameter | 08 | A function-local name for an incoming argument. |
-| PATH | 08 | Operating-system folders searched for commands. |
+| Parent element | 05 | The element enclosing another element; body encloses the card here. |
+| PATH | 01 | Operating-system folders searched for commands. |
 | Pixel (px) | 02/05 | A CSS layout unit, not necessarily one physical pixel. |
+| Port | 03 | A numbered doorway used by a running server, such as 5500. |
 | PreventDefault | 12 | Stop an event default browser action. |
 | Promise | 11 | A representation of a future completion or failure. |
-| Prompt | 08 | The terminal text indicating readiness; do not type it. |
+| Prompt | 01 | The terminal text indicating readiness; do not type it. |
 | Property | 04/10 | A CSS setting name, or a named object field. |
 | Pseudo-class | 12 | A selector matching a state such as keyboard-visible focus. |
 | Push | 12 | Append a value to an array. |
@@ -122,15 +130,17 @@ Use this as a quick reference; the numbered lesson explains each term in context
 | Script | 08 | An HTML element loading/running JavaScript. |
 | Selector | 04 | A pattern choosing elements. |
 | Semantic HTML | 03 | HTML elements chosen for meaning. |
+| Server | 01 | A program answering requests for files. |
 | Shorthand | 05 | One CSS declaration setting multiple related properties. |
 | Source folder | 10 | The editable TypeScript folder, here src. |
 | Specificity | 04 | Selector weight used by the cascade. |
+| Status bar | 03 | The strip along the bottom of VS Code that can show a running server port. |
 | String | 08 | Text inside quotes. |
 | Stylesheet | 04 | A file of CSS rules. |
 | Submit event | 12 | The form submission notification. |
 | SVG | 02 | Scalable Vector Graphics: shape-based image format. |
 | Tag | 01 | An HTML marker inside angle brackets. |
-| Terminal | 08 | A window accepting operating-system commands. |
+| Terminal | 01 | A window accepting operating-system commands. |
 | Ternary operator | 12 | condition ? first : second selects one result. |
 | Text alternative | 02 | Words conveying image meaning when unseen. |
 | TextContent | 09 | Plain text of an element; does not interpret HTML. |
@@ -139,7 +149,6 @@ Use this as a quick reference; the numbered lesson explains each term in context
 | Try/catch | 11 | Attempt code and handle a thrown failure. |
 | Type | 10 | A description of permitted values. |
 | Type annotation | 10 | A colon followed by a TypeScript type. |
-| Type predicate | 12 | A return annotation documenting a runtime narrowing check. |
 | Typeof | 09 | An operator reporting a value kind. |
 | TypeScript | 10 | JavaScript with compile-time type checking. |
 | Undefined | 09 | An absent/not-supplied value. |
@@ -148,27 +157,9 @@ Use this as a quick reference; the numbered lesson explains each term in context
 | URL | 01 | Uniform Resource Locator: a web/file address. |
 | Validation | 03 | Checking data meets input rules. |
 | Value | 04 | A CSS property setting or a program stored result. |
+| Variable | 08 | A name storing a value. |
 | Viewport | 01 | The browser area displaying page content. |
 | Void element | 02 | An HTML element with no contents or closing tag. |
-
-## Walk-through additions
-
-| Term | First lesson | Meaning |
-|---|---|---|
-| ARIA | 09 | Accessible Rich Internet Applications: aria- attributes give screen readers extra information. |
-| Content-box | 05 | The default sizing rule: width counts content alone; padding and borders add to the outer width. |
-| Device mode | 05 | A DevTools phone/tablet view with a Responsive width box for setting page viewport size. |
-| Encoding | 03 | Replacing characters with address-safe forms, such as %40 for @ in a query string. |
-| Explorer | 01 | The left VS Code panel listing the open folder and its files. |
-| Length | 12 | An array property giving the number of items. |
-| Parent element | 05 | The element enclosing another element; body encloses the card here. |
-| Port | 03 | A numbered doorway used by a running server, such as 5500. |
-| Status bar | 03 | The strip along the bottom of VS Code that can show a running server port. |
-| Server | 01 | A program answering requests for files. |
-| Variable | 08 | A name storing a value. |
-| JavaScript | 08 | The programming language used here to perform actions and make decisions. |
-| Instanceof | 12 | Checks whether a value has a particular object or element kind, such as HTMLInputElement. |
-| CreateElement | 11 | Creates a new page element in memory before it is added to the page. |
 
 ## Level 201 terms (Hero to Super Hero)
 

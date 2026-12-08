@@ -8,14 +8,13 @@ title: "Multi-tenant designs: shared tables, schema per tenant, database per ten
 time: 90 min
 prerequisites: [301.3.06, 301.1.03]
 versions: { postgres_image: "17-alpine", postgresql: "17", compose: "5.7.0", docker: "29.9.3" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Docker 29.9.3 (run by the maintainer)
 source: source/databases/301-super-hero-to-legendary/phase-3-security-and-multitenancy/07-multi-tenant-designs/
 assets: []
 ---
 
 # 07. Multi-tenant designs: shared tables, schema per tenant, database per tenant
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 - Compare three multi-tenant designs against isolation, operations, cost and migration criteria, and write the decision as an ADR (architecture decision record).
@@ -36,27 +35,32 @@ assets: []
 A shared-table model with composite keys that make cross-tenant references impossible (and the single-column alternative that does not), a function that provisions a schema per tenant with validated names, and a fan-out migration over every tenant schema. Database per tenant is analysed in text and a decision table; it is not run, because it needs multiple databases and connections.
 
 ## Before you start
-- **Prerequisites:** Databases 301 lessons [03, partitioning](../phase-1-performance/03-partitioning.md) and [06, row-level security in depth](06-row-level-security-in-depth.md).
-- Finished lessons 05 and 06 and 201 lessons 01 to 03 (keys and migrations). No host PostgreSQL needed.
-- Docker with Compose and `postgres:17-alpine`; same Compose file as lessons 02 to 06.
-- Time: 90 minutes. Two sittings: break after Step 4.
-- Source pack (optional): every file is shown here. Finished code, starter and solution: https://github.com/Uee03/Code101 under `source/databases/301-super-hero-to-legendary/phase-3-security-and-multitenancy/07-multi-tenant-designs/` (**Code, Download ZIP**, or `git clone https://github.com/Uee03/Code101.git`). Generated phase pack: `databases-301-phase-3-security-and-multitenancy.zip`.
-- **One database lab at a time:** stop other labs before using `127.0.0.1:5432`.
-- Disposable local credentials only. Nothing here has been run; results are derived by hand.
+- **Prerequisite lessons:** Databases 301 lessons [03, partitioning](../phase-1-performance/03-partitioning.md) and [06, row-level security in depth](06-row-level-security-in-depth.md) (and lessons 01 to 05 of this level), and 201 lessons 01 to 03 (keys and migrations). No host PostgreSQL needed.
+- **Tools** (installed once; steps in [301 lesson 01, Before you start](../phase-1-performance/01-query-tuning-method.md#before-you-start)): Docker Engine 29.9.3 (`docker --version` prints `Docker version 29.9.3, build ...`), Docker Compose v5.7.0 (`docker compose version` prints `Docker Compose version v5.7.0`), image `postgres:17-alpine` (Step 5 prints `postgres (PostgreSQL) 17.x`). Newer Docker releases work. Schemas, composite keys and dynamic SQL are built into PostgreSQL 17: no extension.
+- **Folder:** `$HOME/code101/databases-301-phase-3-security-and-multitenancy/07-multi-tenant-designs/code` (created in Step 1).
+- **Time:** 90 minutes. Two sittings: break after Step 4.
+- **Source pack (optional):** every file is shown here. Finished code, starter and solution: https://github.com/Uee03/Code101 under `source/databases/301-super-hero-to-legendary/phase-3-security-and-multitenancy/07-multi-tenant-designs/` (**Code, Download ZIP**) and `packs/databases.zip` under `databases/301-super-hero-to-legendary/phase-3-security-and-multitenancy/`.
+- **One database lab at a time:** finish or clean up other labs before using `127.0.0.1:5432` (port conflict: [101 lesson 01, Step 5](../../101-zero-to-hero/phase-1-first-queries/01-what-a-database-is.md#step-5-start-and-inspect-postgresql)). Credentials are disposable local examples.
 
 ## Steps
 ### Step 1. Prepare the workspace
-Follow [lesson 06, Step 1](06-row-level-security-in-depth.md#step-1-prepare-the-workspace) (genuinely identical) with the lesson folder `07-multi-tenant-designs`. To get back:
+Same steps as [lesson 06, Step 1](06-row-level-security-in-depth.md#step-1-prepare-the-workspace); only the lesson folder differs. Run:
 
-**Terminal (PowerShell; folder: this lesson `code/`)**
+**Terminal (PowerShell; folder: any)**
 ```powershell
-Set-Location "$HOME\code101\databases-301-phase-3-security-and-multitenancy\07-multi-tenant-designs\code"
+$lesson = "$HOME\code101\databases-301-phase-3-security-and-multitenancy\07-multi-tenant-designs"
+New-Item -ItemType Directory -Force "$lesson\code", "$lesson\exercise\starter", "$lesson\exercise\solution" | Out-Null
+Set-Location "$lesson\code"
 ```
 
-**Terminal (macOS/Linux; folder: this lesson `code/`)**
+**Terminal (macOS/Linux; folder: any)**
 ```bash
-cd "$HOME/code101/databases-301-phase-3-security-and-multitenancy/07-multi-tenant-designs/code"
+lesson="$HOME/code101/databases-301-phase-3-security-and-multitenancy/07-multi-tenant-designs"
+mkdir -p "$lesson/code" "$lesson/exercise/starter" "$lesson/exercise/solution"
+cd "$lesson/code"
 ```
+
+Expected output: nothing printed. To return to the `code` folder later, run the `Set-Location` (or `cd`) line again with the same path. Save every file below as UTF-8 without BOM.
 
 ### Step 2. Save the complete Compose configuration
 **File: `code/docker-compose.yml`**
@@ -86,7 +90,7 @@ volumes:
   pg_data:
 ```
 
-Identical to [lesson 02, Step 2](../phase-1-performance/02-statistics-vacuum-and-bloat.md#step-2-save-the-complete-compose-configuration); the line-by-line table is in [lesson 01, Step 2](../phase-1-performance/01-query-tuning-method.md#step-2-save-the-complete-compose-configuration). No Dockerfile; no art (`assets: []`).
+Identical to [lesson 02, Step 2](../phase-1-performance/02-statistics-vacuum-and-bloat.md#step-2-save-the-complete-compose-configuration); the line-by-line table is in [lesson 01, Step 2](../phase-1-performance/01-query-tuning-method.md#step-2-save-the-complete-compose-configuration). Change nothing in it.
 
 ### Step 3. Create the environment files
 **File: `code/.env.example`**
@@ -113,10 +117,18 @@ Copy-Item .env.example .env
 cp .env.example .env
 ```
 
-Expected output, not yet run: nothing printed.
+Expected output (typical): nothing printed.
 
 ### Step 4. The three designs, then the files
 New terms. A **tenant** is one customer organisation whose data must stay separate from other customers'. **Pool model**: all tenants share tables, each row carries a `tenant_id`. **Bridge or schema model**: one schema per tenant inside one database. **Silo model**: one database (or cluster) per tenant. **Noisy neighbour**: one tenant's load degrading others. **Fan-out**: an operation that must be repeated for every tenant. **Composite key**: a key made of several columns, here `(tenant_id, id)`.
+
+**Diagram 1: where tenant data lives in each design.** Open [diagrams/301-07-tenant-designs.drawio](../../diagrams/301-07-tenant-designs.drawio) (VS Code extension "Draw.io Integration", id `hediet.vscode-drawio`, or drag the file onto https://app.diagrams.net).
+
+How to read it:
+- The dashed box at the top is the application with its tenant directory (the table that says where each tenant lives). Each arrow to a design names how the application reaches the tenant's data: a `WHERE tenant_id` filter, a `SET search_path`, or a separate connection.
+- Left container, shared tables: one set of tables (`app.projects`, `app.tasks`) for every tenant, with a row-level security policy on `tenant_id` (blue and yellow boxes).
+- Middle container, schema per tenant: one database with one schema per tenant, here `tenant_acme`, `tenant_globex` and `tenant_initech`, each with its own `notes` table (green boxes). These are the schemas the lab creates.
+- Right container, database per tenant: one database per tenant (red cylinders). The lab does not build this design.
 
 **Trade-offs table.**
 
@@ -302,18 +314,27 @@ The script first counts tasks per tenant, then tests both foreign-key styles ins
 docker compose -p code101-db301-07 up -d --wait
 ```
 
-Expected output, not yet run: network, volume and `db` container created, then healthy; progress text varies.
+Expected output (typical): network, volume and `db` container created, then healthy; progress text varies.
 
 **Terminal (all OS; folder: this lesson `code/`)**
 ```powershell
 docker compose -p code101-db301-07 ps --format "{{.Service}} {{.State}} {{.Health}}"
 ```
 
-**Expected output, not yet run:**
+**Expected output (typical):**
 
 ```text
 db running healthy
 ```
+
+Check the server version:
+
+**Terminal (all OS; folder: this lesson `code/`)**
+```powershell
+docker compose -p code101-db301-07 exec -T db postgres --version
+```
+
+Expected output: `postgres (PostgreSQL) 17.x`.
 
 Optional IDE connection: as in [201 lesson 07, Step 6](../../201-hero-to-super-hero/phase-2-querying/07-indexes-and-explain.md), display name `Code101 DB301 07`.
 
@@ -325,7 +346,7 @@ Optional IDE connection: as in [201 lesson 07, Step 6](../../201-hero-to-super-h
 docker compose -p code101-db301-07 exec -T db psql -X -q -v ON_ERROR_STOP=1 -U learner -d code101 -f /scripts/lesson.sql
 ```
 
-**Expected output, not yet run (hand-derived):**
+**Expected output (typical):**
 
 ```text
 tenant_id|tasks
@@ -415,7 +436,7 @@ docker compose -p code101-db301-07 exec -T db psql -X -q -v ON_ERROR_STOP=1 -U l
 
 Target for the completed program, derived by hand: tenant 1's task 1 exists, tenant 2 has no task 2. The untouched starter has no foreign key at all, so it would print `ok:1|ok:1`.
 
-**Expected output, not yet run:**
+**Expected output (typical):**
 
 ```text
 own_tenant_comment|cross_tenant_comment
@@ -469,7 +490,7 @@ docker compose -p code101-db301-07 stop
 docker compose -p code101-db301-07 down -v --remove-orphans
 ```
 
-Expected output, not yet run: variable stop and removal progress. `down -v` deletes this disposable project's data.
+Expected output (typical): variable stop and removal progress. `down -v` deletes this disposable project's data.
 
 ## Check yourself
 1. Why does a one-column foreign key on `project_id` fail to protect tenant boundaries? <details><summary>Answer</summary>It only checks that the project exists somewhere; it does not check that the task and project belong to the same tenant.</details>

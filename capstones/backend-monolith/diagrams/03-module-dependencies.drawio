@@ -1,0 +1,103 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="module-dependencies" name="Module dependencies">
+    <mxGraphModel dx="1000" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1100" pageHeight="760" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="host" value="Host&lt;br&gt;pipeline, GET /v1/me, health" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="300" y="30" width="180" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="impl" value="Module implementations (internal types, one public entry class each)" style="swimlane;startSize=30;fillColor=#f5f5f5;strokeColor=#666666;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="140" width="720" height="220" as="geometry"/>
+        </mxCell>
+        <mxCell id="ti" value="Teams&lt;br&gt;teams, members" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="impl">
+          <mxGeometry x="20" y="40" width="160" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="ki" value="Tasks&lt;br&gt;projects, tasks, comments" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="impl">
+          <mxGeometry x="260" y="40" width="160" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="ii" value="Identity&lt;br&gt;users, JWT, provisioning" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="impl">
+          <mxGeometry x="500" y="40" width="160" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="ni" value="Notifications&lt;br&gt;audit trail, notifications" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="impl">
+          <mxGeometry x="140" y="140" width="160" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="clane" value="Contracts (public: interfaces, records, events, policy names)" style="swimlane;startSize=30;fillColor=#f5f5f5;strokeColor=#666666;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="440" width="720" height="110" as="geometry"/>
+        </mxCell>
+        <mxCell id="tc" value="Teams.Contracts" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="clane">
+          <mxGeometry x="20" y="45" width="160" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="kc" value="Tasks.Contracts" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="clane">
+          <mxGeometry x="260" y="45" width="160" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="ic" value="Identity.Contracts" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="clane">
+          <mxGeometry x="500" y="45" width="160" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="bb" value="BuildingBlocks&lt;br&gt;problems, paging, ETag, outbox, migrator" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="820" y="230" width="200" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="sk" value="SharedKernel&lt;br&gt;event vocabulary" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="320" y="630" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="legend" value="Solid arrow: project reference (the compiler enforces it). Dashed arrow: event through the outbox, no reference at all. Blue: implementation. Yellow: contracts.         Green: shared. The Host also references Identity.Contracts and Teams.Contracts (for GET /v1/me); that arrow is left out to keep the picture readable." style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;" vertex="1" parent="1">
+                  <mxGeometry x="560" y="630" width="440" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="h1" value="references entry classes" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="host" target="impl" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="h2" value="references" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="host" target="bb" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="b1" value="all four reference" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="impl" target="bb" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="b2" value="references" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="bb" target="sk" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="c1" value="references" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="ti" target="tc" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="c2" value="references" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="ti" target="ic" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="c3" value="references" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="ki" target="kc" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="c4" value="references" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="ki" target="tc" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="c5" value="references" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="ki" target="ic" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="c6" value="references" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="ni" target="kc" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="c7" value="references" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="ni" target="ic" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="c8" value="references" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="ii" target="ic" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="s1" value="references" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="tc" target="sk" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="s2" value="references" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="kc" target="sk" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="s3" value="references" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="ic" target="sk" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="v1" value="TeamDeleted" style="edgeStyle=orthogonalEdgeStyle;rounded=1;dashed=1;html=1;" edge="1" source="ti" target="ki" parent="impl">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="v2" value="EntityChanged" style="edgeStyle=orthogonalEdgeStyle;rounded=1;dashed=1;html=1;" edge="1" source="ti" target="ni" parent="impl">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="v3" value="TaskAssigned, TaskCompleted" style="edgeStyle=orthogonalEdgeStyle;rounded=1;dashed=1;html=1;" edge="1" source="ki" target="ni" parent="impl">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

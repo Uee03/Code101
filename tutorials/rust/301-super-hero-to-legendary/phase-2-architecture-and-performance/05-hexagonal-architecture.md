@@ -8,14 +8,13 @@ title: "Hexagonal architecture in Rust"
 time: "70-90 min"
 prerequisites: ["rust-301-01", "rust-301-04", "rust-201-02", "rust-201-09"]
 versions: { rust: "1.100.0 (target)", cargo: "1.100.0 (target)", edition: "2024" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Rust 1.100.0 (run by the maintainer)
 source: source/rust/301-super-hero-to-legendary/phase-2-architecture-and-performance/05-hexagonal-architecture/
 assets: []
 ---
 
 # 05. Hexagonal architecture in Rust
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 - Split a service into a domain core, ports (traits) and adapters, with dependencies pointing inward.
@@ -36,28 +35,27 @@ Frameworks and databases change faster than business rules. If your pricing logi
 A `hexagon` library with a task service. The core is `domain.rs` (types and the title rule) and `service.rs` (the use cases). The ports are two traits in `ports.rs`: `TaskRepository` and `Clock`. The adapters in `adapters.rs` are an in-memory repository, a repository that always fails, a system clock and a fixed clock. `main.rs` is the **composition root**: it picks adapters and wires them in. A test fails if the domain imports another layer.
 
 ## Before you start
-- **Prerequisites:** Rust 301 lessons [01, advanced traits and type-state](../phase-1-advanced-language/01-advanced-traits-and-type-state.md) and [04, Send, Sync and fearless concurrency](../phase-1-advanced-language/04-send-sync-and-fearless-concurrency.md); Rust 201 lessons [02, traits and generics](../../201-hero-to-super-hero/phase-1-core-skills/02-traits-and-generics.md) and [09, testing Rust code](../../201-hero-to-super-hero/phase-4-quality-and-ship/09-testing-rust-code.md).
-- Audience: finished lessons 01-04. This lesson uses only `std`.
-- Target Rust/Cargo 1.100.0, edition 2024.
+- Prerequisites: Rust 301 lessons [01, advanced traits and type-state](../phase-1-advanced-language/01-advanced-traits-and-type-state.md) and [04, Send, Sync and fearless concurrency](../phase-1-advanced-language/04-send-sync-and-fearless-concurrency.md); Rust 201 lessons [02, traits and generics](../../201-hero-to-super-hero/phase-1-core-skills/02-traits-and-generics.md) and [09, testing Rust code](../../201-hero-to-super-hero/phase-4-quality-and-ship/09-testing-rust-code.md).
+- Work in `$HOME/code101/rust301/lesson05` (Step 1 creates it).
 - Time: 70-90 min. Two sittings are fine; break after Step 5.
+
+**What to install.** Nothing new: the lesson uses only `std`, so Cargo downloads no crates.
+
+| Tool | Version | Why | Install | Check | Expected output |
+|---|---|---|---|---|---|
+| Rust toolchain | 1.100.0 stable | compiles and tests the crate | [Rust 101 lesson 01, Steps 3 and 4](../../101-zero-to-hero/phase-1-foundations/01-hello-rust.md) | `cargo --version` | `cargo 1.100.0 (...)` |
 - Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
   course repository https://github.com/Uee03/Code101 under `source/rust/301-super-hero-to-legendary/phase-2-architecture-and-performance/05-hexagonal-architecture/` (on that page choose **Code, Download ZIP**, or run
   `git clone https://github.com/Uee03/Code101.git`).
 - Save every tab. No `Cargo.lock` is supplied: cargo creates it on first build.
 
-```mermaid
-flowchart LR
-    CLI["driving adapter: main.rs, later HTTP or gRPC"] --> SVC
-    subgraph CORE["core"]
-        SVC["service.rs: use cases"] --> DOM["domain.rs: types and rules"]
-    end
-    SVC -->|"uses port"| REPO["TaskRepository trait"]
-    SVC -->|"uses port"| CLK["Clock trait"]
-    MEM["InMemoryTaskRepository"] -.implements.-> REPO
-    FAIL["FailingRepository"] -.implements.-> REPO
-    SYS["SystemClock / FixedClock"] -.implements.-> CLK
-```
-Driving adapters (HTTP handlers, CLIs, message consumers) call the core. Driven adapters (databases, clocks, mail senders) are called *by* the core through ports. All arrows across the hexagon edge point at the core.
+**Diagram 1: the hexagon around `TaskService`.** Open [diagrams/301-05-hexagon.drawio](../../diagrams/301-05-hexagon.drawio) (VS Code extension "Draw.io Integration", id `hediet.vscode-drawio`, or drag the file onto https://app.diagrams.net). How to read it:
+- The large grey box **Core** holds `service.rs` (`TaskService<R, C>`, blue), `domain.rs` (`Task`, `TaskError`, `validate_title`, red) and the two port traits in `ports.rs` (`TaskRepository` and `Clock`, yellow).
+- The grey box **adapters.rs** holds the four green adapters: `InMemoryTaskRepository`, `FailingRepository`, `SystemClock`, `FixedClock`.
+- The dashed box `main.rs` is the composition root, outside both: it picks the adapters and builds the service.
+- Solid arrows mean "depends on or calls"; dashed arrows mean "implements". Every arrow between `adapters.rs` and the core ends at a port trait, never at `service.rs` or `domain.rs`.
+
+Driving adapters (HTTP handlers, CLIs, message consumers) call the core. Driven adapters (databases, clocks, mail senders) are called *by* the core through ports. `main.rs` here is a small driving adapter; a later HTTP or gRPC front end would take its place.
 
 ## Steps
 ### Step 1. Create the folders
@@ -396,7 +394,7 @@ mod architecture_tests {
     }
 }
 ```
-`include_str!` embeds the text of `domain.rs` at compile time. A string test is crude but cheap. In a bigger system make the layers separate crates (a workspace): the domain crate then simply has no dependency on the others and Cargo itself rejects the import.
+`include_str!` embeds the text of `domain.rs` at compile time. A string test is crude but cheap. In a bigger system make the layers separate crates (a workspace): the domain crate then has no dependency on the others and Cargo itself rejects the import.
 
 ### Step 8. The composition root
 **Predict before you run:** the third title is three spaces. Which message does it print, and does it reach the repository?
@@ -444,7 +442,7 @@ Here the adapter is chosen from a command-line word, so the type is only known a
 ```powershell
 cargo run --quiet
 ```
-Expected output, not yet run (derived from the code):
+Expected output (typical):
 ```text
 added #1 "Write hexagon lesson" at 1700000000
 added #2 "Review ports" at 1700000000
@@ -458,7 +456,7 @@ Now swap the adapter without touching the core:
 ```powershell
 cargo run --quiet -- failing
 ```
-Expected output, not yet run: the blank title is still rejected by the **domain** before storage is asked; the other calls fail in the **adapter**.
+Expected output (typical): the blank title is still rejected by the **domain** before storage is asked; the other calls fail in the **adapter**.
 ```text
 rejected: storage failed: disk offline
 rejected: storage failed: disk offline
@@ -472,7 +470,7 @@ And the tests, which include the architecture check:
 ```powershell
 cargo test
 ```
-Expected result, not yet run: nine tests pass (three in `domain`, five in `service`, one in `architecture_tests`).
+Expected result (typical wording): `test result: ok. 9 passed` (three in `domain`, five in `service`, one in `architecture_tests`; the binary shows `running 0 tests`).
 
 ## How it works
 **The dependency rule:** source-code dependencies point inward. `domain.rs` imports only `std`. `service.rs` imports the domain and the ports. `adapters.rs` imports the domain and the ports. Only `main.rs` imports adapters, and it is the only code allowed to know the whole picture.
@@ -490,7 +488,7 @@ Expected result, not yet run: nine tests pass (three in `domain`, five in `servi
 
 Decision for this lesson (ADR style): *services are generic over ports in library code so tests use concrete fakes; the composition root may box adapters when the choice is made at run time.* The `Box<T>` impl makes both work with one service type. Revisit if compile times or binary size grow noticeably, measured (below).
 
-For async ports, `async fn` in traits is supported in modern Rust, but such traits are not dyn-compatible; use generics, an enum of known adapters, or a boxed-future crate such as `async-trait` when you need dynamic dispatch. The cost of a vtable call is usually negligible next to a network or disk round trip; verify with lesson 06's method before arguing about it.
+For async ports, `async fn` in traits is supported in modern Rust, but such traits are not dyn-compatible; use generics, an enum of known adapters, or a boxed-future crate such as `async-trait` (0.1.92 on crates.io on 2026-12-08; add `async-trait = "=0.1.92"` to `[dependencies]` only if you adopt it, it is not used here) when you need dynamic dispatch. The cost of a vtable call is usually negligible next to a network or disk round trip; verify with lesson 06's method before arguing about it.
 
 **Misconception:** "a trait with one implementation is a port". It is only an abstraction waiting to be proven. A port earns its keep when there are two real implementations (production and a fake count) or when it protects the core from a volatile dependency.
 
@@ -589,7 +587,11 @@ next: 130
 ```
 
 ### Rung 2. Change the behaviour
-`Cell` is not `Sync` (lesson 04), so a `StepClock` cannot be shared between threads. Replace it with an `AtomicU64` and add `Send + Sync` as supertraits of `Clock`. What changes for existing implementors?
+`Cell` is not `Sync` (lesson 04), so a `StepClock` cannot be shared between threads. In `try05/src/main.rs`:
+1. Add `use std::sync::atomic::{AtomicU64, Ordering};` and change the `next` field to `AtomicU64` (initialise it with `AtomicU64::new(start)`).
+2. In `now`, replace the `get`/`set` pair with `self.next.fetch_add(self.step, Ordering::Relaxed)`, which returns the old value (why `Relaxed` is enough is explained in lesson 04).
+3. Change the trait to `pub trait Clock: Send + Sync { ... }`. Run `cargo run --quiet`: the output must stay `["a@100", "b@110", "c@120"]` and `next: 130`.
+4. Write one comment answering: what would now fail to compile for an implementor that still holds a `Cell` or an `Rc`?
 
 ### Rung 3. Stretch (optional)
 Write a short ADR (context, decision, consequences) for adding a Postgres adapter: do you add `sqlx` to this crate, to a new `hexagon-postgres` crate, or to a binary crate? State what the dependency graph looks like and how you would keep the domain free of `sqlx` types.

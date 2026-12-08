@@ -8,14 +8,13 @@ title: "Forms: template-driven first, then a reactive introduction"
 time: 75 min
 prerequisites: [angular-101.2.05, web-101.1.03]
 versions: { node: "26.13.1", angular: "22.3.0", typescript: "6.0.3" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Node 26.13.1
 source: source/angular/101-zero-to-hero/phase-2-building/06-forms-template-driven-then-reactive/
 assets: []
 ---
 
 # 06. Forms: template-driven first, then a reactive introduction
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -43,17 +42,16 @@ The task list from lesson 05 with two forms above it. Both add a task. One is **
 | Model | `ngModel` | `FormControl` and `FormGroup` objects |
 
 ## Before you start
-- Lesson 05 done and `npm start` running. Time: about 75 minutes (two sittings are fine: break after Step 3).
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
-  course repository https://github.com/Uee03/Code101 under `source/angular/101-zero-to-hero/phase-2-building/06-forms-template-driven-then-reactive/` (on that page choose **Code, Download ZIP**, or run
-  `git clone https://github.com/Uee03/Code101.git`).
-- `@angular/forms` is already in `package.json` from lesson 01, so there is nothing to install.
-- The files `package.json`, `angular.json`, `tsconfig.json`, `tsconfig.app.json`, `src/index.html`, `src/main.ts`, `src/app/app.config.ts` and `src/app/app.routes.ts` are the ones you created in lesson 01 and have not changed; the source pack contains them.
+- **Lesson 05 done.** You work in the `tasks-first` project from [lesson 01](../phase-1-first-app/01-install-node-and-first-app.md). Time: about 75 minutes (two sittings are fine: break after Step 3).
+- **Tools:** Node and npm from lesson 01 (check: `node --version` prints `v26.13.1` and `npm --version` prints `11.20.0`; any Node 22.22.3+, 24.15+ or 26.x works). Nothing new to install: `@angular/forms` is already in `package.json` from lesson 01.
+- **Dev server:** in a terminal in `tasks-first` run `npm start`, wait for `Local:   http://localhost:4200/`, keep it open; use a second terminal for other commands. Stop with Ctrl+C.
+- **Source pack (optional):** only needed for the Try it starter files; see [Get the optional source](../../README.md#get-the-optional-source). This lesson's folder: `source/angular/101-zero-to-hero/phase-2-building/06-forms-template-driven-then-reactive/`.
+- Files from lesson 01 that stay unchanged: `package.json`, `angular.json`, `tsconfig.json`, `tsconfig.app.json`, `src/index.html`, `src/main.ts`, `src/app/app.config.ts`, `src/app/app.routes.ts`.
 
 ## Steps
 
 ### Step 1. The template-driven component: class
-Make the folder `src/app/new-task-template`.
+Make the folder `src/app/new-task-template` (VS Code Explorer: right-click `app`, **New Folder**) and create the three files `new-task-template.ts`, `new-task-template.html` and `new-task-template.css` in it (Steps 1 and 2).
 
 **File: `src/app/new-task-template/new-task-template.ts`**
 ```ts
@@ -148,7 +146,7 @@ input {
 ```
 
 ### Step 3. The reactive component
-Make the folder `src/app/new-task-reactive`. In a reactive form you build the model in the class and the template only connects to it.
+Make the folder `src/app/new-task-reactive` with the three files `new-task-reactive.ts`, `new-task-reactive.html` and `new-task-reactive.css`. In a reactive form you build the model in the class and the template only connects to it.
 
 **File: `src/app/new-task-reactive/new-task-reactive.ts`**
 ```ts
@@ -285,7 +283,7 @@ export class App {
 }
 ```
 
-New: the two imports, the `add(title)` method (the next id is the largest existing id plus one, so removing a task never reuses an id) and the extra items in `imports`.
+New: the two imports, the `add(title)` method (the next id is the largest existing id plus one, so removing a task never reuses an id) and the extra items in `imports`. The `@switch` hint block of lesson 05 is gone from `app.html` below: replace the whole file.
 
 **File: `src/app/app.html`**
 ```html
@@ -325,7 +323,7 @@ New: the two imports, the `add(title)` method (the next id is the largest existi
 `(added)="add($event)"` is the output from lesson 05, now used with two different child components.
 
 ## Run it
-Save everything and open http://localhost:4200/.
+**Where: the `tasks-first` folder, terminal 1** (`npm start` running; if not, start it and wait for `Local:   http://localhost:4200/`). Save all files and open http://localhost:4200/.
 
 **Predict:** you press **Add** on the first (empty) form. Which message appears, and does the second form change?
 
@@ -344,7 +342,7 @@ Expected behaviour (described from the code, not yet seen in a browser):
 **Misconception:** "the browser already validates, so I do not need this." Browser validation is a helpful first layer, but your messages, accessibility wiring and rules are yours; and the server must validate again because anyone can skip the browser.
 
 ## Try it
-Starter files are in `exercise/starter/src/app/new-task-reactive/`.
+Starter files are in `exercise/starter/src/app/new-task-reactive/`; apply them with the [starter recipe](../../README.md#apply-an-exercise-starter) (the source folder is named in Before you start).
 1. **Guided:** add `Validators.maxLength(40)` and a matching message (TODOs 1 and 2). Predict the result of typing 41 characters.
 2. **Change:** add a `maxlength="40"` rule and message to the template-driven form as well, and compare how much code each form needed.
 3. **Stretch (optional):** add a second field `priority` (a `<select>` with `normal` and `high`) to one form and emit an object `{ title, priority }` instead of a string. Which parts of the app must change?

@@ -23,24 +23,18 @@ A `Dockerfile` with two stages (build the Python packages, then copy only the re
 
 Conformance state at the end of this chapter: **17 passed, 1 failed** (`me`, the rate-limit headers of chapter 05).
 
-```mermaid
-flowchart LR
-    subgraph build["Stage 1: builder (thrown away)"]
-        B1["python:3.14.10-slim-trixie"] --> B2["python -m venv /opt/venv"]
-        B2 --> B3["pip install --only-binary=:all: -r requirements.txt"]
-    end
-    subgraph run["Stage 2: runtime (the image you ship)"]
-        R1["python:3.14.10-slim-trixie"] --> R2["user app, uid 10001"]
-        R2 --> R3["COPY /opt/venv from builder"]
-        R3 --> R4["COPY app/"]
-    end
-    B3 -->|"only the finished venv"| R3
-    R4 --> RUN["uvicorn app.main:app on 0.0.0.0:8000, HEALTHCHECK /health"]
-```
+**Diagram 6: the two-stage image build.** Open [diagrams/06-image-build.drawio](../../diagrams/06-image-build.drawio) (VS Code extension "Draw.io Integration", id `hediet.vscode-drawio`, or drag the file onto https://app.diagrams.net).
+
+How to read it:
+- Top band (red): stage 1, `builder`. It starts from `python:3.14.10-slim-trixie`, creates a virtual environment at `/opt/venv` and installs the pinned packages with `pip install --only-binary=:all:`. It is thrown away after the build.
+- Bottom band (green): stage 2, `runtime`, the image you ship. It starts again from the same base image, adds the user `app` (uid 10001), copies only `/opt/venv` from stage 1 (the dashed arrow), copies `app/`, and starts Uvicorn with a health check on `/health`.
+- Arrows labelled "then" are the order of the Dockerfile instructions inside one stage.
 
 ## Before you start
-- Chapter 03 done, or unzip `backend-python-phase-4-run-and-ship.zip` and open `04-run-and-ship/code`. Files unchanged from earlier chapters are not repeated.
-- Docker running; host ports 5432, 8180 and 8000 free (stop the API you started with Uvicorn in chapter 03, and `docker compose down -v` any older stack).
+- **Chapter 03 done** (your `tasksteams-api` folder with the environment active), or start from the finished chapter 04 project: unzip `packs/backend-python.zip` as shown in the [README, "Get the code"](../../README.md#get-the-code) and open `backend-python/phase-4-run-and-ship/04-run-and-ship/code`. Files unchanged from earlier chapters are not repeated.
+- **Tools:** Docker Desktop with Compose, running (`docker info --format "{{.ServerVersion}} | {{.OSType}}"` prints a line such as `29.9.3 | linux`), and Python 3.12 or newer for the helper scripts. Install and check commands: [README, "What to install"](../../README.md#what-to-install).
+- **Ports:** host ports 5432, 8180 and 8000 must be free. Stop the Uvicorn of chapter 03 with Ctrl+C, and remove an older stack of this project with `docker compose down -v --remove-orphans` in the project folder.
+- **Terminal:** in the project folder `tasksteams-api`; the virtual environment is only needed for the Step 1 check.
 
 ## Steps
 ### Step 1. Choose the Python version of the image
@@ -60,7 +54,7 @@ pydantic_core-2.50.5-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl
 sqlalchemy-2.1.9-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl
 ```
 
-Every compiled dependency (`cffi`, `cryptography`, `psycopg_binary`, `pydantic_core`, `sqlalchemy`) has a `cp314` wheel (`cryptography` uses the stable `abi3` form that works for any Python from 3.11), so `python:3.14.10-slim-trixie` works. `slim` is Debian "trixie" without extras, small but with the standard `glibc` the wheels were built for. We avoid Alpine, which uses another C library (`musl`) and would need other wheels or a compiler. The tag names the exact patch version `3.14.10`, so a rebuild next month gives the same Python; to pin even the bytes, append the image digest (`docker buildx imagetools inspect python:3.14.10-slim-trixie` prints it). Delete the check folder: `wheels-check`.
+Every compiled dependency (`cffi`, `cryptography`, `psycopg_binary`, `pydantic_core`, `sqlalchemy`) has a `cp314` wheel (`cryptography` uses the stable `abi3` form that works for any Python from 3.11), so `python:3.14.10-slim-trixie` works. `slim` is Debian "trixie" without extras, small but with the standard `glibc` the wheels were built for. We avoid Alpine, which uses another C library (`musl`) and would need other wheels or a compiler. The tag names the exact patch version `3.14.10`, so a rebuild next month gives the same Python; to pin even the bytes, append the image digest (`docker buildx imagetools inspect python:3.14.10-slim-trixie` prints it). Delete the check folder `wheels-check` (it holds the downloaded wheels): Windows PowerShell `Remove-Item -Recurse wheels-check`; macOS and Linux `rm -r wheels-check`.
 
 ### Step 2. The Dockerfile
 Create `Dockerfile` (no extension) in the project folder:
@@ -260,6 +254,10 @@ tasksteams-api> docker compose up -d --build --wait
 `--wait` returns only when every service with a health check is healthy. Check the state:
 
 ```text
+tasksteams-api> docker compose ps
+```
+
+```text
 NAME                        IMAGE                              COMMAND                  SERVICE    CREATED          STATUS                    PORTS
 tasksteams-api-api-1        tasksteams-api-api                 "uvicorn app.main:ap…"   api        26 seconds ago   Up 20 seconds (healthy)   127.0.0.1:8000->8000/tcp
 tasksteams-api-db-1         postgres:17-alpine                 "docker-entrypoint.s…"   db         26 seconds ago   Up 25 seconds (healthy)   127.0.0.1:5432->5432/tcp
@@ -300,8 +298,18 @@ tasksteams-api> docker compose exec -T api sh -c "touch /srv/x"
 touch: cannot touch '/srv/x': Permission denied
 ```
 
+Check the Python version inside the container and the size of the image you built:
+
+```text
+tasksteams-api> docker compose exec -T api python --version
+```
+
 ```text
 Python 3.14.10
+```
+
+```text
+tasksteams-api> docker image ls tasksteams-api-api --format "table {{.Repository}}\t{{.Tag}}\t{{.Size}}"
 ```
 
 ```text
@@ -321,7 +329,7 @@ tasksteams-api> docker compose logs api --no-log-prefix --tail 3
 {"time": "2026-11-23T08:45:37.974+00:00", "level": "INFO", "logger": "tasksteams.access", "message": "request", "traceId": "41c2523cbccc46d28d6ad6b0ff106a7a", "method": "GET", "path": "/health", "status": 200, "durationMs": 2.1, "userId": null}
 ```
 
-Run the conformance script against the containerized API. It is the same black-box script as before:
+Run the conformance script against the containerized API. It is the same black-box script that you ran in chapters 02 and 03 (stdlib only; it needs no virtual environment):
 
 ```text
 tasksteams-api> python scripts/conformance.py
@@ -357,6 +365,12 @@ tasksteams-api> docker compose down -v --remove-orphans --rmi local
 
 `--rmi local` also deletes the image that was built here, so nothing stays behind.
 
+### Check it works
+Before you ran the cleanup command above, all of these were true:
+- `docker compose ps` shows `db`, `keycloak` and `api` as `(healthy)`, and the API row shows `127.0.0.1:8000->8000/tcp`.
+- `docker compose exec -T api id` prints `uid=10001(app) gid=10001(app) groups=10001(app)`.
+- `python scripts/conformance.py` ends with `17 passed, 1 failed` (the failure is `me`; chapter 05 fixes it).
+
 ## How it works
 `docker compose up --build` reads `docker-compose.yml`, merges `docker-compose.override.yml` over it (maps are merged key by key, lists are extended), builds the image, creates the network `tasksteams-net`, and starts the three services in dependency order. Inside the network each service is reachable by its name (`db`, `keycloak`, `api`). Only the three published ports are reachable from your computer, and only on `127.0.0.1`.
 
@@ -377,7 +391,7 @@ Why this, not that:
 | Fixed uid 10001 | `useradd` with a free id | Predictable, and above the ids the host usually uses |
 
 ## Try it
-Exercise: **a Dockerfile checker.** Copy `exercise/starter/check_dockerfile.py` into a folder of your own. It already checks that base images are pinned (not `latest`, tag present) and that the build is multi-stage. Finish `non_root_user` (the last `USER` instruction must not be `root` or `0`) and `has_healthcheck`. Run it against your own Dockerfile: `python check_dockerfile.py path/to/Dockerfile`. All four checks must pass.
+Exercise: **a Dockerfile checker.** Create a folder of your own (for example `code101/exercises`), and in it a file `check_dockerfile.py` with the starter listing below (the same file is in the unzipped pack at `backend-python/phase-4-run-and-ship/04-run-and-ship/exercise/starter/check_dockerfile.py`). It already checks that base images are pinned (not `latest`, tag present) and that the build is multi-stage. Finish `non_root_user` (the last `USER` instruction must not be `root` or `0`) and `has_healthcheck`. Run it against your own Dockerfile from this chapter: `python check_dockerfile.py ..\tasksteams-api\Dockerfile` (macOS and Linux: `python3 check_dockerfile.py ../tasksteams-api/Dockerfile`). All four checks must pass.
 
 **File: `exercise/starter/check_dockerfile.py`**
 ```python

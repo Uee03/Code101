@@ -1,0 +1,55 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="system-context" name="System context">
+    <mxGraphModel dx="1000" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1100" pageHeight="500" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="person" value="Person&lt;br&gt;at a desktop" style="rounded=1;dashed=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="140" width="120" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="app" value="tasksteams&lt;br&gt;C17, SDL3, Nuklear" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="240" y="140" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="browser" value="Default browser" style="rounded=1;dashed=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="480" y="40" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="kc" value="Keycloak 26.8.2&lt;br&gt;realm tasksteams, port 8180&lt;br&gt;client tasks-desktop" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="740" y="140" width="180" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="be" value="Backend API&lt;br&gt;port 8000" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="480" y="260" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="pg" value="PostgreSQL&lt;br&gt;port 5432" style="shape=cylinder3;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="780" y="350" width="100" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="legend" value="Legend: blue = the program you build, green = platform services in Docker, dashed = outside systems" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="40" y="350" width="360" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="e1" value="uses window" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="person" target="app" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" value="SDL_OpenURL" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="app" target="browser" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" value="login page" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="browser" target="kc" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e4" value="token request" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="app" target="kc" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e5" value="bearer + JSON" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="app" target="be" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e6" value="fetch JWKS" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="be" target="kc" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e7" value="SQL" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="be" target="pg" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e8" value="redirect to loopback" style="edgeStyle=orthogonalEdgeStyle;rounded=1;dashed=1;html=1;" edge="1" source="browser" target="app" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

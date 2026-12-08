@@ -4,14 +4,14 @@
 |-------|-------|
 | Id | platform |
 | Level | 201 |
-| Status | Verified (infrastructure smoke checks run on 2026-11-23; API checks wait for the first backend) |
+| Status | Built. The infrastructure checks (`conformance.py --infra-only`) run in this capstone; the 14 API checks run in each backend capstone |
 | Depends on | none |
-| Stack | OpenAPI 3.1.1, PostgreSQL 17 (`postgres:17-alpine`, 17.12), Keycloak 26.8.2 (`quay.io/keycloak/keycloak:26.8.2`, newest stable on 2026-11-19), Docker Engine 29.9.3, Compose 5.7.0, Python 3.10+ (standard library for scripts). Verified against the official docs on 2026-11-23 |
-| Estimated learner time | 4 chapters, about 5 hours in total (60 + 75 + 90 + 75 minutes) |
-| Last updated | 2026-11-23 |
+| Stack | OpenAPI 3.1.1, PostgreSQL 17 (`postgres:17-alpine`, 17.12), Keycloak 26.8.2 (`quay.io/keycloak/keycloak:26.8.2`), Docker Engine 29.9.3, Compose 5.7.0, Python 3.10+ (standard library for scripts) |
+| Estimated learner time | 4 chapters, about 5 hours in total (60 + 75 + 90 + 75 minutes), plus about 3 hours for the optional primers |
+| Diagrams | [diagrams/](diagrams/): `01-containers`, `02-data-model`, `03-deployment`, `04-keycloak-realm` (draw.io) |
 
 ## 1. Purpose and learning goals
-The platform capstone is the **shared contract** of the "Tasks and Teams" capstones: one OpenAPI file, one Postgres schema with seed data, one Keycloak realm, one Compose file for the infrastructure and one conformance script. Four backends (Python, ASP.NET, Go, Rust), two web clients (Angular, React) and two mobile clients (Flutter, Kotlin) implement or consume it, so any web client works with any backend and the mobile clients work with the ASP.NET, Python and Go backends.
+The platform capstone is the **shared contract** of the "Tasks and Teams" capstones: one OpenAPI file, one Postgres schema with seed data, one Keycloak realm, one Compose file for the infrastructure and one conformance script. Four backends (Python, ASP.NET, Go, Rust), two web clients (Angular, React) and one mobile client (Flutter) implement or consume it, so any web client works with any backend and the mobile client works with the ASP.NET, Python and Go backends.
 
 Skills gained:
 1. Write a contract-first REST API description in OpenAPI 3.1 with reusable components.
@@ -25,7 +25,7 @@ Skills gained:
 
 ## 2. Scope
 **In scope:** `openapi.yaml`, `db/schema.sql`, `db/seed.sql`, `keycloak/realm-tasksteams.json`, `docker-compose.yml`, `.env.example`, `scripts/conformance.py`, the four chapters and the TDD.
-**Out of scope:** any backend or client code, production hosting, e-mail and password reset, multi-realm tenancy, file attachments, notifications, search beyond a title filter. Authentik appears only as an appendix mapping in the backend capstones.
+**Out of scope:** any backend or client code, production hosting, e-mail and password reset, multi-realm tenancy, file attachments, notifications, search beyond a title filter. Authentik has no capstone of its own; it has a standalone lesson and guide (`tutorials/authentik`).
 **Assumptions:** one Keycloak realm, one Postgres database, one API at a time on port 8000, learners on Windows, macOS or Linux with Docker.
 **Constraints:** all passwords in the repository are fake and local; ports follow section 11; verification is a smoke test and Docker is temporary and cleaned up.
 
@@ -55,11 +55,11 @@ Skills gained:
 | R-21 | Compose starts Postgres and Keycloak with health checks; ports bind to 127.0.0.1 | Must | `docker compose up -d --wait` | 2, 3 |
 | R-22 | A standard-library conformance script runs ordered checks and has an `--infra-only` mode | Must | `python scripts/conformance.py --infra-only` | 3, 4 |
 | R-23 | Backends use the limited role `tasks_app`, which cannot change the schema or the audit log | Should | `permission denied for table audit_log` | 2 |
-| R-24 | Each chapter has a runnable pack, a `verify.json` and a lesson text that matches the code | Must | `python scripts/verify_labs.py capstones/platform` | 1-4 |
+| R-24 | Each chapter has a runnable pack, and its lesson text matches the code in the pack | Must | the chapter's "Run it" output matches the lesson | 1-4 |
 
 | Non-functional requirement | Target |
 |----------------------------|--------|
-| Infrastructure start (`up --wait`, images cached) | under 60 seconds on a 2020s laptop; the author run took 21 seconds |
+| Infrastructure start (`up --wait`, images cached) | under 60 seconds on a laptop of the 2020s; typically about 20 seconds |
 | API response time (backend capstones) | p95 under 200 ms for list and read on the seed data, measured locally with 25 requests |
 | Token lifetime | access token 5 minutes, SSO idle 30 minutes, SSO maximum 10 hours |
 | Brute force | 5 failures, then wait 60 seconds growing to 15 minutes |
@@ -67,40 +67,14 @@ Skills gained:
 | Portability | Windows, macOS and Linux with Docker; scripts avoid shell-specific syntax |
 
 ## 4. Architecture
-Context (C4 level 1):
+**Diagram 1: system context and containers.** Open [diagrams/01-containers.drawio](diagrams/01-containers.drawio) (VS Code extension "Draw.io Integration", id `hediet.vscode-drawio`, or drag the file onto https://app.diagrams.net).
 
-```mermaid
-C4Context
-    title Tasks and Teams platform: system context
-    Person(user, "Team member or admin", "Plans work in teams")
-    System(platform, "Tasks and Teams platform", "Web and mobile clients, a backend API, a database")
-    System_Ext(kc, "Keycloak", "Signs users in and issues tokens")
-    Rel(user, platform, "Uses", "HTTPS")
-    Rel(platform, kc, "Redirects to sign in, validates tokens with its keys", "OIDC")
-```
-
-Containers (C4 level 2). Exactly one web client and one backend run at a time; the table below the diagram lists the alternatives.
-
-```mermaid
-C4Container
-    title Tasks and Teams platform: containers
-    Person(user, "User", "Member or admin")
-    System_Boundary(sys, "Tasks and Teams platform") {
-        Container(web, "Web client", "Angular on 4200 or React on 5173", "Single-page app, PKCE")
-        Container(mobile, "Mobile client", "Flutter or Kotlin", "Phone app, PKCE")
-        Container(api, "Backend API", "Python, ASP.NET, Go or Rust on 8000", "Implements openapi.yaml")
-        ContainerDb(db, "Database", "PostgreSQL 17 on 5432", "Tables, triggers, stored functions")
-        Container(kc, "Keycloak", "Keycloak 26.8.2 on 8180", "Realm tasksteams")
-    }
-    Rel(user, web, "Uses")
-    Rel(user, mobile, "Uses")
-    Rel(web, kc, "Sign in", "OIDC code + PKCE")
-    Rel(mobile, kc, "Sign in", "OIDC code + PKCE")
-    Rel(web, api, "Calls", "JSON over HTTP, bearer token")
-    Rel(mobile, api, "Calls", "JSON over HTTP, bearer token")
-    Rel(api, db, "Reads and writes", "SQL as tasks_app")
-    Rel(api, kc, "Fetches signing keys", "HTTP, JWKS")
-```
+How to read it:
+- The platform is a person (dashed box, a team member or admin), two kinds of client, a backend API, Keycloak and Postgres. Blue boxes are code you build or run, yellow is the external identity provider, green is the database; the number after a colon is the host port.
+- Exactly one web client (Angular on 4200 or React on 5173) and one backend (Python, ASP.NET, Go or Rust on 8000) run at a time; the Flutter app is the mobile client.
+- Both clients sign in at Keycloak with the authorization code flow and PKCE (arrows "PKCE sign-in") and call the backend with the access token (arrows "bearer token").
+- The backend fetches Keycloak's signing keys (arrow "JWKS keys") and reads and writes Postgres as the role `tasks_app` (arrow "SQL as tasks_app").
+- Keycloak is the only system outside the platform's own code; it is a container started by this capstone's `docker-compose.yml`.
 
 | Component | Responsibility |
 |-----------|----------------|
@@ -127,16 +101,13 @@ Decisions (ADR style):
 | `users.id` equals the Keycloak `sub` | Own surrogate id | No lookup table; the seed must use the realm's user ids |
 
 ## 5. Domain and data model
-```mermaid
-erDiagram
-    USERS ||--o{ TEAM_MEMBERS : "belongs to"
-    TEAMS ||--o{ TEAM_MEMBERS : has
-    TEAMS ||--o{ PROJECTS : owns
-    PROJECTS ||--o{ TASKS : contains
-    USERS |o--o{ TASKS : "assigned to"
-    TASKS ||--o{ COMMENTS : has
-    USERS ||--o{ COMMENTS : writes
-```
+**Diagram 2: data model.** Open [diagrams/02-data-model.drawio](diagrams/02-data-model.drawio) (same viewer as diagram 1).
+
+How to read it:
+- Each box is a table and lists every column; `PK` marks the primary key and `FK` a foreign key. Blue tables are the core tables; the two grey dashed tables (`audit_log`, `idempotency_keys`) have no foreign keys on purpose.
+- The crow's foot is the "many" side. Reading the arrows: many `team_members` rows belong to one team and one user; a team owns many `projects`; a project contains many `tasks`; a task has many `comments`; a user writes many comments; a task is assigned to at most one user (`assignee_id` may be empty). The columns `created_by` of `teams`, `projects` and `tasks` also reference `users` and are not drawn.
+- Membership is the many-to-many link between users and teams; its `role` is `lead` or `member`.
+
 `audit_log` and `idempotency_keys` have no foreign keys by design (an audit entry must outlive the row it describes).
 
 | Table | Columns (type, constraints) | Indexes |
@@ -214,6 +185,15 @@ Visibility rule: a user who is not a member of a team gets **404** (not 403) for
 
 ## 7. Identity and security design
 Keycloak realm `tasksteams` at `http://localhost:8180`. Issuer: `http://localhost:8180/realms/tasksteams`. Test users (fake passwords): alice (role `admin`, password `alice-local-fake`), bob (`member`, `bob-local-fake`), carol (`member`, `carol-local-fake`).
+
+**Diagram 4: what the realm contains.** Open [diagrams/04-keycloak-realm.drawio](diagrams/04-keycloak-realm.drawio) (same viewer as diagram 1).
+
+How to read it:
+- Red boxes are the two realm roles; blue boxes are the three test users. Arrows "has role": alice is `admin`; bob and carol are `member`.
+- Green boxes are the four clients. Yellow boxes are client scopes: one box stands for `tasks:read`, `tasks:write` and `tasks-api-audience`, the other for `tasks:admin`.
+- An arrow from a client to a scope box says how the client receives it: "default" scopes are always in its tokens, "optional" ones only when the client asks. `tasks-web` and `tasks-mobile` get read and write by default and `tasks:admin` on request; `tasks-smoke` gets all three by default.
+- The scope `tasks-api-audience` adds `tasks-api` to the `aud` claim (arrow "adds aud claim"); `tasks-api` itself never signs in.
+- Roles say what a person may do, scopes say what an application may do for that person; a backend requires both.
 
 Sign-in from the browser (web clients `tasks-web`):
 
@@ -312,11 +292,12 @@ Threat model summary. **Assets:** user identities and tokens, task data, the aud
 ```text
 capstones/platform/
   README.md  TDD.md
-  tutorials/phase-N-slug/NN-slug.md          four chapters
+  diagrams/NN-name.drawio                    four draw.io diagrams
+  tutorials/phase-N-slug/NN-slug.md          four chapters (and the four primers in phase-0-primers)
   source/phase-N-slug/PACK-README.md
-  source/phase-N-slug/NN-slug/{code, exercise/{starter,solution}, verify.json}
+  source/phase-N-slug/NN-slug/{code, exercise/{starter,solution}}
   source/phase-4-conformance/04-conformance-script/code/    the finished platform
-    openapi.yaml  requirements.txt  docker-compose.yml  .env.example
+    openapi.yaml  requirements.txt  docker-compose.yml  .env.example  .gitignore
     db/{schema.sql, seed.sql, try_procedures.sql}
     keycloak/realm-tasksteams.json
     scripts/{check_openapi.py, conformance.py}
@@ -329,17 +310,19 @@ Each phase pack holds the whole project at that point. Backend and client capsto
 | `POSTGRES_PORT` | `5432` | Compose, script |
 | `KEYCLOAK_ADMIN`, `KEYCLOAK_ADMIN_PASSWORD`, `KEYCLOAK_PORT` | `kcadmin`, `kcadmin_local_only`, `8180` | Compose |
 | `TASKS_NETWORK` | `tasksteams-net` | Compose; backends join it as an external network |
-| `BASE_URL`, `KEYCLOAK_URL`, `TOKEN_ISSUER`, `SMOKE_ALICE_PASSWORD`, `SMOKE_BOB_PASSWORD` | `http://127.0.0.1:8000`, `http://127.0.0.1:8180`, `http://localhost:8180/realms/tasksteams`, fake passwords | `conformance.py` |
+| `BASE_URL`, `KEYCLOAK_URL`, `TOKEN_ISSUER`, `KEYCLOAK_REALM`, `POSTGRES_HOST`, `POSTGRES_PORT`, `SMOKE_ALICE_PASSWORD`, `SMOKE_BOB_PASSWORD` | `http://127.0.0.1:8000`, `http://127.0.0.1:8180`, `http://localhost:8180/realms/tasksteams`, `tasksteams`, `127.0.0.1`, `5432`, `alice-local-fake`, `bob-local-fake` | `conformance.py` (read from the operating-system environment, not from `.env`) |
 | `DATABASE_URL` (backend) | `postgresql://tasks_app:tasks_app_local_only@127.0.0.1:5432/tasksteams`, in Docker host `db` | backends |
 
 ## 9. Delivery plan (phases)
-| Phase | Title | Chapters | Requirement ids | Exit check (smoke) | Source pack |
+Everything is in one zip, `packs/platform.zip`; unzip it once and open the phase folder.
+
+| Phase | Title | Chapters | Requirement ids | Exit check (smoke) | Pack folder (in the zip) |
 |-------|-------|----------|-----------------|--------------------|-------------|
-| 0 | Primers | 01 Git and GitHub, 02 HTTP and REST, 03 Reading an OpenAPI file, 04 OAuth 2, OIDC and Keycloak | none (background for R-01 to R-24) | none: reading plus four small labs, written but not yet run | `platform-phase-0-primers.zip` |
-| 1 | Contract | 01 The OpenAPI contract | R-01, R-07, R-11, R-15 | `check_openapi.py` prints 27 operations, 33 schemas | `platform-phase-1-contract.zip` |
-| 2 | Data | 02 The database and stored procedures | R-08, R-16, R-17, R-18, R-21, R-23 | Compose up healthy; `try_procedures.sql`; `permission denied` for `tasks_app` | `platform-phase-2-data.zip` |
-| 3 | Identity | 03 Identity with Keycloak | R-18, R-19, R-21, R-22 | `conformance.py --infra-only` 4 passed | `platform-phase-3-identity.zip` |
-| 4 | Conformance | 04 The conformance script | R-02 to R-06, R-09, R-10, R-12 to R-14, R-20, R-22, R-24 | `--infra-only` 4 passed; the 14 API checks run in each backend capstone | `platform-phase-4-conformance.zip` |
+| 0 | Primers | 01 Git and GitHub, 02 HTTP and REST, 03 Reading an OpenAPI file, 04 OAuth 2, OIDC and Keycloak | none (background for R-01 to R-24) | none: reading plus four small labs, written but not yet run | `platform/phase-0-primers/` |
+| 1 | Contract | 01 The OpenAPI contract | R-01, R-07, R-11, R-15 | `check_openapi.py` prints 27 operations, 33 schemas | `platform/phase-1-contract/` |
+| 2 | Data | 02 The database and stored procedures | R-08, R-16, R-17, R-18, R-21, R-23 | Compose up healthy; `try_procedures.sql`; `permission denied` for `tasks_app` | `platform/phase-2-data/` |
+| 3 | Identity | 03 Identity with Keycloak | R-18, R-19, R-21, R-22 | `conformance.py --infra-only` 4 passed | `platform/phase-3-identity/` |
+| 4 | Conformance | 04 The conformance script | R-02 to R-06, R-09, R-10, R-12 to R-14, R-20, R-22, R-24 | `--infra-only` 4 passed; the 14 API checks run in each backend capstone | `platform/phase-4-conformance/` |
 
 How each capstone consumes the platform:
 
@@ -347,10 +330,19 @@ How each capstone consumes the platform:
 |----------|-------------------------|---------------------------|
 | `backend-python`, `backend-dotnet`, `backend-go`, `backend-rust` | the final `code` folder: schema, seed, realm, Compose, script, `openapi.yaml` | 1 Skeleton: routes from the contract and `/health`; 2 Data: functions and the `tasks_app` role, ETag, idempotency, cursors; 3 Identity: token validation with `aud` and role checks; 4 Run and ship: join `tasksteams-net`, publish 8000; 5 Hardening: the OWASP table, rate limits. Exit: `conformance.py` 18 passed |
 | `web-angular`, `web-react` | `openapi.yaml` (generated client), realm client `tasks-web`, any backend on 8000 | 1 Setup and generated client; 2 PKCE sign-in; 3 Screens; 4 Errors (problem details, 412 reload, 429 retry), offline and polish |
-| `mobile-flutter`, `mobile-kotlin` | `openapi.yaml`, realm client `tasks-mobile`, the ASP.NET, Python or Go backend (not Rust) | the same four client phases; the redirect scheme `com.code101.tasks:/oauth2redirect`; the Android emulator reaches the host with `adb reverse tcp:8180 tcp:8180` and `adb reverse tcp:8000 tcp:8000`, so `localhost` and the issuer stay identical |
+| `mobile-flutter` | `openapi.yaml`, realm client `tasks-mobile`, the ASP.NET, Python or Go backend (not Rust) | the same four client phases; the redirect scheme `com.code101.tasks:/oauth2redirect`; the Android emulator reaches the host with `adb reverse tcp:8180 tcp:8180` and `adb reverse tcp:8000 tcp:8000`, so `localhost` and the issuer stay identical |
 
 ## 10. Verification plan
-Smoke only, Docker temporary. Per chapter (`python scripts/verify_labs.py capstones/platform`): 1 installs the two Python packages into a throwaway folder and validates the contract (exit 0, expected line); 2 starts Postgres under `docker compose -p {project} up -d --wait`, counts the seed rows, runs `try_procedures.sql`, shows the permission error, runs the exercise solution; 3 starts Postgres and Keycloak, runs `conformance.py --infra-only` (with retries for the slow first start), runs the exercise solution; 4 repeats the infrastructure run and `--help`. `cleanup` always runs `docker compose -p {project} down -v --remove-orphans`. The 14 API checks are not run here (no backend); every backend capstone runs them once. Conformance with this contract: a backend is conformant when `python scripts/conformance.py` prints `18 passed, 0 failed`.
+Smoke checks only; Docker is temporary and removed afterwards. Per chapter:
+
+| Chapter | What runs | Expected result |
+|---------|-----------|-----------------|
+| 1 | `pip install -r requirements.txt` in a virtual environment, then `python scripts/check_openapi.py` | `OpenAPI 3.1.1 valid: 27 operations, 33 schemas` |
+| 2 | `docker compose -p platform up -d --wait`, the seed row count, `try_procedures.sql`, the `tasks_app` permission error, the exercise solution | healthy `db`; 3 users, 2 teams, 3 projects, 8 tasks, 3 comments; the three result sets of the script; `permission denied for table audit_log` |
+| 3 | the same stack plus Keycloak, then `python scripts/conformance.py --infra-only` (rerun while Keycloak is starting) | `4 passed, 0 failed` |
+| 4 | the infrastructure run again, `--help`, the exercise solution compiles | `4 passed, 0 failed`; help lists `--infra-only` |
+
+Each chapter ends with `docker compose -p platform down -v --remove-orphans`. The 14 API checks are not run here (no backend exists in this capstone); every backend capstone runs them once. A backend is conformant when `python scripts/conformance.py` prints `18 passed, 0 failed`.
 
 ## 11. Deployment and operations
 | Host port | Used by | Notes |
@@ -360,9 +352,19 @@ Smoke only, Docker temporary. Per chapter (`python scripts/verify_labs.py capsto
 | 8180 | Keycloak (`127.0.0.1` only) | container port 8080; the management port 9000 is not published |
 | 4200 | Angular dev server | |
 | 5173 | React (Vite) dev server | |
-| not used | 8080, 8081, 11434 | Docker 101 labs and Ollama |
+| not used | 8080, 8081 | Docker 101 labs |
 
-Files: `docker-compose.yml` (services `db`, `keycloak`; network `tasksteams-net`; volume `pg_data`), `.env.example`. Logs: `docker compose -p platform logs -f keycloak`; backends log JSON lines with `traceId`. Health: `pg_isready -h 127.0.0.1` for Postgres; `/health/ready` on port 9000 for Keycloak; `GET /health` for the API. Backup (Postgres): `docker compose -p platform exec -T db pg_dump -U tasks_admin tasksteams > backup.sql`. Realm export for changes: stop Keycloak and run `kc.sh export` (see the Keycloak import and export guide); this lab keeps the realm file in Git instead.
+Files: `docker-compose.yml` (services `db`, `keycloak`; network `tasksteams-net`; volume `pg_data`), `.env.example`.
+
+**Diagram 3: deployment.** Open [diagrams/03-deployment.drawio](diagrams/03-deployment.drawio) (same viewer as diagram 1).
+
+How to read it:
+- The grey frame is the developer's computer. Grey boxes are files of the code folder: `docker-compose.yml` with `.env` creates the network, `db/schema.sql` and `db/seed.sql` initialise an empty database once, `keycloak/realm-tasksteams.json` is imported once.
+- The blue frame is the Docker network `tasksteams-net` (compose project `platform`) with the containers `db` (`postgres:17-alpine`) and `keycloak` (`quay.io/keycloak/keycloak:26.8.2`). The volume `pg_data` keeps the database files.
+- The two white boxes are the published host ports 5432 and 8180, bound to 127.0.0.1 only; the arrows name the container port behind each (5432 and 8080).
+- The backend API and `scripts/conformance.py` run on the host in this picture. A backend that runs in Docker instead joins the external network `tasksteams-net` and reaches the containers by the names `db` and `keycloak`.
+
+Logs: `docker compose -p platform logs -f keycloak`; backends log JSON lines with `traceId`. Health: `pg_isready -h 127.0.0.1` for Postgres; `/health/ready` on port 9000 for Keycloak; `GET /health` for the API. Backup (Postgres; the dump is written inside the container and copied out, because `>` in Windows PowerShell 5.1 would write UTF-16): `docker compose -p platform exec -T db pg_dump -U tasks_admin -f /tmp/backup.sql tasksteams`, then `docker compose -p platform cp db:/tmp/backup.sql backup.sql`. Realm export for changes: stop Keycloak and run `kc.sh export` ([Keycloak: importing and exporting](https://www.keycloak.org/server/importExport)); this capstone keeps the realm file in Git instead.
 
 ## 12. Risks, open questions, decisions
 | Risk or question | Impact | Mitigation / decision |
@@ -373,13 +375,11 @@ Files: `docker-compose.yml` (services `db`, `keycloak`; network `tasksteams-net`
 | The IETF RateLimit and Idempotency-Key drafts may change | Header names could change | The contract pins the current forms and lists them as drafts |
 | Android emulator cannot reach `localhost` | Sign-in fails on the issuer | Use `adb reverse`; documented in the mobile capstones |
 | Fixed network name `tasksteams-net` | Two stacks collide | One platform stack at a time; documented |
-| Password grant in `tasks-smoke` | Misuse in apps | Named and described as smoke-only; realm file comments say so |
-| Open: Authentik appendix depth | Scope of backend chapters | Default: a mapping table per backend, no extra lessons |
+| Password grant in `tasks-smoke` | Misuse in apps | Named and described as smoke-only in the `description` of the client in the realm file |
 
-### 12.1 Contract v1.1 backlog (found by the four backends on 2026-11-23, all four pass conformance 18 of 18 with these workarounds)
+### 12.1 Contract v1.1 backlog (maintainer notes: not needed to build or run the platform)
 
-The backends agreed on the behaviour below; the platform files still say less. One consolidated edit (openapi.yaml, conformance.py, `.env.example`, byte-identical copies in the
-backends, rebuilt zips) is planned after the client capstones have also reported defects. Until then every backend implements the **Decision** column.
+The four backends found these gaps on 2026-11-23 and all four pass conformance 18 of 18 with the workarounds below. The platform files still say less. One consolidated edit (openapi.yaml, conformance.py, `.env.example`, byte-identical copies in the backends, rebuilt zips) is planned after the client capstones have also reported defects. Until then every backend implements the **Decision** column.
 
 | Gap in the v1 files | Decision all backends follow |
 |---------------------|------------------------------|

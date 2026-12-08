@@ -8,7 +8,7 @@ Audience: graduates of Python 101 with roughly 1-2 years of programming experien
 - Status: **written (not run)**. Every lesson has `verified: not yet run` and the owner's verbatim visible draft notice directly under H1. Runtime verification is UNVERIFIED. Static text parity is not execution evidence.
 - No lesson programs, tests, mypy checks, package builds, servers or Docker commands are executed during authoring. Commands in lessons are learner instructions. The permitted author gate is `python scripts\verify_labs.py --static python/201`.
 - `verify.json` specifies future small probes/solutions, not proof of execution; installing dependencies and the PostgreSQL lifecycle are future opt-in actions. The data lab declares cleanup and its own exclusive lock. No generated dependency lock or credentials are fabricated.
-- `python scripts\build_packs.py python-201` only archives sources and is explicitly permitted to write ignored artifacts to `dist/packs/`. This is not a Python project/container build.
+- `python scripts\build_packs.py python` only archives sources (the one project zip `packs\python.zip`) and is explicitly permitted to write ignored artifacts. This is not a Python project/container build.
 - All source files are UTF-8 without BOM. Lesson source blocks are copied from source, never separately maintained. No art is used: `assets: []` throughout.
 
 ## Outcomes and route

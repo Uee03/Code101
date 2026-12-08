@@ -1,0 +1,82 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="module-dependencies" name="Module dependencies">
+    <mxGraphModel dx="1000" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1000" pageHeight="640" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="fieldnotes" value="fieldnotes&lt;br&gt;(src/app, GUI)"         style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="290" y="40" width="170" height="60" as="geometry"/>
+        </mxCell>
+                <mxCell id="fieldnotes_cli" value="fieldnotes_cli&lt;br&gt;(src/cli, console)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="520" y="40" width="170" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="fl_tests" value="fl_tests&lt;br&gt;(Catch2)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="fl_tools" value="fl_tools&lt;br&gt;(generators, bench)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="760" y="40" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="fl_ui" value="fl_ui&lt;br&gt;(SDL3, Dear ImGui)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="40" y="200" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="fl_sqlite" value="fl_sqlite&lt;br&gt;(sqlite3)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="400" y="200" width="180" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="fl_platform" value="fl_platform&lt;br&gt;(Windows APIs)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="760" y="200" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="fl_core" value="fl_core&lt;br&gt;(services, interfaces)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1">
+          <mxGeometry x="220" y="360" width="180" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="fl_common" value="fl_common&lt;br&gt;(Result, Error, text, log)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1">
+          <mxGeometry x="400" y="520" width="200" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="legend" value="Legend: arrow = links against. Red = no GUI and no Windows headers; green fl_sqlite has none either. Never allowed: an arrow against this direction, or SDL3 and imgui includes outside fl_ui and fieldnotes." style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="640" y="380" width="300" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell id="d1" value="depends on" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="fieldnotes" target="fl_ui" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="d2" value="depends on" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="fieldnotes" target="fl_sqlite" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="d3" value="depends on" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="fieldnotes" target="fl_platform" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="d4" value="depends on" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="fl_tests" target="fl_ui" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="d5" value="depends on" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="fl_tests" target="fl_sqlite" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="d6" value="depends on" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="fl_tools" target="fl_sqlite" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="d7" value="depends on" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="fl_tools" target="fl_platform" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="d12" value="depends on" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="fieldnotes_cli" target="fl_sqlite" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="d13" value="depends on" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="fieldnotes_cli" target="fl_platform" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="d14" value="depends on" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="fl_tests" target="fl_platform" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="d8" value="depends on" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="fl_ui" target="fl_core" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="d9" value="depends on" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="fl_sqlite" target="fl_core" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="d10" value="depends on" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="fl_core" target="fl_common" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="d11" value="depends on" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="fl_platform" target="fl_common" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

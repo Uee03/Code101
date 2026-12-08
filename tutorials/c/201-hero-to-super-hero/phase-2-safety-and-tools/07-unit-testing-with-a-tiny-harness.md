@@ -8,14 +8,13 @@ title: "Unit testing with a tiny harness"
 time: "60-75 min"
 prerequisites: ["c-201-04", "c-201-06"]
 versions: { c_standard: "C17", gcc: "11 or newer (or clang, or MSVC 2019 16.8+)", cmake: "3.21 or newer" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, gcc 16.2.0, CMake 4.3.1
 source: source/c/201-hero-to-super-hero/phase-2-safety-and-tools/07-unit-testing-with-a-tiny-harness/
 assets: []
 ---
 
 # 07. Unit testing with a tiny harness
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -43,7 +42,17 @@ flowchart LR
 ```
 
 ## Before you start
-- Lessons 04 to 06 done. A C17 compiler as in C 101 lesson 01 and CMake 3.21 or newer (C 101 lesson 01).
+- Knowledge: lessons 04 to 06 done.
+- Tools: a C17 compiler from [C 101 lesson 01, Step 2](../../101-zero-to-hero/phase-1-foundations/01-hello-c.md#step-2-install-a-c-compiler-and-cmake) (gcc 11 or newer, clang, or Microsoft `cl`), and **CMake 3.21 or newer** (the lessons were checked with 4.3.1), which includes the test runner **CTest** (nothing else to install). If you do not have CMake yet, install it once:
+
+| System | Install CMake | Check | Expected |
+|---|---|---|---|
+| Windows route A (MSYS2) | in the **MSYS2 UCRT64** window: `pacman -S --needed mingw-w64-ucrt-x86_64-cmake mingw-w64-ucrt-x86_64-make` | PowerShell: `cmake --version`, `ctest --version`, `mingw32-make --version` | `cmake version 3.21.0` or higher, `ctest version 3.21.0` or higher, `GNU Make ...` |
+| Windows route B (Microsoft compiler) | PowerShell: `winget install --id Kitware.CMake -e` | Developer PowerShell for VS 2022 (a new window): `cmake --version`, `ctest --version` | `cmake version 3.21.0` or higher, `ctest version 3.21.0` or higher |
+| macOS | `brew install cmake` | `cmake --version`, `ctest --version` | the same |
+| Debian, Ubuntu | `sudo apt update` then `sudo apt install cmake` | `cmake --version`, `ctest --version` | the same; if it prints a version older than 3.21, install a newer CMake from https://cmake.org/download/ |
+| Fedora | `sudo dnf install cmake` | `cmake --version`, `ctest --version` | the same |
+
 - Time: 60 to 75 minutes for a first read, typing and the exercise.
 - Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
   course repository https://github.com/Uee03/Code101 under `source/c/201-hero-to-super-hero/phase-2-safety-and-tools/07-unit-testing-with-a-tiny-harness/` (on that page choose **Code, Download ZIP**, or run
@@ -290,28 +299,40 @@ Microsoft compiler:
 ```powershell
 cl /nologo /std:c17 /W4 /D_CRT_SECURE_NO_WARNINGS /Fe:test_strutil.exe test_strutil.c strutil.c
 ```
-Run: macOS/Linux `./test_strutil`, Windows PowerShell `.\test_strutil`. Expected output (derived by reading the code, not yet run):
+Run: macOS/Linux `./test_strutil`, Windows PowerShell `.\test_strutil`. Expected output (typical):
 ```text
 ok   test_starts_with
 ok   test_trim
 ok   test_to_int
 20 checks, 0 failures
 ```
-**With CMake and CTest** (any system):
+**With CMake and CTest.** Run these in `lesson07`; the first command **configures** (writes the build files into a new folder `build`), the second **builds**, the third **runs the tests**.
 
-**File: terminal**
+**File: terminal (macOS, Linux)**
 ```bash
 cmake -S . -B build
 cmake --build build
 ctest --test-dir build --output-on-failure
 ```
-Windows MSYS2 adds `-G "MinGW Makefiles"` to the first command; Microsoft's compiler (Visual Studio generator) needs the configuration on the second and third commands: `cmake --build build --config Debug` and `ctest --test-dir build -C Debug --output-on-failure`. Typical last lines of the third command (times differ):
+**File: terminal (Windows route A, PowerShell with the MSYS2 tools)**
+```powershell
+cmake -S . -B build -G "MinGW Makefiles"
+cmake --build build
+ctest --test-dir build --output-on-failure
+```
+**File: terminal (Windows route B, Developer PowerShell for VS 2022; the Visual Studio generator needs the configuration name on the last two commands)**
+```powershell
+cmake -S . -B build
+cmake --build build --config Debug
+ctest --test-dir build -C Debug --output-on-failure
+```
+Typical last lines of the third command (times differ):
 ```text
 1/1 Test #1: strutil ...   Passed    0.01 sec
 
 100% tests passed, 0 tests failed out of 1
 ```
-**Under the sanitizers** (Linux, WSL, macOS; lesson 06):
+**Under the sanitizers** (Linux, WSL, macOS; lesson 06; on macOS write `clang` instead of `gcc`):
 
 **File: terminal**
 ```bash
@@ -347,7 +368,7 @@ Read it top to bottom as the program ran: the `FAIL ...:<line>` text is printed 
 > Start with the harness. Move to a framework when you catch yourself writing set-up and tear-down helpers or needing to replace a function with a fake.
 
 ## Try it
-Copy the starter folder (two files, `exercise.c` and `minitest.h`) into a folder `try07` next to `lesson07` and open only that folder. If you type it yourself, `minitest.h` is the file from Step 3; copy it unchanged.
+**Set up the exercise.** Create the folder `try07` next to `lesson07`, and in it the two files `exercise.c` (the starter below) and `minitest.h` (exactly the file of Step 3). The same files are in the repository under `source/c/201-hero-to-super-hero/phase-2-safety-and-tools/07-unit-testing-with-a-tiny-harness/exercise/starter/`. Windows PowerShell: `New-Item -ItemType Directory -Force -Path "$HOME/code101/c201/try07" | Out-Null; Set-Location "$HOME/code101/c201/try07"`. macOS/Linux: `mkdir -p "$HOME/code101/c201/try07"; cd "$HOME/code101/c201/try07"`. Open only `try07` in your editor.
 
 **Rung 1, guided.** The starter has `is_leap_year` and a test with two checks. Add checks for 1900 (not a leap year) and 2000 (a leap year). Build and run: one of them will fail. Decide whether the test or the function is wrong (the rule is in the comment), and fix it. Expected final output: `ok   test_leap_year` and `4 checks, 0 failures`.
 
@@ -373,7 +394,7 @@ int main(void) {
     return mt_summary();
 }
 ```
-Build: `gcc -std=c17 -Wall -Wextra -Wpedantic -o exercise exercise.c`. Before you edit, it prints `ok   test_leap_year` and `2 checks, 0 failures`: a green suite that is missing the test that matters.
+Build in `try07`: `gcc -std=c17 -Wall -Wextra -Wpedantic -o exercise exercise.c` (Microsoft: `cl /nologo /std:c17 /W4 /D_CRT_SECURE_NO_WARNINGS /Fe:exercise.exe exercise.c`); run `./exercise` (Windows PowerShell: `.\exercise`). Before you edit, it prints `ok   test_leap_year` and `2 checks, 0 failures`: a green suite that is missing the test that matters.
 
 **Rung 2, change.** Add a `test_trim_keeps_inner_spaces` test to `test_strutil.c`: `"  a b  "` must become `"a b"` and return 3. Then add a check that `str_to_int("+5", &value)` succeeds with 5 (decide: should it? write the check you believe in, and change `str_to_int` if the test fails).
 
@@ -405,7 +426,7 @@ int main(void) {
     return mt_summary();
 }
 ```
-With only the two new checks added to the original function, the output is a `FAIL` line for `is_leap_year(2000)`, then `FAIL test_leap_year` and `4 checks, 1 failures`. With the fixed function the expected output (not yet run) is:
+With only the two new checks added to the original function, the output is a `FAIL` line for `is_leap_year(2000)`, then `FAIL test_leap_year` and `4 checks, 1 failures`. With the fixed function the expected output is:
 ```text
 ok   test_leap_year
 4 checks, 0 failures

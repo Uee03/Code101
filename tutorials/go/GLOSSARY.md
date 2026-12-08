@@ -6,8 +6,11 @@ Definitions follow the first introduction in the 101 lessons.
 
 - **Explorer (VS Code):** The file list on the left; hover over a folder name for New File and New Folder icons.
 - **workspace trust:** VS Code's check that you trust the source of the folder you opened.
-- **GOPATH:** Go's tools/work folder, mentioned in a missing-module-name error; no change is needed for this course.
-- **gopls:** An optional Go editing helper used by the VS Code extension.
+- **GOROOT:** The folder where Go itself is installed (compiler, `go` command, standard library); show it with `go env GOROOT`.
+- **GOPATH:** Go's own working folder, `go` inside your home folder by default; it holds the module cache (`pkg/mod`) and programs installed with `go install` (`bin`). Your projects do not live in it; show it with `go env GOPATH`.
+- **module cache:** The folder `pkg/mod` inside GOPATH where downloaded libraries are stored; show it with `go env GOMODCACHE`.
+- **winget / Homebrew:** The Windows and macOS package managers that install Go and VS Code with one command; both are optional alternatives to the downloaded installers.
+- **gopls:** Go's language server, the helper program behind code completion and error underlines in VS Code; installed with the command `Go: Install/Update Tools`.
 - **program:** Instructions a computer carries out.
 - **terminal:** A window for typing commands and pressing Enter.
 - **prompt:** Text before the command typing area, not part of a command you type.
@@ -100,7 +103,6 @@ Definitions follow the first introduction in the 101 lessons.
 ## 07. Slices and maps
 
 - **iteration order:** The order in which a loop visits collection items; maps promise no particular order.
-- **nil map (reference):** A map not yet given a writable value; this course uses map literals instead.
 - **slice:** An ordered collection that can grow; append returns its updated value.
 - **slice literal:** A written starting slice such as []string{"tea"}.
 - **element:** One value in a collection.
@@ -287,6 +289,9 @@ Definitions follow the first introduction in the 201 lessons.
 - **context key:** A private type used as the key for a value stored in a context.
 - **role:** A named permission group carried by the caller.
 - **object-level authorisation:** Checking that the caller may access this particular record.
+- **identity provider:** A trusted service that signs users in and issues the tokens your API checks (Keycloak, for example).
+- **JWKS (JSON Web Key Set):** A published JSON document of an identity provider's public signing keys; an API downloads it to verify RS256 tokens.
+- **leeway:** A few seconds of tolerance when comparing a token's times with the server clock, because clocks differ slightly.
 
 ## 201-10. Testing and shipping
 
@@ -303,6 +308,9 @@ Definitions follow the first introduction in the 201 lessons.
 - **static binary:** An executable with no external library dependencies (`CGO_ENABLED=0`).
 - **read-only file system / dropped capabilities:** Container settings that stop the process from writing files or using privileged Linux features.
 - **exec form (ENTRYPOINT):** The JSON-array form that starts the program directly, so it receives signals.
+- **PID 1:** The first process in a container; `docker stop` sends SIGTERM to it, so it must be your program, not a shell.
+- **`.dockerignore`:** A file listing paths that are never sent to the image build, so they cannot end up in a layer.
+- **base image / stop grace period:** The image a `FROM` line starts from; the time Docker waits after SIGTERM before it kills the container.
 
 ## 301-01. Concurrency patterns
 

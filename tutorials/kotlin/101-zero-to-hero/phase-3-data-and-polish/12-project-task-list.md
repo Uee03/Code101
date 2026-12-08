@@ -8,14 +8,13 @@ title: "Project: a task list app"
 time: 90-120 min (two sittings, break after Step 5)
 prerequisites: [05, 06, 07, 08, 09, 10, 11]
 versions: { room: "2.8.5", datastore-preferences: "1.3.0", compose-bom: "2026.11.01", kotlin: "2.4.21" }
-verified: not yet run
+verified: 2026-12-07 on Windows 11, Gradle 9.6.0, JDK 25
 source: source/kotlin/101-zero-to-hero/phase-3-data-and-polish/12-project-task-list/
 assets: [ui/plus, ui/check, files/trash, ui/list]
 ---
 
 # 12. Project: a task list app
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -46,11 +45,10 @@ ui (HomeScreen, DetailScreen, FilterBar, TaskCard)  ->  TasksViewModel  ->  Task
 ```
 
 ## Before you start
-- The project from lesson 11.
+- Your `tasks-start` folder after lesson 11, open in Android Studio, with an emulator or phone ready. For the TalkBack pass the device needs TalkBack: if **Settings > Accessibility** has no TalkBack entry on your emulator, create a second AVD (lesson 05, Step 8) with a system image labelled **Google Play** or **Google APIs** (typical; the labels differ by Studio version), or use a real phone. Keep editing the same folder. File rule: as in lesson 07 Step 1.
+- Tools and versions: unchanged from lesson 11. Nothing new to install.
 - Time: 90 to 120 minutes in two sittings; take the break after Step 5 (all code is in; the TalkBack check comes after the break).
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
-  course repository https://github.com/Uee03/Code101 under `source/kotlin/101-zero-to-hero/phase-3-data-and-polish/12-project-task-list/` (on that page choose **Code, Download ZIP**, or run
-  `git clone https://github.com/Uee03/Code101.git`).
+- Source pack (optional): every file is shown in full in this lesson. The finished code, exercise starter and solution are in `source/kotlin/101-zero-to-hero/phase-3-data-and-polish/12-project-task-list/` of https://github.com/Uee03/Code101 (**Code > Download ZIP**, or `packs/kotlin.zip`).
 
 Files that stay **exactly as in lesson 11**: all Gradle files (`settings.gradle.kts`, `build.gradle.kts`, `gradle/libs.versions.toml`, `app/build.gradle.kts`, `gradle.properties`, the wrapper properties), `.gitignore`, the manifest, `Theme.kt`, `MainActivity.kt`, `TasksApplication.kt`, `model/Task.kt`, `AddTaskBar.kt`, `TaskCard.kt`, `data/TaskEntity.kt`, `data/TasksDatabase.kt`, `data/TodoDto.kt`, `data/TodoApi.kt`, `data/TodoClient.kt`, the four icons and the licence file. Changed or new files are shown below.
 
@@ -707,7 +705,7 @@ Predict before you run: you choose the **Done** chip with no done tasks. Which m
 ## Run it
 Sync Gradle (nothing new to download) and run the app.
 
-Expected result (described, not yet seen):
+Expected result (derived from the code):
 1. Add "Walk dog". It appears in **All** and **Open**, but not in **Done**.
 2. Tick it: it moves out of **Open** and into **Done**; the heading count drops by one.
 3. Open its details, change the title, press **Save**, press **Back**: the list shows the new title.
@@ -723,15 +721,7 @@ Now the **TalkBack pass** (this is part of the project, not an extra):
 Write down every place where TalkBack said something confusing and fix one of them yourself; that is your first accessibility bug report.
 
 ### Optional: check the build from a terminal
-Android Studio creates the Gradle wrapper with the project. To build the debug app without running it, open a terminal in the project root. Windows: `gradlew.bat assembleDebug --console=plain`; macOS and Linux: `./gradlew assembleDebug --console=plain`.
-
-Expected output (typical; not yet run), the end of it:
-```text
-> Task :app:assembleDebug
-
-BUILD SUCCESSFUL in 1m 12s
-```
-The time and the number of tasks differ on your machine; the last lines must say **BUILD SUCCESSFUL**.
+In the Studio Terminal in the project root: Windows (PowerShell) `.\gradlew.bat assembleDebug --console=plain`; macOS and Linux `./gradlew assembleDebug --console=plain`. Expected: it ends with `BUILD SUCCESSFUL`.
 
 ## How it works
 **Following one feature through the layers.** Pressing the "Open" chip calls `FilterBar.onSelect` → `HomeScreen.onFilterChange` → `TasksViewModel.onFilterChange` → `TasksRepository.setFilter` → `SettingsStore.setFilter` writes `"Open"` in DataStore. DataStore's `filter` flow emits the new value, `combine` builds a new `TasksUiState`, `visibleTasks` is recomputed and the list recomposes. No layer reaches over its neighbour, and nobody calls "refresh".
@@ -774,7 +764,7 @@ fun SummaryLinePreview() {
 }
 ```
 Expected preview: `2 open, 3 done`. Then use it in `HomeScreen` instead of the "n open" heading.
-2. **Change:** add a priority to tasks (low, normal, high): a new enum, a new column in `TaskEntity` with a default, a bump of the database `version` to 2 and a migration or, during development only, a fresh install; show it on the card.
+2. **Change:** add a priority to tasks (low, normal, high): a new enum, a new column in `TaskEntity` with a default, a bump of the database `version` to 2, and show it on the card. While you develop, uninstall the app from the emulator before each run (long-press its icon > **App info** > **Uninstall**) so Room creates a fresh database; a real migration is taught in level 201, lesson 07.
 3. **Stretch (optional):** add a text search field that filters `visibleTasks` by title. Which layer should own the search text? Defend your answer in two sentences.
 
 <details><summary>Solution</summary>
@@ -831,7 +821,7 @@ Build each feature through the layers from the data upwards, derive what you can
 
 ## Going further
 - Level 201 starts with the architecture behind this app: `tutorials/kotlin/201-hero-to-super-hero/phase-1-architecture/01-mvvm-and-clean-layers.md`.
-- The finished capstone for this stack: `capstones/mobile-kotlin`.
+- The Flutter capstone `capstones/mobile-flutter` is the reference mobile client of the Tasks and Teams platform (same contract and screens, other stack); Kotlin has no capstone of its own (see `tutorials/kotlin/README.md`).
 
 ## Summary
 - You finished the app by joining Compose, a ViewModel, Room, DataStore and Retrofit.

@@ -8,14 +8,12 @@ title: "Authentication basics: hashing, bearer tokens and JWT validation"
 time: "100 min"
 prerequisites: [201.3.09]
 versions: { python: "3.12", dependencies: "exact direct pins in source manifests" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Python 3.15.2
 source: source/python/201-hero-to-super-hero/phase-3-apis-and-data/10-authentication-basics/
 assets: []
 ---
 
 # 10. Authentication basics: hashing, bearer tokens and JWT validation
-
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 - Hash and verify a password with Argon2 without exposing passwords or hash output.
@@ -37,16 +35,23 @@ An Argon2 demonstration and a bearer-protected `/me` route with strict JWT valid
 ## Before you start
 - **Prerequisites:** [Python 201 lesson 09, SQLAlchemy and stored procedures](09-sqlalchemy-and-stored-procedures.md).
 - Time: 100 min, including typing, reasoning and the exercise.
-- Python **3.12** installed using the setup from Python 101 lesson 01; a code editor and terminal from that track. Windows commands select it with `py -3.12`; macOS/Linux commands use `python3.12`. If necessary, Windows install-manager users can run `py install 3.12` from any folder, then reopen the terminal. Other platforms: [official Python setup](https://docs.python.org/3.12/using/index.html). Do not point the dependency snapshots at an arbitrary newer interpreter and assume compatibility.
-- Source pack (optional): every new file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the course repository https://github.com/Uee03/Code101 under `source/python/201-hero-to-super-hero/phase-3-apis-and-data/10-authentication-basics/` (on that page choose **Code, Download ZIP**, or run `git clone https://github.com/Uee03/Code101.git`).
-- Extract ZIPs before using them: Windows **Extract All > Extract**; macOS double-click; Linux use your archive manager's **Extract**. A repository ZIP contains `Code101-main` followed by the source path above. Phase ZIPs contain this lesson's `code` and `exercise` folders. Work in a copy, not inside the ZIP.
-- Third-party versions below are teaching snapshots, **not a claim of current security support**. Direct requirements are pinned, transitive dependencies are not locked; review supported releases and resolve a lock before deployment. All output below is unrun.
+- Tools: Python 3.12, VS Code and a terminal, installed in [Python 201 lesson 01, What to install](../phase-1-core-skills/01-classes-in-depth.md#what-to-install), and a web browser for the interactive docs page. No Docker, database or uv is used here.
+- Source pack (optional): every new file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the course repository https://github.com/Uee03/Code101 under `source/python/201-hero-to-super-hero/phase-3-apis-and-data/10-authentication-basics/` (on that page choose **Code, Download ZIP**, or run `git clone https://github.com/Uee03/Code101.git`). Extract a ZIP first and work in a copy; the extraction steps are in lesson 01.
+- Port: the server in "Run it" uses `127.0.0.1:8010`. If it is taken, see "Common mistakes".
 
-Finish lesson 09; no database or Docker is used here. Allow two sittings; pause before Step 6. **Authentication** establishes an identity; **authorization** decides whether that identity can perform a particular operation. A **bearer token** grants access to whoever possesses it. A **JWT** (JSON Web Token) contains claims and, in our example, a verifiable signature; its payload is not encrypted.
+### New in this lesson
+| Package | Version | Why you need it | Install command | Check command | Expected output |
+|---|---|---|---|---|---|
+| PyJWT | 2.10.1 | Creates and validates JSON Web Tokens | Step 2 installs all packages into this lesson's `.venv` | Windows: `& ./.venv/Scripts/python.exe -m pip show pyjwt`<br>macOS, Linux: `.venv/bin/python -m pip show pyjwt` | `Version: 2.10.1` |
+| pwdlib[argon2] | 0.2.1 | Argon2 password hashing | same `requirements.txt` | same command with `pwdlib` | `Version: 0.2.1` |
+
+fastapi 0.115.12, pydantic 2.11.3, pydantic-settings 2.8.1, uvicorn 0.34.2 and httpx 0.28.1 are the same pins as in lessons 07 and 08 (install and check as shown there).
+
+Allow two sittings; pause before Step 6. **Authentication** establishes an identity; **authorization** decides whether that identity can perform a particular operation. A **bearer token** grants access to whoever possesses it. A **JWT** (JSON Web Token) contains claims and, in our example, a verifiable signature; its payload is not encrypted.
 
 ## Steps
 ### Step 1. Create the workspace
-Open **Terminal > New Terminal** in VS Code. The path before `>` or `$` is the current folder. From anywhere:
+Open a terminal (VS Code **Terminal > New Terminal**, or any terminal). From anywhere:
 
 **PowerShell - folder: anywhere**
 ```powershell
@@ -61,9 +66,9 @@ mkdir -p ~/code101/python201/lesson10
 cd ~/code101/python201/lesson10
 code .
 ```
-Expected result, not yet run: the folder exists and the editor opens it. If `code` is unavailable, choose **File > Open Folder** instead. In that window open a new terminal; it must show this lesson folder. If asked, trust your own folder.
+Expected result: no output; VS Code opens the new folder. If `code` is not recognised, use **File > Open Folder** in VS Code. Open **Terminal > New Terminal** there; the prompt must end with `lesson10`.
 
-For every file below use **Explorer > New File** (create named subfolders first), enter the exact filename, paste/type its complete content and save. **Ctrl+S**, or **Cmd+S** on macOS, removes the unsaved dot on the tab. Enable filename extensions in your file manager so `.py` does not become `.py.txt`. Paths below are relative to this lesson folder. If lost, `cd ~/code101/python201/lesson10` returns here on all three platforms.
+Create every file below with **Explorer > New File** (create subfolders first), enter the exact filename, paste or type the content and save with **Ctrl+S** (**Cmd+S** on macOS). Paths are relative to this lesson folder; `cd ~/code101/python201/lesson10` returns you here on all three platforms.
 
 ### Step 2. Install maintained security APIs, not handwritten cryptography
 **File: `~/code101/python201/lesson10/requirements.txt`**
@@ -76,7 +81,7 @@ httpx==0.28.1
 PyJWT==2.10.1
 pwdlib[argon2]==0.2.1
 ```
-Use the requirements file above in an isolated environment. No activation is needed, so PowerShell's Restricted script policy cannot block these commands.
+The commands below create an isolated environment in the `.venv` folder and install into it. Calling the environment's own `python` means nothing has to be activated, so PowerShell's Restricted script policy cannot block them.
 
 **PowerShell - folder: `~/code101/python201/lesson10`**
 ```powershell
@@ -89,8 +94,9 @@ py -3.12 -m venv .venv
 python3.12 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
 ```
-Expected result, not yet run: `.venv` is created and the requirements install successfully. Package download lines and resolved transitive versions vary; no installer transcript is claimed. If installation fails, stop and read the first error rather than proceeding with a partially prepared environment. The Python 101 virtual-environment lesson covers a missing `venv` component. Always use this lesson's interpreter, not a global `pip`.
-`pwdlib[argon2]` supplies password hashing, and PyJWT handles JWT encoding/validation. The `argon2` extra is deliberate; do not silently replace it with a fast general-purpose digest. The version pins are teaching snapshots and require a security/dependency review before deployment.
+Expected result: the first command prints nothing and creates `.venv`; the second ends with a line starting `Successfully installed` that lists `pyjwt-2.10.1` and `pwdlib-0.2.1` among others (names and the other packages vary). If installation fails, read the first error: a network error means retry when online; on Debian/Ubuntu `ensurepip is not available` means `sudo apt install python3.12-venv`. Always use this lesson's `.venv` interpreter, not a global `pip`.
+
+`pwdlib[argon2]` supplies password hashing, and PyJWT handles JWT encoding/validation. The `argon2` extra is deliberate; do not silently replace it with a fast general-purpose digest.
 
 ### Step 3. Keep hashing and token validation distinct
 A **password hash** is a deliberately expensive one-way verifier; a random **salt** makes independently generated hashes differ even for the same password. A token **signature** detects changes and proves knowledge of a signing key. A **claim** is a token field: `sub` identifies a subject, `iss` an issuer, `aud` the intended API, and `exp` an expiry time.
@@ -163,7 +169,7 @@ The prefix maps `jwt_secret` to `NOTES_JWT_SECRET`. The local `.env` is optional
 ```dotenv
 NOTES_JWT_SECRET=replace-locally-with-a-generated-value
 ```
-Its one line names a placeholder, not a shared signing key. Do not use any key copied from a tutorial as a real credential.
+Its one line names a placeholder, not a shared signing key. You do not edit it: `configure.py` below creates `.env` from it. Do not use any key copied from a tutorial as a real credential.
 **File: `~/code101/python201/lesson10/.gitignore`**
 ```text
 .env
@@ -193,11 +199,11 @@ if __name__ == "__main__":
 ```bash
 .venv/bin/python configure.py
 ```
-Expected output, not yet run:
+Expected output:
 ```text
 Created .env; keep it private.
 ```
-The generated one-line dotenv file replaces only the placeholder with a random value; its full secret is intentionally never printed. Exclusive creation protects an existing key from accidental replacement. Rotating it invalidates previously signed learning tokens.
+The generated one-line dotenv file replaces only the placeholder with a random value (64 hexadecimal characters); its full secret is intentionally never printed. If the script prints `FileExistsError`, a `.env` already exists; keep it. Exclusive creation protects an existing key from accidental replacement. Rotating it invalidates previously signed learning tokens.
 
 ### Step 5. Validate bearer credentials before entering the route
 **File: `~/code101/python201/lesson10/app.py`**
@@ -337,7 +343,7 @@ class SecurityTests(unittest.TestCase):
                 self.assertEqual(response.status_code, 401)
                 self.assertEqual(response.headers["www-authenticate"], "Bearer")
 ```
-The hash test verifies correctness and random salting, not a particular encoded hash. Non-expiry claim cases use a future expiry so they cannot pass merely because an unrelated expiry check failed. The expired case uses a fixed date in 2000. The unsigned algorithm case must fail the configured allowlist. Tests are specifications awaiting execution, not a security certification.
+The hash test verifies correctness and random salting, not a particular encoded hash. Non-expiry claim cases use a future expiry so they cannot pass merely because an unrelated expiry check failed. The expired case uses a fixed date in 2000. The unsigned algorithm case must fail the configured allowlist.
 
 ### Step 8. Predict before you run
 Will hashing the same password twice produce the same encoded hash? Is a readable JWT payload trustworthy before validation? Which negative tests would catch accidentally removing issuer or audience validation?
@@ -352,7 +358,7 @@ Will hashing the same password twice produce the same encoded hash? Is a readabl
 ```bash
 .venv/bin/python probe.py
 ```
-Expected output, not yet run:
+Expected output:
 ```text
 password verified: True
 missing bearer: 401
@@ -367,9 +373,9 @@ missing bearer: 401
 ```bash
 .venv/bin/python -m unittest -v
 ```
-Expected outcome, not yet run: five test methods should pass, with several claim/header subcases; timings vary, especially for password hashing.
+Expected outcome: five tests listed with `ok` (several have claim or header subcases), then `Ran 5 tests in` and a time, and `OK`. Timings vary, especially for password hashing.
 
-For a manual local request, start the server in terminal A:
+For a manual local request, start the server in terminal A (the terminal you have been using):
 **PowerShell - folder: `~/code101/python201/lesson10`**
 ```powershell
 & ./.venv/Scripts/python.exe -m uvicorn app:create_app --factory --host 127.0.0.1 --port 8010
@@ -379,9 +385,9 @@ For a manual local request, start the server in terminal A:
 ```bash
 .venv/bin/python -m uvicorn app:create_app --factory --host 127.0.0.1 --port 8010
 ```
-Expected result, not yet run: a local listener on `http://127.0.0.1:8010`; exact startup logs/PIDs vary.
+Expected result: the terminal stays busy and prints startup lines ending with `Uvicorn running on http://127.0.0.1:8010 (Press CTRL+C to quit)`. If it reports that the address is already in use, see "Common mistakes".
 
-Open terminal B in the same lesson root and issue one learning token:
+Open terminal B: in VS Code choose **Terminal > New Terminal** (or the `+` in the terminal panel); a new terminal starts in the lesson folder and its prompt must end with `lesson10` (otherwise `cd ~/code101/python201/lesson10`). Issue one learning token there:
 **PowerShell - folder: `~/code101/python201/lesson10`**
 ```powershell
 & ./.venv/Scripts/python.exe issue.py ada
@@ -391,11 +397,11 @@ Open terminal B in the same lesson root and issue one learning token:
 ```bash
 .venv/bin/python issue.py ada
 ```
-Expected output, not yet run: one newly signed JWT string. Its content depends on a private key and the current time, so no token text is invented here. Treat it as a credential. Do not put it in a query URL, a screenshot, source control or an external token-debugging website.
+Expected output: one long line of three dot-separated parts starting `eyJ`; it differs on every run because it depends on a private key and the current time. Treat it as a credential. Do not put it in a query URL, a screenshot, source control or an external token-debugging website.
 
-Open `http://127.0.0.1:8010/docs`. First execute **GET /me** without credentials: expect HTTP 401 and the deliberate `invalid credentials` detail. Choose **Authorize**, paste the JWT itself into the HTTP bearer field (not a second `Bearer ` prefix), authorize and close the dialog. Execute GET again: expect HTTP 200 and `{"subject":"ada"}`. After five minutes, an expired token should again receive 401. Use the fixed-date test for reliable automated expiry checking rather than waiting five minutes in a test.
+Open `http://127.0.0.1:8010/docs` in a browser. First execute **GET /me** without credentials: choose **Try it out**, then **Execute**; expect HTTP 401 and the `invalid credentials` detail. Choose **Authorize** (top right), paste the JWT itself into the **Value** field (no `Bearer ` prefix), choose **Authorize**, then **Close**. Execute **GET /me** again: expect HTTP 200 and `{"subject":"ada"}`. After five minutes the same token is rejected with 401 again. The fixed-date test is the reliable automated expiry check; do not wait five minutes in a test.
 
-Stop terminal A with **Ctrl+C**; expect shutdown and the shell prompt, not a particular log transcript. Clear the authorization dialog and close terminal B if it contains a printed credential. This unencrypted HTTP example is loopback-only; a remote deployment requires HTTPS and a real identity/token lifecycle.
+Stop terminal A with **Ctrl+C**; it prints shutdown lines and the prompt returns. In the docs page choose **Authorize > Logout**. Close terminal B if it contains the printed token. This unencrypted HTTP example is loopback-only; a remote deployment requires HTTPS and a real identity/token lifecycle.
 
 ## How it works
 Hashing protects a stored password verifier; it does not issue authorization. A trusted issuer signs a short-lived identity claim. The client presents it in `Authorization: Bearer <token>`. The API validates the token before exposing the subject to the handler. A resource handler must still constrain which records that subject may read or change.
@@ -417,7 +423,7 @@ Common misconception: JWT validation alone authorizes all database rows. It esta
 
 ## Try it
 1. **Guided:** reject a correctly signed token that omits its expiry claim. The safe starter raises until validation is implemented.
-Without the pack, create `try10` inside this lesson folder and create the starter below there. With the pack, **instead** copy the `exercise/starter` folder itself into this lesson folder and rename the copy `try10`. Do not copy it *into* an existing `try10`: the file must be `lesson10/try10/exercise.py`, not `try10/starter/exercise.py`. Keep the original starter unchanged. Run from the lesson root with the command below. Its checks intentionally fail until the TODOs are finished.
+Without the pack, create `try10` inside this lesson folder and create the starter below there. With the pack, **instead** copy the `exercise/starter` folder itself into this lesson folder and rename the copy `try10`. Do not copy it *into* an existing `try10`: the file must be `lesson10/try10/exercise.py`, not `try10/starter/exercise.py`. Keep the original starter unchanged. Run from the lesson root with the command below. Until you finish the TODO it stops with `NotImplementedError: complete token validation`.
 **File: `~/code101/python201/lesson10/try10/exercise.py`**
 ```python
 from secrets import token_hex
@@ -449,7 +455,7 @@ else:
 ```bash
 .venv/bin/python try10/exercise.py
 ```
-Expected completed output, not yet run:
+Expected completed output:
 ```text
 missing expiry rejected
 ```
@@ -495,9 +501,10 @@ The required-claim list enforces presence; ordinary expiry validation alone woul
    <details><summary>Answer</summary>No. Authorization must still enforce record ownership or an explicit permission policy.</details>
 
 ## Common mistakes
-| Symptom or typical message (not captured) | Cause | Fix |
+| Symptom or typical message | Cause | Fix |
 |---|---|---|
-| Startup rejects the signing secret | Missing, short or placeholder configuration | Generate the private dotenv file once and run from its folder. |
+| `ValidationError ... jwt_secret` | Missing, short or placeholder configuration | Generate the private dotenv file once with `configure.py` and run from its folder. |
+| `[Errno 10048]` (Windows) or `[Errno 98]`/`[Errno 48]` Address already in use | Port 8010 is owned by another program, often an earlier server | Press Ctrl+C in the old terminal, or find the owner: `Get-NetTCPConnection -LocalPort 8010` (PowerShell) or `lsof -i :8010` (macOS, Linux). Alternatively use `--port 8011` and open that port. |
 | HTTP 401 with an apparently readable token | Wrong signature, claims, expiry or bearer syntax | Check local issuer settings; obtain a fresh correctly intended token. Do not disable validation. |
 | Equal passwords have unequal hash strings | Salted password hashing is working | Call the verifier rather than comparing newly generated encodings. |
 | Token works locally but another service rejects it | Issuer/audience/key trust differs | Establish the correct trust configuration; never accept arbitrary algorithms/issuers to make a token pass. |

@@ -8,14 +8,13 @@ title: "First ASP.NET Core API: minimal APIs, controllers and FastEndpoints"
 time: "70-80 min"
 prerequisites: [201.1.04]
 versions: { dotnet_sdk: "11.0.100 (latestPatch in 11.0.1xx)", target_framework: "net11.0", FastEndpoints: "9.0.0" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, .NET SDK 11.0.100
 source: source/csharp/201-hero-to-super-hero/phase-2-web-apis/05-first-aspnet-core-api/
 assets: []
 ---
 
 # 05. First ASP.NET Core API: minimal APIs, controllers and FastEndpoints
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -54,8 +53,15 @@ flowchart LR
 The three styles differ only in the *Routing* and *Your handler* boxes: where you declare the route and how the handler is shaped.
 
 ## Before you start
-- Tools: .NET SDK **11.0.100** and the editor from C# 101 (same setup as [lesson 01](../phase-1-core-skills/01-interfaces-inheritance-polymorphism.md)). The first FastEndpoints build downloads the NuGet package, so you need internet access once.
-- `curl`: Windows 10 and 11 ship `curl.exe`; macOS and Linux have `curl`. **In Windows PowerShell type `curl.exe`**, because plain `curl` is an alias for a different command there.
+- Tools from C# 101 lesson 01: .NET SDK **11.0.100** (or a later 11.0.1xx patch) and VS Code; check with `dotnet --version`. New in this lesson:
+
+| New tool or package | Version | Why | Install | Check |
+|---|---|---|---|---|
+| `curl` | any current release | send HTTP requests to your API | Windows 10/11 and macOS include it; Linux: `sudo apt install curl` (Debian/Ubuntu) | Windows: `curl.exe --version`; macOS/Linux: `curl --version`; both print a first line starting with `curl` and a version number |
+| NuGet package `FastEndpoints` | 9.0.0 | the third API style (Step 6) | none by hand: `dotnet run` restores it from the `PackageReference` in `ReprNotes.csproj` (internet access needed once) | after the first run: `dotnet list ReprNotes package` shows `FastEndpoints ... 9.0.0` |
+
+  **In Windows PowerShell type `curl.exe`**, because plain `curl` is an alias for a different command there.
+- Ports used: 5051, 5052, 5053 (and 5054 in the exercise). If a port is busy, `dotnet run` fails with "address already in use": stop the other program or change the port in `--urls`. Windows: find the owner with `netstat -ano | findstr :5051`; macOS/Linux: `lsof -i :5051`.
 - Time: 70-80 min including the exercise. Two sittings are fine: stop after Step 6.
 - Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
   course repository https://github.com/Uee03/Code101 under `source/csharp/201-hero-to-super-hero/phase-2-web-apis/05-first-aspnet-core-api/` (on that page choose **Code, Download ZIP**, or run
@@ -63,19 +69,19 @@ The three styles differ only in the *Routing* and *Your handler* boxes: where yo
 
 ## Steps
 ### Step 1. Make the lesson folder and the SDK pin
-This lesson has three project folders inside one lesson folder.
+This lesson has three project folders inside one lesson folder. Run the block for your system:
 
-**Folder: any folder (terminal)**
+**Windows (PowerShell), any folder**
 ```powershell
 New-Item -ItemType Directory -Force "$HOME/code101/csharp201/lesson05" | Out-Null
 Set-Location "$HOME/code101/csharp201/lesson05"
 New-Item -ItemType Directory -Force MinimalNotes, ControllerNotes, ReprNotes | Out-Null
 ```
-**Folder: any folder (terminal)**
+**macOS and Linux (bash or zsh), any folder**
 ```bash
 mkdir -p ~/code101/csharp201/lesson05/{MinimalNotes,ControllerNotes,ReprNotes} && cd ~/code101/csharp201/lesson05
 ```
-Open `lesson05` in your editor. Create `global.json` (the same pin as lesson 01) and a small JSON file that the `curl` commands will send; both live in `lesson05`, beside the three folders.
+Expected result: no printed text; `lesson05` now holds three empty folders. Open `lesson05` in VS Code (`code .`). Create `global.json` (the same pin as lesson 01) and a small JSON file that the `curl` commands will send; both live in `lesson05`, beside the three folders.
 
 **File: `global.json`**
 ```json
@@ -94,7 +100,7 @@ Open `lesson05` in your editor. Create `global.json` (the same pin as lesson 01)
 ### Step 2. The shared note and store
 All three projects use the same two types. `Note` is a `record` with `init`-only properties (set when created, then read-only). `NoteStore` keeps a list in memory and uses a `Lock` (C# 13) so two requests cannot change the list at the same time; the web server handles requests on many threads. It starts with one note so a first `GET` has something to show.
 
-Create this file in `MinimalNotes`. You will copy it unchanged into the other two folders.
+Create this file in `MinimalNotes`. Steps 5 and 6 copy it unchanged into the other two folders.
 
 **File: `MinimalNotes/Notes.cs`**
 ```csharp
@@ -194,26 +200,34 @@ static Created<Note> CreateNote(CreateNoteRequest request, NoteStore store)
 Read it once and **predict**: what status does `GET /notes/99` return? What status and header does `POST /notes` return?
 
 ### Step 4. Run and call the minimal API
-**Folder: `~/code101/csharp201/lesson05` (terminal 1)**
-```powershell
+Start the server in **terminal 1**. The command is the same on every system.
+
+**Folder: `lesson05`, terminal 1 (Windows PowerShell, macOS or Linux)**
+```text
 dotnet run --project MinimalNotes --urls http://localhost:5051
 ```
-Typical console output (the lines can differ in wording and order):
+The first run restores and builds; then the console shows lines like these (wording and order can differ):
 ```text
 info: Microsoft.Hosting.Lifetime[14]
       Now listening on: http://localhost:5051
 info: Microsoft.Hosting.Lifetime[0]
       Application started. Press Ctrl+C to shut down.
 ```
-Leave it running and open a **second terminal** in `~/code101/csharp201/lesson05`.
+Leave it running. Open a **second terminal** (in VS Code: **Terminal > New Terminal**, or a new window) and go to `lesson05` (`Set-Location "$HOME/code101/csharp201/lesson05"` or `cd ~/code101/csharp201/lesson05`). Call the API from there:
 
-**Folder: `~/code101/csharp201/lesson05` (terminal 2)**
+**Windows (PowerShell), folder `lesson05`, terminal 2**
 ```powershell
 curl.exe -s http://localhost:5051/notes
 curl.exe -s -i -H "Content-Type: application/json" -d "@new-note.json" http://localhost:5051/notes
 curl.exe -s -o NUL -w "%{http_code}" http://localhost:5051/notes/99
 ```
-On macOS and Linux type `curl` instead of `curl.exe`, and `-o /dev/null` instead of `-o NUL`. Expected result (not yet run):
+**macOS and Linux, folder `lesson05`, terminal 2**
+```bash
+curl -s http://localhost:5051/notes
+curl -s -i -H "Content-Type: application/json" -d "@new-note.json" http://localhost:5051/notes
+curl -s -o /dev/null -w "%{http_code}" http://localhost:5051/notes/99
+```
+Expected result of the first command:
 
 ```text
 [{"id":1,"title":"Learn REPR","done":false}]
@@ -222,10 +236,20 @@ For the second command look at the top of the output: the first line is `HTTP/1.
 ```text
 {"id":2,"title":"Write tests","done":false}
 ```
-The third command prints only the status: `404`. Stop the server with **Ctrl+C** in terminal 1.
+The third command prints only the status: `404` (no newline after it). Stop the server with **Ctrl+C** in terminal 1.
 
 ### Step 5. Style 2: controllers
-Same contract, but the routes live on a class. Copy `Notes.cs` from `MinimalNotes` into `ControllerNotes` unchanged, then create the other files.
+Same contract, but the routes live on a class. First copy `Notes.cs` from `MinimalNotes` into `ControllerNotes` unchanged:
+
+**Windows (PowerShell), folder `lesson05`**
+```powershell
+Copy-Item MinimalNotes/Notes.cs ControllerNotes/
+```
+**macOS and Linux, folder `lesson05`**
+```bash
+cp MinimalNotes/Notes.cs ControllerNotes/
+```
+Then create the other files.
 
 **File: `ControllerNotes/ControllerNotes.csproj`**
 ```xml
@@ -286,16 +310,32 @@ public class NotesController(NoteStore store) : ControllerBase
     }
 }
 ```
-Run it on port 5052 and repeat the three `curl` commands with that port.
+Run it on port 5052 in terminal 1, then call it from terminal 2 with the same three commands as in Step 4 and the port changed:
 
-**Folder: `~/code101/csharp201/lesson05` (terminal 1)**
-```powershell
+**Folder: `lesson05`, terminal 1 (any system)**
+```text
 dotnet run --project ControllerNotes --urls http://localhost:5052
 ```
-Expected result (not yet run): the same JSON as before. Two small differences: `Location` is built by `CreatedAtAction` from the route of `Get`, and `GET /notes/99` returns a JSON **problem details** body (`"status":404`) instead of an empty body, because `[ApiController]` turns plain error results into the standard error format (lesson 06). Stop with Ctrl+C.
+**Windows (PowerShell), folder `lesson05`, terminal 2**
+```powershell
+curl.exe -s http://localhost:5052/notes
+curl.exe -s -i -H "Content-Type: application/json" -d "@new-note.json" http://localhost:5052/notes
+curl.exe -s -i http://localhost:5052/notes/99
+```
+On macOS and Linux use `curl` instead of `curl.exe`. Expected result: the same JSON as before for the first two commands. Two small differences: `Location` is built by `CreatedAtAction` from the route of `Get`, and `GET /notes/99` (third command, now with `-i`) returns `HTTP/1.1 404 Not Found` with a JSON **problem details** body (`"status":404`) instead of an empty body, because `[ApiController]` turns plain error results into the standard error format (lesson 06). Stop with Ctrl+C in terminal 1.
 
 ### Step 6. Style 3: FastEndpoints (REPR)
-Now each operation is its own class, with its request type next to it. FastEndpoints is a NuGet package, so the project file has a `PackageReference`. Copy `Notes.cs` unchanged.
+Now each operation is its own class, with its request type next to it. FastEndpoints is a NuGet package, so the project file has a `PackageReference` (the first build downloads it; you need internet access once). First copy `Notes.cs` unchanged:
+
+**Windows (PowerShell), folder `lesson05`**
+```powershell
+Copy-Item MinimalNotes/Notes.cs ReprNotes/
+```
+**macOS and Linux, folder `lesson05`**
+```bash
+cp MinimalNotes/Notes.cs ReprNotes/
+```
+Then create the other files.
 
 **File: `ReprNotes/ReprNotes.csproj`**
 ```xml
@@ -403,27 +443,30 @@ public sealed class CreateNoteEndpoint(NoteStore store) : Endpoint<CreateNoteReq
     }
 }
 ```
-**Folder: `~/code101/csharp201/lesson05` (terminal 1)**
-```powershell
+Run it on port 5053 in terminal 1, then call it from terminal 2:
+
+**Folder: `lesson05`, terminal 1 (any system)**
+```text
 dotnet run --project ReprNotes --urls http://localhost:5053
 ```
-Repeat the three `curl` commands with port 5053. Expected result (not yet run): the same bodies and statuses. Stop with Ctrl+C.
+**Windows (PowerShell), folder `lesson05`, terminal 2**
+```powershell
+curl.exe -s http://localhost:5053/notes
+curl.exe -s -i -H "Content-Type: application/json" -d "@new-note.json" http://localhost:5053/notes
+curl.exe -s -o NUL -w "%{http_code}" http://localhost:5053/notes/99
+```
+On macOS and Linux use `curl` instead of `curl.exe` and `-o /dev/null` instead of `-o NUL`. Expected result: the same bodies and statuses as in Step 4 (`201 Created`, `Location: /notes/2`, then `404`). Stop with Ctrl+C in terminal 1.
 
 ## Run it
-You ran each style in its own step. As a final check, run the minimal API once more and list the notes from the second terminal:
+The three styles side by side. Each run starts in terminal 1 from `lesson05`; the list call is the first `curl` command of its step.
 
-**Folder: `~/code101/csharp201/lesson05` (terminal 1)**
-```powershell
-dotnet run --project MinimalNotes --urls http://localhost:5051
-```
-**Folder: `~/code101/csharp201/lesson05` (terminal 2)**
-```powershell
-curl.exe -s http://localhost:5051/notes
-```
-Expected output (not yet run; the in-memory list is fresh after every start, so the note you created earlier is gone):
-```text
-[{"id":1,"title":"Learn REPR","done":false}]
-```
+| Style | Terminal 1 command | Port | Terminal 2 list call prints |
+|---|---|---|---|
+| Minimal API | `dotnet run --project MinimalNotes --urls http://localhost:5051` | 5051 | `[{"id":1,"title":"Learn REPR","done":false}]` |
+| Controllers | `dotnet run --project ControllerNotes --urls http://localhost:5052` | 5052 | the same line |
+| FastEndpoints | `dotnet run --project ReprNotes --urls http://localhost:5053` | 5053 | the same line |
+
+The list is in memory, so every start begins with note 1 only; a note you created in an earlier run is gone.
 
 ## How it works
 1. **Request flow.** Kestrel (the built-in web server) receives bytes, routing picks the endpoint whose method and path match, **binding** turns the route value (`id`) and JSON body into C# values, your handler runs, and the returned object is written as JSON with a status code. All three styles run on this same pipeline.
@@ -449,8 +492,20 @@ Rule of thumb from the .NET docs: both minimal APIs and controllers are first-cl
 ## Try it
 Add `DELETE /notes/{id}`: `204 No Content` when the note existed, `404` when it did not.
 
-1. **Guided.** Copy your `MinimalNotes` folder to `exercise05`. In `Notes.cs` finish `Remove`; in `Program.cs` finish `DeleteNote`. The two `TODO` comments are the only code you write.
-2. **Change.** Add the same endpoint to your `ReprNotes` project as a new file `DeleteNoteEndpoint.cs` (hint: look at the methods `Send.NoContentAsync` and `Send.NotFoundAsync`). You will write a class, not an edit to an existing one.
+1. **Guided.** Make `exercise05` with copies of the four files of `MinimalNotes` (not `bin` or `obj`), then edit two of them:
+
+   **Windows (PowerShell), folder `lesson05`**
+   ```powershell
+   New-Item -ItemType Directory -Force exercise05 | Out-Null
+   Copy-Item MinimalNotes/MinimalNotes.csproj, MinimalNotes/Notes.cs, MinimalNotes/Program.cs, MinimalNotes/Requests.cs exercise05/
+   ```
+   **macOS and Linux, folder `lesson05`**
+   ```bash
+   mkdir -p exercise05
+   cp MinimalNotes/MinimalNotes.csproj MinimalNotes/Notes.cs MinimalNotes/Program.cs MinimalNotes/Requests.cs exercise05/
+   ```
+   In `exercise05/Notes.cs` add the `Remove` method below as the last member of `NoteStore` (after `Add`, before the final `}`). In `exercise05/Program.cs` add the `MapDelete` line directly after `app.MapPost("/notes", CreateNote);` and add `DeleteNote` at the end of the file, after `CreateNote`. Both `TODO` comments are the only code you write.
+2. **Change.** Add the same endpoint to your `ReprNotes` project as a new file `DeleteNoteEndpoint.cs` (hint: look at the methods `Send.NoContentAsync` and `Send.NotFoundAsync`). You will write a class, not an edit to an existing one; it also needs the `Remove` method in `ReprNotes/Notes.cs` (copy the solution's version).
 3. **Stretch (no single answer).** You are the lead of a team of six that will build 40 endpoints over a year. Pick a style and write three reasons and one thing you give up.
 
 **File: `exercise05/Notes.cs` (starter: only the end of the file is shown)**
@@ -472,7 +527,7 @@ static Results<NoContent, NotFound> DeleteNote(int id, NoteStore store)
     return TypedResults.NotFound();
 }
 ```
-With the unchanged starter, `DELETE /notes/1` returns `404`. When you are done it returns `204`, and a second identical call returns `404`.
+With the unchanged starter, `DELETE /notes/1` returns `404`. When you are done it returns `204`, and a second identical call returns `404`. To check, run in `lesson05` (terminal 1) `dotnet run --project exercise05 --urls http://localhost:5054` and call from terminal 2 as shown after the solution.
 
 <details><summary>Solution</summary>
 
@@ -500,12 +555,11 @@ static Results<NoContent, NotFound> DeleteNote(int id, NoteStore store)
     return TypedResults.NotFound();
 }
 ```
-Check (not yet run), with the server running on port 5054:
-```text
+Check, with the server running on port 5054 (terminal 2, folder `lesson05`; on macOS and Linux use `curl` and `-o /dev/null`):
+```powershell
 curl.exe -s -o NUL -w "%{http_code}" -X DELETE http://localhost:5054/notes/1
-204
 ```
-Running the same command again prints `404`, and `GET /notes` prints `[]`.
+Expected output: `204`. Running the same command again prints `404`, and `curl.exe -s http://localhost:5054/notes` prints `[]`. Stop the server with Ctrl+C.
 
 </details>
 

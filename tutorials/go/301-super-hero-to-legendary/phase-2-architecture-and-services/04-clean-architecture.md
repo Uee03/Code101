@@ -8,14 +8,13 @@ title: "Clean architecture in Go: packages, interfaces at the consumer, dependen
 time: 80 min
 prerequisites: [go-301.1.01, go-101.3.11]
 versions: { go: "1.26.0 or newer" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Go 1.27.4 (run by the maintainer)
 source: source/go/301-super-hero-to-legendary/phase-2-architecture-and-services/04-clean-architecture/
 assets: []
 ---
 
 # 04. Clean architecture in Go: packages, interfaces at the consumer, dependency direction
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -50,24 +49,16 @@ l04/
     archtest/archtest_test.go               a test that fails when an import rule is broken
   requests/create.json, requests/empty.json request bodies for curl
 ```
-```mermaid
-flowchart LR
-    main["cmd/tasks (main)"] --> httpapi
-    main --> memory
-    main --> idgen
-    main --> app
-    httpapi["adapters/httpapi"] --> domain
-    httpapi -. "defines TaskService, satisfied by" .-> app
-    app["app (use cases)"] --> domain
-    app -. "defines Store and IDGenerator, satisfied by" .-> memory
-    app -. "satisfied by" .-> idgen
-    memory["adapters/memory"] --> domain
-    idgen["adapters/idgen"]
-```
-Solid arrows are imports: they all point toward `domain`. Dotted arrows are interfaces: they are *defined* by the consumer and *satisfied* by the adapter **without the adapter importing the consumer**.
+**Diagram 1: package dependencies of the tasks service.** Open [diagrams/301-04-clean-architecture.drawio](../../diagrams/301-04-clean-architecture.drawio) (VS Code extension "Draw.io Integration", id `hediet.vscode-drawio`, or drag the file onto https://app.diagrams.net).
+
+How to read it:
+- Boxes are Go packages: grey is `cmd/tasks`, the composition root; green are the three `adapters`; yellow is `app`, the use cases; red is `domain`, the rules.
+- A **solid** arrow is an `import`: `httpapi`, `app` and `memory` all import `domain`, so every import points toward `domain`, and `domain` imports nothing of ours. `cmd/tasks` has a solid arrow labelled "wires" to each package because it imports all four to build them.
+- A **dashed** arrow means "satisfies an interface that the target defines", with **no import**: `app` (its `Service`) satisfies `httpapi.TaskService`; `memory` satisfies `app.Store`; `idgen` satisfies `app.IDGenerator`. Interfaces are *defined* by the consumer and *satisfied* by the adapter without the adapter importing the consumer.
 
 ## Before you start
-- Lessons 01 to 03. Go 1.26.0 or newer. `curl` (on Windows use `curl.exe`; plain `curl` in Windows PowerShell 5.1 is an alias of `Invoke-WebRequest`).
+- Lessons 01 to 03. Go 1.26.0 or newer ([setup in lesson 01](../phase-1-concurrency-and-performance/01-concurrency-patterns.md#setup-for-the-whole-301-level)). No new tool except `curl`: macOS and Linux have it; on Windows 10 and 11 type `curl.exe` (plain `curl` in Windows PowerShell 5.1 is an alias of `Invoke-WebRequest`). Check: `curl.exe --version` (Windows) or `curl --version` prints a version line.
+- Port **8080** must be free on your computer (the server listens on `127.0.0.1:8080`). To see what uses it: Windows `netstat -ano | findstr :8080`; macOS and Linux `lsof -i :8080`. If something answers, stop that program, or set `ADDR` as described in Common mistakes.
 - Time: 80 minutes; two sittings, break after Step 7.
 - Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
   course repository https://github.com/Uee03/Code101 under `source/go/301-super-hero-to-legendary/phase-2-architecture-and-services/04-clean-architecture/` (on that page choose **Code, Download ZIP**, or run
@@ -734,7 +725,7 @@ Start the server in one terminal:
 ```text
 go run ./cmd/tasks
 ```
-It logs one line on standard error like `time=... level=INFO msg=listening addr=127.0.0.1:8080` (the timestamp differs). In a second terminal, in the same folder:
+It logs one line on standard error like `time=... level=INFO msg=listening addr=127.0.0.1:8080` (the timestamp differs); the terminal then looks busy, which is correct. Open a **second terminal** (in VS Code: **Terminal > New Terminal**, or the `+` button in the terminal panel), move to the lesson folder (`Set-Location "$HOME/code101/go301/lesson04"` on Windows, `cd ~/code101/go301/lesson04` on macOS and Linux) and run:
 
 **File: terminal (not a saved file)**
 ```text
@@ -744,7 +735,7 @@ curl.exe -s -w "%{http_code}\n" -X POST http://127.0.0.1:8080/tasks/t-1/complete
 curl.exe -s -w "%{http_code}\n" -X POST -H "Content-Type: application/json" --data-binary "@requests/empty.json" http://127.0.0.1:8080/tasks
 curl.exe -s -w "%{http_code}\n" http://127.0.0.1:8080/tasks/t-99
 ```
-On macOS and Linux use `curl` instead of `curl.exe`. Expected output (derived by reading the code; not yet run):
+On macOS and Linux use `curl` instead of `curl.exe`. Expected output (typical):
 ```text
 {"id":"t-1","title":"write the lesson","done":false}
 201
@@ -807,9 +798,72 @@ The answer to the prediction: the first id is `t-1`; a rejected create fails in 
 - [ ] `main` only wires; no business rule lives in `cmd/`.
 
 ## Try it
-Copy `exercise/starter` next to your lesson folder and rename the copy `try04`. It already runs, but one dependency points the wrong way.
+Work in a new folder next to the lesson folder. It already runs, but one dependency points the wrong way. You create five files.
 
-**File: `exercise/starter/app/billing.go`**
+**File: terminal (not a saved file)**
+```powershell
+$root = "$HOME/code101/go301/try04"
+foreach ($d in "app","domain","adapters/smtp") { New-Item -ItemType Directory -Force "$root/$d" | Out-Null }
+Set-Location $root
+```
+```bash
+mkdir -p ~/code101/go301/try04/{app,domain,adapters/smtp}
+cd ~/code101/go301/try04
+```
+**File: `try04/go.mod`**
+```text
+module example.com/code101/go301/l04/try
+
+go 1.26.0
+```
+**File: `try04/domain/invoice.go`**
+```go
+package domain
+
+// Invoice is the business entity. It imports nothing.
+type Invoice struct {
+	ID    int
+	Email string
+	Cents int
+}
+```
+**File: `try04/adapters/smtp/smtp.go`**
+```go
+package smtp
+
+import "fmt"
+
+// Client pretends to send mail by printing it.
+type Client struct{}
+
+func (Client) Send(to, subject, body string) error {
+	fmt.Printf("fake smtp: to=%s subject=%q body=%q\n", to, subject, body)
+	return nil
+}
+```
+**File: `try04/main.go`**
+```go
+package main
+
+import (
+	"fmt"
+	"os"
+
+	"example.com/code101/go301/l04/try/adapters/smtp"
+	"example.com/code101/go301/l04/try/app"
+	"example.com/code101/go301/l04/try/domain"
+)
+
+func main() {
+	billing := app.NewBilling(smtp.Client{})
+	if err := billing.Send(domain.Invoice{ID: 7, Email: "ada@example.com", Cents: 1250}); err != nil {
+		fmt.Fprintln(os.Stderr, "error:", err)
+		os.Exit(1)
+	}
+	fmt.Println("sent invoice 7")
+}
+```
+**File: `try04/app/billing.go`**
 ```go
 package app
 
@@ -837,7 +891,7 @@ func (b *Billing) Send(inv domain.Invoice) error {
 	return b.mailer.Send(inv.Email, subject, body)
 }
 ```
-The other starter files are `domain/invoice.go` (an `Invoice` struct with `ID`, `Email`, `Cents`), `adapters/smtp/smtp.go` (a `Client` whose `Send` prints the message) and `main.go` (builds `app.NewBilling(smtp.Client{})` and sends invoice 7 to `ada@example.com` for 1250 cents). Run `go run .` first to see the starting behaviour.
+Run `go run .` in `try04` first. What you see: the two lines `fake smtp: to=ada@example.com subject="Invoice 7" body="Amount due: 1250 cents"` and `sent invoice 7`.
 1. **Guided.** Fix the TODO. Goal: the program prints exactly what it printed before the change, and `app` no longer imports `adapters/smtp`. Check with `go list -f '{{join .Imports " "}}' ./app`.
 2. **Change.** Add `app/billing_test.go` with a hand-written recording fake of your new interface, and assert the subject is `Invoice 7`. The test must not import `adapters/smtp`.
 3. **Stretch (no single answer).** Billing now needs to send an SMS as well as an email. Would you add a method to the interface, add a second interface, or add a separate use case? Write three sentences with your reasoning and the trade-off.
@@ -893,7 +947,7 @@ For rung 3, a reasonable answer is a **second small interface** (`Texter`) if so
 | `import cycle not allowed` (typical message) | two packages import each other | move the shared type into `domain`, or define the interface at the consumer |
 | `use of internal package ... not allowed` (typical message) | importing `internal/...` from outside the module | keep the importer inside the same module root |
 | `curl: (7) Failed to connect to 127.0.0.1 port 8080` (typical message) | the server is not running, or `ADDR` points elsewhere | start `go run ./cmd/tasks` in another terminal |
-| `bind: address already in use` (typical message) | port 8080 taken | `ADDR=127.0.0.1:8090` (PowerShell: `$env:ADDR = "127.0.0.1:8090"`) |
+| `bind: address already in use` (typical message) | port 8080 taken | find the program (`netstat -ano \| findstr :8080` on Windows, `lsof -i :8080` on macOS and Linux) and stop it, or use another port: `ADDR=127.0.0.1:8090` before `go run ./cmd/tasks` on macOS and Linux (PowerShell: `$env:ADDR = "127.0.0.1:8090"`), and use that port in the `curl` commands |
 | `405 Method Not Allowed` | wrong HTTP method for the route | use `-X POST` for create and complete |
 | `400` and `body must be a JSON object with a title` | JSON unreadable, or an unknown field | send valid JSON with only `title` |
 | In PowerShell, curl prints a long object | the `curl` alias of `Invoke-WebRequest` | type `curl.exe` |

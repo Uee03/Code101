@@ -8,14 +8,13 @@ title: "Feature-first structure and MVVM with repositories"
 time: "70-90 min"
 prerequisites: ["flutter-101-12"]
 versions: { flutter: "3.50.1", dart: "3.14.0", material_ui: "1.11.1" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Flutter 3.50.1
 source: source/flutter/201-hero-to-super-hero/phase-1-architecture-and-state/01-feature-first-and-mvvm/
 assets: []
 ---
 
 # 01. Feature-first structure and MVVM with repositories
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 - Explain the layers of the official Flutter architecture guide (view, view model, repository, service) and the one-way dependency rule between them.
@@ -35,9 +34,17 @@ In 101 the screen did everything: it held data, loaded it, saved it and drew it.
 A small "Tasks" app with a fake in-memory data source: list tasks, add one, mark one complete, with loading and error states. The visible app is simple on purpose; the folders and the dependency rule are the lesson. Lessons 02 to 08 replace the pieces one by one (state tool, router, real API, sign-in, database) without rewriting the screens.
 
 ## Before you start
-- Flutter 101 finished (or equivalent: widgets, `setState`, forms, navigation, async). Android toolchain working (`flutter doctor`, an emulator or phone).
-- Audience: you have 1 to 2 years of experience. Reading this you should be asking "why this and not that"; the boxes below answer.
-- Time: 70-90 minutes. The app code is about 450 lines in eleven files; reading and typing is most of the time.
+- Prerequisite lesson: Flutter 101 finished (or equivalent: widgets, `setState`, forms, navigation, async).
+- Tools (nothing new is installed in this lesson; the full install steps are in [Flutter 101 lesson 01](../../101-zero-to-hero/phase-1-first-app/01-install-and-first-app.md), Steps 2 to 6):
+
+| Tool | Version this lesson uses | Check (any terminal) | You should see |
+|---|---|---|---|
+| Flutter SDK (includes Dart) | Flutter 3.50.1, Dart 3.14.0 | `flutter --version` | first line starts `Flutter 3.50.1`, a line contains `Dart 3.14.0` |
+| Android toolchain | from Android Studio | `flutter doctor` | green `[✓]` on **Flutter** and **Android toolchain** |
+| An emulator or a phone | any Android device | `flutter devices` | one line listing your emulator or phone (needed only for `flutter run` in "Run it") |
+
+- Folder to work in: `$HOME\code101\flutter201\tasks_app` (Windows) or `~/code101/flutter201/tasks_app` (macOS, Linux). Step 1 creates it. Lessons 02 and 03 keep working in this same folder.
+- The app is about 450 lines in eleven files.
 - Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
   course repository https://github.com/Uee03/Code101 under `source/flutter/201-hero-to-super-hero/phase-1-architecture-and-state/01-feature-first-and-mvvm/` (on that page choose **Code, Download ZIP**, or run
   `git clone https://github.com/Uee03/Code101.git`).
@@ -65,10 +72,10 @@ flutter create --org com.code101 --project-name tasks --platforms=android tasks_
 cd tasks_app
 rm -rf test
 ```
-The prompt ends with `tasks_app`. We delete `test/` because the generated sample test refers to the sample app; this course teaches no tests.
+What you see: `flutter create` prints a list of created files and ends with `All done!` (typical; the first run may also download tools first). The prompt ends with `tasks_app`. We delete `test/` because the generated sample test refers to the sample app; this course teaches no tests. If `flutter` is "not recognised" or "command not found", install Flutter first (Flutter 101 lesson 01, Step 4). All later commands in this lesson run in the `tasks_app` folder unless they say otherwise.
 
 ### Step 2. The folder plan
-Create these folders under `lib` (the files come next). The rule: **organise by feature, not by technical type** ("feature-first"), and keep shared data code in `data/`.
+The rule: **organise by feature, not by technical type** ("feature-first"), and keep shared data code in `data/`. The layers and the allowed direction of calls:
 
 ```mermaid
 flowchart TD
@@ -96,8 +103,21 @@ lib/
 
 The dependency rule: a view knows its view model; a view model knows repositories; a repository knows services; **never the other way**, and repositories never call each other. A feature never imports another feature's `view`.
 
+Create the empty folders now (in the `tasks_app` folder). The files come in the next steps.
+
+**File: `terminal (Windows PowerShell, folder tasks_app)`**
+```powershell
+New-Item -ItemType Directory -Force lib\app, lib\core, lib\data\models, lib\data\repositories, lib\data\services, lib\features\tasks\view, lib\features\tasks\view_model | Out-Null
+```
+
+**File: `terminal (macOS or Linux, folder tasks_app)`**
+```bash
+mkdir -p lib/app lib/core lib/data/models lib/data/repositories lib/data/services lib/features/tasks/view lib/features/tasks/view_model
+```
+What you see: no output. The `lib` folder now contains `app`, `core`, `data` and `features`.
+
 ### Step 3. `pubspec.yaml`
-Replace the file, then run `flutter pub get`. Nothing new yet: only `material_ui`. `uses-material-design: false` because this course draws its own icons; the app uses no icon font.
+Open `pubspec.yaml` in the `tasks_app` folder, replace its whole content with the file below and save. Nothing new yet: only `material_ui`. `uses-material-design: false` because this course draws its own icons; the app uses no icon font.
 
 **File: `pubspec.yaml`**
 ```yaml
@@ -121,11 +141,18 @@ flutter:
   uses-material-design: false
 ```
 
-Expected output of `flutter pub get` (typical; not yet run):
+Run it in the `tasks_app` folder:
+
+**File: `terminal (folder tasks_app)`**
+```text
+flutter pub get
+```
+Expected output (typical):
 ```text
 Resolving dependencies...
 Got dependencies!
 ```
+If it says `version solving failed` or `Because tasks depends on material_ui ...`, your Flutter is older than 3.50.1: run `flutter --version`, upgrade or install the pinned version (Flutter 101 lesson 01, Step 4) and run the command again.
 
 ### Step 4. The Result type
 Instead of letting exceptions fly up through the layers, a repository returns a `Result`: either `Ok(value)` or `Err(error)`. `sealed` means the compiler knows every subtype, so a `switch` on it must handle both, or it will not compile. Create `lib/core/result.dart`.
@@ -760,28 +787,39 @@ void main() {
 ```
 
 ## Run it
-Check the project before you run it (the lab check runs the same commands):
+1. Check the code. In the `tasks_app` folder:
 
-**File: `terminal (folder tasks)`**
+**File: `terminal (folder tasks_app)`**
 ```text
 flutter analyze --no-pub
-flutter build apk --debug --no-pub
 ```
-
-Expected output (typical; not yet run; timings and paths differ on your machine):
+Expected output (typical; timings differ on your machine):
 ```text
 Analyzing tasks...
 No issues found! (ran in 2.1s)
-...
-Running Gradle task 'assembleDebug'...
+```
+If it lists issues, read the file and line it names and compare that file with this lesson.
+
+2. Build an installable debug file once (needs no emulator; the first build takes several minutes):
+
+**File: `terminal (folder tasks_app)`**
+```text
+flutter build apk --debug --no-pub
+```
+Expected output ends with (typical; the path separator is `/` on macOS and Linux):
+```text
 ✓ Built build\app\outputs\flutter-apk\app-debug.apk
 ```
+3. Start the emulator (Android Studio, **Device Manager**, green play button) or connect your phone, and confirm `flutter devices` lists it (Flutter 101 lesson 01, Step 6).
+4. Run the app:
 
 **File: `terminal (folder tasks_app)`**
 ```text
 flutter run
 ```
-Expected behaviour (described from the code, not yet seen): a short spinner (300 ms), then three tasks: "Read the Flutter architecture guide" (To do, with a **Complete** button), "Sketch the screens" (In progress, **Complete**) and "Set up the project folders" (Done, no button). Type "Buy milk" and press **Add**: after a short pause it appears at the top as "To do". Press **Complete** on it: its status text becomes "Done" and the button disappears. An empty title shows "Enter a title" under the field and nothing is added.
+The first build takes several minutes (Gradle downloads and compiles); if `flutter devices` listed more than one device, type the number of yours when asked. To stop the app press `q` in this terminal.
+
+Expected behaviour: a short spinner (300 ms), then three tasks: "Read the Flutter architecture guide" (To do, with a **Complete** button), "Sketch the screens" (In progress, **Complete**) and "Set up the project folders" (Done, no button). Type "Buy milk" and press **Add**: after a short pause it appears at the top as "To do". Press **Complete** on it: its status text becomes "Done" and the button disappears. An empty title shows "Enter a title" under the field and nothing is added.
 
 ## How it works
 **Why layers.** Each layer has one reason to change. The view changes when the design changes; the view model when the screen's behaviour changes; the repository when the way data is fetched or cached changes; the service when the server or file format changes. In lesson 04 we replace `FakeTaskService` by a generated API client: `TaskRepository` changes (it maps the new DTOs), the view model and the views do not. In lesson 07 the repository starts reading from a local database: again, nothing above it changes.
@@ -808,7 +846,10 @@ Expected behaviour (described from the code, not yet seen): a short spinner (300
 Common misconception: "MVVM needs a package." It needs a convention: where code lives and who may call whom. The package only helps with wiring.
 
 ## Try it
-Make a folder `try01`, put the starter's `main.dart` there, and run `dart run main.dart` (plain Dart, no Flutter needed). It is the same layering in miniature.
+It is the same layering in miniature, in plain Dart (no emulator needed). Set it up once:
+1. Create a folder `try01` outside `tasks_app`: `New-Item -ItemType Directory -Force "$HOME\code101\flutter201\try01"` (Windows PowerShell) or `mkdir -p ~/code101/flutter201/try01` (macOS, Linux).
+2. Create `main.dart` in it with the starter code below and save.
+3. In a terminal in `try01` run `dart run main.dart`. With the starter unchanged it prints `Instance of 'Ok<List<Task>>'` twice (the placeholder `text = '$result'`); after your TODOs it prints the expected output below.
 
 **File: `exercise/starter/main.dart`**
 ```dart
@@ -1020,7 +1061,6 @@ Keep views free of data logic, give every data type one repository, and let depe
 
 ## Going further
 - Read the [case study](https://docs.flutter.dev/app-architecture/case-study) of the Compass app for the same structure at larger scale.
-- Capstone chapter 03 shows the ten screens of the full app on this structure.
 
 ## Summary
 - You separated view, view model, repository and service and followed the one-way dependency rule.

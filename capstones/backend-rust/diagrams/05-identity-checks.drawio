@@ -1,0 +1,79 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="identity-checks" name="Identity checks">
+    <mxGraphModel dx="1000" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1100" pageHeight="520" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="kc" value="Keycloak&lt;br&gt;signs with its private key" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="220" y="40" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="client" value="Client&lt;br&gt;holds the access token" style="rounded=1;dashed=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="160" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="authn" value="Authenticator (jwks.rs)&lt;br&gt;RS256, kid, signature, iss, aud, exp, nbf" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="220" y="160" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="scope" value="require_scope&lt;br&gt;tasks:read, tasks:write or tasks:admin" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="400" y="160" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="role" value="require_admin&lt;br&gt;realm role, admin routes only" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="580" y="160" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="access" value="Store::team_access&lt;br&gt;is the caller a member?" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="760" y="160" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="ok" value="Handler runs&lt;br&gt;200, 201 or 204" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="940" y="160" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="r401" value="401 Unauthorized&lt;br&gt;WWW-Authenticate: Bearer" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1">
+          <mxGeometry x="220" y="280" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="r403a" value="403 Forbidden&lt;br&gt;scope missing" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1">
+          <mxGeometry x="400" y="280" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="r403b" value="403 Forbidden&lt;br&gt;role missing" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1">
+          <mxGeometry x="580" y="280" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="r404" value="404 Not found&lt;br&gt;same as a missing id" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1">
+          <mxGeometry x="760" y="280" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="e1" value="issues token" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="kc" target="client" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" value="fetch public keys" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="authn" target="kc" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" value="bearer token" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="client" target="authn" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e4" value="claims valid" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="authn" target="scope" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e5" value="scope present" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="scope" target="role" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e6" value="role present" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="role" target="access" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e7" value="member" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="access" target="ok" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="f1" value="invalid or missing" style="edgeStyle=orthogonalEdgeStyle;rounded=1;dashed=1;html=1;" edge="1" source="authn" target="r401" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="f2" value="not granted" style="edgeStyle=orthogonalEdgeStyle;rounded=1;dashed=1;html=1;" edge="1" source="scope" target="r403a" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="f3" value="too low" style="edgeStyle=orthogonalEdgeStyle;rounded=1;dashed=1;html=1;" edge="1" source="role" target="r403b" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="f4" value="not a member" style="edgeStyle=orthogonalEdgeStyle;rounded=1;dashed=1;html=1;" edge="1" source="access" target="r404" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="legend" value="Legend: top row = the checks in the order the code runs them; red = the refusal each check produces (dashed arrows). Effective permission = scope AND role AND team membership. Routes that need a team lead add Access::require_lead after team_access (403 when the caller is only a member). Admins pass the team check. Yellow = identity provider, blue = identity checks, green = data check and success, dashed grey = outside the API." style="text;whiteSpace=wrap;html=1;align=left;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="40" y="400" width="1040" height="50" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

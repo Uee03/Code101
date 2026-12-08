@@ -1,0 +1,85 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="data-model" name="Data model">
+    <mxGraphModel dx="1000" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1200" pageHeight="720" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="tag" value="tag" style="swimlane;fontStyle=1;startSize=26;fillColor=#dae8fc;strokeColor=#6c8ebf;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="220" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="tag_c" value="PK id INTEGER&lt;br&gt;name TEXT NOCASE UNIQUE&lt;br&gt;created_at INTEGER" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;spacingLeft=4;" vertex="1" parent="tag">
+          <mxGeometry y="26" width="220" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="item_tag" value="item_tag" style="swimlane;fontStyle=1;startSize=26;fillColor=#dae8fc;strokeColor=#6c8ebf;html=1;" vertex="1" parent="1">
+          <mxGeometry x="300" y="40" width="220" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="item_tag_c" value="PK, FK item_id INTEGER&lt;br&gt;PK, FK tag_id INTEGER" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;spacingLeft=4;" vertex="1" parent="item_tag">
+          <mxGeometry y="26" width="220" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="item" value="item" style="swimlane;fontStyle=1;startSize=26;fillColor=#fff2cc;strokeColor=#d6b656;html=1;" vertex="1" parent="1">
+          <mxGeometry x="560" y="40" width="220" height="260" as="geometry"/>
+        </mxCell>
+        <mxCell id="item_c" value="PK id INTEGER&lt;br&gt;kind TEXT note | file&lt;br&gt;title TEXT 1..200 bytes&lt;br&gt;body TEXT 0..100000 bytes&lt;br&gt;created_at INTEGER&lt;br&gt;modified_at INTEGER&lt;br&gt;content_hash TEXT UNIQUE, file only&lt;br&gt;rel_path TEXT, file only&lt;br&gt;original_name TEXT, file only&lt;br&gt;size_bytes INTEGER, file only&lt;br&gt;media_type TEXT, file only&lt;br&gt;FK import_run_id INTEGER NULL (v2)" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;spacingLeft=4;" vertex="1" parent="item">
+          <mxGeometry y="26" width="220" height="230" as="geometry"/>
+        </mxCell>
+        <mxCell id="import_run" value="import_run (v2)" style="swimlane;fontStyle=1;startSize=26;fillColor=#d5e8d4;strokeColor=#82b366;html=1;" vertex="1" parent="1">
+          <mxGeometry x="840" y="40" width="220" height="220" as="geometry"/>
+        </mxCell>
+        <mxCell id="import_run_c" value="PK id INTEGER&lt;br&gt;folder TEXT&lt;br&gt;started_at INTEGER&lt;br&gt;finished_at INTEGER NULL&lt;br&gt;status TEXT&lt;br&gt;total_found INTEGER&lt;br&gt;imported INTEGER&lt;br&gt;skipped_duplicate INTEGER&lt;br&gt;skipped_other INTEGER&lt;br&gt;error_text TEXT NULL" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;spacingLeft=4;" vertex="1" parent="import_run">
+          <mxGeometry y="26" width="220" height="190" as="geometry"/>
+        </mxCell>
+        <mxCell id="collection" value="collection" style="swimlane;fontStyle=1;startSize=26;fillColor=#dae8fc;strokeColor=#6c8ebf;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="360" width="220" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="collection_c" value="PK id INTEGER&lt;br&gt;name TEXT NOCASE UNIQUE&lt;br&gt;created_at INTEGER" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;spacingLeft=4;" vertex="1" parent="collection">
+          <mxGeometry y="26" width="220" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="collection_item" value="collection_item" style="swimlane;fontStyle=1;startSize=26;fillColor=#dae8fc;strokeColor=#6c8ebf;html=1;" vertex="1" parent="1">
+          <mxGeometry x="300" y="360" width="220" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="collection_item_c" value="PK, FK collection_id INTEGER&lt;br&gt;PK, FK item_id INTEGER&lt;br&gt;added_at INTEGER" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;spacingLeft=4;" vertex="1" parent="collection_item">
+          <mxGeometry y="26" width="220" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="attachment" value="attachment" style="swimlane;fontStyle=1;startSize=26;fillColor=#dae8fc;strokeColor=#6c8ebf;html=1;" vertex="1" parent="1">
+          <mxGeometry x="560" y="360" width="220" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="attachment_c" value="PK, FK note_id INTEGER&lt;br&gt;PK, FK file_id INTEGER&lt;br&gt;created_at INTEGER" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;spacingLeft=4;" vertex="1" parent="attachment">
+          <mxGeometry y="26" width="220" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="item_fts" value="item_fts (FTS5 virtual)" style="swimlane;fontStyle=1;startSize=26;fillColor=#f5f5f5;strokeColor=#666666;html=1;" vertex="1" parent="1">
+          <mxGeometry x="840" y="360" width="220" height="110" as="geometry"/>
+        </mxCell>
+        <mxCell id="item_fts_c" value="rowid = item.id&lt;br&gt;title&lt;br&gt;body&lt;br&gt;tags" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;spacingLeft=4;" vertex="1" parent="item_fts">
+          <mxGeometry y="26" width="220" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="legend" value="Legend: yellow = main table; blue = v1 tables; green = added in schema v2; grey = search index. Lines: 1 to 0..many (crow's foot at the many side)." style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="40" y="500" width="700" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="r1" value="tag_id, cascade" style="edgeStyle=entityRelationEdgeStyle;html=1;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;" edge="1" source="tag" target="item_tag" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="r2" value="item_id, cascade" style="edgeStyle=entityRelationEdgeStyle;html=1;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;" edge="1" source="item" target="item_tag" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="r3" value="collection_id, cascade" style="edgeStyle=entityRelationEdgeStyle;html=1;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;" edge="1" source="collection" target="collection_item" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="r4" value="item_id, cascade" style="edgeStyle=entityRelationEdgeStyle;html=1;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;" edge="1" source="item" target="collection_item" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="r5" value="note_id, cascade" style="edgeStyle=entityRelationEdgeStyle;html=1;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;" edge="1" source="item" target="attachment" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="r6" value="file_id, cascade" style="edgeStyle=entityRelationEdgeStyle;html=1;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;" edge="1" source="item" target="attachment" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="r7" value="import_run_id, set null" style="edgeStyle=entityRelationEdgeStyle;html=1;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;" edge="1" source="import_run" target="item" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="r8" value="indexed by" style="edgeStyle=entityRelationEdgeStyle;html=1;startArrow=ERmandOne;endArrow=ERmandOne;startFill=0;endFill=0;" edge="1" source="item" target="item_fts" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

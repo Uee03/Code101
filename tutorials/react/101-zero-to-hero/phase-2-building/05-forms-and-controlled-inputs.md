@@ -8,14 +8,13 @@ title: "Forms and controlled inputs"
 time: 70 min
 prerequisites: [react.101.1.04]
 versions: { node: "26.13.1", npm: "11.20.0", react: "19.3.1", vite: "8.3.8", typescript: "5.9.3" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Node 26.13.1 (run by the maintainer)
 source: source/react/101-zero-to-hero/phase-2-building/05-forms-and-controlled-inputs/
 assets: []
 ---
 
 # 05. Forms and controlled inputs
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 - connect an input to state so React always knows what the field contains;
@@ -34,10 +33,8 @@ A paper form has boxes and a person who checks them before filing. A **controlle
 Under the book list, a form "Add a book" with title, author, pages and an "Already read" checkbox. A wrong entry shows a red message; a good one adds a new card and empties the form.
 
 ## Before you start
-- Time: 70 minutes. Project `react-app` after lesson 04, dev server running.
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
-  course repository https://github.com/Uee03/Code101 under `source/react/101-zero-to-hero/phase-2-building/05-forms-and-controlled-inputs/` (on that page choose **Code, Download ZIP**, or run
-  `git clone https://github.com/Uee03/Code101.git`).
+- Time: 70 minutes. Project `react-app` after lesson 04, dev server running (if it is not, open a terminal in `react-app` and run `npm run dev`; see lesson 01, Step 8).
+- Source pack (optional): every file is shown in full, see [How to get the source](../../README.md#how-to-get-the-source-optional). This lesson's folder is `source/react/101-zero-to-hero/phase-2-building/05-forms-and-controlled-inputs/`.
 - Unchanged: config files, `index.html`, `main.tsx`, `books.ts`, `App.tsx`, `BookCard.tsx`, `Counter.tsx`, `Header.tsx`, `Footer.tsx`, `Panel.tsx`.
 
 ## Steps

@@ -19,7 +19,6 @@ skill); stack bundles also carry `AGENTS.md`, `instructions`, CI, tasks.
 | sql | SQL Reviewer | database-selection, sql-schema-design, postgres/sqlite/sqlserver-conventions, sql-migrations, postgres-sql-deployment, efcore-data-access |
 | supabase | Scaffolder | supabase-setup, supabase-auth, supabase-database-and-rls, supabase-storage, project-intake |
 | keycloak | Setup Reviewer | keycloak-oidc |
-| ollama | Ollama Reviewer (any OS/GPU), AMD Reviewer | ollama-local-setup (built 2026-11-23, native installs incl. manual), ollama-amd-windows (AMD + Windows GPU) |
 | foundations | Deployment Advisor | docker-and-services, choosing-hosting, deploying-with-dokploy, gitignore-setup, project-licensing |
 | craft-tools | Sound Designer, Visual Artist | craft-tools, figcraft-ui, soundcraft-audio, vectorcraft-art |
 
@@ -68,8 +67,8 @@ and scripts `build_packs.py`, `verify_labs.py`, `check_links.py`. Not yet built:
 | go | Go Reviewer, Go Scaffolder | go-idioms (Effective Go + Google guide), go-http-api (net/http, chi, pgx/sqlc), go-concurrency, scaffolding-go-api (Flutter-friendly contract) |
 | rust | Rust Reviewer, Rust Scaffolder | rust-idioms, rust-error-handling, rust-axum-api (Axum, SQLx, serde), rust-security (cargo audit/deny, unsafe policy), scaffolding-rust-api |
 | react | React Reviewer, React Scaffolder | react-best-practices (Vercel + react.dev), react-data-fetching, react-app-architecture, scaffolding-react-app |
-| kotlin-compose | Compose Reviewer, Compose Scaffolder | kotlin-conventions, compose-best-practices, compose-performance, android-architecture, android-security |
 | web-foundations | Web Reviewer | html-semantics-a11y, css-architecture, typescript-best-practices |
+| kotlin-compose | Compose Reviewer, Compose Scaffolder | kotlin-conventions, compose-best-practices, compose-performance, android-architecture, android-security |
 | webgl | (dropped, D8) | - |
 | design-patterns | Pattern Advisor | solid-principles, gof-creational, gof-structural, gof-behavioral, patterns-in-practice |
 | api-craft | API Reviewer (used when writing capstone phase 1) | rest-api-design, dto-and-response-objects, problem-details, openapi-first |
@@ -90,7 +89,6 @@ and scripts `build_packs.py`, `verify_labs.py`, `check_links.py`. Not yet built:
 | supabase `database-and-rls` | RLS performance rules, environments | Supabase KB |
 | angular skills + reviewer | Signals, RxJS subscription rules, Nx/feature slices | angular.dev |
 | flutter skills | OpenAPI client, PKCE login, offline-first, performance | docs.flutter.dev |
-| `ollama-amd-windows` | Done 2026-11-23: now covers any native install; generic `ollama-local-setup` skill and Ollama Reviewer added. Still to add: `ollama-app-integration`, `ollama-rag-pgvector` | Ollama docs |
 | `docker-and-services` | Multi-stage builds, healthchecks, non-root, secrets, compose profiles | Docker docs |
 | c-cpp skills | Add desktop GUI guidance (Qt, Dear ImGui, SDL/GTK/Win32) | Qt/ImGui docs |
 

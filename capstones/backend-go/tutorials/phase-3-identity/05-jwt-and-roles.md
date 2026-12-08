@@ -27,13 +27,14 @@ A concert ticket is useful because the door staff can check it without phoning t
 Conformance after this chapter (real run, Keycloak and Postgres from the platform, the API on the host): **17 passed, 1 failed**. Only `me` fails, on the missing `RateLimit-*` headers that chapter 07 adds.
 
 ## Before you start
-- Chapter 04 done, or unzip `backend-go-phase-3-identity.zip` and open `05-jwt-and-roles/code`.
-- Docker running; ports 5432 and 8180 free. Python 3.10+ for the token helper in the commands below and for the conformance script.
-- The platform realm (`keycloak/realm-tasksteams.json`, explained in the platform chapter 03) defines the client `tasks-api` (the audience), the roles `admin` and `member`, the scopes `tasks:read`, `tasks:write`, `tasks:admin` and the users alice, bob and carol with the same ids as the seed. The issuer is `http://localhost:8180/realms/tasksteams`.
+- **Folder.** Chapter 04 done: you work in your project folder `tasksteams-go`. If you start here instead, unzip `packs/backend-go.zip` (README, "Get the code") and use `backend-go/phase-3-identity/05-jwt-and-roles/code` as the project folder.
+- **Tools:** Go 1.27.4 (`go version`), Docker Desktop with Compose v5.7.0 (`docker compose version`), curl 8.x (Windows PowerShell: `curl.exe`) and Python 3.10 or newer (`python --version`; macOS and Linux `python3 --version`), which the token commands below and `scripts/conformance.py` use. Install commands and expected check output: [README, "What to install"](../../README.md#what-to-install). On macOS and Linux type `python3` wherever a command says `python`.
+- **Ports.** Host ports 5432 and 8180 must be free; the API uses 8000.
+- The platform realm (`keycloak/realm-tasksteams.json`, explained in the platform chapter 03) defines the client `tasks-api` (the audience), the roles `admin` and `member`, the scopes `tasks:read`, `tasks:write`, `tasks:admin` and the users alice, bob and carol with the same ids as the seed. The issuer is `http://localhost:8180/realms/tasksteams`. You do not change it.
 
 ## Steps
 ### Step 1. Look at a token before you validate one
-Start the stack (the API is not needed yet) and ask Keycloak for a token as alice. The `tasks-smoke` client allows the password grant for the fake users; real applications use the authorization code flow with PKCE (platform chapter 03).
+Start the stack (the API is not needed yet) and ask Keycloak for a token as alice. **Where:** the project folder `tasksteams-go`. The `tasks-smoke` client allows the password grant for the fake users; real applications use the authorization code flow with PKCE (platform chapter 03).
 ```bash
 cp .env.example .env
 docker compose -p tasksteams up -d --wait db keycloak
@@ -48,7 +49,7 @@ docker compose -p tasksteams up -d --wait db keycloak
  Container tasksteams-keycloak-1 Healthy
 ```
 
-Get a token into a shell variable. The Python snippet only extracts the `access_token` field from Keycloak's JSON answer.
+Get a token into a shell variable. The Python snippet only extracts the `access_token` field from Keycloak's JSON answer. Tokens live 5 minutes: when a later command answers `401` with `The access token is invalid or expired.`, run this command again.
 
 PowerShell:
 ```powershell
@@ -80,9 +81,8 @@ A JWT has three base64url parts separated by dots: header, payload, signature. T
 ### Step 2. The dependency
 ```bash
 go get github.com/golang-jwt/jwt/v5@v5.3.1
-go mod tidy
 ```
-`golang-jwt/jwt` v5 parses and validates JWTs; it does the cryptography and the registered-claim checks, and you give it a **policy** (the options) and a **key function**. The JWKS code is your own, about 100 lines, because a JWKS cache is where the subtle bugs live and it is worth seeing once.
+`golang-jwt/jwt` v5 parses and validates JWTs; it does the cryptography and the registered-claim checks, and you give it a **policy** (the options) and a **key function**. The JWKS code is your own, about 100 lines, because a JWKS cache is where the subtle bugs live and it is worth seeing once. Do not run `go mod tidy` yet: no file imports the library until Step 3, and `go mod tidy` would remove the new line again. Step 7 runs it once the code is in place, and then your `go.mod` equals this:
 **File: `go.mod`**
 ```text
 module example.com/tasksteams
@@ -554,17 +554,16 @@ rm internal/auth/dev.go
 (PowerShell: `Remove-Item internal/auth/dev.go`.) The development stand-in is gone; leaving a header that can claim any identity next to real authentication is a classic way to ship a backdoor.
 
 ### Step 7. Check and run
+**Where:** the project folder `tasksteams-go`, with the database and Keycloak from Step 1 running. `go mod tidy` fills in `go.mod` and `go.sum` (it prints nothing, or `go: downloading ...` lines); the next two commands print nothing when all is well; the last starts the API (Terminal 1).
 ```bash
+go mod tidy
 gofmt -l .
 go vet ./...
 go run ./cmd/api
 ```
 
-#### The `.gitignore` of this chapter (unchanged from chapter 01)
-Your `.env` now also holds the Keycloak settings, so it must stay out of Git. The same `.gitignore` as in chapter 01, shown again so you can check your copy.
-
-<details>
-<summary><code>.gitignore</code> (same as chapter 01)</summary>
+#### `.gitignore` (unchanged from chapter 01)
+Keep the file from chapter 01; the full text is shown so you can compare:
 
 **File: `.gitignore`**
 ```text
@@ -573,15 +572,8 @@ bin/
 .env
 ```
 
-- `bin/`: compiled programs; rebuilt on every machine.
-- `*.exe`: Windows programs that `go build` writes next to the source.
-- `.env`: your local settings. Never commit it; `.env.example` is the committed template.
-
-`.git` itself is never listed: Git does not track its own folder.
-</details>
-
 ## Run it
-With `$alice` and `$bob` set as in step 1.
+**Terminal 2 (folder `tasksteams-go`).** With `$alice` and `$bob` set as in step 1 (bash: `alice` and `bob`; the commands use `$alice` and `$bob` in both shells). On Windows PowerShell type `curl.exe` instead of `curl`.
 
 0. The API is up and reaches the database (no token needed):
 ```bash
@@ -607,10 +599,24 @@ HTTP 200
 ```
 The `roles` come from the token (`admin` for alice, `member` for bob), the `teams` from the database. The `scopes` list is what the client may do; `openid`, `profile` and `email` are OpenID Connect scopes and harmless.
 
-2. No token, a garbage token, a token with its signature damaged, an unsigned (`alg: none`) token and the wrong authentication scheme. All are `401`; only the log tells them apart:
+2. No token, a garbage token, a token with its signature damaged, an unsigned (`alg: none`) token and the wrong authentication scheme. All are `401`; only the log tells them apart. First build the two special tokens (same folder; `$alice` from step 1; the `none` value is a fixed text that you paste whole):
+
+   PowerShell:
+   ```powershell
+   $damaged = $alice.Substring(0, $alice.Length - 4) + "AAAA"
+   $none = "eyJhbGciOiJub25lIiwidHlwIjoiSldUIn0.eyJzdWIiOiJhMTFjZTAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMDEiLCJpc3MiOiJodHRwOi8vbG9jYWxob3N0OjgxODAvcmVhbG1zL3Rhc2tzdGVhbXMifQ."
+   ```
+   bash:
+   ```bash
+   damaged="${alice%????}AAAA"
+   none="eyJhbGciOiJub25lIiwidHlwIjoiSldUIn0.eyJzdWIiOiJhMTFjZTAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMDEiLCJpc3MiOiJodHRwOi8vbG9jYWxob3N0OjgxODAvcmVhbG1zL3Rhc2tzdGVhbXMifQ."
+   ```
+   `$damaged` is alice's token with its last four characters (part of the signature) replaced by `AAAA`. `$none` has the header `{"alg":"none","typ":"JWT"}`, a payload and an empty signature. Now the five requests, in this order:
 ```bash
 curl -s -w "\nHTTP %{http_code}\n" http://127.0.0.1:8000/v1/me
 curl -s -i -H "Authorization: Bearer abc.def.ghi" http://127.0.0.1:8000/v1/me
+curl -s -w "\nHTTP %{http_code}\n" -H "Authorization: Bearer $damaged" http://127.0.0.1:8000/v1/me
+curl -s -w "\nHTTP %{http_code}\n" -H "Authorization: Bearer $none" http://127.0.0.1:8000/v1/me
 curl -s -w "\nHTTP %{http_code}\n" -H "Authorization: Basic YWxpY2U6YWxpY2U=" http://127.0.0.1:8000/v1/me
 ```
 ```text
@@ -639,7 +645,7 @@ HTTP 401
 {"type":"https://code101.example/problems/unauthorized","title":"Unauthorized","status":401,"detail":"The access token is invalid or expired.","instance":"/v1/me","traceId":"2ce24d6ee642053dd763cf06255db3a0"}
 HTTP 401
 ```
-(To damage a signature, change the last characters of `$alice` and send it; for `alg: none`, send `eyJhbGciOiJub25lIiwidHlwIjoiSldUIn0.eyJzdWIiOiJhMTFjZTAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMDEiLCJpc3MiOiJodHRwOi8vbG9jYWxob3N0OjgxODAvcmVhbG1zL3Rhc2tzdGVhbXMifQ.`.) The server log has one warning per refusal, with the reason and the trace id, but **never the token**:
+(Output order: no token, garbage, damaged signature, `alg: none`, Basic.) The server log has one warning per refusal, with the reason and the trace id, but **never the token**:
 ```text
 level=WARN msg="authentication failed" reason="token rejected: token is malformed: could not JSON decode header: invalid character 'i' looking for beginning of value" trace_id=e31515393466fc2f4ebe993634e07200
 level=WARN msg="authentication failed" reason="token rejected: token signature is invalid: crypto/rsa: verification error" trace_id=5687fa20dba3874661d194f43401078d
@@ -723,7 +729,7 @@ sequenceDiagram
 New terms: **JWT**, **JWKS**, **issuer**, **audience**, **claim**, **bearer token**, **algorithm confusion**, **clock skew**, **introspection**, **scope** versus **role**. See the [glossary](../../GLOSSARY.md).
 
 ## Try it
-**Exercise.** Write `payloadOf`: decode the middle part of a token with `base64.RawURLEncoding` and unmarshal it, **without checking the signature**. It is how you read claims while debugging, and the last line of the program is the lesson: never authorize from such a payload.
+**Exercise.** Write `payloadOf`: decode the middle part of a token with `base64.RawURLEncoding` and unmarshal it, **without checking the signature**. It is how you read claims while debugging, and the last line of the program is the lesson: never authorize from such a payload. Create a new folder `exercise` next to (not inside) `tasksteams-go`, save the starter below as `main.go` in it, run `go mod init exercise` and then `go run .` (the pack has the same files in `exercise/starter`). Before your change it prints `error: not implemented`.
 
 **File: `exercise/starter/main.go`**
 ```go
@@ -843,13 +849,20 @@ Note `aud` is a list here. The real validator accepts both shapes because `jwt.C
 ## Common mistakes
 | Symptom or error text | Cause | Fix |
 |---|---|---|
-| `git status` lists `.env`, `bin/` or a `.exe` file as new files, or a password appears in a commit | `.gitignore` is missing, or it was created after the files were already tracked | Create the `.gitignore` shown above; for files already tracked run `git rm --cached .env` (and `git rm -r --cached bin`), commit, and replace any real secret that was ever committed |
 | `token rejected: token has invalid claims: token has invalid issuer` | `KEYCLOAK_ISSUER` differs from the token's `iss` (here: `http://keycloak:8080/realms/tasksteams` was configured) | Set it to exactly `http://localhost:8180/realms/tasksteams` |
 | `token rejected: token has invalid claims: token has invalid audience` | `KEYCLOAK_AUDIENCE` is not in the token's `aud` (here: `another-api`) | Use `tasks-api`, the audience mapper of the realm |
 | `token rejected: token is unverifiable: error while executing keyfunc: download signing keys: Get "http://127.0.0.1:18999/certs": dial tcp 127.0.0.1:18999: connectex: No connection could be made because the target machine actively refused it.` | `KEYCLOAK_JWKS_URL` is wrong or Keycloak is down | Check the URL in a browser; the realm answers at `/realms/tasksteams/protocol/openid-connect/certs` |
 | `token rejected: token signature is invalid: signing method none is invalid` | An unsigned token | Expected for an attack; legitimate clients never send it |
 
-The first three rows come from running the API three times with a deliberately wrong setting, then reading its log:
+To reproduce the first row, stop the API (Ctrl+C) and start it with a wrong setting for this one run. PowerShell (folder `tasksteams-go`):
+```powershell
+$env:KEYCLOAK_ISSUER = "http://keycloak:8080/realms/tasksteams"; go run ./cmd/api
+```
+bash:
+```bash
+KEYCLOAK_ISSUER=http://keycloak:8080/realms/tasksteams go run ./cmd/api
+```
+Then call `/v1/me` with `$alice` as in "Run it" and read the API log. (PowerShell: afterwards run `Remove-Item Env:KEYCLOAK_ISSUER`, otherwise it stays set in that terminal.) The second row works the same with `KEYCLOAK_AUDIENCE=another-api`, the third with `KEYCLOAK_JWKS_URL=http://127.0.0.1:18999/certs`. The three runs produced:
 ```text
 {"type":"https://code101.example/problems/unauthorized","title":"Unauthorized","status":401,"detail":"The access token is invalid or expired.","instance":"/v1/me","traceId":"0d05a99b0ca4838b7c56bafab74e713a"}
 HTTP 401

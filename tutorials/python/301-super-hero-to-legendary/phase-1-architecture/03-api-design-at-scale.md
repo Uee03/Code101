@@ -8,14 +8,13 @@ title: "API design at scale: versioning, pagination, idempotency and contract te
 time: "90 min"
 prerequisites: [301.1.02, 201.3.08, 201.4.11]
 versions: { python: "3.14 or newer", fastapi: "0.165.0", uvicorn: "0.54.0", pydantic: "2.14.4", httpx: "0.28.1" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Python 3.15.2
 source: source/python/301-super-hero-to-legendary/phase-1-architecture/03-api-design-at-scale/
 assets: []
 ---
 
 # 03. API design at scale: versioning, pagination, idempotency and contract tests
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 - Choose a versioning and deprecation strategy and state what counts as a breaking change.
@@ -47,10 +46,13 @@ Errors use RFC 9457 problem details (`application/problem+json`), the format the
 
 ## Before you start
 - **Prerequisites:** [Python 301 lesson 02, domain modeling and SOLID](02-domain-modeling-and-solid.md); Python 201 lessons [08, your first FastAPI service](../../201-hero-to-super-hero/phase-3-apis-and-data/08-your-first-fastapi-service.md) and [11, testing and the notes API](../../201-hero-to-super-hero/phase-4-quality/11-testing-and-notes-api.md).
+- Tools: Python **3.14 or newer** and VS Code (install and check steps: [lesson 01, What to install](01-clean-and-hexagonal-architecture.md#what-to-install)); `curl` for Steps 6 and 7. Check Python: Windows `py -3.14 --version`, macOS and Linux `python3.14 --version`; expected `Python 3.14.` followed by a patch number (a newer number is fine; use it instead of `14` in the commands).
+- `curl`: macOS and Linux ship it. Windows 10 and 11 ship `curl.exe`; in PowerShell always type `curl.exe` (plain `curl` is an alias for `Invoke-WebRequest` and behaves differently). Check: `curl.exe --version` (Windows) or `curl --version` (macOS, Linux); expected: a first line starting `curl ` and a version number.
+- Packages (installed in Step 2 into the lesson's `.venv`, network needed once): `fastapi==0.165.0`, `uvicorn==0.54.0`, `pydantic==2.14.4`, `httpx==0.28.1`.
+- Host port 8000 must be free for Steps 5 to 7. Check it before you start: Windows (PowerShell) `Get-NetTCPConnection -LocalPort 8000 -State Listen -ErrorAction SilentlyContinue`; macOS and Linux `lsof -i :8000`. No output means the port is free. If something listens, stop that program, or use another port number in Step 5 and in every URL of Steps 6 and 7.
+- Folder: `~/code101/python301/lesson03` (Step 1 creates it).
 - Time: 90 min, with two sittings: stop after Step 7 (the server session), continue with tests and the exercise.
-- Python **3.14 or newer**; Windows `py -3.14`, macOS and Linux `python3.14`. A network connection for `pip install` once.
-- `curl`: on Windows PowerShell type `curl.exe` (plain `curl` is an alias for `Invoke-WebRequest` and behaves differently).
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the course repository https://github.com/Uee03/Code101 under `source/python/301-super-hero-to-legendary/phase-1-architecture/03-api-design-at-scale/` (on that page choose **Code, Download ZIP**, or run `git clone https://github.com/Uee03/Code101.git`).
+- Source pack (optional): `source/python/301-super-hero-to-legendary/phase-1-architecture/03-api-design-at-scale/` in the course repository https://github.com/Uee03/Code101 (on that page choose **Code, Download ZIP**). Every file is also shown in full below.
 - The pins below are a teaching snapshot. Direct dependencies are pinned, transitive ones are not locked; resolve a lock file (`uv lock` or `pip-compile`) before deploying anything.
 
 ## Steps
@@ -70,7 +72,7 @@ cd ~/code101/python301/lesson03
 python3.14 -m venv .venv
 code .
 ```
-`.venv` is a private copy of Python for this lesson. The commands below call its interpreter by path, so you never need to "activate" it (on Windows that avoids the PowerShell execution-policy error when running `Activate.ps1`).
+`.venv` is a private copy of Python for this lesson. The commands below call its interpreter by path, so you never need to "activate" it (on Windows that avoids the PowerShell execution-policy error when running `Activate.ps1`). Check it: **PowerShell** `& .\.venv\Scripts\python.exe --version`, **macOS/Linux** `.venv/bin/python --version`; expected `Python 3.14.` followed by a patch number. In VS Code open the terminal with **Terminal > New Terminal**; its prompt must end with `lesson03`. If VS Code asks "Do you trust the authors of the files in this folder?", choose **Yes, I trust the authors**. If Linux prints `The virtual environment was not created successfully because ensurepip is not available`, install the venv package (`sudo apt install python3.14-venv`), delete the `.venv` folder and run the `venv` command again.
 
 ### Step 2. Pin and install the dependencies
 **File: `requirements.txt`**
@@ -267,7 +269,7 @@ Predict: with seven seeded tasks and `limit=3`, how many pages are there, and wh
 ```bash
 .venv/bin/python -m uvicorn app:create_app --factory --host 127.0.0.1 --port 8000
 ```
-Expected result: Uvicorn prints lines containing `Application startup complete.` and `Uvicorn running on http://127.0.0.1:8000`. `127.0.0.1` makes the service reachable only from your own machine. Leave this terminal running and open a second terminal in the same folder for the next steps.
+Expected result: Uvicorn prints lines containing `Application startup complete.` and `Uvicorn running on http://127.0.0.1:8000`. `127.0.0.1` makes the service reachable only from your own machine. Leave this terminal running (it stays busy and shows no prompt). Open a second terminal in the same folder for the next steps: in VS Code choose **Terminal > New Terminal** (or the `+` in the terminal panel); the new prompt must end with `lesson03`. If it does not, run `cd ~/code101/python301/lesson03`. If Uvicorn instead prints an error about the address already being in use, something else uses port 8000: see the first check under "Before you start".
 
 ### Step 6. Walk the pages
 **PowerShell - folder: `~/code101/python301/lesson03` (second terminal)**
@@ -279,7 +281,7 @@ curl.exe -s "http://127.0.0.1:8000/v1/tasks?limit=3"
 ```bash
 curl -s "http://127.0.0.1:8000/v1/tasks?limit=3"
 ```
-Expected output, not yet run (one line, wrapped here for reading):
+Expected output (typical; one line, wrapped here for reading):
 ```text
 {"items":[{"id":1,"title":"Seed task 1","done":false},{"id":2,"title":"Seed task 2","done":true},{"id":3,"title":"Seed task 3","done":false}],"next_cursor":"YWZ0ZXI6Mw=="}
 ```
@@ -308,7 +310,7 @@ curl.exe -s -i -X POST http://127.0.0.1:8000/v1/tasks -H "Idempotency-Key: demo-
 curl -s -i -X POST http://127.0.0.1:8000/v1/tasks -H "Idempotency-Key: demo-key-0001" -H "Content-Type: application/json" --data "@request.json"
 curl -s -i -X POST http://127.0.0.1:8000/v1/tasks -H "Idempotency-Key: demo-key-0001" -H "Content-Type: application/json" --data "@request.json"
 ```
-Expected, not yet run: both responses start with `HTTP/1.1 201 Created`, include the `sunset` and `link` headers and the body `{"id":8,"title":"Pay invoice","done":false}`. Only the second one has the header `idempotent-replay: true`. The task was created once. Stop the server with **Ctrl+C**.
+Expected: both responses start with `HTTP/1.1 201 Created`, include the `sunset` and `link` headers and the body `{"id":8,"title":"Pay invoice","done":false}`. Only the second one has the header `idempotent-replay: true`. The task was created once. Stop the server: click the terminal that runs Uvicorn and press **Ctrl+C**; its prompt returns.
 
 ### Step 8. The tests
 **File: `test_api.py`**
@@ -412,7 +414,7 @@ if __name__ == "__main__":
 ```bash
 .venv/bin/python -m unittest -v
 ```
-Expected output, not yet run: eleven test lines each ending in `ok`, then `Ran 11 tests in <time>s` and `OK`.
+Expected output (typical): eleven test lines each ending in `ok`, then `Ran 11 tests in <time>s` and `OK`.
 
 ## How it works
 1. **Compatibility rule.** Adding an optional field, a new endpoint or a new optional parameter is compatible. Removing or renaming a field, changing a type or a meaning, making an optional parameter required or tightening validation is breaking. `done: bool` becoming `status: str` is breaking, so it ships as `v2` while `v1` keeps working. Clients must follow the **tolerant reader** rule: ignore unknown fields.
@@ -454,7 +456,7 @@ Expected output, not yet run: eleven test lines each ending in `ok`, then `Ran 1
 - [ ] Rate limits answer 429 with `Retry-After` (the capstone's hardening chapter shows the headers).
 
 ## Try it
-Starter: `exercise/starter/exercise.py`. Copy the `starter` folder itself and rename the copy `try03`, then work in `try03`.
+Starter: `exercise/starter/exercise.py`. Do the exercise in its own folder: create the folder `try03` inside `lesson03` (PowerShell: `New-Item -ItemType Directory -Path "$HOME/code101/python301/lesson03/try03" -Force | Out-Null`; macOS/Linux: `mkdir -p ~/code101/python301/lesson03/try03`), create `try03/exercise.py` with the starter file shown below and run it from `try03` with the lesson's interpreter (commands follow the starter). Task 2 changes the lesson's own `app.py` and `test_api.py` in `lesson03`.
 1. **Guided:** implement `decide`. It receives the dictionary of keys already seen and returns one of three decisions, exactly the logic inside `create_v1`, without HTTP.
 2. **Change:** extend the app so that `POST /v1/tasks` stores the key together with the user name from an `X-Demo-User` header and refuses (409) when the same key is used by a different user. Add one test. Explain why the key must not be the only part of the lookup.
 3. **Stretch (no single answer):** support a `fields=` query parameter on the list endpoint. Decide: is adding it a breaking change for v1? What happens to your contract test? Write down how you would keep the generated OpenAPI document stable.
@@ -485,7 +487,16 @@ if __name__ == "__main__":
         if decision is Decision.EXECUTE:
             stored[key] = fingerprint
 ```
-Expected output once complete:
+**PowerShell - folder: `~/code101/python301/lesson03/try03`**
+```powershell
+& ..\.venv\Scripts\python.exe exercise.py
+```
+
+**macOS/Linux - folder: `~/code101/python301/lesson03/try03`**
+```bash
+../.venv/bin/python exercise.py
+```
+Before you implement anything it stops at once with `NotImplementedError`. Expected output once complete:
 ```text
 k1 aaa execute
 k1 aaa replay
@@ -522,6 +533,7 @@ The function is pure: it returns a decision and the caller performs the effect. 
 | Symptom or error text | Cause | Fix |
 |---|---|---|
 | `curl: (7) Failed to connect to 127.0.0.1 port 8000` (typical message) | The server is not running or runs in the other terminal that was closed | Start Uvicorn again (Step 5) |
+| Uvicorn prints `error while attempting to bind on address ('127.0.0.1', 8000)` (typical message) | Another program already listens on port 8000 | Find it with the port check in "Before you start" and stop it, or start Uvicorn with another `--port` and use that port in the URLs |
 | The PowerShell command prints a web page object or `Invoke-WebRequest` errors | You typed `curl` instead of `curl.exe` | Use `curl.exe` |
 | `ERROR:    Error loading ASGI app. Attribute "create_app" not found in module "app".` (typical message) | Wrong folder, or the file was not saved | Save `app.py`, run from `lesson03` |
 | `Could not import module "app".` (typical message) | The terminal is not in `lesson03` | `cd ~/code101/python301/lesson03` |

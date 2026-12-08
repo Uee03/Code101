@@ -1,0 +1,67 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="hosted-deployment" name="Hosted deployment">
+    <mxGraphModel dx="1000" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1100" pageHeight="560" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="dev" value="Your computer&lt;br&gt;supabase CLI 3.5.0&lt;br&gt;db push, secrets set, functions deploy" style="rounded=1;dashed=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="60" width="180" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="clients" value="Clients&lt;br&gt;web, mobile, desktop" style="rounded=1;dashed=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="300" width="180" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="project" value="Hosted Supabase project [ref]" style="swimlane;startSize=30;fillColor=#f5f5f5;strokeColor=#666666;html=1;" vertex="1" parent="1">
+          <mxGeometry x="300" y="20" width="560" height="470" as="geometry"/>
+        </mxCell>
+        <mxCell id="gateway" value="Gateway (https)&lt;br&gt;[ref].supabase.co&lt;br&gt;/functions/v1/api" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="project">
+          <mxGeometry x="20" y="280" width="160" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="fn" value="Edge Function api&lt;br&gt;verify_jwt = false" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="project">
+          <mxGeometry x="220" y="285" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="secrets" value="Function secrets&lt;br&gt;from .env.production" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="project">
+          <mxGeometry x="220" y="160" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="auth" value="Supabase Auth&lt;br&gt;signing keys, hook" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="project">
+          <mxGeometry x="220" y="400" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="pooler" value="Pooler :6543&lt;br&gt;transaction mode" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="project">
+          <mxGeometry x="400" y="285" width="130" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="db" value="Postgres 17&lt;br&gt;role tasks_app" style="shape=cylinder3;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="project">
+          <mxGeometry x="415" y="150" width="100" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="idp" value="Keycloak or Authentik&lt;br&gt;https, mode oidc only" style="rounded=1;dashed=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="920" y="400" width="140" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="legend" value="[ref] is your project reference (written as ref in angle brackets in the text). Solid arrow: request or SQL. Dashed arrow: key fetch or optional path." style="text;whiteSpace=wrap;html=1;align=left;" vertex="1" parent="1">
+          <mxGeometry x="40" y="440" width="220" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="e1" value="https, bearer token" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="clients" target="gateway" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" value="deploy and push" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="dev" target="project" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" value="runs function" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="gateway" target="fn" parent="project">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e4" value="read at run time" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="secrets" target="fn" parent="project">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e5" value="TASKS_APP_DATABASE_URL" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="fn" target="pooler" parent="project">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e6" value="SQL" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="pooler" target="db" parent="project">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e7" value="JWKS_URL, mode supabase" style="edgeStyle=orthogonalEdgeStyle;rounded=1;dashed=1;html=1;" edge="1" source="fn" target="auth" parent="project">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e8" value="JWKS_URL, mode oidc" style="edgeStyle=orthogonalEdgeStyle;rounded=1;dashed=1;html=1;" edge="1" source="fn" target="idp" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

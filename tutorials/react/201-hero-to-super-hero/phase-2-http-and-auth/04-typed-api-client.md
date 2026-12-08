@@ -8,14 +8,13 @@ title: "A typed API client: openapi-typescript and openapi-fetch"
 time: 75 min
 prerequisites: [react.201.1.03]
 versions: { node: "26.13.1", npm: "11.20.0", react: "19.3.1", vite: "8.3.8", typescript: "5.9.3", openapi-typescript: "7.13.0", openapi-fetch: "0.17.0", tanstack-query: "5.108.3" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Node 26.13.1 (run by the maintainer)
 source: source/react/201-hero-to-super-hero/phase-2-http-and-auth/04-typed-api-client/
 assets: []
 ---
 
 # 04. A typed API client: openapi-typescript and openapi-fetch
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 - explain what an **OpenAPI contract** is and why the client is generated from it;
@@ -34,20 +33,37 @@ A hand-written `fetch('/v1/teams?limt=5')` compiles, runs, and quietly returns t
 A project `typed-client` that generates `src/api/schema.d.ts` from the platform contract, creates one typed client, shows the API health through a Query hook and makes one typed call to `listTeams` that needs sign-in (it will answer 401 until lesson 06).
 
 ## Before you start
-- Time: 75 minutes. New folder `code101/typed-client`.
-- Prerequisite reading: the platform contract chapter (`capstones/platform`, chapter 1) explains the contract. You only need to know it is one YAML file.
-- A running backend on `http://localhost:8000` makes the health call succeed; without it you will see the "not reachable" message, which is also a result worth seeing. Start the platform and one backend with the capstone's [Start here](../../../../capstones/web-react/README.md) instructions when you are ready.
-- Unchanged from lesson 01: `vite.config.ts`, `tsconfig.json`, `tsconfig.app.json`, `tsconfig.node.json`, `.gitignore` (see [lesson 01](../phase-1-hooks-and-state/01-hooks-in-depth.md#step-1-the-project-files)). `src/main.tsx` and `src/styles.css` are shown below.
-- Source pack (optional): every file is shown in full in this lesson (except the generated and copied ones named below), so you can follow without it. The finished code, the exercise starter and the solution are in the
-  course repository https://github.com/Uee03/Code101 under `source/react/201-hero-to-super-hero/phase-2-http-and-auth/04-typed-api-client/` (on that page choose **Code, Download ZIP**, or run
-  `git clone https://github.com/Uee03/Code101.git`).
+- Time: 75 minutes. Prerequisite: [lesson 03](../phase-1-hooks-and-state/03-state-management-options.md). Tools: Node 26.13.1 and npm 11.20.0 (`node --version` prints `v26.13.1`, `npm --version` prints `11.20.0`; install steps in the table of [lesson 01](../phase-1-hooks-and-state/01-hooks-in-depth.md)), VS Code and a browser.
+- Folder: `code101/typed-client` (you make it in Step 2).
+- A backend is optional. A backend on `http://localhost:8000` makes the health call succeed; without it you see the "not reachable" message, which is also a result worth seeing. Step 7 installs Docker Desktop and starts the backend (about 7 minutes the first time); do it when Steps 1 to 6 are typed in. The contract chapter is `capstones/platform` chapter 1; here you only need to know the contract is one YAML file.
+- Unchanged from lesson 01: `vite.config.ts`, `tsconfig.json`, `tsconfig.app.json`, `tsconfig.node.json`, `.gitignore` (full text in [lesson 01, Step 1](../phase-1-hooks-and-state/01-hooks-in-depth.md#step-1-the-project-files)); Step 2 copies them. `src/main.tsx` and `src/styles.css` are shown below.
+- Source pack (optional): `source/react/201-hero-to-super-hero/phase-2-http-and-auth/04-typed-api-client/` in https://github.com/Uee03/Code101 holds the finished code, the starter and the solution (**Code > Download ZIP**, or `git clone https://github.com/Uee03/Code101.git`). You can follow without it: every file is shown in full except the generated `src/api/schema.d.ts` and the copied `contract/openapi.yaml`, which Step 3 creates with commands.
 
 ## Steps
 
 ### Step 1. Why TypeScript 5.9.3 here
 Web 101 used TypeScript 7.0.2. This project pins **5.9.3** because `openapi-typescript` 7.13.0 declares the peer range `typescript ^5.x`; the newest compiler is outside what the generator supports. The language you learned is the same; only the version in `package.json` differs.
 
-### Step 2. package.json and index.html
+### Step 2. The folder, package.json and index.html
+1. **Make the folder and copy the five unchanged files from `hooks-lab`.** In any terminal:
+
+   **Windows PowerShell**
+   ```powershell
+   Set-Location "$HOME\code101"
+   New-Item -ItemType Directory -Force "typed-client\src\api", "typed-client\src\components", "typed-client\src\hooks", "typed-client\contract" | Out-Null
+   foreach ($name in 'vite.config.ts', 'tsconfig.json', 'tsconfig.app.json', 'tsconfig.node.json', '.gitignore') { Copy-Item "hooks-lab\$name" "typed-client\$name" }
+   Set-Location typed-client
+   ```
+   **macOS and Linux**
+   ```bash
+   cd "$HOME/code101"
+   mkdir -p typed-client/src/api typed-client/src/components typed-client/src/hooks typed-client/contract
+   for name in vite.config.ts tsconfig.json tsconfig.app.json tsconfig.node.json .gitignore; do cp "hooks-lab/$name" "typed-client/$name"; done
+   cd typed-client
+   ```
+   Check: `Get-ChildItem -Force` (macOS and Linux: `ls -a`) lists the five files, `contract` and `src`. If you did not build `hooks-lab`, create the five files from lesson 01, Step 1 instead.
+2. **Open `typed-client` in VS Code** (**File > Open Folder**, then **Terminal > New Terminal**; the prompt ends in `typed-client`) and create the two files below.
+
 The new pieces: `openapi-fetch` (6 kB runtime client), `openapi-typescript` (a development tool that writes types) and three scripts. npm runs `predev` before `dev` and `prebuild` before `build` automatically, so the types are always fresh.
 
 **File: `package.json`**
@@ -100,9 +116,21 @@ The new pieces: `openapi-fetch` (6 kB runtime client), `openapi-typescript` (a d
 ```
 
 ### Step 3. Copy the contract (never edit it)
-Make the folder `contract` and copy the platform's contract into it as `contract/openapi.yaml`. In the course repository the file is `capstones/platform/source/phase-1-contract/01-openapi-contract/code/openapi.yaml`. It is about 1,500 lines, so it is not repeated here; it is a **verbatim copy**: the contract belongs to the platform and clients never change it. Expected result: `contract/openapi.yaml` exists and starts with the line `openapi: 3.1.1`.
+The platform's contract is one file of about 1,200 lines, so it is not repeated here. It is a **verbatim copy**: the contract belongs to the platform and clients never change it. Download it into `contract/openapi.yaml`:
 
-Then run `npm install` and `npm run api:gen`:
+**Folder: `typed-client`, Windows PowerShell**
+```powershell
+Invoke-WebRequest -Uri "https://raw.githubusercontent.com/Uee03/Code101/main/capstones/platform/source/phase-1-contract/01-openapi-contract/code/openapi.yaml" -OutFile "contract\openapi.yaml"
+Get-Content contract\openapi.yaml -TotalCount 1
+```
+**Folder: `typed-client`, macOS and Linux**
+```bash
+curl -fsSL -o contract/openapi.yaml "https://raw.githubusercontent.com/Uee03/Code101/main/capstones/platform/source/phase-1-contract/01-openapi-contract/code/openapi.yaml"
+head -n 1 contract/openapi.yaml
+```
+Expected result: the last command prints `openapi: 3.1.1`. (If you cloned the repository, copy `capstones/platform/source/phase-1-contract/01-openapi-contract/code/openapi.yaml` to `contract/openapi.yaml` instead.)
+
+Then, in the terminal (prompt ends in `typed-client`), install and generate:
 
 **Folder: `typed-client`**
 ```powershell
@@ -311,15 +339,58 @@ button {
 }
 ```
 
+### Step 7. Start a backend (optional)
+Skip this step to see the "not reachable" result of Run it. With it, the health check and the 401 answer come from a real server. The backend is the Python API of the web-react capstone, started with Docker: it runs a PostgreSQL database, a Keycloak identity server (used from lesson 06 on) and the API, all temporary.
+
+1. **Install Docker Desktop** (Linux containers, Compose included). Windows PowerShell: `winget install --id Docker.DockerDesktop --exact`; macOS: `brew install --cask docker`; Linux: Docker Engine and the Compose plugin, see https://docs.docker.com/engine/install/. Close and reopen the terminal, start Docker Desktop and wait until it shows "Engine running" (on Windows it may ask you to run `wsl --install` in an administrator PowerShell and restart; give it at least 4 GB of memory). Check:
+   ```powershell
+   docker info --format "{{.ServerVersion}}"
+   docker compose version
+   ```
+   Expected: a version number such as `29.9.3` (any current release works) and `Docker Compose version v` followed by a release number. `failed to connect to the docker API` means Docker Desktop is not running yet.
+2. **Get the course repository** (the backend files live in it). Install Git if `git --version` fails (Windows `winget install --id Git.Git --exact`; macOS `brew install git`; Linux `sudo apt install git`), then:
+
+   **Windows PowerShell**
+   ```powershell
+   Set-Location $HOME
+   git clone https://github.com/Uee03/Code101.git
+   Set-Location "$HOME\Code101\capstones\web-react\source\phase-1-setup\01-create-app\code"
+   ```
+   **macOS and Linux**
+   ```bash
+   cd "$HOME"
+   git clone https://github.com/Uee03/Code101.git
+   cd "$HOME/Code101/capstones/web-react/source/phase-1-setup/01-create-app/code"
+   ```
+   Check: `Get-ChildItem backend` (macOS and Linux: `ls backend`) lists `docker-compose.yml`, `docker-compose.override.yml` and `.env.example`. Use this folder, not `typed-client`, for the next two commands.
+3. **Free the ports** 8000 (API), 8180 (Keycloak) and 5432 (PostgreSQL). If a later command says `port is already allocated`, find the holder: Windows `Get-NetTCPConnection -LocalPort 8000 -State Listen | Select-Object LocalPort, OwningProcess` then `Get-Process -Id <OwningProcess>`; macOS and Linux `lsof -nP -iTCP:8000 -sTCP:LISTEN`; a container: `docker ps --format "table {{.Names}}\t{{.Ports}}"` then `docker stop <name>`.
+4. **Start the backend** (the first run downloads images and can take up to 7 minutes):
+   ```powershell
+   docker compose --env-file backend/.env.example -f backend/docker-compose.yml -f backend/docker-compose.override.yml -p web-react-lab up -d --build --wait --wait-timeout 420
+   docker compose --env-file backend/.env.example -f backend/docker-compose.yml -f backend/docker-compose.override.yml -p web-react-lab ps
+   ```
+   The same commands work in macOS and Linux shells. `backend/.env.example` holds fake local values only (every password is fake); no `.env` file is created. Expected from `ps`: three rows, `web-react-lab-api-1`, `web-react-lab-db-1` and `web-react-lab-keycloak-1`, each with `Up ... (healthy)` and the ports `127.0.0.1:8000->8000/tcp`, `127.0.0.1:5432->5432/tcp` and `127.0.0.1:8180->8080/tcp`.
+5. **Check the API.** Windows PowerShell: `(Invoke-WebRequest http://localhost:8000/health -UseBasicParsing).StatusCode`; macOS and Linux: `curl -s -o /dev/null -w "%{http_code}\n" http://localhost:8000/health`. Expected: `200`.
+6. **When you finish lessons 04, 06 and 10, remove everything** (run in the same folder as item 4):
+   ```powershell
+   docker compose --env-file backend/.env.example -f backend/docker-compose.yml -f backend/docker-compose.override.yml -p web-react-lab down -v --remove-orphans
+   docker image rm web-react-lab-api
+   docker ps -a
+   ```
+   Expected: the three `web-react-lab` containers and the `web-react-lab_pg_data` volume are gone from the listings. Keep the stack running between lessons 04, 06 and 10 if you want to save the start-up time.
+
+Open a terminal in `typed-client` again for the rest of the lesson.
+
 ## Run it
-**Folder: `typed-client`**
+**Folder: `typed-client`** (the VS Code terminal)
 ```powershell
 npm run dev
 ```
-`predev` regenerates the types first. Open `http://localhost:5173/` (the backend allows only this origin; use `localhost`, never `127.0.0.1`).
+`predev` regenerates the types first. Expected: a Vite banner with `Local:   http://localhost:5173/`. If it prints `Error: Port 5173 is already in use`, stop the older lab with **Ctrl+C** in its terminal. Open `http://localhost:5173/` (the backend allows only this origin; use `localhost`, never `127.0.0.1`).
 1. With a backend running. Expected: "API status: ok" (typical; the version and database parts appear if the backend sends them). Click **Call GET /v1/teams**. Expected (typical): `The API answered 401: Unauthorized`.
-2. With no backend. Expected: the red text "The API is not reachable. Is a backend running on port 8000?" and, after the click, the same sentence from the probe.
-3. **Break it on purpose (compile time).** In `TeamsProbe.tsx` change the path to `'/v1/team'`, then `limit: 5` to `limit: 'five'`, then `sort: '-createdAt'` to `sort: 'name'`. Each change makes your editor underline the line and `npm run build` fail with a TypeScript error (typical messages: the path is not assignable to the union of paths; `string` is not assignable to `number`; `"name"` is not assignable to `"-createdAt" | "createdAt" | undefined`). Undo each change.
+2. With no backend. Expected: the text "The API is not reachable. Is a backend running on port 8000? (...)" and, after the click, the same sentence from the probe.
+3. **Break it on purpose (compile time).** In `TeamsProbe.tsx` change the path to `'/v1/team'`, then `limit: 5` to `limit: 'five'`, then `sort: '-createdAt'` to `sort: 'name'`. Each change makes your editor underline the line and `npm run build` (run it in a second terminal) fail with a TypeScript error (typical messages: the path is not assignable to the union of paths; `string` is not assignable to `number`; `"name"` is not assignable to `"-createdAt" | "createdAt" | undefined`). Undo each change.
+4. Stop the dev server with **Ctrl+C**.
 
 ## How it works
 ```mermaid
@@ -347,10 +418,10 @@ flowchart LR
 **Common misconception:** "if it compiles, the server will answer that way." The compiler checks your side of the contract only.
 
 ## Try it
-Starter: `exercise/starter/src/components/TeamsProbe.tsx` (two TODOs).
-1. **Guided.** Add the query parameter `q: 'a'` and reduce `limit` to 3. Let the editor's autocomplete (Ctrl+Space inside `query: { }`) show the names you may use. Expected: the call compiles; in the browser the answer is still 401 without sign-in.
-2. **Change.** Show the problem's `traceId` when it exists (hover over `error` to see which fields the contract gives it). Expected message shape: `The API answered 401: Unauthorized (trace ...)`.
-3. **Stretch (optional).** Write `useTeams()` in `src/hooks/teams.ts` with `useQuery` that throws when `data` is missing, like `useHealth`. Decide what it should do with the error `title` and `detail`; lesson 05 gives the standard answer.
+Starter: the `src/components/TeamsProbe.tsx` you wrote in Step 5 is the starter (the pack's `exercise/starter/` holds the same file with two TODO comments).
+1. **Guided.** Add the query parameter `q: 'a'` and reduce `limit` to 3 inside `params: { query: { ... } }`. Let the editor's autocomplete (Ctrl+Space inside the braces) show the names you may use. Expected: the call compiles; in the browser the answer is still 401 without sign-in.
+2. **Change.** Show the problem's `traceId` when it exists: replace the `setMessage` line of the `else` branch by the two lines of the solution below (hover over `error` to see which fields the contract gives it). Expected message shape: `The API answered 401: Unauthorized (trace ...)`.
+3. **Stretch (optional).** Write `useTeams()` in `src/hooks/teams.ts` with `useQuery` (key `['teams']`) whose `queryFn` calls `api.GET('/v1/teams', { signal })` and, when `data` is missing, throws `new Error(`The API answered ${response.status}`)`, like `useHealth`. It stays unused until lesson 06 signs you in; lesson 05 replaces the thrown `Error` by a typed `ApiProblem`.
 
 <details><summary>Solution</summary>
 
@@ -407,7 +478,8 @@ export default function TeamsProbe() {
 | `Argument of type '"/v1/team"' is not assignable to parameter of type ...` (typical message) | Wrong path | Use a path from the contract |
 | `Failed to parse` or a YAML error from `api:gen` (typical message) | `contract/openapi.yaml` missing or damaged | Copy the file again, unchanged |
 | Browser console: CORS error (typical message) | Page opened as `127.0.0.1`, or another port | Use `http://localhost:5173` |
-| `ERR_CONNECTION_REFUSED` (typical message) | No backend on 8000 | Start one; the lesson still shows the "not reachable" text |
+| `ERR_CONNECTION_REFUSED` (typical message) | No backend on 8000 | Start one (Step 7); the lesson still shows the "not reachable" text |
+| `Invoke-WebRequest` or `curl` cannot download the contract (typical) | No network, or a proxy | Clone the repository (Step 7, item 2) and copy the file from `capstones/platform/source/phase-1-contract/01-openapi-contract/code/openapi.yaml` |
 | `tsc` error about `peer typescript` in npm (typical message) | TypeScript 7 installed | Keep `typescript` at `5.9.3` |
 
 ## Best practice
@@ -415,7 +487,6 @@ Generate client types from the contract in a script that runs before dev and bui
 
 ## Going further
 - Chapter 1 of the capstone does exactly this with a smoke script: [web-react chapter 1](../../../../capstones/web-react/tutorials/phase-1-setup/01-create-app.md).
-- Next, errors: the same contract defines `application/problem+json` (RFC 9457).
 
 ## Summary
 - You generated types from the platform contract and never edited the contract.

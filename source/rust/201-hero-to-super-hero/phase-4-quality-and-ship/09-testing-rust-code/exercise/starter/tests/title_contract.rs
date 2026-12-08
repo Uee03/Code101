@@ -12,5 +12,5 @@ fn external_caller_can_match_an_error() {
 
 #[test]
 fn unicode_boundary_counts_characters_not_bytes() {
-    // TODO: accept 80 copies of ?, and reject 81 copies with TooLong.
+    // TODO: accept 80 copies of "\u{e9}" (two bytes each), and reject 81 copies with TooLong.
 }

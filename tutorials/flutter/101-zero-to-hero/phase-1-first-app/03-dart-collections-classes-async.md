@@ -8,14 +8,13 @@ title: "Dart collections, classes and async basics"
 time: "75-90 min"
 prerequisites: ["flutter-101-02"]
 versions: { dart: "3.14.0" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Flutter 3.50.1
 source: source/flutter/101-zero-to-hero/phase-1-first-app/03-dart-collections-classes-async/
 assets: []
 ---
 
 # 03. Dart collections, classes and async basics
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 - Create and change lists, maps and sets and loop over them.
@@ -141,7 +140,7 @@ Before running, answer: how many lines mention `Task #`? In which order will `An
 ```text
 dart run main.dart
 ```
-Expected output (derived from the code, not yet run). The three lines after `Loading...` appear one after another with a short pause:
+Expected output (typical). The three lines after `Loading...` appear one after another with a short pause:
 ```text
 First: Buy milk, count: 4
 [Buy milk, Write notes, Call Sam, Plan trip]
@@ -178,7 +177,23 @@ Done
 Common misconception: "await blocks the whole program." It only pauses the function it is in; Flutter keeps drawing the screen meanwhile.
 
 ## Try it
-Make a folder `try03` next to `dart_collections` and put the starter's `main.dart` in it.
+Make a folder `try03` next to `dart_collections` and put the starter's `main.dart` in it:
+
+**File: `terminal (folder dart_collections, Windows PowerShell)`**
+```powershell
+Set-Location ..
+New-Item -ItemType Directory -Force try03
+Set-Location try03
+```
+
+**File: `terminal (folder dart_collections, macOS or Linux)`**
+```bash
+cd ..
+mkdir -p try03
+cd try03
+```
+
+Create `main.dart` in `try03` with your editor, type the starter into it, and run it with `dart run main.dart` in the `try03` folder after each TODO.
 
 **File: `exercise/starter/main.dart`**
 ```dart

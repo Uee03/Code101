@@ -2,7 +2,23 @@
 
 SQL and PostgreSQL 17 in three levels. 101 teaches queries, tables, keys, joins, transactions and indexes and ends with a library database. 201 covers schema design, advanced queries and a programmable database. 301 covers tuning, concurrency, security, multi-tenancy and operations. PostgreSQL always runs in Docker, so you install no database on your computer. Pick the level that fits you; the order is your choice. Every lesson shows all files, so you can type everything yourself; the source is optional.
 
-> **Status: 101 was run, 201 and 301 were not.** The 12 lessons of 101 carry `verified: 2026-11-23 on Windows 11, Docker CLI/Engine 29.9.3, Compose 5.7.0` in their front matter. All 11 lessons of 201 and all 10 of 301 say `verified: not yet run`: they were written from the official documentation and carry a draft notice. If your tool prints something different, trust your tool and report it. Details: [docs/VERIFIED.md](../../docs/VERIFIED.md).
+<!-- requirements-link -->
+**What to install:** every tool, SDK, package and Docker image this track needs is listed in [REQUIREMENTS.md](REQUIREMENTS.md).
+
+<!-- verify-status:start -->
+> **Verification (generated from the verify record):** 101: 12 of 12 labs pass; 201: 11 of 11 labs pass; 301: 10 of 10 labs pass. Last run 2026-12-07, Windows 11. A lab counts as verified when its code ran in a clean folder and printed what the lesson shows. Live state: [VERIFY-STATUS](../../docs/VERIFY-STATUS.md).
+<!-- verify-status:end -->
+
+## What to install (once, for all three levels)
+| Tool | Version the lessons use | Why | Install and check |
+|---|---|---|---|
+| Docker Desktop (Windows, macOS) or Docker Engine with the Compose plugin (Linux) | Engine 29.9.3, Compose v5.7.0; newer releases work | Runs PostgreSQL in a container | Step-by-step install for Windows (WSL 2 + `winget`), macOS (`brew`) and Linux (`apt`), with the check commands and expected output, is in [101 lesson 01, What to install](101-zero-to-hero/phase-1-first-queries/01-what-a-database-is.md#what-to-install). Official download page: https://docs.docker.com/get-started/get-docker/ |
+| PostgreSQL 17 and `psql` | Image `postgres:17-alpine` (301 lesson 09 uses a pgvector image) | The database server and its text client | Nothing to install: Docker downloads the image the first time a lab starts, and you run `psql` inside the container with `docker compose exec` |
+| A plain-text editor | Any | Creates the lesson files | Notepad, TextEdit (plain-text mode) or VS Code |
+
+All of this, plus every Docker image the track pulls, is also listed in the generated [REQUIREMENTS.md](REQUIREMENTS.md). On Linux put `sudo` before every `docker` command.
+
+**Ports and credentials (identical in every lab).** The database is published only on `127.0.0.1:5432` (reachable from your computer, not from the network). Connection values: host `localhost`, port `5432`, database `code101`, user `learner`, password `learn_local_only`, as a URI `postgresql://learner:learn_local_only@localhost:5432/code101`. They are disposable local examples; each lab creates them from its own `.env.example` (`Copy-Item .env.example .env` on Windows, `cp .env.example .env` on macOS/Linux). Run **one lab at a time**: every lab uses port 5432, so finish a lab with `docker compose -p <project> down -v --remove-orphans` before starting the next. 101 lesson 01, Step 5 shows how to see what owns port 5432 if a start fails.
 
 ## What you learn
 - **101:** what a database is, connecting with a tool, tables and data types, `SELECT`, changing data, keys, joins, summaries, good design, transactions, indexes and `EXPLAIN`.
@@ -12,7 +28,7 @@ SQL and PostgreSQL 17 in three levels. 101 teaches queries, tables, keys, joins,
 ## Prerequisites (recommendations, not gates)
 | Level | It helps if you can already |
 |---|---|
-| 101 | Nothing about databases. Lesson 01 shows the Docker setup; the [Docker 101 install lesson](../docker/101-zero-to-hero/phase-1-containers/01-what-is-a-container.md) explains Docker in more detail |
+| 101 | Nothing about databases. Lesson 01 contains the full Docker install and setup |
 | 201 | Write joins and grouped queries, know transactions and a first index (everything in 101) |
 | 301 | Know constraints, CTEs, window functions, JSONB, `EXPLAIN`, functions, triggers and roles (everything in 201); the [platform capstone](../../capstones/platform/README.md) is a good companion |
 
@@ -66,18 +82,9 @@ SQL and PostgreSQL 17 in three levels. 101 teaches queries, tables, keys, joins,
 Times are first-timer estimates from the lesson front matter; 301 times include your own measurements.
 
 ## Get the source (optional)
-Ready-made ZIPs are in the repository folder [`packs/`](../../packs/): one per phase, named `databases-<level>-phase-<n>-<slug>.zip`, and one per level: `databases-101-all.zip`, `databases-201-all.zip`, `databases-301-all.zip`. Or open https://github.com/Uee03/Code101, choose **Code > Download ZIP**, and use `source/databases/<level-folder>/...`. Each lesson has its own Compose file, `.env.example` and SQL, plus `exercise/starter/` and `exercise/solution/`. Type your own work in a fresh folder outside the download.
+The ready-made source is in ONE ZIP, [`packs/databases.zip`](../../packs/databases.zip): unzip it once and open `databases/<level-folder>/<phase-folder>/<lesson>/`. Or open https://github.com/Uee03/Code101, choose **Code > Download ZIP**, and use `source/databases/<level-folder>/...`. Each lesson has its own Compose file, `.env.example` and SQL, plus `exercise/starter/` and `exercise/solution/`. Type your own work in a fresh folder outside the download. 101 lesson 01, Step 1 shows exactly where to create the folders.
 
-## Toolchain note
-- **Docker** with Compose (author machine: Docker Engine/CLI 29.9.3, Compose v5.7.0) and the image `postgres:17-alpine`. No PostgreSQL or `psql` is installed on your computer. The database is published only on `127.0.0.1:5432` with local-only example credentials; run one lab at a time.
-- Lesson 101/02 shows `psql` and the exact connection fields for JetBrains IDEs and VS Code.
-- Earlier run notes: [VERIFICATION.md](VERIFICATION.md).
-
-## Tracking files
-| Level | Plan | State |
-|---|---|---|
-| 101 | [_BRIEF-101.md](_BRIEF-101.md) | [_STATE-101.md](_STATE-101.md) |
-| 201 | [_BRIEF-201.md](_BRIEF-201.md) | [_STATE-201.md](_STATE-201.md) |
-| 301 | [_BRIEF-301.md](_BRIEF-301.md) | [_STATE-301.md](_STATE-301.md) |
+## Optional: a graphical SQL tool
+`psql` inside the container is enough for every lesson. [101 lesson 02, Step 6](101-zero-to-hero/phase-1-first-queries/02-connect-with-a-tool.md#step-6-connect-from-your-ide-optional) shows the exact connection fields for JetBrains DataGrip and VS Code (extension `ms-ossdata.vscode-pgsql`).
 
 Terms are defined in the [glossary](GLOSSARY.md).

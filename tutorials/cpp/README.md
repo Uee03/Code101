@@ -2,20 +2,39 @@
 
 Three levels, all for desktop-focused C++ with CMake and the standard library first:
 
+<!-- requirements-link -->
+**What to install:** every tool, SDK, package and Docker image this track needs is listed in [REQUIREMENTS.md](REQUIREMENTS.md).
+
+<!-- verify-status:start -->
+> **Verification (generated from the verify record):** 101: 12 of 12 labs pass; 201: 11 of 11 labs pass; 301: 9 of 9 labs pass. Last run 2026-12-06, Windows 11. A lab counts as verified when its code ran in a clean folder and printed what the lesson shows. Live state: [VERIFY-STATUS](../../docs/VERIFY-STATUS.md).
+<!-- verify-status:end -->
+
 | Level | For | Lessons | Status |
 |---|---|---|---|
-| [C++ 101: Zero to Hero](#c-101-zero-to-hero) | Complete beginners from any field | 12, console programs | written, not yet run |
-| [C++ 201: Hero to Super Hero](#c-201-hero-to-super-hero) | Developers who finished 101 | 11, modern C++, tools, a desktop app with SQLite | written, not yet run |
-| [C++ 301: Super Hero to Legendary](#c-301-super-hero-to-legendary) | Developers who finished 201 | 9, advanced language, concurrency and performance, interop and production | written, not yet run |
+| [C++ 101: Zero to Hero](#c-101-zero-to-hero) | Complete beginners from any field | 12, console programs | run on Windows 11, 2026-12-06 |
+| [C++ 201: Hero to Super Hero](#c-201-hero-to-super-hero) | Developers who finished 101 | 11, modern C++, tools, a desktop app with SQLite | run on Windows 11, 2026-12-06 |
+| [C++ 301: Super Hero to Legendary](#c-301-super-hero-to-legendary) | Developers who finished 201 | 9, advanced language, concurrency and performance, interop and production | run on Windows 11, 2026-12-06 |
 
-Tracking files: [101 brief](_BRIEF-101.md), [101 state](_STATE-101.md), [201 brief](_BRIEF-201.md), [201 state](_STATE-201.md), [301 brief](_BRIEF-301.md), [301 state](_STATE-301.md), and the shared [glossary](GLOSSARY.md). Capstone with the same stack: [desktop-cpp](../../capstones/desktop-cpp/README.md).
+Shared [glossary](GLOSSARY.md). Capstone with the same stack: [desktop-cpp](../../capstones/desktop-cpp/README.md).
 
 ## C++ 101: Zero to Hero
 
 For complete beginners from any field. You do not need to know C first. Start at 01 and work in order (you may pick another order; each lesson lists the lessons it builds on).
 Language level C++20, build tool CMake 3.28 or newer, standard library only. Console programs only; desktop windows come at level 201 (below).
 
-Status: **written, not yet run.** Every lesson carries a draft notice until the code has been built and run once on a real machine.
+### What to install for 101
+
+Lesson 01 Step 2 gives the full steps, the check commands and their expected output. Summary:
+
+| Tool | Version | Why | Windows (PowerShell) | macOS (Terminal) | Linux (Debian/Ubuntu) | Check | Download |
+|---|---|---|---|---|---|---|---|
+| C++ compiler | MSVC from Visual Studio 2022 or 2026 Build Tools, or GCC 11+, or Clang 14+ | Turns your code into a program | `winget install --id Microsoft.VisualStudio.BuildTools -e --override "--passive --wait --add Microsoft.VisualStudio.Workload.VCTools --includeRecommended"` | `xcode-select --install` | `sudo apt install build-essential` | Windows: `vswhere` command of lesson 01 Step 3; macOS `clang++ --version`; Linux `g++ --version` | https://visualstudio.microsoft.com/downloads/ (Windows) |
+| CMake | 3.28 or newer (Windows with Visual Studio 2026 Build Tools: 4.2 or newer) | Reads `CMakeLists.txt` and runs the compiler | `winget install --id Kitware.CMake -e` | `brew install cmake` | `sudo apt install cmake` | `cmake --version` | https://cmake.org/download/ |
+| Visual Studio Code | current | Editor; extension `ms-vscode.cpptools` | `winget install --id Microsoft.VisualStudioCode -e` | `brew install --cask visual-studio-code` | `sudo snap install code --classic` | `code --version` | https://code.visualstudio.com/download |
+
+Any plain-text editor works instead of VS Code. Alternative Windows compiler (GCC from MSYS2): lesson 01 Step 2.
+
+### The 101 lessons
 
 | Lesson | Read | Phase |
 |---|---|---|
@@ -44,7 +63,7 @@ Extract the downloaded repository ZIP: **Windows**, right-click > **Extract All*
 
 ### Working folder
 
-Type your own copy of each example in a fresh folder outside the source download. Lesson 01 shows these steps; later lessons repeat them with `lesson01` replaced by the folder name listed in that lesson.
+Type your own copy of each example in a fresh folder outside the source download. Lesson 01 Step 5 shows these steps; every later lesson repeats the two commands with its own folder name (`lesson02`, `lesson03`, ...).
 
 From any folder, **Windows PowerShell**:
 
@@ -85,7 +104,9 @@ The first command, **configure**, reads `CMakeLists.txt` and creates a `build` f
 
 `NAME` is the program name that the lesson tells you. After you change a `.cpp` file, run only `cmake --build build` again, then run the program. Configure once per project folder.
 
-If you chose the MSYS2 route in lesson 01, add `-G Ninja` to the first command (`cmake -S . -B build -G Ninja`) and run `./build/out/NAME.exe` inside the MSYS2 window.
+If you chose the MSYS2 route in lesson 01, work in the normal PowerShell as above (lesson 01 Step 2 put `C:\msys64\ucrt64\bin` on your `Path`), add `-G Ninja` to the first command (`cmake -S . -B build -G Ninja`) and run `.\build\out\NAME.exe`. (If you prefer to work inside the **MSYS2 UCRT64** window, the same commands work there and the run command is `./build/out/NAME.exe`.)
+
+**What you see.** Configure prints lines starting with `--` and ends with `-- Build files have been written to: <your folder>/build`. Build ends with a line that names the program and no line containing `error`. If configure stops with `CMake Error`, or the build prints `error`, the Common mistakes table of lesson 01 lists the usual causes (wrong folder, missing compiler, a generator switched after a first configure) and their fixes.
 
 ### Exercise folders
 
@@ -101,9 +122,9 @@ Our `CMakeLists.txt` files ask the compiler to warn about suspicious code. A **w
 
 ## C++ 201: Hero to Super Hero
 
-For developers who finished C++ 101 or have 1 to 2 years of C++ practice. The level covers modern C++ (17/20, and 23 for `std::expected`), tools and quality (vcpkg, CMake presets, Catch2, sanitizers) and a desktop application with SQLite. It ends with a project, **Pocket Notes**. Details and decisions: [_BRIEF-201.md](_BRIEF-201.md); state and the list of things to check on a real run: [_STATE-201.md](_STATE-201.md). The 101 level is described by [_BRIEF-101.md](_BRIEF-101.md) and [_STATE-101.md](_STATE-101.md).
+For developers who finished C++ 101 or have 1 to 2 years of C++ practice. The level covers modern C++ (17/20, and 23 for `std::expected`), tools and quality (vcpkg, CMake presets, Catch2, sanitizers) and a desktop application with SQLite. It ends with a project, **Pocket Notes**.
 
-Status: **written, not yet run.** Every lesson carries a draft notice. The code, the expected output and the library versions were prepared from the official documentation and have not been built or executed; trust your tools' real output.
+Status: run on Windows 11 on 2026-12-06 (see the verification note at the top). Library versions come from the vcpkg baseline; trust your tools' real output where it differs in wording.
 
 | Lesson | Read | Phase | Time |
 |---|---|---|---|
@@ -124,7 +145,7 @@ Honest total: about 13 hours for a first run, plus the waiting time of the first
 ### Prerequisites
 
 - C++ 101 (all 12 lessons, or equivalent): classes, RAII, `std::vector`/`std::map`, `unique_ptr`, files, exceptions, CMake basics. Each lesson lists its own recommended earlier lessons; they are recommendations, not gates.
-- Tools: a C++20 compiler (GCC 11+, Clang 14+ with libstdc++ 11+ or libc++ 16+, Visual Studio 2022), CMake 3.28 or newer, Git. From lesson 07 on: **vcpkg** (installed in lesson 07) and on Linux/macOS Ninja; on Linux lesson 10 also needs the SDL3 development packages (listed there). From lesson 10: a desktop session (the programs open a window). Lesson 06 needs a compiler with C++23 `std::expected` including its monadic operations (GCC 13, libc++ 17 or Visual Studio 2022 17.6, or newer; it checks and says so, and lessons 07 to 11 do not need it); lesson 08's sanitizers need GCC or Clang (Linux, macOS, or Ubuntu in WSL 2 on Windows).
+- Tools: a C++20 compiler (GCC 11+, Clang 14+ with libstdc++ 11+ or libc++ 16+, Visual Studio 2022 or 2026), CMake 3.28 or newer, Git. From lesson 07 on: **vcpkg** (installed in lesson 07) and on Linux/macOS Ninja; on Linux lesson 10 also needs the SDL3 development packages (listed there). From lesson 10: a desktop session (the programs open a window). Lesson 06 needs a compiler with C++23 `std::expected` including its monadic operations (GCC 13, libc++ 17 or Visual Studio 2022 17.6, or newer; it checks and says so, and lessons 07 to 11 do not need it); lesson 08's sanitizers need GCC or Clang (Linux, macOS, or Ubuntu in WSL 2 on Windows).
 
 ### Toolchain notes
 
@@ -150,9 +171,9 @@ Work in the order of the table: each lesson builds on the earlier ones, and less
 
 ## C++ 301: Super Hero to Legendary
 
-For developers who finished C++ 201 or have three or more years of C++ practice. The level covers the advanced language (compile-time programming, concepts, traits and CRTP, coroutines), concurrency and the memory model, performance work that starts with measurement, the C ABI with shared libraries and plugins, enforcement of the C++ Core Guidelines with hardening and fuzzing, and packaging, supply chain and a production review. Voice: trade-offs, failure modes, "when not to use this", "measurements to take" (the lessons never quote a speed), decision records and checklists. Details and decisions: [_BRIEF-301.md](_BRIEF-301.md); state, risks and the things to check on a real run: [_STATE-301.md](_STATE-301.md).
+For developers who finished C++ 201 or have three or more years of C++ practice. The level covers the advanced language (compile-time programming, concepts, traits and CRTP, coroutines), concurrency and the memory model, performance work that starts with measurement, the C ABI with shared libraries and plugins, enforcement of the C++ Core Guidelines with hardening and fuzzing, and packaging, supply chain and a production review. Voice: trade-offs, failure modes, "when not to use this", "measurements to take" (the lessons never quote a speed), decision records and checklists.
 
-Status: **written, not yet run.** Every lesson carries a draft notice. The code, the expected output and the library facts were prepared from the official documentation and from the desktop-cpp capstone (which was built on Windows) and have not been built or executed; trust your tools' real output. ThreadSanitizer, clang-tidy gating, libFuzzer and the Linux hardening flags are described and marked "not run on this OS"; **MSVC has no ThreadSanitizer.**
+Status: run on Windows 11 on 2026-12-06 (see the verification note at the top). ThreadSanitizer, clang-tidy gating, libFuzzer and the Linux hardening flags are described and marked "not run on this OS"; **MSVC has no ThreadSanitizer.**
 
 | Lesson | Read | Phase | Time |
 |---|---|---|---|
@@ -176,7 +197,7 @@ Honest total: about 15 hours for a first run (885 minutes), plus the first vcpkg
 
 ### Get the optional source for 301
 
-Every lesson shows every file in full, so the download is optional. Open https://github.com/Uee03/Code101 and choose **Code > Download ZIP** (or run `git clone https://github.com/Uee03/Code101.git`), extract it as described for 101, and open `Code101-main/source/cpp/301-super-hero-to-legendary`. It has three phase folders (`phase-1-advanced-language`, `phase-2-concurrency-and-performance`, `phase-3-interop-and-production`), each with a `PACK-README.md` and one folder per lesson with `code/`, `exercise/starter/`, `exercise/solution/` and `verify.json`. Ready-made zips of the phases are named `cpp-301-phase-1-advanced-language.zip`, `cpp-301-phase-2-concurrency-and-performance.zip`, `cpp-301-phase-3-interop-and-production.zip` and `cpp-301-all.zip` and are published in the repository `packs/` folder once the maintainers build them (not built yet).
+Every lesson shows every file in full, so the download is optional. Open https://github.com/Uee03/Code101 and choose **Code > Download ZIP** (or run `git clone https://github.com/Uee03/Code101.git`), extract it as described for 101, and open `Code101-main/source/cpp/301-super-hero-to-legendary`. It has three phase folders (`phase-1-advanced-language`, `phase-2-concurrency-and-performance`, `phase-3-interop-and-production`), each with a `PACK-README.md` and one folder per lesson with `code/`, `exercise/starter/`, `exercise/solution/` and `verify.json`. The ready-made ZIP is [`packs/cpp.zip`](../../packs/cpp.zip) (one zip for the whole track: `cpp/<level-folder>/<phase-folder>/<lesson>/`; the 301 phases are `cpp/301-super-hero-to-legendary/phase-1-advanced-language`, `phase-2-concurrency-and-performance` and `phase-3-interop-and-production`).
 
 ### Working folders and exercises (301)
 

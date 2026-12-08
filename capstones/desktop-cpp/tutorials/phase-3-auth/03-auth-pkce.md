@@ -35,14 +35,27 @@ A real sign-in: discovery, PKCE, a loopback listener, the code-for-token exchang
 - **Capturing `this` in a lambda** gives the closure access to the object; the object must outlive every closure that runs later (the member order in `Controller` guarantees that).
 
 ## Before you start
-- Chapter 02 snapshot or `desktop-cpp-phase-3-auth.zip`; open `03-auth-pkce/code`.
-- The platform is running (Keycloak on 8180) and one backend on 8000.
+- **Folder.** Continue in the `code` folder of chapter 02. Create the new source folders from there:
+
+  **Windows (PowerShell):**
+  ```powershell
+  New-Item -ItemType Directory -Force keycloak, src\auth, src\state, src\ui | Out-Null
+  ```
+  **macOS and Linux:**
+  ```bash
+  mkdir -p keycloak src/auth src/state src/ui
+  ```
+  Or start from the finished chapter: unzip `packs/desktop-cpp.zip` (README, [Get the code](../../README.md#get-the-code)) and use `desktop-cpp/phase-3-auth/03-auth-pkce/code` as the `code` folder.
+- **The platform and one backend are running** and the backend answers (`curl.exe http://localhost:8000/health`, macOS and Linux `curl ...`): README, section [Run it](../../README.md#run-it), steps 1 and 2. Keycloak must answer on `http://localhost:8180/admin` (the login page of its admin console).
+- **Import the `tasks-desktop` client** into Keycloak before you run this chapter (next section).
 - Read the sign-in diagram in the [design](../../TDD.md) section 7 and platform primer 04.
+- **Tools:** CMake 3.28+ and a full vcpkg clone with `VCPKG_ROOT` set, as in chapter 01. Check with `cmake --version` and `& "$env:VCPKG_ROOT\vcpkg.exe" version` (macOS and Linux `"$VCPKG_ROOT/vcpkg" version`).
+- This chapter adds `openssl` and `cpp-httplib` to `vcpkg.json`. OpenSSL is built from source with Perl, so the first configure after Step 2 can take about 10 minutes longer on Windows (seen on one machine).
 
 ## The realm has no desktop client yet
-The platform's realm file (`realm-tasksteams.json`) defines `tasks-web` and `tasks-mobile`, whose redirect URIs are `http://localhost:4200/*`, `http://localhost:5173/*` and `com.code101.tasks:/oauth2redirect`. None of them accepts `http://127.0.0.1:<port>/callback`. This capstone must not edit the platform, so it ships a Keycloak *partial import* file with one new public client, `tasks-desktop`. Keycloak's documentation says that a valid redirect URI of `http://127.0.0.1` (with a path) allows any port, which is what RFC 8252 requires of an authorization server. A short note belongs in the platform's v1.1 backlog: add this client to the realm file.
+The platform's realm file (`realm-tasksteams.json`) defines `tasks-web` and `tasks-mobile`, whose redirect URIs are `http://localhost:4200/*`, `http://localhost:5173/*` and `com.code101.tasks:/oauth2redirect`. None of them accepts `http://127.0.0.1:<port>/callback`. This capstone must not edit the platform, so it ships a Keycloak *partial import* file with one new public client, `tasks-desktop` (Step 1 shows it in full). Keycloak accepts any port for an `http` redirect to `127.0.0.1`, as RFC 8252 requires of an authorization server (read in Keycloak 26.8.2's source, see [VERSIONS](../../VERSIONS.md); not yet observed in a run). Adding this client to the realm file is on the platform's v1.1 backlog.
 
-**Import it once (Admin console).** Open `http://localhost:8180/admin`, sign in as the admin from the platform `.env.example` (fake local values), choose realm `tasksteams`, then *Realm settings*, the *Action* menu at the top right, *Partial import*. Select the file `keycloak/tasks-desktop-client.json` from this pack, leave the policy as written in the file (`SKIP` if the client already exists) and click Import. Typical result: a message saying one client was added. If the menu names differ in your Keycloak version, look for "Partial import" in the realm's actions.
+**Import it (Admin console, about two minutes).** The numbered click path is in the README, section [Run it](../../README.md#run-it), step 4: sign in at `http://localhost:8180/admin` as `kcadmin` with `kcadmin_local_only`, choose the realm **tasksteams**, **Realm settings**, **Action**, **Partial import**, select `keycloak/tasks-desktop-client.json` from your project folder (you create it in Step 1), tick **Clients**, choose **Skip**, click **Import**. You should see "One record added." (typical wording) and `tasks-desktop` in the **Clients** list. The client lives inside the Keycloak container: after `docker compose -p platform down` you must import it again.
 
 ## Steps
 ### Step 1. Add the Keycloak client file
@@ -1334,10 +1347,10 @@ int App::run() {
 `SDL_OpenURL` (an SDL call that must run on the main thread) is passed in as a lambda: this is the only place where the app touches it. The frame loop gains exactly one line, `controller_.pump()`. When the window closes, `run` returns, the `App` destructor destroys `controller_` first (it is the last member), which requests stop on both worker threads, aborts any running request or sign-in wait and joins them; only then do the transport, the window and SDL go away.
 
 ### Step 20. Unchanged files
-Copy these from chapter 02 (shown in full there); they have not changed: `CMakePresets.json`, `.gitignore`, `src/main.cpp`, `src/app/Platform.hpp`, `src/app/Theme.hpp`, `src/core/Result.hpp`, `src/core/Util.hpp`, `src/core/Config.hpp`, `src/net/Transport.hpp`, `src/net/CprTransport.hpp`, `src/net/CprTransport.cpp`, `src/api/Models.hpp`, `src/api/ApiClient.hpp`, `src/api/ApiClient.cpp`. (`Platform.hpp`, `Theme.hpp`, `CMakePresets.json` and `.gitignore` were first shown in chapter 01.)
+These files have not changed since chapter 02, so they are already in your `code` folder if you continued from it (if you started from the pack they are there too): `CMakePresets.json`, `.gitignore`, `src/main.cpp`, `src/app/Platform.hpp`, `src/app/Theme.hpp`, `src/core/Result.hpp`, `src/core/Util.hpp`, `src/core/Config.hpp`, `src/net/Transport.hpp`, `src/net/CprTransport.hpp`, `src/net/CprTransport.cpp`, `src/api/Models.hpp`, `src/api/ApiClient.hpp`, `src/api/ApiClient.cpp`. Chapter 02 shows them in full; `Platform.hpp`, `Theme.hpp`, `CMakePresets.json` and `.gitignore` were first shown in chapter 01.
 
 ## Run it
-**For a later session only; this snapshot has not been run.** Platform, a backend and Keycloak must be running, and the client file must be imported (above).
+Not yet run against a live Keycloak (see the front matter). Folder: the `code` folder. The platform and a backend are running and the `tasks-desktop` client is imported (Before you start).
 
 **Command (Windows, PowerShell):**
 ```powershell
@@ -1345,7 +1358,24 @@ cmake --preset windows
 cmake --build --preset windows-debug
 .\build\windows\out\tasks_desktop.exe
 ```
-(Linux and macOS: the matching presets and `./build/<preset>/out/tasks_desktop`.) Click **Sign in**: the browser opens the Keycloak page; sign in as `carol` with the fake password from the platform TDD. Typical result: the browser tab shows "You are signed in. You can close this tab..."; the app shows `Signed in`, the display name, the roles (`member`), the scopes including `tasks:read` and `tasks:write`, and the teams with the role `lead` for Mobile Team (from the seed data). Click **Sign out**: the window returns to the sign-in text. Click **Sign in** and then **Cancel**: the status returns to signed out without an error message.
+**Command (Linux):**
+```bash
+cmake --preset linux
+cmake --build --preset linux-debug
+./build/linux/out/tasks_desktop
+```
+**Command (macOS):**
+```bash
+cmake --preset macos
+cmake --build --preset macos-debug
+./build/macos/out/tasks_desktop
+```
+Configure ends with `-- Build files have been written to: .../build/<preset>`; the build ends with a line naming `tasks_desktop` in `build/<preset>/out`. Then in the window:
+1. Click **Sign in**. The window shows "Waiting for the browser..." with a **Cancel** button, and your default browser opens the Keycloak page "Sign in to your account".
+2. Enter user name `carol` and password `carol-local-fake` (the fake password from the platform's realm file) and click **Sign in** in the browser.
+3. The browser tab shows "You are signed in. You can close this tab and return to Tasks and Teams." The app shows the heading **Signed in**, `User: Carol Member (carol)`, `Roles:` (typically `member`), `Scopes:` including `tasks:read` and `tasks:write`, and under `Teams:` the bullets `Platform Team (member)` and `Mobile Team (lead)` (from the seed data).
+4. Click **Sign out**: the window returns to the sign-in text.
+5. Click **Sign in** and then **Cancel**: the status returns to signed out without an error message.
 
 ## How it works
 - The answers to the prediction: (1) `http://127.0.0.1:<port>/callback?...` for a moment, then the "signed in" page: the address is the loopback listener, and the code and state are in the query string; (2) the **UI (main) thread** opens the browser, because the worker only posts the URL; (3) it stays responsive (the Sign in button turns into Waiting and Cancel) because the wait runs on a worker thread; (4) in a `Secret` inside `Session` in memory, and nowhere after you close the app.
@@ -1358,7 +1388,7 @@ cmake --build --preset windows-debug
 ## Try it
 Make accidental logging of a token safe. One file: `src/auth/Secret.hpp`.
 
-Where: the `code` folder.
+Where: the `code` folder. As in chapter 01, if you typed the project in your own folder, replace `..\exercise` (macOS and Linux `../exercise`) with the full path of the pack's `exercise` folder, for example `C:\code101\desktop-cpp\phase-3-auth\03-auth-pkce\exercise`.
 
 **Command (Windows, PowerShell):**
 ```powershell
@@ -1492,8 +1522,8 @@ For rung 3: the length reveals the token's kind and encoding (an access token an
 ## Common mistakes
 | Symptom (typical message) | Cause | Fix |
 |---|---|---|
-| Browser shows "Invalid parameter: redirect_uri" | the `tasks-desktop` client is not imported, or the redirect URI differs | import `keycloak/tasks-desktop-client.json`; the URI must be `http://127.0.0.1/callback` |
-| Browser shows "Client not found" | wrong realm or the import was skipped | import into realm `tasksteams` |
+| Browser shows "Invalid parameter: redirect_uri" | the `tasks-desktop` client is not imported (or was removed by `docker compose -p platform down`), or its redirect URI differs | import `keycloak/tasks-desktop-client.json` again (README, Run it, step 4); the URI must be `http://127.0.0.1/callback`. If it is imported and the message stays, the port rule did not apply: report it, it is the open question of TDD section 12 |
+| Browser shows "Client not found" | wrong realm or the import was skipped | import into realm **tasksteams**, not `master` |
 | The app says "Unexpected identity provider" | `OIDC_ISSUER` differs from the issuer in the discovery document | use exactly `http://localhost:8180/realms/tasksteams` (not `127.0.0.1`) |
 | After sign-in every call is 401 | the token has no `tasks-api` audience | the client file lists `tasks-api-audience`; import it again |
 | "Sign-in timed out" | the browser was closed or never opened | click Sign in again; if no browser opened, copy the address from the message |

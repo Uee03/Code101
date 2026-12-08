@@ -22,20 +22,15 @@ A cake recipe is not a cake. An **image** is the recipe and ingredients; a **con
 An nginx web page reachable only from your computer at http://127.0.0.1:8080, and its full container lifecycle.
 
 ## Before you start
-- Complete lesson 01. Docker must be running: docker info must show a Server section.
-- Author baseline: Windows 11, CLI/Engine 29.9.3, Desktop 4.99.0, Compose v5.7.0, WSL2 Ubuntu-26.04, 2026-11-23.
-  Windows labs actually ran. macOS/Linux installation routes are official-docs checked, not machine-tested.
-  WSL integration is off on the author machine; use PowerShell with Desktop rather than installing a second engine in Ubuntu.
-- Time: about 30 minutes (about 5 minutes per new idea plus setup; Docker is already installed).
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
-  course repository https://github.com/Uee03/Code101 under `source/docker/101-zero-to-hero/phase-1-containers/02-images-and-containers/` (on that page choose **Code, Download ZIP**, or run
-  `git clone https://github.com/Uee03/Code101.git`).
-- Image tags were confirmed by successful pulls on **2026-11-23**. Explicit version-family tags can receive patches:
-  `python:3.13-slim`, `postgres:17-alpine`, `nginx:1.28-alpine`, `alpine:3.22`.
-  `hello-world:latest` is the official diagnostic exception, not a production choice.
+- Complete lesson 01 (it installs Docker). Docker must be running: `docker info` must show a Server section.
+- Tools (installed in lesson 01): Docker Engine/CLI 29.9.3 (any newer 29.x works). Check, from any folder: `docker info --format "{{.ServerVersion}} | {{.OSType}}"` prints `29.9.3 | linux`. On Windows use PowerShell with Docker Desktop; do not install a second engine inside Ubuntu.
+- Time: about 30 minutes (about 5 minutes per new idea plus setup).
+- Source pack (optional): every file is shown in full here. Finished code, exercise starter and solution: `source/docker/101-zero-to-hero/phase-1-containers/02-images-and-containers/` in `packs/docker.zip` ([how to get it](../../README.md#get-the-source-optional)).
+- Image downloaded in this lesson: `nginx:1.28-alpine` (version-family tags can receive patch updates).
 - Windows uses PowerShell 5.1. Docker commands are identical on macOS/Linux unless noted. Use `curl.exe` on Windows
   (bare curl is a PowerShell alias); replace it with `curl` on macOS/Linux. Ubuntu Engine users: prefix every Docker command
-  with `sudo`. Desktop users: do not use sudo. No host Python installation is needed.
+  with `sudo`. Desktop users: do not use sudo.
+- Port: **8080** on your computer must be free (the exercise uses 8081). If it is busy, see "Common mistakes".
 
 ## Steps
 
@@ -61,13 +56,10 @@ cd ~/code101/docker/lesson02
 
 Expected result: your terminal is inside `lesson02`. The prompt usually shows the folder; check with `Get-Location`
 (Windows) or `pwd` (macOS/Linux). If lost, the Set-Location/cd line above returns here. All subsequent commands run here
-unless marked otherwise. Stop other Docker lessons before using port 8080.
+unless marked otherwise.
 
-Create each file in a plain-text editor: **File > New**, paste its full contents, **File > Save As**, save in this folder.
-Windows Notepad: **Save as type: All files**, encoding **UTF-8**, exact filename. In File Explorer enable
-**View > Show > File name extensions** to catch accidental `.txt` suffixes. macOS TextEdit: **Format > Make Plain Text**;
-disable automatic `.txt` extension when saving. Linux: use your plain-text editor. Save before running;
-a dot on an editor tab usually means unsaved changes.
+Create each file in a plain-text editor and save it in this folder under its exact filename (how, including the Notepad and TextEdit settings:
+[lesson 01, Step 1](01-what-is-a-container.md#step-1-make-your-working-folder)).
 
 ### Step 2. Read an image name and save the checklist
 A **registry** is an online image store, such as Docker Hub. A **tag** is the label after the colon:
@@ -296,16 +288,14 @@ nginx version: nginx/1.28.3
    <details><summary>Answer</summary>No. Remove it with rm afterward.</details>
 
 ## Common mistakes
-The author triggered the name conflict by running the start command twice. The port conflict used a different name but the same
-host mapping: `docker run -d --name code101-verify-02-port -p 127.0.0.1:8080:80 nginx:1.28-alpine`.
-The failed container was removed with `docker rm -f code101-verify-02-port`. Do not reproduce conflicts on an unfamiliar machine.
-These error excerpts were deliberately triggered. IDs vary. Never remove an unfamiliar container to fix a conflict.
+Never remove an unfamiliar container to fix a conflict. The first two rows were captured on the author machine (the port conflict by starting a second container, `code101-verify-02-port`, with the same host mapping, then removing it).
 
 | Real error text | Cause | Fix |
 |---|---|---|
-| `Bind for 127.0.0.1:8080 failed: port is already allocated` | Another running container owns host port 8080 | Run docker ps; stop only your earlier container, or change host 8080 to 8081 (leave the container port unchanged). |
-| `The container name "/code101-verify-02-web" is already in use` | Stopped containers retain names too | Run docker ps -a. Remove only your own old container, or choose a new name. |
+| `Bind for 127.0.0.1:8080 failed: port is already allocated` | Another running container owns host port 8080 | Run `docker ps`; stop only your earlier container, or change host 8080 to 8081 (leave the container port 80 unchanged). |
+| `The container name "/code101-verify-02-web" is already in use` | Stopped containers retain names too | Run `docker ps -a`. Remove only your own old container, or choose a new name. |
 | `check if the path is correct and if the daemon is running` (captured in lesson 01; the full line varies by system) | Docker Desktop is not running, so the docker command has no engine to talk to | Start Docker Desktop, wait for **Engine running**, then repeat the command. |
+| The page does not load but `docker ps` shows the container running (no Docker error) | A program that is not Docker already uses port 8080 | Find it. Windows (PowerShell): `Get-NetTCPConnection -LocalPort 8080 -State Listen \| Select-Object LocalAddress, OwningProcess`, then `Get-Process -Id <OwningProcess>`. macOS/Linux: `lsof -i :8080` (Linux alternative: `sudo ss -ltnp 'sport = :8080'`). Close that program, or use host port 8081 in the `-p` option and in the address. |
 
 ## Best practice
 Bind beginner development ports to loopback rather than all interfaces. Source: Docker port publishing https://docs.docker.com/engine/network/port-publishing/

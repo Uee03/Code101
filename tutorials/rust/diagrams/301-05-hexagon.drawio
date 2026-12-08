@@ -1,0 +1,73 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="rust-301-05-hexagon" name="Hexagon task service">
+    <mxGraphModel dx="1000" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1100" pageHeight="640" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="core" value="Core (domain.rs, ports.rs, service.rs: std only)" style="swimlane;startSize=30;fillColor=#f5f5f5;strokeColor=#666666;html=1;" vertex="1" parent="1">
+          <mxGeometry x="200" y="20" width="400" height="380" as="geometry"/>
+        </mxCell>
+        <mxCell id="service" value="service.rs&lt;br&gt;TaskService&amp;lt;R, C&amp;gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="core">
+          <mxGeometry x="20" y="50" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="repo" value="ports.rs&lt;br&gt;trait TaskRepository" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="core">
+          <mxGeometry x="240" y="50" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="clock" value="ports.rs&lt;br&gt;trait Clock" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="core">
+          <mxGeometry x="240" y="170" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="domain" value="domain.rs&lt;br&gt;Task, TaskError,&lt;br&gt;validate_title" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="core">
+          <mxGeometry x="20" y="290" width="140" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="adapters" value="adapters.rs" style="swimlane;startSize=30;fillColor=#f5f5f5;strokeColor=#666666;html=1;" vertex="1" parent="1">
+          <mxGeometry x="660" y="20" width="220" height="380" as="geometry"/>
+        </mxCell>
+        <mxCell id="mem" value="InMemoryTaskRepository" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="adapters">
+          <mxGeometry x="30" y="50" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="failing" value="FailingRepository" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="adapters">
+          <mxGeometry x="30" y="130" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="system" value="SystemClock" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="adapters">
+          <mxGeometry x="30" y="210" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="fixed" value="FixedClock" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="adapters">
+          <mxGeometry x="30" y="290" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="main" value="main.rs&lt;br&gt;composition root" style="rounded=1;dashed=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="470" y="450" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="legend" value="Legend: blue = application service, red = domain, yellow = port (trait), green = adapter, dashed box = composition root. Solid arrow = depends on or calls, dashed arrow = implements." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;align=left;spacingLeft=6;" vertex="1" parent="1">
+          <mxGeometry x="40" y="550" width="840" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="e1" value="uses rules" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="service" target="domain" parent="core">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" value="uses port" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="service" target="repo" parent="core">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" value="uses port" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="service" target="clock" parent="core">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e4" value="implements" style="edgeStyle=orthogonalEdgeStyle;rounded=1;dashed=1;html=1;" edge="1" source="mem" target="repo" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e5" value="implements" style="edgeStyle=orthogonalEdgeStyle;rounded=1;dashed=1;html=1;" edge="1" source="failing" target="repo" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e6" value="implements" style="edgeStyle=orthogonalEdgeStyle;rounded=1;dashed=1;html=1;" edge="1" source="system" target="clock" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e7" value="implements" style="edgeStyle=orthogonalEdgeStyle;rounded=1;dashed=1;html=1;" edge="1" source="fixed" target="clock" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e8" value="builds service" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="main" target="core" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e9" value="picks adapters" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="main" target="adapters" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

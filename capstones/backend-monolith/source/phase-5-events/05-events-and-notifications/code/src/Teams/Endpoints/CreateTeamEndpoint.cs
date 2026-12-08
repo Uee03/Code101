@@ -52,7 +52,7 @@ internal sealed class CreateTeamEndpoint(TeamsDbContext db, ICurrentUser user, I
         {
             throw ProblemException.Unprocessable("The lead user does not exist.");
         }
-        var (team, replayed) = await Idempotency.RunAsync(db, user.Id, HttpContext, req.IdempotencyKey, req, async () =>
+        var (team, replayed) = await TasksTeams.BuildingBlocks.Data.Idempotency.RunAsync(db, user.Id, HttpContext, req.IdempotencyKey, req, async () =>
         {
             var entity = new Team { Name = req.Name.Trim(), Description = req.Description ?? "", CreatedBy = user.Id };
             entity.Members.Add(new TeamMember { UserId = leadId, Role = "lead" });

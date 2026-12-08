@@ -8,14 +8,13 @@ title: "Sanitizers and Valgrind"
 time: "65-85 min"
 prerequisites: ["c-201-05", "c-101-10"]
 versions: { c_standard: "C17", gcc: "11 or newer (Linux, WSL)", clang: "any recent (Linux, macOS)", valgrind: "3.18 or newer (Linux, WSL)", msvc: "Visual Studio 2019 16.9 or newer for /fsanitize=address" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, gcc 16.2.0, CMake 4.3.1
 source: source/c/201-hero-to-super-hero/phase-2-safety-and-tools/06-sanitizers-and-valgrind/
 assets: []
 ---
 
 # 06. Sanitizers and Valgrind
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -45,15 +44,21 @@ flowchart LR
 ```
 
 ## Before you start
-- Lesson 05 done. Choose **one** tool route (you need a C compiler from C 101 lesson 01 for all of them):
+- Knowledge: lesson 05 done (undefined behavior); C 101 lesson 10 (memory).
+- Tools: the C compiler comes from [C 101 lesson 01, Step 2](../../101-zero-to-hero/phase-1-foundations/01-hello-c.md#step-2-install-a-c-compiler-and-cmake). This lesson adds the sanitizers (they are part of the compiler, switched on with `-fsanitize=...`), GNU Make and Valgrind. **Choose one route** from the table; every route lists what to install, the check command and what it prints. The gcc of MSYS2 (C 101, Windows route A) cannot build the sanitizer programs of this lesson: on Windows use WSL 2 or MSVC.
 
-| Your system | What you can use | Install |
-|---|---|---|
-| Linux (Debian, Ubuntu) | gcc or clang with ASan, UBSan, LeakSanitizer; Valgrind | `sudo apt update` then `sudo apt install build-essential valgrind` |
-| Linux (other) | the same | install your distribution's gcc, make, valgrind and, on some (for example Fedora), the `libasan` and `libubsan` packages |
-| Windows with WSL (recommended for this lesson) | the Linux row inside Ubuntu | In PowerShell: `wsl --install` (restart if asked), open **Ubuntu** from the Start menu, then the `apt` commands above. Work inside Ubuntu's home folder, not in `/mnt/c`. |
-| Windows without WSL | MSVC AddressSanitizer only (no UBSan, no Valgrind) | In the Visual Studio Installer make sure the workload "Desktop development with C++" is installed with its AddressSanitizer component; use the Developer PowerShell for VS |
-| macOS | clang (Xcode tools) with ASan and UBSan | `xcode-select --install`. Apple's clang may not include leak detection; Valgrind does not support recent macOS. |
+| Route | Tools and versions | Install | Check and expected output |
+|---|---|---|---|
+| **Linux: Debian or Ubuntu** (also the Ubuntu inside WSL) | gcc 11 or newer with AddressSanitizer (ASan), UndefinedBehaviorSanitizer (UBSan) and LeakSanitizer; GNU Make (any version); Valgrind 3.18 or newer | `sudo apt update` then `sudo apt install build-essential valgrind` | `gcc --version` prints `gcc (...) 11` or newer; `make --version` prints `GNU Make ...`; `valgrind --version` prints `valgrind-3.18.1` or newer |
+| **Linux: Fedora** | the same | `sudo dnf install gcc make valgrind libasan libubsan` | the same three commands |
+| **Linux: other** | the same | the packages that provide gcc, make, Valgrind and the ASan and UBSan runtime libraries (names differ by distribution; look for `libasan` and `libubsan`) | the same three commands |
+| **Windows with WSL 2 (recommended)** | Windows 10 version 2004 or newer, or Windows 11; Ubuntu inside WSL 2; then everything of the Debian/Ubuntu row inside Ubuntu | PowerShell **as administrator**: `wsl --install`; restart if it asks; open **Ubuntu** from the Start menu and choose a user name and password when it asks; then, in the Ubuntu window, run the two `apt` commands of the Debian/Ubuntu row | PowerShell: `wsl -l -v` lists `Ubuntu` with VERSION `2`; in the Ubuntu window the three checks of the Debian/Ubuntu row |
+| **Windows without WSL** | MSVC AddressSanitizer only (Visual Studio 2019 16.9 or newer; Build Tools from C 101 lesson 01, route B); no UBSan, no Valgrind, no leak report | AddressSanitizer comes with the "Desktop development with C++" workload by default (Microsoft documentation). If Step 4 stops with `LNK1356: cannot find library 'clang_rt.asan_dynamic-...'`, open **Visual Studio Installer**, choose **Modify** on your installation, tick **C++ AddressSanitizer**, click **Modify** | in **Developer PowerShell for VS 2022**, `cl` prints `Microsoft (R) C/C++ Optimizing Compiler Version 19...`; Step 4 is the real check |
+| **macOS** | Apple clang with ASan and UBSan; make; no Valgrind (not supported on current macOS) | `xcode-select --install` (installs the Command Line Tools: clang and make) | `clang --version` prints `Apple clang version ...`; `make --version` prints `GNU Make 3.81` (typical) |
+
+Download pages if the commands are unavailable: Valgrind https://valgrind.org/downloads/ , WSL https://learn.microsoft.com/en-us/windows/wsl/install .
+
+**Editing files in WSL.** Your files live inside Ubuntu, so edit them from there: install VS Code on Windows (C 101 lesson 01), open its Extensions view (Ctrl+Shift+X), search `WSL` and install **WSL** (id `ms-vscode-remote.remote-wsl`). Then, in the Ubuntu window, run `cd "$HOME/code101/c201/lesson06"` (after Step 1) and `code .`: VS Code opens connected to Ubuntu (its lower left corner shows `WSL: Ubuntu`). Use **Terminal > New Terminal** inside it for the commands of this lesson. Keep the folder in Ubuntu's home folder, not under `/mnt/c`.
 
 - Time: 65 to 85 minutes for a first read, typing and the exercise.
 - Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
@@ -78,7 +83,7 @@ Set-Location "$HOME/code101/c201/lesson06"
 Expected result: no output.
 
 ### Step 2. The bug zoo
-Create `bugs.c`. Read the comments of each function before you read the code: they name the bug *you* should find first without a tool. `main` picks one case by name and returns its result; with no or an unknown name it prints a usage line and exits with status 2.
+Create `bugs.c`. `main` picks one case by name and returns its result; with no or an unknown name it prints a usage line and exits with status 2. Read each `run_...` function and try to spot its bug yourself; the list under the code names them.
 
 **File: `bugs.c`**
 ```c
@@ -215,7 +220,7 @@ Which function does what:
 - `run_signed_overflow`: `argc` is 2 when you run `./bugs_san signed-overflow` (the program name and the case name), so this adds 2 to `INT_MAX`. Using `argc` stops the compiler from computing the answer while compiling.
 
 ### Step 3. Build rules in a Makefile
-Create `Makefile` (Linux, WSL, macOS). **Each command line starts with one Tab character, not spaces.** Two programs are built from the same source: `bugs_plain` has no checks; `bugs_san` has ASan and UBSan. `-g` adds line numbers for the reports, `-fno-omit-frame-pointer` makes the stack traces more reliable, `-O1` keeps some optimisation because sanitizers are normally used with it, and `-O0` keeps the plain build simple for Valgrind.
+Create `Makefile` (Linux, WSL, macOS; Windows MSVC users skip to Step 4). The file name has no extension and a capital M. **Each command line starts with one Tab character, not spaces.** In VS Code the status bar at the lower right must say `Tab Size`, not `Spaces`; if it says `Spaces`, click it and choose **Indent Using Tabs**. Two programs are built from the same source: `bugs_plain` has no checks; `bugs_san` has ASan and UBSan. `-g` adds line numbers for the reports, `-fno-omit-frame-pointer` makes the stack traces more reliable, `-O1` keeps some optimisation because sanitizers are normally used with it, and `-O0` keeps the plain build simple for Valgrind.
 
 **File: `Makefile`**
 ```make
@@ -240,12 +245,13 @@ On macOS use `make CC=clang`.
 ```bash
 make
 ```
-**File: terminal (Windows, MSVC route, Developer PowerShell for VS)**
+macOS: type `make CC=clang` instead (the Makefile's `CC = gcc` line is overridden by the command line).
+**File: terminal (Windows, MSVC route, Developer PowerShell for VS 2022)**
 ```powershell
 cl /nologo /std:c17 /W4 /Zi /D_CRT_SECURE_NO_WARNINGS /Fe:bugs_plain.exe bugs.c
 cl /nologo /std:c17 /W4 /Zi /fsanitize=address /D_CRT_SECURE_NO_WARNINGS /Fe:bugs_san.exe bugs.c
 ```
-Expected result: both programs are built. The compiler may already **warn** about some cases: typical gcc messages are `warning: 'amount' is used uninitialized` and, for the overflow loops, `warning: array subscript 4 is above array bounds` or `[-Warray-bounds]`. A warning is the cheapest tool of all, so read them. The exact wording and which cases are flagged depend on your compiler and its version.
+Expected result: both programs are built; `make` prints the two compiler command lines, and `ls` shows `bugs_plain` and `bugs_san` (Windows: `dir` shows `bugs_plain.exe` and `bugs_san.exe`). The compiler may already **warn** about some cases: typical gcc messages are `warning: 'amount' is used uninitialized` and, for the overflow loops, `warning: array subscript 4 is above array bounds` or `[-Warray-bounds]`. A warning is the cheapest tool of all, so read them. The exact wording and which cases are flagged depend on your compiler and its version.
 
 **Predict before you run:** of the seven broken cases, how many will visibly fail when run *without* sanitizers? Write a number, then try.
 
@@ -260,7 +266,7 @@ Expected result: both programs are built. The compiler may already **warn** abou
 ./bugs_plain signed-overflow
 ./bugs_plain double-free
 ```
-Expected output of the first two (derived by reading the code, not yet run):
+Expected output of the first two (typical):
 ```text
 ok: last square is 9
 leak: leaked
@@ -319,7 +325,7 @@ Now run the others one at a time and compare with the table:
 | `leak` | after the program's own output: `ERROR: LeakSanitizer: detected memory leaks`, then `Direct leak of 32 byte(s) in 1 object(s) allocated from:` | LeakSanitizer (part of ASan on Linux) |
 | `uninitialized` | **nothing**: ASan and UBSan do not detect reads of uninitialised memory | (use Valgrind, or MemorySanitizer in clang) |
 
-UBSan reports and **continues** by default; ASan reports and **stops** at the first error. Because `-fsanitize=undefined` also checks array indexes that the compiler can see, gcc may print one extra UBSan line (typical: `runtime error: index 4 out of bounds for type 'int [4]'`) just before the ASan report for `stack-overflow`; the ASan report is the one that stops the program. On macOS with Apple's clang the leak report may not appear (typical): use Valgrind's replacement on that platform, the `leaks` command, or run the same program in a Linux container or WSL.
+UBSan reports and **continues** by default; ASan reports and **stops** at the first error. Because `-fsanitize=undefined` also checks array indexes that the compiler can see, gcc may print one extra UBSan line (typical: `runtime error: index 4 out of bounds for type 'int [4]'`) just before the ASan report for `stack-overflow`; the ASan report is the one that stops the program. On macOS with Apple's clang the leak report may not appear (typical). Use Apple's `leaks` tool on the plain build instead: `leaks --atExit -- ./bugs_plain leak` lists the leaked block (typical output, not exact), or run the same program in WSL or Linux.
 
 **File: terminal (Windows, MSVC route)**
 ```powershell
@@ -328,7 +334,7 @@ UBSan reports and **continues** by default; ASan reports and **stops** at the fi
 .\bugs_san.exe double-free
 .\bugs_san.exe stack-overflow
 ```
-MSVC's AddressSanitizer prints the same kind of report (`ERROR: AddressSanitizer: heap-buffer-overflow ...`) for these four. It has no UBSan (so `signed-overflow` runs silently) and no leak report on Windows, and like the Linux build it cannot see `uninitialized`.
+MSVC's AddressSanitizer prints the same kind of report (`ERROR: AddressSanitizer: heap-buffer-overflow ...`) for these four. Run `bugs_san.exe` from the Developer PowerShell for VS 2022 so that the ASan runtime DLL is found. It has no UBSan (so `signed-overflow` runs silently) and no leak report on Windows, and like the Linux build it cannot see `uninitialized`.
 
 ### Step 7. Valgrind
 Valgrind runs the **plain** program (it needs no special flags; `-g` gives line numbers) on a simulated CPU and checks every memory access. Do not run an ASan build under Valgrind: both tools want to own memory.
@@ -372,7 +378,7 @@ Read "definitely lost" first: it means no pointer to the block exists any more. 
 ## Run it
 This lesson's runs are in Steps 5 to 7. If you want a single check that everything built before you start the exercise, run `./bugs_san ok` (macOS, Linux, WSL) or `.\bugs_san.exe ok` (Windows MSVC).
 
-Expected output (derived by reading the code, not yet run):
+Expected output (typical):
 ```text
 ok: last square is 9
 ```
@@ -383,7 +389,7 @@ A sanitizer build does three things. The compiler adds a check before each memor
 **Misconception to drop:** "no report means no bug". `uninitialized` produced no sanitizer report at all, and bugs in code that the run never executed are invisible. Tools find bugs in the paths you test.
 
 ## Try it
-Copy the starter into a folder `try06` next to `lesson06` and open only that folder.
+**Set up the exercise.** Create the folder `try06` next to `lesson06`, and in it the file `exercise.c` with the starter code below (the same file is in the repository at `source/c/201-hero-to-super-hero/phase-2-safety-and-tools/06-sanitizers-and-valgrind/exercise/starter/exercise.c`). Linux, WSL, macOS: `mkdir -p "$HOME/code101/c201/try06"; cd "$HOME/code101/c201/try06"`. Windows PowerShell (MSVC route): `New-Item -ItemType Directory -Force -Path "$HOME/code101/c201/try06" | Out-Null; Set-Location "$HOME/code101/c201/try06"`. Open only `try06` in your editor.
 
 **Rung 1, guided.** `exercise.c` computes the sum of the first five squares, but it has two bugs (the same two families you just saw). Build it with `-g -O1 -fsanitize=address,undefined -fno-omit-frame-pointer`, run it, and read the report. Fix the first bug, run again, and read the next report. Expected final output: `sum of squares: 30`, and no sanitizer output. (On the MSVC route only the first bug is reported, because MSVC has no leak report on Windows: find the second one by reading, as you did before the tools existed.)
 
@@ -419,7 +425,7 @@ int main(void) {
     return EXIT_SUCCESS;
 }
 ```
-Build (Linux, WSL, macOS): `gcc -std=c17 -Wall -Wextra -g -O1 -fsanitize=address,undefined -fno-omit-frame-pointer -o exercise exercise.c`. MSVC: `cl /nologo /std:c17 /W4 /Zi /fsanitize=address /Fe:exercise.exe exercise.c`.
+Build in `try06` (Linux, WSL, macOS): `gcc -std=c17 -Wall -Wextra -g -O1 -fsanitize=address,undefined -fno-omit-frame-pointer -o exercise exercise.c` (macOS: write `clang` instead of `gcc`), run `./exercise`. MSVC (Developer PowerShell for VS 2022): `cl /nologo /std:c17 /W4 /Zi /fsanitize=address /Fe:exercise.exe exercise.c`, run `.\exercise.exe`.
 
 **Rung 2, change.** Add a ninth case `bad-free` to `bugs.c` that calls `free` on a pointer into the middle of a block (`free(numbers + 1)`). Predict the first line of the ASan report, then check it (typical: `attempting free on address which was not malloc()-ed`).
 
@@ -461,7 +467,7 @@ int main(void) {
     return EXIT_SUCCESS;
 }
 ```
-Expected output (not yet run):
+Expected output (typical):
 ```text
 sum of squares: 30
 ```

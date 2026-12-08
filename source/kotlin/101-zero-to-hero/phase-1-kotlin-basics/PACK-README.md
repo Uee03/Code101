@@ -1,9 +1,7 @@
 # Kotlin 101, Phase 1: Kotlin basics
 
 Source pack for lessons 01 to 04 of **Kotlin 101 (Zero to Hero)**.
-The optional source is also available at https://github.com/Uee03/Code101 under `source/kotlin/101-zero-to-hero/phase-1-kotlin-basics/` (**Code > Download ZIP**, then extract the repository). Every file needed is shown in the lessons. Open one lesson `code` folder, not the parent containing all lessons.
-
-**Status: written (not run).** Nothing in this pack has been compiled or executed yet.
+The optional source is also available at https://github.com/Uee03/Code101 under `source/kotlin/101-zero-to-hero/phase-1-kotlin-basics/` (**Code > Download ZIP**, then extract the repository). Every file needed is shown in the lessons.
 
 | Folder | Lesson | You build / exercise |
 |---|---|---|
@@ -23,18 +21,18 @@ The optional source is also available at https://github.com/Uee03/Code101 under 
 
 ## How to run any program
 
-1. Install Android Studio (lesson 01).
-2. In Android Studio choose **File > Open** and select the `code` folder of a lesson (or your own `kotlin-basics` folder). Choose **Trust Project**.
+1. Install a JDK 17 or newer, Android Studio and the SDK pieces (lesson 01, Steps 2 to 5).
+2. In Android Studio choose **File > Open**, select the `code` folder of **one** lesson (not the parent folder holding all lessons; or your own `kotlin-basics` folder), and choose **Trust Project**.
 3. Wait for the Gradle sync to finish (the Build window shows no red errors).
 4. Open the `.kt` file with `fun main()` (for lesson 02 `src/main/kotlin/lesson02/Main.kt`) and click the green triangle beside `fun main()`.
 
 ## Not in the pack
 
-`gradlew`, `gradlew.bat`, `gradle/wrapper/gradle-wrapper.jar` and `local.properties` are not shipped. Android Studio does not need them to open and run the project; to create the wrapper files use the **Gradle** tool window, **Tasks > build setup > wrapper**.
+`gradlew`, `gradlew.bat`, `gradle/wrapper/gradle-wrapper.jar` and `local.properties` are not shipped. Android Studio runs the programs without them. To use `gradlew` in a terminal, generate the wrapper once as in lesson 01, Step 10 (Gradle tool window, **Tasks > build setup > wrapper**).
 
 ## Needs
 
-Android Studio (latest stable) with its bundled JDK, and internet for the first Gradle sync. No prior programming knowledge.
+Android Studio (latest stable) with its bundled JDK, a JDK 17 or newer for terminal builds, and internet for the first Gradle sync (Gradle 9.6.0, Kotlin 2.4.21). No prior programming knowledge.
 Lesson text: `tutorials/kotlin/101-zero-to-hero/phase-1-kotlin-basics/` in the repository.
 
 Next: Phase 2, Compose basics.

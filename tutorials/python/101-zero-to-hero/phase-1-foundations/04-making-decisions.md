@@ -25,14 +25,10 @@ A **ticket machine**: you type your age and it tells you which ticket price appl
 
 ## Before you start
 - Time: 40 minutes, including typing and the exercise.
-- Lessons 01 to 03 done.
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
-  course repository https://github.com/Uee03/Code101 under `source/python/101-zero-to-hero/phase-1-foundations/04-making-decisions/` (on that page choose **Code, Download ZIP**, or run
-  `git clone https://github.com/Uee03/Code101.git`).
-
-If using a ZIP, extract it first: Windows, right-click the ZIP, **Extract All**, then **Extract**; macOS, double-click it;
-Linux, open it in your archive manager and choose **Extract**. In the repository ZIP, open `Code101-main`, then the
-`source` path listed above. You can also type every file below without downloading anything.
+- Prerequisites: lessons 01 to 03 done.
+- Tools (installed in [lesson 01](01-hello-python.md#what-to-install)): Python 3.12 or newer and VS Code. Check: `python --version` (macOS and Linux: `python3 --version`) prints `Python 3.12.0` or higher.
+- Work in: `~/code101/lesson04` (Step 1 creates it).
+- Source pack (optional): finished code, exercise starter and solution are in https://github.com/Uee03/Code101 under `source/python/101-zero-to-hero/phase-1-foundations/04-making-decisions/`; download and unzip steps are in [lesson 01](01-hello-python.md#before-you-start). You can also type every file below without downloading anything.
 
 ## Steps
 
@@ -44,6 +40,7 @@ cd lesson04
 code .
 ```
 Expected result: VS Code opens an empty folder named `lesson04`. In that window choose **Terminal > New Terminal**.
+If `code` is not recognised, open VS Code yourself, choose **File > Open Folder** and pick `lesson04` inside `code101` in your user folder.
 The terminal folder must end in `lesson04`; recover with `cd ~/code101/lesson04`. Save each file before running it.
 If asked about folder trust, choose **Yes, I trust the authors** for your own folder.
 
@@ -180,7 +177,7 @@ Python runs the questions top to bottom. For age `10`: `10 < 0` is false, `10 < 
 the child price and **skips the rest**. That is why the order matters: for `3`, both `age < 5` and `age < 18` are true, but the
 first true question wins.
 
-New terms (also in the [course glossary](https://github.com/Uee03/Code101/blob/main/tutorials/python/GLOSSARY.md)): **comparison**, **condition**, **boolean expression**, **indentation**, **block**, **elif**.
+New terms (also in the [course glossary](../../GLOSSARY.md)): **comparison**, **condition**, **boolean expression**, **indentation**, **block**, **elif**.
 
 - A **comparison** asks a yes/no question about two values, like `age < 5`.
 - A **boolean expression** is anything that works out to `True` or `False`: a comparison, or comparisons joined by `and`, `or`, `not`.
@@ -245,9 +242,7 @@ Start with the last error line, then find your file and line number above it.
 | `can't open file '<project>\\ticket_machine.py': [Errno 2] No such file or directory` | The terminal is not in the folder holding this file | Run `cd ~/code101/lesson04` (PowerShell accepts this too), then rerun the command. |
 | Old output, such as `How old are you? Ticket: adult price, 10.00` | The editor change has not been saved; Python ran the old file | Save with Ctrl+S (macOS: Cmd+S), check that the tab's dot disappears, then rerun. |
 | `IndentationError: expected an indented block after 'if' statement on line 4` | Removed indentation below the first `if` | Indent the print by four spaces. The line number in your own file may differ. |
-| `ValueError: invalid literal for int() with base 10: 'ten'` | Typed a word | Type a whole number such as `10`. The grade checker also needs a whole score, not `74.5`. |
-| `ValueError: invalid literal for int() with base 10: '10.5'` | Typed a decimal where a whole age is needed | Type a whole number such as `10`. The grade checker also needs a whole score, not `74.5`. |
-| `ValueError: invalid literal for int() with base 10: ''` | Pressed Enter without an age | Type a whole number such as `10`. The grade checker also needs a whole score, not `74.5`. |
+| `ValueError: invalid literal for int() with base 10: 'ten'`<br>`ValueError: invalid literal for int() with base 10: '10.5'`<br>`ValueError: invalid literal for int() with base 10: ''` | Typed a word, a decimal number, or pressed Enter without typing anything (the text after `10:` is what you typed) | Type a whole number such as `10`. The grade checker also needs a whole score, not `74.5`. |
 | `SyntaxError: expected ':'` | Omitted the colon | End the `if` line with `:`. |
 | `SyntaxError: invalid syntax. Maybe you meant '==' or ':=' instead of '='?` | Used assignment `=` in the condition | Use comparison `==` instead. |
 | `SyntaxError: invalid syntax` | Indented `else:` inside the preceding block | Align `else:` with `if` and `elif`. |

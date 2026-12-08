@@ -8,14 +8,13 @@ title: "Templates and concepts"
 time: 60 min
 prerequisites: [cpp-101, cpp-201-01, cpp-201-03]
 versions: { cmake: "3.28 or newer", cxx: "C++20" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, MSVC 19.52, CMake 4.3.1
 source: source/cpp/201-hero-to-super-hero/phase-1-modern-language/04-templates-and-concepts/
 assets: []
 ---
 
 # 04. Templates and concepts
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -39,12 +38,13 @@ A cookie cutter makes the same shape in any dough. A template is a cutter for co
 A tiny toolbox: `average` for any range of numbers, `show` for anything printable, `describe` that formats integers, floats and text differently, and `BoundedStack<T>`, a stack that refuses to grow past a limit.
 
 ## Before you start
-- Recommended: lessons 01 to 03. A C++20 compiler with concepts and `<ranges>` (GCC 11+, Clang 14+ with libstdc++ 11+ or libc++ 16+, Visual Studio 2022) and CMake 3.28+.
+- Recommended: lessons 01 to 03.
+- Tools: as in [lesson 01](01-optional-variant-bindings.md#before-you-start); concepts and `<ranges>` need GCC 11+ (check `g++ --version`), Clang 14+ with libstdc++ 11+ or libc++ 16+ (macOS: `clang++ --version`, see lesson 03 for the GCC fallback), or Visual Studio 2022 or 2026.
 - Time: 60 minutes.
 - Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
   course repository https://github.com/Uee03/Code101 under `source/cpp/201-hero-to-super-hero/phase-1-modern-language/04-templates-and-concepts/` (on that page choose **Code, Download ZIP**, or run
   `git clone https://github.com/Uee03/Code101.git`).
-- Folder, build and run steps are the ones from [lesson 01](01-optional-variant-bindings.md) with the folder `lesson04` and the program `generics`.
+- Folder `lesson04`, program name `generics`; the steps are the ones of lesson 01 with these names.
 
 ## Steps
 
@@ -60,9 +60,11 @@ Set-Location "$HOME/code101/cpp201/lesson04"
 mkdir -p "$HOME/code101/cpp201/lesson04"
 cd "$HOME/code101/cpp201/lesson04"
 ```
-Open only this folder in VS Code.
+Open only this folder in VS Code (**File > Open Folder**, choose `lesson04`, then **Terminal > New Terminal**).
 
 ### Step 2. Write the build recipe
+Create `CMakeLists.txt` in `lesson04`, paste the text and save it. It is the file of lesson 01 Step 2 with the program name `generics`.
+
 **File: `CMakeLists.txt`**
 ```cmake
 cmake_minimum_required(VERSION 3.28)
@@ -83,6 +85,8 @@ endif()
 ```
 
 ### Step 3. Write the program
+Create `main.cpp` in `lesson04`, type it whole and save it.
+
 **File: `main.cpp`**
 ```cpp
 #include <concepts>
@@ -200,9 +204,11 @@ In `lesson04`:
 cmake -S . -B build
 cmake --build build
 ```
+What you see: configure ends with `-- Build files have been written to: ` and your folder; the build ends without a line containing `error`. With the MSYS2 compiler add `-G Ninja` to the first command.
+
 Run: Windows PowerShell `.\build\out\generics.exe`; macOS/Linux `./build/out/generics`.
 
-Expected output (derived by reading the code, not yet run):
+Expected output (typical):
 
 **File: terminal output (program output only, not a saved file)**
 ```text
@@ -347,7 +353,6 @@ The messages are typical; exact wording depends on your compiler.
 | `error: 'concept' ... was not declared` or `std::integral` not found | `#include <concepts>` missing, or not compiling as C++20 | Add the include; check `cxx_std_20` |
 | Long error about `no match for 'operator<'` | A template used `<` on a type without it and has no concept | Add `requires std::totally_ordered<T>` |
 | `missing 'typename' prior to dependent type name` | A nested type of a template parameter was used without `typename` | Write `typename R::value_type` (or use `std::ranges::range_value_t<R>`) |
-| `cmake: command not found` | New terminal needed after installing CMake | Open a new terminal |
 
 ## Best practice
 Constrain every template with a concept so the requirement is part of the interface and errors appear at the call, and keep template code small and in headers. Source: C++ Core Guidelines, T.10 "Specify concepts for all template arguments" https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#t10-specify-concepts-for-all-template-arguments and cppreference "Constraints and concepts" https://en.cppreference.com/w/cpp/language/constraints

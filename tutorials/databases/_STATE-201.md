@@ -53,20 +53,6 @@ Actual final static-check output:
 
 This proves source/lesson text consistency and parseable verification specifications only. It is not SQL parsing, runtime verification, performance evidence or a production security review.
 
-Repository-root packaging command:
+Packaging command (repository root): `python scripts\build_packs.py databases` builds the one project zip `packs\databases.zip`; the 201 packs are the folders `databases/201-hero-to-super-hero/phase-1-schema-design`, `phase-2-querying`, `phase-3-programmable-database` and `phase-4-operations-and-security` inside it. The earlier per-phase and `-all` zips were removed on 2026-12-08.
 
-```powershell
-python scripts\build_packs.py databases-201
-```
-
-Actual packaging output:
-
-```text
-built databases-201-phase-1-schema-design.zip (30 files)
-built databases-201-phase-2-querying.zip (34 files)
-built databases-201-phase-3-programmable-database.zip (25 files)
-built databases-201-phase-4-operations-and-security.zip (10 files)
-built databases-201-all.zip (4 phases)
-```
-
-Generated archives are in dist/packs under the explicit packaging scope exception. No .env, dump, runtime artifact or temporary authoring helper was generated in source. Authoring-only metadata/helpers were removed from tutorials/databases before final checking. No shared scripts, 101 lessons, context, curriculum or other tracks were edited.
+The generated archive is in packs under the explicit packaging scope exception. No .env, dump, runtime artifact or temporary authoring helper was generated in source. Authoring-only metadata/helpers were removed from tutorials/databases before final checking. No shared scripts, 101 lessons, context, curriculum or other tracks were edited.

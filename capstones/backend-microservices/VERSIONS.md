@@ -1,6 +1,6 @@
 # Versions (backend-microservices)
 
-All pins are in `Directory.Packages.props` (packages), `global.json` (SDK), the `Dockerfile` and `docker-compose.yml` (images). Read on **2026-12-01** unless the last column says otherwise. They are aligned with [backend-dotnet](../backend-dotnet/TDD.md) and [backend-monolith](../backend-monolith/VERSIONS.md) (same .NET SDK and runtime, EF Core, Npgsql and JwtBearer versions, same Keycloak and PostgreSQL), so the three capstones differ in architecture, not in stack. Nothing was restored or pulled when this file was written.
+All pins are in `Directory.Packages.props` (packages), `global.json` (SDK), the `Dockerfile` and `docker-compose.yml` (images). Read on **2026-12-01** unless the last column says otherwise. They are aligned with [backend-dotnet](../backend-dotnet/TDD.md) and [backend-monolith](../backend-monolith/VERSIONS.md) (same .NET SDK and runtime, EF Core, Npgsql and JwtBearer versions, same Keycloak and PostgreSQL), so the three capstones differ in architecture, not in stack.
 
 ## Runtime and SDK
 | Thing | Pin | Source read | Checked on |
@@ -49,7 +49,7 @@ Why a **plain `RabbitMQ.Client`** and no MassTransit, Wolverine or NServiceBus: 
 | YARP routes and clusters from the `ReverseProxy` configuration section; `AuthorizationPolicy` per route; `Order`; `QueryParameters` matching | https://learn.microsoft.com/aspnet/core/fundamentals/servers/yarp/config-files |
 | RabbitMQ.Client 7: asynchronous API, `CreateChannelAsync` with `CreateChannelOptions` for publisher confirmations, `BasicPublishAsync`, `AsyncEventingBasicConsumer` | https://www.rabbitmq.com/client-libraries/dotnet-api-guide |
 | RabbitMQ publisher confirms and consumer acknowledgements; dead letter exchanges | https://www.rabbitmq.com/docs/confirms, https://www.rabbitmq.com/docs/dlx |
-| Collector configuration: `otlp` receiver, `batch` processor, `otlp` exporter with `tls.insecure`, `prometheus` exporter with `resource_to_telemetry_conversion`; contrib default config path `/etc/otelcol-contrib/config.yaml` | https://opentelemetry.io/docs/collector/configuration/ |
+| Collector configuration: `otlp` receiver, `batch` processor, `otlp` exporter with `tls.insecure`, `prometheus` exporter, `transform` processor copying `service.name` into the `service_name` label (the exporter's `resource_to_telemetry_conversion` is disabled in 0.166); contrib default config path `/etc/otelcol-contrib/config.yaml` | https://opentelemetry.io/docs/collector/configuration/ |
 | Jaeger 2 accepts OTLP and serves the UI on 16686 | https://www.jaegertracing.io/docs/ |
 | Keycloak sizing: about 1250 MB of RAM per pod, 70 percent of the container memory limit used for the heap (quoted in the measurement plan, nowhere else is a figure given) | https://www.keycloak.org/high-availability/single-cluster/concepts-memory-and-cpu-sizing |
 | RabbitMQ memory alarm at about 60 percent of the detected RAM (a throttle point, not a footprint) | https://www.rabbitmq.com/docs/memory |
@@ -57,4 +57,3 @@ Why a **plain `RabbitMQ.Client`** and no MassTransit, Wolverine or NServiceBus: 
 ## Conventions
 - Compose project name `code101-ms`, network `tasksteams-net`, images `code101/ms-<service>:1.0`.
 - A pin is raised only in one place; this file records the reason in the row.
-- The first run of the stack is the real test of every pin. Record each correction in [_STATE.md](_STATE.md).

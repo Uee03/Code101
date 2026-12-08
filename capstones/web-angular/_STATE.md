@@ -12,6 +12,6 @@
 
 Front matter: verified: not yet run in every chapter. Historical captures from before the pause are retained in evidence/ and explicitly labelled, not treated as current runtime verification. Browser sign-in/storage/renewal, step-up/logout, UI interactions, conflict choices and WCAG checks remain manual/unrun. Other backends were not exercised.
 
-Static comparison: 5 static-checked (not run), 0 failed, using the explicitly permitted --static command. Captured output: evidence/static-check.txt. Packaging: five phase zips plus one all-in-one requested via build_packs.py; no application execution. All chapter status rows remain written (not run).
+Static comparison: 5 static-checked (not run), 0 failed, using the explicitly permitted --static command. Captured output: evidence/static-check.txt. Packaging: one project zip, `packs/web-angular.zip`, requested via build_packs.py; no application execution. All chapter status rows remain written (not run).
 
 Findings/deviations: see CONTRACT-NOTES.md and ACCEPTANCE.md. No platform/sibling file was edited. Keep the approved archived nginxinc image pin pending approval of a maintained replacement; resolve the W-08/W-11 ID-token-hint wording. The Node-only private injector hook is isolated. English UI strings remain feature-local rather than a translation catalogue.

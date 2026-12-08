@@ -1,0 +1,3499 @@
+{
+ "lessons": {
+  "capstones/backend-dotnet/source/phase-1-skeleton/01-skeleton": {
+   "fingerprint": "c7fa3eb3056e16c8",
+   "first_passed": "2026-11-23..2026-12-01",
+   "last_attempt": "2026-12-07T23:14:25",
+   "last_run": "2026-12-07T23:14:25",
+   "source": "verifier",
+   "status": "PASS"
+  },
+  "capstones/backend-dotnet/source/phase-1-skeleton/01-skeleton@docker": {
+   "fingerprint": "ad70137dc8740047",
+   "first_passed": "2026-12-07T00:28:13",
+   "last_attempt": "2026-12-07T00:28:13",
+   "last_run": "2026-12-07T00:28:13",
+   "source": "verifier",
+   "status": "PASS"
+  },
+  "capstones/backend-dotnet/source/phase-2-data/02-data-access": {
+   "fingerprint": "47cc64f5a425c7bf",
+   "first_passed": "2026-11-23..2026-12-01",
+   "last_attempt": "2026-12-07T23:15:29",
+   "last_run": "2026-12-07T23:15:29",
+   "source": "verifier",
+   "status": "PASS"
+  },
+  "capstones/backend-dotnet/source/phase-2-data/02-data-access@docker": {
+   "fingerprint": "670243f6085ca147",
+   "first_passed": "2026-12-07T00:38:20",
+   "last_attempt": "2026-12-07T00:38:20",
+   "last_run": "2026-12-07T00:38:20",
+   "source": "verifier",
+   "status": "PASS"
+  },
+  "capstones/backend-dotnet/source/phase-3-identity/03-identity": {
+   "fingerprint": "ba39fa27c4d620af",
+   "first_passed": "2026-11-23..2026-12-01",
+   "last_attempt": "2026-12-07T23:16:12",
+   "last_run": "2026-12-07T23:16:12",
+   "source": "verifier",
+   "status": "PASS"
+  },
+  "capstones/backend-dotnet/source/phase-3-identity/03-identity@docker": {
+   "fingerprint": "7ee63dc52bfe03b0",
+   "first_passed": "2026-12-07T00:39:21",
+   "last_attempt": "2026-12-07T00:39:21",
+   "last_run": "2026-12-07T00:39:21",
+   "source": "verifier",
+   "status": "PASS"
+  },
+  "capstones/backend-dotnet/source/phase-4-run-and-ship/04-run-and-ship": {
+   "fingerprint": "29d8bb3c55e09779",
+   "first_passed": "2026-11-23..2026-12-01",
+   "last_attempt": "2026-12-07T23:17:45",
+   "last_run": "2026-12-07T23:17:45",
+   "source": "verifier",
+   "status": "PASS"
+  },
+  "capstones/backend-dotnet/source/phase-4-run-and-ship/04-run-and-ship@docker": {
+   "fingerprint": "f6dd608b70954a60",
+   "first_passed": "2026-12-07T00:40:15",
+   "last_attempt": "2026-12-07T00:40:15",
+   "last_run": "2026-12-07T00:40:15",
+   "source": "verifier",
+   "status": "PASS"
+  },
+  "capstones/backend-dotnet/source/phase-5-hardening/05-hardening": {
+   "fingerprint": "c6d68b6d1fc92248",
+   "first_passed": "2026-11-23..2026-12-01",
+   "last_attempt": "2026-12-07T23:18:38",
+   "last_run": "2026-12-07T23:18:38",
+   "source": "verifier",
+   "status": "PASS"
+  },
+  "capstones/backend-dotnet/source/phase-5-hardening/05-hardening@docker": {
+   "fingerprint": "de84de932c8d22e7",
+   "first_passed": "2026-12-07T00:41:16",
+   "last_attempt": "2026-12-07T00:41:16",
+   "last_run": "2026-12-07T00:41:16",
+   "source": "verifier",
+   "status": "PASS"
+  },
+  "capstones/backend-go/source/phase-1-skeleton/01-skeleton": {
+   "fingerprint": "478741ee8ca7f63a",
+   "first_passed": "2026-11-23..2026-12-01",
+   "last_run": "2026-11-23..2026-12-01",
+   "source": "earlier-run",
+   "status": "PASS"
+  },
+  "capstones/backend-go/source/phase-1-skeleton/01-skeleton@docker": {
+   "fingerprint": "2219f92137a8a633",
+   "first_passed": "2026-12-07T00:43:26",
+   "last_attempt": "2026-12-07T00:43:26",
+   "last_run": "2026-12-07T00:43:26",
+   "source": "verifier",
+   "status": "PASS"
+  },
+  "capstones/backend-go/source/phase-2-data/02-store-and-teams": {
+   "fingerprint": "239cde716e9ecdbb",
+   "first_passed": "2026-11-23..2026-12-01",
+   "last_run": "2026-11-23..2026-12-01",
+   "source": "earlier-run",
+   "status": "PASS"
+  },
+  "capstones/backend-go/source/phase-2-data/02-store-and-teams@docker": {
+   "fingerprint": "184b43ee3637a60f",
+   "first_passed": "2026-12-07T00:44:06",
+   "last_attempt": "2026-12-07T00:44:06",
+   "last_run": "2026-12-07T00:44:06",
+   "source": "verifier",
+   "status": "PASS"
+  },
+  "capstones/backend-go/source/phase-2-data/03-tasks-and-procedures": {
+   "fingerprint": "f930470bf9745c71",
+   "first_passed": "2026-11-23..2026-12-01",
+   "last_run": "2026-11-23..2026-12-01",
+   "source": "earlier-run",
+   "status": "PASS"
+  },
+  "capstones/backend-go/source/phase-2-data/04-idempotency": {
+   "fingerprint": "f3bc03f8b40ace81",
+   "first_passed": "2026-11-23..2026-12-01",
+   "last_run": "2026-11-23..2026-12-01",
+   "source": "earlier-run",
+   "status": "PASS"
+  },
+  "capstones/backend-go/source/phase-3-identity/05-jwt-and-roles": {
+   "fingerprint": "ddc244b170300842",
+   "first_passed": "2026-11-23..2026-12-01",
+   "last_run": "2026-11-23..2026-12-01",
+   "source": "earlier-run",
+   "status": "PASS"
+  },
+  "capstones/backend-go/source/phase-4-run-and-ship/06-docker": {
+   "fingerprint": "cbb7b71f5586e1f4",
+   "first_passed": "2026-11-23..2026-12-01",
+   "last_run": "2026-11-23..2026-12-01",
+   "source": "earlier-run",
+   "status": "PASS"
+  },
+  "capstones/backend-go/source/phase-5-hardening/07-hardening": {
+   "fingerprint": "c6241d411861b153",
+   "first_passed": "2026-11-23..2026-12-01",
+   "last_run": "2026-11-23..2026-12-01",
+   "source": "earlier-run",
+   "status": "PASS"
+  },
+  "capstones/backend-microservices/source/phase-1-decomposition/01-decomposition-and-skeleton": {
+   "fingerprint": "5b3b09a6e17379f0",
+   "first_passed": "2026-12-08T06:17:09",
+   "last_attempt": "2026-12-08T06:47:01",
+   "last_run": "2026-12-08T06:47:01",
+   "source": "verifier",
+   "status": "PASS"
+  },
+  "capstones/backend-microservices/source/phase-2-teams-service/02-teams-service": {
+   "fingerprint": "fce81c6d8d31d93c",
+   "first_passed": "2026-12-08T06:18:59",
+   "last_attempt": "2026-12-08T06:47:39",
+   "last_run": "2026-12-08T06:47:39",
+   "source": "verifier",
+   "status": "PASS"
+  },
+  "capstones/backend-microservices/source/phase-3-tasks-service/03-tasks-service": {
+   "fingerprint": "a6cc08aa247d5757",
+   "first_passed": "2026-12-08T06:19:56",
+   "last_attempt": "2026-12-08T06:48:35",
+   "last_run": "2026-12-08T06:48:35",
+   "source": "verifier",
+   "status": "PASS"
+  },
+  "capstones/backend-microservices/source/phase-4-identity/04-identity": {
+   "fingerprint": "b43e8f6d529505db",
+   "first_passed": "2026-12-08T06:21:27",
+   "last_attempt": "2026-12-08T06:50:21",
+   "last_run": "2026-12-08T06:50:21",
+   "source": "verifier",
+   "status": "PASS"
+  },
+  "capstones/backend-microservices/source/phase-5-events/05-events-and-notifications": {
+   "fingerprint": "076d11fe77624c69",
+   "first_passed": "2026-12-08T06:23:00",
+   "last_attempt": "2026-12-08T06:52:16",
+   "last_run": "2026-12-08T06:52:16",
+   "source": "verifier",
+   "status": "PASS"
+  },
+  "capstones/backend-microservices/source/phase-6-saga-and-resilience/06-saga-and-resilience": {
+   "fingerprint": "f77649d4c25a857f",
+   "first_passed": "2026-12-08T06:39:44",
+   "last_attempt": "2026-12-08T06:54:52",
+   "last_run": "2026-12-08T06:54:52",
+   "source": "verifier",
+   "status": "PASS"
+  },
+  "capstones/backend-microservices/source/phase-7-observability-and-operations/07-observability-and-operations": {
+   "fingerprint": "3c601da5e062a640",
+   "first_passed": "2026-12-08T06:57:02",
+   "last_attempt": "2026-12-08T06:57:02",
+   "last_run": "2026-12-08T06:57:02",
+   "source": "verifier",
+   "status": "PASS"
+  },
+  "capstones/backend-monolith/source/phase-1-skeleton/01-skeleton-and-modules": {
+   "fingerprint": "6b808191ed7b8390",
+   "first_passed": "2026-12-07T23:14:04",
+   "last_attempt": "2026-12-07T23:19:19",
+   "last_run": "2026-12-07T23:19:19",
+   "source": "verifier",
+   "status": "PASS"
+  },
+  "capstones/backend-monolith/source/phase-2-teams/02-teams-and-data-ownership": {
+   "fingerprint": "e7e1952b24e39400",
+   "first_passed": "2026-12-07T23:38:38",
+   "last_attempt": "2026-12-07T23:38:38",
+   "last_run": "2026-12-07T23:38:38",
+   "source": "verifier",
+   "status": "PASS"
+  },
+  "capstones/backend-monolith/source/phase-3-tasks/03-tasks-module": {
+   "fingerprint": "002ace389c9fbd67",
+   "first_passed": "2026-12-07T23:30:23",
+   "last_attempt": "2026-12-07T23:30:23",
+   "last_run": "2026-12-07T23:30:23",
+   "source": "verifier",
+   "status": "PASS"
+  },
+  "capstones/backend-monolith/source/phase-4-identity/04-identity-and-authorization": {
+   "fingerprint": "4c8a6010418e4272",
+   "first_passed": "2026-12-07T23:31:12",
+   "last_attempt": "2026-12-07T23:31:12",
+   "last_run": "2026-12-07T23:31:12",
+   "source": "verifier",
+   "status": "PASS"
+  },
+  "capstones/backend-monolith/source/phase-5-events/05-events-and-notifications": {
+   "fingerprint": "8cb04918143724c2",
+   "first_passed": "2026-12-07T23:39:43",
+   "last_attempt": "2026-12-07T23:39:43",
+   "last_run": "2026-12-07T23:39:43",
+   "source": "verifier",
+   "status": "PASS"
+  },
+  "capstones/backend-monolith/source/phase-6-ship/06-observability-and-ship": {
+   "fingerprint": "a1b5055093f85c71",
+   "first_passed": "2026-12-07T23:44:38",
+   "last_attempt": "2026-12-07T23:44:38",
+   "last_run": "2026-12-07T23:44:38",
+   "source": "verifier",
+   "status": "PASS"
+  },
+  "capstones/backend-python/source/phase-1-skeleton/01-skeleton": {
+   "fingerprint": "9b9d72026657b508",
+   "first_passed": "2026-11-23..2026-12-01",
+   "last_run": "2026-11-23..2026-12-01",
+   "source": "earlier-run",
+   "status": "PASS"
+  },
+  "capstones/backend-python/source/phase-2-data/02-data": {
+   "fingerprint": "b39310caafb67afb",
+   "first_passed": "2026-11-23..2026-12-01",
+   "last_run": "2026-11-23..2026-12-01",
+   "source": "earlier-run",
+   "status": "PASS"
+  },
+  "capstones/backend-python/source/phase-3-identity/03-identity": {
+   "fingerprint": "5eaac8feeeb1aa4e",
+   "first_passed": "2026-11-23..2026-12-01",
+   "last_run": "2026-11-23..2026-12-01",
+   "source": "earlier-run",
+   "status": "PASS"
+  },
+  "capstones/backend-python/source/phase-4-run-and-ship/04-run-and-ship": {
+   "fingerprint": "bbda02092912aada",
+   "first_passed": "2026-11-23..2026-12-01",
+   "last_run": "2026-11-23..2026-12-01",
+   "source": "earlier-run",
+   "status": "PASS"
+  },
+  "capstones/backend-python/source/phase-5-hardening/05-hardening": {
+   "fingerprint": "f0df2153b3b3d5ce",
+   "first_passed": "2026-11-23..2026-12-01",
+   "last_run": "2026-11-23..2026-12-01",
+   "source": "earlier-run",
+   "status": "PASS"
+  },
+  "capstones/backend-rust/source/phase-1-skeleton/01-skeleton": {
+   "fingerprint": "e78f728bc117bad8",
+   "first_passed": "2026-11-23..2026-12-01",
+   "last_run": "2026-11-23..2026-12-01",
+   "source": "earlier-run",
+   "status": "PASS"
+  },
+  "capstones/backend-rust/source/phase-2-data/02-data-and-stored-functions": {
+   "fingerprint": "503bf742e9ec8bde",
+   "first_passed": "2026-11-23..2026-12-01",
+   "last_run": "2026-11-23..2026-12-01",
+   "source": "earlier-run",
+   "status": "PASS"
+  },
+  "capstones/backend-rust/source/phase-3-identity/03-keycloak-token-validation": {
+   "fingerprint": "0d08582b7abf5276",
+   "first_passed": "2026-11-23..2026-12-01",
+   "last_run": "2026-11-23..2026-12-01",
+   "source": "earlier-run",
+   "status": "PASS"
+  },
+  "capstones/backend-rust/source/phase-4-run-and-ship/04-docker-image-and-compose": {
+   "fingerprint": "25110feb048c4b92",
+   "first_passed": "2026-11-23..2026-12-01",
+   "last_run": "2026-11-23..2026-12-01",
+   "source": "earlier-run",
+   "status": "PASS"
+  },
+  "capstones/backend-rust/source/phase-5-hardening/05-hardening-and-owasp": {
+   "fingerprint": "a4c27a70a8f075ec",
+   "first_passed": "2026-11-23..2026-12-01",
+   "last_run": "2026-11-23..2026-12-01",
+   "source": "earlier-run",
+   "status": "PASS"
+  },
+  "capstones/desktop-c/source/phase-1-setup/01-setup-and-window": {
+   "fingerprint": "defa5cf95197a23f",
+   "first_passed": "2026-11-23..2026-12-01",
+   "last_run": "2026-11-23..2026-12-01",
+   "source": "earlier-run",
+   "status": "PASS"
+  },
+  "capstones/desktop-cpp/source/phase-1-setup/01-setup-and-window": {
+   "fingerprint": "b68c062342b31c4e",
+   "first_passed": "2026-11-23..2026-12-01",
+   "last_run": "2026-11-23..2026-12-01",
+   "source": "earlier-run",
+   "status": "PASS"
+  },
+  "capstones/desktop-cpp/source/phase-5-ship/05-hardening-and-packaging": {
+   "fingerprint": "be276470da98363e",
+   "first_passed": "2026-11-23..2026-12-01",
+   "last_run": "2026-11-23..2026-12-01",
+   "source": "earlier-run",
+   "status": "PASS"
+  },
+  "capstones/platform/source/phase-0-primers/01-git-and-github": {
+   "fingerprint": "118ef5260f0283b8",
+   "first_passed": "2026-12-07T21:39:40",
+   "last_attempt": "2026-12-07T21:39:40",
+   "last_run": "2026-12-07T21:39:40",
+   "source": "verifier",
+   "status": "PASS"
+  },
+  "capstones/platform/source/phase-0-primers/02-http-and-rest": {
+   "fingerprint": "d7e2c618b9d21b39",
+   "first_passed": "2026-12-07T21:39:43",
+   "last_attempt": "2026-12-07T21:39:43",
+   "last_run": "2026-12-07T21:39:43",
+   "source": "verifier",
+   "status": "PASS"
+  },
+  "capstones/platform/source/phase-0-primers/03-reading-an-openapi-file": {
+   "fingerprint": "73e421d21bad7df1",
+   "first_passed": "2026-12-07T21:39:45",
+   "last_attempt": "2026-12-07T21:39:45",
+   "last_run": "2026-12-07T21:39:45",
+   "source": "verifier",
+   "status": "PASS"
+  },
+  "capstones/platform/source/phase-0-primers/04-oauth2-oidc-and-keycloak": {
+   "fingerprint": "4c79edf9939d2329",
+   "first_passed": "2026-12-07T21:39:46",
+   "last_attempt": "2026-12-07T21:39:46",
+   "last_run": "2026-12-07T21:39:46",
+   "source": "verifier",
+   "status": "PASS"
+  },
+  "capstones/platform/source/phase-1-contract/01-openapi-contract": {
+   "fingerprint": "8f7668c6f26614f9",
+   "first_passed": "2026-11-23..2026-12-01",
+   "last_run": "2026-11-23..2026-12-01",
+   "source": "earlier-run",
+   "status": "PASS"
+  },
+  "capstones/platform/source/phase-2-data/02-database-and-procedures": {
+   "fingerprint": "f7e104ea0887ef6a",
+   "first_passed": "2026-11-23..2026-12-01",
+   "last_run": "2026-11-23..2026-12-01",
+   "source": "earlier-run",
+   "status": "PASS"
+  },
+  "capstones/platform/source/phase-3-identity/03-keycloak-identity": {
+   "fingerprint": "91fc2b192c2329d6",
+   "first_passed": "2026-11-23..2026-12-01",
+   "last_run": "2026-11-23..2026-12-01",
+   "source": "earlier-run",
+   "status": "PASS"
+  },
+  "capstones/platform/source/phase-4-conformance/04-conformance-script": {
+   "fingerprint": "755194761b5d4757",
+   "first_passed": "2026-11-23..2026-12-01",
+   "last_run": "2026-11-23..2026-12-01",
+   "source": "earlier-run",
+   "status": "PASS"
+  },
+  "source/angular/101-zero-to-hero/phase-1-first-app/01-install-node-and-first-app": {
+   "fingerprint": "8db20968370ee3dc",
+   "first_passed": "2026-12-02..2026-12-06",
+   "last_run": "2026-12-02..2026-12-06",
+   "source": "session-run",
+   "status": "PASS"
+  },
+  "source/angular/101-zero-to-hero/phase-1-first-app/02-project-tour-and-standalone-components": {
+   "fingerprint": "e726df3c64d63d21",
+   "first_passed": "2026-12-02..2026-12-06",
+   "last_run": "2026-12-02..2026-12-06",
+   "source": "session-run",
+   "status": "PASS"
+  },
+  "source/angular/101-zero-to-hero/phase-1-first-app/03-templates-and-data-binding": {
+   "fingerprint": "0f4419203051a5d4",
+   "first_passed": "2026-12-02..2026-12-06",
+   "last_run": "2026-12-02..2026-12-06",
+   "source": "session-run",
+   "status": "PASS"
+  },
+  "source/angular/101-zero-to-hero/phase-1-first-app/04-control-flow-and-signals-basics": {
+   "fingerprint": "90f3390c9a68d957",
+   "first_passed": "2026-12-02..2026-12-06",
+   "last_run": "2026-12-02..2026-12-06",
+   "source": "session-run",
+   "status": "PASS"
+  },
+  "source/angular/101-zero-to-hero/phase-2-building/05-component-inputs-and-outputs": {
+   "fingerprint": "9e63a48143b54fe4",
+   "first_passed": "2026-12-02..2026-12-06",
+   "last_run": "2026-12-02..2026-12-06",
+   "source": "session-run",
+   "status": "PASS"
+  },
+  "source/angular/101-zero-to-hero/phase-2-building/06-forms-template-driven-then-reactive": {
+   "fingerprint": "9d5a6c94e8e80f61",
+   "first_passed": "2026-12-02..2026-12-06",
+   "last_run": "2026-12-02..2026-12-06",
+   "source": "session-run",
+   "status": "PASS"
+  },
+  "source/angular/101-zero-to-hero/phase-2-building/07-routing": {
+   "fingerprint": "ae173444606f784f",
+   "first_passed": "2026-12-02..2026-12-06",
+   "last_run": "2026-12-02..2026-12-06",
+   "source": "session-run",
+   "status": "PASS"
+  },
+  "source/angular/101-zero-to-hero/phase-2-building/08-services-and-dependency-injection": {
+   "fingerprint": "bf7071e3e1c7b500",
+   "first_passed": "2026-12-02..2026-12-06",
+   "last_run": "2026-12-02..2026-12-06",
+   "source": "session-run",
+   "status": "PASS"
+  },
+  "source/angular/101-zero-to-hero/phase-3-data-and-polish/09-httpclient-and-calling-an-api": {
+   "fingerprint": "dc106483e655698d",
+   "first_passed": "2026-12-02..2026-12-06",
+   "last_run": "2026-12-02..2026-12-06",
+   "source": "session-run",
+   "status": "PASS"
+  },
+  "source/angular/101-zero-to-hero/phase-3-data-and-polish/10-styling-and-accessibility": {
+   "fingerprint": "3a08cf06f31cdb9e",
+   "first_passed": "2026-12-02..2026-12-06",
+   "last_run": "2026-12-02..2026-12-06",
+   "source": "session-run",
+   "status": "PASS"
+  },
+  "source/angular/101-zero-to-hero/phase-3-data-and-polish/11-pipes-and-lifecycle-basics": {
+   "fingerprint": "8eb307ca2a8470e0",
+   "first_passed": "2026-12-02..2026-12-06",
+   "last_run": "2026-12-02..2026-12-06",
+   "source": "session-run",
+   "status": "PASS"
+  },
+  "source/angular/101-zero-to-hero/phase-3-data-and-polish/12-project-task-list-app": {
+   "fingerprint": "e1c7ad1b37e1abef",
+   "first_passed": "2026-12-02..2026-12-06",
+   "last_run": "2026-12-02..2026-12-06",
+   "source": "session-run",
+   "status": "PASS"
+  },
+  "source/angular/201-hero-to-super-hero/phase-1-signals-and-state/01-signals-in-depth": {
+   "fingerprint": "ca41b22f32164bc9",
+   "first_passed": "2026-12-02..2026-12-06",
+   "last_run": "2026-12-02..2026-12-06",
+   "source": "session-run",
+   "status": "PASS"
+  },
+  "source/angular/201-hero-to-super-hero/phase-1-signals-and-state/02-rxjs-essentials-and-signal-interop": {
+   "fingerprint": "9525eaaddf14fa87",
+   "first_passed": "2026-12-02..2026-12-06",
+   "last_run": "2026-12-02..2026-12-06",
+   "source": "session-run",
+   "status": "PASS"
+  },
+  "source/angular/201-hero-to-super-hero/phase-1-signals-and-state/03-state-patterns-service-with-signals": {
+   "fingerprint": "88ddd02c35d879c6",
+   "first_passed": "2026-12-02..2026-12-06",
+   "last_run": "2026-12-02..2026-12-06",
+   "source": "session-run",
+   "status": "PASS"
+  },
+  "source/angular/201-hero-to-super-hero/phase-2-http-and-auth/04-http-interceptors-and-problem-json": {
+   "fingerprint": "ac087763959dbcb6",
+   "first_passed": "2026-12-02..2026-12-06",
+   "last_run": "2026-12-02..2026-12-06",
+   "source": "session-run",
+   "status": "PASS"
+  },
+  "source/angular/201-hero-to-super-hero/phase-2-http-and-auth/05-typed-api-client-from-openapi": {
+   "fingerprint": "fbb0bf37332d85d0",
+   "first_passed": "2026-12-02..2026-12-06",
+   "last_run": "2026-12-02..2026-12-06",
+   "source": "session-run",
+   "status": "PASS"
+  },
+  "source/angular/201-hero-to-super-hero/phase-2-http-and-auth/06-oidc-login-pkce-and-route-guards": {
+   "fingerprint": "a673d15857c2fafb",
+   "first_passed": "2026-12-02..2026-12-06",
+   "last_run": "2026-12-02..2026-12-06",
+   "source": "session-run",
+   "status": "PASS"
+  },
+  "source/angular/201-hero-to-super-hero/phase-3-architecture-and-quality/07-reactive-forms-and-validation": {
+   "fingerprint": "6446f6272bf335be",
+   "first_passed": "2026-12-02..2026-12-06",
+   "last_run": "2026-12-02..2026-12-06",
+   "source": "session-run",
+   "status": "PASS"
+  },
+  "source/angular/201-hero-to-super-hero/phase-3-architecture-and-quality/08-lazy-routes-resolvers-and-performance": {
+   "fingerprint": "41893c97005ffbc3",
+   "first_passed": "2026-12-02..2026-12-06",
+   "last_run": "2026-12-02..2026-12-06",
+   "source": "session-run",
+   "status": "PASS"
+  },
+  "source/angular/201-hero-to-super-hero/phase-3-architecture-and-quality/09-accessibility-and-i18n-basics": {
+   "fingerprint": "3ccac8fcf99a546f",
+   "first_passed": "2026-12-02..2026-12-06",
+   "last_run": "2026-12-02..2026-12-06",
+   "source": "session-run",
+   "status": "PASS"
+  },
+  "source/angular/201-hero-to-super-hero/phase-3-architecture-and-quality/10-project-task-board": {
+   "fingerprint": "c6a873c25eb3db0a",
+   "first_passed": "2026-12-02..2026-12-06",
+   "last_run": "2026-12-02..2026-12-06",
+   "source": "session-run",
+   "status": "PASS"
+  },
+  "source/authentik/101-zero-to-hero/phase-1-identity-with-authentik/01-authentik-zero-to-hero": {
+   "fingerprint": "34bc24c3520e27ef",
+   "first_passed": "2026-12-02..2026-12-06",
+   "last_run": "2026-12-02..2026-12-06",
+   "source": "session-run",
+   "status": "PASS"
+  },
+  "source/c/101-zero-to-hero/phase-1-foundations/01-hello-c": {
+   "fingerprint": "d82fa11fc8ac8aa0",
+   "first_passed": "2026-12-06T23:55:32",
+   "last_attempt": "2026-12-06T23:55:32",
+   "last_run": "2026-12-06T23:55:32",
+   "source": "verifier",
+   "status": "PASS"
+  },
+  "source/c/101-zero-to-hero/phase-1-foundations/02-types-printf-scanf": {
+   "fingerprint": "eed9a0463a5aeb97",
+   "first_passed": "2026-12-06T23:55:35",
+   "last_attempt": "2026-12-06T23:55:35",
+   "last_run": "2026-12-06T23:55:35",
+   "source": "verifier",
+   "status": "PASS"
+  },
+  "source/c/101-zero-to-hero/phase-1-foundations/03-making-decisions": {
+   "fingerprint": "20990f3e19073f18",
+   "first_passed": "2026-12-06T23:55:44",
+   "last_attempt": "2026-12-06T23:55:44",
+   "last_run": "2026-12-06T23:55:44",
+   "source": "verifier",
+   "status": "PASS"
+  },
+  "source/c/101-zero-to-hero/phase-1-foundations/04-loops": {
+   "fingerprint": "5e2549a7ddc314ff",
+   "first_passed": "2026-12-06T23:55:46",
+   "last_attempt": "2026-12-06T23:55:46",
+   "last_run": "2026-12-06T23:55:46",
+   "source": "verifier",
+   "status": "PASS"
+  },
+  "source/c/101-zero-to-hero/phase-2-building-blocks/05-functions": {
+   "fingerprint": "a583047a2f888be8",
+   "first_passed": "2026-12-06T23:56:03",
+   "last_attempt": "2026-12-06T23:56:03",
+   "last_run": "2026-12-06T23:56:03",
+   "source": "verifier",
+   "status": "PASS"
+  },
+  "source/c/101-zero-to-hero/phase-2-building-blocks/06-arrays-and-strings": {
+   "fingerprint": "2ac1625882643f91",
+   "first_passed": "2026-12-06T23:56:04",
+   "last_attempt": "2026-12-06T23:56:04",
+   "last_run": "2026-12-06T23:56:04",
+   "source": "verifier",
+   "status": "PASS"
+  },
+  "source/c/101-zero-to-hero/phase-2-building-blocks/07-pointers": {
+   "fingerprint": "51df25f1a5490df1",
+   "first_passed": "2026-12-06T23:56:06",
+   "last_attempt": "2026-12-06T23:56:06",
+   "last_run": "2026-12-06T23:56:06",
+   "source": "verifier",
+   "status": "PASS"
+  },
+  "source/c/101-zero-to-hero/phase-2-building-blocks/08-structs": {
+   "fingerprint": "86e03155e8423423",
+   "first_passed": "2026-12-06T23:56:07",
+   "last_attempt": "2026-12-06T23:56:07",
+   "last_run": "2026-12-06T23:56:07",
+   "source": "verifier",
+   "status": "PASS"
+  },
+  "source/c/101-zero-to-hero/phase-2-building-blocks/09-headers-and-multiple-files": {
+   "fingerprint": "4b02149e62256df2",
+   "first_passed": "2026-12-06T23:56:17",
+   "last_attempt": "2026-12-06T23:56:17",
+   "last_run": "2026-12-06T23:56:17",
+   "source": "verifier",
+   "status": "PASS"
+  },
+  "source/c/101-zero-to-hero/phase-3-real-programs/10-memory-and-bugs": {
+   "fingerprint": "cb29fb44640c794c",
+   "first_passed": "2026-12-06T23:56:19",
+   "last_attempt": "2026-12-06T23:56:19",
+   "last_run": "2026-12-06T23:56:19",
+   "source": "verifier",
+   "status": "PASS"
+  },
+  "source/c/101-zero-to-hero/phase-3-real-programs/11-files": {
+   "fingerprint": "46235ddc6d7653b9",
+   "first_passed": "2026-12-06T23:56:20",
+   "last_attempt": "2026-12-06T23:56:20",
+   "last_run": "2026-12-06T23:56:20",
+   "source": "verifier",
+   "status": "PASS"
+  },
+  "source/c/101-zero-to-hero/phase-3-real-programs/12-expense-tracker": {
+   "fingerprint": "eb03949e6d5c31fd",
+   "first_passed": "2026-12-06T23:56:22",
+   "last_attempt": "2026-12-06T23:56:22",
+   "last_run": "2026-12-06T23:56:22",
+   "source": "verifier",
+   "status": "PASS"
+  },
+  "source/c/201-hero-to-super-hero/phase-1-data-and-errors/01-dynamic-arrays-and-lists": {
+   "fingerprint": "1ee5dd7d5a6e7192",
+   "first_passed": "2026-12-06T23:56:24",
+   "last_attempt": "2026-12-06T23:57:41",
+   "last_run": "2026-12-06T23:57:41",
+   "source": "verifier",
+   "status": "PASS"
+  },
+  "source/c/201-hero-to-super-hero/phase-1-data-and-errors/02-hash-tables": {
+   "fingerprint": "4039fc404bd6f4b1",
+   "first_passed": "2026-12-06T23:56:34",
+   "last_attempt": "2026-12-06T23:57:43",
+   "last_run": "2026-12-06T23:57:43",
+   "source": "verifier",
+   "status": "PASS"
+  },
+  "source/c/201-hero-to-super-hero/phase-1-data-and-errors/03-error-handling-patterns": {
+   "fingerprint": "ad7e6d1ee86dc02b",
+   "first_passed": "2026-12-06T23:56:36",
+   "last_attempt": "2026-12-06T23:57:45",
+   "last_run": "2026-12-06T23:57:45",
+   "source": "verifier",
+   "status": "PASS"
+  },
+  "source/c/201-hero-to-super-hero/phase-2-safety-and-tools/04-modules-and-opaque-types": {
+   "fingerprint": "c223b614a4c4124c",
+   "first_passed": "2026-12-06T23:56:38",
+   "last_attempt": "2026-12-06T23:57:47",
+   "last_run": "2026-12-06T23:57:47",
+   "source": "verifier",
+   "status": "PASS"
+  },
+  "source/c/201-hero-to-super-hero/phase-2-safety-and-tools/05-undefined-behavior": {
+   "fingerprint": "2e521e80255b3a0e",
+   "first_passed": "2026-12-06T23:56:44",
+   "last_attempt": "2026-12-06T23:57:48",
+   "last_run": "2026-12-06T23:57:48",
+   "source": "verifier",
+   "status": "PASS"
+  },
+  "source/c/201-hero-to-super-hero/phase-2-safety-and-tools/06-sanitizers-and-valgrind": {
+   "fingerprint": "9d1bb3fa3cf9e1d2",
+   "first_passed": "2026-12-06T23:56:46",
+   "last_attempt": "2026-12-06T23:57:50",
+   "last_run": "2026-12-06T23:57:50",
+   "source": "verifier",
+   "status": "PASS"
+  },
+  "source/c/201-hero-to-super-hero/phase-2-safety-and-tools/07-unit-testing-with-a-tiny-harness": {
+   "fingerprint": "cb385d5930adbab4",
+   "first_passed": "2026-12-06T23:56:48",
+   "last_attempt": "2026-12-06T23:57:52",
+   "last_run": "2026-12-06T23:57:52",
+   "source": "verifier",
+   "status": "PASS"
+  },
+  "source/c/201-hero-to-super-hero/phase-2-safety-and-tools/08-static-analysis-and-warnings": {
+   "fingerprint": "2da70563c69bb206",
+   "first_passed": "2026-12-06T23:56:50",
+   "last_attempt": "2026-12-06T23:57:54",
+   "last_run": "2026-12-06T23:57:54",
+   "source": "verifier",
+   "status": "PASS"
+  },
+  "source/c/201-hero-to-super-hero/phase-3-desktop/09-file-formats": {
+   "fingerprint": "5d504c479902a532",
+   "first_passed": "2026-12-06T23:56:52",
+   "last_attempt": "2026-12-06T23:59:30",
+   "last_run": "2026-12-06T23:59:30",
+   "source": "verifier",
+   "status": "PASS"
+  },
+  "source/c/201-hero-to-super-hero/phase-3-desktop/10-window-and-event-loop-sdl3": {
+   "fingerprint": "f178a1f92cc2361c",
+   "first_passed": "2026-12-07T00:01:00",
+   "last_attempt": "2026-12-07T00:01:00",
+   "last_run": "2026-12-07T00:01:00",
+   "source": "verifier",
+   "status": "PASS"
+  },
+  "source/c/201-hero-to-super-hero/phase-3-desktop/11-project-dot-pad": {
+   "fingerprint": "221d9c77b59af58d",
+   "first_passed": "2026-12-07T00:01:10",
+   "last_attempt": "2026-12-07T00:01:10",
+   "last_run": "2026-12-07T00:01:10",
+   "source": "verifier",
+   "status": "PASS"
+  },
+  "source/cpp/101-zero-to-hero/phase-1-foundations/01-hello-cpp": {
+   "fingerprint": "3f9150023bb8133a",
+   "first_passed": "2026-12-06",
+   "last_attempt": "2026-12-06T23:57:09",
+   "last_run": "2026-12-06T23:57:09",
+   "source": "verifier",
+   "status": "PASS"
+  },
+  "source/cpp/101-zero-to-hero/phase-1-foundations/02-types-and-output": {
+   "fingerprint": "f0dbc5a384414956",
+   "first_passed": "2026-12-06",
+   "last_attempt": "2026-12-06T23:44:33",
+   "last_run": "2026-12-06T23:44:33",
+   "source": "verifier",
+   "status": "PASS"
+  },
+  "source/cpp/101-zero-to-hero/phase-1-foundations/03-input-and-decisions": {
+   "fingerprint": "bc05e38a36664042",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/cpp/101-zero-to-hero/phase-1-foundations/04-loops": {
+   "fingerprint": "ea0a5298fd4ff1e7",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/cpp/101-zero-to-hero/phase-2-building-blocks/05-functions-and-references": {
+   "fingerprint": "2f7841d96e8def1e",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/cpp/101-zero-to-hero/phase-2-building-blocks/06-strings-and-vectors": {
+   "fingerprint": "c00ba3dce8537081",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/cpp/101-zero-to-hero/phase-2-building-blocks/07-maps-and-algorithms": {
+   "fingerprint": "dc5145d3d07ce748",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/cpp/101-zero-to-hero/phase-2-building-blocks/08-pointers-and-references": {
+   "fingerprint": "29ccb55945f0c712",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/cpp/101-zero-to-hero/phase-3-real-programs/09-classes-and-raii": {
+   "fingerprint": "4c3b93dcad358374",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/cpp/101-zero-to-hero/phase-3-real-programs/10-smart-pointers": {
+   "fingerprint": "6d69fd3572eaa8d3",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/cpp/101-zero-to-hero/phase-3-real-programs/11-files-and-errors": {
+   "fingerprint": "1ac9d417d2f711a9",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/cpp/101-zero-to-hero/phase-3-real-programs/12-expense-tracker": {
+   "fingerprint": "d45a09d6e3358ad7",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/cpp/201-hero-to-super-hero/phase-1-modern-language/01-optional-variant-bindings": {
+   "fingerprint": "55b6c1c9bea748f6",
+   "first_passed": "2026-12-02..2026-12-06",
+   "last_run": "2026-12-02..2026-12-06",
+   "source": "session-run",
+   "status": "PASS"
+  },
+  "source/cpp/201-hero-to-super-hero/phase-1-modern-language/02-views-string-view-span": {
+   "fingerprint": "e1fe91e5403db550",
+   "first_passed": "2026-12-02..2026-12-06",
+   "last_run": "2026-12-02..2026-12-06",
+   "source": "session-run",
+   "status": "PASS"
+  },
+  "source/cpp/201-hero-to-super-hero/phase-1-modern-language/03-algorithms-and-ranges": {
+   "fingerprint": "79d4254377ad46e1",
+   "first_passed": "2026-12-02..2026-12-06",
+   "last_run": "2026-12-02..2026-12-06",
+   "source": "session-run",
+   "status": "PASS"
+  },
+  "source/cpp/201-hero-to-super-hero/phase-1-modern-language/04-templates-and-concepts": {
+   "fingerprint": "db55b0a6b84c2159",
+   "first_passed": "2026-12-02..2026-12-06",
+   "last_run": "2026-12-02..2026-12-06",
+   "source": "session-run",
+   "status": "PASS"
+  },
+  "source/cpp/201-hero-to-super-hero/phase-1-modern-language/05-move-semantics-and-smart-pointers": {
+   "fingerprint": "eb781e700bbc2282",
+   "first_passed": "2026-12-02..2026-12-06",
+   "last_run": "2026-12-02..2026-12-06",
+   "source": "session-run",
+   "status": "PASS"
+  },
+  "source/cpp/201-hero-to-super-hero/phase-2-tools-and-quality/06-errors-exceptions-and-expected": {
+   "fingerprint": "d65524d5c0e61efd",
+   "first_passed": "2026-12-02..2026-12-06",
+   "last_run": "2026-12-02..2026-12-06",
+   "source": "session-run",
+   "status": "PASS"
+  },
+  "source/cpp/201-hero-to-super-hero/phase-2-tools-and-quality/07-vcpkg-and-cmake-presets": {
+   "fingerprint": "bed021c4de7bcc7a",
+   "first_passed": "2026-12-02..2026-12-06",
+   "last_run": "2026-12-02..2026-12-06",
+   "source": "session-run",
+   "status": "PASS"
+  },
+  "source/cpp/201-hero-to-super-hero/phase-2-tools-and-quality/08-unit-tests-and-sanitizers": {
+   "fingerprint": "54d05faaf1d736d1",
+   "first_passed": "2026-12-02..2026-12-06",
+   "last_run": "2026-12-02..2026-12-06",
+   "source": "session-run",
+   "status": "PASS"
+  },
+  "source/cpp/201-hero-to-super-hero/phase-3-desktop-and-data/09-sqlite-from-cpp": {
+   "fingerprint": "9a1e08a86ada7a28",
+   "first_passed": "2026-12-02..2026-12-06",
+   "last_run": "2026-12-02..2026-12-06",
+   "source": "session-run",
+   "status": "PASS"
+  },
+  "source/cpp/201-hero-to-super-hero/phase-3-desktop-and-data/10-desktop-window-imgui": {
+   "fingerprint": "d45515011370b32f",
+   "first_passed": "2026-12-02..2026-12-06",
+   "last_run": "2026-12-02..2026-12-06",
+   "source": "session-run",
+   "status": "PASS"
+  },
+  "source/cpp/201-hero-to-super-hero/phase-3-desktop-and-data/11-project-pocket-notes": {
+   "fingerprint": "a286f56bfcc46b7b",
+   "first_passed": "2026-12-02..2026-12-06",
+   "last_run": "2026-12-02..2026-12-06",
+   "source": "session-run",
+   "status": "PASS"
+  },
+  "source/cpp/301-super-hero-to-legendary/phase-1-advanced-language/01-compile-time-programming": {
+   "fingerprint": "b2b09222a3fb4909",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/cpp/301-super-hero-to-legendary/phase-1-advanced-language/02-concepts-traits-and-crtp": {
+   "fingerprint": "74a50c80fd7b5b6b",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/cpp/301-super-hero-to-legendary/phase-1-advanced-language/03-coroutines": {
+   "fingerprint": "e3b90044dde142f7",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/cpp/301-super-hero-to-legendary/phase-2-concurrency-and-performance/04-threads-and-synchronisation": {
+   "fingerprint": "50ca09b2bb8ff5b1",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/cpp/301-super-hero-to-legendary/phase-2-concurrency-and-performance/05-atomics-and-the-memory-model": {
+   "fingerprint": "31b37d21a5ad9225",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/cpp/301-super-hero-to-legendary/phase-2-concurrency-and-performance/06-measure-first-performance": {
+   "fingerprint": "d20ec3f7437a9ba3",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/cpp/301-super-hero-to-legendary/phase-3-interop-and-production/07-c-abi-shared-libraries-and-plugins": {
+   "fingerprint": "9f8b3ec7c75fa010",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/cpp/301-super-hero-to-legendary/phase-3-interop-and-production/08-enforcement-hardening-and-fuzzing": {
+   "fingerprint": "762a9668f9ed8510",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/cpp/301-super-hero-to-legendary/phase-3-interop-and-production/09-packaging-and-the-production-review": {
+   "fingerprint": "bfe449923447aeac",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/csharp/101-zero-to-hero/phase-1-foundations/01-hello-csharp": {
+   "fingerprint": "40f4820e6bf95174",
+   "first_passed": "2026-11-23..2026-12-01",
+   "last_run": "2026-11-23..2026-12-01",
+   "source": "earlier-run",
+   "status": "PASS"
+  },
+  "source/csharp/101-zero-to-hero/phase-1-foundations/02-variables-and-types": {
+   "fingerprint": "2996824908dd5823",
+   "first_passed": "2026-11-23..2026-12-01",
+   "last_run": "2026-11-23..2026-12-01",
+   "source": "earlier-run",
+   "status": "PASS"
+  },
+  "source/csharp/101-zero-to-hero/phase-1-foundations/03-input-and-math": {
+   "fingerprint": "1bbe740e4c4a23ba",
+   "first_passed": "2026-11-23..2026-12-01",
+   "last_run": "2026-11-23..2026-12-01",
+   "source": "earlier-run",
+   "status": "PASS"
+  },
+  "source/csharp/101-zero-to-hero/phase-1-foundations/04-making-decisions": {
+   "fingerprint": "adbff274a6bf9a08",
+   "first_passed": "2026-11-23..2026-12-01",
+   "last_run": "2026-11-23..2026-12-01",
+   "source": "earlier-run",
+   "status": "PASS"
+  },
+  "source/csharp/101-zero-to-hero/phase-2-building-blocks/05-loops": {
+   "fingerprint": "184c5488fc88197f",
+   "first_passed": "2026-11-23..2026-12-01",
+   "last_run": "2026-11-23..2026-12-01",
+   "source": "earlier-run",
+   "status": "PASS"
+  },
+  "source/csharp/101-zero-to-hero/phase-2-building-blocks/06-methods": {
+   "fingerprint": "054ad95beba348d9",
+   "first_passed": "2026-11-23..2026-12-01",
+   "last_run": "2026-11-23..2026-12-01",
+   "source": "earlier-run",
+   "status": "PASS"
+  },
+  "source/csharp/101-zero-to-hero/phase-2-building-blocks/07-arrays-lists-and-dictionaries": {
+   "fingerprint": "efb1c98d797abb09",
+   "first_passed": "2026-11-23..2026-12-01",
+   "last_run": "2026-11-23..2026-12-01",
+   "source": "earlier-run",
+   "status": "PASS"
+  },
+  "source/csharp/101-zero-to-hero/phase-2-building-blocks/08-files": {
+   "fingerprint": "c75e444f3c535113",
+   "first_passed": "2026-11-23..2026-12-01",
+   "last_run": "2026-11-23..2026-12-01",
+   "source": "earlier-run",
+   "status": "PASS"
+  },
+  "source/csharp/101-zero-to-hero/phase-3-real-programs/09-handling-errors": {
+   "fingerprint": "2ee457bfe6b79b4f",
+   "first_passed": "2026-11-23..2026-12-01",
+   "last_run": "2026-11-23..2026-12-01",
+   "source": "earlier-run",
+   "status": "PASS"
+  },
+  "source/csharp/101-zero-to-hero/phase-3-real-programs/10-classes-and-objects": {
+   "fingerprint": "137167d760c8c60c",
+   "first_passed": "2026-11-23..2026-12-01",
+   "last_run": "2026-11-23..2026-12-01",
+   "source": "earlier-run",
+   "status": "PASS"
+  },
+  "source/csharp/101-zero-to-hero/phase-3-real-programs/11-null-safety-and-records": {
+   "fingerprint": "d6434719b88a0e34",
+   "first_passed": "2026-11-23..2026-12-01",
+   "last_run": "2026-11-23..2026-12-01",
+   "source": "earlier-run",
+   "status": "PASS"
+  },
+  "source/csharp/101-zero-to-hero/phase-3-real-programs/12-expense-tracker": {
+   "fingerprint": "82f766b0ee49e19c",
+   "first_passed": "2026-11-23..2026-12-01",
+   "last_run": "2026-11-23..2026-12-01",
+   "source": "earlier-run",
+   "status": "PASS"
+  },
+  "source/csharp/201-hero-to-super-hero/phase-1-core-skills/01-interfaces-inheritance-polymorphism": {
+   "fingerprint": "07b17a5b08ef6ba4",
+   "first_passed": "2026-12-02..2026-12-06",
+   "last_run": "2026-12-02..2026-12-06",
+   "source": "session-run",
+   "status": "PASS"
+  },
+  "source/csharp/201-hero-to-super-hero/phase-1-core-skills/02-generics-and-collections": {
+   "fingerprint": "dd3dfe6fbd6aa4e4",
+   "first_passed": "2026-12-02..2026-12-06",
+   "last_run": "2026-12-02..2026-12-06",
+   "source": "session-run",
+   "status": "PASS"
+  },
+  "source/csharp/201-hero-to-super-hero/phase-1-core-skills/03-linq": {
+   "fingerprint": "ad9a67a9d6afdc3a",
+   "first_passed": "2026-12-02..2026-12-06",
+   "last_run": "2026-12-02..2026-12-06",
+   "source": "session-run",
+   "status": "PASS"
+  },
+  "source/csharp/201-hero-to-super-hero/phase-1-core-skills/04-async-await-and-task": {
+   "fingerprint": "b49b8171129bbc67",
+   "first_passed": "2026-12-02..2026-12-06",
+   "last_run": "2026-12-02..2026-12-06",
+   "source": "session-run",
+   "status": "PASS"
+  },
+  "source/csharp/201-hero-to-super-hero/phase-2-web-apis/05-first-aspnet-core-api": {
+   "fingerprint": "f7fb96bcd4d1cec2",
+   "first_passed": "2026-12-02..2026-12-06",
+   "last_run": "2026-12-02..2026-12-06",
+   "source": "session-run",
+   "status": "PASS"
+  },
+  "source/csharp/201-hero-to-super-hero/phase-2-web-apis/06-dtos-validation-result-problemdetails": {
+   "fingerprint": "b0c3140c5d134117",
+   "first_passed": "2026-12-02..2026-12-06",
+   "last_run": "2026-12-02..2026-12-06",
+   "source": "session-run",
+   "status": "PASS"
+  },
+  "source/csharp/201-hero-to-super-hero/phase-2-web-apis/07-dependency-injection-and-options": {
+   "fingerprint": "ea8d51a29a16f214",
+   "first_passed": "2026-12-02..2026-12-06",
+   "last_run": "2026-12-02..2026-12-06",
+   "source": "session-run",
+   "status": "PASS"
+  },
+  "source/csharp/201-hero-to-super-hero/phase-3-data/08-ef-core-and-postgres": {
+   "fingerprint": "edfc5f6b23ab63a7",
+   "first_passed": "2026-12-02..2026-12-06",
+   "last_run": "2026-12-02..2026-12-06",
+   "source": "session-run",
+   "status": "PASS"
+  },
+  "source/csharp/201-hero-to-super-hero/phase-3-data/09-stored-procedures-and-raw-sql": {
+   "fingerprint": "e9c68310c4227d98",
+   "first_passed": "2026-12-02..2026-12-06",
+   "last_run": "2026-12-02..2026-12-06",
+   "source": "session-run",
+   "status": "PASS"
+  },
+  "source/csharp/201-hero-to-super-hero/phase-4-security-and-quality/10-jwt-authentication-and-authorization": {
+   "fingerprint": "ea59395b4f04998b",
+   "first_passed": "2026-12-02..2026-12-06",
+   "last_run": "2026-12-02..2026-12-06",
+   "source": "session-run",
+   "status": "PASS"
+  },
+  "source/csharp/201-hero-to-super-hero/phase-4-security-and-quality/11-testing-and-notes-api": {
+   "fingerprint": "b976d896bae6e905",
+   "first_passed": "2026-12-02..2026-12-06",
+   "last_run": "2026-12-02..2026-12-06",
+   "source": "session-run",
+   "status": "PASS"
+  },
+  "source/csharp/301-super-hero-to-legendary/phase-1-architecture/01-clean-architecture-and-vertical-slices": {
+   "fingerprint": "ffea9a45f86e64d3",
+   "first_passed": "2026-12-02..2026-12-06",
+   "last_run": "2026-12-02..2026-12-06",
+   "source": "session-run",
+   "status": "PASS"
+  },
+  "source/csharp/301-super-hero-to-legendary/phase-1-architecture/02-cqrs-without-ceremony": {
+   "fingerprint": "3b3bc724556b9206",
+   "first_passed": "2026-12-02..2026-12-06",
+   "last_run": "2026-12-02..2026-12-06",
+   "source": "session-run",
+   "status": "PASS"
+  },
+  "source/csharp/301-super-hero-to-legendary/phase-1-architecture/03-domain-driven-design-essentials": {
+   "fingerprint": "4d404a782840eb21",
+   "first_passed": "2026-12-02..2026-12-06",
+   "last_run": "2026-12-02..2026-12-06",
+   "source": "session-run",
+   "status": "PASS"
+  },
+  "source/csharp/301-super-hero-to-legendary/phase-2-performance/04-performance-fundamentals": {
+   "fingerprint": "82b77f981c308287",
+   "first_passed": "2026-12-02..2026-12-06",
+   "last_run": "2026-12-02..2026-12-06",
+   "source": "session-run",
+   "status": "PASS"
+  },
+  "source/csharp/301-super-hero-to-legendary/phase-2-performance/05-caching": {
+   "fingerprint": "b9fc82659134bd37",
+   "first_passed": "2026-12-02..2026-12-06",
+   "last_run": "2026-12-02..2026-12-06",
+   "source": "session-run",
+   "status": "PASS"
+  },
+  "source/csharp/301-super-hero-to-legendary/phase-3-resilience-and-messaging/06-resilience-with-polly": {
+   "fingerprint": "e348cc122492bf32",
+   "first_passed": "2026-12-02..2026-12-06",
+   "last_run": "2026-12-02..2026-12-06",
+   "source": "session-run",
+   "status": "PASS"
+  },
+  "source/csharp/301-super-hero-to-legendary/phase-3-resilience-and-messaging/07-background-services-outbox-and-sagas": {
+   "fingerprint": "7cf7b476e432dd08",
+   "first_passed": "2026-12-02..2026-12-06",
+   "last_run": "2026-12-02..2026-12-06",
+   "source": "session-run",
+   "status": "PASS"
+  },
+  "source/csharp/301-super-hero-to-legendary/phase-3-resilience-and-messaging/08-observability-with-opentelemetry": {
+   "fingerprint": "fc865d68413a61f6",
+   "first_passed": "2026-12-02..2026-12-06",
+   "last_run": "2026-12-02..2026-12-06",
+   "source": "session-run",
+   "status": "PASS"
+  },
+  "source/csharp/301-super-hero-to-legendary/phase-4-production/09-modular-monolith-to-microservices": {
+   "fingerprint": "5a782df2d960cbad",
+   "first_passed": "2026-12-02..2026-12-06",
+   "last_run": "2026-12-02..2026-12-06",
+   "source": "session-run",
+   "status": "PASS"
+  },
+  "source/csharp/301-super-hero-to-legendary/phase-4-production/10-native-aot-analyzers-and-production-readiness": {
+   "fingerprint": "1ee289cbe193a114",
+   "first_passed": "2026-12-02..2026-12-06",
+   "last_run": "2026-12-02..2026-12-06",
+   "source": "session-run",
+   "status": "PASS"
+  },
+  "source/databases/101-zero-to-hero/phase-1-first-queries/01-what-a-database-is": {
+   "fingerprint": "813c86c572abd2ca",
+   "first_passed": "2026-11-23..2026-12-01",
+   "last_run": "2026-11-23..2026-12-01",
+   "source": "earlier-run",
+   "status": "PASS"
+  },
+  "source/databases/101-zero-to-hero/phase-1-first-queries/02-connect-with-a-tool": {
+   "fingerprint": "bcf2d94a113d58ab",
+   "first_passed": "2026-11-23..2026-12-01",
+   "last_run": "2026-11-23..2026-12-01",
+   "source": "earlier-run",
+   "status": "PASS"
+  },
+  "source/databases/101-zero-to-hero/phase-1-first-queries/03-tables-and-data-types": {
+   "fingerprint": "ab6dd34a98b59b06",
+   "first_passed": "2026-11-23..2026-12-01",
+   "last_run": "2026-11-23..2026-12-01",
+   "source": "earlier-run",
+   "status": "PASS"
+  },
+  "source/databases/101-zero-to-hero/phase-1-first-queries/04-reading-data": {
+   "fingerprint": "dc728152dec57553",
+   "first_passed": "2026-11-23..2026-12-01",
+   "last_run": "2026-11-23..2026-12-01",
+   "source": "earlier-run",
+   "status": "PASS"
+  },
+  "source/databases/101-zero-to-hero/phase-2-shaping-data/05-changing-data": {
+   "fingerprint": "6248d6f1c9388d71",
+   "first_passed": "2026-11-23..2026-12-01",
+   "last_run": "2026-11-23..2026-12-01",
+   "source": "earlier-run",
+   "status": "PASS"
+  },
+  "source/databases/101-zero-to-hero/phase-2-shaping-data/06-keys-and-relationships": {
+   "fingerprint": "7d4165681049d6a8",
+   "first_passed": "2026-11-23..2026-12-01",
+   "last_run": "2026-11-23..2026-12-01",
+   "source": "earlier-run",
+   "status": "PASS"
+  },
+  "source/databases/101-zero-to-hero/phase-2-shaping-data/07-joining-tables": {
+   "fingerprint": "3808d98f578235b6",
+   "first_passed": "2026-11-23..2026-12-01",
+   "last_run": "2026-11-23..2026-12-01",
+   "source": "earlier-run",
+   "status": "PASS"
+  },
+  "source/databases/101-zero-to-hero/phase-2-shaping-data/08-summaries": {
+   "fingerprint": "c6b354c820699050",
+   "first_passed": "2026-11-23..2026-12-01",
+   "last_run": "2026-11-23..2026-12-01",
+   "source": "earlier-run",
+   "status": "PASS"
+  },
+  "source/databases/101-zero-to-hero/phase-3-designing/09-good-design": {
+   "fingerprint": "95469ae5f2bed8bb",
+   "first_passed": "2026-11-23..2026-12-01",
+   "last_run": "2026-11-23..2026-12-01",
+   "source": "earlier-run",
+   "status": "PASS"
+  },
+  "source/databases/101-zero-to-hero/phase-3-designing/10-transactions": {
+   "fingerprint": "7be77ea5e51fb317",
+   "first_passed": "2026-11-23..2026-12-01",
+   "last_run": "2026-11-23..2026-12-01",
+   "source": "earlier-run",
+   "status": "PASS"
+  },
+  "source/databases/101-zero-to-hero/phase-3-designing/11-indexes-and-explain": {
+   "fingerprint": "7a557523b236de7c",
+   "first_passed": "2026-11-23..2026-12-01",
+   "last_run": "2026-11-23..2026-12-01",
+   "source": "earlier-run",
+   "status": "PASS"
+  },
+  "source/databases/101-zero-to-hero/phase-3-designing/12-library-project": {
+   "fingerprint": "be9fc7ce686bb3eb",
+   "first_passed": "2026-11-23..2026-12-01",
+   "last_run": "2026-11-23..2026-12-01",
+   "source": "earlier-run",
+   "status": "PASS"
+  },
+  "source/databases/201-hero-to-super-hero/phase-1-schema-design/01-data-modeling-and-3nf": {
+   "fingerprint": "4c44d203a77f5a02",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/databases/201-hero-to-super-hero/phase-1-schema-design/02-constraints-domains-and-types": {
+   "fingerprint": "659b4458c151db70",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/databases/201-hero-to-super-hero/phase-1-schema-design/03-plain-sql-migrations": {
+   "fingerprint": "9a2b727a9aec8bd9",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/databases/201-hero-to-super-hero/phase-2-querying/04-ctes-and-recursive-queries": {
+   "fingerprint": "4c6bec1db9a91af3",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/databases/201-hero-to-super-hero/phase-2-querying/05-window-functions": {
+   "fingerprint": "ca853a23b76c7d08",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/databases/201-hero-to-super-hero/phase-2-querying/06-jsonb": {
+   "fingerprint": "ae53414c51315369",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/databases/201-hero-to-super-hero/phase-2-querying/07-indexes-and-explain": {
+   "fingerprint": "a9efe77d156c2a52",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/databases/201-hero-to-super-hero/phase-3-programmable-database/08-views-and-materialized-views": {
+   "fingerprint": "b45ee3a3b0761bb8",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/databases/201-hero-to-super-hero/phase-3-programmable-database/09-functions-and-procedures": {
+   "fingerprint": "ce138193ac05d8da",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/databases/201-hero-to-super-hero/phase-3-programmable-database/10-triggers-and-auditing": {
+   "fingerprint": "033d7995c8e256df",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/databases/201-hero-to-super-hero/phase-4-operations-and-security/11-roles-rls-backup-and-pooling": {
+   "fingerprint": "30c5245131ac1cbb",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/databases/301-super-hero-to-legendary/phase-1-performance/01-query-tuning-method": {
+   "fingerprint": "ad398d04c4295179",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/databases/301-super-hero-to-legendary/phase-1-performance/02-statistics-vacuum-and-bloat": {
+   "fingerprint": "d5b0357b1c0faeb0",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/databases/301-super-hero-to-legendary/phase-1-performance/03-partitioning": {
+   "fingerprint": "8f328c98da4c1159",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/databases/301-super-hero-to-legendary/phase-2-concurrency-and-integrity/04-transactions-isolation-and-locking": {
+   "fingerprint": "0eac7f2479564d4b",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/databases/301-super-hero-to-legendary/phase-2-concurrency-and-integrity/05-connection-pooling": {
+   "fingerprint": "65ba093aec149170",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/databases/301-super-hero-to-legendary/phase-3-security-and-multitenancy/06-row-level-security-in-depth": {
+   "fingerprint": "3110815a0351ee42",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/databases/301-super-hero-to-legendary/phase-3-security-and-multitenancy/07-multi-tenant-designs": {
+   "fingerprint": "55da8e25b963e8d3",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/databases/301-super-hero-to-legendary/phase-4-scale-and-operations/08-replication-and-high-availability": {
+   "fingerprint": "8a576d7ee030da18",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/databases/301-super-hero-to-legendary/phase-4-scale-and-operations/09-pgvector-and-search": {
+   "fingerprint": "188127d16f2ba2ef",
+   "first_passed": "2026-12-06",
+   "last_attempt": "2026-12-07T18:29:51",
+   "last_run": "2026-12-07T18:29:51",
+   "source": "verifier",
+   "status": "PASS"
+  },
+  "source/databases/301-super-hero-to-legendary/phase-4-scale-and-operations/10-other-engines-and-readiness": {
+   "fingerprint": "6d441ca4746448e9",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/design/101-zero-to-hero/phase-1-thinking-in-systems/01-what-architecture-is": {
+   "fingerprint": "c85678f1d2f4ea28",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/design/101-zero-to-hero/phase-1-thinking-in-systems/02-client-server-request-journey": {
+   "fingerprint": "be0f137af6e1d4de",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/design/101-zero-to-hero/phase-1-thinking-in-systems/03-layers-and-responsibilities": {
+   "fingerprint": "5f6afe3d86b3e2f4",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/design/101-zero-to-hero/phase-1-thinking-in-systems/04-data-and-storage": {
+   "fingerprint": "208314829c181e55",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/design/101-zero-to-hero/phase-2-diagram-toolkit/05-mermaid-in-depth": {
+   "fingerprint": "e3e5212f6db7aa1d",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/design/101-zero-to-hero/phase-2-diagram-toolkit/06-c4-context-and-containers": {
+   "fingerprint": "51e9e4f01e20736a",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/design/101-zero-to-hero/phase-2-diagram-toolkit/07-drawio-editable-diagrams": {
+   "fingerprint": "f291c369d8b1f488",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/design/101-zero-to-hero/phase-3-solid/08-why-design-matters": {
+   "fingerprint": "c6e320c20cad7c01",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/design/101-zero-to-hero/phase-3-solid/09-single-responsibility": {
+   "fingerprint": "89cdd144a3e32e05",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/design/101-zero-to-hero/phase-3-solid/10-open-closed": {
+   "fingerprint": "3b05e2c79e138e16",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/design/101-zero-to-hero/phase-3-solid/11-liskov-substitution": {
+   "fingerprint": "d1be04ce2d000079",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/design/101-zero-to-hero/phase-3-solid/12-interface-segregation": {
+   "fingerprint": "a8e3152caee362ee",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/design/101-zero-to-hero/phase-3-solid/13-dependency-inversion": {
+   "fingerprint": "0c8a3dd45ddf9542",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/design/101-zero-to-hero/phase-4-everyday-principles/14-dry-kiss-yagni": {
+   "fingerprint": "b9bcc0df5c858f72",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/design/101-zero-to-hero/phase-4-everyday-principles/15-composition-over-inheritance": {
+   "fingerprint": "3c8b5ca053484049",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/design/101-zero-to-hero/phase-4-everyday-principles/16-class-diagrams-and-review": {
+   "fingerprint": "8c07c64f4c36af89",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/design/101-zero-to-hero/phase-5-documenting-decisions/17-architecture-decision-records": {
+   "fingerprint": "f062db087f4a9b74",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/design/101-zero-to-hero/phase-5-documenting-decisions/18-quality-attributes-and-trade-offs": {
+   "fingerprint": "f12540d6d2a175e2",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/design/101-zero-to-hero/phase-5-documenting-decisions/19-document-a-system": {
+   "fingerprint": "c55d538d2dcfc428",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/design/201-hero-to-super-hero/phase-1-creational/01-factory-method-and-abstract-factory": {
+   "fingerprint": "bbb465edb07de8ae",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/design/201-hero-to-super-hero/phase-1-creational/02-builder-and-prototype": {
+   "fingerprint": "848ff9c0c5276aad",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/design/201-hero-to-super-hero/phase-1-creational/03-singleton-and-dependency-injection": {
+   "fingerprint": "d4b0ed0617bcb47d",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/design/201-hero-to-super-hero/phase-2-structural/04-adapter-and-facade": {
+   "fingerprint": "2bb1d632dce04608",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/design/201-hero-to-super-hero/phase-2-structural/05-decorator-and-proxy": {
+   "fingerprint": "c8a19c85d9b4a97c",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/design/201-hero-to-super-hero/phase-2-structural/06-composite-and-flyweight": {
+   "fingerprint": "8d8f27cbb5124d39",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/design/201-hero-to-super-hero/phase-2-structural/07-bridge": {
+   "fingerprint": "aa4f59131d475947",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/design/201-hero-to-super-hero/phase-3-behavioral/08-strategy-and-state": {
+   "fingerprint": "4e59c6be4d5a95fd",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/design/201-hero-to-super-hero/phase-3-behavioral/09-observer-and-mediator": {
+   "fingerprint": "7ae5e8068863ef89",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/design/201-hero-to-super-hero/phase-3-behavioral/10-command-and-memento": {
+   "fingerprint": "1fb4352da89293e6",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/design/201-hero-to-super-hero/phase-3-behavioral/11-iterator-template-method-visitor-chain": {
+   "fingerprint": "3997ed7646ea460e",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/design/201-hero-to-super-hero/phase-4-choosing-patterns/12-choosing-combining-refactoring": {
+   "fingerprint": "657afbaf4ee47ffc",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/design/201-hero-to-super-hero/phase-5-diagram-depth/13-sequence-diagrams-real-flows": {
+   "fingerprint": "73356b50e8653a28",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/design/201-hero-to-super-hero/phase-5-diagram-depth/14-er-and-data-flow-diagrams": {
+   "fingerprint": "4c410daed6c21b33",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/design/201-hero-to-super-hero/phase-5-diagram-depth/15-deployment-and-network-diagrams": {
+   "fingerprint": "ef7d8adf85229cc1",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/design/201-hero-to-super-hero/phase-6-design-choices/16-rest-events-grpc": {
+   "fingerprint": "82bab5ba84c49f0e",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/design/201-hero-to-super-hero/phase-6-design-choices/17-caching-and-cdns": {
+   "fingerprint": "2c1c5323b08a3e72",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/design/201-hero-to-super-hero/phase-6-design-choices/18-queues-streams-async-work": {
+   "fingerprint": "6a72d5ebda9ca7b7",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/design/201-hero-to-super-hero/phase-6-design-choices/19-authn-authz-architecture": {
+   "fingerprint": "2a5dab45d650664e",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/design/201-hero-to-super-hero/phase-7-documenting-and-reviewing/20-arc42-docs-as-code": {
+   "fingerprint": "f7508ea0215c44bb",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/design/201-hero-to-super-hero/phase-7-documenting-and-reviewing/21-quality-scenarios-and-risks": {
+   "fingerprint": "67108e05c427513a",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/design/201-hero-to-super-hero/phase-7-documenting-and-reviewing/22-project-architecture-package": {
+   "fingerprint": "ad3ef4254792de5e",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/design/301-super-hero-to-legendary/phase-1-application-patterns/01-di-containers-and-composition-roots": {
+   "fingerprint": "111b606ab32016ec",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/design/301-super-hero-to-legendary/phase-1-application-patterns/02-repository-and-unit-of-work": {
+   "fingerprint": "096f566692e12b74",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/design/301-super-hero-to-legendary/phase-1-application-patterns/03-specification-and-query-object": {
+   "fingerprint": "2e5f27b5134f02b2",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/design/301-super-hero-to-legendary/phase-1-application-patterns/04-cqrs-and-the-mediator": {
+   "fingerprint": "9b56dda3ad33e10f",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/design/301-super-hero-to-legendary/phase-1-application-patterns/05-domain-events-outbox-and-saga": {
+   "fingerprint": "b78a21cd2282b8de",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/design/301-super-hero-to-legendary/phase-2-smells-and-refactoring/06-code-smells-catalog": {
+   "fingerprint": "31fbf816cd861e3f",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/design/301-super-hero-to-legendary/phase-2-smells-and-refactoring/07-refactoring-moves-with-tests": {
+   "fingerprint": "76e8881e85b3a1ad",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/design/301-super-hero-to-legendary/phase-2-smells-and-refactoring/08-anti-patterns-before-and-after": {
+   "fingerprint": "5fc9b74229c705d7",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/design/301-super-hero-to-legendary/phase-3-judgement/09-choosing-patterns-in-one-service": {
+   "fingerprint": "7b46fe18bf2aec84",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/design/301-super-hero-to-legendary/phase-3-judgement/10-architecture-level-patterns-and-design-review": {
+   "fingerprint": "f134b635564973b8",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/design/301-super-hero-to-legendary/phase-4-scale/11-scaling-to-millions": {
+   "fingerprint": "91947a406c3908ac",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/design/301-super-hero-to-legendary/phase-4-scale/12-consistency-cap-pacelc": {
+   "fingerprint": "babb314d72909041",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/design/301-super-hero-to-legendary/phase-4-scale/13-events-outbox-saga": {
+   "fingerprint": "21ba562896b095e0",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/design/301-super-hero-to-legendary/phase-5-resilience-and-operations/14-failure-modes-resilience": {
+   "fingerprint": "c2e3f4c439f7508c",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/design/301-super-hero-to-legendary/phase-5-resilience-and-operations/15-observability-slos": {
+   "fingerprint": "537c2475d58f73df",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/design/301-super-hero-to-legendary/phase-5-resilience-and-operations/16-security-architecture": {
+   "fingerprint": "e35f084396dc81bf",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/design/301-super-hero-to-legendary/phase-6-evolution/17-monolith-to-microservices": {
+   "fingerprint": "196a7b868104043c",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/design/301-super-hero-to-legendary/phase-6-evolution/18-cost-capacity-performance": {
+   "fingerprint": "804153b296e0d6b3",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/design/301-super-hero-to-legendary/phase-6-evolution/19-capstone-review": {
+   "fingerprint": "1a97114463301093",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/docker/101-zero-to-hero/phase-1-containers/01-what-is-a-container": {
+   "fingerprint": "8e4febb1c1cbc61c",
+   "first_passed": "2026-11-23..2026-12-01",
+   "last_run": "2026-11-23..2026-12-01",
+   "source": "earlier-run",
+   "status": "PASS"
+  },
+  "source/docker/101-zero-to-hero/phase-1-containers/02-images-and-containers": {
+   "fingerprint": "e648fcba63925269",
+   "first_passed": "2026-11-23..2026-12-01",
+   "last_run": "2026-11-23..2026-12-01",
+   "source": "earlier-run",
+   "status": "PASS"
+  },
+  "source/docker/101-zero-to-hero/phase-1-containers/03-your-first-dockerfile": {
+   "fingerprint": "f0aa487a64f8b2b6",
+   "first_passed": "2026-11-23..2026-12-01",
+   "last_run": "2026-11-23..2026-12-01",
+   "source": "earlier-run",
+   "status": "PASS"
+  },
+  "source/docker/101-zero-to-hero/phase-1-containers/04-data-that-survives": {
+   "fingerprint": "fe80b7de479d9df7",
+   "first_passed": "2026-11-23..2026-12-01",
+   "last_run": "2026-11-23..2026-12-01",
+   "source": "earlier-run",
+   "status": "PASS"
+  },
+  "source/docker/101-zero-to-hero/phase-2-compose/05-environment-and-secrets": {
+   "fingerprint": "044206036da04474",
+   "first_passed": "2026-11-23..2026-12-01",
+   "last_run": "2026-11-23..2026-12-01",
+   "source": "earlier-run",
+   "status": "PASS"
+  },
+  "source/docker/101-zero-to-hero/phase-2-compose/06-networks-and-compose": {
+   "fingerprint": "4b647c37ca6f70d0",
+   "first_passed": "2026-11-23..2026-12-01",
+   "last_run": "2026-11-23..2026-12-01",
+   "source": "earlier-run",
+   "status": "PASS"
+  },
+  "source/docker/101-zero-to-hero/phase-2-compose/07-healthchecks-and-cleanup": {
+   "fingerprint": "acd9dd75921941eb",
+   "first_passed": "2026-11-23..2026-12-01",
+   "last_run": "2026-11-23..2026-12-01",
+   "source": "earlier-run",
+   "status": "PASS"
+  },
+  "source/docker/101-zero-to-hero/phase-2-compose/08-two-service-project": {
+   "fingerprint": "1463df73d42ec5ae",
+   "first_passed": "2026-11-23..2026-12-01",
+   "last_run": "2026-11-23..2026-12-01",
+   "source": "earlier-run",
+   "status": "PASS"
+  },
+  "source/docker/201-hero-to-super-hero/phase-1-better-images/01-multi-stage-builds": {
+   "fingerprint": "102bacfed9e5efa8",
+   "first_passed": "2026-12-02..2026-12-06",
+   "last_run": "2026-12-02..2026-12-06",
+   "source": "session-run",
+   "status": "PASS"
+  },
+  "source/docker/201-hero-to-super-hero/phase-1-better-images/02-build-cache-and-buildkit": {
+   "fingerprint": "eeddd8ecc9ec3f80",
+   "first_passed": "2026-12-02..2026-12-06",
+   "last_run": "2026-12-02..2026-12-06",
+   "source": "session-run",
+   "status": "PASS"
+  },
+  "source/docker/201-hero-to-super-hero/phase-1-better-images/03-non-root-and-hardening": {
+   "fingerprint": "cc02c8c636762072",
+   "first_passed": "2026-12-02..2026-12-06",
+   "last_run": "2026-12-02..2026-12-06",
+   "source": "session-run",
+   "status": "PASS"
+  },
+  "source/docker/201-hero-to-super-hero/phase-1-better-images/04-scanning-and-supply-chain": {
+   "fingerprint": "cbf6f0a212dc379a",
+   "first_passed": "2026-12-02..2026-12-06",
+   "last_run": "2026-12-02..2026-12-06",
+   "source": "session-run",
+   "status": "PASS"
+  },
+  "source/docker/201-hero-to-super-hero/phase-2-compose-in-depth/05-profiles-overrides-extensions": {
+   "fingerprint": "b78fe8e1c59b6934",
+   "first_passed": "2026-12-02..2026-12-06",
+   "last_run": "2026-12-02..2026-12-06",
+   "source": "session-run",
+   "status": "PASS"
+  },
+  "source/docker/201-hero-to-super-hero/phase-2-compose-in-depth/06-secrets-and-configs": {
+   "fingerprint": "c28e8aacf2c54f9c",
+   "first_passed": "2026-12-02..2026-12-06",
+   "last_run": "2026-12-02..2026-12-06",
+   "source": "session-run",
+   "status": "PASS"
+  },
+  "source/docker/201-hero-to-super-hero/phase-2-compose-in-depth/07-networking-and-limits": {
+   "fingerprint": "3098f83d641abcdc",
+   "first_passed": "2026-12-02..2026-12-06",
+   "last_run": "2026-12-02..2026-12-06",
+   "source": "session-run",
+   "status": "PASS"
+  },
+  "source/docker/201-hero-to-super-hero/phase-3-workflows/08-dev-containers": {
+   "fingerprint": "070d2d208408c409",
+   "first_passed": "2026-12-02..2026-12-06",
+   "last_run": "2026-12-02..2026-12-06",
+   "source": "session-run",
+   "status": "PASS"
+  },
+  "source/docker/201-hero-to-super-hero/phase-3-workflows/09-ci-with-github-actions": {
+   "fingerprint": "0584eb348c044b24",
+   "first_passed": "2026-12-02..2026-12-06",
+   "last_run": "2026-12-02..2026-12-06",
+   "source": "session-run",
+   "status": "PASS"
+  },
+  "source/docker/201-hero-to-super-hero/phase-3-workflows/10-backups-and-upgrades": {
+   "fingerprint": "ede7e3c7f1c14106",
+   "first_passed": "2026-12-02..2026-12-06",
+   "last_run": "2026-12-02..2026-12-06",
+   "source": "session-run",
+   "status": "PASS"
+  },
+  "source/docker/301-super-hero-to-legendary/phase-1-secure-supply-chain/01-threat-model-for-containers": {
+   "fingerprint": "9441e4f9c64d4687",
+   "first_passed": "2026-12-02..2026-12-06",
+   "last_run": "2026-12-02..2026-12-06",
+   "source": "session-run",
+   "status": "PASS"
+  },
+  "source/docker/301-super-hero-to-legendary/phase-1-secure-supply-chain/02-image-provenance-sbom-and-signing": {
+   "fingerprint": "64a47efe40a37131",
+   "first_passed": "2026-12-02..2026-12-06",
+   "last_run": "2026-12-02..2026-12-06",
+   "source": "session-run",
+   "status": "PASS"
+  },
+  "source/docker/301-super-hero-to-legendary/phase-1-secure-supply-chain/03-runtime-hardening": {
+   "fingerprint": "c32a887846dd3224",
+   "first_passed": "2026-12-02..2026-12-06",
+   "last_run": "2026-12-02..2026-12-06",
+   "source": "session-run",
+   "status": "PASS"
+  },
+  "source/docker/301-super-hero-to-legendary/phase-2-registries-and-orchestration/04-registries-and-promotion-pipelines": {
+   "fingerprint": "a43b236315016c29",
+   "first_passed": "2026-12-02..2026-12-06",
+   "last_run": "2026-12-02..2026-12-06",
+   "source": "session-run",
+   "status": "PASS"
+  },
+  "source/docker/301-super-hero-to-legendary/phase-2-registries-and-orchestration/05-from-compose-to-kubernetes": {
+   "fingerprint": "2ff93668828895f2",
+   "first_passed": "2026-12-02..2026-12-06",
+   "last_run": "2026-12-02..2026-12-06",
+   "source": "session-run",
+   "status": "PASS"
+  },
+  "source/docker/301-super-hero-to-legendary/phase-2-registries-and-orchestration/06-helm-kustomize-and-rollouts": {
+   "fingerprint": "3a72b7a35250e4c9",
+   "first_passed": "2026-12-02..2026-12-06",
+   "last_run": "2026-12-02..2026-12-06",
+   "source": "session-run",
+   "status": "PASS"
+  },
+  "source/docker/301-super-hero-to-legendary/phase-3-operations/07-observability-for-containers": {
+   "fingerprint": "e964688fffe6f229",
+   "first_passed": "2026-12-02..2026-12-06",
+   "last_run": "2026-12-02..2026-12-06",
+   "source": "session-run",
+   "status": "PASS"
+  },
+  "source/docker/301-super-hero-to-legendary/phase-3-operations/08-resources-autoscaling-and-cost": {
+   "fingerprint": "f8579ce0027ff6a6",
+   "first_passed": "2026-12-02..2026-12-06",
+   "last_run": "2026-12-02..2026-12-06",
+   "source": "session-run",
+   "status": "PASS"
+  },
+  "source/docker/301-super-hero-to-legendary/phase-3-operations/09-production-readiness": {
+   "fingerprint": "6a8c4ce7796dcfa5",
+   "first_passed": "2026-12-02..2026-12-06",
+   "last_run": "2026-12-02..2026-12-06",
+   "source": "session-run",
+   "status": "PASS"
+  },
+  "source/flutter/101-zero-to-hero/phase-1-first-app/01-install-and-first-app": {
+   "fingerprint": "258b594b664dcccb",
+   "first_passed": "2026-12-02..2026-12-06",
+   "last_run": "2026-12-02..2026-12-06",
+   "source": "session-run",
+   "status": "PASS"
+  },
+  "source/flutter/101-zero-to-hero/phase-1-first-app/02-dart-basics": {
+   "fingerprint": "7983faa6d438f08a",
+   "first_passed": "2026-12-02..2026-12-06",
+   "last_run": "2026-12-02..2026-12-06",
+   "source": "session-run",
+   "status": "PASS"
+  },
+  "source/flutter/101-zero-to-hero/phase-1-first-app/03-dart-collections-classes-async": {
+   "fingerprint": "961a8f8cde165ef8",
+   "first_passed": "2026-12-02..2026-12-06",
+   "last_run": "2026-12-02..2026-12-06",
+   "source": "session-run",
+   "status": "PASS"
+  },
+  "source/flutter/101-zero-to-hero/phase-1-first-app/04-widgets-and-layout": {
+   "fingerprint": "3297502177793319",
+   "first_passed": "2026-12-02..2026-12-06",
+   "last_run": "2026-12-02..2026-12-06",
+   "source": "session-run",
+   "status": "PASS"
+  },
+  "source/flutter/101-zero-to-hero/phase-2-building/05-state-and-setstate": {
+   "fingerprint": "f6fd3ba927061d73",
+   "first_passed": "2026-12-02..2026-12-06",
+   "last_run": "2026-12-02..2026-12-06",
+   "source": "session-run",
+   "status": "PASS"
+  },
+  "source/flutter/101-zero-to-hero/phase-2-building/06-lists-forms-and-input": {
+   "fingerprint": "020cbb047732a1c4",
+   "first_passed": "2026-12-02..2026-12-06",
+   "last_run": "2026-12-02..2026-12-06",
+   "source": "session-run",
+   "status": "PASS"
+  },
+  "source/flutter/101-zero-to-hero/phase-2-building/07-navigation": {
+   "fingerprint": "5f6b41138944e279",
+   "first_passed": "2026-12-02..2026-12-06",
+   "last_run": "2026-12-02..2026-12-06",
+   "source": "session-run",
+   "status": "PASS"
+  },
+  "source/flutter/101-zero-to-hero/phase-2-building/08-theming-and-assets": {
+   "fingerprint": "a395a8f5fd54c546",
+   "first_passed": "2026-12-02..2026-12-06",
+   "last_run": "2026-12-02..2026-12-06",
+   "source": "session-run",
+   "status": "PASS"
+  },
+  "source/flutter/101-zero-to-hero/phase-3-data-and-polish/09-http-and-json": {
+   "fingerprint": "e715b62055408d24",
+   "first_passed": "2026-12-02..2026-12-06",
+   "last_run": "2026-12-02..2026-12-06",
+   "source": "session-run",
+   "status": "PASS"
+  },
+  "source/flutter/101-zero-to-hero/phase-3-data-and-polish/10-local-storage": {
+   "fingerprint": "54344dbededdbf1b",
+   "first_passed": "2026-12-02..2026-12-06",
+   "last_run": "2026-12-02..2026-12-06",
+   "source": "session-run",
+   "status": "PASS"
+  },
+  "source/flutter/101-zero-to-hero/phase-3-data-and-polish/11-accessibility-and-adaptive-layout": {
+   "fingerprint": "ac0616689212eec7",
+   "first_passed": "2026-12-02..2026-12-06",
+   "last_run": "2026-12-02..2026-12-06",
+   "source": "session-run",
+   "status": "PASS"
+  },
+  "source/flutter/101-zero-to-hero/phase-3-data-and-polish/12-project-task-list": {
+   "fingerprint": "30a18c6336527c37",
+   "first_passed": "2026-12-02..2026-12-06",
+   "last_run": "2026-12-02..2026-12-06",
+   "source": "session-run",
+   "status": "PASS"
+  },
+  "source/flutter/201-hero-to-super-hero/phase-1-architecture-and-state/01-feature-first-and-mvvm": {
+   "fingerprint": "19fa283217d12080",
+   "first_passed": "2026-12-02..2026-12-06",
+   "last_run": "2026-12-02..2026-12-06",
+   "source": "session-run",
+   "status": "PASS"
+  },
+  "source/flutter/201-hero-to-super-hero/phase-1-architecture-and-state/02-state-with-riverpod": {
+   "fingerprint": "0222f8b0181827f6",
+   "first_passed": "2026-12-02..2026-12-06",
+   "last_run": "2026-12-02..2026-12-06",
+   "source": "session-run",
+   "status": "PASS"
+  },
+  "source/flutter/201-hero-to-super-hero/phase-1-architecture-and-state/03-navigation-with-go-router": {
+   "fingerprint": "1cf7260bf39b795a",
+   "first_passed": "2026-12-02..2026-12-06",
+   "last_run": "2026-12-02..2026-12-06",
+   "source": "session-run",
+   "status": "PASS"
+  },
+  "source/flutter/201-hero-to-super-hero/phase-2-network-and-auth/04-generated-api-client": {
+   "fingerprint": "f95302a46e27eb89",
+   "first_passed": "2026-12-02..2026-12-06",
+   "last_run": "2026-12-02..2026-12-06",
+   "source": "session-run",
+   "status": "PASS"
+  },
+  "source/flutter/201-hero-to-super-hero/phase-2-network-and-auth/05-errors-and-problem-details": {
+   "fingerprint": "3e46e31b5ecc0b54",
+   "first_passed": "2026-12-02..2026-12-06",
+   "last_run": "2026-12-02..2026-12-06",
+   "source": "session-run",
+   "status": "PASS"
+  },
+  "source/flutter/201-hero-to-super-hero/phase-2-network-and-auth/06-oidc-pkce-login": {
+   "fingerprint": "95debc3fd75e9cb3",
+   "first_passed": "2026-12-02..2026-12-06",
+   "last_run": "2026-12-02..2026-12-06",
+   "source": "session-run",
+   "status": "PASS"
+  },
+  "source/flutter/201-hero-to-super-hero/phase-3-offline-and-quality/07-local-database": {
+   "fingerprint": "0dde8efe248c08bd",
+   "first_passed": "2026-12-02..2026-12-06",
+   "last_run": "2026-12-02..2026-12-06",
+   "source": "session-run",
+   "status": "PASS"
+  },
+  "source/flutter/201-hero-to-super-hero/phase-3-offline-and-quality/08-offline-cache-and-sync-queue": {
+   "fingerprint": "686c3a084e6b5613",
+   "first_passed": "2026-12-02..2026-12-06",
+   "last_run": "2026-12-02..2026-12-06",
+   "source": "session-run",
+   "status": "PASS"
+  },
+  "source/flutter/201-hero-to-super-hero/phase-3-offline-and-quality/09-accessibility-and-performance": {
+   "fingerprint": "902c27c636b5b7c8",
+   "first_passed": "2026-12-02..2026-12-06",
+   "last_run": "2026-12-02..2026-12-06",
+   "source": "session-run",
+   "status": "PASS"
+  },
+  "source/flutter/201-hero-to-super-hero/phase-3-offline-and-quality/10-project-task-app": {
+   "fingerprint": "b2e19a76aaa78810",
+   "first_passed": "2026-12-02..2026-12-06",
+   "last_run": "2026-12-02..2026-12-06",
+   "source": "session-run",
+   "status": "PASS"
+  },
+  "source/go/101-zero-to-hero/phase-1-foundations/01-hello-go": {
+   "fingerprint": "6929720dd0e8892d",
+   "first_passed": "2026-11-23..2026-12-01",
+   "last_run": "2026-11-23..2026-12-01",
+   "source": "earlier-run",
+   "status": "PASS"
+  },
+  "source/go/101-zero-to-hero/phase-1-foundations/02-variables-and-types": {
+   "fingerprint": "2378e571951dedf1",
+   "first_passed": "2026-11-23..2026-12-01",
+   "last_run": "2026-11-23..2026-12-01",
+   "source": "earlier-run",
+   "status": "PASS"
+  },
+  "source/go/101-zero-to-hero/phase-1-foundations/03-input-and-math": {
+   "fingerprint": "8b130f7d1f21b4f1",
+   "first_passed": "2026-11-23..2026-12-01",
+   "last_run": "2026-11-23..2026-12-01",
+   "source": "earlier-run",
+   "status": "PASS"
+  },
+  "source/go/101-zero-to-hero/phase-1-foundations/04-making-decisions": {
+   "fingerprint": "0507ecf7b4cc5cd3",
+   "first_passed": "2026-11-23..2026-12-01",
+   "last_run": "2026-11-23..2026-12-01",
+   "source": "earlier-run",
+   "status": "PASS"
+  },
+  "source/go/101-zero-to-hero/phase-2-building-blocks/05-loops": {
+   "fingerprint": "a2541d533329ee86",
+   "first_passed": "2026-11-23..2026-12-01",
+   "last_run": "2026-11-23..2026-12-01",
+   "source": "earlier-run",
+   "status": "PASS"
+  },
+  "source/go/101-zero-to-hero/phase-2-building-blocks/06-functions": {
+   "fingerprint": "73cbab6fd3f294fa",
+   "first_passed": "2026-11-23..2026-12-01",
+   "last_run": "2026-11-23..2026-12-01",
+   "source": "earlier-run",
+   "status": "PASS"
+  },
+  "source/go/101-zero-to-hero/phase-2-building-blocks/07-slices-and-maps": {
+   "fingerprint": "285a907a69c47ae2",
+   "first_passed": "2026-11-23..2026-12-01",
+   "last_run": "2026-11-23..2026-12-01",
+   "source": "earlier-run",
+   "status": "PASS"
+  },
+  "source/go/101-zero-to-hero/phase-2-building-blocks/08-files": {
+   "fingerprint": "30bd5695ab1c09cc",
+   "first_passed": "2026-11-23..2026-12-01",
+   "last_run": "2026-11-23..2026-12-01",
+   "source": "earlier-run",
+   "status": "PASS"
+  },
+  "source/go/101-zero-to-hero/phase-3-real-programs/09-errors": {
+   "fingerprint": "f81638edbb40964c",
+   "first_passed": "2026-11-23..2026-12-01",
+   "last_run": "2026-11-23..2026-12-01",
+   "source": "earlier-run",
+   "status": "PASS"
+  },
+  "source/go/101-zero-to-hero/phase-3-real-programs/10-structs-and-methods": {
+   "fingerprint": "3c0bdeeb080b2302",
+   "first_passed": "2026-11-23..2026-12-01",
+   "last_run": "2026-11-23..2026-12-01",
+   "source": "earlier-run",
+   "status": "PASS"
+  },
+  "source/go/101-zero-to-hero/phase-3-real-programs/11-interfaces-and-packages": {
+   "fingerprint": "4da2bf804dcf8656",
+   "first_passed": "2026-11-23..2026-12-01",
+   "last_run": "2026-11-23..2026-12-01",
+   "source": "earlier-run",
+   "status": "PASS"
+  },
+  "source/go/101-zero-to-hero/phase-3-real-programs/12-expense-tracker": {
+   "fingerprint": "fe67a729782badc2",
+   "first_passed": "2026-11-23..2026-12-01",
+   "last_run": "2026-11-23..2026-12-01",
+   "source": "earlier-run",
+   "status": "PASS"
+  },
+  "source/go/201-hero-to-super-hero/phase-1-core-skills/01-interfaces-and-embedding": {
+   "fingerprint": "d427a327217fc31b",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/go/201-hero-to-super-hero/phase-1-core-skills/02-goroutines-and-channels": {
+   "fingerprint": "73dae917db769285",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/go/201-hero-to-super-hero/phase-1-core-skills/03-sync-context-cancellation": {
+   "fingerprint": "7ff5f721d2b89697",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/go/201-hero-to-super-hero/phase-1-core-skills/04-generics": {
+   "fingerprint": "ad1467d579271eef",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/go/201-hero-to-super-hero/phase-2-http-and-json/05-net-http-server": {
+   "fingerprint": "ba4ce159e054a951",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/go/201-hero-to-super-hero/phase-2-http-and-json/06-json-dtos-and-problems": {
+   "fingerprint": "3f98f5a06e992976",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/go/201-hero-to-super-hero/phase-2-http-and-json/07-config-slog-shutdown": {
+   "fingerprint": "5281a65a8b500414",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/go/201-hero-to-super-hero/phase-3-data-and-security/08-postgres-with-pgx": {
+   "fingerprint": "072df7b356078e1e",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/go/201-hero-to-super-hero/phase-3-data-and-security/09-auth-middleware-jwt": {
+   "fingerprint": "37492034873ca2f7",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/go/201-hero-to-super-hero/phase-4-quality-and-ship/10-testing-and-notes-api": {
+   "fingerprint": "5d376fdb204c4dff",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/go/301-super-hero-to-legendary/phase-1-concurrency-and-performance/01-concurrency-patterns": {
+   "fingerprint": "8cd180e36a433209",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/go/301-super-hero-to-legendary/phase-1-concurrency-and-performance/02-memory-model-and-race-detector": {
+   "fingerprint": "8050ea0259460d0c",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/go/301-super-hero-to-legendary/phase-1-concurrency-and-performance/03-profiling-and-benchmarks": {
+   "fingerprint": "e88fe7970c309b1b",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/go/301-super-hero-to-legendary/phase-2-architecture-and-services/04-clean-architecture": {
+   "fingerprint": "74072218ce444329",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/go/301-super-hero-to-legendary/phase-2-architecture-and-services/05-grpc-services": {
+   "fingerprint": "980fd02df8277360",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/go/301-super-hero-to-legendary/phase-2-architecture-and-services/06-resilience": {
+   "fingerprint": "d16e1405ee905495",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/go/301-super-hero-to-legendary/phase-3-production/07-observability": {
+   "fingerprint": "6fd57e71e7de1d8a",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/go/301-super-hero-to-legendary/phase-3-production/08-security-and-supply-chain": {
+   "fingerprint": "f2eb29700a368d61",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/go/301-super-hero-to-legendary/phase-3-production/09-release-engineering": {
+   "fingerprint": "577bc148f3d2b1d6",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/kotlin/101-zero-to-hero/phase-1-kotlin-basics/01-install-and-first-program": {
+   "fingerprint": "02f5c6cfa7952ce8",
+   "first_passed": "2026-12-07T06:25:19",
+   "last_attempt": "2026-12-07T06:25:19",
+   "last_run": "2026-12-07T06:25:19",
+   "source": "verifier",
+   "status": "PASS"
+  },
+  "source/kotlin/101-zero-to-hero/phase-1-kotlin-basics/02-variables-types-null-safety": {
+   "fingerprint": "50fc39ce8ad60549",
+   "first_passed": "2026-12-07T06:25:36",
+   "last_attempt": "2026-12-07T06:25:36",
+   "last_run": "2026-12-07T06:25:36",
+   "source": "verifier",
+   "status": "PASS"
+  },
+  "source/kotlin/101-zero-to-hero/phase-1-kotlin-basics/03-functions-collections-lambdas": {
+   "fingerprint": "7c3bbf0d01b4820c",
+   "first_passed": "2026-12-07T06:26:02",
+   "last_attempt": "2026-12-07T06:26:02",
+   "last_run": "2026-12-07T06:26:02",
+   "source": "verifier",
+   "status": "PASS"
+  },
+  "source/kotlin/101-zero-to-hero/phase-1-kotlin-basics/04-classes-data-classes-objects": {
+   "fingerprint": "6270a258e31934ed",
+   "first_passed": "2026-12-07T06:26:17",
+   "last_attempt": "2026-12-07T06:26:17",
+   "last_run": "2026-12-07T06:26:17",
+   "source": "verifier",
+   "status": "PASS"
+  },
+  "source/kotlin/101-zero-to-hero/phase-2-compose-basics/05-first-compose-app": {
+   "fingerprint": "2b50219d22c747d5",
+   "first_passed": "2026-12-07T06:26:47",
+   "last_attempt": "2026-12-07T06:26:47",
+   "last_run": "2026-12-07T06:26:47",
+   "source": "verifier",
+   "status": "PASS"
+  },
+  "source/kotlin/101-zero-to-hero/phase-2-compose-basics/06-layouts-and-material-3": {
+   "fingerprint": "219e876f41fa0311",
+   "first_passed": "2026-12-07T06:27:16",
+   "last_attempt": "2026-12-07T06:27:16",
+   "last_run": "2026-12-07T06:27:16",
+   "source": "verifier",
+   "status": "PASS"
+  },
+  "source/kotlin/101-zero-to-hero/phase-2-compose-basics/07-state-and-recomposition": {
+   "fingerprint": "5c9500a2e22857c3",
+   "first_passed": "2026-12-07T06:27:47",
+   "last_attempt": "2026-12-07T06:27:47",
+   "last_run": "2026-12-07T06:27:47",
+   "source": "verifier",
+   "status": "PASS"
+  },
+  "source/kotlin/101-zero-to-hero/phase-2-compose-basics/08-lists-and-navigation": {
+   "fingerprint": "1f2f587f6dd1b792",
+   "first_passed": "2026-12-07T06:28:17",
+   "last_attempt": "2026-12-07T06:28:17",
+   "last_run": "2026-12-07T06:28:17",
+   "source": "verifier",
+   "status": "PASS"
+  },
+  "source/kotlin/101-zero-to-hero/phase-3-data-and-polish/09-viewmodel-and-stateflow": {
+   "fingerprint": "b9f42144086f5711",
+   "first_passed": "2026-12-07T06:28:48",
+   "last_attempt": "2026-12-07T06:28:48",
+   "last_run": "2026-12-07T06:28:48",
+   "source": "verifier",
+   "status": "PASS"
+  },
+  "source/kotlin/101-zero-to-hero/phase-3-data-and-polish/10-coroutines-and-http-api": {
+   "fingerprint": "d387beafd62e6306",
+   "first_passed": "2026-12-07T06:29:20",
+   "last_attempt": "2026-12-07T06:29:20",
+   "last_run": "2026-12-07T06:29:20",
+   "source": "verifier",
+   "status": "PASS"
+  },
+  "source/kotlin/101-zero-to-hero/phase-3-data-and-polish/11-saving-data": {
+   "fingerprint": "9b728620622813b5",
+   "first_passed": "2026-12-07T06:29:59",
+   "last_attempt": "2026-12-07T06:29:59",
+   "last_run": "2026-12-07T06:29:59",
+   "source": "verifier",
+   "status": "PASS"
+  },
+  "source/kotlin/101-zero-to-hero/phase-3-data-and-polish/12-project-task-list": {
+   "fingerprint": "9de4ebb38a4469ab",
+   "first_passed": "2026-12-07T06:30:38",
+   "last_attempt": "2026-12-07T06:30:38",
+   "last_run": "2026-12-07T06:30:38",
+   "source": "verifier",
+   "status": "PASS"
+  },
+  "source/kotlin/201-hero-to-super-hero/phase-1-architecture/01-mvvm-and-clean-layers": {
+   "fingerprint": "3a6309680c415b3a",
+   "first_passed": "2026-12-07T06:31:09",
+   "last_attempt": "2026-12-07T06:31:09",
+   "last_run": "2026-12-07T06:31:09",
+   "source": "verifier",
+   "status": "PASS"
+  },
+  "source/kotlin/201-hero-to-super-hero/phase-1-architecture/02-dependency-injection-hilt": {
+   "fingerprint": "d3bd13bfb48a4ee0",
+   "first_passed": "2026-12-07T06:31:57",
+   "last_attempt": "2026-12-07T06:31:57",
+   "last_run": "2026-12-07T06:31:57",
+   "source": "verifier",
+   "status": "PASS"
+  },
+  "source/kotlin/201-hero-to-super-hero/phase-1-architecture/03-coroutines-and-flow-in-depth": {
+   "fingerprint": "02fb79b5a0ff3436",
+   "first_passed": "2026-12-07T06:32:46",
+   "last_attempt": "2026-12-07T06:32:46",
+   "last_run": "2026-12-07T06:32:46",
+   "source": "verifier",
+   "status": "PASS"
+  },
+  "source/kotlin/201-hero-to-super-hero/phase-2-network-and-auth/04-generated-api-client": {
+   "fingerprint": "1b045ede47323b78",
+   "first_passed": "2026-12-07T06:33:50",
+   "last_attempt": "2026-12-07T06:33:50",
+   "last_run": "2026-12-07T06:33:50",
+   "source": "verifier",
+   "status": "PASS"
+  },
+  "source/kotlin/201-hero-to-super-hero/phase-2-network-and-auth/05-errors-and-problem-details": {
+   "fingerprint": "736a480ee0f1aff9",
+   "first_passed": "2026-12-07T06:34:46",
+   "last_attempt": "2026-12-07T06:34:46",
+   "last_run": "2026-12-07T06:34:46",
+   "source": "verifier",
+   "status": "PASS"
+  },
+  "source/kotlin/201-hero-to-super-hero/phase-2-network-and-auth/06-oidc-pkce-appauth": {
+   "fingerprint": "a66408bae74abc28",
+   "first_passed": "2026-12-07T06:35:46",
+   "last_attempt": "2026-12-07T06:35:46",
+   "last_run": "2026-12-07T06:35:46",
+   "source": "verifier",
+   "status": "PASS"
+  },
+  "source/kotlin/201-hero-to-super-hero/phase-3-offline-and-quality/07-room": {
+   "fingerprint": "7a87dd2ed85a3499",
+   "first_passed": "2026-12-07T06:36:48",
+   "last_attempt": "2026-12-07T06:36:48",
+   "last_run": "2026-12-07T06:36:48",
+   "source": "verifier",
+   "status": "PASS"
+  },
+  "source/kotlin/201-hero-to-super-hero/phase-3-offline-and-quality/08-workmanager-offline-sync": {
+   "fingerprint": "c4983892a81a71c6",
+   "first_passed": "2026-12-07T06:37:53",
+   "last_attempt": "2026-12-07T06:37:53",
+   "last_run": "2026-12-07T06:37:53",
+   "source": "verifier",
+   "status": "PASS"
+  },
+  "source/kotlin/201-hero-to-super-hero/phase-3-offline-and-quality/09-accessibility-and-performance": {
+   "fingerprint": "946b564d88cdb230",
+   "first_passed": "2026-12-07T06:38:58",
+   "last_attempt": "2026-12-07T06:38:58",
+   "last_run": "2026-12-07T06:38:58",
+   "source": "verifier",
+   "status": "PASS"
+  },
+  "source/kotlin/201-hero-to-super-hero/phase-3-offline-and-quality/10-project-task-app": {
+   "fingerprint": "d078ea7f5af826ea",
+   "first_passed": "2026-12-07T06:40:04",
+   "last_attempt": "2026-12-07T06:40:04",
+   "last_run": "2026-12-07T06:40:04",
+   "source": "verifier",
+   "status": "PASS"
+  },
+  "source/python/101-zero-to-hero/phase-1-foundations/01-hello-python": {
+   "fingerprint": "f4c4a020440bb20e",
+   "first_passed": "2026-11-23..2026-12-01",
+   "last_attempt": "2026-12-06T23:29:22",
+   "last_run": "2026-12-06T23:29:22",
+   "source": "verifier",
+   "status": "PASS"
+  },
+  "source/python/101-zero-to-hero/phase-1-foundations/02-variables-and-types": {
+   "fingerprint": "a241025d1415f092",
+   "first_passed": "2026-11-23..2026-12-01",
+   "last_run": "2026-11-23..2026-12-01",
+   "source": "earlier-run",
+   "status": "PASS"
+  },
+  "source/python/101-zero-to-hero/phase-1-foundations/03-input-and-math": {
+   "fingerprint": "4614df69c254568c",
+   "first_passed": "2026-11-23..2026-12-01",
+   "last_run": "2026-11-23..2026-12-01",
+   "source": "earlier-run",
+   "status": "PASS"
+  },
+  "source/python/101-zero-to-hero/phase-1-foundations/04-making-decisions": {
+   "fingerprint": "5b230cbcb3eed23d",
+   "first_passed": "2026-11-23..2026-12-01",
+   "last_run": "2026-11-23..2026-12-01",
+   "source": "earlier-run",
+   "status": "PASS"
+  },
+  "source/python/101-zero-to-hero/phase-2-building-blocks/05-loops": {
+   "fingerprint": "1ef2c8ec62a32d94",
+   "first_passed": "2026-11-23..2026-12-01",
+   "last_run": "2026-11-23..2026-12-01",
+   "source": "earlier-run",
+   "status": "PASS"
+  },
+  "source/python/101-zero-to-hero/phase-2-building-blocks/06-functions": {
+   "fingerprint": "811603af9bb41802",
+   "first_passed": "2026-11-23..2026-12-01",
+   "last_run": "2026-11-23..2026-12-01",
+   "source": "earlier-run",
+   "status": "PASS"
+  },
+  "source/python/101-zero-to-hero/phase-2-building-blocks/07-lists-and-dictionaries": {
+   "fingerprint": "296718a01c110318",
+   "first_passed": "2026-11-23..2026-12-01",
+   "last_run": "2026-11-23..2026-12-01",
+   "source": "earlier-run",
+   "status": "PASS"
+  },
+  "source/python/101-zero-to-hero/phase-2-building-blocks/08-files": {
+   "fingerprint": "8f25197f018aca59",
+   "first_passed": "2026-11-23..2026-12-01",
+   "last_run": "2026-11-23..2026-12-01",
+   "source": "earlier-run",
+   "status": "PASS"
+  },
+  "source/python/101-zero-to-hero/phase-3-real-programs/09-handling-errors": {
+   "fingerprint": "af20de8f7e24dcf6",
+   "first_passed": "2026-11-23..2026-12-01",
+   "last_run": "2026-11-23..2026-12-01",
+   "source": "earlier-run",
+   "status": "PASS"
+  },
+  "source/python/101-zero-to-hero/phase-3-real-programs/10-modules-and-packages": {
+   "fingerprint": "fb129aad53880e09",
+   "first_passed": "2026-11-23..2026-12-01",
+   "last_run": "2026-11-23..2026-12-01",
+   "source": "earlier-run",
+   "status": "PASS"
+  },
+  "source/python/101-zero-to-hero/phase-3-real-programs/11-classes-basics": {
+   "fingerprint": "3e94ac8544c1934e",
+   "first_passed": "2026-11-23..2026-12-01",
+   "last_run": "2026-11-23..2026-12-01",
+   "source": "earlier-run",
+   "status": "PASS"
+  },
+  "source/python/101-zero-to-hero/phase-3-real-programs/12-expense-tracker": {
+   "fingerprint": "7d644aab264084a1",
+   "first_passed": "2026-11-23..2026-12-01",
+   "last_run": "2026-11-23..2026-12-01",
+   "source": "earlier-run",
+   "status": "PASS"
+  },
+  "source/python/201-hero-to-super-hero/phase-1-core-skills/01-classes-in-depth": {
+   "fingerprint": "226b91be0dabfa56",
+   "first_passed": "2026-12-02..2026-12-06",
+   "last_run": "2026-12-02..2026-12-06",
+   "source": "session-run",
+   "status": "PASS"
+  },
+  "source/python/201-hero-to-super-hero/phase-1-core-skills/02-type-hints-and-mypy": {
+   "fingerprint": "5ba9a37ec0049267",
+   "first_passed": "2026-12-02..2026-12-06",
+   "last_run": "2026-12-02..2026-12-06",
+   "source": "session-run",
+   "status": "PASS"
+  },
+  "source/python/201-hero-to-super-hero/phase-1-core-skills/03-iterators-and-generators": {
+   "fingerprint": "3f662376170614d6",
+   "first_passed": "2026-12-02..2026-12-06",
+   "last_run": "2026-12-02..2026-12-06",
+   "source": "session-run",
+   "status": "PASS"
+  },
+  "source/python/201-hero-to-super-hero/phase-1-core-skills/04-decorators-and-context-managers": {
+   "fingerprint": "5d88bfa4006f9cb6",
+   "first_passed": "2026-12-02..2026-12-06",
+   "last_run": "2026-12-02..2026-12-06",
+   "source": "session-run",
+   "status": "PASS"
+  },
+  "source/python/201-hero-to-super-hero/phase-2-concurrency-and-packaging/05-async-and-asyncio": {
+   "fingerprint": "1c06e900537892f5",
+   "first_passed": "2026-12-02..2026-12-06",
+   "last_run": "2026-12-02..2026-12-06",
+   "source": "session-run",
+   "status": "PASS"
+  },
+  "source/python/201-hero-to-super-hero/phase-2-concurrency-and-packaging/06-packaging-with-uv": {
+   "fingerprint": "dff4906a586bcfd6",
+   "first_passed": "2026-12-02..2026-12-06",
+   "last_run": "2026-12-02..2026-12-06",
+   "source": "session-run",
+   "status": "PASS"
+  },
+  "source/python/201-hero-to-super-hero/phase-2-concurrency-and-packaging/07-logging-configuration-and-secrets": {
+   "fingerprint": "0d8eb10e5be24a3b",
+   "first_passed": "2026-12-02..2026-12-06",
+   "last_run": "2026-12-02..2026-12-06",
+   "source": "session-run",
+   "status": "PASS"
+  },
+  "source/python/201-hero-to-super-hero/phase-3-apis-and-data/08-your-first-fastapi-service": {
+   "fingerprint": "50aa7cbdd2278efb",
+   "first_passed": "2026-12-02..2026-12-06",
+   "last_run": "2026-12-02..2026-12-06",
+   "source": "session-run",
+   "status": "PASS"
+  },
+  "source/python/201-hero-to-super-hero/phase-3-apis-and-data/09-sqlalchemy-and-stored-procedures": {
+   "fingerprint": "a2e1dc6b9cc92160",
+   "first_passed": "2026-12-02..2026-12-06",
+   "last_run": "2026-12-02..2026-12-06",
+   "source": "session-run",
+   "status": "PASS"
+  },
+  "source/python/201-hero-to-super-hero/phase-3-apis-and-data/10-authentication-basics": {
+   "fingerprint": "ece893f256b34c69",
+   "first_passed": "2026-12-02..2026-12-06",
+   "last_run": "2026-12-02..2026-12-06",
+   "source": "session-run",
+   "status": "PASS"
+  },
+  "source/python/201-hero-to-super-hero/phase-4-quality/11-testing-and-notes-api": {
+   "fingerprint": "4f6e6ce49832a303",
+   "first_passed": "2026-12-02..2026-12-06",
+   "last_run": "2026-12-02..2026-12-06",
+   "source": "session-run",
+   "status": "PASS"
+  },
+  "source/python/301-super-hero-to-legendary/phase-1-architecture/01-clean-and-hexagonal-architecture": {
+   "fingerprint": "3116af116f1c2157",
+   "first_passed": "2026-12-02..2026-12-06",
+   "last_run": "2026-12-02..2026-12-06",
+   "source": "session-run",
+   "status": "PASS"
+  },
+  "source/python/301-super-hero-to-legendary/phase-1-architecture/02-domain-modeling-and-solid": {
+   "fingerprint": "6f7c3c6528ded13e",
+   "first_passed": "2026-12-02..2026-12-06",
+   "last_run": "2026-12-02..2026-12-06",
+   "source": "session-run",
+   "status": "PASS"
+  },
+  "source/python/301-super-hero-to-legendary/phase-1-architecture/03-api-design-at-scale": {
+   "fingerprint": "f5c89ab4bad40792",
+   "first_passed": "2026-12-02..2026-12-06",
+   "last_run": "2026-12-02..2026-12-06",
+   "source": "session-run",
+   "status": "PASS"
+  },
+  "source/python/301-super-hero-to-legendary/phase-2-performance-and-concurrency/04-concurrency-models": {
+   "fingerprint": "71bda77e6ac8e4bb",
+   "first_passed": "2026-12-02..2026-12-06",
+   "last_run": "2026-12-02..2026-12-06",
+   "source": "session-run",
+   "status": "PASS"
+  },
+  "source/python/301-super-hero-to-legendary/phase-2-performance-and-concurrency/05-profiling-and-optimisation": {
+   "fingerprint": "93b3558e20f82a57",
+   "first_passed": "2026-12-02..2026-12-06",
+   "last_run": "2026-12-02..2026-12-06",
+   "source": "session-run",
+   "status": "PASS"
+  },
+  "source/python/301-super-hero-to-legendary/phase-2-performance-and-concurrency/06-background-work-and-queues": {
+   "fingerprint": "ba352e5c69edcff7",
+   "first_passed": "2026-12-02..2026-12-06",
+   "last_run": "2026-12-02..2026-12-06",
+   "source": "session-run",
+   "status": "PASS"
+  },
+  "source/python/301-super-hero-to-legendary/phase-3-production/07-observability": {
+   "fingerprint": "9f3a34fe1aa9a57f",
+   "first_passed": "2026-12-02..2026-12-06",
+   "last_run": "2026-12-02..2026-12-06",
+   "source": "session-run",
+   "status": "PASS"
+  },
+  "source/python/301-super-hero-to-legendary/phase-3-production/08-security-hardening": {
+   "fingerprint": "6137a26a24309cf7",
+   "first_passed": "2026-12-02..2026-12-06",
+   "last_run": "2026-12-02..2026-12-06",
+   "source": "session-run",
+   "status": "PASS"
+  },
+  "source/python/301-super-hero-to-legendary/phase-3-production/09-packaging-release-and-readiness": {
+   "fingerprint": "70ed3464c14715ff",
+   "first_passed": "2026-12-02..2026-12-06",
+   "last_run": "2026-12-02..2026-12-06",
+   "source": "session-run",
+   "status": "PASS"
+  },
+  "source/react/101-zero-to-hero/phase-1-first-app/01-install-node-and-run-a-vite-app": {
+   "fingerprint": "ca84003cf835bbe9",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/react/101-zero-to-hero/phase-1-first-app/02-jsx-and-components": {
+   "fingerprint": "93495de8fcaeaf4b",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/react/101-zero-to-hero/phase-1-first-app/03-props-and-lists": {
+   "fingerprint": "8885f2a90c158d72",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/react/101-zero-to-hero/phase-1-first-app/04-state-and-events": {
+   "fingerprint": "ee72f7c0d53059e9",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/react/101-zero-to-hero/phase-2-building/05-forms-and-controlled-inputs": {
+   "fingerprint": "b0c32a34c0a9b30d",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/react/101-zero-to-hero/phase-2-building/06-effects-and-fetching-data": {
+   "fingerprint": "4a6c4c9d2eb81bfb",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/react/101-zero-to-hero/phase-2-building/07-routing-with-react-router": {
+   "fingerprint": "fdc8c65e061b6eb5",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/react/101-zero-to-hero/phase-2-building/08-sharing-state-lifting-and-context": {
+   "fingerprint": "ae69218c265fb4ed",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/react/101-zero-to-hero/phase-3-data-and-polish/09-calling-an-api-with-fetch": {
+   "fingerprint": "9cba36275bda5ddd",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/react/101-zero-to-hero/phase-3-data-and-polish/10-styling-and-accessibility": {
+   "fingerprint": "381c281deaa98b56",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/react/101-zero-to-hero/phase-3-data-and-polish/11-custom-hooks": {
+   "fingerprint": "2eb392b892472f68",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/react/101-zero-to-hero/phase-3-data-and-polish/12-project-task-list": {
+   "fingerprint": "206efcb991ebb40b",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/react/201-hero-to-super-hero/phase-1-hooks-and-state/01-hooks-in-depth": {
+   "fingerprint": "a6d33293336dc83a",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/react/201-hero-to-super-hero/phase-1-hooks-and-state/02-tanstack-query": {
+   "fingerprint": "b6b93125f2e86085",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/react/201-hero-to-super-hero/phase-1-hooks-and-state/03-state-management-options": {
+   "fingerprint": "0c3e09d46ab593da",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/react/201-hero-to-super-hero/phase-2-http-and-auth/04-typed-api-client": {
+   "fingerprint": "dce9eff70199d009",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/react/201-hero-to-super-hero/phase-2-http-and-auth/05-error-handling": {
+   "fingerprint": "81e2b87eff018e85",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/react/201-hero-to-super-hero/phase-2-http-and-auth/06-oidc-login-and-protected-routes": {
+   "fingerprint": "a4aa22672347209d",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/react/201-hero-to-super-hero/phase-3-architecture-and-quality/07-forms-and-validation": {
+   "fingerprint": "75cb50931bfa4a82",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/react/201-hero-to-super-hero/phase-3-architecture-and-quality/08-performance": {
+   "fingerprint": "1ea6d652dc8191eb",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/react/201-hero-to-super-hero/phase-3-architecture-and-quality/09-accessibility": {
+   "fingerprint": "778f81876adc6a2d",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/react/201-hero-to-super-hero/phase-3-architecture-and-quality/10-project-task-board": {
+   "fingerprint": "d414b764745edbb9",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/rust/101-zero-to-hero/phase-1-foundations/01-hello-rust": {
+   "fingerprint": "82e9ffebe51cbb89",
+   "first_passed": "2026-11-23..2026-12-01",
+   "last_run": "2026-11-23..2026-12-01",
+   "source": "earlier-run",
+   "status": "PASS"
+  },
+  "source/rust/101-zero-to-hero/phase-1-foundations/02-variables-and-types": {
+   "fingerprint": "1613596f8b17d8ac",
+   "first_passed": "2026-11-23..2026-12-01",
+   "last_run": "2026-11-23..2026-12-01",
+   "source": "earlier-run",
+   "status": "PASS"
+  },
+  "source/rust/101-zero-to-hero/phase-1-foundations/03-input-and-math": {
+   "fingerprint": "1f24b948b0b04f0f",
+   "first_passed": "2026-11-23..2026-12-01",
+   "last_run": "2026-11-23..2026-12-01",
+   "source": "earlier-run",
+   "status": "PASS"
+  },
+  "source/rust/101-zero-to-hero/phase-1-foundations/04-making-decisions": {
+   "fingerprint": "04d3b999c1dfab31",
+   "first_passed": "2026-11-23..2026-12-01",
+   "last_run": "2026-11-23..2026-12-01",
+   "source": "earlier-run",
+   "status": "PASS"
+  },
+  "source/rust/101-zero-to-hero/phase-2-building-blocks/05-loops": {
+   "fingerprint": "6d1e5c6fbd2b612b",
+   "first_passed": "2026-11-23..2026-12-01",
+   "last_run": "2026-11-23..2026-12-01",
+   "source": "earlier-run",
+   "status": "PASS"
+  },
+  "source/rust/101-zero-to-hero/phase-2-building-blocks/06-functions": {
+   "fingerprint": "603dcdf57a90f54d",
+   "first_passed": "2026-11-23..2026-12-01",
+   "last_run": "2026-11-23..2026-12-01",
+   "source": "earlier-run",
+   "status": "PASS"
+  },
+  "source/rust/101-zero-to-hero/phase-2-building-blocks/07-vectors-and-hashmaps": {
+   "fingerprint": "7c737ad708ff1ba8",
+   "first_passed": "2026-11-23..2026-12-01",
+   "last_run": "2026-11-23..2026-12-01",
+   "source": "earlier-run",
+   "status": "PASS"
+  },
+  "source/rust/101-zero-to-hero/phase-2-building-blocks/08-files": {
+   "fingerprint": "258a08672d4cbc68",
+   "first_passed": "2026-11-23..2026-12-01",
+   "last_run": "2026-11-23..2026-12-01",
+   "source": "earlier-run",
+   "status": "PASS"
+  },
+  "source/rust/101-zero-to-hero/phase-3-real-programs/09-handling-errors": {
+   "fingerprint": "d42959892574935b",
+   "first_passed": "2026-11-23..2026-12-01",
+   "last_run": "2026-11-23..2026-12-01",
+   "source": "earlier-run",
+   "status": "PASS"
+  },
+  "source/rust/101-zero-to-hero/phase-3-real-programs/10-ownership-and-borrowing": {
+   "fingerprint": "19ed5ffb9548b3e4",
+   "first_passed": "2026-11-23..2026-12-01",
+   "last_run": "2026-11-23..2026-12-01",
+   "source": "earlier-run",
+   "status": "PASS"
+  },
+  "source/rust/101-zero-to-hero/phase-3-real-programs/11-structs-enums-and-impl": {
+   "fingerprint": "03b5731ba6c8e014",
+   "first_passed": "2026-11-23..2026-12-01",
+   "last_run": "2026-11-23..2026-12-01",
+   "source": "earlier-run",
+   "status": "PASS"
+  },
+  "source/rust/101-zero-to-hero/phase-3-real-programs/12-expense-tracker": {
+   "fingerprint": "03f6da6b21e09175",
+   "first_passed": "2026-11-23..2026-12-01",
+   "last_run": "2026-11-23..2026-12-01",
+   "source": "earlier-run",
+   "status": "PASS"
+  },
+  "source/rust/201-hero-to-super-hero/phase-1-core-skills/01-lifetimes-demystified": {
+   "fingerprint": "a490d015e2c4a38c",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/rust/201-hero-to-super-hero/phase-1-core-skills/02-traits-and-generics": {
+   "fingerprint": "d24c21da7ea1480f",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/rust/201-hero-to-super-hero/phase-1-core-skills/03-iterators-and-closures": {
+   "fingerprint": "6a16044e9bde74a6",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/rust/201-hero-to-super-hero/phase-1-core-skills/04-errors-in-libraries-and-apps": {
+   "fingerprint": "77e8d7327248c115",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/rust/201-hero-to-super-hero/phase-2-async-and-web/05-async-rust-and-tokio": {
+   "fingerprint": "3ab6e4cc7ffe147e",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/rust/201-hero-to-super-hero/phase-2-async-and-web/06-a-web-api-with-axum": {
+   "fingerprint": "d50d5b87a1a1147e",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/rust/201-hero-to-super-hero/phase-3-data-and-security/07-postgres-with-sqlx": {
+   "fingerprint": "05aef19eb1f94f71",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/rust/201-hero-to-super-hero/phase-3-data-and-security/08-authentication-middleware-with-tower": {
+   "fingerprint": "5bdca9068d380079",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/rust/201-hero-to-super-hero/phase-4-quality-and-ship/09-testing-rust-code": {
+   "fingerprint": "5071635c4551328a",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/rust/201-hero-to-super-hero/phase-4-quality-and-ship/10-mini-project-notes-api": {
+   "fingerprint": "02ca6596903b5fd6",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/rust/301-super-hero-to-legendary/phase-1-advanced-language/01-advanced-traits-and-type-state": {
+   "fingerprint": "73b0eee091969989",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/rust/301-super-hero-to-legendary/phase-1-advanced-language/02-unsafe-rust-and-ffi": {
+   "fingerprint": "bc1e50f88ca397ab",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/rust/301-super-hero-to-legendary/phase-1-advanced-language/03-macros": {
+   "fingerprint": "3b6514353e27b06b",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/rust/301-super-hero-to-legendary/phase-1-advanced-language/04-send-sync-and-fearless-concurrency": {
+   "fingerprint": "747c9509c3746004",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/rust/301-super-hero-to-legendary/phase-2-architecture-and-performance/05-hexagonal-architecture": {
+   "fingerprint": "3319976993cbca7c",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/rust/301-super-hero-to-legendary/phase-2-architecture-and-performance/06-performance-and-benchmarks": {
+   "fingerprint": "2900642766c9c351",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/rust/301-super-hero-to-legendary/phase-2-architecture-and-performance/07-grpc-with-tonic": {
+   "fingerprint": "85dbe6cde0393446",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/rust/301-super-hero-to-legendary/phase-3-production/08-supply-chain-and-security": {
+   "fingerprint": "d936efb69c786b41",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/rust/301-super-hero-to-legendary/phase-3-production/09-webassembly-and-release-engineering": {
+   "fingerprint": "af9e5a4f7513bb95",
+   "first_passed": "2026-12-06",
+   "last_run": "2026-12-06",
+   "source": "maintainer-reported",
+   "status": "PASS"
+  },
+  "source/web/101-zero-to-hero/phase-1-html-and-css/01-first-html-page": {
+   "fingerprint": "5ae234afdac29bfe",
+   "first_passed": "2026-11-23..2026-12-01",
+   "last_run": "2026-11-23..2026-12-01",
+   "source": "earlier-run",
+   "status": "PASS"
+  },
+  "source/web/101-zero-to-hero/phase-1-html-and-css/02-text-links-images-lists": {
+   "fingerprint": "fecc11e5b58a8fbf",
+   "first_passed": "2026-11-23..2026-12-01",
+   "last_run": "2026-11-23..2026-12-01",
+   "source": "earlier-run",
+   "status": "PASS"
+  },
+  "source/web/101-zero-to-hero/phase-1-html-and-css/03-forms-and-semantic-html": {
+   "fingerprint": "a1d8baa027b43583",
+   "first_passed": "2026-11-23..2026-12-01",
+   "last_run": "2026-11-23..2026-12-01",
+   "source": "earlier-run",
+   "status": "PASS"
+  },
+  "source/web/101-zero-to-hero/phase-1-html-and-css/04-css-basics": {
+   "fingerprint": "194c862aa6b41a3d",
+   "first_passed": "2026-11-23..2026-12-01",
+   "last_run": "2026-11-23..2026-12-01",
+   "source": "earlier-run",
+   "status": "PASS"
+  },
+  "source/web/101-zero-to-hero/phase-2-layout-and-javascript/05-box-model-and-spacing": {
+   "fingerprint": "fbddc0f93826389a",
+   "first_passed": "2026-11-23..2026-12-01",
+   "last_run": "2026-11-23..2026-12-01",
+   "source": "earlier-run",
+   "status": "PASS"
+  },
+  "source/web/101-zero-to-hero/phase-2-layout-and-javascript/06-flexbox": {
+   "fingerprint": "7a590fe9eb6c4e06",
+   "first_passed": "2026-11-23..2026-12-01",
+   "last_run": "2026-11-23..2026-12-01",
+   "source": "earlier-run",
+   "status": "PASS"
+  },
+  "source/web/101-zero-to-hero/phase-2-layout-and-javascript/07-grid-and-responsive-design": {
+   "fingerprint": "beb8e3cde1b44e6a",
+   "first_passed": "2026-11-23..2026-12-01",
+   "last_run": "2026-11-23..2026-12-01",
+   "source": "earlier-run",
+   "status": "PASS"
+  },
+  "source/web/101-zero-to-hero/phase-2-layout-and-javascript/08-javascript-basics": {
+   "fingerprint": "f9fa82e7d449c0d2",
+   "first_passed": "2026-11-23..2026-12-01",
+   "last_run": "2026-11-23..2026-12-01",
+   "source": "earlier-run",
+   "status": "PASS"
+  },
+  "source/web/101-zero-to-hero/phase-3-typescript-and-project/09-dom-and-events": {
+   "fingerprint": "fa760ad2d763bec0",
+   "first_passed": "2026-11-23..2026-12-01",
+   "last_run": "2026-11-23..2026-12-01",
+   "source": "earlier-run",
+   "status": "PASS"
+  },
+  "source/web/101-zero-to-hero/phase-3-typescript-and-project/10-typescript-first-steps": {
+   "fingerprint": "dc5127bc2a277288",
+   "first_passed": "2026-11-23..2026-12-01",
+   "last_run": "2026-11-23..2026-12-01",
+   "source": "earlier-run",
+   "status": "PASS"
+  },
+  "source/web/101-zero-to-hero/phase-3-typescript-and-project/11-typescript-in-the-browser": {
+   "fingerprint": "abd3a03f794c7af5",
+   "first_passed": "2026-11-23..2026-12-01",
+   "last_run": "2026-11-23..2026-12-01",
+   "source": "earlier-run",
+   "status": "PASS"
+  },
+  "source/web/101-zero-to-hero/phase-3-typescript-and-project/12-personal-page-and-todos": {
+   "fingerprint": "c3344cbc22b71d1e",
+   "first_passed": "2026-11-23..2026-12-01",
+   "last_run": "2026-11-23..2026-12-01",
+   "source": "earlier-run",
+   "status": "PASS"
+  },
+  "source/web/201-hero-to-super-hero/phase-1-modern-css/01-custom-properties-and-theming": {
+   "fingerprint": "c68358416db37325",
+   "first_passed": "2026-12-07T18:52:14",
+   "last_attempt": "2026-12-07T18:52:14",
+   "last_run": "2026-12-07T18:52:14",
+   "source": "verifier",
+   "status": "PASS"
+  },
+  "source/web/201-hero-to-super-hero/phase-1-modern-css/02-modern-layout": {
+   "fingerprint": "9900e9515aecfa5b",
+   "first_passed": "2026-12-07T18:52:16",
+   "last_attempt": "2026-12-07T18:52:16",
+   "last_run": "2026-12-07T18:52:16",
+   "source": "verifier",
+   "status": "PASS"
+  },
+  "source/web/201-hero-to-super-hero/phase-1-modern-css/03-css-architecture-and-animation": {
+   "fingerprint": "c5b5f6aa1355b4a1",
+   "first_passed": "2026-12-07T18:52:19",
+   "last_attempt": "2026-12-07T18:52:19",
+   "last_run": "2026-12-07T18:52:19",
+   "source": "verifier",
+   "status": "PASS"
+  },
+  "source/web/201-hero-to-super-hero/phase-2-typescript-in-depth/04-unions-narrowing-utility-types": {
+   "fingerprint": "f8c068aedf91eb72",
+   "first_passed": "2026-12-07T18:52:26",
+   "last_attempt": "2026-12-07T18:52:26",
+   "last_run": "2026-12-07T18:52:26",
+   "source": "verifier",
+   "status": "PASS"
+  },
+  "source/web/201-hero-to-super-hero/phase-2-typescript-in-depth/05-generics-and-typed-api-clients": {
+   "fingerprint": "9f1c13baeb52b213",
+   "first_passed": "2026-12-07T18:52:33",
+   "last_attempt": "2026-12-07T18:52:33",
+   "last_run": "2026-12-07T18:52:33",
+   "source": "verifier",
+   "status": "PASS"
+  },
+  "source/web/201-hero-to-super-hero/phase-2-typescript-in-depth/06-modules-vite-and-dev-workflow": {
+   "fingerprint": "8c75b7f307579435",
+   "first_passed": "2026-12-07T18:52:44",
+   "last_attempt": "2026-12-07T18:52:44",
+   "last_run": "2026-12-07T18:52:44",
+   "source": "verifier",
+   "status": "PASS"
+  },
+  "source/web/201-hero-to-super-hero/phase-3-app-patterns/07-fetching-data": {
+   "fingerprint": "fa727dcd069b94d8",
+   "first_passed": "2026-12-07T18:52:53",
+   "last_attempt": "2026-12-07T18:52:53",
+   "last_run": "2026-12-07T18:52:53",
+   "source": "verifier",
+   "status": "PASS"
+  },
+  "source/web/201-hero-to-super-hero/phase-3-app-patterns/08-state-and-events-without-a-framework": {
+   "fingerprint": "0e26d9d92cc86bb0",
+   "first_passed": "2026-12-07T18:53:02",
+   "last_attempt": "2026-12-07T18:53:02",
+   "last_run": "2026-12-07T18:53:02",
+   "source": "verifier",
+   "status": "PASS"
+  },
+  "source/web/201-hero-to-super-hero/phase-3-app-patterns/09-forms-and-accessibility": {
+   "fingerprint": "398280b6a29d1819",
+   "first_passed": "2026-12-07T18:53:11",
+   "last_attempt": "2026-12-07T18:53:11",
+   "last_run": "2026-12-07T18:53:11",
+   "source": "verifier",
+   "status": "PASS"
+  },
+  "source/web/201-hero-to-super-hero/phase-4-quality-and-ship/10-web-security-basics": {
+   "fingerprint": "567a8ef01172ec8c",
+   "first_passed": "2026-12-07T18:53:20",
+   "last_attempt": "2026-12-07T18:53:20",
+   "last_run": "2026-12-07T18:53:20",
+   "source": "verifier",
+   "status": "PASS"
+  },
+  "source/web/201-hero-to-super-hero/phase-4-quality-and-ship/11-performance-and-core-web-vitals": {
+   "fingerprint": "3c8c1861fccd7974",
+   "first_passed": "2026-12-07T18:53:29",
+   "last_attempt": "2026-12-07T18:53:29",
+   "last_run": "2026-12-07T18:53:29",
+   "source": "verifier",
+   "status": "PASS"
+  },
+  "source/web/201-hero-to-super-hero/phase-4-quality-and-ship/12-testing-and-task-board-project": {
+   "fingerprint": "ad52a0db546454d3",
+   "first_passed": "2026-12-07T18:54:05",
+   "last_attempt": "2026-12-07T18:54:05",
+   "last_run": "2026-12-07T18:54:05",
+   "source": "verifier",
+   "status": "PASS"
+  },
+  "source/web/301-super-hero-to-legendary/phase-1-type-level-typescript/01-advanced-generics": {
+   "fingerprint": "bdf196e024ad1ed7",
+   "first_passed": "2026-12-02..2026-12-06",
+   "last_attempt": "2026-12-07T18:12:41",
+   "last_run": "2026-12-07T18:12:41",
+   "source": "verifier",
+   "status": "PASS"
+  },
+  "source/web/301-super-hero-to-legendary/phase-1-type-level-typescript/02-template-literal-types": {
+   "fingerprint": "20b3fb747fd5873f",
+   "first_passed": "2026-12-02..2026-12-06",
+   "last_attempt": "2026-12-07T18:12:49",
+   "last_run": "2026-12-07T18:12:49",
+   "source": "verifier",
+   "status": "PASS"
+  },
+  "source/web/301-super-hero-to-legendary/phase-1-type-level-typescript/03-library-quality-typescript": {
+   "fingerprint": "8bc3129c6d6658e3",
+   "first_passed": "2026-12-02..2026-12-06",
+   "last_attempt": "2026-12-07T18:13:02",
+   "last_run": "2026-12-07T18:13:02",
+   "source": "verifier",
+   "status": "PASS"
+  },
+  "source/web/301-super-hero-to-legendary/phase-2-systems/04-design-systems-tokens": {
+   "fingerprint": "20ef24151ed2b899",
+   "first_passed": "2026-12-02..2026-12-06",
+   "last_attempt": "2026-12-07T18:13:10",
+   "last_run": "2026-12-07T18:13:10",
+   "source": "verifier",
+   "status": "PASS"
+  },
+  "source/web/301-super-hero-to-legendary/phase-2-systems/05-monorepos-build-tooling": {
+   "fingerprint": "b40ce0d7410aaf32",
+   "first_passed": "2026-12-02..2026-12-06",
+   "last_attempt": "2026-12-07T18:13:17",
+   "last_run": "2026-12-07T18:13:17",
+   "source": "verifier",
+   "status": "PASS"
+  },
+  "source/web/301-super-hero-to-legendary/phase-2-systems/06-openapi-clients": {
+   "fingerprint": "d4c2d93ad9c00058",
+   "first_passed": "2026-12-02..2026-12-06",
+   "last_attempt": "2026-12-07T18:13:30",
+   "last_run": "2026-12-07T18:13:30",
+   "source": "verifier",
+   "status": "PASS"
+  },
+  "source/web/301-super-hero-to-legendary/phase-2-systems/07-feature-slices-and-boundaries": {
+   "fingerprint": "bf9d23094ee9d332",
+   "first_passed": "2026-12-07T18:14:42",
+   "last_attempt": "2026-12-07T18:14:42",
+   "last_run": "2026-12-07T18:14:42",
+   "source": "verifier",
+   "status": "PASS"
+  },
+  "source/web/301-super-hero-to-legendary/phase-3-rendering-and-performance/08-performance-budgets": {
+   "fingerprint": "7d8a7b529cf03e12",
+   "first_passed": "2026-12-02..2026-12-06",
+   "last_attempt": "2026-12-07T18:14:53",
+   "last_run": "2026-12-07T18:14:53",
+   "source": "verifier",
+   "status": "PASS"
+  },
+  "source/web/301-super-hero-to-legendary/phase-3-rendering-and-performance/09-framework-performance": {
+   "fingerprint": "cbdd52f0af98e661",
+   "first_passed": "2026-12-07T18:15:57",
+   "last_attempt": "2026-12-07T18:15:57",
+   "last_run": "2026-12-07T18:15:57",
+   "source": "verifier",
+   "status": "PASS"
+  },
+  "source/web/301-super-hero-to-legendary/phase-3-rendering-and-performance/10-server-rendering": {
+   "fingerprint": "cfd83564f84ca12c",
+   "first_passed": "2026-12-07T18:17:40",
+   "last_attempt": "2026-12-07T18:17:40",
+   "last_run": "2026-12-07T18:17:40",
+   "source": "verifier",
+   "status": "PASS"
+  },
+  "source/web/301-super-hero-to-legendary/phase-3-rendering-and-performance/11-accessibility-at-scale": {
+   "fingerprint": "4f5dd0984a259969",
+   "first_passed": "2026-12-07T18:18:50",
+   "last_attempt": "2026-12-07T18:18:50",
+   "last_run": "2026-12-07T18:18:50",
+   "source": "verifier",
+   "status": "PASS"
+  },
+  "source/web/301-super-hero-to-legendary/phase-4-production/12-observability": {
+   "fingerprint": "404a6b3ac125e35b",
+   "first_passed": "2026-12-07T18:19:44",
+   "last_attempt": "2026-12-07T18:19:44",
+   "last_run": "2026-12-07T18:19:44",
+   "source": "verifier",
+   "status": "PASS"
+  },
+  "source/web/301-super-hero-to-legendary/phase-4-production/13-security-hardening": {
+   "fingerprint": "ff7dc3c5187fe0c1",
+   "first_passed": "2026-12-02..2026-12-06",
+   "last_attempt": "2026-12-07T18:19:51",
+   "last_run": "2026-12-07T18:19:51",
+   "source": "verifier",
+   "status": "PASS"
+  },
+  "source/web/301-super-hero-to-legendary/phase-4-production/14-micro-frontends-release-readiness": {
+   "fingerprint": "5ec908c02ba1776b",
+   "first_passed": "2026-12-02..2026-12-06",
+   "last_attempt": "2026-12-07T18:19:58",
+   "last_run": "2026-12-07T18:19:58",
+   "source": "verifier",
+   "status": "PASS"
+  },
+  "source/web/301-super-hero-to-legendary/phase-4-production/15-micro-frontends-angular-react": {
+   "fingerprint": "57f55080ac603102",
+   "first_passed": "2026-12-07T18:21:22",
+   "last_attempt": "2026-12-07T18:21:22",
+   "last_run": "2026-12-07T18:21:22",
+   "source": "verifier",
+   "status": "PASS"
+  },
+  "source/web/301-super-hero-to-legendary/phase-4-production/16-upgrades-and-production-review": {
+   "fingerprint": "92d64ce729afabc9",
+   "first_passed": "2026-12-07T18:22:26",
+   "last_attempt": "2026-12-07T18:22:26",
+   "last_run": "2026-12-07T18:22:26",
+   "source": "verifier",
+   "status": "PASS"
+  }
+ },
+ "updated": "2026-12-08T06:57:02"
+}

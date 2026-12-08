@@ -8,14 +8,13 @@ title: "Stored procedures and raw SQL"
 time: "70-80 min"
 prerequisites: [201.3.08]
 versions: { dotnet_sdk: "11.0.100 (latestPatch in 11.0.1xx)", target_framework: "net11.0", Dapper: "2.1.100", Npgsql: "11.0.0", EFCore: "11.0.0", postgres: "17-alpine" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, .NET SDK 11.0.100
 source: source/csharp/201-hero-to-super-hero/phase-3-data/09-stored-procedures-and-raw-sql/
 assets: []
 ---
 
 # 09. Stored procedures and raw SQL
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -51,7 +50,16 @@ sequenceDiagram
 
 ## Before you start
 - **Prerequisites:** [C# 201 lesson 08, EF Core and PostgreSQL](08-ef-core-and-postgres.md).
-- Tools: .NET SDK **11.0.100**, the editor and **Docker** with Compose (same as [lesson 08](08-ef-core-and-postgres.md)). This lesson uses its own database on host port **5434**, so it can run beside lesson 08's.
+- Tools: .NET SDK **11.0.100** and **Docker** with Compose v2: install and check them with the table in [lesson 08, Before you start](08-ef-core-and-postgres.md#before-you-start) (check: `docker compose version` prints a version and `docker info --format "{{.ServerVersion}}"` prints a version, so the engine is running). New in this lesson:
+
+| New package | Version | Why | Install | Check |
+|---|---|---|---|---|
+| `Dapper` | 2.1.100 | micro-ORM: you write SQL, it maps rows and parameters | none by hand: `dotnet run` restores it from `RawSql.csproj` | `dotnet list package` in `lesson09` shows `Dapper ... 2.1.100` |
+| `Npgsql` | 11.0.0 | PostgreSQL driver for ADO.NET and Dapper | same | shows `Npgsql ... 11.0.0` |
+| `Npgsql.EntityFrameworkCore.PostgreSQL` | 11.0.0 | EF Core provider (for `SqlQuery`/`ExecuteSql`) | same | shows `11.0.0` |
+
+  No `dotnet-ef` tool is needed in this lesson (there are no migrations).
+- Port used: host port **5434**, so this lesson's database can run beside lesson 08's (5433). Check it is free: Windows `netstat -ano | findstr :5434`, macOS/Linux `lsof -i :5434`; no output means free.
 - Time: 70-80 min including the exercise.
 - Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
   course repository https://github.com/Uee03/Code101 under `source/csharp/201-hero-to-super-hero/phase-3-data/09-stored-procedures-and-raw-sql/` (on that page choose **Code, Download ZIP**, or run
@@ -59,16 +67,16 @@ sequenceDiagram
 
 ## Steps
 ### Step 1. Folder and the files you already know
-**Folder: any folder (terminal)**
+**Windows (PowerShell), any folder**
 ```powershell
 New-Item -ItemType Directory -Force "$HOME/code101/csharp201/lesson09/db" | Out-Null
 Set-Location "$HOME/code101/csharp201/lesson09"
 ```
-**Folder: any folder (terminal)**
+**macOS and Linux (bash or zsh), any folder**
 ```bash
 mkdir -p ~/code101/csharp201/lesson09/db && cd ~/code101/csharp201/lesson09
 ```
-Create `global.json` (identical to [lesson 05, Step 1](../phase-2-web-apis/05-first-aspnet-core-api.md#step-1-make-the-lesson-folder-and-the-sdk-pin)) and `.gitignore` (same three lines as [lesson 08, Step 1](08-ef-core-and-postgres.md#step-1-folder-sdk-pin-and-ignore-file): `.env`, `bin/`, `obj/`).
+Expected result: no printed text. Open the folder in VS Code (`code .`). Create `global.json` (identical to [lesson 05, Step 1](../phase-2-web-apis/05-first-aspnet-core-api.md#step-1-make-the-lesson-folder-and-the-sdk-pin)) and `.gitignore` (same three lines as [lesson 08, Step 1](08-ef-core-and-postgres.md#step-1-folder-sdk-pin-and-ignore-file): `.env`, `bin/`, `obj/`).
 
 **File: `global.json`**
 ```json
@@ -87,7 +95,7 @@ obj/
 ```
 
 ### Step 2. `.env.example` and `.env`
-The same pattern as lesson 08 with a different database name, user, password and port. Explanations of each line: [lesson 08, Step 2](08-ef-core-and-postgres.md#step-2-the-settings-file-envexample).
+The same pattern as lesson 08 with a different database name, user, password and port. Explanations of each line: [lesson 08, Step 2](08-ef-core-and-postgres.md#step-2-the-settings-file-envexample). Keep the values unchanged (Step 8 uses them).
 
 **File: `.env.example`**
 ```text
@@ -97,14 +105,15 @@ POSTGRES_USER=rawsql_app
 POSTGRES_PASSWORD=rawsql_local_only
 POSTGRES_PORT=5434
 ```
-**Folder: `~/code101/csharp201/lesson09` (terminal)**
+**Windows (PowerShell), folder `lesson09`**
 ```powershell
 Copy-Item .env.example .env
 ```
-**Folder: `~/code101/csharp201/lesson09` (terminal)**
+**macOS and Linux, folder `lesson09`**
 ```bash
 cp .env.example .env
 ```
+Expected result: no printed text; `.env` exists (`Get-ChildItem -Force` or `ls -a`).
 
 ### Step 3. The Compose file, with one new line
 Identical to [lesson 08, Step 3](08-ef-core-and-postgres.md#step-3-the-compose-file) except for the **extra volume line** `./db/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro`. The official PostgreSQL image runs every `.sql` file in `/docker-entrypoint-initdb.d` **once**, when the data directory is empty (the first start). `./db/init.sql` is the file on your computer; `:ro` mounts it read-only.
@@ -180,8 +189,10 @@ $$;
 ```
 
 ### Step 5. Start the database and try the routines in `psql`
-**Folder: `~/code101/csharp201/lesson09` (terminal)**
-```powershell
+Docker Desktop must be running (Windows, macOS).
+
+**Folder: `lesson09`, Windows PowerShell, macOS or Linux (same commands)**
+```text
 docker compose up -d --wait
 docker compose exec db psql -U rawsql_app -d rawsql -c "SELECT * FROM search_notes('milk');"
 ```
@@ -292,21 +303,23 @@ Console.WriteLine($"Parameterized query returned {safe.Count} rows");
 ```
 
 ### Step 8. Set the connection and run
-**Folder: `~/code101/csharp201/lesson09` (terminal)**
+Set the connection string in the terminal you run the program in (each new terminal needs it again). The values are the ones from `.env`.
+
+**Windows (PowerShell), folder `lesson09`**
 ```powershell
 $env:NOTES_CONNECTION = "Host=localhost;Port=5434;Database=rawsql;Username=rawsql_app;Password=rawsql_local_only"
 ```
-**Folder: `~/code101/csharp201/lesson09` (terminal)**
+**macOS and Linux (bash or zsh), folder `lesson09`**
 ```bash
 export NOTES_CONNECTION="Host=localhost;Port=5434;Database=rawsql;Username=rawsql_app;Password=rawsql_local_only"
 ```
 
 ## Run it
-**Folder: `~/code101/csharp201/lesson09` (terminal)**
-```powershell
+**Folder: `lesson09`, Windows PowerShell, macOS or Linux (same command; `NOTES_CONNECTION` set, database healthy)**
+```text
 dotnet run --project . --nologo
 ```
-Expected output (not yet run; derived from the code and the seed data):
+Expected output:
 ```text
 Dapper search 'milk': Buy milk, Milk run plan
 Archived after CALL: 1
@@ -315,7 +328,13 @@ Archived after EF CALL: 2
 Unsafe concatenation returned 4 rows
 Parameterized query returned 0 rows
 ```
-Stop and clean up: `docker compose down -v` removes the container **and** its data. (The init script runs only on the first start with an empty volume, so after editing `db/init.sql` you must run `down -v` to see the change.)
+Clean up when you are done. If you continue with the exercise below, skip this: its first command is the same cleanup. The command removes the container, its data volume and the network; the init script runs only on the first start with an empty volume, so after editing `db/init.sql` you must also run it to see the change.
+
+**Folder: `lesson09`, any system**
+```text
+docker compose down -v --remove-orphans
+```
+Expected result: lines like `Container lesson09-db-1  Removed` and `Volume lesson09_pg_data  Removed`.
 
 ## How it works
 1. **Calling a function.** A function returns a table, so you `SELECT ... FROM search_notes(@term)`. Dapper sends `@term` as a **parameter**: the SQL text stays fixed and the value travels separately.
@@ -340,7 +359,25 @@ Stop and clean up: `docker compose down -v` removes the container **and** its da
 ## Try it
 Extend the program in your own project. All three exercises reuse the database you already have.
 
-1. **Guided.** Copy your `lesson09` folder to `exercise09` and stop the old database first (`docker compose down` in `lesson09`) so port 5434 is free; then in `exercise09` run `docker compose up -d --wait` (it creates its own fresh database from `db/init.sql`). Append the three `TODO` lines below to the end of `Program.cs`. Do **TODO 1**: with Dapper, call `search_notes` for `call` and print `Dapper search 'call': Call Ada`.
+1. **Guided.** Copy the project to a new folder `exercise09` and start a fresh database there. The commands first remove the lesson's database (so port 5434 is free), then copy every file you created, then start the new database (it builds its own volume from `db/init.sql`):
+
+   **Windows (PowerShell), folder `lesson09`**
+   ```powershell
+   docker compose down -v --remove-orphans
+   New-Item -ItemType Directory -Force "$HOME/code101/csharp201/exercise09" | Out-Null
+   Copy-Item .env, .env.example, .gitignore, global.json, docker-compose.yml, RawSql.csproj, Types.cs, Program.cs, db "$HOME/code101/csharp201/exercise09" -Recurse
+   Set-Location "$HOME/code101/csharp201/exercise09"
+   docker compose up -d --wait
+   ```
+   **macOS and Linux, folder `lesson09`**
+   ```bash
+   docker compose down -v --remove-orphans
+   mkdir -p ~/code101/csharp201/exercise09
+   cp -R .env .env.example .gitignore global.json docker-compose.yml RawSql.csproj Types.cs Program.cs db ~/code101/csharp201/exercise09
+   cd ~/code101/csharp201/exercise09
+   docker compose up -d --wait
+   ```
+   Keep working in the same terminal, so `NOTES_CONNECTION` (Step 8) is still set. Append the three `TODO` lines below to the end of `exercise09/Program.cs` and do **TODO 1**: with Dapper, call `search_notes` for `call` and print `Dapper search 'call': Call Ada`.
 2. **Change.** Do **TODO 2**: with `context.Database.SqlQuery<int>`, count the notes whose title contains `milk` (a pattern `%milk%` in a parameter) and print `Notes about milk: 2`. The column must be named `Value` (`SELECT count(*)::int AS "Value" ...`); `::int` casts PostgreSQL's 64-bit count to the `int` C# expects.
 3. **Stretch.** Do **TODO 3**: run the hostile string from above through `SqlQuery<NoteRow>` with an interpolated string and print `EF parameterized query returned 0 rows`. Then explain in one sentence why the same code written with `SqlQueryRaw($"...")` would return 4.
 
@@ -350,7 +387,7 @@ Extend the program in your own project. All three exercises reuse the database y
 // TODO 2: with context.Database.SqlQuery<int>, count the notes whose title contains "milk" and print: Notes about milk: 2
 // TODO 3: run the hostile title through context.Database.SqlQuery<NoteRow> with an interpolated string and print: EF parameterized query returned 0 rows
 ```
-The repository's `exercise/starter/Program.cs` is the whole file with these three lines at the end. Before your changes the output is the six lines above.
+The repository's `exercise/starter/Program.cs` is the whole file with these three lines at the end. Before your changes the output is the six lines above. Run it in `exercise09` with `dotnet run --project . --nologo`. When you are done, clean up: `docker compose down -v --remove-orphans` in `exercise09`.
 
 <details><summary>Solution</summary>
 
@@ -374,7 +411,7 @@ List<NoteRow> viaEfSafe = await context.Database
     .ToListAsync();
 Console.WriteLine($"EF parameterized query returned {viaEfSafe.Count} rows");
 ```
-Expected output with all three TODOs done (not yet run); the last three lines are new:
+Expected output with all three TODOs done; the last three lines are new:
 ```text
 Dapper search 'milk': Buy milk, Milk run plan
 Archived after CALL: 1

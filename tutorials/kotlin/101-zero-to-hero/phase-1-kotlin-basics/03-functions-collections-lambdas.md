@@ -8,14 +8,13 @@ title: Functions, collections and lambdas
 time: 50-60 min
 prerequisites: [01, 02]
 versions: { kotlin: "2.4.21", gradle: "9.6.0" }
-verified: not yet run
+verified: 2026-12-07 on Windows 11, Gradle 9.6.0, JDK 25
 source: source/kotlin/101-zero-to-hero/phase-1-kotlin-basics/03-functions-collections-lambdas/
 assets: []
 ---
 
 # 03. Functions, collections and lambdas
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -36,18 +35,17 @@ A recipe card has a name ("Pancakes"), ingredients you pass in ("2 eggs"), and a
 One program that calls small functions, loops over a list of task titles, reads a map of stock counts, and filters and transforms numbers.
 
 ## Before you start
-- The `KotlinBasics` project from lessons 01 and 02.
+- The `KotlinBasics` project from lessons 01 and 02, opened in Android Studio with the Gradle sync finished.
+- Tools (installed in lesson 01): Android Studio, Kotlin 2.4.21 and Gradle 9.6.0 (fixed by the project files). Check: `.\gradlew.bat --version` (Windows PowerShell) or `./gradlew --version` (macOS, Linux) in the Studio Terminal prints `Gradle 9.6.0`.
 - Time: about 50 to 60 minutes.
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
-  course repository https://github.com/Uee03/Code101 under `source/kotlin/101-zero-to-hero/phase-1-kotlin-basics/03-functions-collections-lambdas/` (on that page choose **Code, Download ZIP**, or run
-  `git clone https://github.com/Uee03/Code101.git`).
+- Source pack (optional): every file is shown in full in this lesson. The finished code, exercise starter and solution are in `source/kotlin/101-zero-to-hero/phase-1-kotlin-basics/03-functions-collections-lambdas/` of https://github.com/Uee03/Code101 (**Code > Download ZIP**, or `packs/kotlin.zip`).
 
 New words: function, parameter, argument, default value, named argument, return value, `List`, `MutableList`, `Map`, `for` loop, `when`, lambda, `it`.
 
 ## Steps
 
 ### Step 1. Create the file
-New directory `src/main/kotlin/lesson03`, then a new file `Main.kt` inside it.
+In the Project panel (**Project** view) right-click `src/main/kotlin`, choose **New > Directory**, type `lesson03` and press **Enter**. Then right-click `lesson03`, choose **New > File**, type `Main.kt` and press **Enter**. The file opens empty.
 
 ### Step 2. Functions
 Start with this top part of the file (it is shown again, complete, in Step 4):
@@ -162,15 +160,7 @@ sugar: 12
 ```
 
 ### Optional: check the build from a terminal
-With the Gradle wrapper in place (lesson 01), open a terminal in the project folder (the one with `build.gradle.kts`) and compile without the IDE. Windows: `gradlew.bat compileKotlin --console=plain`; macOS and Linux: `./gradlew compileKotlin --console=plain`.
-
-Expected output (typical; not yet run), the end of it:
-```text
-> Task :compileKotlin
-
-BUILD SUCCESSFUL in 7s
-```
-The time and the number of tasks differ on your machine; the last lines must say **BUILD SUCCESSFUL**.
+In the Studio Terminal (lesson 01, Step 10), in the project root: Windows (PowerShell) `.\gradlew.bat compileKotlin --console=plain`; macOS and Linux `./gradlew compileKotlin --console=plain`. Expected: the last lines are `> Task :compileKotlin` and `BUILD SUCCESSFUL in 7s` (time and task count differ).
 
 ## How it works
 **Functions.** `fun greet(name: String, greeting: String = "Hello"): String` has two **parameters** (the slots), each with a type after a colon. `= "Hello"` is a **default value**: if you give nothing, `"Hello"` is used. When you call `greet("Ben", greeting = "Welcome")` the values you pass are **arguments**, and `greeting = ...` is a **named argument**. `: String` after the brackets is the type of the **return value**, the thing the function hands back with `return`. When the body is one expression you may write `fun twice(n: Int) = n * 2`.

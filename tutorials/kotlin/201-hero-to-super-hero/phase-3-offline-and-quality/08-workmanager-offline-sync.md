@@ -8,14 +8,13 @@ title: WorkManager and an offline sync queue
 time: 90-120 min
 prerequisites: [201-05, 201-06, 201-07]
 versions: { workmanager: "2.12.0", androidx-hilt: "1.4.0", room: "2.8.5", hilt: "2.60.1" }
-verified: not yet run
+verified: 2026-12-07 on Windows 11, Gradle 9.6.0, JDK 25
 source: source/kotlin/201-hero-to-super-hero/phase-3-offline-and-quality/08-workmanager-offline-sync/
 assets: []
 ---
 
 # 08. WorkManager and an offline sync queue
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 - explain the outbox pattern: write the local change and a "to send" record in one transaction;
@@ -28,7 +27,7 @@ assets: []
 2. Which problems from lesson 05 are retryable? <details><summary>Answer</summary>Network errors, 408, 5xx, and 429 after `Retry-After`.</details>
 
 ## Why it matters
-A letter box: you drop a letter and walk away; the postal service delivers it later and does not deliver it twice. An **outbox** is that box inside the app. If creating a task needs a connection, the app would lose your work in a tunnel. Instead it writes the task and a small "send this" record **in the same database transaction**, shows the task at once marked "waiting to sync", and lets a background job deliver it whenever the network is back (capstone M-19, M-20, M-21).
+A letter box: you drop a letter and walk away; the postal service delivers it later and does not deliver it twice. An **outbox** is that box inside the app. If creating a task needs a connection, the app would lose your work in a tunnel. Instead it writes the task and a small "send this" record **in the same database transaction**, shows the task at once marked "waiting to sync", and lets a background job deliver it whenever the network is back.
 
 ## What you will build
 Adding a task now works offline. The row appears immediately with "Waiting to sync"; a banner says how many changes wait and offers **Sync now**; the queue drains in order with backoff when the server is unreachable; a refused change is *parked* and marked failed instead of retried forever.
@@ -56,27 +55,34 @@ sequenceDiagram
 ```
 
 ## Before you start
-- The project from lesson 07 (use its `code` folder; if you did the lesson 07 exercise, remove the `description` column and its migration first, and uninstall the app: this lesson's `MIGRATION_1_2` creates the outbox table instead). Time: about 90 to 120 minutes.
-- Source pack (optional): https://github.com/Uee03/Code101 under `source/kotlin/201-hero-to-super-hero/phase-3-offline-and-quality/08-workmanager-offline-sync/` (**Code, Download ZIP**, or `git clone https://github.com/Uee03/Code101.git`).
+- **Lessons:** 01 to 07 done. You work in the project `tasks-mini` (folder `Documents/code101/tasks-mini`) as it was at the end of [lesson 07](07-room.md) (its `code` folder in the source pack). If you did the optional exercise of lesson 07, undo it first (remove the `description` column from `TaskRow`, delete your `Migrations.kt` content, set `version = 1`) and uninstall the app from the emulator (long-press its icon > **App info > Uninstall**): this lesson's `MIGRATION_1_2` creates the outbox table instead. Time: about 90 to 120 minutes.
+- **Tools:** the same as in lesson 07 ([table](07-room.md#before-you-start): Android Studio, JDK 17 or newer, Android SDK Platform 37 with an emulator and `adb`, Docker Desktop). Gradle downloads WorkManager 2.12.0 and AndroidX Hilt 1.4.0 the first time you sync after Step 1; you install nothing else.
+- **Backend:** needed for *Run it*. If the stack from lesson 07 is not running, start it again: terminal in `<repo>\capstones\backend-python\source\phase-5-hardening\05-hardening\code` (macOS and Linux: `<repo>/capstones/...`), then `docker compose up -d --build --wait` (the `.env` file from lesson 07 is still there). Check with `curl.exe http://localhost:8000/health` (macOS and Linux: `curl`): the JSON says `"status"` is `ok`. After every emulator start run `adb reverse tcp:8180 tcp:8180`. Full steps, ports and the port-in-use fix: [lesson 07, Start the backend](07-room.md#start-the-backend). Stop it when done: `docker compose down -v --remove-orphans` in the same folder.
+- **Source pack (optional):** https://github.com/Uee03/Code101 under `source/kotlin/201-hero-to-super-hero/phase-3-offline-and-quality/08-workmanager-offline-sync/` (**Code, Download ZIP**, or `git clone https://github.com/Uee03/Code101.git`). Every file you need is shown below.
 
-**Files that stay as in lesson 07:** everything not listed below (auth, network, generated client, screens for Teams and Projects, all ViewModels except Tasks, `RepositoryModule.kt`, `DispatchersModule.kt`, `NetworkModule.kt`). Changed regions: `libs.versions.toml`, `app/build.gradle.kts`, `strings.xml`. New or changed in full: the manifest, `TasksRepository.kt`, `Entities.kt`, `CacheDao.kt`, `Migrations.kt`, `TasksDatabase.kt`, `DatabaseModule.kt`, `RetryPolicy.kt`, `OfflineFirstTasksRepository.kt`, `SyncWorker.kt`, `SyncScheduler.kt`, `TasksApplication.kt`, `SyncViewModel.kt`, `OfflineBanner.kt`, `AppGraph.kt`, `TasksViewModel.kt`, `TasksScreen.kt`.
+**What changes in this lesson:** a few lines in `libs.versions.toml`, `app/build.gradle.kts` and `strings.xml` (Steps 1 and 8); replaced in full (select all, paste): the manifest, `TasksApplication.kt`, `Entities.kt`, `CacheDao.kt`, `TasksDatabase.kt`, `DatabaseModule.kt`, `TasksRepository.kt`, `OfflineFirstTasksRepository.kt`, `AppGraph.kt`, `TasksViewModel.kt`, `TasksScreen.kt`; new files: `Migrations.kt`, `RetryPolicy.kt`, `SyncScheduler.kt`, `SyncWorker.kt`, `SyncViewModel.kt`, `OfflineBanner.kt`. Every other file stays as in lesson 07.
 
 New words: outbox, idempotency key, backoff, jitter, parked item, WorkManager, constraint, unique work, `HiltWorker`, `Configuration.Provider`.
 
 ## Steps
 
 ### Step 1. Libraries
+1. In `gradle/libs.versions.toml`, `[versions]` block: add `work = "2.12.0"` after the `room` line:
+
 **File: `gradle/libs.versions.toml`** (changed lines)
 ```toml
 room = "2.8.5"
 work = "2.12.0"
 ```
+2. In the `[libraries]` block add three lines after the `room-compiler` line:
 ```toml
 room-compiler = { module = "androidx.room:room-compiler", version.ref = "room" }
 work = { module = "androidx.work:work-runtime-ktx", version.ref = "work" }
 hilt-work = { module = "androidx.hilt:hilt-work", version.ref = "androidx-hilt" }
 hilt-worker-compiler = { module = "androidx.hilt:hilt-compiler", version.ref = "androidx-hilt" }
 ```
+3. In `app/build.gradle.kts`, inside `dependencies { ... }`, add three lines after `ksp(libs.room.compiler)`:
+
 **File: `app/build.gradle.kts`** (changed lines)
 ```kotlin
     ksp(libs.room.compiler)
@@ -84,9 +90,13 @@ hilt-worker-compiler = { module = "androidx.hilt:hilt-compiler", version.ref = "
     implementation(libs.hilt.work)
     ksp(libs.hilt.worker.compiler)
 ```
+4. Click **Sync Now**. Expected: the sync ends without a red error. (The project does not compile yet: `SyncScheduler` and the other classes are added in the next steps.)
+
 `hilt-work` lets Hilt create workers; its separate compiler (`androidx.hilt:hilt-compiler`) is the processor for `@HiltWorker`. (The Dagger compiler is already there.)
 
 ### Step 2. WorkManager must use Hilt's worker factory
+Replace the whole content of the existing manifest:
+
 **File: `app/src/main/AndroidManifest.xml`**
 ```xml
 <?xml version="1.0" encoding="utf-8"?>
@@ -122,6 +132,8 @@ hilt-worker-compiler = { module = "androidx.hilt:hilt-compiler", version.ref = "
 ```
 By default WorkManager starts itself with a generic worker factory, which cannot build a worker that needs injected constructor parameters. The `<provider>` block **removes** that automatic start-up entry (`tools:node="remove"`), so WorkManager starts on demand with the configuration from the `Application` below. If you forget, workers crash with "could not instantiate".
 
+Replace the whole content of the existing `TasksApplication.kt` (in `app/src/main/kotlin/com/code101/tasks/`):
+
 **File: `app/src/main/kotlin/com/code101/tasks/TasksApplication.kt`**
 ```kotlin
 package com.code101.tasks
@@ -149,6 +161,8 @@ class TasksApplication : Application(), Configuration.Provider {
 ```
 
 ### Step 3. The outbox table and its migration
+Replace the whole content of `Entities.kt`, `TasksDatabase.kt` and `DatabaseModule.kt` with the versions below, and create the new file `Migrations.kt` in the folder `data/local` (next to `Entities.kt`).
+
 **File: `app/src/main/kotlin/com/code101/tasks/data/local/Entities.kt`**
 ```kotlin
 package com.code101.tasks.data.local
@@ -221,7 +235,7 @@ fun TaskItem.toRow() = TaskRow(id, projectId, title, status, version, syncState)
 
 fun TaskRow.toDomain() = TaskItem(id, projectId, title, status, version, syncState)
 ```
-- `seq` is SQLite's auto-increment key and defines **order**; `id` is a UUID with a unique index and doubles as the **Idempotency-Key** of the request. (SQLite cannot auto-generate a second integer next to a text primary key, so the number is the key and the UUID is a unique column; capstone README, item 3.)
+- `seq` is SQLite's auto-increment key and defines **order**; `id` is a UUID with a unique index and doubles as the **Idempotency-Key** of the request. (SQLite cannot auto-generate a second integer next to a text primary key, so the number is the key and the UUID is a unique column.)
 - `kind` says what to do (`create_task` here; lesson 10 adds `complete_task`); `entity_id` is the local row, `parent_id` the project; `payload` is JSON; `base_version` is the task version a later edit was based on (used by `If-Match` in lesson 10).
 - `state` is `pending` or `failed` (parked); `attempts` and `next_attempt_at` drive the backoff.
 
@@ -307,6 +321,8 @@ object DatabaseModule {
 ```
 
 ### Step 4. The DAO: queue operations as transactions
+Replace the whole content of `data/local/CacheDao.kt`:
+
 **File: `app/src/main/kotlin/com/code101/tasks/data/local/CacheDao.kt`**
 ```kotlin
 package com.code101.tasks.data.local
@@ -410,11 +426,13 @@ abstract class CacheDao {
 }
 ```
 - A refresh now deletes only `sync_state = 'synced'` rows (`clearSyncedTasks`): a refresh must never wipe a task the server has not seen yet.
-- `queueCreate` is the rule from the capstone's section 5: **the local change and the outbox row are written together or not at all.** Without that, a crash between them either loses the task or sends it twice.
+- `queueCreate` follows the core outbox rule: **the local change and the outbox row are written together or not at all.** Without that, a crash between them either loses the task or sends it twice.
 - `nextDue` picks the oldest due row (`ORDER BY seq`): order per queue is preserved.
 - `completeCreate` swaps the temporary local row for the server's row (the server assigns the real id) and removes the outbox row, atomically.
 
 ### Step 5. Retry rules in one place
+Create the folder and file `data/sync/RetryPolicy.kt` (right-click `app/src/main/kotlin/com/code101/tasks/data`, **New > File**, type `sync/RetryPolicy.kt`):
+
 **File: `app/src/main/kotlin/com/code101/tasks/data/sync/RetryPolicy.kt`**
 ```kotlin
 package com.code101.tasks.data.sync
@@ -434,6 +452,8 @@ object RetryPolicy {
 - **Backoff** doubles the wait: 60 s, 120 s, ... capped at one hour (`1L shl 6` is 64; `shl` shifts bits, so `1L shl n` is 2 to the power n). **Jitter** (up to one second of random extra) stops thousands of phones from retrying at the same instant after an outage.
 
 ### Step 6. The repository writes the queue and drains it
+Replace the whole content of the interface file and of the repository (the project does not compile until `SyncScheduler` exists in Step 7; that is expected):
+
 **File: `app/src/main/kotlin/com/code101/tasks/domain/repository/TasksRepository.kt`**
 ```kotlin
 package com.code101.tasks.domain.repository
@@ -585,7 +605,7 @@ class OfflineFirstTasksRepository @Inject constructor(
     }
 }
 ```
-Read `sync()` as the "outbox processor" of the TDD:
+Read `sync()` as the "outbox processor":
 - **One drain at a time** (`Mutex`): the worker, the "Sync now" button and any other caller share it, so two loops never send the same row.
 - Take the next due row. Send it with the row id as `Idempotency-Key`: if the answer is lost and the row is sent again, the server **replays** the first result instead of creating a duplicate.
 - Retryable failure: record the attempt and next time, then **stop** (`break`) so later rows do not overtake this one. A permanent failure parks this row and **continues** with the next.
@@ -593,6 +613,8 @@ Read `sync()` as the "outbox processor" of the TDD:
 - Known limit (stated honestly): if the app dies between the server answering and the transaction committing, the next attempt replays and the second answer commits; the idempotency key is what makes that safe.
 
 ### Step 7. WorkManager
+Both files are new, in the folder `data/sync` you created in Step 5.
+
 **File: `app/src/main/kotlin/com/code101/tasks/data/sync/SyncScheduler.kt`**
 ```kotlin
 package com.code101.tasks.data.sync
@@ -682,9 +704,11 @@ class SyncWorker @AssistedInject constructor(
 - **Unique work** with `KEEP`: asking twice does not create two jobs; the name is the identity. `CONNECTED` is a **constraint**: WorkManager waits for a network.
 - A worker may start when the app process was created only for it, so the session may still be `Checking`: the worker restores it first. Signed out means nothing to send (`Result.success()`); the queue is untouched and drains after the next sign-in.
 - `Result.retry()` asks WorkManager to run again with its own exponential backoff (30 s here). Cancellation is rethrown, as in lesson 03.
-- **What WorkManager does not promise.** The 15-minute period is a *minimum*, not a deadline; Doze, battery saver, app standby and force-stop can delay or stop background work (capstone README, item 7). Treat background sync as "eventually, usually soon", and give the user **Sync now** for the immediate case.
+- **What WorkManager does not promise.** The 15-minute period is a *minimum*, not a deadline; Doze, battery saver, app standby and force-stop can delay or stop background work. Treat background sync as "eventually, usually soon", and give the user **Sync now** for the immediate case.
 
 ### Step 8. Banner, ViewModel and screens
+New files: `ui/sync/SyncViewModel.kt` (create the folder `sync` with **New > File** `sync/SyncViewModel.kt` under `ui`) and `ui/components/OfflineBanner.kt`. Replaced in full: `AppGraph.kt`, `TasksViewModel.kt`, `TasksScreen.kt`. Changed lines: `strings.xml`.
+
 **File: `app/src/main/kotlin/com/code101/tasks/ui/sync/SyncViewModel.kt`**
 ```kotlin
 package com.code101.tasks.ui.sync
@@ -776,7 +800,7 @@ fun OfflineBanner(
     }
 }
 ```
-The banner is a **polite live region**: TalkBack announces a change in the count without stealing focus. It is not a screen; it sits above the navigation host so every screen shares it (capstone S-banner).
+The banner is a **polite live region**: TalkBack announces a change in the count without stealing focus. It is not a screen; it sits above the navigation host so every screen shares it.
 
 **File: `app/src/main/kotlin/com/code101/tasks/ui/navigation/AppGraph.kt`**
 ```kotlin
@@ -1110,7 +1134,7 @@ fun TasksScreen(
 ```
 Sync state is shown in **words** ("Waiting to sync", an error colour plus text for a failure), never by colour alone.
 
-**File: `app/src/main/res/values/strings.xml`** (four new lines after `problem_offline`)
+**File: `app/src/main/res/values/strings.xml`** (insert these four lines right after the existing `problem_offline` line)
 ```xml
     <string name="pending_banner">%1$d changes are waiting to sync</string>
     <string name="sync_now">Sync now</string>
@@ -1120,14 +1144,20 @@ Sync state is shown in **words** ("Waiting to sync", an error colour plus text f
 Predict before you run: you switch to airplane mode, add two tasks, then close the app completely. Which numbers does the banner show, and what happens when you reconnect and do **not** open the app?
 
 ## Run it
-Run the app signed in. Open a project's tasks, enable airplane mode, add "Buy milk" and "Call Ana". Force-stop the app and open it again, then turn the network back on.
-
-Expected result (described, not yet seen): both tasks appear at once with "Waiting to sync"; the banner reads "2 changes are waiting to sync" (a quantity string would be nicer; see Going further). After you restart the app they are still listed and the banner still shows 2. When the network returns, WorkManager's job runs within moments (it may take longer on a battery-saving phone; **Sync now** forces it), the banner disappears and the two rows lose "Waiting to sync"; the server now holds exactly two new tasks (check with another client or the backend's list). Press **Sync now** repeatedly: still exactly two tasks, thanks to the idempotency key.
+1. Build once: **Build > Make Project** (Ctrl+F9; macOS: Cmd+F9). Expected: the **Build** window ends without a red error. Typical failures: `Unresolved reference` on a class means a file from Steps 3 to 8 is missing or has the wrong package line; `Room cannot verify the data integrity` appears at *run* time if you skipped the uninstall in **Before you start**.
+2. Make sure the backend runs and `adb reverse tcp:8180 tcp:8180` was run for this emulator start. Press the green **Run** button (Shift+F10; macOS: Ctrl+R) and sign in as `carol` / `carol-local-fake`.
+3. Open Teams, **Mobile Team**, its project and its tasks. Turn on airplane mode on the emulator (swipe down from the top edge twice, tap the **Airplane mode** tile).
+4. Type `Buy milk` in the **New task** field, press **Add**; then `Call Ana`, **Add**.
+5. Expected (derived from the code): both tasks appear at once with "Waiting to sync"; the banner at the top reads "2 changes are waiting to sync" (lesson 09 fixes the wording for exactly one change).
+6. Force-stop the app (**Settings > Apps > Tasks Mini > Force stop**) and open it again: the two tasks are still listed and the banner still shows 2.
+7. Turn airplane mode off. WorkManager runs the job as soon as the network constraint is met, usually within moments; on a battery-saving phone it may take longer, and **Sync now** forces it. Expected: the banner disappears and both rows lose "Waiting to sync".
+8. Check what the server holds: press Back once (Projects list) and open the project again; this refreshes from the server. Expected: exactly one `Buy milk` and one `Call Ana`, without a waiting note.
+9. Optional: **View > Tool Windows > Logcat**, filter `okhttp`. The debug build logs one request line and one status line per call, for example `--> POST http://10.0.2.2:8000/v1/projects/.../tasks` followed by `<-- 201`; the `Authorization` header is never logged. The idempotency key travels in a header that this basic logging does not print.
 
 ### Optional: check the build from a terminal
-Android Studio creates the Gradle wrapper with the project. To build the debug app without running it, open a terminal in the project root. Windows: `gradlew.bat assembleDebug --console=plain`; macOS and Linux: `./gradlew assembleDebug --console=plain`.
+Open a terminal in the project root `Documents/code101/tasks-mini` (Android Studio: **View > Tool Windows > Terminal**). Windows (PowerShell): `.\gradlew.bat assembleDebug --console=plain`. macOS and Linux: `./gradlew assembleDebug --console=plain`.
 
-Expected output (typical; not yet run), the end of it:
+Expected output (typical), the end of it:
 ```text
 > Task :app:assembleDebug
 
@@ -1142,7 +1172,7 @@ The generated client in `app/src/main/kotlin-generated` is not retyped in this l
 
 **At-least-once plus idempotency = effectively once.** The queue may send a request more than once (a crash after the server answered). The server remembers the `Idempotency-Key` and returns the first result for a repeat, so the visible effect is once.
 
-**Order.** `ORDER BY seq` and `break` on a retryable failure keep operations in the order the user made them. The capstone drains in order *per entity* (a comment depends on its task); this slice has one kind, so global order suffices.
+**Order.** `ORDER BY seq` and `break` on a retryable failure keep operations in the order the user made them. A fuller app drains in order *per entity* (a comment depends on its task); this slice has one kind, so global order suffices.
 
 **WorkManager vs the alternatives.**
 
@@ -1155,12 +1185,12 @@ The generated client in `app/src/main/kotlin-generated` is not retyped in this l
 
 **Hilt workers.** `@HiltWorker` + `@AssistedInject` let a worker receive injected dependencies; the `@Assisted` parameters (`Context`, `WorkerParameters`) come from WorkManager. The factory is supplied through `Configuration.Provider`.
 
-**Why this, not that (parked items).** A permanent failure is not deleted silently: the row stays visible as failed with its problem text, so the user (and later a "sync queue" screen: capstone S10) can retry or discard it. Dropping it would lose the user's work without telling them.
+**Why this, not that (parked items).** A permanent failure is not deleted silently: the row stays visible as failed with its problem text, so the user (and later a "sync queue" screen) can retry or discard it. Dropping it would lose the user's work without telling them.
 
-**Where this reappears.** Capstone chapter 04 (`capstones/mobile-kotlin/tutorials/phase-4-offline/04-offline.md`) adds ordering per entity, merge of edits into a pending create, 412 conflict handling and the queue screen.
+**Where to go next.** Lesson 09 makes the app accessible. Ideas for your own practice project: ordering per entity, merging edits into a pending create, 412 conflict handling and a sync queue screen (see Going further).
 
 ## Try it
-1. **Guided:** the starter `RetryPolicy.kt` has two empty rules. Fill them: 408, 425, 429 and every 5xx are retryable; the delay doubles from 30 seconds per attempt, is capped at one hour, has up to 1000 ms of jitter and is never shorter than `retryAfterMillis` (cap the shift at 6).
+1. **Guided:** the starter `RetryPolicy.kt` has two empty rules. Replace the content of your `RetryPolicy.kt` (from Step 5) with the starter below, then fill in the rules without looking at Step 5: 408, 425, 429 and every 5xx are retryable; the delay doubles from 30 seconds per attempt, is capped at one hour, has up to 1000 ms of jitter and is never shorter than `retryAfterMillis` (cap the shift at 6). Compare with the solution when done.
 
 **File: `app/src/main/kotlin/com/code101/tasks/data/sync/RetryPolicy.kt`**
 ```kotlin
@@ -1179,7 +1209,7 @@ object RetryPolicy {
 }
 ```
 Expected: `isRetryable(503)` is `true`, `isRetryable(422)` is `false`; for attempts 1, 2, 3 the delay is about 60 s, 120 s, 240 s plus under a second.
-2. **Change:** make the banner say "1 change is waiting to sync" for one item by replacing the string with a plural resource (`<plurals>` and `pluralStringResource`).
+2. **Change:** make the backoff cap 10 minutes instead of one hour. Which number changes, and what is the delay (without jitter) for attempt 6? <details><summary>Answer</summary>`3_600_000L` becomes `600_000L`; `30_000 * 64 = 1_920_000` is capped to 600 000 ms, so 10 minutes.</details>
 3. **Stretch (optional):** add a `failedCount` flow to the DAO and show a second line in the banner for parked items with a **Discard** action. What must happen to the local task row when its outbox row is discarded?
 
 <details><summary>Solution</summary>
@@ -1213,7 +1243,7 @@ object RetryPolicy {
 | A crash that the worker class cannot be instantiated (typical) | The default WorkManager initializer was not removed, or `Configuration.Provider` is missing | Use the manifest `<provider>` block and implement the provider |
 | Room refuses the migrated database (typical wording: Migration didn't properly handle) | The SQL in `MIGRATION_1_2` differs from the generated schema | Compare with `app/schemas/.../2.json` and fix |
 | Duplicate tasks on the server | The idempotency key changes per attempt | Use the outbox row id as the key |
-| The queue never drains although online | The user is signed out, or a retry time is in the future | Sign in; **Sync now** ignores the timer only for due rows; wait or reset in the DB inspector |
+| The queue never drains although online | The user is signed out, or the row's retry time (`next_attempt_at`) is in the future after failed attempts | Sign in; or in **App Inspection > Database Inspector** set `next_attempt_at` of the row to `0`, then press **Sync now** |
 | Pending tasks vanish after a refresh | `clearSyncedTasks` was replaced by a delete of all rows | Delete only `sync_state = 'synced'` |
 | Hilt cannot create `SyncWorker` (typical) | Missing `ksp(libs.hilt.worker.compiler)` | Add it and rebuild |
 
@@ -1221,8 +1251,7 @@ object RetryPolicy {
 Write the change and its outbox record in one transaction, send with idempotency keys, retry only retryable failures with backoff and jitter, park permanent ones visibly, and never promise background timing. Source: WorkManager https://developer.android.com/develop/background-work/background-tasks/persistent and Offline-first apps https://developer.android.com/topic/architecture/data-layer/offline-first
 
 ## Going further
-- Plural strings: https://developer.android.com/guide/topics/resources/string-resource#Plurals
-- Capstone TDD section 5 (outbox rules) and requirements M-19 to M-21.
+- Offline-first practice project with an outbox: `capstones/_practice/P04-offline-first-field-service/` (its TDD fixes Flutter on the phone, so read its sync and conflict rules rather than its setup steps); the Flutter capstone's offline chapter (same contract, other stack): `capstones/mobile-flutter/tutorials/phase-4-offline/04-offline.md`.
 
 ## Summary
 - You wrote a task and an outbox row atomically and showed the task immediately.

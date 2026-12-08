@@ -8,14 +8,13 @@ title: "OIDC PKCE login with flutter_appauth and secure storage"
 time: "90-110 min"
 prerequisites: ["flutter-201-05"]
 versions: { flutter: "3.50.1", dart: "3.14.0", flutter_appauth: "13.0.0", flutter_secure_storage: "11.2.0", dio: "5.11.1" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Flutter 3.50.1
 source: source/flutter/201-hero-to-super-hero/phase-2-network-and-auth/06-oidc-pkce-login/
 assets: [ui/list, ui/settings]
 ---
 
 # 06. OIDC PKCE login with flutter_appauth and secure storage
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 - Explain the OIDC authorization code flow with PKCE and why a phone app uses the system browser and no client secret.
@@ -60,15 +59,21 @@ sequenceDiagram
 ```
 
 ## Before you start
-- Lesson 05 finished: continue in `tasks_app`.
-- Time: 90-110 minutes. Build once, then testing the browser flow.
-- You need the platform running (Keycloak on port 8180, the realm `tasksteams`) and one backend on port 8000, as in lesson 04. See [mobile-flutter chapter 05, "Start a disposable backend session"](../../../../capstones/mobile-flutter/tutorials/phase-5-ship/05-build-run-ship.md) for the exact commands, and use the cleanup commands there when you are done.
-- The emulator needs a system browser: choose a **Google APIs** image (with Chrome). On a USB phone any installed browser works.
-- Test accounts of the realm are fake development users: `carol` with the password `carol-local-fake` (a member of the Mobile Team). You type the password **in the browser only**.
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
-  course repository https://github.com/Uee03/Code101 under `source/flutter/201-hero-to-super-hero/phase-2-network-and-auth/06-oidc-pkce-login/` (on that page choose **Code, Download ZIP**, or run
-  `git clone https://github.com/Uee03/Code101.git`).
-- Unchanged from lesson 05 and not repeated: the contract and generator files, the debug and main Android manifests, `lib/main.dart`, `lib/core/url_policy.dart`, `lib/core/result.dart`, `lib/core/api_problem.dart`, `lib/core/problem_messages.dart`, `lib/core/widgets/art_icon.dart`, `lib/data/models/task.dart`, `lib/data/services/api_service.dart`, `lib/data/services/problem_interceptor.dart`, `lib/data/repositories/task_repository.dart`, `lib/app/app.dart`, `lib/app/app_shell.dart`, `lib/app/router.dart`, the session check screen, the settings view model, the task detail and tasks features, and the icons.
+- Prerequisite: lesson 05 finished. Continue in `tasks_app` (`$HOME\code101\flutter201\tasks_app` on Windows, `~/code101/flutter201/tasks_app` on macOS and Linux); commands run there.
+- Tools:
+
+| Tool | Version | Why | Check (any terminal) | You should see |
+|---|---|---|---|---|
+| Flutter SDK (with Dart) | Flutter 3.50.1, Dart 3.14.0 | builds the app | `flutter --version` | first line starts `Flutter 3.50.1` |
+| Android emulator with a **Google APIs** image (Chrome included), or a USB phone with any browser | any recent Android | runs the app and the browser sign-in | `flutter devices` | a line with your device |
+| `adb` (Android SDK Platform-Tools) | comes with Android Studio | `adb reverse` lets the phone reach Keycloak on your computer | `adb --version` | `Android Debug Bridge version 1.0.x` (typical) |
+| Docker Desktop | any current release | runs the backend, Keycloak and the database | `docker compose version` | `Docker Compose version v2...` |
+
+  Flutter and Android: [Flutter 101 lesson 01](../../101-zero-to-hero/phase-1-first-app/01-install-and-first-app.md) (Step 3 installs Platform-Tools when you tick it in the SDK Manager; Step 6 creates the emulator: choose a Google APIs image). Docker Desktop: [docs/SETUP.md](../../../../docs/SETUP.md). If `adb` is "not recognised", add the Platform-Tools folder to PATH, then open a new terminal. Windows PowerShell: `[Environment]::SetEnvironmentVariable('Path', [Environment]::GetEnvironmentVariable('Path','User') + ";$env:LOCALAPPDATA\Android\Sdk\platform-tools", 'User')`. macOS: `echo 'export PATH="$PATH:$HOME/Library/Android/sdk/platform-tools"' >> ~/.zshrc`. Linux: `echo 'export PATH="$PATH:$HOME/Android/Sdk/platform-tools"' >> ~/.bashrc`.
+- Backend for "Run it": Keycloak on port 8180 (realm `tasksteams`) and the API on port 8000, started with [Start and stop the disposable backend](04-generated-api-client.md#start-and-stop-the-disposable-backend) in lesson 04 (clean up with the commands there when you are done). Everything before "Run it" needs no backend.
+- Test account of the realm (a fake development user, a member of the Mobile Team): user `carol`, password `carol-local-fake`. You type the password **in the browser only**.
+- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the course repository https://github.com/Uee03/Code101 under `source/flutter/201-hero-to-super-hero/phase-2-network-and-auth/06-oidc-pkce-login/`.
+- Keep these files from lesson 05 exactly as they are: `swagger_parser.yaml`, `analysis_options.yaml`, `contract/openapi.yaml`, `android/app/src/main/AndroidManifest.xml`, `android/app/src/debug/AndroidManifest.xml`, `android/app/src/debug/res/xml/network_security_config.xml`, `lib/main.dart`, `lib/core/url_policy.dart`, `lib/core/result.dart`, `lib/core/api_problem.dart`, `lib/core/problem_messages.dart`, `lib/core/widgets/art_icon.dart`, `lib/data/models/task.dart`, `lib/data/services/api_service.dart`, `lib/data/services/problem_interceptor.dart`, `lib/data/repositories/task_repository.dart`, `lib/app/app.dart`, `lib/app/app_shell.dart`, `lib/app/router.dart`, `lib/features/login/view/session_check_screen.dart`, `lib/features/settings/view_model/settings_view_model.dart`, `lib/features/task_detail/view/task_detail_screen.dart`, `lib/features/task_detail/view_model/task_detail_view_model.dart`, `lib/features/tasks/view/tasks_screen.dart`, `lib/features/tasks/view/task_composer.dart`, `lib/features/tasks/view_model/tasks_view_model.dart`, and the icons.
 - Capstone link: this is [mobile-flutter chapter 02: Auth (PKCE) and secure storage](../../../../capstones/mobile-flutter/tutorials/phase-2-auth/02-auth.md). The capstone adds a file lock so a background isolate cannot refresh at the same time (lesson 08 mentions why).
 
 ## Steps
@@ -76,7 +81,7 @@ sequenceDiagram
 The platform ships a Keycloak realm named `tasksteams`. The mobile client in it is `tasks-mobile`: a **public** client (no secret), authorization code flow with PKCE method S256, direct password grants off, exactly one redirect URI `com.code101.tasks:/oauth2redirect` and one post-logout URI `com.code101.tasks:/logout`. The issuer is `http://localhost:8180/realms/tasksteams` (the platform fixes it to `localhost`, so every token and discovery document says `localhost`). Access tokens live 5 minutes; refresh tokens rotate (each refresh returns a new one and the old one stops working). Source: platform TDD.
 
 ### Step 2. `pubspec.yaml`
-Replace the file: it adds `flutter_appauth` (wraps the AppAuth library for Android: Custom Tabs, PKCE, discovery, token exchange) and `flutter_secure_storage` (stores values encrypted with a key held in the Android Keystore). Run `flutter pub get`.
+Open `pubspec.yaml` in `tasks_app`, replace its whole content with the file below (new: `flutter_appauth`, which wraps the AppAuth library for Android: Custom Tabs, PKCE, discovery, token exchange; and `flutter_secure_storage`, which stores values encrypted with a key held in the Android Keystore) and save.
 
 **File: `pubspec.yaml`**
 ```yaml
@@ -114,14 +119,24 @@ flutter:
     - assets/icons/settings.svg
 ```
 
-Expected output of `flutter pub get` (typical; not yet run):
+Then run, in `tasks_app`:
+
+**File: `terminal (folder tasks_app)`**
+```text
+flutter pub get
+```
+Expected output (typical):
 ```text
 Resolving dependencies...
 Got dependencies!
 ```
 
 ### Step 3. Configuration
-`config/dev.json` gets the OIDC values (public, no secrets) and `lib/core/config.dart` becomes the only place that names them and lists the scopes. **Scopes** are the permissions the app asks for: identity (`openid profile email`), a refresh token (`offline_access`, lets the session outlive the single sign-on idle time), and the API scopes. There is no admin scope and no client secret.
+Replace `config/dev.json` with the file below and replace `lib/core/config.dart`. `dev.json` gets the OIDC values (public, no secrets); `config.dart` becomes the only place that names them and lists the scopes. **Scopes** are the permissions the app asks for: identity (`openid profile email`), a refresh token (`offline_access`, lets the session outlive the single sign-on idle time), and the API scopes. There is no admin scope and no client secret. Keys of `dev.json` (change none of them; they must match the realm exactly):
+- `API_BASE_URL`, `DEV_PROJECT_ID`: as in lesson 04.
+- `OIDC_ISSUER`: the Keycloak realm URL. It stays `localhost` because the platform fixes the issuer to `localhost`, so discovery and token validation agree (the emulator reaches it through `adb reverse`, see "Run it").
+- `OIDC_CLIENT_ID`: `tasks-mobile`, the public client of the realm.
+- `OIDC_REDIRECT_URI` and `OIDC_LOGOUT_URI`: where the browser sends the user back after sign-in and after sign-out; the realm accepts exactly these two.
 
 **File: `config/dev.json`**
 ```json
@@ -159,7 +174,7 @@ abstract final class Config {
 ```
 
 ### Step 4. Android: the redirect scheme
-`flutter_appauth` registers an activity that receives the redirect. It reads the scheme from a **manifest placeholder**, which you set in `android/app/build.gradle.kts` (this file replaces the generated one). The scheme must be lower case. `applicationId` is the app's identity on the phone: `com.code101.tasks.flutter`, different from the Kotlin twin's id, because both capstone apps claim the same OAuth scheme and Android must be able to tell the apps apart. Install only one of them at a time.
+`flutter_appauth` registers an activity that receives the redirect. It reads the scheme from a **manifest placeholder**, which you set in `android/app/build.gradle.kts`. Open that file in `tasks_app` (`flutter create` made it), replace its whole content with the file below and save. The scheme must be lower case. `applicationId` is the app's identity on the phone: `com.code101.tasks.flutter`; the app claims the OAuth scheme, so keep one build installed at a time.
 
 **File: `android/app/build.gradle.kts`**
 ```kotlin
@@ -206,7 +221,7 @@ flutter {
 }
 ```
 
-The main `AndroidManifest.xml` needs no change: the plugin's own manifest adds the receiver activity and the placeholder fills in the scheme. Check the merged result later in `build/app/outputs/` or with Android Studio's **Merged Manifest** view.
+The main `AndroidManifest.xml` needs no change: the plugin's own manifest adds the receiver activity and the placeholder fills in the scheme. You prove it works in "Run it": after sign-in the browser hands control back to the app.
 
 ### Step 5. Errors of the auth layer
 Three plain exception classes separate the cases the rest of the app must treat differently. Create `lib/core/auth_errors.dart`.
@@ -230,7 +245,7 @@ class AuthUnavailable implements Exception {
 ```
 
 ### Step 6. The session model and the token store
-`Session` holds the three tokens and the expiry; `toString` never prints tokens. `TokenStore` is the **only** file that imports `flutter_secure_storage`.
+Create `lib/data/models/session.dart` and `lib/data/services/token_store.dart`. `Session` holds the three tokens and the expiry; `toString` never prints tokens. `TokenStore` is the **only** file that imports `flutter_secure_storage`.
 
 **File: `lib/data/models/session.dart`**
 ```dart
@@ -316,7 +331,7 @@ class TokenStore {
 ```
 
 ### Step 7. The auth service
-`AuthService` is the only file that imports `flutter_appauth`. `signIn` uses `authorizeAndExchangeCode` (the whole PKCE flow in one call); a user who closes the browser gets `null`, not an error. `refresh` separates a **rejection** (`invalid_grant`, ...: the session is truly over) from an **unavailable** provider (network trouble: the session may be fine). `allowInsecureConnections` is true only in debug builds because the local issuer uses plain HTTP.
+Create `lib/data/services/auth_service.dart`. `AuthService` is the only file that imports `flutter_appauth`. `signIn` uses `authorizeAndExchangeCode` (the whole PKCE flow in one call); a user who closes the browser gets `null`, not an error. `refresh` separates a **rejection** (`invalid_grant`, ...: the session is truly over) from an **unavailable** provider (network trouble: the session may be fine). `allowInsecureConnections` is true only in debug builds because the local issuer uses plain HTTP.
 
 **File: `lib/data/services/auth_service.dart`**
 ```dart
@@ -413,7 +428,7 @@ class AuthService {
 ```
 
 ### Step 8. The auth repository: one shared refresh
-`accessToken` returns a token that is valid now. If it expires within 60 seconds, or the API just rejected it, it refreshes. `_refreshing ??= ...` means ten parallel requests share **one** refresh call, which matters because rotation invalidates the old refresh token: two parallel refreshes would make the second fail. After a successful refresh the new session is written to storage **before** it is used.
+Create `lib/data/repositories/auth_repository.dart`. `accessToken` returns a token that is valid now. If it expires within 60 seconds, or the API just rejected it, it refreshes. `_refreshing ??= ...` means ten parallel requests share **one** refresh call, which matters because rotation invalidates the old refresh token: two parallel refreshes would make the second fail. After a successful refresh the new session is written to storage **before** it is used.
 
 **File: `lib/data/repositories/auth_repository.dart`**
 ```dart
@@ -494,7 +509,7 @@ class AuthRepository {
 ```
 
 ### Step 9. The interceptor
-It adds `Authorization: Bearer <token>` to every request except `/health`. On a 401 it asks for a new token (telling the repository which token was refused), repeats the request **once** (`extra['retried']`), and if the session is over it calls `onExpired`, which signs the user out so the router shows the login. It rejects with ready-made `ApiProblem` values so the existing messages apply.
+Create `lib/data/services/auth_interceptor.dart`. It adds `Authorization: Bearer <token>` to every request except `/health`. On a 401 it asks for a new token (telling the repository which token was refused), repeats the request **once** (`extra['retried']`), and if the session is over it calls `onExpired`, which signs the user out so the router shows the login. It rejects with ready-made `ApiProblem` values so the existing messages apply.
 
 **File: `lib/data/services/auth_interceptor.dart`**
 ```dart
@@ -574,7 +589,7 @@ class AuthInterceptor extends Interceptor {
 ```
 
 ### Step 10. Providers and the auth controller
-`dioProvider` now has two interceptors in a deliberate order: authentication first, then the error parser. `AuthController` now reads the stored session at start (screen S1), signs in and out through the repository, and exposes `expire`.
+Replace `lib/app/providers.dart` and `lib/features/login/view_model/auth_controller.dart`. `dioProvider` now has two interceptors in a deliberate order: authentication first, then the error parser. `AuthController` now reads the stored session at start (screen S1), signs in and out through the repository, and exposes `expire`.
 
 **File: `lib/app/providers.dart`**
 ```dart
@@ -696,7 +711,7 @@ class AuthController extends Notifier<AuthStatus> {
 ```
 
 ### Step 11. Login screen and settings
-`LoginViewModel` models "idle, busy, failed" for the button; the screen shows progress or an error message and never a password field.
+Create `lib/features/login/view_model/login_view_model.dart`, then replace `lib/features/login/view/login_screen.dart` and `lib/features/settings/view/settings_screen.dart`. `LoginViewModel` models "idle, busy, failed" for the button; the screen shows progress or an error message and never a password field.
 
 **File: `lib/features/login/view_model/login_view_model.dart`**
 ```dart
@@ -839,15 +854,15 @@ class SettingsScreen extends ConsumerWidget {
 ```
 
 ## Run it
-Check the project before you run it (the lab check runs the same commands):
+1. Check the project. In `tasks_app`:
 
-**File: `terminal (folder tasks)`**
+**File: `terminal (folder tasks_app)`**
 ```text
 flutter analyze --no-pub
 flutter build apk --debug --no-pub --dart-define-from-file=config/dev.json
 ```
 
-Expected output (typical; not yet run; timings and paths differ on your machine):
+Expected output (typical; timings and paths differ on your machine; the first build after the new plugins takes several minutes; the path separator is `/` on macOS and Linux):
 ```text
 Analyzing tasks...
 No issues found! (ran in 2.1s)
@@ -856,29 +871,46 @@ Running Gradle task 'assembleDebug'...
 ✓ Built build\app\outputs\flutter-apk\app-debug.apk
 ```
 
-Start the platform and a backend (see "Before you start"). Start the emulator, then forward Keycloak into it. `adb reverse` makes `localhost:8180` inside the phone reach `localhost:8180` on your computer, which is required because the realm's issuer is fixed to `localhost`:
+2. Start the backend ([Start and stop the disposable backend](04-generated-api-client.md#start-and-stop-the-disposable-backend) in lesson 04), then start the emulator (a Google APIs image) or connect the phone, and confirm `flutter devices` lists it.
+3. Forward Keycloak into the phone. `adb reverse` makes `localhost:8180` inside the phone reach `localhost:8180` on your computer, which is required because the realm's issuer is fixed to `localhost`. Run it again after every emulator start:
 
 **File: `terminal (any folder)`**
 ```text
 adb reverse tcp:8180 tcp:8180
 ```
-Run the app:
+What you see: `8180` (adb echoes the port), or nothing; an error `no devices/emulators found` means the emulator is not running yet.
+4. Run the app:
 
 **File: `terminal (folder tasks_app)`**
 ```text
 flutter run --dart-define-from-file=config/dev.json
 ```
-For a USB phone also run `adb reverse tcp:8000 tcp:8000` and change `API_BASE_URL` to `http://localhost:8000` in a copy of the config file.
+To stop it press `q` in this terminal.
 
-Expected behaviour (described from the code and the contract, not yet seen):
+   **USB phone instead of the emulator:** the alias `10.0.2.2` does not exist on a phone, so the phone reaches both services through `adb reverse`. Create `config/usb.json` (same keys as `dev.json`, only `API_BASE_URL` differs):
+
+**File: `config/usb.json`**
+```json
+{
+  "API_BASE_URL": "http://localhost:8000",
+  "DEV_PROJECT_ID": "9a000000-0000-4000-8000-000000000003",
+  "OIDC_ISSUER": "http://localhost:8180/realms/tasksteams",
+  "OIDC_CLIENT_ID": "tasks-mobile",
+  "OIDC_REDIRECT_URI": "com.code101.tasks:/oauth2redirect",
+  "OIDC_LOGOUT_URI": "com.code101.tasks:/logout"
+}
+```
+   Then run `adb reverse tcp:8000 tcp:8000` and `flutter run --dart-define-from-file=config/usb.json`. The debug network config of lesson 04 already allows cleartext to `localhost`.
+
+Expected behaviour:
 1. A brief spinner, then the login page with **Sign in**.
-2. Tap it: a browser tab opens on the Keycloak login for realm `tasksteams`. Sign in as `carol`. The tab closes and the **Tasks** tab shows the tasks of the Mobile App project from the platform seed.
-3. Close the app completely and open it again: no login (the session came from secure storage).
-4. Wait over 5 minutes with the app open, then pull to refresh or press **Try again**: the call still succeeds, because the interceptor refreshed the token.
+2. Tap it: a browser tab opens on the Keycloak login for realm `tasksteams`. Sign in as `carol` with the password from "Before you start". The tab closes and the **Tasks** tab shows the tasks of the Mobile App project from the platform seed.
+3. Close the app completely and open it again (`flutter run` again, or tap the app icon): no login (the session came from secure storage).
+4. Wait over 5 minutes with the app open, then press **Try again** on the Tasks tab or reopen the tab: the call still succeeds, because the interceptor refreshed the token.
 5. **Settings > Sign out**: the browser briefly shows the logout, the app returns to the login page, and tokens are deleted.
 6. Cancel the browser tab during sign-in: you return to the login page without an error message.
 
-When you are done: `adb reverse --remove-all`, stop the app (`q`), and run the platform's cleanup commands.
+When you are done: stop the app (`q`), run `adb reverse --remove tcp:8180` (and `adb reverse --remove tcp:8000` if you used a phone), and run the cleanup commands of lesson 04.
 
 ## How it works
 **Authorization code with PKCE.** The app creates a random secret `code_verifier` and sends only its SHA-256 hash, the `code_challenge`, in the authorization URL. Keycloak remembers the challenge. When the app exchanges the one-time `code` for tokens it must present the original verifier; Keycloak hashes it and compares. An app that stole the redirect (another app registered for the same scheme) has the code but not the verifier. `state` ties the answer to the request. `flutter_appauth` does all of this.
@@ -909,7 +941,10 @@ When you are done: `adb reverse --remove-all`, stop the app (`q`), and run the p
 Common misconception: "A token in memory is as safe as a token in secure storage." In memory it disappears when the process dies, which is why the *refresh* token must be stored; but it must be stored encrypted.
 
 ## Try it
-The exercise isolates the single-flight idea in plain Dart: three callers ask for a token at the same moment but only one refresh may run.
+The exercise isolates the single-flight idea in plain Dart: three callers ask for a token at the same moment but only one refresh may run. Set it up once:
+1. Create the folder `try06` outside `tasks_app`: `New-Item -ItemType Directory -Force "$HOME\code101\flutter201\try06"` (Windows PowerShell) or `mkdir -p ~/code101/flutter201/try06` (macOS, Linux).
+2. Create `main.dart` in it with the starter below and save.
+3. In a terminal in `try06` run `dart run main.dart`.
 
 **File: `exercise/starter/main.dart`**
 ```dart
@@ -1016,7 +1051,7 @@ Future<void> main() async {
 |---|---|---|
 | Browser shows an error page after login or never returns | Redirect scheme or URI mismatch | Scheme `com.code101.tasks` in the placeholder, redirect `com.code101.tasks:/oauth2redirect` in `dev.json`, lower case |
 | `Failed host lookup` or discovery error for `localhost:8180` | `adb reverse tcp:8180 tcp:8180` missing (emulator's `localhost` is itself) | Run the reverse command after each emulator start |
-| An app chooser appears after sign-in | Both mobile twins installed | Uninstall one: both claim the same scheme |
+| An app chooser appears after sign-in | Two apps claim the same scheme (for example an older build) | Uninstall the other one |
 | `invalid_grant` immediately after sign-in (typical message) | Token reused after rotation, or clock far off | Sign in again; refresh through the repository only |
 | 401 forever on the Tasks tab | Token not attached (public path list wrong) or wrong audience | Check the interceptor and that `tasks:read` is in the scopes |
 | Sign-in works in debug, `The app is not configured` in release | Defines missing, or `http` issuer in release | Release needs HTTPS (the capstone's build chapter) |
@@ -1025,7 +1060,6 @@ Future<void> main() async {
 Authenticate in the system browser with PKCE, store tokens only in hardware-backed secure storage, never log them, and make refresh single-flight. Source: [RFC 8252: OAuth 2.0 for Native Apps](https://www.rfc-editor.org/rfc/rfc8252.html), [flutter_appauth 13.0.0](https://pub.dev/packages/flutter_appauth/versions/13.0.0) and [flutter_secure_storage 11.2.0](https://pub.dev/packages/flutter_secure_storage/versions/11.2.0)
 
 ## Going further
-- Read the capstone chapter for the cross-isolate file lock and the full sign-out options.
 - OWASP Mobile Application Security Verification Standard (MASVS), areas STORAGE, NETWORK and AUTH are the checklist for this lesson (mapped in the capstone TDD, section 7).
 
 ## Summary

@@ -37,7 +37,7 @@ class TasksScreen extends ConsumerWidget {
           onChanged: (value) { if (value != null) vm.load(query('tasks',parent: projectId,statuses: vm.query.statuses,sort:value)); }),
         Expanded(child: CollectionPanel(state: state,refresh: vm.refresh,more: () => vm.refresh(next:true),
           tile: (item) => ListTile(title: Text(item.label),
-            subtitle: Text('${Strings.text(item.text('status'))} ? ${Strings.text(item.text('priority'))}${item.pending ? ' ? ${Strings.text('waiting')}' : ''}'),
+            subtitle: Text('${Strings.text(item.text('status'))} - ${Strings.text(item.text('priority'))}${item.pending ? ' - ${Strings.text('waiting')}' : ''}'),
             onTap: () => context.push('/tasks/${item.id}')))),
       ]));
   }

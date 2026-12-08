@@ -8,14 +8,13 @@ title: "Project: a task app against the platform contract"
 time: "150-180 min"
 prerequisites: ["flutter-201-09"]
 versions: { flutter: "3.50.1", dart: "3.14.0", drift: "2.35.4", drift_dev: "2.35.3", flutter_riverpod: "3.5.0", go_router: "18.1.4", dio: "5.11.1" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Flutter 3.50.1
 source: source/flutter/201-hero-to-super-hero/phase-3-offline-and-quality/10-project-task-app/
 assets: [ui/list, ui/settings]
 ---
 
 # 10. Project: a task app against the platform contract
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 - Build a complete, small app on the platform contract: **teams, projects, tasks, a task form**, all reading from the local database and writing through the queue.
@@ -35,19 +34,13 @@ Lessons 01 to 09 each added one idea. A real app needs them to work **together**
 ## What you will build
 The finished 201 app, with these screens (the route keys equal the capstone's):
 
-```mermaid
-flowchart TD
-    S1["Session check /"] --> S3
-    S1 --> S2["Login /login"]
-    S2 --> S3["Teams /teams"]
-    S3 --> S4["Projects /teams/:teamId/projects"]
-    S4 --> S5["Tasks /projects/:projectId/tasks"]
-    S5 -->|"New task"| S7["Task form /projects/:projectId/tasks/new"]
-    S5 --> S6["Task detail /tasks/:taskId"]
-    S6 -->|"Edit"| S7b["Task form /tasks/:taskId/edit"]
-    S3 -.->|"bottom bar"| S9["Settings /settings"]
-    S9 --> S10["Sync queue /settings/sync"]
-```
+**Diagram 1: the screens and their routes.** Open [201-10-screens.drawio](../../diagrams/201-10-screens.drawio) (VS Code extension "Draw.io Integration", id `hediet.vscode-drawio`, or drag the file onto https://app.diagrams.net).
+
+How to read it:
+- Each box is a screen: its name and its route. Grey is a start-up screen, blue a screen inside the shell with the bottom bar, yellow a full screen without the bottom bar.
+- Arrows say how you get from one screen to the next. The app starts at **Session check** (`/`): signed in goes to **Teams**, signed out to **Login**, which goes to **Teams** after sign-in.
+- Inside the shell, **Teams** opens **Projects** (`/teams/:teamId/projects`), which opens **Tasks** (`/projects/:projectId/tasks`). The bottom bar switches between the **Teams** tab and **Settings** (`/settings`), which opens **Sync queue** (`/settings/sync`).
+- From **Tasks**, **New task** opens the form for a new task and a tap on a task opens **Task detail** (`/tasks/:taskId`); **Edit** there opens the same form for that task (`/tasks/:taskId/edit`).
 
 | Requirement | Capstone id | Where in this lesson |
 |---|---|---|
@@ -61,12 +54,14 @@ flowchart TD
 | 48 dp targets, large text, status not by colour | M-22 (first half) | Lesson 09 |
 
 ## Before you start
-- Lesson 09 finished: continue in `tasks_app`.
+- Lesson 09 finished. Open the project exactly as in [lesson 07, "Before you start", **Open the project**](07-local-database.md), steps 1 to 4 (terminal in `tasks_app`, the `name: tasks` check, the editor).
 - Time: 150-180 minutes. It is the longest lesson; take a break after Step 9.
+- Tools: the same as in lesson 07 (Flutter 3.50.1 with Dart 3.14.0, an emulator with a **Google APIs** image, `adb`; for live data Docker Desktop, Python 3 and the cloned repository); install nothing new and add no package. Quick check: `flutter --version` starts with `Flutter 3.50.1`.
+- The live-data steps are unchanged: [lesson 07, "Run it", section B](07-local-database.md) starts the platform, the emulator and the `adb reverse` mapping; step C3 there stops them.
+- Delete two files of lesson 09 first, in the terminal, folder `tasks_app`: the composer is replaced by a form, and the refresh widget moves to `lib/core/widgets/` so teams and projects can use it too. Windows (PowerShell): `Remove-Item lib\features\tasks\view\task_composer.dart, lib\features\tasks\view\refresh_status.dart`. macOS and Linux: `rm lib/features/tasks/view/task_composer.dart lib/features/tasks/view/refresh_status.dart`. Expected: no output. Until Step 15 is saved the editor shows errors about the missing files; that is expected.
 - Source pack (optional): every file that changes is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
   course repository https://github.com/Uee03/Code101 under `source/flutter/201-hero-to-super-hero/phase-3-offline-and-quality/10-project-task-app/` (on that page choose **Code, Download ZIP**, or run
   `git clone https://github.com/Uee03/Code101.git`).
-- Delete `lib/features/tasks/view/task_composer.dart` and `lib/features/tasks/view/refresh_status.dart`: the composer is replaced by a form, and the refresh widget moves to `lib/core/widgets/` so teams and projects can use it too.
 - Unchanged from lesson 09 and not repeated: `pubspec.yaml`, the contract and generator files, the Android files, `lib/main.dart`, `lib/app/app.dart`, `lib/core/api_problem.dart`, `auth_errors.dart`, `problem_messages.dart`, `result.dart`, `url_policy.dart`, `art_icon.dart`, the offline banner, the session model, `sync_state.dart`, `task.dart`, the auth repository and services, the interceptors, the connectivity service, `backoff.dart`, the login feature, the settings feature, the task tile, the task detail view model and the icons.
 - Capstone link: this lesson is the 201 version of [mobile-flutter chapter 03: Screens and state](../../../../capstones/mobile-flutter/tutorials/phase-3-screens/03-screens.md) and chapter 04. The capstone continues with the full app (see "Where to go next").
 
@@ -82,8 +77,32 @@ The operations this lesson uses, all from the platform `openapi.yaml` (generated
 | Task form (create) | `createTask` | `Idempotency-Key` | 201 (also a replay) | 409, 422 |
 | Task form (edit) | `updateTask` | `If-Match: "<version>"`, `application/merge-patch+json` | 200 | 412 conflict, 422, 428 (a bug of ours: never send without) |
 
-### Step 2. Order of work
-Follow this order, because each step compiles on the one before: configuration and schema (3 and 4), models (5), services (6), the queue (7), repositories (8), providers (9), the shared widget (10), screens (11 to 14), router (15).
+### Step 2. Order of work and the list of files
+Follow this order: configuration and schema (3 and 4), models (5), services (6), the queue (7), repositories (8), providers (9), the shared widget (10), screens (11 to 14), router (15). **The app compiles again only when Step 15 is saved**, so do not run `flutter analyze` or `flutter run` before then; the one command you run earlier is the code generator in Step 4. The editor will show red errors in the meantime; that is expected.
+
+"New" means the file does not exist yet (create it, and its folder if needed); "Replace" means open the existing file, select all, paste the new content, save.
+
+| File | Action | Step |
+|---|---|---|
+| `config/dev.json`, `lib/core/config.dart` | Replace | 3 |
+| `lib/data/local/tables.dart`, `lib/data/local/database.dart` | Replace | 4 |
+| `lib/data/models/team.dart`, `lib/data/models/project.dart`, `lib/data/models/task_draft.dart` | New | 5 |
+| `lib/data/models/outbox_types.dart`, `lib/data/models/task_mapper.dart` | Replace | 5 |
+| `lib/data/services/catalog_local_service.dart` | New | 6 |
+| `lib/data/services/task_local_service.dart`, `lib/data/services/api_service.dart` | Replace | 6 |
+| `lib/data/sync/outbox_dao.dart`, `lib/data/sync/sync_engine.dart` | Replace | 7 |
+| `lib/data/repositories/task_repository.dart` | Replace | 8 |
+| `lib/data/repositories/team_repository.dart`, `lib/data/repositories/project_repository.dart` | New | 8 |
+| `lib/app/providers.dart` | Replace | 9 |
+| `lib/core/widgets/refresh_status.dart` | New | 10 |
+| `lib/features/teams/view_model/teams_view_model.dart`, `lib/features/teams/view/teams_screen.dart` | New (folders `lib/features/teams/view_model` and `lib/features/teams/view`) | 11 |
+| `lib/features/projects/view_model/projects_view_model.dart`, `lib/features/projects/view/projects_screen.dart` | New (folders `lib/features/projects/view_model` and `lib/features/projects/view`) | 11 |
+| `lib/features/tasks/view_model/tasks_view_model.dart`, `lib/features/tasks/view/tasks_screen.dart`, `lib/features/task_detail/view/task_detail_screen.dart` | Replace | 12 |
+| `lib/features/task_form/view_model/task_validation.dart`, `lib/features/task_form/view_model/task_form_view_model.dart`, `lib/features/task_form/view/task_form_screen.dart` | New (folders `lib/features/task_form/view_model` and `lib/features/task_form/view`) | 13 |
+| `lib/features/sync/view_model/sync_view_model.dart`, `lib/features/sync/view/sync_screen.dart` | Replace | 14 |
+| `lib/app/router.dart`, `lib/app/app_shell.dart` | Replace | 15 |
+
+Create the new folders now, in the terminal, folder `tasks_app`. Windows (PowerShell): `New-Item -ItemType Directory -Force lib\features\teams\view_model, lib\features\teams\view, lib\features\projects\view_model, lib\features\projects\view, lib\features\task_form\view_model, lib\features\task_form\view`. macOS and Linux: `mkdir -p lib/features/teams/view_model lib/features/teams/view lib/features/projects/view_model lib/features/projects/view lib/features/task_form/view_model lib/features/task_form/view`. The folders `lib/data/models`, `lib/data/services`, `lib/data/sync`, `lib/data/repositories` and `lib/core/widgets` already exist.
 
 ### Step 3. Configuration
 The project picker replaces the fixed project: remove `DEV_PROJECT_ID` from the config and from the defines file.
@@ -126,8 +145,17 @@ abstract final class Config {
 }
 ```
 
+The keys of `config/dev.json` (a dart-define file: values are compiled into the app, so none of them is a secret; change none of them for this course on an emulator):
+- `API_BASE_URL`: where the API is. `10.0.2.2` is the emulator's name for your computer; on a USB phone use a copy of the file with `http://localhost:8000` and `adb reverse tcp:8000 tcp:8000`.
+- `OIDC_ISSUER`: the Keycloak realm address. It must stay exactly `http://localhost:8180/realms/tasksteams` because the realm fixes its issuer to `localhost` (reached through `adb reverse tcp:8180 tcp:8180`).
+- `OIDC_CLIENT_ID`: the public client `tasks-mobile` (no client secret).
+- `OIDC_REDIRECT_URI` and `OIDC_LOGOUT_URI`: where the browser sends the user back; they must equal the URIs registered in the realm and the redirect scheme in the Android manifest (lesson 06).
+- Removed: `DEV_PROJECT_ID`. The projects screen now lets the person choose the project.
+
+Check after saving both files: `config/dev.json` has five keys, and `devProjectId` is now used only in `lib/app/providers.dart` (Step 9 removes it there). Windows (PowerShell, folder `tasks_app`): `Get-ChildItem lib -Recurse -Filter *.dart | Select-String devProjectId`. macOS and Linux: `grep -rn devProjectId lib`. Expected: one line, in `lib/app/providers.dart`.
+
 ### Step 4. Database version 3: teams and projects
-Two new tables, and a third numbered migration step. `Projects` has a column named `key` (the short code like `MOB`); drift quotes it. Run the generator after this step.
+Two new tables, and a third numbered migration step. `Projects` has a column named `key` (the short code like `MOB`); drift quotes it. Replace both files, then run the generator (command after the second file).
 
 **File: `lib/data/local/tables.dart`**
 ```dart
@@ -248,8 +276,16 @@ class AppDatabase extends _$AppDatabase {
 }
 ```
 
+Now generate the drift code again, in the terminal (folder `tasks_app`):
+
+**File: `terminal (folder tasks_app)`**
+```text
+dart run build_runner build --delete-conflicting-outputs
+```
+Expected: a line that starts `Succeeded after` (typical wording), and `lib/data/local/database.g.dart` now contains `TeamsCompanion` and `ProjectsCompanion`. The other red errors in the editor stay until Step 15.
+
 ### Step 5. Models
-`Team` and `Project` are plain domain classes. `TaskDraft` is what the form edits; `patchFrom(original)` builds the **merge patch**: only the fields that differ, and a key with the value `null` (not a missing key) when the due date was cleared. `taskFields` reads the old values of the patched fields; they go into the queue row so **Discard** can put them back. `OutboxKind` gets a third kind, `update_task`. `TaskMapper` loses the `status` parameter that lesson 08 needed and this lesson replaces with a better rule (Step 7).
+`Team` and `Project` are plain domain classes (create `team.dart` and `project.dart`). `TaskDraft` (create `task_draft.dart`) is what the form edits; `patchFrom(original)` builds the **merge patch**: only the fields that differ, and a key with the value `null` (not a missing key) when the due date was cleared. `taskFields` reads the old values of the patched fields; they go into the queue row so **Discard** can put them back. `OutboxKind` gets a third kind, `update_task` (replace `outbox_types.dart`). `TaskMapper` (replace `task_mapper.dart`) loses the `status` parameter that lesson 08 needed and this lesson replaces with a better rule (Step 7).
 
 **File: `lib/data/models/team.dart`**
 ```dart
@@ -2725,7 +2761,7 @@ class SyncScreen extends ConsumerWidget {
 ```
 
 ### Step 15. Routes and bottom bar
-`/teams` is the home. The projects list is a child route of it; the task list is its own route inside the same tab; the two form routes are full screens above the shell, without the bottom bar. The bottom bar says **Teams** and **Settings**.
+`/teams` is the home. The projects list is a child route of it; the task list is its own route inside the same tab; the two form routes are full screens above the shell, without the bottom bar. The bottom bar says **Teams** and **Settings**. Replace both files; with them the app compiles again, and "Run it" starts with the check.
 
 **File: `lib/app/router.dart`**
 ```dart
@@ -2916,16 +2952,18 @@ class AppShell extends StatelessWidget {
 ```
 
 ## Run it
-Check the project before you run it (the lab check runs the same commands):
+### A. Check the project (no server needed)
+1. Make sure the generated code is current (Step 4) and the two files of lesson 09 are deleted ("Before you start").
+2. In the terminal, folder `tasks_app` (the lab check runs the same three commands):
 
-**File: `terminal (folder tasks)`**
+**File: `terminal (folder tasks_app)`**
 ```text
 flutter pub get
 flutter analyze --no-pub
 flutter build apk --debug --no-pub --dart-define-from-file=config/dev.json
 ```
 
-Expected output (typical; not yet run; timings and paths differ on your machine):
+Expected output (typical; timings and paths differ on your machine):
 ```text
 Resolving dependencies...
 Got dependencies!
@@ -2935,24 +2973,72 @@ No issues found! (ran in 2.1s)
 Running Gradle task 'assembleDebug'...
 ✓ Built build\app\outputs\flutter-apk\app-debug.apk
 ```
+If the analyzer lists errors, fix the first one first; the most common causes are a file still missing from the table in Step 2, a typo in a pasted file, or `build_runner` not run after Step 4.
 
-Delete `task_composer.dart` and the old `lib/features/tasks/view/refresh_status.dart`, then:
+### B. Start the run environment
+Do steps B1 (platform and backend), B2 (emulator) and B3 (`adb reverse tcp:8180 tcp:8180`) of [lesson 07, "Run it"](07-local-database.md) unchanged: they are identical for this lesson. Keep the terminal of B1 open: item 6 below needs the backend.
 
-**File: `terminal (folder tasks_app)`**
-```text
-dart run build_runner build --delete-conflicting-outputs
-flutter run --dart-define-from-file=config/dev.json
+### C. Run the app and check it
+1. In the terminal, folder `tasks_app`: `flutter run --dart-define-from-file=config/dev.json`. Expected: the app **Tasks and Teams** opens on the emulator.
+2. Work through this acceptance list (described from the code, not yet seen). Airplane mode: drag down from the top edge of the emulator screen and tap the **Airplane mode** tile. The offline banner appears only on the screens with the bottom bar (Teams, Projects, Tasks, Settings, Sync queue), not on the detail and form screens.
+   1. Sign in as `carol` (password `carol-local-fake`, typed in the browser only): **Teams** shows Mobile Team (alice also sees Platform Team). Tap it: **Projects**. Tap the project **Mobile App**: **Tasks**.
+   2. Tap **New task** (bottom right). Tap **Save** with an empty title: "Enter a title" appears under the field and nothing is saved. Then fill title `Check the queue`, tap the priority **High**, due date `2026-12-31`, tap **Save**. The form closes and the task is on the list.
+   3. Airplane mode on. Tap the task, tap **Edit** in the app bar, change the title to `Check the queue 2`, **Save**. The detail screen shows the new title and **Sync: Waiting to sync**. Go back to the Tasks list: the banner says "You are offline. 1 change not on the server yet."
+   4. Tap the task and **Edit** again, change only the priority to **Low**, **Save**. Tap **Queue** in the banner: the sync queue shows **one** "Edit task" line (the second edit joined the first).
+   5. Edit once more: clear the due date field completely, **Save**. Switch airplane mode off, open **Queue** and tap **Retry now** on the line (if the queue is already empty, the change was sent by itself). Open the task: **Due: no due date** (the request carried `"dueDate": null`), the title is `Check the queue 2` and the priority is `low`.
+   6. Force a conflict. First make sure the queue is empty (**Settings > Sync queue** says "Nothing is waiting"). Switch airplane mode on, edit the task and change its priority to **Urgent**, **Save**. Now change the same task on the server from your computer with the helper script in step 3 below. Then switch airplane mode off, open **Queue** and tap **Retry now**. The line becomes "Someone changed this task first. Keep your change, or take the version on the server." with **Keep mine** and **Take theirs**. Tap **Keep mine**: your priority is sent on top of the new version, the queue empties and the task shows the title from the server and the priority `urgent`. Repeat the whole item with the priority **Low** and tap **Take theirs** the second time: your change is removed and the task shows the server's version.
+   7. Double-tap **Save** on a new task: one task in the list, not two.
+3. The helper script for item 6. It signs in as `carol` with the password grant of the script-only Keycloak client `tasks-smoke` (the app itself never does that), finds the task whose title starts with `Check the queue` in the project **Mobile App**, and changes its title with a merge patch and the right `If-Match` version. It needs Python 3 and only its standard library. Save it as `force_conflict.py` in a folder outside the app. Windows (PowerShell): `New-Item -ItemType Directory -Force "$HOME\code101\flutter201\try10"; Set-Location "$HOME\code101\flutter201\try10"`. macOS and Linux: `mkdir -p ~/code101/flutter201/try10 && cd ~/code101/flutter201/try10`.
+
+**File: `force_conflict.py`**
+```python
+import json
+import urllib.parse
+import urllib.request
+
+PROJECT = "9a000000-0000-4000-8000-000000000003"
+TOKEN_URL = "http://localhost:8180/realms/tasksteams/protocol/openid-connect/token"
+API = "http://localhost:8000"
+
+form = urllib.parse.urlencode({
+    "grant_type": "password",
+    "client_id": "tasks-smoke",
+    "username": "carol",
+    "password": "carol-local-fake",
+    "scope": "openid tasks:read tasks:write",
+}).encode()
+with urllib.request.urlopen(urllib.request.Request(TOKEN_URL, data=form)) as response:
+    token = json.load(response)["access_token"]
+
+
+def call(method, url, body=None, headers=None):
+    request = urllib.request.Request(url, data=body, method=method)
+    request.add_header("Authorization", "Bearer " + token)
+    for name, value in (headers or {}).items():
+        request.add_header(name, value)
+    with urllib.request.urlopen(request) as response:
+        return json.load(response)
+
+
+page = call("GET", f"{API}/v1/projects/{PROJECT}/tasks")
+task = next(
+    item
+    for item in page["items"]
+    if item["title"].startswith(("Check the queue", "Changed on the server"))
+)
+patch = json.dumps({"title": f"Changed on the server (v{task['version']})"}).encode()
+changed = call(
+    "PATCH",
+    f"{API}/v1/tasks/{task['id']}",
+    patch,
+    {"If-Match": f'"{task["version"]}"', "Content-Type": "application/merge-patch+json"},
+)
+print("version", task["version"], "->", changed["version"], "title:", changed["title"])
 ```
-(plus `adb reverse tcp:8180 tcp:8180` and a running platform and backend, as in lesson 06.)
 
-Acceptance checklist (described from the code, not yet seen):
-1. Sign in as `carol`: **Teams** shows Mobile Team (alice also sees Platform Team). Tap it: **Projects**. Tap a project: **Tasks**.
-2. **New task**: an empty title shows "Enter a title" under the field and nothing is saved. Fill title `Check the queue`, priority High, due date `2026-12-31`, **Save**. The form closes and the task is on the list.
-3. Airplane mode on. Open the task, **Edit**, change the title, **Save**. The detail shows the new title and "Waiting to sync"; the banner counts one change.
-4. Edit the same task again (priority). The queue screen still shows **one** "Edit task" row: the second edit joined the first.
-5. Clear the due date field and save. Go online: the request carries `"dueDate": null` and the server's task has no due date.
-6. Force a conflict: change the same task from another client (a second emulator, or an API call as `alice`/`carol` with a token) while the phone is offline, then edit it on the phone and go online. The row lands in the queue as "Someone changed this task first" with **Keep mine** and **Take theirs**. **Keep mine** sends your fields on top of the new version; **Take theirs** removes your change and shows the server's task.
-7. Double-tap **Save** on a new task: one task.
+Run it from that folder: Windows `python force_conflict.py`, macOS and Linux `python3 force_conflict.py`. Expected: one line that starts `version`, for example `version 2 -> 3 title: Changed on the server (v2)` (the numbers depend on how often the task was changed). If it says `HTTP Error 401` the token was refused (check that the platform is running, B1); `StopIteration` means no task title starts with `Check the queue` or `Changed on the server` (item 2 was not done, or the task has another title).
+
+4. Stop everything as in step C3 of [lesson 07, "Run it"](07-local-database.md).
 
 ## How it works
 **JSON Merge Patch (RFC 7396).** The body is a partial copy of the resource. A present key replaces the value, a key with `null` removes it, an absent key leaves it. That is why `dueDate: null` is meaningful, and why a typed model with nullable fields (which cannot tell the two apart) cannot build the body.
@@ -2981,7 +3067,7 @@ Acceptance checklist (described from the code, not yet seen):
 Common misconception: "A conflict is a bug." A conflict is the system doing its job: two people changed the same thing, and the server refused to guess. What the app owes the user is a clear choice.
 
 ## Try it
-The exercise rehearses rule 2 in plain Dart: where does an edit go, given a queue? Make a folder `try10`, save the starter as `main.dart` and run `dart run main.dart`.
+The exercise rehearses rule 2 in plain Dart: where does an edit go, given a queue? It needs only Dart (`dart --version` prints a line that starts `Dart SDK version: 3.14.0`). Use a folder outside the app. Windows (PowerShell): `New-Item -ItemType Directory -Force "$HOME\code101\flutter201\try10"; Set-Location "$HOME\code101\flutter201\try10"`. macOS and Linux: `mkdir -p ~/code101/flutter201/try10 && cd ~/code101/flutter201/try10`. Save the starter below as `main.dart` in that folder and run `dart run main.dart`.
 
 **File: `exercise/starter/main.dart`**
 ```dart
@@ -3109,6 +3195,8 @@ void main() {
 ```
 
 The `sending` entry `c` is skipped, so the new edit becomes a separate entry after it. Merging into it would change a request that is already on its way.
+
+Task 2: an edit should not merge into a queued completion. A completion has no fields to patch, so a merged body would mean nothing; the edit becomes its own `update` entry, sent after the completion (the order per task is kept). Task 3: the three cases of `TaskRepository._queueEdit` are the `pendingOfKind(original.id, OutboxKind.createTask)` branch, the `pendingOfKind(original.id, OutboxKind.updateTask)` branch and the final `_outbox.insert`. The `before` values are merged inside the `update` branch, in the `before` map, where the stored `payload['before']` is spread last so the oldest value of each field wins.
 
 </details>
 

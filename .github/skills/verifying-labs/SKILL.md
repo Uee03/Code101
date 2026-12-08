@@ -65,7 +65,7 @@ When `input()` shows a prompt, the prompt appears in stdout without a newline; a
 | Rust | `cargo run --quiet` |
 | C / C++ | `cmake -S . -B build`, `cmake --build build`, run the binary once |
 | Flutter | `flutter analyze` once, or `dart run` |
-| Kotlin | `./gradlew assembleDebug` once |
+| Kotlin | `./gradlew assembleDebug` once (the verifier lends the Gradle wrapper from `scripts/gradle-wrapper`) |
 | Docker | `docker compose -p {project} up -d --build`, one `curl` probe, then `cleanup` |
 | SQL | start a throwaway Postgres container (`cleanup` removes it), run the script, `SELECT` once |
 

@@ -1,0 +1,73 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="cpp201-09-sqlite-layers" name="Lesson 09 SQLite layers">
+    <mxGraphModel dx="1000" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1000" pageHeight="640" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="main" value="main&lt;br&gt;(src/main.cpp)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="40" y="160" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="store" value="NoteStore&lt;br&gt;(SQL and notes)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="220" y="160" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="valid" value="validateNote&lt;br&gt;(Validation.hpp)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="400" y="40" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="db" value="Database&lt;br&gt;(owns sqlite3*)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="400" y="160" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="stmt" value="Statement&lt;br&gt;(owns sqlite3_stmt*)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="400" y="280" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="tx" value="Transaction&lt;br&gt;(rollback unless commit)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="220" y="280" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="capi" value="SQLite C API&lt;br&gt;(sqlite3.h)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="580" y="160" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="file" value="notes.db or :memory:" style="shape=cylinder3;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="780" y="155" width="100" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="lg1" value="App code" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="40" y="440" width="140" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="lg2" value="Notes layer" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="220" y="440" width="140" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="lg3" value="SQLite wrappers (RAII)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="400" y="440" width="140" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="lg4" value="Outside your code" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="580" y="440" width="140" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="e1" value="calls" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="main" target="store" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" value="validates" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="store" target="valid" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" value="owns" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="store" target="db" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e4" value="begins" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="store" target="tx" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e5" value="prepares" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="store" target="stmt" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e6" value="BEGIN, ROLLBACK" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="tx" target="db" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e7" value="wraps" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="db" target="capi" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e8" value="wraps" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="stmt" target="capi" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e9" value="reads, writes" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="capi" target="file" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

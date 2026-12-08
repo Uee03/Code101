@@ -1,15 +1,35 @@
-# Angular: Zero to Hero, Hero to Super Hero, Super Hero to Legendary
+# Angular: Zero to Hero and Hero to Super Hero
 
-Three levels on one toolchain: **Angular 22.3.0** with standalone components, signals, `OnPush` and zoneless change detection. Start at the level that matches you: 101 needs only Web 101 (HTML, CSS, JavaScript, TypeScript, `npm`); 201 needs 101; 301 needs 201. Every lesson shows all files, so you can type everything yourself; the source is optional.
+Two levels on one toolchain: **Angular 22.3.0** with standalone components, signals, `OnPush` and zoneless change detection. Start at the level that matches you: 101 needs only Web 101 (HTML, CSS, JavaScript, TypeScript, `npm`); 201 needs 101. The advanced Angular lessons (feature slices, performance, server rendering, accessibility at scale, observability, micro-frontends, upgrades and the production review) are the **Angular tracks of [Web 301](../web/README.md)**, which serves Angular, React and plain-web learners. Every lesson shows all files, so you can type everything yourself; the source is optional.
 
-> **Draft: written but not yet run.** Every lesson in this track was prepared by reading the code and the official documentation. Nothing has been built or executed yet (no `ng`, npm, server or browser). If your tool prints something different, trust your tool and report it. Times are first-timer estimates from the lesson front matter; the 301 times include your own measurements.
+<!-- requirements-link -->
+**What to install:** every tool, SDK, package and Docker image this track needs is listed in [REQUIREMENTS.md](REQUIREMENTS.md).
+
+<!-- verify-status:start -->
+> **Verification (generated from the verify record):** 101: 12 of 12 labs pass; 201: 10 of 10 labs pass. Last run 2026-12-02, Windows 11. A lab counts as verified when its code ran in a clean folder and printed what the lesson shows. Live state: [VERIFY-STATUS](../../docs/VERIFY-STATUS.md).
+<!-- verify-status:end -->
+
+> **Verification note.** The install and build steps of every lesson were run on one Windows 11 machine (see the generated block above). The "Expected behaviour" lists in the lessons describe what the code does in the browser and were derived from the code; if your tool prints something different, trust your tool and report it. Times are first-timer estimates from the lesson front matter.
 
 ## Prerequisites
 | Level | You should already be able to |
 |---|---|
 | 101 | Write HTML, CSS and a little JavaScript or TypeScript, and use a terminal (the Web 101 track, `tutorials/web`) |
 | 201 | Build and run a 101-level app: components, templates, control flow, forms, routing, services, `HttpClient` |
-| 301 | Know signals in depth, RxJS interop, interceptors, a generated API client, OIDC sign-in with PKCE, reactive forms, lazy routes, accessibility basics (everything in 201), and ideally have read the [web-angular capstone](../../capstones/web-angular/README.md) |
+| Web 301 (Angular tracks) | Know signals in depth, RxJS interop, interceptors, a generated API client, OIDC sign-in with PKCE, reactive forms, lazy routes, accessibility basics (everything in 201), and ideally have read the [web-angular capstone](../../capstones/web-angular/README.md) |
+
+## What to install
+Install these once, in [101 lesson 01](101-zero-to-hero/phase-1-first-app/01-install-node-and-first-app.md#what-to-install) (it has the install commands for Windows, macOS and Linux, the check commands and the expected output). Every later lesson only checks them.
+
+| Tool | Version | Why | Check |
+|---|---|---|---|
+| Node.js (includes npm) | 26.13.1; Angular 22 also accepts `22.x` from 22.22.3, `24.x` from 24.15.0 and any `26.x`. npm 11.x | Runs the build tools and the development server | `node --version` and `npm --version` |
+| A code editor (VS Code) | current | Edit the files | `code --version` |
+| A current browser | Chrome, Edge or Firefox | Runs the app | open http://localhost:4200/ while `npm start` runs |
+| Angular CLI | 22.3.0, **not installed**: run through `npx` | Creates, serves and builds projects | `npm run ng -- version` inside a project |
+| Git (optional) | any | Only to clone the source with `git clone`; the ZIP download needs no Git | `git --version` |
+
+The first project needs about 1 GB of disk space and internet access for the first install. Port 4200 must be free while a lesson runs `npm start` (101 lesson 01, "Run it", shows how to find what holds it).
 
 ## Levels and lessons
 
@@ -43,45 +63,59 @@ Three levels on one toolchain: **Angular 22.3.0** with standalone components, si
 | 3 | [09. Accessibility and i18n basics](201-hero-to-super-hero/phase-3-architecture-and-quality/09-accessibility-and-i18n-basics.md) | 110 min |
 | 3 | [10. Project: a task board](201-hero-to-super-hero/phase-3-architecture-and-quality/10-project-task-board.md) | 150 min (two sittings) |
 
-### 301 Super Hero to Legendary (10 lessons)
-| Phase | Lesson | Time |
-|---|---|---|
-| 1 | [01. Feature slices, boundaries and workspace libraries](301-super-hero-to-legendary/phase-1-architecture-and-performance/01-feature-slices-and-boundaries.md) | 90-110 min |
-| 1 | [02. A design system with tokens and themes](301-super-hero-to-legendary/phase-1-architecture-and-performance/02-design-system-and-tokens.md) | 80-100 min |
-| 1 | [03. Performance: zoneless, OnPush, @defer, budgets and Core Web Vitals](301-super-hero-to-legendary/phase-1-architecture-and-performance/03-performance-zoneless-defer-and-vitals.md) | 90-110 min |
-| 2 | [04. SSR, hydration, incremental hydration and render modes](301-super-hero-to-legendary/phase-2-rendering-and-delivery/04-ssr-hydration-and-render-modes.md) | 100-120 min |
-| 2 | [05. Accessibility at scale](301-super-hero-to-legendary/phase-2-rendering-and-delivery/05-accessibility-at-scale.md) | 90-110 min |
-| 2 | [06. Micro frontends with Native Federation](301-super-hero-to-legendary/phase-2-rendering-and-delivery/06-micro-frontends-with-native-federation.md) | 100-120 min |
-| 3 | [07. Observability](301-super-hero-to-legendary/phase-3-production/07-observability.md) | 100-120 min |
-| 3 | [08. Security: CSP, Trusted Types, token handling and the supply chain](301-super-hero-to-legendary/phase-3-production/08-security-csp-trusted-types-and-supply-chain.md) | 100-120 min |
-| 3 | [09. Upgrade strategy](301-super-hero-to-legendary/phase-3-production/09-upgrade-strategy-and-schematics.md) | 90-110 min |
-| 3 | [10. The production review](301-super-hero-to-legendary/phase-3-production/10-production-review.md) | 90-120 min |
+### Next: the Angular tracks of Web 301
+Angular has no 301 level of its own. The 301 lessons that have an Angular track are in [Web 301](../web/README.md); in each of them, follow the **Angular track** (the React track is there to compare).
 
+| Lesson | Time (Angular track) |
+|---|---|
+| [07. Feature slices and boundaries](../web/301-super-hero-to-legendary/phase-2-systems/07-feature-slices-and-boundaries.md) | 90-110 min |
+| [09. Framework performance: zoneless, OnPush, `@defer`, budgets and Core Web Vitals](../web/301-super-hero-to-legendary/phase-3-rendering-and-performance/09-framework-performance.md) | 90-110 min |
+| [10. Server rendering: SSR, hydration, incremental hydration and render modes](../web/301-super-hero-to-legendary/phase-3-rendering-and-performance/10-server-rendering.md) | 100-120 min |
+| [11. Accessibility at scale](../web/301-super-hero-to-legendary/phase-3-rendering-and-performance/11-accessibility-at-scale.md) | 90-110 min |
+| [12. Observability](../web/301-super-hero-to-legendary/phase-4-production/12-observability.md) | 100-120 min |
+| [15. Micro-frontends with Native Federation](../web/301-super-hero-to-legendary/phase-4-production/15-micro-frontends-angular-react.md) | 100-120 min |
+| [16. Upgrades and the production review](../web/301-super-hero-to-legendary/phase-4-production/16-upgrades-and-production-review.md) | about 3.5 h |
+
+The framework-neutral Web 301 lessons (design systems, monorepos, API clients, performance budgets, security hardening, release readiness) complete the picture.
 The capstone that uses these skills in a full app is [capstones/web-angular](../../capstones/web-angular/README.md) (Keycloak sign-in, generated client, five phases).
 
 ## How every lesson works
-Each lesson has the same shape: outcomes, a short recap, the steps with **every file in full**, "Run it" with a prediction question, how it works, a three-rung exercise (guided, change, stretch) with a starter and a solution, check-yourself questions, common mistakes, one best practice with a source link, and a summary. Level 301 adds "When not to use this", "Failure modes to review", "Measurements to take" and a production checklist. Those sections never print performance numbers: they tell you which number to measure on your own machine.
+Each lesson has the same shape: outcomes, a short recap, "Before you start" (tools, the project folder, the dev server), the steps with **every file in full**, "Run it" with a prediction question, how it works, a three-rung exercise (guided, change, stretch) with a starter and a solution, check-yourself questions, common mistakes, one best practice with a source link, and a summary. In the steps, a heading **File: `path`** means: make that file's content exactly as shown ([how to create and replace files](101-zero-to-hero/phase-1-first-app/01-install-node-and-first-app.md#step-6-make-your-project-identical-to-the-course-project)).
 
 ### Get the optional source
-Open https://github.com/Uee03/Code101 and choose **Code > Download ZIP**, or run `git clone https://github.com/Uee03/Code101.git`. The source is in `source/angular/<level-folder>/<phase-folder>/<lesson-folder>/`, each lesson with `code/` (the whole project), `exercise/starter/` and `exercise/solution/` (overlay files that you copy over the project), and each phase with a `PACK-README.md`. Extract the ZIP on Windows with right-click, **Extract All**; on macOS by double-clicking; on Linux with `unzip`. Nothing needs the source: you can type each lesson from the page.
+Nothing needs the source: you can type each lesson from the page. You need it only for the exercise starter files. Choose one way:
+1. **ZIP (no Git needed):** open https://github.com/Uee03/Code101, click **Code**, then **Download ZIP**. Extract it: on Windows right-click the file and choose **Extract All**; on macOS double-click it; on Linux run `unzip Code101-main.zip`. You get a folder (typically `Code101-main`) that contains `source`.
+2. **Git:** in a terminal run `cd ~/code101` (Windows PowerShell: `cd $HOME\code101`; the folder from 101 lesson 01, Step 3), then `git clone https://github.com/Uee03/Code101.git`. You get `code101/Code101`, which contains `source`.
+
+The source is in `source/angular/<level-folder>/<phase-folder>/<lesson-folder>/`. Each lesson folder has `code/` (the whole finished project), `exercise/starter/` and `exercise/solution/` (overlay files, see below), and `verify.json` (the install and build steps used to check the lesson). Each phase has a `PACK-README.md`. No `package-lock.json` is shipped: `npm install` creates it.
+
+### Apply an exercise starter
+A starter is a set of files with the same relative paths as in your project, containing `TODO` comments. To apply it, copy its files over your project. **Where: the project folder** (`tasks-first`, or `task-list` for lesson 12), in a terminal. Replace the `src` value with the lesson folder named in the lesson's "Before you start" (the example uses lesson 03 and a clone in `code101/Code101`; for a ZIP use the extracted folder's name instead of `Code101`).
+
+Windows PowerShell:
+```powershell
+$src = "$HOME\code101\Code101\source\angular\101-zero-to-hero\phase-1-first-app\03-templates-and-data-binding\exercise\starter"
+Copy-Item -Path "$src\*" -Destination . -Recurse -Force
+```
+macOS and Linux:
+```bash
+src=~/code101/Code101/source/angular/101-zero-to-hero/phase-1-first-app/03-templates-and-data-binding/exercise/starter
+cp -R "$src"/. .
+```
+Expected: no output. Open one of the copied files in VS Code: it now contains the `TODO` comments the lesson's Try it refers to. The copy overwrites files with the same path, so apply a starter only to the project state the lesson left you in. To check your work, compare with the files under `exercise/solution/` in the same lesson folder (also shown in the lesson's solution block).
 
 ### Working folder
-Type your own work in a fresh folder outside the download, for example `$HOME/code101/angular301/lesson01` (the lesson's first step creates it with one command for Windows PowerShell and one for macOS/Linux). Open that one folder alone in your editor, and run every command in it. No `package-lock.json` is shipped: `npm install` creates it.
+Work in a fresh folder outside the download: `code101/angular` inside your user folder (101 lesson 01, Step 3 creates it with one command for Windows PowerShell and one for macOS and Linux). Each project is a subfolder: 101 uses `tasks-first` (lessons 01 to 11) and `task-list` (lesson 12); 201 and later name their own project in "Before you start" (for example `signals-lab`, `task-board`). Open one project folder alone in your editor and run every command in it.
 
 ## Toolchain note
 The lessons use the versions below, **pinned exactly** as teaching versions. They were read from the Angular documentation and the npm registry; they are not a claim that these are the newest releases, and not an advisory-free guarantee.
 - Node 26.13.1 (Angular 22 also accepts `^22.22.3` and `^24.15.0`) and npm 11.
 - Angular and Angular CLI 22.3.0, TypeScript 6.0.3 (Angular 22 accepts `>=6.0.0 <6.1.0`), RxJS 7.8.2.
 - The Angular CLI is **never installed globally**: the 101 and 201 lessons create apps with `npx --yes -p @angular/cli@22.3.0 ng new ...` and use the project's local CLI afterwards.
-- Extra packages per lesson are named in each lesson's "Before you start" and in the `PACK-README.md` of its phase (for example `ng-openapi-gen`, `angular-oauth2-oidc` and `@angular/localize` in 201; `web-vitals`, `@angular/ssr`, `express`, `axe-core` and Native Federation in 301).
-- Windows PowerShell: if `npm` prints `npm.ps1 cannot be loaded because running scripts is disabled`, use `npm.cmd` instead of `npm` or change the execution policy for your user.
-- `HttpClient` uses the `fetch` API by default since Angular 21 (the old `withFetch()` feature is deprecated), so the 301 lessons call `provideHttpClient()` without it.
-- No unit-test lessons: the Angular levels do not teach Karma, Jasmine, Vitest or Jest. Instead, 301 uses small Node scripts (a boundary check, a dependency policy check, a release gate) and the `verify.json` files in the source packs describe an install and a build.
+- Extra packages per lesson are named in each lesson's "Before you start" and in the `PACK-README.md` of its phase (for example `ng-openapi-gen`, `angular-oauth2-oidc` and `@angular/localize` in 201; `web-vitals`, `@angular/ssr`, `express`, `axe-core` and Native Federation in the Angular tracks of Web 301).
+- Windows PowerShell: if `npm` prints `npm.ps1 cannot be loaded because running scripts is disabled`, run `Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned` once (answer `Y`, open a new terminal), or type `npm.cmd` and `npx.cmd` instead of `npm` and `npx` (details in 101 lesson 01, Step 2).
+- `HttpClient` uses the `fetch` API by default since Angular 21: `withFetch()` is deprecated and not needed, so write `provideHttpClient()`. If you meet `provideHttpClient(withFetch(), ...)` in other code, it behaves the same as `provideHttpClient(...)`.
+- No unit-test lessons: the Angular levels do not teach Karma, Jasmine, Vitest or Jest. Instead, Web 301 uses small Node scripts (a boundary check, a dependency policy check, a release gate) and the `verify.json` files in the source packs describe an install and a build.
 
-## Tracking files
-| Level | Plan | State |
-|---|---|---|
-| 101 | [_BRIEF-101.md](_BRIEF-101.md) | [_STATE-101.md](_STATE-101.md) |
-| 201 | [_BRIEF-201.md](_BRIEF-201.md) | [_STATE-201.md](_STATE-201.md) |
-| 301 | [_BRIEF-301.md](_BRIEF-301.md) | [_STATE-301.md](_STATE-301.md) |
-Terms are defined in the [glossary](GLOSSARY.md).
+## More
+The Angular tracks of level 301 are planned in [Web 301](../web/README.md). Terms are defined in the [glossary](GLOSSARY.md).

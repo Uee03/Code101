@@ -31,12 +31,23 @@ Validated configuration (https or loopback only), a 4 MiB response cap, input va
 - **`std::span` brace construction** (`{data, size}`) in the base64 test.
 
 ## Before you start
-- Chapter 04 snapshot or `desktop-cpp-phase-5-ship.zip`; open `05-hardening-and-packaging/code`.
-- No server is needed for the tests; the manual checks need the platform and a backend as before.
-- The first configure after changing `vcpkg.json` installs Catch2; the ship preset installs the dependencies again into its own folder.
+- **Folder.** Continue in the `code` folder of chapter 04. Create the `tests` folder from there:
+
+  **Windows (PowerShell):**
+  ```powershell
+  New-Item -ItemType Directory -Force tests | Out-Null
+  ```
+  **macOS and Linux:**
+  ```bash
+  mkdir -p tests
+  ```
+  Or start from the finished chapter: unzip `packs/desktop-cpp.zip` (README, [Get the code](../../README.md#get-the-code)) and use `desktop-cpp/phase-5-ship/05-hardening-and-packaging/code` as the `code` folder; it is the finished app.
+- **Tools:** the ones from chapter 01. `ctest` and `cpack` come with CMake: check with `ctest --version` and `cpack --version` (each prints a version line). Only the optional memory and analyser checks need the **Developer PowerShell for VS** (Windows).
+- No server is needed for the tests. The manual checks at the end of "Run it" need the platform, a backend and the imported `tasks-desktop` client as in chapter 04 (README, [Run it](../../README.md#run-it), steps 1 to 4).
+- The first configure after Step 1 installs Catch2 (about a minute); the `ship` presets build the dependencies again into their own folder, from vcpkg's binary cache when possible.
 
 ## What is new, what is unchanged
-New: `src/core/Validation.hpp`, `tests/CMakeLists.txt`, `tests/test_pkce.cpp`, `tests/test_api.cpp`, `tests/test_state.cpp`, `tests/test_config.cpp`. Changed: `vcpkg.json`, `CMakePresets.json`, `CMakeLists.txt`, `src/main.cpp`, `src/core/Config.hpp`, `src/net/CprTransport.cpp`, `src/auth/OidcClient.cpp`, `src/app/Controller.cpp`. Unchanged from chapter 04 (copy from the pack): `.gitignore`, `keycloak/tasks-desktop-client.json`, `src/app/Platform.hpp`, `src/app/Theme.hpp`, `src/app/App.hpp`, `src/app/App.cpp`, `src/app/Controller.hpp`, `src/ui/Screens.hpp`, `src/ui/Screens.cpp`, `src/core/Result.hpp`, `src/core/Util.hpp`, `src/core/Concurrency.hpp`, `src/core/ProblemText.hpp`, `src/net/Transport.hpp`, `src/net/CprTransport.hpp`, `src/api/Models.hpp`, `src/api/ApiClient.hpp`, `src/api/ApiClient.cpp`, `src/state/AppState.hpp`, `src/auth/Secret.hpp`, `src/auth/Pkce.hpp`, `src/auth/Pkce.cpp`, `src/auth/LoopbackServer.hpp`, `src/auth/OidcClient.hpp`, `src/auth/Session.hpp`, `src/auth/Session.cpp`. (Chapter 04 lists where each was first shown.)
+New: `src/core/Validation.hpp`, `tests/CMakeLists.txt`, `tests/test_pkce.cpp`, `tests/test_api.cpp`, `tests/test_state.cpp`, `tests/test_config.cpp`. Changed: `vcpkg.json`, `CMakePresets.json`, `CMakeLists.txt`, `src/main.cpp`, `src/core/Config.hpp`, `src/net/CprTransport.cpp`, `src/auth/OidcClient.cpp`, `src/app/Controller.cpp`. Unchanged from chapter 04 (already in your folder if you continued from it; also in the pack): `.gitignore`, `keycloak/tasks-desktop-client.json`, `src/app/Platform.hpp`, `src/app/Theme.hpp`, `src/app/App.hpp`, `src/app/App.cpp`, `src/app/Controller.hpp`, `src/ui/Screens.hpp`, `src/ui/Screens.cpp`, `src/core/Result.hpp`, `src/core/Util.hpp`, `src/core/Concurrency.hpp`, `src/core/ProblemText.hpp`, `src/net/Transport.hpp`, `src/net/CprTransport.hpp`, `src/api/Models.hpp`, `src/api/ApiClient.hpp`, `src/api/ApiClient.cpp`, `src/state/AppState.hpp`, `src/auth/Secret.hpp`, `src/auth/Pkce.hpp`, `src/auth/Pkce.cpp`, `src/auth/LoopbackServer.hpp`, `src/auth/OidcClient.hpp`, `src/auth/Session.hpp`, `src/auth/Session.cpp`. (Chapter 04 lists where each was first shown.)
 
 ## Steps
 ### Step 1. Replace `vcpkg.json`
@@ -1336,7 +1347,7 @@ The second half of the first test lists the attacks: plain http to a real host, 
 All other files are identical to chapter 04.
 
 ## Run it
-The tests need no server.
+The tests need no server. Folder: the `code` folder.
 
 **Command (Windows, PowerShell):**
 ```powershell
@@ -1344,7 +1355,19 @@ cmake --preset windows
 cmake --build --preset windows-debug
 ctest --preset windows
 ```
-**Command (Linux and macOS):** the same with `linux` or `macos` (not run on this OS).
+**Command (Linux):**
+```bash
+cmake --preset linux
+cmake --build --preset linux-debug
+ctest --preset linux
+```
+**Command (macOS):**
+```bash
+cmake --preset macos
+cmake --build --preset macos-debug
+ctest --preset macos
+```
+The Linux and macOS commands were not run on this operating system; the expected output below is from Windows.
 
 What you should see (Windows 11, 2026-12-01):
 - **Configure.** Starting from nothing, the first `cmake --preset windows` took about 18 minutes on a busy PC; OpenSSL alone took about 10 of them (it is built from source with Perl), curl 1.2 minutes, SDL3 1.2 minutes, Catch2 56 seconds. If you did chapters 03 and 04 on the same machine the compiled packages come from vcpkg's binary cache and the configure takes about 15 seconds.
@@ -1359,13 +1382,13 @@ Total Test time (real) =   0.38 sec
 The 20 is the count of `TEST_CASE`s in the four files (4 + 8 + 6 + 2). A failing check prints Catch2's message with the expression and both values. Running `.\build\windows\out\tasks_tests.exe` directly prints `All tests passed (95 assertions in 20 test cases)` (Catch2 3.16 with this code).
 
 Then the security checks:
-1. `API_BASE_URL=http://api.example.com` (PowerShell: `$env:API_BASE_URL = "http://api.example.com"`) and start the app: no window opens, the log line is `[critical] Refusing to use this address: http://api.example.com must be https, or http on localhost, 127.0.0.1 or [::1], without credentials, query or fragment.` and the exit code is 2 (`$LASTEXITCODE`). Remove the variable afterwards: `Remove-Item Env:API_BASE_URL`.
+1. Set `API_BASE_URL` to an address the policy refuses and start the app. PowerShell: `$env:API_BASE_URL = "http://api.example.com"`, then `.\build\windows\out\tasks_desktop.exe`, then `$LASTEXITCODE`. macOS and Linux: `export API_BASE_URL=http://api.example.com`, then `./build/<preset>/out/tasks_desktop`, then `echo $?`. No window opens, the log line is `[critical] Refusing to use this address: http://api.example.com must be https, or http on localhost, 127.0.0.1 or [::1], without credentials, query or fragment.` and the exit code is 2. Remove the variable afterwards: `Remove-Item Env:API_BASE_URL` (PowerShell) or `unset API_BASE_URL`.
 2. TLS verification is on. Point the app (or any probe) at a server whose certificate is wrong. Public test sites exist for this; with `API_BASE_URL=https://self-signed.badssl.com` the request fails with the title "Cannot reach the server" and, on Windows (libcurl uses Schannel), the detail `schannel: SEC_E_UNTRUSTED_ROOT (0x80090325) - The certificate chain was issued by an authority that is not trusted.`; `https://expired.badssl.com` gives `SEC_E_CERT_EXPIRED` and `https://wrong.host.badssl.com` gives `SEC_E_WRONG_PRINCIPAL`. A valid certificate (`https://example.com`) connects and the answer is a plain `HTTP 404`. (The text differs on Linux and macOS, which use OpenSSL or the system library; not run on this OS.)
 3. A reply over 4 MiB is refused while it downloads: against a local test server that answers `/health` with 5 MiB the call fails with "The answer is too large - The server sent more than 4 MiB." after 12 ms. A server that answers with a redirect is not followed (the result is `HTTP 302`), and a server that never answers ends after 10 seconds with `Operation timed out after 10003 milliseconds with 0 bytes received`.
-4. Start normally, sign in, then open the log file in the folder that `SDL_GetPrefPath("code101", "tasks-desktop")` names (on Windows `%APPDATA%\code101\tasks-desktop\tasks.log`). Search it for a token: a `Bearer ` or `eyJ` search must find nothing. `[manual]`: the sign-in click needs a person.
+4. Start normally, sign in, then open the log file `tasks.log` in the folder that `SDL_GetPrefPath("code101", "tasks-desktop")` names: Windows `%APPDATA%\code101\tasks-desktop\tasks.log`, macOS `~/Library/Application Support/code101/tasks-desktop/tasks.log`, Linux `~/.local/share/code101/tasks-desktop/tasks.log`. Search it for a token: PowerShell `Select-String -Path "$env:APPDATA\code101\tasks-desktop\tasks.log" -Pattern "Bearer |eyJ"`, macOS and Linux `grep -E "Bearer |eyJ" <path to tasks.log>`; both must print nothing. `[manual]`: the sign-in click needs a person.
 5. Type 201 letters into a title: "Use at most 200 characters." appears and no request is sent. `[manual]`.
 
-**Package.**
+**Package.** Folder: the `code` folder.
 
 **Command (Windows, PowerShell):**
 ```powershell
@@ -1373,10 +1396,22 @@ cmake --preset ship-windows
 cmake --build --preset ship-windows
 cpack --preset ship-windows
 ```
-Result (24 seconds for the build): `CPack: - package: <your path>/build/ship-windows/tasks-desktop-0.1.0-Windows.zip generated.` The ZIP is 3.9 MB and holds one folder, `tasks-desktop-0.1.0-Windows`, with `tasks_desktop.exe` (9.7 MB) and `keycloak\tasks-desktop-client.json`. Unzipped on its own, the program starts and opens its window. `dumpbin /dependents tasks_desktop.exe` (Developer PowerShell) lists only Windows system DLLs plus `MSVCP140.dll`, `VCRUNTIME140.dll` and `VCRUNTIME140_1.dll`: that is the Visual C++ Redistributable of the common-mistakes table. (Linux and macOS: the `ship-linux` or `ship-macos` presets; not run on this OS.)
+**Command (Linux):**
+```bash
+cmake --preset ship-linux
+cmake --build --preset ship-linux
+cpack --preset ship-linux
+```
+**Command (macOS):**
+```bash
+cmake --preset ship-macos
+cmake --build --preset ship-macos
+cpack --preset ship-macos
+```
+Windows result (24 seconds for the build): `CPack: - package: <your path>/build/ship-windows/tasks-desktop-0.1.0-Windows.zip generated.` The ZIP is 3.9 MB and holds one folder, `tasks-desktop-0.1.0-Windows`, with `tasks_desktop.exe` (9.7 MB) and `keycloak\tasks-desktop-client.json`. Unzipped on its own, the program starts and opens its window. `dumpbin /dependents tasks_desktop.exe` (Developer PowerShell) lists only Windows system DLLs plus `MSVCP140.dll`, `VCRUNTIME140.dll` and `VCRUNTIME140_1.dll`: that is the Visual C++ Redistributable of the common-mistakes table. On Linux and macOS the ZIP is `build/ship-linux/tasks-desktop-0.1.0-Linux.zip` and `build/ship-macos/tasks-desktop-0.1.0-Darwin.zip` (not run on this operating system).
 
 ### Check memory and code with the compiler (optional, Windows)
-MSVC ships AddressSanitizer (ASan) and a code analyser. Use the **Developer PowerShell for VS** here, so that the ASan runtime DLL is on the `PATH`.
+MSVC ships AddressSanitizer (ASan) and a code analyser. Use the **Developer PowerShell for VS** here, so that the ASan runtime DLL is on the `PATH`: open the Start menu, type `Developer PowerShell`, choose the entry **Developer PowerShell for VS** (with your Visual Studio version in its name), then `cd` to your `code` folder.
 
 **Command (Windows, Developer PowerShell):**
 ```powershell
@@ -1386,7 +1421,13 @@ cmake --build build/asan --config Debug
 ctest --test-dir build/asan -C Debug
 Remove-Item Env:CXXFLAGS
 ```
-`CXXFLAGS` adds the compiler flags at the first configure of the new build folder. `ProgramDatabase` replaces the default `/ZI` (edit and continue), which ASan does not support, and `/INCREMENTAL:NO` avoids a linker warning. The three `_DISABLE_*_ANNOTATION` macros are needed because vcpkg built Catch2 and the other libraries without ASan: without them the link fails with `error LNK2038: mismatch detected for 'annotate_string': value '0' doesn't match value '1' in test_api.obj` (and the same for `annotate_vector` and `annotate_optional`). Result here: `100% tests passed, 0 tests failed out of 20`, and the application started under ASan and closed without a report. MSVC's ASan does not detect memory leaks on Windows, so "no leak" rests on the RAII design (every resource has an owner) and on this run finding no use-after-free, overflow or double free. On Linux and macOS use `-fsanitize=address,undefined` (not run on this OS).
+`CXXFLAGS` adds the compiler flags at the first configure of the new build folder. `ProgramDatabase` replaces the default `/ZI` (edit and continue), which ASan does not support, and `/INCREMENTAL:NO` avoids a linker warning. The three `_DISABLE_*_ANNOTATION` macros are needed because vcpkg built Catch2 and the other libraries without ASan: without them the link fails with `error LNK2038: mismatch detected for 'annotate_string': value '0' doesn't match value '1' in test_api.obj` (and the same for `annotate_vector` and `annotate_optional`). Result here: `100% tests passed, 0 tests failed out of 20`, and the application started under ASan and closed without a report. MSVC's ASan does not detect memory leaks on Windows, so "no leak" rests on the RAII design (every resource has an owner) and on this run finding no use-after-free, overflow or double free. On Linux and macOS (not run on this operating system) use the same recipe with the sanitizer flags of GCC and Clang, from the `code` folder:
+```bash
+CXXFLAGS="-fsanitize=address,undefined -fno-omit-frame-pointer" cmake --preset linux -B build/asan
+cmake --build build/asan --config Debug
+ctest --test-dir build/asan -C Debug
+```
+(on macOS use `--preset macos`). A report from the sanitizer names the file and line of the bug; no report and `100% tests passed` is the goal.
 
 For the analyser:
 
@@ -1420,7 +1461,7 @@ Remove-Item Env:CXXFLAGS
 ## Try it
 Make the due-date check strict and let the tests prove it. Two files: `src/core/Validation.hpp` and `tests/test_validation.cpp`.
 
-Where: the `code` folder.
+Where: the `code` folder. As in chapter 01, if you typed the project in your own folder, replace `..\exercise` (macOS and Linux `../exercise`) with the full path of the pack's `exercise` folder, for example `C:\code101\desktop-cpp\phase-5-ship\05-hardening-and-packaging\exercise`.
 
 **Command (Windows, PowerShell):**
 ```powershell

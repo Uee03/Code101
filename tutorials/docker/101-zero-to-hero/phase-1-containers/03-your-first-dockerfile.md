@@ -22,20 +22,15 @@ A recipe card tells a kitchen which ingredients to use and what to do first. A *
 A tiny Python HTTP page built into your own image, with an explicit image recipe and ignored build files.
 
 ## Before you start
-- Complete lesson 02. Docker must be running: docker info must show a Server section.
-- Author baseline: Windows 11, CLI/Engine 29.9.3, Desktop 4.99.0, Compose v5.7.0, WSL2 Ubuntu-26.04, 2026-11-23.
-  Windows labs actually ran. macOS/Linux installation routes are official-docs checked, not machine-tested.
-  WSL integration is off on the author machine; use PowerShell with Desktop rather than installing a second engine in Ubuntu.
-- Time: about 30 minutes (about 5 minutes per new idea plus setup; Docker is already installed).
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
-  course repository https://github.com/Uee03/Code101 under `source/docker/101-zero-to-hero/phase-1-containers/03-your-first-dockerfile/` (on that page choose **Code, Download ZIP**, or run
-  `git clone https://github.com/Uee03/Code101.git`).
-- Image tags were confirmed by successful pulls on **2026-11-23**. Explicit version-family tags can receive patches:
-  `python:3.13-slim`, `postgres:17-alpine`, `nginx:1.28-alpine`, `alpine:3.22`.
-  `hello-world:latest` is the official diagnostic exception, not a production choice.
+- Complete lesson 02. Docker must be running: `docker info` must show a Server section (Docker is installed in lesson 01).
+- Tools: Docker Engine/CLI 29.9.3 (any newer 29.x works). Check, from any folder: `docker info --format "{{.ServerVersion}} | {{.OSType}}"` prints `29.9.3 | linux`. On Windows use PowerShell with Docker Desktop.
+- Time: about 30 minutes (about 5 minutes per new idea plus setup).
+- Source pack (optional): every file is shown in full here. Finished code, exercise starter and solution: `source/docker/101-zero-to-hero/phase-1-containers/03-your-first-dockerfile/` in `packs/docker.zip` ([how to get it](../../README.md#get-the-source-optional)).
+- Image downloaded in this lesson: `python:3.13-slim` (version-family tags can receive patch updates). You do not need Python on your computer.
 - Windows uses PowerShell 5.1. Docker commands are identical on macOS/Linux unless noted. Use `curl.exe` on Windows
   (bare curl is a PowerShell alias); replace it with `curl` on macOS/Linux. Ubuntu Engine users: prefix every Docker command
-  with `sudo`. Desktop users: do not use sudo. No host Python installation is needed.
+  with `sudo`. Desktop users: do not use sudo.
+- Port: **8080** on your computer must be free (find what uses it: lesson 02, "Common mistakes").
 
 ## Steps
 
@@ -61,13 +56,10 @@ cd ~/code101/docker/lesson03
 
 Expected result: your terminal is inside `lesson03`. The prompt usually shows the folder; check with `Get-Location`
 (Windows) or `pwd` (macOS/Linux). If lost, the Set-Location/cd line above returns here. All subsequent commands run here
-unless marked otherwise. Stop other Docker lessons before using port 8080.
+unless marked otherwise.
 
-Create each file in a plain-text editor: **File > New**, paste its full contents, **File > Save As**, save in this folder.
-Windows Notepad: **Save as type: All files**, encoding **UTF-8**, exact filename. In File Explorer enable
-**View > Show > File name extensions** to catch accidental `.txt` suffixes. macOS TextEdit: **Format > Make Plain Text**;
-disable automatic `.txt` extension when saving. Linux: use your plain-text editor. Save before running;
-a dot on an editor tab usually means unsaved changes.
+Create each file in a plain-text editor and save it in this folder under its exact filename (how, including the Notepad and TextEdit settings:
+[lesson 01, Step 1](01-what-is-a-container.md#step-1-make-your-working-folder)). The Dockerfile has no extension and `.dockerignore` starts with a dot.
 
 ### Step 2. Create the app file
 Create app.py in your lesson folder. This is a small supplied Python program; the Python track teaches writing programs from scratch.
@@ -147,7 +139,7 @@ secrets/
 These rules affect the build context, not which host files exist. We use explicit COPY instructions as well as exclusions.
 
 ## Run it
-Build in your lesson folder; the final dot means use **this folder**, not the parent:
+Build in your lesson folder; the final dot means use **this folder**, not the parent. The first build downloads `python:3.13-slim`, so it can take a minute or two; the build is finished when the prompt returns:
 
 **Commands — folder: `your lesson folder`**
 ```powershell
@@ -180,7 +172,7 @@ docker ps --filter name=code101-verify-03-web --format "{{.Names}} | {{.State}} 
 code101-verify-03-web | running | 127.0.0.1:8080->8000/tcp
 ```
 
-Open `http://127.0.0.1:8080` in a browser, or make a terminal request:
+Open `http://127.0.0.1:8080` in a browser (you see `Hello from my image!`), or make a terminal request:
 
 **Commands — folder: `your lesson folder`**
 ```powershell
@@ -202,7 +194,7 @@ docker logs --tail 3 code101-verify-03-web
 ```text
 Code101 web listening on 8000
 ```
-The printed startup message and GET 200 line prove the process started and received the request. Stop/remove it:
+The first line is the program's own startup message; after you made a request, a second line such as `172.18.0.1 - - [23/Nov/2026 06:17:44] "GET / HTTP/1.1" 200 -` (Python's built-in server writes it for each request; address and time differ) shows that the request arrived and was answered with 200. Stop/remove it:
 
 **Commands — folder: `your lesson folder`**
 ```powershell
@@ -304,7 +296,7 @@ docker run -d --name code101-verify-03-solution -p 127.0.0.1:8080:8000 code101-v
 2a475d9f3bbcf52f2f8895e86e54f8adf4e4044d2613c390e3d096a980feb5b9
 ```
 
-**Commands — folder: `your lesson folder`**
+**Commands — folder: `practice`**
 ```powershell
 curl.exe -fsS http://127.0.0.1:8080/
 ```
@@ -370,7 +362,7 @@ On macOS/Linux the Docker commands are identical (Ubuntu: sudo).
    <details><summary>Answer</summary>No: rebuild and recreate the container.</details>
 
 ## Common mistakes
-The port conflict row was deliberately triggered. IDs vary. Never remove an unfamiliar container to fix a conflict. Rows marked typical message were not captured here.
+Never remove an unfamiliar container to fix a conflict. The port-conflict row was captured; rows marked typical message were not.
 
 | Error text | Cause | Fix |
 |---|---|---|

@@ -8,14 +8,13 @@ title: "Triggers for updated_at and an audit trail"
 time: 50 min
 prerequisites: [201.3.09]
 versions: { postgres_image: "17-alpine", postgresql: "17", compose: "5.7.0", docker: "29.9.3" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Docker 29.9.3 (run by the maintainer)
 source: source/databases/201-hero-to-super-hero/phase-3-programmable-database/10-triggers-and-auditing/
 assets: []
 ---
 
 # 10. Triggers for updated_at and an audit trail
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 - Use a BEFORE row trigger to set updated_at on meaningful changes.
@@ -36,16 +35,26 @@ A task title-change timestamp, a narrow update-only audit table, a no-op test an
 
 ## Before you start
 - Finished [Databases 101](../../101-zero-to-hero/phase-3-designing/12-library-project.md): Docker PostgreSQL, psql/IDE connections, joins, transactions and basic indexes. No host PostgreSQL or psql install is needed.
-- Docker in Linux-container mode with Compose, a text editor, and the same `postgres:17-alpine` image as 101. Docker/Compose versions above are the inherited authoring baseline, not a new runtime check. The tag pins major version/flavour, not a patch digest.
+- Tools: nothing new to install. Docker, Compose and the PostgreSQL image `postgres:17-alpine` are the same as in Databases 101 ([lesson 01, "What to install"](../../101-zero-to-hero/phase-1-first-queries/01-what-a-database-is.md#what-to-install)); a text editor is the only other tool. Triggers and PL/pgSQL are built into PostgreSQL 17, so no extension is needed. The lessons use Docker 29.9.3 and Compose 5.7.0 (newer releases work). On Linux put `sudo` before every `docker` command in this lesson.
 - Time: 50 minutes including reading, typing and exercise. Allow extra time if retyping files.
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the course repository https://github.com/Uee03/Code101 under `source/databases/201-hero-to-super-hero/phase-3-programmable-database/10-triggers-and-auditing/` (on that page choose **Code, Download ZIP**, or run `git clone https://github.com/Uee03/Code101.git`). Generated phase pack: `databases-201-phase-3-programmable-database.zip`.
+- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the course repository https://github.com/Uee03/Code101 under `source/databases/201-hero-to-super-hero/phase-3-programmable-database/10-triggers-and-auditing/` (on that page choose **Code, Download ZIP**, or run `git clone https://github.com/Uee03/Code101.git`). The same folder is in `packs/databases.zip` at `databases/201-hero-to-super-hero/phase-3-programmable-database/`.
 - **One database lab at a time:** stop the previous 101/201 or capstone lab before using 127.0.0.1:5432. Do not stop unrelated services. These lessons are independent; do not carry a schema forward.
 - All reset scripts/passwords are disposable local examples. Never aim them at work data. `learner` is the official image's initial administrative user, not an application login design.
-- SQL, Docker, negative cases and IDE steps have not been run for this lesson. Result rows are derived by hand; variable tool output is described, not invented.
+
+**Check your tools before Step 1.** Open a terminal in any folder (Docker Desktop must be running on Windows and macOS) and run:
+
+**Terminal (PowerShell or shell; folder: any)**
+```powershell
+docker --version
+docker compose version
+docker info --format "{{.ServerVersion}} | {{.OSType}}"
+```
+
+Expected output: `Docker version 29.9.3, build ...`, `Docker Compose version v5.7.0` and `29.9.3 | linux` (your numbers may be higher; the last word must be `linux`). If the third command cannot connect to the Docker daemon, start Docker Desktop and wait for **Engine running**; if a command is not found, install Docker with the 101 lesson linked above.
 
 ## Steps
 ### Step 1. Prepare the lesson workspace
-1. In your home folder create `code101` with your file manager. Obtain the source folder from the repository link above, or extract the phase ZIP: Windows **right-click > Extract All**; macOS double-click; Linux use your archive manager's **Extract Here**. Move `databases-201-phase-3-programmable-database` into `code101`. Keep `10-triggers-and-auditing/code` and its sibling `exercise` together.
+1. In your home folder create `code101` with your file manager. Obtain the source folder from the repository link above, or extract `packs/databases.zip`: Windows **right-click > Extract All**; macOS double-click; Linux use your archive manager's **Extract Here**. Move the phase folder `databases/201-hero-to-super-hero/phase-3-programmable-database` into `code101` and rename it `databases-201-phase-3-programmable-database`. Keep `10-triggers-and-auditing/code` and its sibling `exercise` together.
 2. Without a pack, create the same `databases-201-phase-3-programmable-database/10-triggers-and-auditing/code` structure and sibling `exercise/starter` and `exercise/solution` folders using **New Folder**. You will create every file shown below. Leave the finished solution unopened until you try the exercise.
 3. Open a terminal (Windows: type `powershell` in File Explorer's address bar in the code folder; macOS/Linux: open Terminal). Do not type a prompt's `>` or `$`. The text before the prompt shows your current directory. Recover to this exact folder if needed:
 
@@ -59,7 +68,7 @@ Set-Location "$HOME\code101\databases-201-phase-3-programmable-database\10-trigg
 cd "$HOME/code101/databases-201-phase-3-programmable-database/10-triggers-and-auditing/code"
 ```
 
-Expected result, not yet run: the prompt is in this lesson code folder; Set-Location/cd normally print no text. Using the repository directly is also fine: open its matching source code folder and use the same subsequent relative commands.
+Expected result (typical): the prompt is in this lesson code folder; Set-Location/cd normally print no text. Using the repository directly is also fine: open its matching source code folder and use the same subsequent relative commands.
 
 4. Open that folder in your editor. For each file caption choose **File > New File > Save As** at the shown path relative to the lesson root (`code/` is where your terminal is). If supplied, open and compare instead of creating duplicates. Create displayed subfolders first. Save as UTF-8 without BOM; use LF for shell files. On Windows enable **View > Show > File name extensions** so `.sql.txt` cannot hide. Save with Ctrl+S (Cmd+S on macOS); an editor-tab dot often means unsaved changes.
 
@@ -131,7 +140,7 @@ Copy-Item .env.example .env
 cp .env.example .env
 ```
 
-Expected output, not yet run: a successful copy prints no text. The complete generated local file is:
+Expected output (typical): a successful copy prints no text. The complete generated local file is:
 
 **File: `code/.env`** (local copy, not shipped)
 ```dotenv
@@ -252,14 +261,14 @@ From this code folder use project `code101-db201-10` consistently. `-p` isolates
 docker compose -p code101-db201-10 up -d --wait
 ```
 
-Expected output, not yet run: Compose creates the network, volume and db container, then reports healthy readiness. Progress order, IDs and timings vary; no startup transcript is claimed.
+Expected output: Compose creates the network, volume and `db` container, then reports the container healthy. The line order and IDs vary. If port 5432 is already taken, see Common mistakes.
 
 **Terminal (all OS; folder: this lesson `code/`)**
 ```powershell
 docker compose -p code101-db201-10 ps --format "{{.Service}} {{.State}} {{.Health}}"
 ```
 
-**Expected output, not yet run:**
+**Expected output (typical):**
 
 ```text
 db running healthy
@@ -270,28 +279,31 @@ db running healthy
 docker compose -p code101-db201-10 logs --no-log-prefix --tail 10 db
 ```
 
-Expected output, not yet run: timestamped PostgreSQL log lines indicating readiness to accept connections. Exact timestamps/process IDs are unpredictable. Read real logs if startup fails.
+Expected output: timestamped PostgreSQL log lines, the last ones saying the database system is ready to accept connections. Timestamps and process IDs differ on your machine. If startup failed, the log names the reason.
 
-### Step 6. Connect using the existing 101 IDE pattern (optional)
-The psql command below is sufficient. Repeat [101 lesson 02's IDE steps](../../101-zero-to-hero/phase-1-first-queries/02-connect-with-a-tool.md) with these fields; the differences are this lesson workspace and display name. No server install or Azure sign-in is needed for local access.
+Confirm the server version:
+
+**Terminal (all OS; folder: this lesson `code/`)**
+```powershell
+docker compose -p code101-db201-10 exec -T db postgres --version
+```
+
+Expected output: `postgres (PostgreSQL) 17.x` (any 17 patch release).
+
+### Step 6. Connect from an IDE (optional)
+The psql commands in this lesson are enough; skip this step if you do not use an IDE. To connect an IDE, follow [Databases 101 lesson 02, Step 6](../../101-zero-to-hero/phase-1-first-queries/02-connect-with-a-tool.md) (JetBrains and VS Code extension `ms-ossdata.vscode-pgsql`) with these field values:
 
 | Field | Value |
 |---|---|
-| Host / Server | `127.0.0.1` (IPv4 localhost) |
+| Host / Server | `127.0.0.1` |
 | Port | `5432` |
 | Database | `code101` |
 | User | `learner` |
-| Password | `learn_local_only` (local only) |
-| Authentication | Password / User & Password |
-| SSL mode | Disable, only for this loopback lab |
-| SSH tunnel | off |
+| Password | `learn_local_only` |
+| SSL mode | Disable (only for this loopback lab) |
 | Display name | `Code101 DB201 10` |
 
-- JetBrains: **Database / Database Explorer > + > Data Source > PostgreSQL**; enter General fields, **Download missing driver files** if offered, then **SSH/SSL** off for this local lab, **Test Connection > OK > New Query Console**. Run selected SQL with Ctrl+Enter (Cmd+Enter on macOS).
-- VS Code: Microsoft's **PostgreSQL** extension (`ms-ossdata.vscode-pgsql`), **PostgreSQL > Connections > + / Add New Connection > Parameters**; enter fields, **Advanced** port/SSL, then **Test Connection > Save & Connect > New Query**. Run selected SQL with Ctrl+Shift+E (Cmd+Shift+E on macOS). UI labels may vary; 101 links the vendor directions.
-- Visual Studio is not VS Code. Built-in SQL Server Object Explorer is not a PostgreSQL tool; Npgsql alone does not install a Server Explorer provider. Use the existing provider if available, or the terminal/IDE routes above.
-
-Run only selected queries after setup; do not casually reapply destructive setup. A socket connection inside db does not prove a host-network password works. Require TLS for remote production connections; disabling SSL is only for local practice.
+Run only selected server SQL in an IDE, never the backslash lines; run whole `.sql` files with psql. Require TLS for any remote production connection.
 
 ## Run it
 **Predict first:** Predict the audit row count after assigning title = title, then after rolling back the whole transaction.
@@ -304,7 +316,7 @@ From this code folder run the entry file. `exec -T` runs the container client wi
 docker compose -p code101-db201-10 exec -T db psql -X -q -v ON_ERROR_STOP=1 -U learner -d code101 -f /scripts/lesson.sql
 ```
 
-**Expected output, not yet run:**
+**Expected output (typical):**
 
 ```text
 title|timestamp_is_transaction_time
@@ -321,19 +333,19 @@ audit_rows_after_rollback
 
 The meaningful update records Pack -> Pack safely, with transaction timestamp equality t. The no-op produces no second audit row. ROLLBACK restores Pack and removes the audit row, leaving counts 1 then 0.
 
-These are hand-derived unaligned result tables, not captured output. Missing-schema/dependency notices may appear on stderr; they are not data rows. An unexpected error means stop and inspect the first failing file/statement before continuing.
+On the first run psql may also print `NOTICE:  schema "app" does not exist, skipping` on stderr: it is a notice, not a data row. If an error appears instead, fix the first failing statement before continuing (see Common mistakes).
 
 ## How it works
 The BEFORE function sets a field on NEW and returns NEW so the update proceeds. Do not issue another UPDATE on the same table inside this function: that can recurse. The AFTER function inserts one history row and returns NULL because its return value is ignored for AFTER triggers.
 
-CURRENT_TIMESTAMP is transaction start time, not a guarantee of a distinct timestamp per row or statement. The test compares equality inside the same transaction instead of fabricating a clock value or sleeping. timestamptz represents an instant; display follows the session timezone, so raw time text is intentionally not asserted.
+CURRENT_TIMESTAMP is transaction start time, not a guarantee of a distinct timestamp per row or statement. The test compares equality inside the same transaction instead of printing a clock value. timestamptz represents an instant; display follows the session timezone, so raw time text is not shown.
 
 **Why this, not that:** prefer a CHECK or foreign key for declarative data rules; use a trigger only for the automatic cross-table side effect required here. Keep trigger work small and visible in schema reviews. This audit captures successful title UPDATEs, not inserts, deletes, failed attempts or all security events. It is not tamper-proof: the owner/superuser can change it, and rollback removes it with the original write. External security logging has different guarantees.
 
 SECURITY INVOKER means a future runtime writer also needs appropriate audit-table INSERT and sequence privileges. Revoking PUBLIC privileges alone does not make an append-only audit system. A reviewed definer function owned by a separate protected role is an advanced alternative, not a casual workaround. CURRENT_USER here records the effective database role; with a shared pool it is not automatically the human end user.
 
 ## Try it
-Keep db running after Run it. The starter resets the disposable schema, except lesson 03 which expects the already-applied migrations and rolls back its trial column.
+Keep db running after Run it. The starter includes `setup.sql`, so it resets the disposable schema itself.
 
 1. **Guided:** Perform two meaningful changes in one transaction and return the two history transitions. Roll back after inspecting them.
 2. Copy the single starter file into your code folder. This is a file copy, not a folder copy; setup includes use the absolute container /scripts path. Without a pack create the file from the complete starter listing. Edit only your working copy and save it.
@@ -348,7 +360,7 @@ Copy-Item ..\exercise\starter\exercise.sql .\exercise.sql
 cp ../exercise/starter/exercise.sql ./exercise.sql
 ```
 
-Expected output, not yet run: no text after a successful copy.
+Expected output (typical): no text after a successful copy.
 
 **File: `exercise/starter/exercise.sql`** (copy to `code/exercise.sql`)
 ```sql
@@ -372,7 +384,7 @@ docker compose -p code101-db201-10 exec -T db psql -X -q -v ON_ERROR_STOP=1 -U l
 
 Target after completing the TODOs:
 
-**Expected output, not yet run:**
+**Expected output (typical):**
 
 ```text
 old_title|new_title
@@ -382,8 +394,8 @@ Ready|Dispatched
 
 The target is for the completed program, not the untouched starter, which deliberately may return no rows or an uncorrected value.
 
-4. **Change:** Insert a no-op update between the two changes. Predict why there are still two audit rows, not three.
-5. **Stretch (optional):** Define a retention and access policy for audit data containing personal information; state which events need external logging.
+4. **Change:** Put a no-op update between the two changes. In your working `code/exercise.sql` insert `UPDATE app.tasks SET title = title WHERE task_id = 1;` between the `Ready` update and the `Dispatched` update, save, and run it with the step 3 command. Expected output is the same two rows as the target, not three: the `WHEN (OLD.title IS DISTINCT FROM NEW.title)` condition skips the audit trigger when the title does not change.
+5. **Stretch (optional):** Define a retention and access policy for audit data containing personal information, and state which events need external logging. The answer is in the solution section.
 
 <details><summary>Solution (open after trying)</summary>
 
@@ -413,6 +425,8 @@ Copy-Item ..\exercise\solution\exercise.sql .\exercise.sql
 cp ../exercise/solution/exercise.sql ./exercise.sql
 ```
 
+Stretch answer (example policy; the periods are business and legal decisions): keep audit rows for a fixed period such as 12 months and delete older rows with a scheduled job that filters on `changed_at`; allow SELECT on `app.task_audit` only to an auditor role, never to the application's runtime role; keep personal data out of the old/new columns where possible. This trigger records only title updates, so log inserts, deletes, failed logins, grant/role changes and superuser actions outside the table (PostgreSQL server logging, or the separate `pgaudit` extension, which this lab does not install).
+
 </details>
 
 ### Stop and clean up before the next lab
@@ -424,7 +438,7 @@ docker compose -p code101-db201-10 stop
 docker compose -p code101-db201-10 ps -a --format "{{.Service}} {{.State}}"
 ```
 
-Expected output, not yet run: variable stop progress, then:
+Expected output (typical): variable stop progress, then:
 
 ```text
 db exited
@@ -435,14 +449,14 @@ db exited
 docker compose -p code101-db201-10 down -v --remove-orphans
 ```
 
-Expected output, not yet run: Compose removes this project container/network and saved volume; exact progress text varies. **-v destroys saved database data**, including the restored target in lesson 11. It does not erase other projects or the host dump file. Never use it on valuable data.
+Expected output: Compose removes this project's container, network and volume; the progress text varies. **-v destroys the saved database data** of this disposable lab. It does not touch other projects. Never use it on valuable data.
 
 **Terminal (all OS; folder: this lesson `code/`)**
 ```powershell
 docker compose -p code101-db201-10 ps -a --format "{{.Service}} {{.State}}"
 ```
 
-Expected output, not yet run: no service rows; port 5432 is no longer held by this project.
+Expected output (typical): no service rows; port 5432 is no longer held by this project.
 
 ## Check yourself
 1. Why must the BEFORE function return NEW?
@@ -462,13 +476,13 @@ Try without looking back; these connect this phase to earlier work.
   <details><summary>Answer</summary>Not in this ordinary trigger. It is part of the triggering transaction.</details>
 
 ## Common mistakes
-No new error transcript has been captured. These are symptoms; wording marked typical message is illustrative, not observed output.
+Real messages are quoted; "(typical message)" means the wording varies by version.
 
 | Symptom | Cause | Fix |
 |---|---|---|
-| Compose cannot find its configuration (typical message) | Terminal is in the wrong folder | Recover to code using Step 1; keep code/exercise siblings. |
+| `no configuration file provided: not found` | Terminal is in the wrong folder | Run the Step 1 `Set-Location`/`cd` command; keep `code` and `exercise` as siblings. |
 | Old behavior persists | Unsaved file, hidden .sql.txt extension or wrong project | Save, check filename extensions and use the exact -p name in every command. |
-| Startup cannot claim 5432 (typical message) | Another lab owns the host port | Stop the previous lab from its own code folder; never kill unrelated processes. |
+| `Bind for 127.0.0.1:5432 failed: port is already allocated` (typical message) | Another lab owns the host port | Run `docker ps --filter publish=5432`, then stop that lab with `down -v --remove-orphans` from its own code folder. For a non-Docker owner see [101 lesson 01, Step 5](../../101-zero-to-hero/phase-1-first-queries/01-what-a-database-is.md). Never kill unrelated processes. |
 | An update unexpectedly affects no row | A BEFORE trigger returned NULL | Return NEW for an ordinary accepted update. |
 | A runtime writer cannot insert audit history (typical message) | Invoker rights require audit-table and sequence access too | Design grants deliberately; do not make the application a superuser or casually use SECURITY DEFINER. |
 | An IDE rejects a backslash line (typical message) | psql meta-commands were sent as SQL | Use psql for whole scripts; select only server SQL in an IDE. |
@@ -477,18 +491,15 @@ No new error transcript has been captured. These are symptoms; wording marked ty
 Use triggers for small database-local invariants or side effects, and document their transactional behavior. Source: [PostgreSQL 17: trigger functions](https://www.postgresql.org/docs/17/plpgsql-trigger.html).
 
 ## Going further
-Official PostgreSQL **17** references checked for this draft:
+Official PostgreSQL **17** references:
 - [PostgreSQL 17: trigger functions](https://www.postgresql.org/docs/17/plpgsql-trigger.html)
 - [CREATE TRIGGER](https://www.postgresql.org/docs/17/sql-createtrigger.html)
 - [Current time semantics](https://www.postgresql.org/docs/17/functions-datetime.html#FUNCTIONS-DATETIME-CURRENT)
-
-This returns in [lesson 11](../phase-4-operations-and-security/11-roles-rls-backup-and-pooling.md): every schema/query/routine decision also needs a permission and recovery story.
 
 ## Summary
 - You worked through how to use a BEFORE row trigger to set updated_at on meaningful changes.
 - You worked through how to write an AFTER row trigger that records old/new values.
 - You worked through how to prove that no-op updates are skipped and audit rows roll back with their change.
-- The code and derived output remain written but not run; the draft notice is intentional.
 
 ## Next lesson
 [11. Roles, row-level security, backups and pooling](../phase-4-operations-and-security/11-roles-rls-backup-and-pooling.md): Separate administrative ownership from least-privilege runtime grants.

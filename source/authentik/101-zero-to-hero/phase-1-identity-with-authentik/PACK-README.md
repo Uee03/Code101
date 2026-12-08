@@ -1,6 +1,6 @@
 # Authentik 101, Phase 1: Identity with Authentik
 
-Source pack for lesson 01 of **Authentik 101 (Zero to Hero)**. Status: **written (not run)**.
+Source pack for lesson 01 of **Authentik 101 (Zero to Hero)**.
 
 | Folder | What you build |
 |---|---|
@@ -10,7 +10,7 @@ Source pack for lesson 01 of **Authentik 101 (Zero to Hero)**. Status: **written
 - `code/`: finished files, identical to the lesson: `docker-compose.yml`, `.env.example`, `check-authentik.ps1`, `check-authentik.sh`, `authentik-settings.md` (every value to enter in the admin interface), `roles-scope-mapping.txt` (the scope mapping expression) and `backend-env-authentik.example` (settings of the four capstone backends).
 - `exercise/starter/`: the three exercise rungs as you receive them (two scripts with TODOs, a checklist and a decision note).
 - `exercise/solution/`: one possible answer for each rung. Try first, then compare.
-- `verify.json`: maintainer specification that starts the stack, checks that the server answers and always removes everything. It cannot click through the admin interface, so the sign-in steps are checked by hand.
+- `verify.json`: the specification that starts the stack, checks that the server answers and always removes everything. It cannot click through the admin interface, so the sign-in steps are checked by hand.
 
 ## Run it
 1. Docker must be running (`docker info` shows a Server section). Authentik needs about 2 CPU cores and 2 GB of RAM.
@@ -25,6 +25,3 @@ Source pack for lesson 01 of **Authentik 101 (Zero to Hero)**. Status: **written
 docker compose -p code101-authentik down -v --remove-orphans
 ```
 `-v` deletes the database volume of this project: your Authentik users and settings are gone. Omit `-v` to keep them. Do not use a global prune to clean up one lesson.
-
-## Maintainer note
-Do not run `scripts/verify_labs.py` on this pack before the full verification block: nothing here has been executed yet. Lesson text and files were written from the official documentation of 2026-12-01.

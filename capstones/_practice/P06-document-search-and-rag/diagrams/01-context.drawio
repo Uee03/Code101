@@ -1,0 +1,46 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="p06-context" name="P06 context">
+    <mxGraphModel dx="1000" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1100" pageHeight="620" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="reader" value="reader&lt;br&gt;(Hannah, Tomas)" style="rounded=1;dashed=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="uploader" value="uploader&lt;br&gt;(Priya)" style="rounded=1;dashed=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="160" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="admin" value="admin&lt;br&gt;(Rafael)" style="rounded=1;dashed=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="280" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="dev" value="Developer&lt;br&gt;(CLI: eval, bench)" style="rounded=1;dashed=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="400" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="system" value="P06 Document Search and Ask&lt;br&gt;(web client, API, worker, Postgres + pgvector)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="400" y="220" width="220" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="ollama" value="Ollama&lt;br&gt;(native, 127.0.0.1:11434)" style="rounded=1;dashed=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="800" y="230" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="legend" value="Legend: dashed = person or external program, solid blue = the system you build, yellow = model server" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="400" y="500" width="560" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="e1" value="search, ask" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="reader" target="system" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" value="upload files" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="uploader" target="system" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" value="manage models" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="admin" target="system" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e4" value="run commands" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="dev" target="system" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e5" value="embed, chat" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="system" target="ollama" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

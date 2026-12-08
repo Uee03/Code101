@@ -8,14 +8,13 @@ title: "Arrays and strings"
 time: 45 min
 prerequisites: [101.1.04, 101.2.05]
 versions: { c_standard: "C17", gcc: "any recent version (11 or newer)" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, gcc 16.2.0, CMake 4.3.1
 source: source/c/101-zero-to-hero/phase-2-building-blocks/06-arrays-and-strings/
 assets: []
 ---
 
 # 06. Arrays and strings
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -37,16 +36,30 @@ A program that stores five temperatures, prints their average and highest, then 
 ## Before you start
 - Finish lessons 04 and 05 (loops and functions).
 - Time: 45 minutes.
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
-  course repository https://github.com/Uee03/Code101 under `source/c/101-zero-to-hero/phase-2-building-blocks/06-arrays-and-strings/` (on that page choose **Code, Download ZIP**, or run
-  `git clone https://github.com/Uee03/Code101.git`).
-- [How every lesson works](../../README.md#how-every-lesson-works) and [build and run](../../README.md#build-and-run) have the commands.
-- Working folder: `lesson06`. Recovery: PowerShell `Set-Location "$HOME/code101/c/lesson06"`; macOS/Linux `cd "$HOME/code101/c/lesson06"`.
+- Tools: the C compiler from [lesson 01, Step 2](../phase-1-foundations/01-hello-c.md#step-2-install-a-c-compiler-and-cmake). Check: `gcc --version` prints a version line (Microsoft route: `cl` in Developer PowerShell for VS prints a banner). Type all commands in Windows PowerShell (Windows route A), Developer PowerShell for VS (route B), or Terminal (macOS/Linux).
+- Working folder: `lesson06` in `$HOME/code101/c`, created in Step 1.
+- Source pack (optional): `source/c/101-zero-to-hero/phase-2-building-blocks/06-arrays-and-strings/`; see [Get the optional source](../../README.md#get-the-optional-source). Every file is shown in full in this lesson.
 
 ## Steps
 
 ### Step 1. Create the working folder
-Repeat the [working-folder steps](../../README.md#working-folder) with the folder name `lesson06`. Open only `lesson06` in your editor and open a terminal there.
+Windows PowerShell (Developer PowerShell on route B):
+
+**File: terminal (not a saved file)**
+```powershell
+New-Item -ItemType Directory -Force -Path "$HOME/code101/c/lesson06" | Out-Null
+Set-Location "$HOME/code101/c/lesson06"
+```
+
+macOS/Linux:
+
+**File: terminal (not a saved file)**
+```bash
+mkdir -p "$HOME/code101/c/lesson06"
+cd "$HOME/code101/c/lesson06"
+```
+
+Nothing is printed. Check with `Get-Location` (PowerShell) or `pwd` (macOS/Linux): the path ends in `lesson06`. Open only `lesson06` in your editor (**File > Open Folder**). To come back to this folder later, run the same `Set-Location` or `cd` line.
 
 ### Step 2. Ideas before the code
 - `int temps[5] = {18, 21, 19, 25, 22};` creates five `int` boxes. The boxes are numbered from **0**: `temps[0]` is 18 and `temps[4]` is 22. The number in brackets is the **index**.
@@ -106,9 +119,23 @@ int main(void) {
 Save it. **Predict first:** what are the average and the highest temperature?
 
 ## Run it
-Build (`gcc -std=c17 -Wall -Wextra -o app main.c`; Microsoft `cl`: see the README table) and run `./app` (macOS/Linux) or `.\app` (Windows). Type `Ada` and press Enter when asked for your name.
+Build in `lesson06`. gcc or clang (Windows route A in PowerShell, macOS, Linux):
 
-Expected output (not yet run; your typed name also appears in the terminal):
+**File: terminal (not a saved file)**
+```text
+gcc -std=c17 -Wall -Wextra -o app main.c
+```
+
+Microsoft route B (Developer PowerShell for VS):
+
+**File: terminal (not a saved file)**
+```text
+cl /nologo /std:c17 /W4 /D_CRT_SECURE_NO_WARNINGS /Fe:app.exe main.c
+```
+
+Run with `./app` (macOS/Linux) or `.\app` (Windows PowerShell). Type `Ada` and press Enter when asked for your name.
+
+Expected output (typical; your typed name also appears in the terminal):
 
 ```text
 Average: 21.0
@@ -127,7 +154,7 @@ The letter a appears 2 time(s).
 5. Arrays do not know their own length once passed to a function, so you always pass the count too. Lesson 07 explains why.
 
 ## Try it
-**Guided.** Analyse six scores in `try06` (see [exercise folders](../../README.md#exercise-folders)): find the lowest and count how many are 50 or more.
+**Guided.** Analyse six scores in `try06`, a new folder next to `lesson06` (see [exercise folders](../../README.md#exercise-folders)); create it with the commands of Step 1 using `try06`. Find the lowest and count how many are 50 or more. Build and run with the two commands of **Run it** (this program asks for no typing).
 
 **File: `main.c` (starter)**
 ```c

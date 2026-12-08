@@ -8,14 +8,13 @@ title: "Enforcement, hardening and fuzzing"
 time: 110 min (two sittings, break after Run it)
 prerequisites: [cpp-201-06, cpp-201-08, cpp-301-07]
 versions: { cmake: "3.28 or newer", cxx: "C++20", clang-tidy: "18 or newer recommended (check names were read from the current LLVM list)", msvc-analysis: "Visual Studio 2022 or newer" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, MSVC 19.52, CMake 4.3.1 (run by the maintainer)
 source: source/cpp/301-super-hero-to-legendary/phase-3-interop-and-production/08-enforcement-hardening-and-fuzzing/
 assets: []
 ---
 
 # 08. Enforcement, hardening and fuzzing
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -39,11 +38,36 @@ A building has an inspector, a fire door and a sprinkler. The inspector reads th
 A small project `guarded` with a deliberately weak C-style function `legacy_parse` and a modern replacement `parse_record`; a `.clang-tidy` file; CMake options for clang-tidy gating, hardening flags and two libFuzzer targets; and a program that prints six lines. You run the tools in the order of the pyramid: build, analyse, harden, fuzz. The tool runs themselves are marked with the system they need; only the plain build and the program are expected to run on Windows.
 
 ## Before you start
-- Recommended: C++ 201 lessons 06 and 08, C 201 lesson [06. Sanitizers and Valgrind](../../../c/201-hero-to-super-hero/phase-2-safety-and-tools/06-sanitizers-and-valgrind.md), and lesson 07 of this level. A C++20 compiler and CMake 3.28 or newer. clang-tidy (LLVM) for the analysis part; Clang for the fuzzing part. On Windows, MSVC 19.52 is the only toolchain known to build this course's projects; the MSVC `/analyze` run is the only analysis tool the author has used on Windows (in the desktop-cpp capstone). Everything else is marked "not run on this OS".
-- Time: 110 minutes. Two sittings; break after "Run it".
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
-  course repository https://github.com/Uee03/Code101 under `source/cpp/301-super-hero-to-legendary/phase-3-interop-and-production/08-enforcement-hardening-and-fuzzing/` (on that page choose **Code, Download ZIP**, or run
-  `git clone https://github.com/Uee03/Code101.git`).
+- **Folder:** `$HOME/code101/cpp301/lesson08` (Step 1 creates it, with the subfolders `src` and `fuzz`).
+- **Lessons first (recommended):** C++ 201 lessons 06 and 08, C 201 lesson [06. Sanitizers and Valgrind](../../../c/201-hero-to-super-hero/phase-2-safety-and-tools/06-sanitizers-and-valgrind.md), and lesson 07 of this level.
+- **Time:** 110 minutes, in two sittings. Break after "Run it".
+- **Tools.** The compiler and CMake are the ones of [lesson 01](../phase-1-advanced-language/01-compile-time-programming.md#before-you-start). **New in this lesson: clang-tidy, Clang with libFuzzer, Ninja and the MSVC code analyser**; the hardening flags are options of the compilers you already have. On Windows, clang-tidy and libFuzzer run inside Ubuntu in WSL 2, the same way as ThreadSanitizer in [lesson 05](../phase-2-concurrency-and-performance/05-atomics-and-the-memory-model.md#before-you-start). The plain build, the program and the MSVC analyser run on Windows directly.
+
+| Tool | Version | Why you need it | Install | Check | Expected result |
+|---|---|---|---|---|---|
+| C++20 compiler | Course machine: MSVC 19.52. Minimum: Visual Studio 2022, GCC 11, Clang 14 | Plain build and the program (every system) | See lesson 01 | Windows: **Developer PowerShell for VS**, then `cl`; Linux: `g++ --version`; macOS: `clang++ --version` | Windows: `Microsoft (R) C/C++ Optimizing Compiler Version 19.xx` (typical); Linux: GCC major version 11 or higher |
+| CMake | Course machine: 4.3.1. Minimum: 3.28 | Builds every target | See lesson 01 | `cmake --version` | `cmake version 3.28.x` or higher |
+| Ninja (Linux, macOS, WSL) | any recent release | The generator that lets CMake run clang-tidy during the build (Visual Studio generators ignore it) | Linux and WSL Ubuntu: `sudo apt install ninja-build`; macOS: `brew install ninja` | `ninja --version` | A version such as `1.11.1` |
+| clang-tidy (LLVM) | **18 or newer** (the check names of `.clang-tidy` exist in the LLVM 18 list; any later release works; pin one version in CI) | Static analysis | Linux and WSL Ubuntu: `sudo apt install clang-tidy`; macOS: `brew install llvm` (the programs are in `$(brew --prefix llvm)/bin`; add that folder to `PATH` with `export PATH="$(brew --prefix llvm)/bin:$PATH"`, and put the line in `~/.zshrc`) | `clang-tidy --version` | A line containing `LLVM version 18` or higher |
+| Clang with the libFuzzer runtime (Linux, WSL, macOS) | the same LLVM major version as clang-tidy | Builds the fuzz targets | Linux and WSL Ubuntu: `sudo apt install clang`; macOS: `brew install llvm` (Apple's own Clang has no libFuzzer) | The fuzzer check program below | No compiler message, then a line starting `Done 1 runs` |
+| MSVC code analysis (`/analyze`) | part of MSVC, Visual Studio 2022 or newer; no separate install | Static analysis on Windows | See lesson 01 | In **Developer PowerShell for VS**: `cl /? \| Select-String analyze` | A line that lists the option `/analyze` |
+| `dumpbin` (Windows), `readelf` (Linux, WSL) | `dumpbin` comes with the C++ workload; `readelf` with binutils (`sudo apt install build-essential`) | Shows whether the hardening flags are in the binary | See lesson 01 | `dumpbin /?` in Developer PowerShell for VS; `readelf --version` | `Microsoft (R) COFF/PE Dumper ...`; `GNU readelf (...) 2.x` |
+| WSL 2 with Ubuntu (Windows only) | WSL 2, Ubuntu LTS | A Linux for clang-tidy and libFuzzer | See the WSL row and the "Windows with WSL" steps in [lesson 05](../phase-2-concurrency-and-performance/05-atomics-and-the-memory-model.md#threadsanitizer-on-linux-macos-or-wsl-not-run-on-this-os) | `wsl --list --verbose` | A row `Ubuntu` with `VERSION` `2` |
+
+  Fuzzer check (Linux, WSL or macOS with the LLVM `clang++` first in `PATH`; it compiles one empty fuzz target in your home folder):
+
+  **File: terminal (not a saved file), Linux or macOS or Ubuntu in WSL**
+  ```bash
+  cd ~
+  printf '#include <cstddef>\n#include <cstdint>\nextern "C" int LLVMFuzzerTestOneInput(const std::uint8_t*, std::size_t) { return 0; }\n' > fuzz_check.cpp
+  clang++ -fsanitize=fuzzer fuzz_check.cpp -o fuzz_check
+  ./fuzz_check -runs=1
+  rm -f fuzz_check fuzz_check.cpp
+  ```
+  What you see: no compiler message, some `INFO:` lines, and a last line starting `Done 1 runs` (typical). If the linker cannot find the fuzzer library (typical: a message naming `libclang_rt.fuzzer`), install the runtime package of your Clang version: on Ubuntu `sudo apt install libclang-rt-<N>-dev`, where `<N>` is the major version printed by `clang++ --version`. Official pages: https://clang.llvm.org/extra/clang-tidy/ and https://llvm.org/docs/LibFuzzer.html.
+
+  Everything marked "not run on this OS" below was not run by the author. On Windows with the MSVC analyser: the recipe of the desktop-cpp capstone was run there; the other tools were not run on any system.
+- **Source pack (optional):** every file is shown in full in this lesson. The finished code, the exercise starter and the solution are in the course repository https://github.com/Uee03/Code101 under `source/cpp/301-super-hero-to-legendary/phase-3-interop-and-production/08-enforcement-hardening-and-fuzzing/` (on that page choose **Code, Download ZIP**, or run `git clone https://github.com/Uee03/Code101.git`).
 
 ## Steps
 
@@ -59,10 +83,10 @@ Set-Location "$HOME/code101/cpp301/lesson08"
 mkdir -p "$HOME/code101/cpp301/lesson08/src" "$HOME/code101/cpp301/lesson08/fuzz"
 cd "$HOME/code101/cpp301/lesson08"
 ```
-Open only the `lesson08` folder in VS Code.
+Open only the `lesson08` folder in VS Code (**File > Open Folder...**). What you see: no output; `Get-Location` (PowerShell) or `pwd` prints a path ending in `cpp301/lesson08`.
 
 ### Step 2. The code under inspection
-Two parsers for lines like `width=80`. Read the old one first and try to find its bugs before you read the list below.
+Two parsers for lines like `width=80`. Create the three files `src/legacy.hpp`, `src/legacy.cpp` and `src/record.hpp` (in the `src` folder of Step 1), pasting the contents below. Read the old one first and try to find its bugs before you read the list below.
 
 **File: `src/legacy.hpp`**
 ```cpp
@@ -146,6 +170,8 @@ inline std::optional<Record> parse_record(std::string_view line) {
 Each legacy finding has an answer here: a `string_view` carries its length (no overflow, no terminator needed); the result is an `std::optional` (an error is not a number); `std::from_chars` reports failure and how far it read, and the check `result.ptr != end` rejects trailing garbage such as `12x`; the name length is a named constant.
 
 ### Step 3. The program
+Create the file `src/main.cpp` and paste the content below.
+
 **File: `src/main.cpp`**
 ```cpp
 #include <array>
@@ -185,6 +211,8 @@ int main() {
 **Predict before you run:** which of the five lines are rejected by `parse_record`, and why is `name=abc` among them although its name is valid?
 
 ### Step 4. The tool configuration: `.clang-tidy`
+Create the file `.clang-tidy` directly in `lesson08` (a file whose name starts with a dot and has no extension; in VS Code **New File**, type the name, save), paste the content below and save it.
+
 **File: `.clang-tidy`**
 ```yaml
 # Checks that enforce the C++ Core Guidelines and find bugs. The first entry switches everything off.
@@ -216,6 +244,8 @@ How to read it, line by line:
 - `WarningsAsErrors: ''` is empty on purpose: the file says *what to look for*, the build says *what to enforce* (next step). The check list was read from the current LLVM list of checks (all names above exist there); the exact set depends on your clang-tidy version.
 
 ### Step 5. The build recipe with the three tool layers
+Create the file `CMakeLists.txt` directly in `lesson08`, paste the content below and save it.
+
 **File: `CMakeLists.txt`**
 ```cmake
 cmake_minimum_required(VERSION 3.28)
@@ -306,7 +336,7 @@ What each part does:
 - **libFuzzer** targets are built with `-fsanitize=fuzzer,address,undefined`: the fuzzer driver, AddressSanitizer and UBSan together, and `-O1 -g` for readable reports.
 
 ### Step 6. The two fuzz targets
-A **fuzz target** is a function that takes bytes and exercises the code; the fuzzing engine calls it millions of times with mutated inputs, guided by which code paths each input reaches (*coverage-guided fuzzing*).
+A **fuzz target** is a function that takes bytes and exercises the code; the fuzzing engine calls it millions of times with mutated inputs, guided by which code paths each input reaches (*coverage-guided fuzzing*). Create the two files `fuzz/fuzz_record.cpp` and `fuzz/fuzz_legacy.cpp` (in the `fuzz` folder of Step 1), pasting the contents below. They are compiled only with `-DBUILD_FUZZERS=ON` (Linux, Clang).
 
 **File: `fuzz/fuzz_record.cpp`**
 ```cpp
@@ -349,7 +379,7 @@ extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t* data, std::size_t size
 The name `LLVMFuzzerTestOneInput` and the `extern "C"` are the interface libFuzzer expects (as in lesson 07, a C-linkage entry point found by name). Rules for good fuzz targets: accept *any* input and never `exit`; be fast and deterministic; keep global state out; check **properties** (an oracle) as well as "no crash": `fuzz_record` aborts if a parse succeeds with an over-long name, which sanitisers could never notice. A string copy (`std::string line`) is made in `fuzz_legacy` so that the text is zero-terminated, which `legacy_parse` requires.
 
 ## Run it
-Break here if you like. First the plain build, which works on every system.
+Break here if you like. First the plain build, which works on every system. Run these commands in the lesson folder (Step 1).
 
 **File: terminal (not a saved file), Windows PowerShell, in `$HOME/code101/cpp301/lesson08`**
 ```powershell
@@ -363,7 +393,7 @@ cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build
 ./build/out/guarded
 ```
-Expected output, derived from the code (not yet run):
+What you see: the build prints a line such as `guarded.vcxproj -> ...\build\out\guarded.exe` (typical). Expected output of the program (typical):
 ```text
 width=80 -> width = 80
 height=-5 -> height = -5
@@ -375,16 +405,19 @@ legacy: width = 80
 `oops` has no `=`; `name=abc` has a valid name but `abc` is not a number, so `from_chars` fails; the last name has 25 characters (the limit is 15).
 
 ### Static analysis: clang-tidy (not run on this OS)
-**File: terminal (not a saved file), Linux or macOS, in the lesson folder** (on Windows use LLVM's `clang-tidy` with the Ninja generator in a Developer PowerShell, or WSL):
+**Windows with WSL:** do the "Windows with WSL" steps of [lesson 05](../phase-2-concurrency-and-performance/05-atomics-and-the-memory-model.md#threadsanitizer-on-linux-macos-or-wsl-not-run-on-this-os) with this lesson's folder (`Set-Location "$HOME/code101/cpp301/lesson08"`, then `wsl`, then `pwd`), and install the tools of this lesson at the Ubuntu prompt: `sudo apt update && sudo apt install -y build-essential cmake ninja-build clang clang-tidy`. Run the next commands at that Ubuntu prompt; type `exit` afterwards. (The Visual Studio generator cannot run clang-tidy during a build, and clang-tidy rejects the MSVC options of a Visual Studio compile database: see "Common mistakes".)
+
+**File: terminal (not a saved file), Linux or macOS or Ubuntu in WSL, in the lesson folder**
 ```bash
 cmake -S . -B build-tidy -G Ninja -DCMAKE_BUILD_TYPE=Release -DENABLE_CLANG_TIDY=ON
 cmake --build build-tidy
 ```
-Expected, from the clang-tidy documentation (not captured): `legacy.cpp` produces *warnings* from the groups above (for example the C array `name`, pointer arithmetic on `line`, the magic number 16, `atoi` with the check name `cert-err34-c`, possibly a `clang-analyzer` path note about the write to `name[i]`), and the build **continues**. `main.cpp` and `record.hpp` must produce none: if one appears, the build stops because of `--warnings-as-errors=*`. Each finding is shown as `file:line:column: warning: message [check-name]`; the name in brackets is what you put in `.clang-tidy` or in a suppression. Run clang-tidy once by hand with `clang-tidy -p build-tidy src/legacy.cpp` to see the list without a build.
+Expected, from the clang-tidy documentation (not captured): `legacy.cpp` produces *warnings* from the groups above (for example the C array `name`, pointer arithmetic on `line`, the magic number 16, `atoi` with the check name `cert-err34-c`, possibly a `clang-analyzer` path note about the write to `name[i]`), and the build **continues** and ends with a built `guarded`. `main.cpp` and `record.hpp` must produce none: if one appears, the build stops because of `--warnings-as-errors=*`. Each finding is shown as `file:line:column: warning: message [check-name]`; the name in brackets is what you put in `.clang-tidy` or in a suppression. Run clang-tidy once by hand with `clang-tidy -p build-tidy src/legacy.cpp` to see the list without a build (`-p build-tidy` names the folder that holds `compile_commands.json`, which the configure step wrote).
 
 ### Static analysis: the MSVC analyser (Windows)
-The analyser ran in the desktop-cpp capstone with exactly this command pattern. In a **Developer PowerShell for VS**:
+The analyser ran in the desktop-cpp capstone with exactly this command pattern. Open **Developer PowerShell for VS** (Start menu) and run:
 ```powershell
+Set-Location "$HOME/code101/cpp301/lesson08"
 $env:CXXFLAGS = "/analyze /analyze:external-"
 cmake -S . -B build-analyze
 cmake --build build-analyze --config Debug
@@ -393,12 +426,12 @@ Remove-Item Env:CXXFLAGS
 `/analyze` turns the code analyser on, `/analyze:external-` keeps it out of headers from external include folders; `CXXFLAGS` is read by CMake when a build folder is configured for the first time. Expected (typical, not captured): warnings with codes such as `C6385` or `C6386` ("buffer overrun") for `legacy_parse`, and none for the new code. The Microsoft documentation describes the **C++ Core Check** rules (they implement parts of the Core Guidelines). For builds outside MSBuild it lists these steps (**not run by the author**): set the environment variable `esp.extensions` to `cppcorecheck.dll` (in PowerShell: `${env:esp.extensions} = "cppcorecheck.dll"`) and add `/analyze:plugin EspXEngine.dll` to the compiler options. In Visual Studio itself, the project property pages have a Code Analysis page with the "C++ Core Check" rule set.
 
 ### Hardening: look at what the flags do
-Run `.\build\out\guarded.exe` as above: the hardened Release build behaves exactly like a plain one when the code is correct. The flags only act when something is wrong. On Windows, `dumpbin /headers build\out\guarded.exe` (Developer PowerShell) lists the DLL characteristics; `Control Flow Guard` and `Dynamic base` should appear (typical wording). On Linux, `readelf -h build/out/guarded` shows the type `DYN` for a PIE executable and `readelf -l build/out/guarded` shows `GNU_RELRO` (not run on this OS).
+Run `.\build\out\guarded.exe` as above: the hardened Release build behaves exactly like a plain one when the code is correct. The flags only act when something is wrong. On Windows, in **Developer PowerShell for VS** in the lesson folder, `dumpbin /headers build\out\guarded.exe` lists the DLL characteristics; `Control Flow Guard` and `Dynamic base` should appear (typical wording). On Linux or in WSL, in the lesson folder, build once with the Linux commands into its own folder and inspect the result (a `build` folder made by Windows cannot be reused by Linux): `cmake -S . -B build-linux -DCMAKE_BUILD_TYPE=Release`, `cmake --build build-linux`, then `readelf -h build-linux/out/guarded` shows the type `DYN` for a PIE executable and `readelf -l build-linux/out/guarded` shows `GNU_RELRO` (not run on this OS).
 
-### Fuzzing with libFuzzer (Linux; not run on Windows)
-libFuzzer ships with Clang on Linux (and with LLVM from package managers on macOS; Apple's own Clang usually lacks the runtime). Recent Visual Studio versions have an MSVC variant: see the `/fsanitize=fuzzer` documentation linked below; the author did not run it.
+### Fuzzing with libFuzzer (Linux, WSL, macOS with LLVM; not run on Windows)
+libFuzzer ships with Clang on Linux (and with LLVM from Homebrew on macOS; Apple's own Clang lacks the runtime). Recent Visual Studio versions have an MSVC variant: see the `/fsanitize=fuzzer` documentation linked below; the author did not run it. On Windows use Ubuntu in WSL as for clang-tidy above (the packages are the same).
 
-**File: terminal (not a saved file), Linux, in the lesson folder** (not run on this OS):
+**File: terminal (not a saved file), Linux or Ubuntu in WSL, in the lesson folder** (not run on this OS; on macOS replace `-DCMAKE_CXX_COMPILER=clang++` by `-DCMAKE_CXX_COMPILER="$(brew --prefix llvm)/bin/clang++"`):
 ```bash
 cmake -S . -B build-fuzz -G Ninja -DCMAKE_CXX_COMPILER=clang++ -DCMAKE_BUILD_TYPE=RelWithDebInfo -DBUILD_FUZZERS=ON -DENABLE_HARDENING=OFF
 cmake --build build-fuzz
@@ -407,7 +440,7 @@ printf 'width=80' > corpus/seed1
 ./build-fuzz/out/fuzz_legacy corpus -max_total_time=30
 ./build-fuzz/out/fuzz_record corpus -max_total_time=30
 ```
-The first run is expected to end with an AddressSanitizer report that begins `ERROR: AddressSanitizer: stack-buffer-overflow` and names `legacy_parse`, and libFuzzer saves the input that triggered it in a file named `crash-<hash>`; run `./build-fuzz/out/fuzz_legacy crash-<hash>` to replay it (typical, from the libFuzzer documentation, not captured). The second should run for 30 seconds without a crash and end with a `Done ... runs in 30 second(s)` line. During a run, lines starting with `#` show `cov:` (code blocks reached), `ft:` (features), `corp:` (corpus size) and `exec/s` (speed): coverage that stops growing means the fuzzer needs better seeds or a dictionary. A **seed corpus** (valid example inputs) helps it start well.
+The first run is expected to end with an AddressSanitizer report that begins `ERROR: AddressSanitizer: stack-buffer-overflow` and names `legacy_parse`, and libFuzzer saves the input that triggered it in a file named `crash-<hash>` in the current folder; run `./build-fuzz/out/fuzz_legacy crash-<hash>` to replay it (typical, from the libFuzzer documentation, not captured). The second should run for 30 seconds without a crash and end with a `Done ... runs in 30 second(s)` line (press **Ctrl+C** to stop a run early). During a run, lines starting with `#` show `cov:` (code blocks reached), `ft:` (features), `corp:` (corpus size) and `exec/s` (speed): coverage that stops growing means the fuzzer needs better seeds or a dictionary. A **seed corpus** (valid example inputs) helps it start well. Clean up afterwards: `rm -rf corpus crash-* build-fuzz build-tidy build-linux`.
 
 ## How it works
 **Static analysis finds a class, not every bug.** Tools such as clang-tidy parse the code and match patterns: "pointer arithmetic", "unchecked optional", "use after move". They run in seconds, need no input, and cover paths no test reaches. They produce false positives (a warning that is not a bug) and false negatives. Treat a finding as a question: fix, or suppress with a *reason* (`// NOLINT(check-name): why`).
@@ -475,7 +508,22 @@ jobs:
 - **Crash triage**: time from crash file to fix.
 
 ## Try it
-Copy the `starter` folder from `exercise` and rename the copy `try08` next to `lesson08` (the folder must directly contain `CMakeLists.txt`), or create `try08` with the three files: the `CMakeLists.txt` and `main.cpp` below, and `record.hpp` **copied from `lesson08/src`** (it is the same file).
+All three rungs use a second folder, `try08`, next to `lesson08`. Create it, copy `record.hpp` from `lesson08/src` into it (the file is the same), and save the `CMakeLists.txt` and `main.cpp` of Rung 1 in it (type them from this page; the same files are in the course repository under `exercise/starter/`).
+
+**File: terminal (not a saved file), Windows PowerShell**
+```powershell
+New-Item -ItemType Directory -Force -Path "$HOME/code101/cpp301/try08" | Out-Null
+Copy-Item "$HOME/code101/cpp301/lesson08/src/record.hpp" "$HOME/code101/cpp301/try08/record.hpp"
+Set-Location "$HOME/code101/cpp301/try08"
+```
+
+**File: terminal (not a saved file), macOS/Linux**
+```bash
+mkdir -p "$HOME/code101/cpp301/try08"
+cp "$HOME/code101/cpp301/lesson08/src/record.hpp" "$HOME/code101/cpp301/try08/record.hpp"
+cd "$HOME/code101/cpp301/try08"
+```
+The folder must directly contain `CMakeLists.txt`, `main.cpp` and `record.hpp`.
 
 ### Rung 1. Guided practice
 A good fuzz oracle is a *round trip*: formatting a value and parsing it back must give the same value. Write `format_record`.
@@ -537,9 +585,18 @@ The untouched starter prints `round trip ok for 0 of 4 records`. Target output:
 ```text
 round trip ok for 4 of 4 records
 ```
+Build and run in `try08` (first with the untouched starter, then after you finish `format_record` and save):
+
+**File: terminal (not a saved file), Windows PowerShell, in `$HOME/code101/cpp301/try08`**
+```powershell
+cmake -S . -B build
+cmake --build build
+.\build\out\roundtrip.exe
+```
+**macOS/Linux** (not run on this OS): the same two `cmake` lines, then `./build/out/roundtrip`.
 
 ### Rung 2. Change the behaviour
-Add the round-trip property to `fuzz/fuzz_record.cpp`: when `parse_record` succeeds, format the record again with `format_record` and parse that text; abort if the second record differs from the first. Then find an input that the parser accepts but whose formatted form is a different *text* (for example `a=-0`, which formats as `a=0`) and explain why the property compares records, not texts.
+Add the round-trip property to `lesson08/fuzz/fuzz_record.cpp`: when `parse_record` succeeds, format the record again with `format_record` (copy the function from your `try08/main.cpp` into the fuzz file) and parse that text; abort if the second record differs from the first. Build and run the fuzzer as in "Fuzzing with libFuzzer" above. Then find an input that the parser accepts but whose formatted form is a different *text* (for example `a=-0`, which formats as `a=0`) and explain why the property compares records, not texts.
 
 ### Rung 3. Stretch (optional)
 Write a one-page CI policy for a repository with 200 000 lines of old code: which clang-tidy checks are on first, what blocks a pull request, how the baseline is stored and shrunk, how long the fuzz job runs on pull requests and nightly, who may suppress a finding and where the reason is written.
@@ -599,6 +656,7 @@ int main() {
 | Symptom or error text | Cause | Fix |
 |---|---|---|
 | CMake warning "The Visual Studio generators do not run clang-tidy during the build" | `-DENABLE_CLANG_TIDY=ON` with a Visual Studio generator | Use `-G Ninja`, or run clang-tidy by hand with `-p` |
+| Typical message from CMake: "Could not find CLANG_TIDY_EXE using the following names: clang-tidy" | clang-tidy is not installed or not in `PATH` | Install it from the Tools table; on macOS add `$(brew --prefix llvm)/bin` to `PATH`; open a new terminal; `clang-tidy --version` must print a version |
 | Typical message: "Error while processing ... error: unknown argument: '/permissive-'" (clang-tidy on an MSVC command line) | clang-tidy was given an MSVC compile database | Use the compile database of a Clang build, or run clang-tidy on the Ninja build with Clang |
 | Typical message: "_FORTIFY_SOURCE requires compiling with optimization (-O)" | Fortify flags in a build without optimisation (empty build type) | Give a build type (`-DCMAKE_BUILD_TYPE=Release`) |
 | Typical message from the linker: "undefined reference to `LLVMFuzzerTestOneInput`" or "multiple definition of `main`" | The fuzz target was linked without or with a second `main` | Build it with `-fsanitize=fuzzer` (which supplies `main`), and do not link `src/main.cpp` |

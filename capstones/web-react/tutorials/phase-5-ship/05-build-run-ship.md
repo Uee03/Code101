@@ -17,58 +17,46 @@ assets: [ui/search, ui/filter, ui/plus, ui/x, ui/check-circle, ui/alert-triangle
 
 > **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
-> **Current delivery status: written (not run).** Per the updated no-execution instruction, the final verification run was stopped. Do not run builds, smoke scripts, Docker startup or servers as part of this authoring session. Commands below are deferred learner instructions. Previously captured output is historical evidence from before that instruction, not verification of this written delivery. Browser-only acceptance remains manual.
-
 ## Why it matters
 A development server is a workbench, not a delivery van. A production build emits static assets; nginx serves them without the TypeScript compiler or npm in the runtime image. Shipping also means choosing correct origins, headers, health checks and a reliable way to remove the lab.
 
 ## What you will build
 The complete application in a multi-stage image, an unprivileged nginx runtime on container port 8080, a strict CSP, a health endpoint and SPA fallback. Port 8201 is for static smoke only; use the registered origin localhost:5173 for a real sign-in.
 
-Requirements: **W-29, W-31, W-32**. Chapter numbering, phase names and screen names match the approved React/Angular plan. This is a long capstone workshop, not a 20-minute language lesson.
+Requirements: **W-29, W-31, W-32**. Time: about 2 hours.
 
 ## Before you start
-- Finish Web 101 forms, CSS layout, TypeScript, modules and fetch. Read the platform contract and Keycloak chapters. Keep [TDD.md](../../TDD.md) beside you; platform TDD section 12.1 Decision is authoritative when v1 OpenAPI omits a runtime case.
-- Node 26.13.1, npm 11.20.0, Docker Desktop (Linux containers), Python for repository verification/locking. After installation close/reopen the terminal. Official references and pins: [REFERENCES.md](../../REFERENCES.md).
-- Download `web-react-phase-5-ship.zip`. Windows: right-click ? Extract All; macOS: double-click; Linux: `unzip web-react-phase-5-ship.zip`. Open `05-build-run-ship/code` inside the extracted phase folder. Each pack contains the **whole app**, not a patch. Do not copy node_modules or dist from another phase.
-- Open PowerShell in `code` (the prompt path must end in `05-build-run-ship\code`). Recover with `Set-Location 'F:\Projects\Uee03\Code101\capstones\web-react\source\phase-5-ship\05-build-run-ship\code'` in this repository. macOS/Linux: `cd /path/to/Code101/capstones/web-react/source/phase-5-ship/05-build-run-ship/code`. Substitute your clone location once, not the relative file names.
-- Save files before running (an editor tab dot means unsaved). All text is UTF-8 without BOM; PowerShell 5.1 Set-Content -Encoding utf8 adds a BOM, so use your editor.
-- Ports 5432, 8180, 8000 and 5173 must be free. Do not stop another agent's stack. Keycloak readiness timeout is **420 seconds**.
-- `backend/` is a **verbatim copy** of `capstones/backend-python/source/phase-5-hardening/05-hardening/code/`. Its Compose files start Postgres, Keycloak and Python API. This is a smoke fixture, not a second implementation. Use any other conformant backend on 8000 after stopping it.
+- **Finish first:** [chapter 04](../phase-4-errors/04-errors-and-accessibility.md), Web 101 lessons 03, 04, 06 to 12 and the platform chapters 01 (contract) and 03 (Keycloak). Keep [TDD.md](../../TDD.md) open (sections 7.4 and 11 describe the CSP, ports and deployment).
+- **Install** the tools below ([README, What to install](../../README.md#what-to-install) has the commands for Windows, macOS and Linux), close and reopen your terminal, then run each check:
+
+| Tool | Version | Check | Expected output |
+|---|---|---|---|
+| Node.js | 26.13.1 | `node --version` | `v26.13.1` |
+| npm | 11.20.0 | `npm --version` | `11.20.0` |
+| Docker Desktop (Linux containers) | Engine 29.9.3; any current release works | `docker info --format "{{.ServerVersion}}"` | a version such as `29.9.3` |
+| Docker Compose | v2 or newer | `docker compose version` | `Docker Compose version v` and a release number |
+| curl | any (Windows 11 ships `curl.exe`) | `curl.exe --version` (macOS/Linux: `curl --version`) | a line starting with `curl ` and a version |
+
+- **Docker is running:** Docker Desktop shows "Engine running".
+- **Free host ports:** 5432, 8000, 8180, 5173 and 8201 ([README, Configure](../../README.md#configure) shows how to find and free a port).
+- **Where to work:** the `code` folder of this chapter (Step 1 gets it). Every command says which folder it runs in. Windows: open `code` in File Explorer, click the address bar, type `powershell`, press Enter.
+- **Editing files:** use an editor that saves UTF-8 without BOM (VS Code does) and save before you run anything. Do not create files with Windows PowerShell 5.1 `Set-Content -Encoding utf8`; it adds a BOM.
+- **`backend/`** is a verbatim copy of `capstones/backend-python/source/phase-5-hardening/05-hardening/code/`. Its Compose files start Postgres, Keycloak and the Python API (port 8000) for the labs. You never edit it; any other conformant backend on 8000 works once you stop this one.
 
 ## Steps
-### Step 1. Prepare the working copy and preserve the contract
-The extracted pack is the fastest route. A scratch author must create the same `code` directory and every file below. Do not start Vite until all files and the contract are present. Commands are PowerShell 5.1 compatible.
+### Step 1. Get the `code` folder
+Every command in this chapter runs in a folder named `code`. Choose one path.
 
-Continuing? New or changed files: `.dockerignore`, `Dockerfile`, `compose.web.yml`, `nginx.conf`, `scripts/probe-web.mjs`. To avoid missing context, **every authored file is shown in full**, including unchanged files; there are no omitted edit regions. Or start from this phase pack.
+**Path A (recommended): use the pack.** Follow [README, Get the code](../../README.md#get-the-code) and open `web-react/phase-5-ship/05-build-run-ship/code` (in a repository clone: `capstones/web-react/source/phase-5-ship/05-build-run-ship/code`). It already holds every file of Steps 2 to 68, `package-lock.json`, `contract/openapi.yaml`, `backend/` and `public/icons`. Read Steps 2 to 68 to learn what each file does, then continue with Step 70.
 
-For a scratch copy inside the repository, open a second terminal at the repository root and copy upstream bytes, never edit them:
+**Path B: update your own chapter 04 copy.**
+1. Copy your finished chapter 04 `code` folder to a new folder, for example `capstones/web-react/my-copy/05-build-run-ship/code`, and delete `node_modules` and `dist` from the copy. `contract/`, `backend/` and `public/icons` are already inside it; do not edit them.
+2. Open PowerShell in the new `code` folder (the folders below already exist in a chapter 04 copy; the commands do no harm).
+3. Create the five files that are new in this chapter: `.dockerignore` (Step 11), `Dockerfile` (Step 12), `compose.web.yml` (Step 13), `nginx.conf` (Step 14) and `scripts/probe-web.mjs` (Step 16). Every other file is shown in full as well and is identical to chapter 04, so you may skip it.
 
-**File: `terminal (repository root)`**
-```powershell
-$dest = 'capstones/web-react/source/phase-5-ship/05-build-run-ship/code'
-New-Item -ItemType Directory -Force "$dest/contract", "$dest/backend" | Out-Null
-Copy-Item 'capstones/platform/source/phase-4-conformance/04-conformance-script/code/openapi.yaml' "$dest/contract/openapi.yaml"
-Copy-Item 'capstones/backend-python/source/phase-5-hardening/05-hardening/code/*' "$dest/backend" -Recurse -Force
-Copy-Item 'capstones/backend-python/source/phase-5-hardening/05-hardening/code/.env.example' "$dest/backend/.env.example"
-Copy-Item 'capstones/backend-python/source/phase-5-hardening/05-hardening/code/.dockerignore' "$dest/backend/.dockerignore"
-```
+**Files you do not type:** `package-lock.json` (generated by npm), `src/api/schema.d.ts` (generated by `npm run api:gen`), `contract/openapi.yaml` (copy of the platform file; never edit it, recopy it instead), the application code, data and realm under `backend/` (copy of `backend-python`) and the CC0 icons. The Docker and Compose configuration of the backend is shown in full below.
 
-macOS/Linux, repository root:
-
-**File: `terminal (repository root)`**
-```bash
-dest='capstones/web-react/source/phase-5-ship/05-build-run-ship/code'
-mkdir -p "$dest/contract" "$dest/backend"
-cp capstones/platform/source/phase-4-conformance/04-conformance-script/code/openapi.yaml "$dest/contract/openapi.yaml"
-cp -R capstones/backend-python/source/phase-5-hardening/05-hardening/code/. "$dest/backend/"
-```
-
-Expected result: contract/openapi.yaml and the complete backend fixture exist. Return to your `code` terminal. Do not copy a running backend's .env, build products or caches. The supplied pack excludes them.
-
-**Disclosed text-check exclusions:** generated package-lock.json and src/api/schema.d.ts are in skip_lesson_check. The immutable upstream contract, upstream backend implementation/data/realm, and copied CC0 icon/licence files are also excluded **because they are copied, not authored here**; verify.json enumerates every path. Backend Docker/Compose/environment configurations are nevertheless shown in full below. Every authored app file, including smoke scripts, is shown. Regenerate types, never hand-edit them; recopy upstream bytes, never locally ?fix? the contract.
-
-Create these folders in code. Existing folders are harmless; Out-Null suppresses folder-table output.
+Create the folders used by this chapter in `code`. Existing folders do no harm; `Out-Null` hides the folder listing.
 
 **File: `terminal (code)`**
 ```powershell
@@ -235,7 +223,7 @@ export default defineConfig({
 Expected result: `vite.config.ts` is saved exactly as shown. See the configuration reading guide below.
 
 ### Step 7. Create or replace `.env.example`
-In code, create the file at this path, paste the complete contents and save. All three VITE_ values are public build-time settings, never secrets. Copy to .env only to override defaults. Restart Vite after editing .env; rebuild an image after changing build-time settings. localhost in the authority must match the token issuer exactly.
+In code, create the file at this path, paste the complete contents and save. All three VITE_ values are public build-time settings, never secrets. The labs need no `.env`; to override a value, in `code` run `Copy-Item .env.example .env` (macOS/Linux: `cp .env.example .env`), edit `.env` and restart `npm run dev` (Vite reads it at start); rebuild an image after changing build-time settings. `localhost` in the authority must match the token issuer exactly: change nothing unless the backend runs on another host or port.
 
 **File: `.env.example`**
 ```text
@@ -262,7 +250,7 @@ src/api/schema.d.ts
 Expected result: `.gitignore` is saved exactly as shown. See the configuration reading guide below.
 
 ### Step 9. Create or replace `index.html`
-In code, create the file at this path, paste the complete contents and save. lang supports assistive technology; UTF-8 preserves text; viewport enables phone-sized layouts. The root element is React?s only mount point. The external module entry is transformed into external hashed assets by Vite, compatible with the production CSP.
+In code, create the file at this path, paste the complete contents and save. lang supports assistive technology; UTF-8 preserves text; viewport enables phone-sized layouts. The root element is React's only mount point. The external module entry is transformed into external hashed assets by Vite, compatible with the production CSP.
 
 **File: `index.html`**
 ```html
@@ -341,7 +329,7 @@ HEALTHCHECK --interval=3s --timeout=3s --start-period=5s --retries=10     CMD wg
 Expected result: `Dockerfile` is saved exactly as shown. Imports resolve after generation/install; finish all files before running.
 
 ### Step 13. Create or replace `compose.web.yml`
-In code, create the file at this path, paste the complete contents and save. The web image tag derives from COMPOSE_PROJECT_NAME, which -p supplies. Port 8201 is deliberately only a smoke origin; WEB_PORT=5173 permits actual auth after stopping Vite. read_only plus tmpfs keep only required runtime writes; drop all capabilities and forbid privilege escalation.
+In code, create the file at this path, paste the complete contents and save. The image name is `<project>-web`: with `-p web-react-ship` Compose looks for the image `web-react-ship-web`, which you build with `docker build -t web-react-ship-web .` (see "Run it"). Use a project name different from the backend's `web-react-lab`; with the same name, `down --remove-orphans` on this file would also remove the backend containers. Port 8201 is deliberately only a plain-check origin; `WEB_PORT=5173` permits a real sign-in after you stop Vite. read_only plus tmpfs keep only required runtime writes; drop all capabilities and forbid privilege escalation.
 
 **File: `compose.web.yml`**
 ```yaml
@@ -1213,7 +1201,7 @@ export function useRemoveMember(teamId: string) {
 Expected result: `src/hooks/teams.ts` is saved exactly as shown. Imports resolve after generation/install; finish all files before running.
 
 ### Step 42. Create or replace `src/main.tsx`
-In code, create the file at this path, paste the complete contents and save. Create one QueryClient and one root. StrictMode deliberately repeats development lifecycle checks; callbacks and boot redirects must tolerate that. Providers make auth, server state and the toast setter available without passing them through every component. Clearing the cache on user change prevents another identity seeing a previous caller?s data.
+In code, create the file at this path, paste the complete contents and save. Create one QueryClient and one root. StrictMode deliberately repeats development lifecycle checks; callbacks and boot redirects must tolerate that. Providers make auth, server state and the toast setter available without passing them through every component. Clearing the cache on user change prevents another identity seeing a previous caller's data.
 
 **File: `src/main.tsx`**
 ```tsx
@@ -1412,7 +1400,7 @@ export function Component() {
 Expected result: `src/pages/Projects.tsx` is saved exactly as shown. Imports resolve after generation/install; finish all files before running.
 
 ### Step 49. Create or replace `src/pages/TaskDetail.tsx`
-In code, create the file at this path, paste the complete contents and save. Read the task before its project and team members; dependent queries are enabled only with real ids. Draft fields do not reset on background revalidation. Phase 4 keeps the draft?s baseline ETag, computes only changed fields, rolls back failures, and makes conflict choices explicit. Complete/reassign/delete and author/lead comment actions remain distinct writes.
+In code, create the file at this path, paste the complete contents and save. Read the task before its project and team members; dependent queries are enabled only with real ids. Draft fields do not reset on background revalidation. Phase 4 keeps the draft's baseline ETag, computes only changed fields, rolls back failures, and makes conflict choices explicit. Complete/reassign/delete and author/lead comment actions remain distinct writes.
 
 **File: `src/pages/TaskDetail.tsx`**
 ```tsx
@@ -2160,47 +2148,19 @@ PyJWT[crypto]==2.15.1
 
 Expected result: `backend/requirements.txt` is saved exactly as shown. See the configuration reading guide below.
 
-### Step 69. Copy the CC0 icons and licence
-Run in the repository root. The front matter lists all art used; no outside icons or fonts are needed.
-
-**File: `terminal (repository root)`**
-```powershell
-$dest = 'capstones/web-react/source/phase-5-ship/05-build-run-ship/code/public/icons'
-New-Item -ItemType Directory -Force $dest | Out-Null
-New-Item -ItemType Directory -Force "$dest/ui" | Out-Null
-Copy-Item 'assets/art/icons/ui/search.svg' "$dest/ui/search.svg"
-Copy-Item 'assets/art/icons/ui/filter.svg' "$dest/ui/filter.svg"
-Copy-Item 'assets/art/icons/ui/plus.svg' "$dest/ui/plus.svg"
-Copy-Item 'assets/art/icons/ui/x.svg' "$dest/ui/x.svg"
-Copy-Item 'assets/art/icons/ui/check-circle.svg' "$dest/ui/check-circle.svg"
-Copy-Item 'assets/art/icons/ui/alert-triangle.svg' "$dest/ui/alert-triangle.svg"
-Copy-Item 'assets/art/icons/ui/list.svg' "$dest/ui/list.svg"
-Copy-Item 'assets/art/icons/ui/columns.svg' "$dest/ui/columns.svg"
-New-Item -ItemType Directory -Force "$dest/arrows" | Out-Null
-Copy-Item 'assets/art/icons/arrows/log-in.svg' "$dest/arrows/log-in.svg"
-Copy-Item 'assets/art/icons/arrows/log-out.svg' "$dest/arrows/log-out.svg"
-Copy-Item 'assets/art/icons/arrows/refresh-cw.svg' "$dest/arrows/refresh-cw.svg"
-New-Item -ItemType Directory -Force "$dest/users" | Out-Null
-Copy-Item 'assets/art/icons/users/users.svg' "$dest/users/users.svg"
-New-Item -ItemType Directory -Force "$dest/cloud-network" | Out-Null
-Copy-Item 'assets/art/icons/cloud-network/cloud-off.svg' "$dest/cloud-network/cloud-off.svg"
-New-Item -ItemType Directory -Force "$dest/time" | Out-Null
-Copy-Item 'assets/art/icons/time/calendar-days.svg' "$dest/time/calendar-days.svg"
-Copy-Item assets/art/LICENSE-ICONS-CC0.txt "$dest/LICENSE-ICONS-CC0.txt"
-```
-
-macOS/Linux: use mkdir -p for the same category folders and replace each Copy-Item source destination with cp source destination. These copies are genuinely identical apart from the fourteen concrete paths above. The pack already carries the files/licence. Expected result: icons appear beside text after build; CSS masks need no inline styles.
+### Step 69. The CC0 icons
+Nothing to do: `public/icons` (fourteen CC0 icons and their licence) comes from [chapter 03, Step 60](../phase-3-screens/03-screens-and-state.md#step-60-copy-the-cc0-icons-and-licence) and is already in the pack and in your chapter 04 copy.
 
 ### Configuration reading guide
 - `package.json`: `private` prevents accidental npm publication; `type: module` enables ESM; exact dependency strings and the lockfile make `npm ci` reproducible. `api:gen` owns generated declarations. The project TypeScript is 5.9.3 because this generator declares peer `^5.x`; Web 101's compiler version need not match.
 - Both compiler projects: `target`/`lib` select syntax and browser APIs; `module: ESNext` and `moduleResolution: Bundler` match Vite; `allowImportingTsExtensions`/`resolveJsonModule`/`isolatedModules`/`verbatimModuleSyntax` avoid ambiguous transforms; `noEmit` delegates output; `strict` and `noUncheckedIndexedAccess` keep errors visible; `skipLibCheck` avoids rechecking dependency declarations. `types` differs by runtime, `include` sets boundaries, `tsBuildInfoFile` stays in node_modules/.tmp rather than the pack.
 - Vite: `plugins` enables React; `host`, `port`, `strictPort` lock the registered development origin. Removing strictPort can silently break login by moving to 5174. There is no proxy to mask CORS.
 - Environment: change only the three VITE_ settings for the client. The fixture's POSTGRES_DB/USER/PASSWORD/PORT configure its database and healthcheck; KEYCLOAK_ADMIN/PASSWORD/PORT configure local Keycloak; TASKS_NETWORK is the shared tasksteams-net. TASKS_APP_PASSWORD is the restricted runtime role. DATABASE_URL, PUBLIC_BASE_URL, LOG_LEVEL and ENABLE_DOCS configure the API; TOKEN_ISSUER/AUDIENCE/JWKS_URL/LEEWAY verify bearer tokens; rate/body/CORS/HSTS settings are the backend's final-phase hardening. All fixture passwords are fake, local-only.
-- Backend Compose: `services` defines db/keycloak; image pins select Postgres 17 and Keycloak 26.8.2; environment substitutions come from `--env-file`; loopback `ports` prevent LAN exposure; volumes initialise schema/seed once and import the realm; healthcheck test/interval/timeout/retries/start_period let `up --wait` wait for readiness; the named network connects services; pg_data stores this lab only. The override builds the API from backend/, supplies container database/JWKS addresses, starts after a healthy DB, binds 8000, and applies restart/read_only/tmpfs/cap_drop/security_opt/pids_limit/mem_limit/cpus restrictions. The fixed network name is why we serialize runs.
+- Backend Compose: `services` defines db/keycloak; image pins select Postgres 17 and Keycloak 26.8.2; environment substitutions come from `--env-file`; loopback `ports` prevent LAN exposure; volumes initialise schema/seed once and import the realm; healthcheck test/interval/timeout/retries/start_period let `up --wait` wait for readiness; the named network connects services; pg_data stores this lab only. The override builds the API from backend/, supplies container database/JWKS addresses, starts after a healthy DB, binds 8000, and applies restart/read_only/tmpfs/cap_drop/security_opt/pids_limit/mem_limit/cpus restrictions. The fixed network name `tasksteams-net` is why only one such stack can run at a time.
 - Backend Dockerfile: build a venv from wheel-only pinned requirements in a builder, copy the venv and app into a fresh matching runtime, make uid/gid 10001, expose 8000 and run uvicorn without a server header. HEALTHCHECK reads /health. Environment disables bytecode and buffering; .dockerignore removes unrelated context. This backend is a verbatim fixture, not a second implementation taught here.
 
 ### Step 70. Install, generate and build
-All commands run in code. Prefer the shipped lockfile and npm ci for exact resolutions. A scratch author without a lockfile must first run `npm install --package-lock-only --ignore-scripts`. The real initial run printed `up to date, audited 70 packages in 5s` and `found 0 vulnerabilities`; timings/advisories change. This is the regeneration path for the large generated lockfile. Ship the lockfile, not node_modules.
+All commands run in `code`. With the pack (Path A) `package-lock.json` is already there. With Path B your chapter 04 copy already has it. `npm ci` installs exactly what the lockfile lists; never ship `node_modules`. Expected from the four commands below: no line starting with `npm error`; the install ends with a line such as `added 70 packages in 5s` or `up to date` (count and time differ).
 
 **File: `terminal (code)`**
 ```powershell
@@ -2210,7 +2170,7 @@ node scripts/check-contract.mjs
 npm run build
 ```
 
-api:gen regenerates src/api/schema.d.ts; prebuild repeats generation so stale declarations cannot silently survive. Real captured generation/build output (duration and hashed filenames vary):
+`api:gen` writes `src/api/schema.d.ts`; `prebuild` repeats it so stale declarations cannot survive. Expected output of the build (durations and hashed file names differ):
 
 **File: `terminal output (build)`**
 ```text
@@ -2257,46 +2217,41 @@ dist/assets/index-yEjFe3uN.js          333.76 kB │ gzip: 100.09 kB
 ✓ built in 365ms
 ```
 
+Expected output of `node scripts/check-contract.mjs`:
+
 **File: `terminal output (contract)`**
 ```text
 contract: SHA-256 matches platform; 27 operations
 ```
 
-The install emitted the real npm 11 notice `1 package has install scripts not yet covered by allowScripts:` for `esbuild@0.28.2`. Build and tsx smoke succeeded here. Review dependency scripts before approval; do not globally disable policy.
+npm 11 may print the notice `1 package has install scripts not yet covered by allowScripts:` for `esbuild@0.28.2`. It is a notice, not an error, and the build works; do not disable the policy globally.
 
-The entry bundle gzip column is below the 250 kB target; lazy screens are separate chunks. This is not a measured browser responsiveness guarantee.
+The entry bundle gzip column (the last `index-...js` line) is below the 250 kB target; the screens are separate lazy chunks.
 
 ## Run it
-Use one stack owner at a time. Repository verification takes the tasksteams lock itself. For **manual development**, first enter a lock-owning shell from repository root; keep all shared-port start/probe/stop commands in it:
+All commands run in `code`. Windows PowerShell is shown; the `docker` and `npm` commands are identical on macOS and Linux.
 
-**File: `terminal (repository root)`**
-```powershell
-python scripts/stack_lock.py tasksteams -- powershell -NoProfile
-```
-
-macOS/Linux: `python scripts/stack_lock.py tasksteams -- bash`. Exit that inner shell only after stopping Vite and cleanup. An extracted-pack learner not sharing this repository can omit the wrapper, but must still ensure free ports. Never leave the inner shell holding a lock after the lab.
-
-Inside the locked shell change to `capstones/web-react/source/phase-5-ship/05-build-run-ship/code` (or extracted code). --env-file uses fake local fixture settings without creating .env. Run:
+1. Start the temporary backend (Postgres, Keycloak, Python API), list its containers, run the smoke script and show the last 3 API log lines (they exist only after the smoke script has called the API). `--env-file backend/.env.example` supplies the fake local settings, so no `.env` file is created; `-p web-react-lab` names the Compose project; `--wait-timeout 420` lets Compose wait up to 7 minutes for the first start (images download).
 
 **File: `terminal (code)`**
 ```powershell
-docker compose --env-file backend/.env.example -f backend/docker-compose.yml -f backend/docker-compose.override.yml -p code101-react-author-5 up -d --build --wait --wait-timeout 420
-docker compose --env-file backend/.env.example -f backend/docker-compose.yml -f backend/docker-compose.override.yml -p code101-react-author-5 ps
-docker compose --env-file backend/.env.example -f backend/docker-compose.yml -f backend/docker-compose.override.yml -p code101-react-author-5 logs --tail 3 api
+docker compose --env-file backend/.env.example -f backend/docker-compose.yml -f backend/docker-compose.override.yml -p web-react-lab up -d --build --wait --wait-timeout 420
+docker compose --env-file backend/.env.example -f backend/docker-compose.yml -f backend/docker-compose.override.yml -p web-react-lab ps
 npm run smoke
+docker compose --env-file backend/.env.example -f backend/docker-compose.yml -f backend/docker-compose.override.yml -p web-react-lab logs --tail 3 api
 ```
 
-Real captured stack status (age/status durations differ):
+2. Expected container list (ages differ): three containers, all `healthy`.
 
 **File: `terminal output (stack status)`**
 ```text
-NAME                                IMAGE                              COMMAND                  SERVICE    CREATED          STATUS                    PORTS
-code101-react-author-5-api-1        code101-react-author-5-api         "uvicorn app.main:ap…"   api        40 seconds ago   Up 34 seconds (healthy)   127.0.0.1:8000->8000/tcp
-code101-react-author-5-db-1         postgres:17-alpine                 "docker-entrypoint.s…"   db         41 seconds ago   Up 39 seconds (healthy)   127.0.0.1:5432->5432/tcp
-code101-react-author-5-keycloak-1   quay.io/keycloak/keycloak:26.8.2   "/opt/keycloak/bin/k…"   keycloak   41 seconds ago   Up 39 seconds (healthy)   127.0.0.1:8180->8080/tcp
+NAME                        IMAGE                              COMMAND                  SERVICE    CREATED          STATUS                    PORTS
+web-react-lab-api-1         web-react-lab-api                  "uvicorn app.main:ap…"   api        40 seconds ago   Up 34 seconds (healthy)   127.0.0.1:8000->8000/tcp
+web-react-lab-db-1          postgres:17-alpine                 "docker-entrypoint.s…"   db         41 seconds ago   Up 39 seconds (healthy)   127.0.0.1:5432->5432/tcp
+web-react-lab-keycloak-1    quay.io/keycloak/keycloak:26.8.2   "/opt/keycloak/bin/k…"   keycloak   41 seconds ago   Up 39 seconds (healthy)   127.0.0.1:8180->8080/tcp
 ```
 
-Real API log excerpt (timestamps/trace ids differ; no tokens):
+3. Expected API log lines (timestamps and trace ids differ; no tokens): the end of the smoke journey, a `304` read of the temporary task, `POST .../complete` with `200` and `DELETE` with `204`. The container's own health check calls `/health` every 10 seconds, so an extra `/health` line may replace the oldest of the three.
 
 **File: `terminal output (API logs)`**
 ```text
@@ -2305,7 +2260,7 @@ api-1  | {"time": "2026-11-23T10:44:50.224+00:00", "level": "INFO", "logger": "t
 api-1  | {"time": "2026-11-23T10:44:50.235+00:00", "level": "INFO", "logger": "tasksteams.access", "message": "request", "traceId": "99c99e686438421d97ece3400c8f0bf7", "method": "DELETE", "path": "/v1/tasks/3ff42730-922e-41c4-88c1-04a0f68d18fe", "status": 204, "durationMs": 8.7, "userId": "a11ce000-0000-4000-8000-000000000001"}
 ```
 
-Real single smoke journey:
+4. Expected smoke output (printed by `npm run smoke` in step 1, before the log lines):
 
 **File: `terminal output (smoke)`**
 ```text
@@ -2332,28 +2287,36 @@ PKCE: S256; login page: 200; user store: memory
 expiry event: fired without automaticSilentRenew
 ```
 
-The tasks-smoke password grant is fake-local-smoke-only, never browser code. A foreign-host transport stand-in checks bearer scoping without contacting that host. The 429 parser input is explicitly canned, not a claim that the backend budget was exhausted.
+The password grant of the `tasks-smoke` client is for this script only, never for browser code. The "foreign host" line uses a local stand-in transport to show that no bearer header goes to another host, and `canned 429 Retry-After: 1` parses a fixed response text; no request leaves your computer for either, and the backend's rate limit is not exhausted.
 
-### Build nginx without pretending 8201 can sign in
-Run in the locked code folder. This second build is **inside the shipping image**, not an extra unit-test suite. Host verification still builds once.
+### Check it works (backend and build)
+- `node scripts/check-contract.mjs` printed `contract: SHA-256 matches platform; 27 operations`, and `npm run build` ended with `built in` and a time.
+- `npm run smoke` printed the 18 lines above.
+
+### Build and run the nginx image
+The backend from step 1 keeps running. This second build happens inside the shipping image; it does not run any test suite.
+
+5. In `code`, build the image, start the nginx container on host port 8201 (the default `WEB_PORT`), probe it, show the response headers of a deep link, and show the container status and log. The project name `web-react-ship` differs from the backend's `web-react-lab` on purpose (see Step 13), and the image name is `web-react-ship-web`. macOS/Linux: use `curl -I` instead of `curl.exe -I`.
 
 **File: `terminal (code)`**
 ```powershell
-docker build -t code101-react-author-5-web .
-docker compose -f compose.web.yml -p code101-react-author-5 up -d --wait --wait-timeout 60
+docker build -t web-react-ship-web .
+docker compose -f compose.web.yml -p web-react-ship up -d --wait --wait-timeout 60
 node scripts/probe-web.mjs
 curl.exe -I http://localhost:8201/teams
-docker compose -f compose.web.yml -p code101-react-author-5 ps
-docker compose -f compose.web.yml -p code101-react-author-5 logs --tail 3 web
+docker compose -f compose.web.yml -p web-react-ship ps
+docker compose -f compose.web.yml -p web-react-ship logs --tail 3 web
 ```
 
-macOS/Linux: curl -I replaces curl.exe -I. Docker build exited 0; Compose waited for image health. Captured probe, headers, status and logs:
+6. Expected: `docker build` ends without an error, Compose reports the container `Healthy`, and the probe prints:
 
 **File: `terminal output (static serving)`**
 ```text
 GET /: 200; CSP: present
 GET /teams: 200; CSP: present
 ```
+
+7. Expected headers of `curl.exe -I http://localhost:8201/teams` (the date, length and ETag differ). `/teams` is not a file, so nginx answers with `index.html`; the single-page app then shows its own route:
 
 **File: `terminal output (headers)`**
 ```text
@@ -2374,14 +2337,15 @@ X-Frame-Options: DENY
 Accept-Ranges: bytes
 ```
 
+8. Expected container status: one row, `healthy`, host port 8201 mapped to container port 8080 (ages differ):
+
 **File: `terminal output (nginx status)`**
 ```text
-NAME                                IMAGE                              COMMAND                  SERVICE    CREATED          STATUS                    PORTS
-code101-react-author-5-api-1        code101-react-author-5-api         "uvicorn app.main:ap…"   api        57 seconds ago   Up 51 seconds (healthy)   127.0.0.1:8000->8000/tcp
-code101-react-author-5-db-1         postgres:17-alpine                 "docker-entrypoint.s…"   db         58 seconds ago   Up 56 seconds (healthy)   127.0.0.1:5432->5432/tcp
-code101-react-author-5-keycloak-1   quay.io/keycloak/keycloak:26.8.2   "/opt/keycloak/bin/k…"   keycloak   58 seconds ago   Up 57 seconds (healthy)   127.0.0.1:8180->8080/tcp
-code101-react-author-5-web-1        code101-react-author-5-web         "/docker-entrypoint.…"   web        6 seconds ago    Up 5 seconds (healthy)    127.0.0.1:8201->8080/tcp
+NAME                   IMAGE                COMMAND                  SERVICE   CREATED         STATUS                   PORTS
+web-react-ship-web-1   web-react-ship-web   "/docker-entrypoint.…"   web       6 seconds ago   Up 5 seconds (healthy)   127.0.0.1:8201->8080/tcp
 ```
+
+9. Expected log (client address and times differ): one line per request, `GET /`, `GET /teams` from the probe and `HEAD /teams` from curl:
 
 **File: `terminal output (nginx logs)`**
 ```text
@@ -2390,168 +2354,108 @@ web-1  | 172.19.0.1 - - [23/Nov/2026:10:45:10 +0000] "GET /teams HTTP/1.1" 200 4
 web-1  | 172.19.0.1 - - [23/Nov/2026:10:45:10 +0000] "HEAD /teams HTTP/1.1" 200 0 "-" "curl/8.22.0" "-"
 ```
 
-For a **real production-image sign-in check**, stop the 8201 container and Vite. Keep the fixture stack running. In PowerShell, code:
+### Sign in on the production image
+Port 8201 cannot sign in: it is not a registered redirect URI or web origin, and you never fix that by weakening PKCE or changing the client id. For a real sign-in the container must use port 5173. Stop `npm run dev` first (Ctrl+C), because only one server may own 5173. The backend keeps running. Then in `code`:
 
 **File: `terminal (code)`**
 ```powershell
-docker compose -f compose.web.yml -p code101-react-author-5 down -v --remove-orphans
+docker compose -f compose.web.yml -p web-react-ship down -v --remove-orphans
 $env:WEB_PORT = "5173"
-docker compose -f compose.web.yml -p code101-react-author-5 up -d --wait --wait-timeout 60
+docker compose -f compose.web.yml -p web-react-ship up -d --wait --wait-timeout 60
 ```
 
-macOS/Linux: export WEB_PORT=5173 replaces the assignment. Open **http://localhost:5173**. Port 8201 cannot be fixed by weakening PKCE or changing client_id. No browser check in the production image was automated. For a real deployment coordinate HTTPS redirect/CORS allow-lists with identity/backend owners, rebuild using the three VITE_ build arguments, and change connect-src hosts in nginx.conf; these local defaults are not production identity configuration.
+macOS/Linux: `export WEB_PORT=5173` replaces the second line. Expected: the container is `Healthy` and `docker compose -f compose.web.yml -p web-react-ship ps` shows `127.0.0.1:5173->8080/tcp`. Open **http://localhost:5173** and run the browser checks below. For a real deployment you would also register the HTTPS origin in the realm and in the backend CORS list, rebuild with the three `VITE_` build arguments and change the `connect-src` hosts in `nginx.conf`; the local defaults are not a production identity configuration.
 
-### Browser-only checklist (not automated)
-1. Keep the temporary backend stack up. Do **not** start Vite; nginx owns 5173. Open **http://localhost:5173**, never 127.0.0.1. No browser check in this chapter has been claimed as passed by the author.
-2. Open `/admin/audit` directly in a fresh tab. Expect Login and a **Sign in** button. Click it: the address becomes localhost:8180, realm tasksteams, with Username or email and Password fields on the Keycloak page.
-3. Enter fake local account **alice / alice-local-fake**. Expect the **Callback** heading and **Signing you in** briefly, then **Audit log** after one silent step-up for tasks:admin. The address and Back history must contain no `code=` or `state=`. For normal sign-in from `/`, expect **Dashboard**, alice's display name, roles and scopes.
-4. Open DevTools ? Application/Storage. Tokens must be absent from localStorage and sessionStorage. localStorage may contain only the non-secret `ts.hint=1` flag from this app; sessionStorage may contain short-lived OIDC state during a redirect, never an OIDC user with access/refresh/id tokens. Do not copy tokens into screenshots or logs.
-5. Keep the tab open for **six minutes**, then navigate to another API screen. Expect it still works. In Network, one refresh-token exchange should occur near expiry; two concurrent API calls must not cause parallel refreshes. The Node timer demonstration is not proof of this browser behaviour.
-6. Reload a protected route. Memory is empty: expect one prompt=none round trip through the existing Keycloak SSO session, then the original route. Expired SSO should show Login with a readable login_required error, not a redirect loop.
-7. Use User menu ? **Sign out**. Expect Keycloak session termination and Login. Opening `/teams` again must require sign-in; in chapter 02 the route is introduced in chapter 03, so use `/` for the same guard check here.
-8. Sign in as **bob / bob-local-fake**, then type `/admin/audit`. Expect **You do not have access**, not an empty audit table and not a step-up loop. Roles/scopes are read from getMe; UI hiding never replaces server authorization.
-9. To inspect an error callback without disclosing a code, cancel sign-in or let SSO expire before prompt=none. Expect an error message and a Return to Login link, and no callback payload left in history.
+### Check it works (nginx image)
+- `node scripts/probe-web.mjs` printed `GET /: 200; CSP: present` and `GET /teams: 200; CSP: present`.
+- `curl.exe -I http://localhost:8201/teams` showed `Content-Security-Policy`, `X-Content-Type-Options`, `Referrer-Policy` and `X-Frame-Options`.
+- With `WEB_PORT=5173`, the browser checks below pass on `http://localhost:5173`.
 
-### Walk the matching screens manually
-| Screen | Route and expected visible result | Action to try |
-|---|---|---|
-| Login | `/login`: heading Login, Sign in button | Sign in as alice using Keycloak, not an app password form |
-| Callback | `/auth/callback`: Signing you in status, then original route | Verify address-bar and history cleanup |
-| Dashboard | `/`: greeting, roles, scopes, API ok, Platform Team and Mobile Team | Follow a membership link |
-| Teams | `/teams`: Search, Sort, team links, Load more or End of list | Search Platform; create a disposable team as alice; delete it with confirmation (step-up may redirect once, then confirm again) |
-| Team detail | `/teams/<id>`: team fields, Projects, Members tab disclosure | Edit a disposable team; add bob by UUID, change role, remove; compare bob's hidden lead controls |
-| Projects | `/teams/<id>/projects`: project key/name, Show archived | Create key RX, then try RX again to see 409; archive then show all and restore; confirm deletion only on a disposable project |
-| Tasks | `/projects/<id>`: List/Board toggle, Filters, create form | Select two statuses, priority, assignee, due range, text and sort; submit; copy URL and check Back; move a card with Move to, no dragging |
-| Task detail | `/tasks/<id>`: fields, completed time, comments | Edit, complete, reassign as lead, add a comment, load pages, delete own comment; delete a disposable task with confirmation |
-| Audit log | `/admin/audit`: filter form and table | Filter entity, actor, from/to; check Load more, alice scope step-up, bob access panel |
-| Not found | `/anything-else`: neutral Not found and Home | Return home without leaking object visibility |
-
-A fresh database has two teams and five PLAT tasks; `getMe.teams` supplies memberships, while `listTeams` supplies visible team pages. Add a few items to a disposable team if you want to see pagination in the browser; smoke already walks small pages. For add-member practice, fake realm UUIDs are alice `a11ce000-0000-4000-8000-000000000001`, bob `b0b00000-0000-4000-8000-000000000002`, carol `ca401000-0000-4000-8000-000000000003`; verify them against the shipped backend/keycloak realm before entering them. UUID entry deliberately replaces a user-directory search screen; assignee choices come only from listMembers.
-
-### Conflict and accessibility walkthrough (human verification still required)
-1. Open one disposable task in two browser tabs. In tab A change its title and save. In tab B change the priority and save. Expect the old snapshot to be restored after the failed optimistic save, the typed draft still present, and **This task changed** showing server/local values.
-2. Choose **Apply my changes on top**. The app re-reads immediately and sends the latest ETag with only locally changed fields. Expect both A's title and B's priority. Repeat and choose **Use the server version**: fields should now match the server. Escape closes the native modal without deleting the draft.
-3. Enable Slow 3G in DevTools Network and save a title. The displayed title should change before the response; a rejected request must roll it back. A successful response must replace the exact ETag. Focus the tab again: task GET sends If-None-Match and a 304 keeps the object; teams/projects do not use that header.
-4. In Network choose Offline. Within one second expect **You are offline. Writes are disabled.** Create/save/delete/confirm controls must be disabled and drafts retained. Go online and choose Try again. If a failed request marked the API offline while navigator.onLine was true, check the API and use Try again to resume.
-5. Use only Tab, Shift+Tab, Enter, Space and Escape. The first tab stop is Skip to content. Follow each route: h1 receives focus, document title changes, focus rings stay visible and the sticky header must not cover the target. Open both dialogs: Tab stays inside; Escape closes; focus returns to the opener.
-6. At **320 CSS px** width and at 400% zoom, text and controls wrap without whole-page horizontal scrolling; only the audit table may scroll in its labelled region. Test light, dark and Windows forced-colors. Check text contrast at least 4.5:1 and controls/focus at least 3:1 with a contrast tool; palette choices alone are not proof.
-7. Submit an invalid value with browser constraints temporarily disabled to see a real 422. Expect the focused error summary, pointer-specific text, aria-invalid and aria-describedby on the named field. Try a duplicate project key for 409. Never remove client constraints in shipped code.
-8. With a screen reader, ensure headings/landmarks/table column names are meaningful, icon spans are ignored, success appears in a polite status region and failures announce as alerts. No icon-only action relies on its picture for a name. Target sizes must remain at least 24 by 24 CSS px.
-9. The Keycloak authentication screen must allow password managers and paste; no cognitive puzzle or repeated manual entry is added by this app. Drafts must survive errors and conflict decisions. This is a key-criteria WCAG 2.2 AA checklist, **not an accessibility certification**.
-
-| Status | Behaviour and recovery |
-|---|---|
-| 400 / 428 | Show problem detail and trace; fix request construction (or reset an invalid cursor/filter URL), do not hide the error |
-| 401 | One shared renewal and one retry, then clear memory and replace with Login plus returnUrl |
-| 403 | You do not have access, no futile retry; Home remains available |
-| 404 | Not found, never say that an invisible object exists |
-| 409 | Keep draft and show rule/duplicate detail; last_lead needs another lead assigned first |
-| 412 | Roll back, keep draft, offer the explicit conflict choices |
-| 422 | Focus summary, connect errors[].pointer to named controls, display support trace |
-| 429 | Countdown from Retry-After; retry only GET once, writes stay manual |
-| 5xx / network | Visible error and Try again; at most two Query retries; failed transport also shows offline state |
-| 413 / 405 / 415 / 503 | Follow platform section 12.1 Decision: display problem detail, 503 may include Retry-After; do not assume v1 OpenAPI enumerates every runtime error |
+### Browser checks
+Do these in order, on the nginx image published on port 5173 (previous section), with the backend from "Run it" up and `npm run dev` stopped. Open **http://localhost:5173**, never 127.0.0.1.
+1. Repeat the nine sign-in checks of [chapter 02, Browser checks](../phase-2-auth/02-sign-in.md#browser-checks) unchanged, with two differences: the page is served by nginx, not Vite, and in check 7 the **Sign out** button sits in the menu that opens when you click your display name in the header (you can also open `/teams` instead of `/` to confirm the guard).
+2. Walk every screen as in [chapter 03, Screen walk-through](../phase-3-screens/03-screens-and-state.md#screen-walk-through).
+3. Do the nine conflict and accessibility checks of [chapter 04, Conflict and accessibility checks](../phase-4-errors/04-errors-and-accessibility.md#conflict-and-accessibility-checks). The status handling table is in [TDD.md, section 4.4](../../TDD.md#44-status-handling).
+4. In DevTools > Network, reload `/` and confirm that the response headers of the document include `Content-Security-Policy` and that the console shows no CSP violation message.
 
 ### Always stop and remove the lab
-If Vite is running press **Ctrl+C** first. In the same locked code folder run these even if smoke failed:
+Run these in `code`, even if a step failed. Order matters: remove the nginx container and image first, clear `WEB_PORT`, then remove the backend.
 
 **File: `terminal (code)`**
 ```powershell
-docker compose -f compose.web.yml -p code101-react-author-5 down -v --remove-orphans
-docker image rm code101-react-author-5-web
+docker compose -f compose.web.yml -p web-react-ship down -v --remove-orphans
+docker image rm web-react-ship-web
 Remove-Item Env:WEB_PORT -ErrorAction SilentlyContinue
-docker compose --env-file backend/.env.example -f backend/docker-compose.yml -f backend/docker-compose.override.yml -p code101-react-author-5 down -v --remove-orphans
-docker image rm code101-react-author-5-api
+docker compose --env-file backend/.env.example -f backend/docker-compose.yml -f backend/docker-compose.override.yml -p web-react-lab down -v --remove-orphans
+docker image rm web-react-lab-api
 docker ps -a
 docker volume ls
 docker network ls
 ```
 
-macOS/Linux: unset WEB_PORT replaces Remove-Item Env:WEB_PORT.
+macOS/Linux: `unset WEB_PORT` replaces `Remove-Item Env:WEB_PORT ...`.
 
-Captured cleanup removes containers, lab volume/network and explicitly untags the built API image:
+Expected: the first `down` removes the nginx container and its default network; the second removes the three backend containers, the volume `web-react-lab_pg_data` and the network `tasksteams-net`; both `image rm` commands print `Untagged: ...`; the last three commands list nothing that belongs to `web-react-lab` or `web-react-ship`. Shared base images (`postgres:17-alpine`, `node:26-alpine`, `nginxinc/nginx-unprivileged:1.30-alpine`, `quay.io/keycloak/keycloak:26.8.2`) stay in Docker's cache. Typical output (line order and `sha256` values differ):
+
+**File: `terminal output (web cleanup)`**
+```text
+Container web-react-ship-web-1 Stopping 
+ Container web-react-ship-web-1 Stopped 
+ Container web-react-ship-web-1 Removing 
+ Container web-react-ship-web-1 Removed 
+ Network web-react-ship_default Removing 
+ Network web-react-ship_default Removed
+```
+
+**File: `terminal output (web image cleanup)`**
+```text
+Untagged: web-react-ship-web:latest
+Deleted: sha256:a3eb4c0e2e2cec01f21f94317153cc78dceaf5f0d255a8e435c4afc12764e59e
+```
 
 **File: `terminal output (stack cleanup)`**
 ```text
-Volume code101-react-author-5_pg_data Removing 
+Container web-react-lab-api-1 Stopping 
+ Container web-react-lab-keycloak-1 Stopping 
+ Container web-react-lab-db-1 Stopping 
+ Container web-react-lab-db-1 Stopped 
+ Container web-react-lab-db-1 Removing 
+ Container web-react-lab-db-1 Removed 
+ Container web-react-lab-api-1 Stopped 
+ Container web-react-lab-api-1 Removing 
+ Container web-react-lab-api-1 Removed 
+ Container web-react-lab-keycloak-1 Stopped 
+ Container web-react-lab-keycloak-1 Removing 
+ Container web-react-lab-keycloak-1 Removed 
+ Volume web-react-lab_pg_data Removing 
  Network tasksteams-net Removing 
- Volume code101-react-author-5_pg_data Removed 
+ Volume web-react-lab_pg_data Removed 
  Network tasksteams-net Removed
 ```
 
 **File: `terminal output (image cleanup)`**
 ```text
-Untagged: code101-react-author-5-api:latest
+Untagged: web-react-lab-api:latest
 Deleted: sha256:a22d85d9043f588574bd6f7a4d05e1a73af5876e6bc281804641f8046f2a5b2d
-```
-
-**File: `terminal output (web cleanup)`**
-```text
-Container code101-react-author-5-web-1 Stopping 
- Container code101-react-author-5-web-1 Stopped 
- Container code101-react-author-5-web-1 Removing 
- Container code101-react-author-5-web-1 Removed 
- Container code101-react-author-5-keycloak-1 Stopping 
- Container code101-react-author-5-api-1 Stopping 
- Container code101-react-author-5-db-1 Stopping 
- Container code101-react-author-5-db-1 Stopped 
- Container code101-react-author-5-db-1 Removing 
- Container code101-react-author-5-db-1 Removed 
- Container code101-react-author-5-api-1 Stopped 
- Container code101-react-author-5-api-1 Removing 
- Container code101-react-author-5-api-1 Removed 
- Container code101-react-author-5-keycloak-1 Stopped 
- Container code101-react-author-5-keycloak-1 Removing 
- Container code101-react-author-5-keycloak-1 Removed 
- Network code101-react-author-5_default Removing 
- Network code101-react-author-5_default Removed
-```
-
-**File: `terminal output (web image cleanup)`**
-```text
-Untagged: code101-react-author-5-web:latest
-Deleted: sha256:a3eb4c0e2e2cec01f21f94317153cc78dceaf5f0d255a8e435c4afc12764e59e
-```
-
-Exit the inner shell to release the lock. Final docker ps -a, docker volume ls and docker network ls must show no resources belonging to this project. Do not delete another task?s resources. Shared base-image caches may remain.
-
-### Repository smoke verification
-From repository root, outside the manual lock shell:
-
-**File: `terminal (repository root)`**
-```powershell
-python scripts/verify_labs.py capstones/web-react/source/phase-5-ship/05-build-run-ship
-```
-
-The verifier installs once, builds once, starts the disposable fixture, runs one generated-client smoke, runs the small exercise solution, and always cleans up. Browser-only items are not a PASS claim.
-
-Historical repository verifier output, captured before the no-execution update; not the current delivery status:
-
-**File: `terminal output (repository verification)`**
-```text
-[PASS      ] capstones/web-react/source/phase-1-setup/01-create-app
-[PASS      ] capstones/web-react/source/phase-2-auth/02-sign-in
-[PASS      ] capstones/web-react/source/phase-3-screens/03-screens-and-state
-[PASS      ] capstones/web-react/source/phase-4-errors/04-errors-and-accessibility
-[PASS      ] capstones/web-react/source/phase-5-ship/05-build-run-ship
-
-5 passed, 0 failed, 0 unverified (missing tools)
 ```
 
 ## How it works
 Vite generates external hashed JS/CSS, nginx serves index.html for deep links, and browsers enforce the response CSP. VITE_ values are compiled into static assets, not read from container environment after build. The runtime has no Node process or backend code. Docker Compose --wait checks image health; cleanup removes app containers, lab volume/network and locally built images, not shared base-image caches.
 
 ## Try it
-Copy exercise/starter to exercise/work so the answer does not overwrite the supplied solution. In PowerShell, lesson folder (parent of code):
+The exercise sits next to `code`: `exercise/starter` is what you get and `exercise/solution` is the answer. Work in a copy so the answer stays untouched. Prerequisite: `npm ci` has run in `code` (Step 70), because the runner uses the `tsx` installed there.
 
-**File: `terminal (lesson folder)`**
+1. Open PowerShell in the folder that contains both `code` and `exercise` (`05-build-run-ship`) and run the block below (macOS/Linux: `cp -R exercise/starter exercise/work`, `cd exercise/work`, then the same `node` command). Expected: the run fails with `Error: Use the registered origin port.` followed by a Node stack trace. The failure is intended.
+2. Open `exercise/work/answer.ts`, change `signInPort` to the port of the registered sign-in origin (the one the realm and the backend CORS list allow for this app), save, and run the `node` command again. Expected: `exercise: sign-in port 5173`.
+
+**File: `terminal (05-build-run-ship)`**
 ```powershell
 Copy-Item exercise/starter exercise/work -Recurse
 Set-Location exercise/work
 node ../../code/node_modules/tsx/dist/cli.mjs run.ts
 ```
 
-macOS/Linux: cp -R exercise/starter exercise/work, then cd exercise/work; the Node command is identical. Run npm ci in code first if installed packages were removed. The starter intentionally fails. Only a tiny supplied runner is used, not a test framework. Edit answer.ts using this chapter?s idea.
+The starter files are:
 
 **File: `exercise/starter/answer.ts`**
 ```typescript
@@ -2567,7 +2471,7 @@ console.log('exercise: sign-in port 5173');
 
 <details><summary>Solution</summary>
 
-Replace answer.ts, save, rerun the same Node command.
+Replace the contents of `answer.ts` with the file below, save, and run the same `node` command again.
 
 **File: `exercise/solution/answer.ts`**
 ```typescript
@@ -2581,7 +2485,7 @@ if (signInPort !== 5173) throw new Error('Use the registered origin port.');
 console.log('exercise: sign-in port 5173');
 ```
 
-Real solution output:
+Expected output:
 
 **File: `terminal output (exercise)`**
 ```text
@@ -2601,18 +2505,20 @@ exercise: sign-in port 5173
    <details><summary>Answer</summary>No. Cleanup explicitly removes the project web and API image tags as well as Compose volumes/networks.</details>
 
 ## Common mistakes
-These strings are from real runs, not memory. The exercise error is deliberately triggered by the shipped starter.
+Reproducible messages (the middle three also appear in the smoke output on purpose):
 
-| Captured symptom/error | Cause | Fix |
+| Message | Cause | Fix |
 |---|---|---|
-| `Error: Use the registered origin port.` | The starter retains its intentional wrong value/function. | Apply the solution; do not weaken the runner. |
-| `without token: 401` | The real anonymous /v1/me call was refused intentionally. | Sign in through tasks-web; never paste the smoke password flow into React. |
-| `The task changed since you read it (current version 2).` | A stale quoted If-Match produced 412. | Preserve the draft and use the explicit conflict choices, never strip the header. |
-| `The task was not found.` | Real missing-task 404; an invisible object also uses 404. | Check route/membership without inferring that a hidden object exists. |
-| `One or more fields are invalid.` | Real empty-title 422 with /title pointer. | Correct the field; retain the support trace. |
+| `Error: Use the registered origin port.` | The starter keeps its intentional wrong value. | Apply the solution; do not weaken the runner. |
+| `without token: 401` | That line is expected: the smoke script calls `/v1/me` without a token on purpose. | Nothing to fix. In the browser, sign in through `tasks-web`; never copy the smoke password flow into React. |
+| `The task changed since you read it (current version 2).` | A stale quoted `If-Match` produced 412. | Keep the draft and use the explicit conflict choices; never strip the header. |
+| `The task was not found.` | Missing-task 404; an invisible object also answers 404. | Check the route and membership; do not infer that a hidden object exists. |
+| `One or more fields are invalid.` | Empty-title 422 with the pointer `/title`. | Correct the field; keep the support trace. |
+| Sign-in fails or the console shows a CORS error on `http://localhost:8201` | 8201 is not a registered redirect URI or origin. | Publish the container on 5173 (`WEB_PORT=5173`) after stopping `npm run dev`. |
+| `Bind for 127.0.0.1:5173 failed: port is already allocated` | `npm run dev` or another container still owns 5173. | Stop it (Ctrl+C or `docker compose ... down`), then start the container again. |
 
 ## Best practice
 Keep remote data in a cache and compute derived presentation during rendering, rather than maintaining duplicate copies with effects. Effects here synchronize actual browser APIs such as title/focus, timers and connectivity. Source: React, [You Might Not Need an Effect](https://react.dev/learn/you-might-not-need-an-effect) (Tier 1); React, [Build a React app from Scratch](https://react.dev/learn/build-a-react-app-from-scratch) (routing, data fetching, code splitting).
 
 ## Next lesson
-None. Switch one conformant backend on 8000 at a time, repeat the same generated-client smoke, and do the manual browser/release checklist before claiming a deployable integration. Smoke does not certify production security or WCAG conformance.
+None. To finish: switch one conformant backend on 8000 at a time (stop the Python fixture first), repeat `npm run smoke`, and repeat the browser checks above before you call an integration deployable. The smoke script and the checks do not certify production security or WCAG conformance.

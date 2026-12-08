@@ -7,15 +7,14 @@ lesson: 05
 title: From Compose to Kubernetes - the mental model with every manifest in full
 time: 100 min
 prerequisites: ["docker 301 lessons 01 to 04", "docker 201 lessons 05, 06", "docker 101 lesson 07"]
-versions: { docker: "29.9.3 (inherited authoring baseline, not re-checked)", kubernetes: "client and cluster versions not pinned: use the current stable release", kind: "current release (v0.33.0 on 2026-11-23, a lookup, not an install)", python_image: "3.13-slim" }
-verified: not yet run
+versions: { docker: "29.9.3 (inherited authoring baseline, not re-checked)", kubernetes: "cluster v1.37.0 (kind v0.33.0 default node image); kubectl v1.37.3 (one minor version either side of the cluster works)", kind: "v0.33.0", python_image: "3.13-slim" }
+verified: 2026-12-06 on Windows 11, Docker 29.9.3
 source: source/docker/301-super-hero-to-legendary/phase-2-registries-and-orchestration/05-from-compose-to-kubernetes/
 assets: []
 ---
 
 # 05. From Compose to Kubernetes - the mental model with every manifest in full
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 - Map each Compose concept (service, ports, environment, healthcheck, volumes, restart) to its Kubernetes object and say what is new.
@@ -36,7 +35,17 @@ The "api" service in two forms: a Compose file (the "before") and six Kubernetes
 
 ## Before you start
 - **Prerequisites:** Docker 301 lessons [01, threat model for containers](../phase-1-secure-supply-chain/01-threat-model-for-containers.md) to [04, registries and promotion pipelines](04-registries-and-promotion-pipelines.md); Docker 201 lessons [05, Compose profiles](../../201-hero-to-super-hero/phase-2-compose-in-depth/05-profiles-overrides-extensions.md) and [06, secrets and configs](../../201-hero-to-super-hero/phase-2-compose-in-depth/06-secrets-and-configs.md); [Docker 101 lesson 07, healthchecks and cleanup](../../101-zero-to-hero/phase-2-compose/07-healthchecks-and-cleanup.md).
-- Docker running; `kubectl` and `kind` installed (Step 2). Python is not needed on the host.
+- **Tools for this lesson** (Docker as in [Docker 101 lesson 01](../../101-zero-to-hero/phase-1-containers/01-what-is-a-container.md), Steps 2 to 5; `kubectl` and `kind` are new and are installed in Step 2 of this lesson):
+
+| Tool | Version | Why | Check (new terminal) | Expected output |
+|---|---|---|---|---|
+| Docker Engine / Docker Desktop with Compose | 29.9.3 and Compose v5.7.0 (newer 29.x / v5.x work) | Builds the image and hosts the `kind` node containers | `docker --version` | `Docker version 29.9.3, build ...` (or newer) |
+| kubectl (new, Step 2) | v1.37.3 (any v1.36 to v1.38 talks to the v1.37 cluster) | Command-line client for Kubernetes | `kubectl version --client` | `Client Version: v1.37.3` |
+| kind (new, Step 2) | v0.33.0 | Creates a Kubernetes cluster inside Docker containers | `kind version` | `kind v0.33.0 go... <os>/<arch>` |
+| Kubernetes node image (downloaded by Step 5) | `kindest/node:v1.37.0` pinned by digest | The cluster software | none | Step 5 prints a line containing `Ensuring node image` (typical wording) |
+
+- Docker running (Docker Desktop shows the engine as running; on Linux `sudo systemctl status docker` says `active (running)`). If the `kind` node container is later killed for lack of memory, raise Docker Desktop's memory under **Settings > Resources**. Python is not needed on the host.
+- A terminal with an internet connection (Step 5 downloads the node image).
 - Time: 100 minutes. Two sittings: stop after Step 8 (everything applied and answering).
 - Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
   course repository https://github.com/Uee03/Code101 under `source/docker/301-super-hero-to-legendary/phase-2-registries-and-orchestration/05-from-compose-to-kubernetes/` (on that page choose **Code, Download ZIP**, or run
@@ -46,17 +55,13 @@ The "api" service in two forms: a Compose file (the "before") and six Kubernetes
 - The secret value `demo-not-a-secret` is a public demonstration value.
 
 ## The mental model
-```mermaid
-flowchart TB
-  D["Deployment api<br/>replicas 2"] --> RS[ReplicaSet]
-  RS --> P1[Pod api-1]
-  RS --> P2[Pod api-2]
-  S["Service api<br/>ClusterIP port 80"] -->|"selector app.kubernetes.io/name=api"| P1
-  S --> P2
-  CM[ConfigMap api-config] -.->|environment| P1
-  SE[Secret api-secret] -.->|mounted file| P1
-  NP[NetworkPolicy] -.->|allows ingress to port 8080| P1
-```
+**Diagram 1: the Kubernetes objects of the api service.** Open [diagrams/301-05-k8s-objects.drawio](../../diagrams/301-05-k8s-objects.drawio) (VS Code extension "Draw.io Integration", id `hediet.vscode-drawio`, or drag the file onto https://app.diagrams.net).
+
+How to read it:
+- The big grey box is the Namespace `code101`; every other object lives inside it.
+- Blue: the Deployment `api` (replicas 2) owns a ReplicaSet, which keeps two pods alive. Green: the two pods `api-1` and `api-2` (names change when pods are replaced).
+- Yellow: the Service `api` (ClusterIP, port 80) selects the Ready pods by the label `app.kubernetes.io/name=api`; the ConfigMap `api-config` feeds them environment variables.
+- Red: the Secret `api-secret` is mounted into the pods as a file; the NetworkPolicy allows ingress to port 8080 only.
 - A **Pod** is the smallest unit: one or more containers that share a network address and volumes. Pods are disposable; their names and addresses change.
 - A **Deployment** declares "run N identical pods from this template" and owns a **ReplicaSet** that keeps N alive. Changing the template creates a new ReplicaSet and shifts pods over gradually (a rolling update).
 - A **Service** gives a stable name and virtual address to a changing set of pods, chosen by **label selector**. Only pods that are **Ready** receive traffic.
@@ -96,19 +101,44 @@ cd ~/code101/docker301/lesson05/code
 Expected result: no output; you are inside `code`. All commands run here unless stated.
 
 ### Step 2. Install the tools
-**kubectl** is the command-line client for Kubernetes; **kind** creates a local cluster in Docker.
-- Windows (PowerShell): `winget install Kubernetes.kubectl` and `winget install Kubernetes.kind` (if winget cannot find them, run `winget search kind` and use the id it lists). Close the terminal and open a new one afterwards so the new commands are found.
-- macOS: `brew install kubectl kind`.
-- Linux: follow https://kubernetes.io/docs/tasks/tools/ for kubectl and https://kind.sigs.k8s.io/docs/user/quick-start/ for kind (the kind documentation is the upstream project, not a Tier 1 source).
+**kubectl** is the command-line client for Kubernetes; **kind** creates a local cluster in Docker. Official pages: https://kubernetes.io/docs/tasks/tools/ (kubectl) and https://kind.sigs.k8s.io/docs/user/quick-start/ (kind; upstream project, not a Tier 1 source). Install both once; later lessons reuse them.
 
-Check:
+**Terminal (PowerShell, as a normal user; Windows)**
+```powershell
+winget install -e --id Kubernetes.kubectl
+winget install -e --id Kubernetes.kind
+```
+If winget says it cannot find a package, run `winget search kubectl` or `winget search kind` and use the id it lists. Close the terminal and open a new one afterwards, so the new commands are found.
+
+**Terminal (macOS, Homebrew)**
+```bash
+brew install kubectl kind
+```
+
+**Terminal (Linux, amd64; for Arm replace `amd64` with `arm64` in both URLs)**
+```bash
+curl -LO "https://dl.k8s.io/release/v1.37.3/bin/linux/amd64/kubectl"
+sudo install -o root -g root -m 0755 kubectl /usr/local/bin/kubectl
+curl -Lo ./kind https://kind.sigs.k8s.io/dl/v0.33.0/kind-linux-amd64
+chmod +x ./kind
+sudo mv ./kind /usr/local/bin/kind
+```
+Package managers install the newest release; that is fine: the manifests in this lesson use only stable APIs, and Step 5 pins the cluster version through the node image, so the cluster is the same on every machine.
+
+Check (any OS, new terminal):
 
 **Terminal (any OS)**
 ```bash
 kubectl version --client
 kind version
 ```
-Expected result (not yet run): a client version line for each tool. The numbers depend on the day you install; nothing else is claimed.
+Expected result (typical):
+```text
+Client Version: v1.37.3
+Kustomize Version: v5.x.x
+kind v0.33.0 go1.xx.x linux/amd64
+```
+Your numbers may be newer; `go1.xx.x` and `linux/amd64` depend on your tool build and system. If a command is not found, close the terminal, open a new one and retry.
 
 ### Step 3. The application
 The same small service as Docker 101 style, with three things Kubernetes needs: a liveness endpoint, a readiness endpoint that is false during a warm-up, and graceful shutdown on `SIGTERM`.
@@ -254,31 +284,47 @@ secrets:
 - `healthcheck` calls `/readyz` every 5 seconds; `start_period: 10s` ignores failures while the service warms up.
 - `restart: unless-stopped` restarts it after a crash.
 
-Optional: run it to see the baseline. Create the demo secret file (in an editor: new file `secrets/api_token.txt` containing the single line `demo-not-a-secret`), then:
+Optional: run it to see the baseline. Create the demo secret file `secrets/api_token.txt` containing the single line `demo-not-a-secret` (a public demonstration value). The `.gitignore` above keeps this folder out of Git.
 
 **Terminal (PowerShell; folder: `code`)**
 ```powershell
+New-Item -ItemType Directory -Force secrets | Out-Null
+"demo-not-a-secret" | Set-Content -Encoding ascii secrets\api_token.txt
 docker compose up -d --build
 curl.exe -s http://127.0.0.1:8091/
 ```
-macOS/Linux: `curl` instead of `curl.exe`. Expected output of the `curl` command once the service is up (the `hostname` value is the container id, not predictable; not yet run):
+
+**Terminal (macOS/Linux; folder: `code`)**
+```bash
+mkdir -p secrets
+echo "demo-not-a-secret" > secrets/api_token.txt
+docker compose up -d --build
+curl -s http://127.0.0.1:8091/
+```
+The first run builds the image (several lines of output; not shown) and ends with a `Started` line for the container. Expected output of the `curl` command once the service is up (the `hostname` value is the container id, not predictable; if you get `connection refused`, wait a few seconds and repeat):
 ```text
 {"greeting": "hello from compose", "version": "1.0.0", "hostname": "<container id>", "token_configured": true}
 ```
-Then stop it: `docker compose down`. Compose now has nothing left running; the Kubernetes version below uses the same image and the same port-forward port.
+Then stop it and remove its containers and network:
+
+**Terminal (any OS; folder: `code`)**
+```bash
+docker compose down -v --remove-orphans
+```
+Compose now has nothing left running; the Kubernetes version below uses the same image and the same port-forward port.
 
 ### Step 5. Build the image and create the cluster
 **Terminal (any OS; folder: `code`)**
 ```bash
 docker build -t code101/api:1.0.0 .
-kind create cluster --name code101
+kind create cluster --name code101 --image kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5
 kind load docker-image code101/api:1.0.0 --name code101
 kubectl config current-context
 ```
 - The build is as in earlier lessons (several lines of output; not shown).
-- `kind create cluster` starts a node container and writes a context into your kubectl configuration; it takes a minute or two and prints progress lines ending with a hint that you can now use your cluster with `kubectl cluster-info --context kind-code101`.
+- `kind create cluster --image ...` starts a node container from the Kubernetes v1.37.0 node image (the default of kind v0.33.0, pinned by digest so every reader gets the same cluster) and writes a context into your kubectl configuration; the first run downloads the image, so it takes a few minutes and prints progress lines ending with a hint that you can now use your cluster with `kubectl cluster-info --context kind-code101`.
 - `kind load docker-image` copies the image from your Docker into the cluster node (a registry is not used here).
-- The last command prints the active context. Expected output (not yet run):
+- The last command prints the active context. Expected output (typical):
 ```text
 kind-code101
 ```
@@ -478,7 +524,7 @@ spec:
 ```bash
 kubectl --context kind-code101 apply -f k8s/
 ```
-Expected output (not yet run; the order follows the file names):
+Expected output (typical; the order follows the file names):
 ```text
 namespace/code101 created
 configmap/api-config created
@@ -493,7 +539,7 @@ networkpolicy.networking.k8s.io/api-ingress-same-namespace created
 ```bash
 kubectl --context kind-code101 -n code101 get pods --watch
 ```
-Expected output shape (not yet run; pod names contain generated suffixes; press Ctrl+C to stop watching):
+Expected output shape (typical; pod names contain generated suffixes; press Ctrl+C to stop watching):
 ```text
 NAME                   READY   STATUS    RESTARTS   AGE
 api-<hash>-<suffix>    0/1     Running   0          3s
@@ -521,7 +567,7 @@ deployment "api" successfully rolled out
 ```bash
 kubectl --context kind-code101 -n code101 port-forward svc/api 8091:80
 ```
-Expected output (not yet run):
+Expected output (typical):
 ```text
 Forwarding from 127.0.0.1:8091 -> 8080
 Forwarding from [::1]:8091 -> 8080
@@ -532,7 +578,7 @@ In a second terminal:
 ```powershell
 curl.exe -s http://127.0.0.1:8091/
 ```
-macOS/Linux: `curl -s http://127.0.0.1:8091/`. Expected output (the `hostname` is the pod name, which is generated; not yet run):
+macOS/Linux: `curl -s http://127.0.0.1:8091/`. Expected output (typical; the `hostname` is the pod name; which is generated):
 ```text
 {"greeting": "hello from kubernetes", "version": "1.0.0", "hostname": "api-<hash>-<suffix>", "token_configured": true}
 ```
@@ -560,7 +606,7 @@ Expected behaviour (not yet run): a **new** pod appears and stays `0/1` because 
 ```bash
 kubectl --context kind-code101 -n code101 rollout undo deployment/api
 ```
-Expected output (not yet run): `deployment.apps/api rolled back`. The stuck new pod is removed and the two old pods (which never stopped) remain. **Now restore `WARMUP_SECONDS: "5"` in the file and apply it again immediately.** The undo reverts the Deployment's pod template, but **not the ConfigMap**: any pod created from now on (a restart, a node drain, a scale-up) reads the ConfigMap as it is *now*. If you left `600` there, the next pod would never become Ready. A rollback of the workload does not roll back its configuration unless the configuration is versioned together with it; lesson 06 shows how Kustomize does that.
+Expected output (typical): `deployment.apps/api rolled back`. The stuck new pod is removed and the two old pods (which never stopped) remain. **Now restore `WARMUP_SECONDS: "5"` in the file and apply it again immediately.** The undo reverts the Deployment's pod template, but **not the ConfigMap**: any pod created from now on (a restart, a node drain, a scale-up) reads the ConfigMap as it is *now*. If you left `600` there, the next pod would never become Ready. A rollback of the workload does not roll back its configuration unless the configuration is versioned together with it; lesson 06 shows how Kustomize does that.
 
 ### Step 10. Clean up
 **Terminal (any OS)**
@@ -568,7 +614,7 @@ Expected output (not yet run): `deployment.apps/api rolled back`. The stuck new 
 kind delete cluster --name code101
 docker image rm code101/api:1.0.0
 ```
-`kind delete cluster` removes the node container and the kubectl context. Expected output (not yet run): a `Deleting cluster "code101" ...` line and a `Deleted nodes` line. The image removal prints `Untagged:` and `Deleted:` lines.
+`kind delete cluster` removes the node container and the kubectl context. Expected output (typical): a `Deleting cluster "code101" ...` line and a `Deleted nodes` line. The image removal prints `Untagged:` and `Deleted:` lines.
 
 ## How it works
 Follow one request and one failure. A request to the Service goes to one of the **Ready** pods chosen by the cluster's proxy rules. A pod is Ready only when its readiness probe passes; a container that fails liveness checks is restarted by the kubelet on that node; a pod that disappears (node loss) is replaced by the ReplicaSet controller, possibly on another node. A rollout creates a new ReplicaSet and moves pods across, honouring `maxSurge` and `maxUnavailable` and waiting on readiness. Every one of these actions is a controller comparing desired state with actual state.
@@ -611,7 +657,14 @@ Two misconceptions to correct. First, "the Service routes to the pod if it is Ru
 - [ ] Someone owns cluster upgrades and the upgrade rehearsal (lesson 09).
 
 ## Try it
-Use a `try` folder. The cluster from Step 5 must exist (recreate it if you deleted it in Step 10, including `kind load`), and the namespace and ConfigMap from `k8s/` must be applied. Delete the existing Deployment first: `kubectl --context kind-code101 -n code101 delete deployment api`.
+Setup: the cluster from Step 5 must exist (if you deleted it in Step 10, repeat the `kind create cluster ... --image ...` and `kind load docker-image ...` commands of Step 5), and `kubectl --context kind-code101 apply -f k8s/` must have been run. Delete the existing Deployment so the starter can replace it, and create the folder for the starter:
+
+**Terminal (any OS; folder: `code`)**
+```bash
+kubectl --context kind-code101 -n code101 delete deployment api
+mkdir exercise
+```
+Expected result: `deployment.apps "api" deleted`. Save the starter below as `code/exercise/deployment.yaml` (or copy `exercise/starter/deployment.yaml` from the source pack) and apply it with `kubectl --context kind-code101 apply -f exercise/deployment.yaml`.
 
 **File: `exercise/deployment.yaml` (starter)**
 ```yaml
@@ -637,7 +690,7 @@ spec:
             - name: http
               containerPort: 8080
 ```
-1. **Guided:** apply the starter. **Predict:** will pods start in a namespace that enforces `restricted`? Run `kubectl --context kind-code101 -n code101 get pods` and `kubectl --context kind-code101 -n code101 get events` and read why. Then add a pod-level `securityContext`, a container-level `securityContext`, a readiness probe on `/readyz`, a liveness probe on `/healthz` and resource requests and a memory limit until the pod starts and becomes Ready.
+1. **Guided:** apply the starter (command above). **Predict:** will pods start in a namespace that enforces `restricted`? Run `kubectl --context kind-code101 -n code101 get pods` and `kubectl --context kind-code101 -n code101 get events` and read why. Then add a pod-level `securityContext`, a container-level `securityContext`, a readiness probe on `/readyz`, a liveness probe on `/healthz` and resource requests and a memory limit until the pod starts and becomes Ready. Re-apply after each edit.
 2. **Change:** edit `GREETING` in the ConfigMap, apply it, and make the pod show the new greeting using the port-forward from Step 8. Predict what you must do besides applying the ConfigMap.
 3. **Stretch (no single answer):** write a five-line decision note for one of your own projects: Compose, a managed container platform or Kubernetes? Name the one fact that would change your answer.
 
@@ -717,6 +770,8 @@ This solution omits the ConfigMap and Secret wiring on purpose: it starts with t
 | `CreateContainerConfigError` | A referenced Secret or ConfigMap is missing | Apply the `api-secret` and `api-config` objects |
 | No pods created, events mention `violates PodSecurity "restricted:latest"` (typical wording) | The pod spec breaks the namespace's policy | Add the security context fields (Try it) |
 | `unable to listen on port 8091` (typical wording) | Another process uses the port | Stop it (for example the Compose lab) |
+| `Cannot connect to the Docker daemon` or `failed to create cluster` (typical wording) | Docker is not running | Start Docker Desktop or `sudo systemctl start docker`, then repeat Step 5 |
+| `node(s) already exist for a cluster with the name "code101"` (typical wording) | An earlier cluster was not deleted | `kind delete cluster --name code101`, then repeat Step 5 |
 | Config edit has no effect | Running pods keep old environment | `rollout restart deployment/api` |
 
 ## Best practice

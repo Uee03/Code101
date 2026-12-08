@@ -1,0 +1,58 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="modular-monolith" name="Modular monolith (proposal)">
+    <mxGraphModel dx="1000" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="700" pageHeight="720" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="app" value="One deployable: Tasks and Teams backend" style="swimlane;startSize=30;fillColor=#f5f5f5;strokeColor=#666666;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="520" height="490" as="geometry"/>
+        </mxCell>
+        <mxCell id="http" value="HTTP layer" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="app">
+          <mxGeometry x="190" y="50" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="mods" value="Modules: each has a public interface and its own tables" style="swimlane;startSize=30;fillColor=#fff2cc;strokeColor=#d6b656;html=1;" vertex="1" parent="app">
+          <mxGeometry x="20" y="150" width="480" height="320" as="geometry"/>
+        </mxCell>
+        <mxCell id="teams" value="Teams and&lt;br&gt;membership" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#d6b656;" vertex="1" parent="mods">
+          <mxGeometry x="30" y="50" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="work" value="Projects and tasks" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#d6b656;" vertex="1" parent="mods">
+          <mxGeometry x="30" y="150" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="talk" value="Comments" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#d6b656;" vertex="1" parent="mods">
+          <mxGeometry x="30" y="250" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="audit" value="Audit trail" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#d6b656;" vertex="1" parent="mods">
+          <mxGeometry x="290" y="150" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="db" value="One PostgreSQL database&lt;br&gt;(a schema per module)" style="shape=cylinder3;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="210" y="580" width="180" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="legend" value="Proposal: the platform backends are one deployable, the module boundaries here are a design option. Yellow: modules. Arrow: asks or calls." style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="40" y="680" width="520" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="e1" value="calls" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="http" target="mods" parent="app">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" value="is caller a member?" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="work" target="teams" parent="mods">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" value="task visible?" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="talk" target="work" parent="mods">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e4" value="change facts" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="teams" target="audit" parent="mods">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e5" value="change facts" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="work" target="audit" parent="mods">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e6" value="change facts" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="talk" target="audit" parent="mods">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e7" value="own schema each" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="mods" target="db" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -8,14 +8,13 @@ title: Threat model for containers and images
 time: 60 min
 prerequisites: ["docker 101 (all lessons)", "docker 201 lessons 01, 05, 06, 09"]
 versions: { docker: "29.9.3 (inherited authoring baseline, not re-checked)", compose: "5.7.0 (inherited)", python: "3.13" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Docker 29.9.3
 source: source/docker/301-super-hero-to-legendary/phase-1-secure-supply-chain/01-threat-model-for-containers/
 assets: []
 ---
 
 # 01. Threat model for containers and images
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 - Draw the trust boundaries of a containerised service and name what an attacker tries at each one.
@@ -39,8 +38,13 @@ A threat model for a small "orders API" system in one Markdown file, two Compose
 
 ## Before you start
 - **Prerequisites:** Docker 101, all lessons ([01, what is a container](../../101-zero-to-hero/phase-1-containers/01-what-is-a-container.md) to [08, two-service project](../../101-zero-to-hero/phase-2-compose/08-two-service-project.md)); Docker 201 lessons [01, multi-stage builds](../../201-hero-to-super-hero/phase-1-better-images/01-multi-stage-builds.md), [05, Compose profiles](../../201-hero-to-super-hero/phase-2-compose-in-depth/05-profiles-overrides-extensions.md), [06, secrets and configs](../../201-hero-to-super-hero/phase-2-compose-in-depth/06-secrets-and-configs.md) and [09, CI with GitHub Actions](../../201-hero-to-super-hero/phase-3-workflows/09-ci-with-github-actions.md).
-- Finished Docker 101 and the Docker 201 lessons linked in Prerequisites above. Docker itself is not needed to run this lesson: nothing here starts a container.
-- Python 3.13 (or the Docker route in Step 6 if you have no host Python).
+- **Tools for this lesson** (Docker itself is not needed: nothing here starts a container, except the optional Docker route in Step 6):
+
+| Tool | Version | Why | Install | Check (new terminal) | Expected output |
+|---|---|---|---|---|---|
+| Python | 3.13 (the audit script uses only the standard library) | Runs `audit_compose.py` | Windows: `winget install -e --id Python.Python.3.13`; macOS: `brew install python@3.13`; Ubuntu/Debian: `sudo apt update` then `sudo apt install python3`; download page https://www.python.org/downloads/ | Windows: `python --version`; macOS/Linux: `python3 --version` | `Python 3.13.x` (any 3.x release runs this script) |
+| Docker (optional, Step 6 Docker route only) | 29.9.3 (newer 29.x works) | Runs Python in a container if you have no host Python | [Docker 101 lesson 01](../../101-zero-to-hero/phase-1-containers/01-what-is-a-container.md), Steps 2 to 5 | `docker --version` | `Docker version 29.9.3, build ...` (or newer) |
+
 - Time: 60 minutes (about 15 minutes of reading the model, 30 of typing and running, 15 for the exercise). It is one sitting.
 - Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
   course repository https://github.com/Uee03/Code101 under `source/docker/301-super-hero-to-legendary/phase-1-secure-supply-chain/01-threat-model-for-containers/` (on that page choose **Code, Download ZIP**, or run
@@ -49,18 +53,13 @@ A threat model for a small "orders API" system in one Markdown file, two Compose
 
 ## The model first: where the boundaries are
 
-```mermaid
-flowchart LR
-  Dev[Developer laptop] -->|git push| Git[(Git host)]
-  Git -->|trigger| CI[CI runner]
-  CI -->|push image| Reg[(Registry)]
-  Reg -->|pull image| Host[Container host]
-  Host --> C[Container]
-  Net((Internet)) -->|HTTP| C
-  C -->|SQL| DB[(Database container)]
-```
+**Diagram 1: trust boundaries of a containerised service.** Open [diagrams/301-01-trust-boundaries.drawio](../../diagrams/301-01-trust-boundaries.drawio) (VS Code extension "Draw.io Integration", id `hediet.vscode-drawio`, or drag the file onto https://app.diagrams.net).
 
-Every arrow is a trust boundary: data or code crosses it, and the receiving side must decide whether to believe it.
+How to read it:
+- Top row, left to right (blue and yellow): Developer laptop, `git push` to the Git host, `trigger` the CI runner, `push image` to the Registry.
+- The Registry sends `pull image` to the Container host (grey box). Inside the host (green) are the Container that runs your service and the Database container; the service talks to the database with `SQL`.
+- The Internet (dashed box, outside your control) sends `HTTP` to the Container.
+- Every arrow is a trust boundary: data or code crosses it, and the receiving side must decide whether to believe it.
 
 | Boundary | What the attacker wants | Typical move | Where this course answers it |
 |---|---|---|---|
@@ -184,7 +183,7 @@ Line by line:
 - `volumes: - dbdata:/var/lib/postgresql/data` keeps database files in a named volume (the one place that must stay writable).
 - The top-level `volumes:` and `secrets:` blocks declare `dbdata` and the secret's source file `./secrets/db_password.txt`.
 
-This file passes the audit below. **It has not been started in this lesson.** Passing a lint is evidence about text, not proof that Postgres starts under these restrictions; lesson 03 shows how to test hardening by running it.
+This file passes the audit below. **It has not been started in this lesson**, so you do not create `./secrets/db_password.txt`; it is only needed if you start the stack. Passing a lint is evidence about text, not proof that Postgres starts under these restrictions; lesson 03 shows how to test hardening by running it.
 
 **File: `.gitignore`**
 ```text
@@ -332,7 +331,7 @@ docker run --rm -v "${PWD}:/work:ro" -w /work python:3.13-slim python audit_comp
 
 macOS/Linux: replace `${PWD}` with `"$PWD"` in the same command.
 
-Expected output (derived by reading the script; not yet run):
+Expected output (typical):
 ```text
 docker-compose.insecure.yml:4: [C5] image has no tag or uses latest (mutable)
 docker-compose.insecure.yml:6: [C6] port published on every interface
@@ -355,7 +354,7 @@ Now the reviewed file:
 ```powershell
 python audit_compose.py docker-compose.reviewed.yml
 ```
-Expected output (not yet run):
+Expected output (typical):
 ```text
 docker-compose.reviewed.yml: no findings
 ```

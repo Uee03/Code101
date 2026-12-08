@@ -8,14 +8,13 @@ title: "A typed API client from OpenAPI (ng-openapi-gen)"
 time: 80 min
 prerequisites: [angular-201.2.04, web-101.3.11]
 versions: { node: "26.13.1", angular: "22.3.0", typescript: "6.0.3", rxjs: "7.8.2", ng-openapi-gen: "1.1.0" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Node 26.13.1
 source: source/angular/201-hero-to-super-hero/phase-2-http-and-auth/05-typed-api-client-from-openapi/
 assets: []
 ---
 
 # 05. A typed API client from OpenAPI (ng-openapi-gen)
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -48,16 +47,16 @@ flowchart LR
 ```
 
 ## Before you start
-- Lesson 04 done, the `task-board` project, the mock API and its three interceptors. Time: about 80 minutes.
-- Stop `npm start` and `npm run mock` if they are running (Ctrl+C).
+- Lesson 04 done: the `task-board` project (folder `code101/angular/task-board`), the mock API and its three interceptors. Time: about 80 minutes. Tools: Node.js 26.13.1 and npm 11.20.0 as in lesson 04 (`node --version`, `npm --version`). New package from the npm registry in Step 2: `ng-openapi-gen` 1.1.0 (internet needed).
+- Open `task-board` in VS Code (`cd $HOME\code101\angular\task-board` on Windows, `cd ~/code101/angular/task-board` on macOS and Linux, then `code .`). Stop `npm start` and `npm run mock` if they are running: click into each terminal and press Ctrl+C.
 - Source pack (optional): every file is shown in full in this lesson. The finished code, the exercise starter and the solution are in the
   course repository https://github.com/Uee03/Code101 under `source/angular/201-hero-to-super-hero/phase-2-http-and-auth/05-typed-api-client-from-openapi/` (**Code, Download ZIP**, or `git clone https://github.com/Uee03/Code101.git`).
-- Two terminals again: `npm run mock` (port 8000) and `npm start` (port 4200).
+- Two terminals again, both in the `task-board` folder: `npm run mock` (port 8000) and `npm start` (port 4200). Busy ports: see "If a port is busy" in lesson 04.
 
 ## Steps
 
 ### Step 1. Remove the hand-written client
-The hand-written `ApiClient` and the demo page are replaced in this lesson. Delete them from the project folder.
+The hand-written `ApiClient` and the demo page are replaced in this lesson. Delete them. Where: the VS Code terminal in `task-board`.
 
 Windows (PowerShell):
 ```powershell
@@ -70,7 +69,7 @@ rm src/app/api-client.ts
 rm -r src/app/features/demo
 ```
 
-The `http` folder (interceptors, `ApiProblem`, `isApiUrl`) and `shared/problem-view` stay: they are not tied to how calls are written.
+The `http` folder (interceptors, `ApiProblem`, `isApiUrl`) and `shared/problem-view` stay: they are not tied to how calls are written. No output is expected; the Explorer no longer shows `api-client.ts` and `features/demo`.
 
 ### Step 2. Add the generator
 **File: `package.json`**
@@ -113,13 +112,14 @@ What changed compared with lesson 04:
 - `ng-openapi-gen` 1.1.0 is a **dev dependency**: it runs on your machine to write code, and is not part of the app you ship.
 - `api:gen` runs the generator. `prestart` and `prebuild` are npm **lifecycle scripts**: npm runs `prestart` automatically before `npm start` and `prebuild` before `npm run build`, so the client is never older than the contract.
 
-Install it (this also creates `package-lock.json`, which this lesson does not ship):
+Replace the content of `package.json` (click the file, Ctrl+A, paste, Ctrl+S), then install (this also creates `package-lock.json`, which this lesson does not ship). Where: the VS Code terminal in `task-board`:
 ```text
-npm install
+npm install --no-audit --no-fund
 ```
+Expected (typical): `added 1 package` or a similar line and no red `npm error` lines. Check: `npm ls ng-openapi-gen --depth=0` prints a line ending in `ng-openapi-gen@1.1.0`.
 
 ### Step 3. The contract
-Create the folder `contract` and the file below. It is a **mini copy** of the platform contract: eight of the 27 operations and the schemas they use, with the same names and shapes. The full file lives in `capstones/platform` and is copied verbatim into `capstones/web-angular`; never edit a copy to make a client compile, change the owner's file instead.
+Create the folder `contract` and the file `contract/openapi.yaml` (Explorer: right-click the project root, **New File**, type `contract/openapi.yaml`) and paste the whole content below into it, then save. It is a **mini copy** of the platform contract: eight of the 27 operations and the schemas they use, with the same names and shapes. The full file lives in `capstones/platform` and is copied verbatim into `capstones/web-angular`; never edit a copy to make a client compile, change the owner's file instead.
 
 **File: `contract/openapi.yaml`**
 ```yaml
@@ -619,6 +619,8 @@ How to read it (you do not need to memorise it):
 **Does the mock match the contract?** The mock of lesson 04 was written before this file. Reading both side by side, the JSON shapes for `Health`, `Me`, `Team`, `Project`, `Task` and the page wrapper `{ items, page: { limit, nextCursor } }` carry every required property. The mock ignores some optional query parameters (`q` on teams, `archived`) and `sort`; the lesson does not use them.
 
 ### Step 4. Configure and run the generator
+Create the file `ng-openapi-gen.json` in the project root and replace `.gitignore` (both below), save them, then run the generator.
+
 **File: `ng-openapi-gen.json`**
 ```json
 {
@@ -649,7 +651,7 @@ src/app/api/
 
 `src/app/api/` is now ignored: generated code is **rebuilt**, not edited and not committed. The contract and the config are the source of truth.
 
-Run the generator:
+Run the generator. Where: the VS Code terminal in `task-board`:
 ```text
 npm run api:gen
 ```
@@ -683,10 +685,12 @@ export function listTasks(http: HttpClient, rootUrl: string, params: ListTasks$P
 A generated function is a plain function: it takes the `HttpClient`, the root URL and your params, builds the request and returns an Observable of the full response. `Api` supplies the first two for you.
 
 ### Step 5. Tell the client where the API lives
+Replace the content of `src/app/app.config.ts` with:
+
 **File: `src/app/app.config.ts`**
 ```ts
 import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
-import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/http';
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { provideRouter } from '@angular/router';
 
 import { ApiConfiguration } from './api/api-configuration';
@@ -699,7 +703,7 @@ import { timingInterceptor } from './http/timing.interceptor';
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
-    provideHttpClient(withFetch(), withInterceptors([timingInterceptor, problemInterceptor, retryAfterInterceptor])),
+    provideHttpClient(withInterceptors([timingInterceptor, problemInterceptor, retryAfterInterceptor])),
     provideRouter(routes),
     { provide: ApiConfiguration, useValue: { rootUrl: environment.apiBaseUrl } }
   ]
@@ -710,6 +714,8 @@ export const appConfig: ApplicationConfig = {
 - The interceptors are registered as before. Generated calls use the same `HttpClient`, so `timingInterceptor`, `problemInterceptor` and `retryAfterInterceptor` see every generated request: that is the payoff of lesson 04.
 
 ### Step 6. The Explorer page
+Create `src/app/features/explorer/explorer.ts`, `explorer.html` and `explorer.css` (the path creates the folders), and replace `src/app/app.ts` and `src/app/app.html`. Save every file (**File, Save All**).
+
 **File: `src/app/features/explorer/explorer.ts`**
 ```ts
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
@@ -902,11 +908,14 @@ export class App {}
 ```
 
 ## Run it
-Terminal 1: `npm run mock`. Terminal 2: `npm start` (runs `api:gen` first, then serves). Open http://localhost:4200/ and the browser console.
+1. **Start the mock.** Terminal 1 (folder `task-board`): `npm run mock`. Expected: `Mock API on http://localhost:8000`.
+2. **Start the app.** Terminal 2 (the `+` button; folder `task-board`): `npm start`. It runs `api:gen` first (the first lines show the generator), then prints (typical) `Application bundle generation complete.` and `Local:   http://localhost:4200/`. A TypeScript error naming a file under `src/app/features/explorer` means a typo in that file.
+3. **Open** http://localhost:4200/ and the browser console (F12, **Console** tab).
+4. When finished, press Ctrl+C in both terminals.
 
 **Predict:** you press `createTask` twice and then `getTask`. Which task's ETag do you read, and what is its value?
 
-Expected behaviour (derived by reading the code and the mock, not yet seen in a browser; ids and times vary):
+Expected behaviour (ids and times vary):
 1. **getHealth**: `{ "status": "ok", "version": "mock", "database": "up" }` (pretty printed over several lines). Console: `GET /health -> 200 in N ms`.
 2. **getMe**: the object of alice, with `"roles": ["admin"]`, `"scopes"` and one team "Platform Team".
 3. **listTasks**: three titles, then the cursor:
@@ -943,7 +952,7 @@ Expected behaviour (derived by reading the code and the mock, not yet seen in a 
 **Misconception:** "typed means validated." Types vanish at run time. If a server answers with a different shape, the generated code still hands it to you as a `Task`. The contract is a promise, checked by conformance tests on the backend side, not by your client.
 
 ## Try it
-Starter file: `exercise/starter/src/app/open-tasks.ts`.
+Starter file: `exercise/starter/src/app/open-tasks.ts`. Before you begin, copy that file from the downloaded pack to `src/app/open-tasks.ts` in `task-board` (a new file) and keep both servers running.
 1. **Guided:** write `allOpenTasks(api, projectId)` (the TODOs): call `listTasks` with `limit: 2` and `status: ['todo', 'in_progress', 'blocked']`, collect `page.items` and follow `page.page.nextCursor` until it is `null`. Predict how many requests the mock needs for its six tasks (open ones: tasks 2, 3, 4, 5 and 6).
 2. **Change:** add a seventh button to the Explorer that calls `allOpenTasks` and prints only the titles. Look at the Network tab: which `cursor` values appear?
 3. **Stretch (optional):** change `status` in the contract to be required, run `npm run api:gen`, and read the compiler errors. Undo the change afterwards. What does this tell you about contract changes?

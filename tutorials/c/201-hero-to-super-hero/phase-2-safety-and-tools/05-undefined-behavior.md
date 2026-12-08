@@ -8,14 +8,13 @@ title: "Undefined behavior"
 time: "50-65 min"
 prerequisites: ["c-201-03", "c-101-06", "c-101-10"]
 versions: { c_standard: "C17", gcc: "11 or newer (or clang, or MSVC 2019 16.8+)" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, gcc 16.2.0, CMake 4.3.1
 source: source/c/201-hero-to-super-hero/phase-2-safety-and-tools/05-undefined-behavior/
 assets: []
 ---
 
 # 05. Undefined behavior
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -36,7 +35,8 @@ When a C program does something the standard calls *undefined*, the standard sto
 A small library `safe_int` with `add_int`, `mul_int` and `div_int` that return an error instead of overflowing, plus a `main.c` that tries eight operations, shows that unsigned arithmetic is the one kind that is allowed to wrap, and reads the bits of the number `1.0f` the correct way.
 
 ## Before you start
-- Lessons 03 and 04 done. A C17 compiler as in C 101 lesson 01.
+- Knowledge: lessons 03 and 04 done; C 101 lessons 06 and 10 (arrays, memory).
+- Tools (nothing new to install): a C17 compiler from [C 101 lesson 01, Step 2](../../101-zero-to-hero/phase-1-foundations/01-hello-c.md#step-2-install-a-c-compiler-and-cmake): gcc 11 or newer, or clang (any recent), or Microsoft `cl` (Visual Studio 2019 16.8 or newer; `_Static_assert` needs `/std:c17`). Check: `gcc --version` (macOS: `clang --version`; Windows route B, in Developer PowerShell for VS 2022: `cl`). Expected first line: `gcc (...) 14.2.0` or any version 11 or newer (MSYS2 starts it with `gcc.exe`), `Apple clang version ...`, or `Microsoft (R) C/C++ Optimizing Compiler Version 19...`.
 - Time: 50 to 65 minutes for a first read, typing and the exercise.
 - Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
   course repository https://github.com/Uee03/Code101 under `source/c/201-hero-to-super-hero/phase-2-safety-and-tools/05-undefined-behavior/` (on that page choose **Code, Download ZIP**, or run
@@ -242,7 +242,7 @@ cl /nologo /std:c17 /W4 /D_CRT_SECURE_NO_WARNINGS /Fe:app.exe main.c safe_int.c
 ```
 Run: macOS/Linux `./app`, Windows PowerShell `.\app`.
 
-Expected output (derived by reading the code, not yet run):
+Expected output (typical):
 ```text
 1 + 2 = 3
 2147483647 + 1 = rejected (overflow)
@@ -277,7 +277,7 @@ Finally `memcpy` into a `uint32_t`: casting the pointer, `*(uint32_t *)&one`, wo
 > | Compile with `-fwrapv` | makes signed overflow wrap, so the code is defined for gcc and clang | not portable, hides bugs, and still wrong for sizes |
 
 ## Try it
-Copy the starter into a folder `try05` next to `lesson05` and open only that folder.
+**Set up the exercise.** Create the folder `try05` next to `lesson05`, and in it the file `exercise.c` with the starter code below (the same file is in the repository at `source/c/201-hero-to-super-hero/phase-2-safety-and-tools/05-undefined-behavior/exercise/starter/exercise.c`). Windows PowerShell: `New-Item -ItemType Directory -Force -Path "$HOME/code101/c201/try05" | Out-Null; Set-Location "$HOME/code101/c201/try05"`. macOS/Linux: `mkdir -p "$HOME/code101/c201/try05"; cd "$HOME/code101/c201/try05"`. Open only `try05` in your editor.
 
 **Rung 1, guided.** The starter defines `neg_int` and `abs_int` as stubs that always return `SAFE_OVERFLOW`. Implement `neg_int` (the one value that cannot be negated is `INT_MIN`) and `abs_int` (build it on `neg_int`). Expected output: `abs(5) = 5`, `abs(-5) = 5`, `abs(0) = 0`, `abs(-2147483648) = rejected`.
 
@@ -325,7 +325,7 @@ int main(void) {
     return EXIT_SUCCESS;
 }
 ```
-Build: `gcc -std=c17 -Wall -Wextra -Wpedantic -o exercise exercise.c`. Before you edit, all four lines say `rejected`.
+Build in `try05`: `gcc -std=c17 -Wall -Wextra -Wpedantic -o exercise exercise.c` (Microsoft: `cl /nologo /std:c17 /W4 /D_CRT_SECURE_NO_WARNINGS /Fe:exercise.exe exercise.c`); run `./exercise` (Windows PowerShell: `.\exercise`). Before you edit, all four lines say `rejected`.
 
 **Rung 2, change.** Add `sub_int` to `safe_int.c` and its prototype to the header, and add three `try_op` lines to `main.c`: `INT_MIN - 1`, `0 - INT_MIN` and `5 - 3`. Predict which are rejected before you run. (Careful: `a - b` overflows when `b < 0 && a > INT_MAX + b`, or `b > 0 && a < INT_MIN + b`.)
 
@@ -352,7 +352,7 @@ static SafeStatus abs_int(int value, int *out) {
     return SAFE_OK;
 }
 ```
-Expected output (not yet run):
+Expected output (typical):
 ```text
 abs(5) = 5
 abs(-5) = 5

@@ -1,0 +1,52 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="local-database" name="Local database">
+    <mxGraphModel dx="1000" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1100" pageHeight="640" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="teams" value="&lt;b&gt;teams&lt;/b&gt;&lt;br&gt;id PK&lt;br&gt;name, description&lt;br&gt;member_count, version&lt;br&gt;updated_at, payload_json" style="whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="200" height="110" as="geometry"/>
+        </mxCell>
+        <mxCell id="projects" value="&lt;b&gt;projects&lt;/b&gt;&lt;br&gt;id PK&lt;br&gt;team_id, key, name&lt;br&gt;description, archived&lt;br&gt;version, payload_json" style="whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="340" y="40" width="200" height="110" as="geometry"/>
+        </mxCell>
+        <mxCell id="tasks" value="&lt;b&gt;tasks&lt;/b&gt;&lt;br&gt;id PK (client UUID until synced)&lt;br&gt;project_id, title, status, priority&lt;br&gt;assignee_id, due_date, completed_at&lt;br&gt;version, created_at&lt;br&gt;sync_state, server_json, payload_json" style="whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="640" y="40" width="260" height="130" as="geometry"/>
+        </mxCell>
+        <mxCell id="comments" value="&lt;b&gt;comments&lt;/b&gt;&lt;br&gt;id PK&lt;br&gt;task_id, author_id, author_name&lt;br&gt;body, created_at&lt;br&gt;sync_state, payload_json" style="whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="640" y="260" width="260" height="110" as="geometry"/>
+        </mxCell>
+        <mxCell id="outbox" value="&lt;b&gt;outbox&lt;/b&gt;&lt;br&gt;seq PK autoincrement&lt;br&gt;id UNIQUE (Idempotency-Key)&lt;br&gt;kind, entity_id, parent_id&lt;br&gt;payload, base_version, state&lt;br&gt;attempts, next_attempt_at&lt;br&gt;last_problem_type, problem_json&lt;br&gt;server_json, created_at" style="whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="340" y="260" width="240" height="160" as="geometry"/>
+        </mxCell>
+        <mxCell id="pages" value="&lt;b&gt;cached_pages&lt;/b&gt;&lt;br&gt;page_key PK&lt;br&gt;ids (page membership)&lt;br&gt;next_cursor" style="whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="40" y="260" width="200" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="settings" value="&lt;b&gt;app_settings&lt;/b&gt;&lt;br&gt;key PK&lt;br&gt;value (never tokens)" style="whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="40" y="440" width="200" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="leases" value="&lt;b&gt;sync_leases&lt;/b&gt;&lt;br&gt;name PK&lt;br&gt;owner, expires" style="whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="340" y="480" width="200" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="e1" value="team_id" style="edgeStyle=entityRelationEdgeStyle;html=1;endArrow=ERmany;startArrow=ERone;" edge="1" source="teams" target="projects" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" value="project_id" style="edgeStyle=entityRelationEdgeStyle;html=1;endArrow=ERmany;startArrow=ERone;" edge="1" source="projects" target="tasks" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" value="task_id" style="edgeStyle=entityRelationEdgeStyle;html=1;endArrow=ERmany;startArrow=ERone;" edge="1" source="tasks" target="comments" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e4" value="entity_id" style="edgeStyle=entityRelationEdgeStyle;html=1;endArrow=ERmany;startArrow=ERone;dashed=1;" edge="1" source="tasks" target="outbox" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e5" value="entity_id" style="edgeStyle=entityRelationEdgeStyle;html=1;endArrow=ERmany;startArrow=ERone;dashed=1;" edge="1" source="comments" target="outbox" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="legend" value="Blue: cached server data. Yellow: pending writes. Green: bookkeeping. Solid line: column refers to the parent row. Dashed line: outbox.entity_id names a task or comment id. The database declares no foreign keys; the repositories keep these links." style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="640" y="440" width="400" height="80" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

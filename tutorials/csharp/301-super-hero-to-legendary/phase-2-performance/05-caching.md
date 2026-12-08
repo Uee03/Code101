@@ -8,14 +8,13 @@ title: "Caching"
 time: 80-100 min
 prerequisites: [csharp 301.2.04, csharp 201.2.07, csharp 201.1.04]
 versions: { dotnet_sdk: "11.0.100", target_framework: "net11.0", Microsoft.Extensions.Caching.Hybrid: "11.0.1", Microsoft.Extensions.Caching.StackExchangeRedis: "11.0.0", redis_image: "redis:8.8-alpine" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, .NET SDK 11.0.100
 source: source/csharp/301-super-hero-to-legendary/phase-2-performance/05-caching/
 assets: []
 ---
 
 # 05. Caching
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -38,8 +37,28 @@ A console program that runs five experiments against a fake "slow catalog" (ever
 
 ## Before you start
 - **Prerequisites:** [C# 301 lesson 04, performance fundamentals](04-performance-fundamentals.md); C# 201 lessons [04, async/await and Task](../../201-hero-to-super-hero/phase-1-core-skills/04-async-await-and-task.md) and [07, dependency injection and options](../../201-hero-to-super-hero/phase-2-web-apis/07-dependency-injection-and-options.md).
-- Tools: .NET SDK **11.0.100**. Docker is **optional** (only for the Redis part, Steps 7 and 8). Time: 80-100 minutes.
-- Folder: create `lesson05` as in lesson 01 Step 1 (only `lesson05`, files directly inside) and copy `global.json` from lesson 01 Step 2.
+- **Tools:** the .NET SDK, installed once in [C# 101 lesson 01, Steps 2 and 3](../../101-zero-to-hero/phase-1-foundations/01-hello-csharp.md) (check: `dotnet --version` prints `11.0.100` or a later `11.0.1xx`). Docker is **optional** (only for the Redis part, "Add a second level with Redis"); install it as in [Docker 101 lesson 01](../../../docker/101-zero-to-hero/phase-1-containers/01-what-is-a-container.md). Docker check: `docker --version` and `docker compose version` each print a version, and `docker info` prints server details without an error (Docker Desktop must be running). Time: 80-100 minutes.
+
+  | New in this lesson | Version | Why | Install | Check |
+  |---|---|---|---|---|
+  | Microsoft.Extensions.Hosting (NuGet) | 11.0.0 | generic host: dependency injection, configuration, logging | nothing to type: `dotnet build`/`dotnet run` restores the four packages from the `PackageReference` lines in Step 1 (internet needed once). Single package: `dotnet add package <name> --version <version>` | `dotnet list package` in `lesson05` shows all four with these versions |
+  | Microsoft.Extensions.Caching.Memory (NuGet) | 11.0.0 | `IMemoryCache` | same | same |
+  | Microsoft.Extensions.Caching.Hybrid (NuGet) | 11.0.1 | `HybridCache` | same | same |
+  | Microsoft.Extensions.Caching.StackExchangeRedis (NuGet) | 11.0.0 | Redis as the second level | same | same |
+  | Redis image (optional) | `redis:8.8-alpine` | the shared second-level cache | pulled by `docker compose up` | `docker compose ps` shows `redis` as `running (healthy)` |
+- **Folder:** create `lesson05` next to `lesson01` and work in it; all files go directly in `lesson05`. From `$HOME\code101\csharp301` (Windows PowerShell):
+  ```powershell
+  mkdir lesson05
+  Copy-Item lesson01\global.json lesson05\global.json
+  cd lesson05
+  ```
+  macOS and Linux, from `~/code101/csharp301`:
+  ```bash
+  mkdir -p lesson05
+  cp lesson01/global.json lesson05/global.json
+  cd lesson05
+  ```
+  If you skipped lesson 01, create `global.json` with the content shown in [lesson 01, Step 2](../phase-1-architecture/01-clean-architecture-and-vertical-slices.md). Create every file below in `lesson05` with your editor.
 - Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
   course repository https://github.com/Uee03/Code101 under `source/csharp/301-super-hero-to-legendary/phase-2-performance/05-caching/` (on that page choose **Code, Download ZIP**, or run
   `git clone https://github.com/Uee03/Code101.git`).
@@ -196,11 +215,11 @@ Read it in five blocks:
 ## Run it
 **Predict first.** (a) How many loads for three sequential `IMemoryCache` calls? (b) For five *parallel* `IMemoryCache` callers, will it be 1, 5 or something in between? (c) For five parallel `HybridCache` callers? (d) After the database price changes to 1200, what price does the cache return?
 
-In `lesson05`:
+In `lesson05` (the folder that contains `Caching.csproj`), in any shell:
 ```text
 dotnet run --project . --nologo
 ```
-Expected output without Redis (not yet run; derived from the code and the HybridCache documentation). The value of N varies:
+Expected output without Redis (typical). The value of N varies:
 ```text
 L2 cache: none (memory only)
 IMemoryCache, 3 sequential calls: 1 load(s)
@@ -214,7 +233,7 @@ After RemoveAsync: 3 load(s)
 Why N is not exact: `IMemoryCache.GetOrCreateAsync` has no per-key lock, so the number of factory runs depends on how the five tasks interleave. All five start within a millisecond and the load takes about 50 ms, so you will most likely see 5, but the API does not promise it. The deterministic lines are the point: `HybridCache` is exactly 1, and the stale line proves a cache can serve old data for as long as you let it.
 
 ### Add a second level with Redis (optional)
-You need Docker running. First the compose file.
+You need Docker running (check: `docker info` prints server details without an error). All commands in this section run in `lesson05`. First the compose file.
 
 **File: `docker-compose.yml`**
 ```yaml
@@ -239,21 +258,31 @@ Line by line:
 - `image: redis:8.8-alpine` pins a minor version of the small Alpine image. Do not use `latest` in anything you want to reproduce. Check the Redis license terms for your use before you pick a Redis distribution; Valkey is a compatible alternative.
 - `REDIS_PASSWORD: ${REDIS_PASSWORD:?...}` takes the password from your `.env` file and **stops compose with the message** if it is missing, so Redis can never start without a password by accident.
 - `command` runs a shell that `exec`s `redis-server`. `--save ""` and `--appendonly no` turn persistence off (this is a cache: it may lose everything). `--maxmemory 64mb` with `--maxmemory-policy allkeys-lru` makes Redis **evict least-recently-used keys** instead of growing without bound. `--requirepass` enforces the password. `$$` is how compose writes a literal `$`, so the shell inside the container expands `REDIS_PASSWORD`.
-- `ports: "127.0.0.1:6379:6379"` publishes Redis **only on your loopback interface**. Without the `127.0.0.1:` prefix any machine on your network could try to reach it. Change the left port if 6379 is taken.
+- `ports: "127.0.0.1:6379:6379"` publishes Redis **only on your loopback interface**. Without the `127.0.0.1:` prefix any machine on your network could try to reach it. If port 6379 is taken (compose reports `port is already allocated` or `address already in use`), find the holder (Windows `netstat -ano | findstr :6379`, macOS and Linux `lsof -i :6379`), stop it, or change the **left** number (for example `"127.0.0.1:6380:6379"`) and use the same number in `REDIS_CONFIGURATION` below.
 - `healthcheck` runs `redis-cli ping` with the password; compose marks the service healthy when it prints `PONG`.
 
 **File: `.env.example`**
 ```text
 REDIS_PASSWORD=change-me-local-only
 ```
-Copy it to `.env` in the same folder (`copy .env.example .env` on Windows, `cp .env.example .env` on macOS and Linux) and **change the value**. Never commit `.env`.
+Copy it to `.env` in the same folder and **change the value** (any text without spaces; it is the Redis password, used only on your machine). Never commit `.env`.
+
+PowerShell (Windows):
+```powershell
+Copy-Item .env.example .env
+```
+bash or zsh (macOS, Linux):
+```bash
+cp .env.example .env
+```
+Then open `.env` in your editor, replace `change-me-local-only` after the `=` with your own password and save. The copy command prints nothing.
 
 Start Redis and wait until it is healthy:
 ```text
 docker compose up -d --wait
 docker compose ps
 ```
-`--wait` returns when the health check passes. `docker compose ps` should list `redis` as `running (healthy)`. Then set the connection setting for this terminal only and run the program again.
+`--wait` returns when the health check passes (the first run pulls the image, which takes a minute). `docker compose ps` should list `redis` as `running (healthy)`; if it does not, run `docker compose logs redis`. Then set the connection setting for this terminal only and run the program again.
 
 PowerShell:
 ```powershell
@@ -265,11 +294,11 @@ bash or zsh:
 export REDIS_CONFIGURATION="localhost:6379,password=change-me-local-only,abortConnect=false"
 dotnet run --project . --nologo
 ```
-Use the password you put in `.env`. Expected change (not yet run): the first line becomes `L2 cache: Redis`; the other lines have the same shape. `abortConnect=false` lets the client keep retrying instead of failing at startup if Redis is slow to accept connections. Clean up when you are done:
+Use the password you put in `.env` in place of `change-me-local-only`. Expected change: the first line becomes `L2 cache: Redis`; the other lines have the same shape. `abortConnect=false` lets the client keep retrying instead of failing at startup if Redis is slow to accept connections. Clean up when you are done:
 ```text
-docker compose down -v
+docker compose down -v --remove-orphans
 ```
-`-v` removes the (empty) volume and the network. Close the terminal or unset the variable (`Remove-Item Env:REDIS_CONFIGURATION` in PowerShell, `unset REDIS_CONFIGURATION` in bash).
+`-v` removes the (empty) volume and `--remove-orphans` removes leftover containers of this project; the network goes with it. Then unset the variable (`Remove-Item Env:REDIS_CONFIGURATION` in PowerShell, `unset REDIS_CONFIGURATION` in bash) or close the terminal. Check: `docker compose ps` lists no services.
 
 ## How it works
 ```mermaid
@@ -341,8 +370,19 @@ flowchart LR
 - [ ] `RemoveByTagAsync`/`RemoveAsync` is called after every write path of that data (grep for the write sites in review).
 
 ## Try it
-Protect a multi-tenant key. Copy your finished `lesson05` to `exercise05` and add this starter file.
-1. **Guided.** Complete the TODO.
+Protect a multi-tenant key. 
+1. **Guided.** Copy your finished folder without build output, add the starter file and complete the TODO. From `$HOME\code101\csharp301` (PowerShell):
+```powershell
+Copy-Item lesson05 exercise05 -Recurse
+Remove-Item exercise05\bin, exercise05\obj, exercise05\.env -Recurse -Force -ErrorAction SilentlyContinue
+cd exercise05
+```
+macOS and Linux, from `~/code101/csharp301`:
+```bash
+cp -r lesson05 exercise05
+rm -rf exercise05/bin exercise05/obj exercise05/.env
+cd exercise05
+```
 
 **File: `TenantKeys.cs`**
 ```csharp
@@ -354,7 +394,7 @@ public static class TenantKeys
     public static string ProductKey(string tenantId, int productId) => $"catalog:{tenantId}:product:{productId}";
 }
 ```
-Append these lines to `Program.cs`:
+Append these lines to the end of `Program.cs`, then run `dotnet run --project . --nologo` in `exercise05` (without `REDIS_CONFIGURATION` set):
 ```csharp
 Console.WriteLine(TenantKeys.ProductKey("acme", 7));
 try

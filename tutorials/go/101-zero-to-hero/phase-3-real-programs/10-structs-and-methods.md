@@ -22,11 +22,9 @@ A library card groups a name and membership details on one record. A **struct** 
 An Expense with label and cents, a display method, an update method and a copied record.
 
 ## Before you start
-- Finish lesson 09. Install Go 1.22.0 or newer and VS Code with its Go extension using lesson 01.
+- Finish lesson 09. Tools from [lesson 01](../phase-1-foundations/01-hello-go.md): Go 1.22.0 or newer (check: `go version` prints 1.22.0 or newer, for example `go version go1.27.4 windows/amd64`) and VS Code with the Go extension. Folder: `$HOME/code101/go/lesson10`, created in Step 1.
 - Time: 50 minutes.
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
-  course repository https://github.com/Uee03/Code101 under `source/go/101-zero-to-hero/phase-3-real-programs/10-structs-and-methods/` (on that page choose **Code, Download ZIP**, or run
-  `git clone https://github.com/Uee03/Code101.git`).
+- Source pack (optional): every file is shown in full here. The finished code is under `source/go/101-zero-to-hero/phase-3-real-programs/10-structs-and-methods/`; see [Get the optional source](../../README.md#get-the-optional-source).
 - [How every lesson works](../../README.md#how-every-lesson-works) explains extraction, folders, saving and running supplied examples.
 - No art or external packages. Each lesson and copied exercise is independent.
 
@@ -209,7 +207,7 @@ func main() {
    <details><summary>Answer</summary>No. It returns text.</details>
 
 ## Common mistakes
-These messages were captured by making the specific changes described below in this lesson's files, or by using the wrong folder, command or input. Compiler output may start with `# example.com/code101/lesson10` (your module name); that heading is normal. `main.go:line:column` locates the problem. Your numbers and path separators may differ; fix the described change, save and rerun. A table row shows the relevant diagnostic line, not necessarily every line.
+Each message was captured by making the change in the Cause column. A first line `# example.com/code101/lesson10` is normal, `main.go:line:column` locates the problem, and your numbers and path separators (`\` or `/`) may differ. Fix the cause, save and rerun.
 
 | Symptom or error text | Cause | Fix |
 |---|---|---|

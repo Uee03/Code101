@@ -8,14 +8,13 @@ title: Compose profiles, overrides and extension fields
 time: 35 min
 prerequisites: [201.1.03, 101.2.06, 101.2.07]
 versions: { docker: "29.9.3", compose: "5.7.0" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Docker 29.9.3
 source: source/docker/201-hero-to-super-hero/phase-2-compose-in-depth/05-profiles-overrides-extensions/
 assets: []
 ---
 
 # 05. Compose profiles, overrides and extension fields
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -53,9 +52,15 @@ flowchart TD
 - **Prerequisites:** [Docker 201 lesson 03, non-root users and hardening](../phase-1-better-images/03-non-root-and-hardening.md); Docker 101 lessons [06, networks and Compose](../../101-zero-to-hero/phase-2-compose/06-networks-and-compose.md) and [07, healthchecks and cleanup](../../101-zero-to-hero/phase-2-compose/07-healthchecks-and-cleanup.md).
 - Lessons 01 to 04 done (lesson 03 hardening settings appear here). Docker 29.9.3 and Compose v5.7.0. Time: 35 minutes.
 - Windows: PowerShell 5.1, `curl.exe`. macOS/Linux: `curl`. Ubuntu Engine: prefix Docker commands with `sudo`.
-- Host port 8080 must be free.
+- Host port 8080 must be free. Check: Windows PowerShell `Get-NetTCPConnection -LocalPort 8080 -State Listen` (no output means free); macOS/Linux `lsof -i :8080` (no output means free). A leftover container of yours: `docker ps`, then `docker stop <name>`.
 - Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the course repository https://github.com/Uee03/Code101 under `source/docker/201-hero-to-super-hero/phase-2-compose-in-depth/05-profiles-overrides-extensions/` (on that page choose **Code, Download ZIP**, or run `git clone https://github.com/Uee03/Code101.git`).
-- Image tags used: `python:3.13-slim`, `postgres:17-alpine`, `alpine:3.22`.
+- **New images this lesson uses** (pulled automatically by `docker compose up`; to download and check them now, run the commands in any terminal):
+
+| Image | Version | Why | Pull | Check and expected output |
+|---|---|---|---|---|
+| `postgres` | tag `17-alpine` (PostgreSQL 17.x) | The `db` service and the `psql` client | `docker pull postgres:17-alpine` | `docker run --rm postgres:17-alpine postgres --version` prints `postgres (PostgreSQL) 17.<minor>` |
+| `alpine` | tag `3.22` | The `debugbox` service | `docker pull alpine:3.22` | `docker run --rm alpine:3.22 cat /etc/alpine-release` prints `3.22.<patch>` |
+| `python` | tag `3.13-slim` (from lesson 02) | The `web` service | `docker pull python:3.13-slim` | `docker run --rm python:3.13-slim python --version` prints `Python 3.13.<patch>` |
 
 ## Steps
 
@@ -129,7 +134,19 @@ POSTGRES_PASSWORD=local-demo-only
 POSTGRES_DB=workshop
 GREETING=Hello from profiles
 ```
-These are public throwaway values for this lesson. Compose reads a file named `.env` in the project folder to fill `${...}` placeholders, so copy the example (never commit the copy; lesson 06 explains secrets properly). Windows: `Copy-Item .env.example .env`. macOS/Linux: `cp .env.example .env`.
+These are public throwaway values for this lesson. Compose reads a file named `.env` in the project folder to fill `${...}` placeholders, so copy the example now (never commit the copy; lesson 06 explains secrets properly). No value needs changing. Windows PowerShell, from `lesson05`:
+
+**Commands: folder `lesson05`**
+```powershell
+Copy-Item .env.example .env
+```
+macOS/Linux, from `lesson05`:
+
+**Commands: folder `lesson05`**
+```bash
+cp .env.example .env
+```
+Expected result: no output; `lesson05` now holds both `.env.example` and `.env`.
 
 ### Step 4. The base file
 **File: `compose.yaml`**
@@ -271,13 +288,13 @@ services:
 This file is **not** read automatically. You select it explicitly with two `-f` options: `-f compose.yaml -f compose.prod.yaml`. Because the override file is then not listed, the development bind mount is not applied in production.
 
 ## Run it
-Copy the settings first (Step 3). All commands run in `lesson05`.
+Make sure `.env` exists (Step 3). All commands run in `lesson05`.
 
 **Commands: folder `lesson05`**
 ```powershell
 docker compose config --profiles
 ```
-Expected result: the profile names `debug` and `tools`, one per line (order may vary; not yet run).
+Expected result: the profile names `debug` and `tools`, one per line (order may vary).
 
 Start the development stack:
 
@@ -322,12 +339,12 @@ Inspect and switch to the production configuration:
 
 **Commands: folder `lesson05`**
 ```powershell
-docker compose down --remove-orphans
+docker compose --profile debug down --remove-orphans
 docker compose -f compose.yaml -f compose.prod.yaml config
 docker compose -f compose.yaml -f compose.prod.yaml up -d --build --wait
 curl.exe -fsS http://127.0.0.1:8080/
 ```
-`config` prints the final merged Compose file; read it to see `restart`, `read_only` and the resource limits next to the base settings, and note that the bind mount is absent. Expected page:
+`config` prints the final merged Compose file; read it to see `restart`, `read_only` and the resource limits next to the base settings, and note that the bind mount is absent. (`--profile debug` on the first line makes `down` also stop `debugbox`, whose profile is otherwise off.) Expected page:
 ```text
 {"environment": "production", "message": "Hello from profiles"}
 ```
@@ -345,7 +362,7 @@ Compose builds one configuration from several sources, in this order: the base f
 
 | Kind of key | Rule | Example |
 |---|---|---|
-| Single value (`image`, `restart`) | The later file wins | prod `restart` replaces nothing, it is new |
+| Single value (`image`, `restart`) | The later file wins; a key only in the later file is added | prod adds `restart`, which the base file does not have |
 | Mapping (`environment`, `labels`) | Merged key by key; the later file wins per key | `APP_ENV` changes, `GREETING` is kept |
 | List of ports (`ports`, `expose`) | Items are **added**, not replaced | A second file with another port publishes both |
 | `command` and `entrypoint` | Replaced | An override can change how the container starts |
@@ -366,13 +383,23 @@ To **replace** a list instead of extending it, use the `!override` tag on that k
 | `include:` or `extends:` | You reuse a service definition across projects | More indirection; see the Compose docs |
 | Separate full copies of the file | Never | They drift apart |
 
-For a complete production-like stack with an API, database and identity service, see the platform capstone (`capstones/platform`).
-
 ## Try it
-Copy `exercise/starter/compose.staging.yaml` into your `lesson05` folder.
+Windows PowerShell, from `lesson05` (the finished lesson folder; `.env` must exist):
+
+**Commands: folder `lesson05`**
+```powershell
+New-Item -ItemType File compose.staging.yaml | Out-Null
+```
+macOS/Linux, from `lesson05`:
+
+**Commands: folder `lesson05`**
+```bash
+touch compose.staging.yaml
+```
+Open the empty `compose.staging.yaml` in your editor and paste the starter shown below (also in the pack at `exercise/starter/compose.staging.yaml`).
 
 1. **Guided:** complete the three `TODO` lines so the file sets `APP_ENV` to `staging`, adds a restart policy, and **replaces** the published port with `127.0.0.1:8081:8000`.
-2. **Change:** run `docker compose -f compose.yaml -f compose.staging.yaml config` and look at the `ports` of `web`. Predict first: if you removed `!override`, how many ports would `web` publish? Then start the staging stack and open port 8081.
+2. **Change:** run `docker compose -f compose.yaml -f compose.staging.yaml config` and look at the `ports` of `web`. Predict first: if you removed `!override`, how many ports would `web` publish? Then run `docker compose -f compose.yaml -f compose.staging.yaml up -d --build --wait` and `curl.exe -fsS http://127.0.0.1:8081/` (macOS/Linux: `curl`). Success: `{"environment": "staging", "message": "Hello from profiles"}`. Clean up with `docker compose -f compose.yaml -f compose.staging.yaml down -v --remove-orphans`, then `docker image rm code101-profiles-web:201`.
 3. **Stretch (no single answer):** you now have base, dev, prod and staging. Decide how a teammate should know which `-f` list to use (a `Makefile`, a script, the `COMPOSE_FILE` variable, or documentation) and justify the choice.
 
 **File: `exercise/starter/compose.staging.yaml`**
@@ -421,7 +448,6 @@ Keep one base Compose file, describe each environment as a small override, use p
 ## Going further
 - Extension fields: https://docs.docker.com/reference/compose-file/extension/
 - `include`, `extends` and `merge`: https://docs.docker.com/compose/how-tos/multiple-compose-files/
-- A full stack example: `capstones/platform`.
 
 ## Summary
 - You kept optional services behind profiles and started them on demand.

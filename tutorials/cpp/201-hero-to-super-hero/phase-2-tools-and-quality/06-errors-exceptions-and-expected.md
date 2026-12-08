@@ -8,14 +8,13 @@ title: "Errors: exceptions and std::expected"
 time: 60 min
 prerequisites: [cpp-101, cpp-201-01]
 versions: { cmake: "3.28 or newer", cxx: "C++23 (this lesson only)" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, MSVC 19.52, CMake 4.3.1
 source: source/cpp/201-hero-to-super-hero/phase-2-tools-and-quality/06-errors-exceptions-and-expected/
 assets: []
 ---
 
 # 06. Errors: exceptions and std::expected
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -39,12 +38,21 @@ A restaurant has two ways to report a problem: the cook shouts across the kitche
 A percent parser that never throws and returns a reason when it fails, a chain of steps that combines results, and a `Volume` class whose constructor throws when given a bad value.
 
 ## Before you start
-- Recommended: lessons 01 to 05. **A compiler and standard library with C++23 `std::expected` including its monadic operations (`transform`, `and_then`, `or_else`).** Minimum versions, read from the cppreference compiler-support table and the libraries' release notes: `std::expected` itself needs GCC 12, libc++ 16 (Clang 16) or Visual Studio 2022 17.3 (MSVC 19.33); the monadic operations added later need GCC 13, libc++ 17 or Visual Studio 2022 17.6 (MSVC 19.36). Apple Clang's libc++ trails the LLVM release numbers, so on macOS the guard below is the real test. On Ubuntu 24.04 the default `g++` is 13 and works; on Windows update Visual Studio 2022. If the guard stops the build, install a newer compiler (for example `brew install gcc` on macOS, then configure with `-DCMAKE_CXX_COMPILER=g++-<version>`), or read this lesson and continue with lesson 07: lessons 07 to 11 use `tl::expected`, which works with C++20 and has the same member functions.
+- Recommended: lessons 01 to 05.
+- Tools: CMake 3.28 or newer and VS Code as in [lesson 01](../phase-1-modern-language/01-optional-variant-bindings.md#before-you-start), plus **a compiler and standard library with C++23 `std::expected` including its monadic operations (`transform`, `and_then`, `or_else`)**. This is the only lesson of the level that needs C++23; lessons 07 to 11 use `tl::expected`, which works with C++20 and has the same member functions. Minimum versions (cppreference compiler-support table and the library release notes): GCC 13, Clang with libc++ 17, or Visual Studio 2022 17.6 (MSVC 19.36) or newer. The compiler of 101 lesson 01 (Visual Studio 2026 Build Tools) qualifies. Check:
+
+| System | Check command | You can continue when |
+|---|---|---|
+| Windows (PowerShell) | `& "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationVersion` | The first two numbers are `17.6` or higher (Visual Studio 2022 prints `17.x.x.x`, Visual Studio 2026 prints `18.x.x.x`). If lower: Start menu, **Visual Studio Installer**, **Update** |
+| Linux | `g++ --version` | The first line ends in major version `13` or higher (Ubuntu 24.04 ships 13). Otherwise install a newer GCC from your distribution |
+| macOS | `clang++ --version` | Apple's libc++ trails the LLVM numbers, so the `#error` guard in Step 3 is the real test. If it stops the build, run `brew install gcc` and configure with `cmake -S . -B build -DCMAKE_CXX_COMPILER="$(ls "$(brew --prefix)"/bin/g++-* | head -n 1)"` (a fresh `build` folder: delete the old one first) |
+
+  If you cannot get a suitable compiler, read this lesson and continue with lesson 07.
 - Time: 60 minutes.
 - Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
   course repository https://github.com/Uee03/Code101 under `source/cpp/201-hero-to-super-hero/phase-2-tools-and-quality/06-errors-exceptions-and-expected/` (on that page choose **Code, Download ZIP**, or run
   `git clone https://github.com/Uee03/Code101.git`).
-- Folder, build and run steps are the ones from [lesson 01](../phase-1-modern-language/01-optional-variant-bindings.md) with the folder `lesson06` and the program `errors`.
+- Folder `lesson06`, program name `errors`; the steps are the ones of lesson 01 with these names.
 
 ## Steps
 
@@ -60,10 +68,10 @@ Set-Location "$HOME/code101/cpp201/lesson06"
 mkdir -p "$HOME/code101/cpp201/lesson06"
 cd "$HOME/code101/cpp201/lesson06"
 ```
-Open only this folder in VS Code.
+Open only this folder in VS Code (**File > Open Folder**, choose `lesson06`, then **Terminal > New Terminal**).
 
 ### Step 2. Write the build recipe
-This differs from earlier lessons in one line: the program asks for the C++23 standard.
+Create `CMakeLists.txt` in `lesson06`, paste the text and save it. This differs from earlier lessons in one line: the program asks for the C++23 standard.
 
 **File: `CMakeLists.txt`**
 ```cmake
@@ -87,6 +95,8 @@ endif()
 If CMake's configure step says the compiler does not know `cxx_std_23`, the compiler is too old for this lesson.
 
 ### Step 3. Write the program
+Create `main.cpp` in `lesson06`, type it whole and save it.
+
 **File: `main.cpp`**
 ```cpp
 #include <version>
@@ -196,9 +206,11 @@ In `lesson06`:
 cmake -S . -B build
 cmake --build build
 ```
+What you see: configure ends with `-- Build files have been written to: ` and your folder; the build ends without a line containing `error` (if it stops at `#error "This lesson needs std::expected ..."`, see Before you start). With the MSYS2 compiler add `-G Ninja` to the first command.
+
 Run: Windows PowerShell `.\build\out\errors.exe`; macOS/Linux `./build/out/errors`.
 
-Expected output (derived by reading the code, not yet run):
+Expected output (typical):
 
 **File: terminal output (program output only, not a saved file)**
 ```text
@@ -352,7 +364,6 @@ The messages are typical; exact wording depends on your compiler.
 | `CMake Error ... target_compile_features ... cxx_std_23` (typical) | CMake or the compiler does not know C++23 | Update the compiler (and CMake to 3.28 or newer) |
 | Crash `std::terminate` / "terminate called after throwing" (only if you remove the `try`/`catch`) | An exception was not caught, or thrown out of a `noexcept` function | Catch in `main`, or remove `noexcept` |
 | `*result` on a failed result gives garbage (only if you write it without a check) | `operator*` is unchecked | Test `if (result)` first, or use `value()` which throws `std::bad_expected_access` |
-| `cmake: command not found` | New terminal needed after installing CMake | Open a new terminal |
 
 ## Best practice
 Use exceptions for failures the caller cannot handle locally and returned errors for expected failures, and make functions that must not fail `noexcept`. Source: C++ Core Guidelines, E.2 "Throw an exception to signal that a function can't perform its assigned task" https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#e2-throw-an-exception-to-signal-that-a-function-cant-perform-its-assigned-task and cppreference `std::expected` https://en.cppreference.com/w/cpp/utility/expected

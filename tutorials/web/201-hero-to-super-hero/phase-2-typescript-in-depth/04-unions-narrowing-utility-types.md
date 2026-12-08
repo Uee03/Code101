@@ -8,14 +8,13 @@ title: "Unions, narrowing and utility types"
 time: 50 min
 prerequisites: [web-101.3.10, web-101.3.11]
 versions: { node: ">=22.12.0 (author target 26.13.1)", npm: "11.20.0", typescript: "7.0.2" }
-verified: not yet run
+verified: 2026-12-07 on Windows 11, Node 26.13.1
 source: source/web/201-hero-to-super-hero/phase-2-typescript-in-depth/04-unions-narrowing-utility-types/
 assets: []
 ---
 
 # 04. Unions, narrowing and utility types
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -45,8 +44,9 @@ flowchart TD
 ```
 
 ## Before you start
-- **Prerequisites:** Web 101 lessons [10, TypeScript first steps](../../101-zero-to-hero/phase-3-typescript-and-project/10-typescript-first-steps.md) and [11, TypeScript in the browser](../../101-zero-to-hero/phase-3-typescript-and-project/11-typescript-in-the-browser.md).
-- Node and npm from Web 101 lesson 08 (any Node 22.12 or newer; the course uses 26.13.1 and npm 11.20.0). Check: `node --version` and `npm --version`.
+- Prerequisite lessons: Web 101 lessons [10, TypeScript first steps](../../101-zero-to-hero/phase-3-typescript-and-project/10-typescript-first-steps.md) and [11, TypeScript in the browser](../../101-zero-to-hero/phase-3-typescript-and-project/11-typescript-in-the-browser.md).
+- Tools from [Web 101 lesson 01](../../101-zero-to-hero/phase-1-html-and-css/01-first-html-page.md#what-to-install): VS Code, Node 26.13.1 (any Node 22.12 or newer works) and npm 11.20.0. Check in any terminal: `node --version` prints `v26.13.1` and `npm --version` prints `11.20.0`.
+- New in this level, installed by Step 4 of this lesson (and of every later lesson with a terminal) through `package.json`, never globally: **TypeScript 7.0.2**. Check after Step 4: `npx tsc --version` prints `Version 7.0.2`.
 - Time: 50 minutes.
 - Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
   course repository https://github.com/Uee03/Code101 under `source/web/201-hero-to-super-hero/phase-2-typescript-in-depth/04-unions-narrowing-utility-types/` (on that page choose **Code, Download ZIP**, or run
@@ -130,7 +130,7 @@ dist/
 ```bash
 npm install --no-audit --no-fund
 ```
-Expected result: a short summary such as `added N packages` (N depends on the compiler's platform packages), a new `node_modules` folder and a new `package-lock.json`. The lockfile records the exact versions that were installed; commit it in a real project.
+Expected result: a short summary such as `added N packages` (N depends on the compiler's platform packages), a new `node_modules` folder and a new `package-lock.json`. The lockfile records the exact versions that were installed; commit it in a real project. Check the compiler: run `npx tsc --version`; it prints `Version 7.0.2`.
 
 ### Step 5. Write the model: src/tasks.ts
 Create the folder `src` and the file `src/tasks.ts`. Read it top to bottom: types first, then functions. The sections after the code explain each part.
@@ -303,7 +303,7 @@ node dist/app.js
 ```
 (`npm run build` and `npm start` do the same, with an extra header line from npm.) If `npx` asks "Need to install the following packages", answer `n`: you are in the wrong folder or `npm install` has not run.
 
-Expected output (14 lines; not yet run, derived from the code):
+Expected output (typical; 14 lines):
 ```text
 Created "Write lesson" (#1)
 Created "Review lesson" (#2)
@@ -323,13 +323,13 @@ Not a task status: blocked
 `npx tsc` prints nothing when the compile is clean.
 
 ### Step 8. Break it on purpose
-Add a fourth case to the union in `src/tasks.ts` and **do not** touch the functions:
+Add a fourth case to the union in `src/tasks.ts` and **do not** touch the functions. In `TaskEvent`, replace the last line `  | { kind: "deleted"; id: number };` with these two lines (the semicolon moves to the new last line):
 
 ```ts
   | { kind: "deleted"; id: number }
   | { kind: "archived"; id: number };
 ```
-Run `npx tsc` again. Predict: which lines does the compiler flag, and what is the point? Then remove the line.
+Run `npx tsc` again. Predict: which lines does the compiler flag, and what is the point? Then restore the original last line.
 
 <details><summary>Answer</summary>
 
@@ -384,7 +384,20 @@ The output is the 14 lines from Step 7. Delete `dist` and run `npx tsc` again wh
 | `satisfies` | A type annotation on the constant | An annotation widens the value; `satisfies` checks without widening |
 
 ## Try it
-Work in a copy: copy `lesson04` to `lesson04-try` (without `node_modules`), run `npm install` there, and replace `src/app.ts` with the starter below. The pack file is `exercise/starter/src/app.ts`.
+Work in a copy. In the folder that contains `lesson04`, copy it, then install in the copy.
+
+**Folder: `code101/web201`** (your user folder, then `code101\web201`)
+```powershell
+Copy-Item lesson04 lesson04-try -Recurse
+Set-Location lesson04-try
+npm install --no-audit --no-fund
+```
+```bash
+cp -r lesson04 lesson04-try
+cd lesson04-try
+npm install --no-audit --no-fund
+```
+Expected result: `up to date` or `added N packages`. Open `lesson04-try` in VS Code (**File > Open Folder**) and replace `src/app.ts` with the starter below. The pack file is `exercise/starter/src/app.ts`.
 
 **File: `src/app.ts`** (starter)
 ```ts
@@ -413,7 +426,7 @@ const tasks = events.reduce<Task[]>((current, event) => applyEvent(current, even
 console.log(JSON.stringify(titlesByStatus(tasks)));
 console.log(`Moved events: ${events.filter(isMoved).length}`);
 ```
-1. **Guided.** Complete TODO 1 using `groupByStatus`. Goal: the first line printed is a JSON object with `todo` empty, `doing` holding `Write lesson` and `done` holding `Review lesson`.
+1. **Guided.** Complete TODO 1 using `groupByStatus`. After each change run `npx tsc` then `node dist/app.js` in `lesson04-try`. Goal: the first line printed is a JSON object with `todo` empty, `doing` holding `Write lesson` and `done` holding `Review lesson`.
 2. **Change.** Complete TODO 2. Goal: the second line reads `Moved events: 3`, and `events.filter(isMoved)` is typed as a list of moved events (hover the call in your editor to check).
 3. **Stretch (design choice).** Add a `retitled` event kind to `TaskEvent` (in `tasks.ts`). Decide what it carries (the new title only, or old and new) and update every function the compiler flags. Write down why carrying the old title might help an undo feature and what it costs.
 
@@ -449,7 +462,7 @@ const tasks = events.reduce<Task[]>((current, event) => applyEvent(current, even
 console.log(JSON.stringify(titlesByStatus(tasks)));
 console.log(`Moved events: ${events.filter(isMoved).length}`);
 ```
-Expected output (not yet run):
+Expected output (typical):
 ```text
 {"todo":[],"doing":["Write lesson"],"done":["Review lesson"]}
 Moved events: 3

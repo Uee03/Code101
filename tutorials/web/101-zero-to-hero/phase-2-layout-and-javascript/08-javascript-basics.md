@@ -24,52 +24,45 @@ A study plan running in the browser's **Console** (its program-message panel) an
 ## Before you start
 - Time: 90 min. Two sittings; use the marked break in Steps.
 - Complete lessons 01 to 07. Keep the [Web glossary](../../GLOSSARY.md) nearby.
-- VS Code (an editor, an app for plain-text files) and a current Edge, Chrome or Firefox browser. Use the VS Code installed in lesson 01.
-- Node 26.13.1 and npm 11.20.0; installation is shown below. 
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
-  course repository https://github.com/Uee03/Code101 under `source/web/101-zero-to-hero/phase-2-layout-and-javascript/08-javascript-basics/` (on that page choose **Code, Download ZIP**, or run
-  `git clone https://github.com/Uee03/Code101.git`).
-- Create your own lesson08 first and use code/ to compare. Exercises have separate starter/solution folders; do not edit another lesson by accident.
+- Tools: VS Code, a current Edge, Chrome or Firefox browser, and Node 26.13.1 with npm 11.20.0, all installed in [lesson 01](../phase-1-html-and-css/01-first-html-page.md#what-to-install). Step 2 checks Node again.
+- Folder: code101/lesson08 (Step 1).
+- Source (optional): `source/web/101-zero-to-hero/phase-2-layout-and-javascript/08-javascript-basics/` in https://github.com/Uee03/Code101, only to compare with your own folder; every file is shown in full below.
 
 ## Steps
 
 ### Step 1. Make and open your own folder
-Open your user folder: **Windows**, press Win+E, click the address bar, type %USERPROFILE% and Enter; **macOS**, Finder > Go > Home; **Linux**, your file manager > Home. If **code101** already exists, open it. Otherwise, in an empty area use **right-click > New > Folder** on Windows, **File > New Folder** on macOS, or **New Folder** on Linux; name it **code101** and open it. Inside it, use the same folder-creation clicks and name the new folder **lesson08**. In VS Code choose **File > Open Folder**, select code101/lesson08, then **Select Folder** or **Open**. If asked **Do you trust the authors of the files in this folder?**, choose **Yes, I trust the authors** only for your own folder. Expected result: the left explorer's top folder is lesson08.
+1. Open your user folder and then the **code101** folder from [lesson 01 Step 5](../phase-1-html-and-css/01-first-html-page.md#step-5-make-and-open-your-own-folder) (Windows: Win+E, address bar, `%USERPROFILE%`; macOS: Finder > Go > Home; Linux: Home).
+2. Inside code101 create a new folder named **lesson08** (Windows: right-click > New > Folder; macOS: File > New Folder; Linux: New Folder).
+3. In VS Code choose **File > Open Folder**, select code101/lesson08, then **Select Folder** (macOS: **Open**). If asked **Do you trust the authors of the files in this folder?**, choose **Yes, I trust the authors**.
 
-Windows: enable **View > Show > File name extensions** (Windows 10: View > File name extensions). This prevents index.html.txt. In VS Code the **Explorer** is the left file panel. Hover beside its top folder name and click **New File** (the small page icon with a plus). Use the exact file name shown. First copy the complete listing from this lesson (not the surrounding backticks), click inside the new file and paste it, press **Ctrl+S** (macOS **Command+S**). A dot on an editor tab means unsaved; save until it disappears. A **folder** groups files; a **file** stores saved text.
+Expected result: the Explorer's top folder is lesson08. Create every file as in lesson 01 Step 5: **New File** icon beside the top folder name, the exact file name, paste the full listing, **Ctrl+S** (macOS **Command+S**) until the tab's dot disappears.
 
-### Step 2. Install or confirm Node LTS, then open a terminal
-A **terminal** is a window for typing commands to your operating system, unlike the browser's Console for JavaScript. **npm** is the package manager bundled with Node: it downloads reusable code packages in lesson 10. **LTS** means Long-Term Support, a release line receiving extended fixes.
+### Step 2. Open a terminal and check Node
+A **terminal** is a window for typing commands to your operating system, unlike the browser's Console for JavaScript. Node and npm were installed in [lesson 01 Steps 3 and 4](../phase-1-html-and-css/01-first-html-page.md#step-3-install-nodejs-it-includes-npm). **LTS** means Long-Term Support, a release line receiving extended fixes.
 
-1. Visit [Node 26.13.1's official archive](https://nodejs.org/en/download/archive/v26.13.1). The [release table](https://nodejs.org/en/about/previous-releases) marks v26 as **LTS**, Long-Term Support, a release line receiving extended fixes. Do not choose v27 Alpha. This course pins Node 26.13.1 and bundled npm 11.20.0, checked on 2026-11-23.
-2. **Windows:** Settings > System > About lists System type. Most PCs are x64; choose ARM64 only for an ARM-based PC. Download node-v26.13.1-x64.msi (or ARM64 .msi) from the archive. Open it, choose Next, accept the license, keep the default folder and npm/Add to PATH features, then Next > Install > Finish. Optional native-addon build tools are not needed. Approve the installer prompt if your organization permits it.
-3. **macOS:** download node-v26.13.1.pkg from the archive, open it, then Continue, accept the license, Install, and Close. Enter your Mac password when requested.
-4. **Linux (Ubuntu/Debian x64):** use your browser to download node-v26.13.1-linux-x64.tar.xz from the archive. In Files > Downloads, right-click it > Extract Here. Move the extracted node-v26.13.1-linux-x64 folder into Home. On ARM64 use linux-arm64 and replace x64 with arm64 in the path below. For other platforms choose the matching official binary and documentation. If this archive route does not fit your distribution, use the [official Node download selector](https://nodejs.org/en/download) instead: select **Linux** and your architecture and follow its displayed package-manager instructions for your system. Do not run both install routes.
-5. Close VS Code and reopen it: old terminals may not see new **PATH** entries. PATH is the list of folders searched for commands. Open the lesson folder, then **Terminal > New Terminal**; on Windows choose PowerShell if asked. Text before > (or $ on macOS/Linux) is the **prompt**, not part of a command; never type it. The Windows PowerShell script-policy trap is shown immediately below the version command.
+1. Choose **Terminal > New Terminal** (your lesson08 folder is open from Step 1); on Windows choose PowerShell if asked. If you installed Node after opening VS Code, close VS Code completely and reopen it first: old terminals do not see new **PATH** entries (PATH is the list of folders searched for commands). Text before > (or $ on macOS/Linux) is the **prompt**, not part of a command; never type it.
+2. **Linux archive route only:** type this in every new terminal (ARM64 users write arm64):
 
-**Folder: home (Linux x64 only)**
+**Folder: any (Linux x64)**
 ```bash
 export PATH="$HOME/node-v26.13.1-linux-x64/bin:$PATH"
 ```
-Expected result: silence. This sets PATH for this terminal; repeat it in each new terminal. ARM64 users substitute arm64 for x64 in the folder name. No shell configuration file is needed.
+Expected result: no output.
+
+3. Run the version checks:
 
 **Folder: your lesson folder (Windows PowerShell; identical commands on macOS/Linux)**
 ```powershell
 node --version
 npm --version
 ```
-Expected output from the pinned tools, captured on the author machine:
+Expected output from the pinned tools:
 ```text
 v26.13.1
 11.20.0
 ```
 
-**Windows PowerShell: if the first npm command is blocked**, this is the captured message (installation folder replaced by `<node-install>`):
-```text
-npm : File <node-install>\npm.ps1 cannot be loaded because running scripts is disabled on this system. For
-more information, see about_Execution_Policies at https:/go.microsoft.com/fwlink/?LinkID=135170.
-```
-Use **npm.cmd --version** instead; it prints **11.20.0**. For **every later** npm/npx command in this course, use **npm.cmd**/**npx.cmd** if needed, for example `npm.cmd install` and `npx.cmd tsc`. These Windows launchers avoid the blocked PowerShell script; you do not need to weaken your execution policy. If your organization manages it, ask IT rather than changing it. macOS/Linux keep npm and npx.
+If Windows PowerShell blocks npm with `npm.ps1 cannot be loaded because running scripts is disabled on this system`, use **npm.cmd --version** (it prints **11.20.0**) and write **npm.cmd**/**npx.cmd** for every later npm/npx command, for example `npm.cmd install` and `npx.cmd tsc`. The full message and the reason are in lesson 01 Step 4; no execution-policy change is needed. macOS/Linux keep npm and npx.
 
 
 
@@ -142,7 +135,7 @@ console.log("Sessions: " + sessions);
 Expected result: the file appears at the exact path in the explorer; no unsaved dot remains.
 
 ## Run it
-Save all files. In your file manager open code101/lesson08, right-click index.html > Open with > Edge, Chrome or Firefox (macOS: Open With). Double-click works if HTML is associated with a browser. VS Code's text view is not the page preview. A local address starts file:///. After every edit save, then reload **Ctrl+R** (macOS **Command+R**).
+Save all files. In your file manager open code101/lesson08 and right-click index.html > Open with > Edge, Chrome or Firefox (macOS: Open With); the address starts with file:///. After every edit, save in VS Code and reload the tab with **Ctrl+R** (macOS **Command+R**).
 
 **Browser Console:** open DevTools with F12 (macOS Command+Option+I), select **Console**, then reload. The six lines below appear; browsers may add source links. Do not paste code into Console or bypass paste protection: the saved script runs when the page reloads.
 
@@ -277,8 +270,6 @@ console.log("Sessions: " + sessions);
 </html>
 ```
 
-Only the requested changes are made; unchanged surrounding code is included so you need not infer it. 
-
 Expected Node output (captured from solution):
 **Output**
 ```text
@@ -307,7 +298,7 @@ Sessions: 2
 | Symptom or error text | Cause | Fix |
 |---|---|---|
 | `Error: Cannot find module '<project>\basics.js'` | node basics.js was run from a folder without that file | Run Get-Location (macOS/Linux: pwd); return to lesson08 with the Step 3 command, then retry |
-| node : The term 'node' is not recognized as the name of a cmdlet, function, script file, or operable program. | Node is not available in this terminal | Finish Step 2 and reopen VS Code; Linux archive users repeat the PATH export |
+| node : The term 'node' is not recognized as the name of a cmdlet, function, script file, or operable program. | Node is not available in this terminal | Finish [lesson 01 Step 3](../phase-1-html-and-css/01-first-html-page.md#step-3-install-nodejs-it-includes-npm) and reopen VS Code; Linux archive users repeat the PATH export |
 | npm.ps1 cannot be loaded because running scripts is disabled on this system. | PowerShell blocked the script launcher | Use npm.cmd / npx.cmd as shown beside the first npm command |
 | `SyntaxError: Unexpected end of input` | A closing function brace was removed | Compare the greeting function and restore its closing } |
 | `TypeError: Assignment to constant variable.` | sessions was changed from let to const | Use let for the reassigned sessions name |

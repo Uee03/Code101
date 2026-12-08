@@ -8,14 +8,13 @@ title: "Install Flutter and the Android toolchain, create and run a first app"
 time: "90-120 min"
 prerequisites: [none]
 versions: { flutter: "3.50.1", dart: "3.14.0", material_ui: "1.11.1", android_studio: "current stable" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Flutter 3.50.1
 source: source/flutter/101-zero-to-hero/phase-1-first-app/01-install-and-first-app/
 assets: []
 ---
 
 # 01. Install Flutter and the Android toolchain, create and run a first app
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 - Install the Flutter SDK and Android Studio and check them with `flutter doctor`.
@@ -39,6 +38,17 @@ An app that shows the words "Hello, Flutter!" on a phone screen, running on an A
   course repository https://github.com/Uee03/Code101 under `source/flutter/101-zero-to-hero/phase-1-first-app/01-install-and-first-app/` (on that page choose **Code, Download ZIP**, or run
   `git clone https://github.com/Uee03/Code101.git`).
 - Versions used: Flutter 3.50.1 with Dart 3.14.0. A newer stable Flutter may print slightly different text; the steps stay the same.
+- Virtualisation (only for the emulator, Route A in Step 6): your computer's BIOS/UEFI must have CPU virtualisation switched on (Intel VT-x or AMD-V; on Windows also the "Windows Hypervisor Platform" feature, see Step 6). If you cannot or do not want that, use your own Android phone (Route B) instead.
+
+**What to install (all of it, once).** Steps 2 to 4 install each row; Step 5 checks everything.
+
+| Tool | Version this course uses | Why you need it | Install on Windows (PowerShell) | Install on macOS | Install on Linux (Ubuntu/Debian) | Check | Official download |
+|---|---|---|---|---|---|---|---|
+| Git | any current release | Flutter downloads and updates parts of itself with Git | `winget install --id Git.Git -e` | `xcode-select --install` | `sudo apt-get install -y curl git unzip xz-utils zip libglu1-mesa` | `git --version` prints `git version 2.x.x` | https://git-scm.com/downloads |
+| Android Studio | current stable | It installs and updates the Android SDK and the emulator | `winget install --id Google.AndroidStudio -e` | `brew install --cask android-studio` (or the `.dmg` from the site) | `sudo snap install android-studio --classic` (or the `.tar.gz` from the site) | start Android Studio once; the **Standard** wizard finishes | https://developer.android.com/studio |
+| Flutter SDK (includes Dart) | Flutter 3.50.1, Dart 3.14.0 | The toolkit and the `flutter` command | manual download and unzip (Step 4) | manual download and unzip (Step 4) | manual download and unzip (Step 4) | `flutter --version` first line starts `Flutter 3.50.1` | https://docs.flutter.dev/install/archive |
+
+`winget` is built into Windows 10 (version 1809 or later) and Windows 11. If `winget` is not found, use the download links in the last column. `brew` is Homebrew (https://brew.sh); if you do not have it, use the `.dmg` from the Android Studio page. Android Studio also installs the Java runtime it needs; you do not install Java yourself.
 
 **Terms used in this lesson.** A **terminal** is a window where you type commands and read the replies. A **command** is one instruction you type, then press Enter. The **current folder** is the folder a command works in; the prompt (the text before your cursor) usually shows it. An **SDK** (software development kit) is a bundle of tools for building one kind of software. **Dart** is the programming language Flutter apps are written in. **Flutter** is the toolkit that draws the screen. A **widget** is one building block of the screen: a piece of text, a button, a row. An **emulator** is a pretend phone that runs on your computer.
 
@@ -49,7 +59,17 @@ Windows: press the Windows key, type **PowerShell**, press Enter. macOS: open **
 Type only the command, never the prompt or the code fences. You will keep this terminal for the whole lesson. After any installation below, close it and open a new one: old terminals do not see newly installed programs.
 
 ### Step 2. Install Git
-Flutter needs Git, a tool that downloads and tracks source code. Windows: install **Git for Windows** from https://git-scm.com/downloads/win and accept the default choices. macOS: run `xcode-select --install` in the terminal and click **Install** in the dialog. Linux (Ubuntu or Debian): run the commands from the official page https://docs.flutter.dev/install/manual (they also install `curl`, `unzip`, `xz-utils`, `zip` and `libglu1-mesa`).
+Flutter needs Git, a tool that downloads and tracks source code.
+
+- **Windows (PowerShell):** run `winget install --id Git.Git -e`, then accept any prompt. Or download **Git for Windows** from https://git-scm.com/downloads/win, run it and accept the default choices.
+- **macOS (Terminal):** run `xcode-select --install`, click **Install** in the dialog, then **Done**. (If a dialog says the tools are already installed, Git is there.)
+- **Linux (Ubuntu or Debian, Terminal):** run both lines. They install Git and the other packages the official page https://docs.flutter.dev/install/manual lists (`curl`, `unzip`, `xz-utils`, `zip`, `libglu1-mesa`).
+
+**File: `terminal (Linux)`**
+```bash
+sudo apt-get update -y && sudo apt-get upgrade -y
+sudo apt-get install -y curl git unzip xz-utils zip libglu1-mesa
+```
 
 Check it. Close the terminal, open a new one and type:
 
@@ -57,24 +77,28 @@ Check it. Close the terminal, open a new one and type:
 ```text
 git --version
 ```
-Expected result: one line that starts with `git version`, then a number. If the terminal says the command is not found, Git is not installed or the terminal is old; reopen it.
+Expected result: one line that starts with `git version`, then a number (for example `git version 2.47.1.windows.1`, yours differs). If the terminal says the command is not found, Git is not installed or the terminal is old; close it and open a new one.
 
 ### Step 3. Install Android Studio
 Android Studio is the official Android tool. You need it for the Android SDK (the Android tools Flutter builds with) and for the emulator. You can also write your Dart code in it.
 
-1. Open https://developer.android.com/studio and download the installer for your system.
-2. Run the installer and accept the defaults.
-3. Start Android Studio. The first-run wizard offers a **Standard** installation: choose it. It downloads the Android SDK. Wait until it finishes (several minutes).
-4. On the welcome screen open **More Actions** (or **Customize** in some versions), then **SDK Manager**. On the **SDK Tools** tab tick **Android SDK Command-line Tools (latest)** and click **Apply**, then **OK**. Flutter needs these command-line tools to accept Android's licences.
-5. Still in Android Studio open **Plugins** (File > Settings > Plugins on Windows and Linux, Android Studio > Settings > Plugins on macOS), search for **Flutter** on the **Marketplace** tab, click **Install** and accept the Dart plugin it asks for. Restart Android Studio when asked.
+1. Install it:
+   - **Windows (PowerShell):** `winget install --id Google.AndroidStudio -e`
+   - **macOS (Terminal):** `brew install --cask android-studio` (or download the `.dmg` from https://developer.android.com/studio, open it and drag Android Studio to **Applications**)
+   - **Linux (Ubuntu):** `sudo snap install android-studio --classic` (or download the `.tar.gz` from https://developer.android.com/studio and follow the Linux section of https://developer.android.com/studio/install; on a 64-bit Linux it also tells you which 32-bit libraries to install first)
+2. Start Android Studio (Windows: Start menu; macOS: Applications; Linux: run `android-studio` or use your applications menu). The first-run wizard offers a **Standard** installation: choose it and accept the licences it shows. It downloads the Android SDK. Wait until it finishes (several minutes), then click **Finish**. The SDK is now in `%LOCALAPPDATA%\Android\Sdk` (Windows), `~/Library/Android/sdk` (macOS) or `~/Android/Sdk` (Linux).
+3. Open the **SDK Manager**: on the welcome screen click **More Actions**, then **SDK Manager** (with a project open: **Tools > SDK Manager**).
+4. On the **SDK Platforms** tab, make sure the first entry with an **API Level** of 36 (the newest stable one) has its box ticked. If its **Status** says **Not installed** or **Update available**, tick it, click **Apply**, **OK**, then **Finish**.
+5. On the **SDK Tools** tab make sure these six boxes are ticked: **Android SDK Build-Tools**, **Android SDK Command-line Tools (latest)**, **Android Emulator**, **Android SDK Platform-Tools**, **CMake**, **NDK (Side by side)**. Tick any that are not, click **Apply**, **OK**, wait, then **Finish**. (This list is the one on https://docs.flutter.dev/platform-integration/android/setup. Flutter needs the command-line tools to accept Android's licences.)
+6. Optional: to write Dart in Android Studio, open **Plugins** (Windows and Linux: **File > Settings > Plugins**; macOS: **Android Studio > Settings > Plugins**), search **Flutter** on the **Marketplace** tab, click **Install** and accept the Dart plugin it asks for, then restart. The plugin alone does not replace Step 4: the `flutter` command comes from the Flutter SDK.
 
 Menu names change a little between Android Studio versions. If a name differs, look for the same word in the nearest menu or the search field.
 
 ### Step 4. Install the Flutter SDK
 Follow the official page https://docs.flutter.dev/install/manual. In short:
 
-1. Download the stable bundle for your system from the **Flutter SDK archive** (https://docs.flutter.dev/install/archive). This course uses 3.50.1.
-2. Create a folder without spaces or special characters, for example `develop` in your home folder.
+1. Download the stable bundle for your system from the **Flutter SDK archive** (https://docs.flutter.dev/install/archive). This course uses 3.50.1. Pick the Windows `.zip`, the macOS `.zip` for your chip (Apple silicon is `arm64`; Intel is `x64`; check under **Apple menu > About This Mac**), or the Linux `.tar.xz`. The file lands in your `Downloads` folder.
+2. Create a folder without spaces or special characters that does not need administrator rights, for example `develop` in your home folder.
 3. Extract the bundle into it. Windows PowerShell (adjust the file name to the version you downloaded):
 
 **File: `terminal (Windows PowerShell)`**
@@ -82,6 +106,8 @@ Follow the official page https://docs.flutter.dev/install/manual. In short:
 New-Item -ItemType Directory -Force "$env:USERPROFILE\develop"
 Expand-Archive -Path "$env:USERPROFILE\Downloads\flutter_windows_3.50.1-stable.zip" -DestinationPath "$env:USERPROFILE\develop"
 ```
+
+If `develop\flutter\bin\flutter.bat` is missing afterwards, your antivirus quarantined it: allow the `develop\flutter` folder in the antivirus, then extract again.
 
 macOS and Linux (adjust the file name; macOS uses `.zip`, Linux uses `.tar.xz`):
 
@@ -97,6 +123,8 @@ mkdir -p ~/develop
 tar -xf ~/Downloads/flutter_linux_3.50.1-stable.tar.xz -C ~/develop/
 ```
 
+In all three cases the folder `develop/flutter` now exists and contains `bin`.
+
 4. Add Flutter to your **PATH**. The PATH is the list of folders where the terminal looks for commands; without this entry the terminal does not know the word `flutter`.
 
 Windows (this changes only your own user's PATH):
@@ -106,11 +134,18 @@ Windows (this changes only your own user's PATH):
 [Environment]::SetEnvironmentVariable("Path", [Environment]::GetEnvironmentVariable("Path", "User") + ";$env:USERPROFILE\develop\flutter\bin", "User")
 ```
 
-macOS (zsh) and Linux (bash use `~/.bashrc` instead of `~/.zshrc`):
+macOS (the default shell is zsh):
 
-**File: `terminal (macOS or Linux)`**
+**File: `terminal (macOS)`**
 ```bash
 echo 'export PATH="$HOME/develop/flutter/bin:$PATH"' >> ~/.zshrc
+```
+
+Linux (the default shell is bash; if you use zsh, write to `~/.zshrc` instead):
+
+**File: `terminal (Linux)`**
+```bash
+echo 'export PATH="$HOME/develop/flutter/bin:$PATH"' >> ~/.bashrc
 ```
 
 5. **Close the terminal and open a new one.** Then check:
@@ -119,24 +154,50 @@ echo 'export PATH="$HOME/develop/flutter/bin:$PATH"' >> ~/.zshrc
 ```text
 flutter --version
 ```
-Expected result (typical, the build details differ on your machine): a first line like `Flutter 3.50.1 • channel stable`, then lines starting with `Framework`, `Engine` and `Tools • Dart 3.14.0`. The very first run downloads extra files and can take a few minutes. If the terminal says `flutter` is not recognised, the PATH step was missed or the terminal is old.
+Expected result (typical, the build details differ on your machine): a first line like `Flutter 3.50.1 • channel stable`, then lines starting with `Framework`, `Engine` and `Tools • Dart 3.14.0`. The very first run downloads extra files and can take a few minutes. If the terminal says `flutter` is not recognised (Windows) or `command not found` (macOS, Linux), the PATH step was missed or the terminal is old: run `echo $env:Path` (Windows) or `echo $PATH` (macOS, Linux) in a new terminal and look for `develop` and `flutter\bin`.
 
 PowerShell note: if Windows says running scripts is disabled when you start a tool, that is the PowerShell execution policy. `flutter` itself is a `.bat` file and normally works; if you only see the script error, tell PowerShell to allow scripts for your user with `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.
 
 ### Step 5. Accept the Android licences and run the doctor
-`flutter doctor` is Flutter's checklist: it inspects your installation and prints what is missing. Run:
+`flutter doctor` is Flutter's checklist: it inspects your installation and prints what is missing. First accept the Android licences (the legal texts for the Android SDK; Flutter cannot build until you do):
 
 **File: `terminal (any folder)`**
 ```text
 flutter doctor --android-licenses
 ```
-Type `y` and press Enter every time it asks to accept a licence. Then run the checklist:
+Type `y` and press Enter every time it asks to accept a licence. Expected last line: `All SDK package licenses accepted.` Then run the checklist:
 
 **File: `terminal (any folder)`**
 ```text
 flutter doctor
 ```
-Expected result (typical shape, versions and details differ): a list in which the **Flutter**, **Android toolchain** and **Android Studio** lines start with a green check mark. Lines for Chrome, Visual Studio or Xcode may show a warning because this course targets Android only; you can ignore them. Read any red `[✗]` line: it names the missing piece and often the command that fixes it. If Android toolchain complains about missing command-line tools, repeat Step 3 point 4. Run `flutter doctor` again until Flutter and the Android toolchain are green.
+Expected result (typical shape; versions, dates and the exact set of lines depend on your OS):
+```text
+Doctor summary (to see all details, run flutter doctor -v):
+[✓] Flutter (Channel stable, 3.50.1, on Microsoft Windows [Version 10.0.xxxxx], locale en-US)
+[✓] Android toolchain - develop for Android devices (Android SDK version 36.x.x)
+[✓] Chrome - develop for the web
+[✗] Visual Studio - develop Windows apps
+[✓] Android Studio (version 20xx.x)
+[✓] Connected device (3 available)
+[✓] Network resources
+
+! Doctor found issues in 1 category.
+```
+What you must see: green `[✓]` on **Flutter**, **Android toolchain** and **Android Studio**. **Chrome**, **Visual Studio** (Windows), **Xcode** (macOS) and **Linux toolchain** lines may be red or yellow; this course builds Android only, so they do not matter. **Connected device** may say `No devices available` until Step 6. Run `flutter doctor -v` (verbose) to see the detail under any line.
+
+Fix table, line by line (run `flutter doctor` again after each fix):
+
+| The line says (typical message) | Cause | Fix |
+|---|---|---|
+| `[✗] Flutter` ... `Unable to find git in your PATH` | Git missing or terminal is old | Step 2, then a new terminal |
+| `[✗] Android toolchain` ... `Unable to locate Android SDK` | Android Studio never finished its first-run wizard, or the SDK is elsewhere | Finish Step 3 point 2. If the SDK is in another folder, run `flutter config --android-sdk "<that folder>"` (the default folders are listed in Step 3 point 2) |
+| `[!] Android toolchain` ... `cmdline-tools component is missing` | Command-line tools not installed | Step 3 point 5: tick **Android SDK Command-line Tools (latest)**, Apply |
+| `[!] Android toolchain` ... `Some Android licenses not accepted` or `Android license status unknown` | Licences not accepted yet | Run `flutter doctor --android-licenses` and answer `y`. If it says it cannot find `sdkmanager`, do the line above first |
+| `[✗] Android Studio (not installed)` | Android Studio is installed in a non-standard folder | Run `flutter config --android-studio-dir "<folder that contains the Android Studio install>"` |
+| `[✗] Chrome`, `[✗] Visual Studio`, `[✗] Xcode`, `[✗] Linux toolchain` | Targets for web, Windows, iOS or Linux apps | Ignore: not used in this course |
+| `[!] Connected device` ... `No devices available` | No emulator is running and no phone is connected | Step 6 |
+| `[!] Network resources` | No internet, a proxy or a firewall | Fix the connection (Flutter needs `pub.dev` and `storage.googleapis.com`), then run again |
 
 First builds may download more Android components (platform, build tools, NDK). That is normal and needs the licences accepted above.
 
@@ -145,9 +206,13 @@ Good place for a break: the toolchain is installed.
 ### Step 6. Get a phone to run on
 Pick one of the two routes.
 
-**Route A, the emulator.** In Android Studio open **More Actions > Virtual Device Manager** (also under **Tools > Device Manager**), click **Create Device**, choose a phone such as **Pixel**, click **Next**, pick a recent system image (download it if it shows a download link; images marked *Google APIs* work), click **Next** and **Finish**. Press the green play button next to the device to start it. A phone window appears; the first start takes a minute or two. Leave it open.
+**Route A, the emulator.**
+1. Switch on virtualisation acceleration. Windows: press the Windows key, type **Turn Windows features on or off**, tick **Windows Hypervisor Platform**, click **OK** and restart if asked; if virtualisation is off in your BIOS/UEFI, switch on Intel VT-x or AMD-V there (the key to enter the BIOS depends on your computer). macOS: nothing to do. Linux: follow https://developer.android.com/studio/run/emulator-acceleration (KVM). 
+2. In Android Studio open **More Actions > Virtual Device Manager** (with a project open: **Tools > Device Manager**), click the **+** (**Create Virtual Device**), choose **Phone**, pick a device such as **Pixel 8**, click **Next**.
+3. Pick a recent system image. If its row has a download icon, click it, wait, click **Finish**, then select the image. Choose the **x86** image on an Intel or AMD computer and the **ARM** image on an Apple silicon or other ARM computer. Click **Next**, then **Finish**.
+4. Press the green play button next to the device. A phone window appears; the first start takes a minute or two. Leave it open.
 
-**Route B, your own Android phone.** Open **Settings > About phone** and tap **Build number** seven times to unlock developer options. In **Settings > System > Developer options** switch on **USB debugging**. Connect the phone with a USB cable and accept the "Allow USB debugging" question on the phone.
+**Route B, your own Android phone.** Open **Settings > About phone** and tap **Build number** seven times to unlock developer options. In **Settings > System > Developer options** switch on **USB debugging**. Connect the phone with a USB cable and accept the "Allow USB debugging" question on the phone. On Windows you may first need the USB driver of your phone's maker (https://developer.android.com/studio/run/oem-usb).
 
 Check that Flutter sees a device:
 
@@ -155,7 +220,7 @@ Check that Flutter sees a device:
 ```text
 flutter devices
 ```
-Expected result: a list that includes your emulator or phone (for example a line with the word `android`). If your device is missing, start the emulator first or reconnect the cable.
+Expected result (typical): a list that includes your emulator or phone, for example `sdk gphone64 x86 64 (mobile) • emulator-5554 • android-x64 • Android 16 (API 36) (emulator)`. On a computer you may also see `Windows (desktop)`, `macOS (desktop)`, `Linux (desktop)` or `Chrome (web)` lines: ignore them, our project is Android only. If your device is missing, start the emulator first or reconnect the cable; a phone shown as `unauthorized` needs you to accept the question on its screen. Note the device id (the second column, such as `emulator-5554`): when more than one device is listed, `flutter run` asks you to choose, or you can name it with `flutter run -d emulator-5554`.
 
 ### Step 7. Create the project
 Choose a work folder for the whole course. These commands create it and move into it (`cd` means change directory, that is, current folder):
@@ -289,7 +354,7 @@ Walk through it from top to bottom:
 Everything on the screen is a widget placed inside another widget. That is the whole idea of Flutter.
 
 ## Run it
-Check the project before you run it (the lab check runs the same commands):
+Check the project before you run it:
 
 **File: `terminal (folder first_app)`**
 ```text
@@ -297,7 +362,7 @@ flutter analyze --no-pub
 flutter build apk --debug --no-pub
 ```
 
-Expected output (typical; not yet run; timings and paths differ on your machine):
+Expected output (typical; timings and paths differ on your machine):
 ```text
 Analyzing first_app...
 No issues found! (ran in 2.1s)
@@ -306,15 +371,15 @@ Running Gradle task 'assembleDebug'...
 ✓ Built build\app\outputs\flutter-apk\app-debug.apk
 ```
 
-Make sure the emulator is running or the phone is connected, then in the `first_app` folder:
+Make sure the emulator is running or the phone is connected (`flutter devices` lists it), then in the `first_app` folder:
 
 **File: `terminal (folder first_app)`**
 ```text
 flutter run
 ```
-The first build is slow (several minutes) because Gradle, Android's build tool, downloads and compiles things. Later runs are much faster. Expected result: the app opens on the phone with a teal top bar saying "First app" and the text "Hello, Flutter!" in the middle. In the terminal Flutter prints a line about the app running and keys you can press. I describe what to expect from the code; your first run is the real test.
+If `flutter devices` listed more than one device, `flutter run` asks `Please choose one (or "q" to quit):`; type the number of your emulator or phone and press Enter (or run `flutter run -d <device id>`). The first build is slow (several minutes) because Gradle, Android's build tool, downloads and compiles things. Later runs are much faster. Expected result: the app opens on the phone with a teal top bar saying "First app" and the text "Hello, Flutter!" in the middle. In the terminal Flutter prints a line about the app running and the keys you can press.
 
-Keep it running and try **hot reload**: change `'Hello, Flutter!'` to `'Hello, world!'` in `main.dart`, save, then click in the terminal and press `r`. The phone updates in about a second without restarting. Useful keys in that terminal: `r` hot reload, `R` hot restart (restart the app state), `q` quit.
+Keep it running and try **hot reload**: change `'Hello, Flutter!'` to `'Hello, world!'` in `main.dart`, save, then click in the terminal and press `r`. The phone updates in about a second without restarting. Useful keys in that terminal: `r` hot reload, `R` hot restart (restart the app state), `q` quit (stops the app and returns the prompt).
 
 ## How it works
 Flutter draws every pixel itself instead of using phone buttons. Your Dart code builds a **widget tree**: `MaterialApp` contains `Scaffold`, which contains `AppBar` and `Center`, which contains `Text`. When something changes, Flutter rebuilds the affected part of the tree and redraws it. Hot reload sends the changed code to the running app and rebuilds the tree.
@@ -406,7 +471,10 @@ class MyGreetingApp extends StatelessWidget {
 |---|---|---|
 | `flutter` is not recognised (Windows) or `command not found` | PATH not set, or the terminal was opened before | Redo Step 4 point 4 and open a new terminal |
 | `flutter doctor` shows a red mark for Android licences | Licences not accepted | Run `flutter doctor --android-licenses` and answer `y` |
+| `flutter doctor` shows red under Android toolchain for missing command-line tools or SDK | Step 3 points 2 and 5 not finished | See the fix table in Step 5 |
 | `flutter devices` shows no Android device | Emulator not started or USB debugging off | Start the emulator (Step 6) or enable USB debugging and accept the phone's prompt |
+| The emulator will not start, or says it needs hardware acceleration | Virtualisation is off | Step 6 Route A point 1, or use Route B (a phone) |
+| `Waiting for another flutter command to release the startup lock...` | Another `flutter` terminal is still running | Close the other `flutter` terminal (or press `q` there), then run again |
 | `Could not find a file named "pubspec.yaml"` (typical message) | The terminal is in the wrong folder | `cd` into `first_app`; the prompt must end with `first_app` |
 | Red error screen after editing | A typo in Dart (missing bracket, quote or semicolon) | Read the first error line, it names the file and line number; fix and save |
 | Hot reload does nothing | File not saved or wrong terminal | Save (dot gone) and press `r` in the terminal running `flutter run` |
@@ -415,8 +483,7 @@ class MyGreetingApp extends StatelessWidget {
 Run `flutter doctor` first whenever something builds strangely; it checks the common causes in seconds. Source: [Install Flutter](https://docs.flutter.dev/install)
 
 ## Going further
-- Read the first section of [Flutter's documentation](https://docs.flutter.dev/) to see the full widget catalogue.
-- Install the Flutter extension in VS Code if you prefer it to Android Studio: https://docs.flutter.dev/install/with-vs-code.
+- Optional: Flutter also has a VS Code extension if you prefer it to Android Studio: https://docs.flutter.dev/install/with-vs-code.
 
 ## Summary
 - You installed Git, Android Studio, the Android SDK and Flutter and checked them with `flutter doctor`.

@@ -1,0 +1,20 @@
+name: code101-platform-tools
+
+services:
+  tools:
+    build: .
+    image: code101-platform-tools
+    init: true
+    working_dir: /work
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      # Ports on your computer that code in this container reaches as localhost:<port> (see entrypoint.sh).
+      FORWARD_PORTS: ${FORWARD_PORTS:-5432 8180}
+    volumes:
+      # WORK_DIR is the folder you work in; by default the capstone folder (the parent of this one).
+      - ${WORK_DIR:-..}:/work
+      - pip-cache:/cache/pip
+
+volumes:
+  pip-cache:

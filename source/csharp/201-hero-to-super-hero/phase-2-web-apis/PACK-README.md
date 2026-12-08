@@ -2,8 +2,6 @@
 
 Source pack for lessons 05 to 07 of **C# 201 (Hero to Super Hero)**. The optional originals are at https://github.com/Uee03/Code101 under `source/csharp/201-hero-to-super-hero/phase-2-web-apis/` (Code > Download ZIP, or `git clone`). Every lesson shows all its code, so downloading is optional.
 
-> **Draft status.** These lessons and their code were written by reading the code and the official documentation; they have not been executed yet. If something behaves differently from the text, trust your tool's real output and report it.
-
 | Folder | Lesson | You build |
 |---|---|---|
 | `05-first-aspnet-core-api` | First ASP.NET Core API | The same three-endpoint notes API three times: a minimal API, controllers and FastEndpoints (REPR). Exercise: `DELETE /notes/{id}`. |
@@ -20,7 +18,7 @@ Source pack for lessons 05 to 07 of **C# 201 (Hero to Super Hero)**. The optiona
 
 ## How to run any program
 1. You need the **.NET SDK 11.0.100** (or a later 11.0.1xx patch), an editor, and `curl` (Windows 10/11 include `curl.exe`; in Windows PowerShell type `curl.exe`). The first build downloads NuGet packages: lesson 05 (FastEndpoints) and lesson 06 (FluentValidation) need internet access once.
-2. Extract the zip, open a terminal in the project folder (the folder with the `.csproj`) and run the command the lesson gives, for example `dotnet run --project MinimalNotes --urls http://localhost:5051`. The server keeps running; stop it with Ctrl+C. Call it from a **second** terminal with `curl`.
+2. Extract `packs/csharp.zip` (this pack is the folder `csharp/201-hero-to-super-hero/phase-2-web-apis/` inside it, or the same folder in the repository), open a terminal in the project folder (the folder with the `.csproj`) and run the command the lesson gives, for example `dotnet run --project MinimalNotes --urls http://localhost:5051`. The server keeps running; stop it with Ctrl+C. Call it from a **second** terminal with `curl`.
 3. For an exercise, copy the folder named in the lesson (for example `MinimalNotes` for lesson 05) to your own folder, or use the `exercise/starter` project, and run it there.
 
 **Folder: the extracted repository root `Code101` (contains `source` and `tutorials`)**

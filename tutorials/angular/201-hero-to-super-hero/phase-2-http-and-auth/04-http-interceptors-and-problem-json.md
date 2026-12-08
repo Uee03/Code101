@@ -8,14 +8,13 @@ title: "HTTP interceptors and problem+json error handling"
 time: 90 min
 prerequisites: [angular-201.1.03, web-101.3.11]
 versions: { node: "26.13.1", angular: "22.3.0", typescript: "6.0.3", rxjs: "7.8.2" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Node 26.13.1
 source: source/angular/201-hero-to-super-hero/phase-2-http-and-auth/04-http-interceptors-and-problem-json/
 assets: []
 ---
 
 # 04. HTTP interceptors and problem+json error handling
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -33,14 +32,14 @@ By the end of this lesson you will be able to:
 Imagine a post office where every parcel passes through the same counter: someone checks the address, someone stamps it, someone writes a note if it was refused. An **interceptor** is such a counter for HTTP: one place that sees every request leaving and every answer arriving. Without it, each screen copies the same error handling, and the copies drift apart. With it, "404 means this, 429 means wait, 500 means retry later" is written once. The platform's API (`capstones/platform`) answers every error with the same JSON shape, **problem details** (RFC 9457): a `type`, a `title`, a `status`, a `detail`, a `traceId` and, for validation, a list of `errors` with a JSON Pointer to the bad field. This lesson turns that into one TypeScript type and one place of handling. The capstone client chapter "04 Problem details, 412, offline, WCAG" builds on exactly this.
 
 ## What you will build
-A new project, `task-board`, with a **mock API** you start in a second terminal (a 250-line Node script that speaks a small part of the platform contract), a hand-written `ApiClient`, three interceptors (timing log, problem parser, 429 retry), an `ApiProblem` type with a parser, a `ProblemView` component, and a page with six buttons that provoke a 200, a 404, a 422, a 429 that succeeds on retry, a 500 and a dropped connection.
+A new project, `task-board`, with a **mock API** you start in a second terminal (a Node script of about 280 lines that speaks a small part of the platform contract), a hand-written `ApiClient`, three interceptors (timing log, problem parser, 429 retry), an `ApiProblem` type with a parser, a `ProblemView` component, and a page with six buttons that provoke a 200, a 404, a 422, a 429 that succeeds on retry, a 500 and a dropped connection.
 
 ```mermaid
 flowchart LR
     C["ApiClient.get()"] --> T["timingInterceptor"]
     T --> P["problemInterceptor"]
     P --> R["retryAfterInterceptor"]
-    R --> B["fetch backend"]
+    R --> B["network (backend)"]
     B -->|"200"| R
     B -->|"429 Retry-After"| R
     R -->|"wait, send once more"| B
@@ -51,16 +50,25 @@ flowchart LR
 
 ## Before you start
 - Phase 1 done. Time: about 90 minutes (break after Step 4).
-- **New project.** In `code101/angular` run `npx --yes -p @angular/cli@22.3.0 ng new task-board --routing --style=css --ssr=false --skip-git --skip-tests --ai-config=none --package-manager=npm --defaults`, then replace the configuration files as in 101 lesson 01, step 6 (the files are listed at the end of this page). `package.json` differs from before: it has two more scripts, `mock` and `mock:auth`.
+- **New project.** Your work folder is `code101/angular`. The project `task-board` is created in Step 1 and used by lessons 04 to 06 (and 07 to 10).
+- **Tools.** Nothing new to install: Node.js 26.13.1 (also accepted: `22.x` from 22.22.3, `24.x` from 24.15.0, any `26.x`) and npm 11.20.0 as in [Angular 101 lesson 01](../../101-zero-to-hero/phase-1-first-app/01-install-node-and-first-app.md#what-to-install). Check: `node --version` prints `v26.13.1` (or an accepted version), `npm --version` prints `11.20.0` (any 11.x). Internet access is needed for the CLI and the packages.
 - Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
   course repository https://github.com/Uee03/Code101 under `source/angular/201-hero-to-super-hero/phase-2-http-and-auth/04-http-interceptors-and-problem-json/` (on that page choose **Code, Download ZIP**, or run
   `git clone https://github.com/Uee03/Code101.git`).
-- **Two terminals.** One runs `npm start` (the Angular app on 4200), the other `npm run mock` (the mock API on 8000). Keep both open.
+- **Two terminals.** One runs `npm start` (the Angular app on port 4200), the other `npm run mock` (the mock API on port 8000). In VS Code open the second with the `+` button of the terminal panel; both must be in the `task-board` folder. Keep both open while you test.
 - The mock stands in for a backend. It has no database and checks no tokens. A real backend from the platform family (Python, ASP.NET, Go or Rust) also listens on 8000 and can replace it: stop one before you start the other.
+- **If a port is busy** (the mock says `EADDRINUSE`, or `npm start` says `Port 4200 is already in use`): an older server is still running. Close its terminal or press Ctrl+C in it. To find the owner of a port (replace `8000` by the port): Windows PowerShell `Get-NetTCPConnection -LocalPort 8000 | Select-Object OwningProcess`, then `Get-Process -Id <number>`, then `Stop-Process -Id <number>`; macOS and Linux `lsof -i :8000`, then `kill <number>`.
 
 ## Steps
 
-### Step 1. Scripts and the environment
+### Step 1. Create the project, replace the configuration files, add scripts and environment
+1. **Create the project.** Open a terminal in `code101/angular` (Windows: `cd $HOME\code101\angular`; macOS, Linux: `cd ~/code101/angular`) and run as one line (a few minutes; expected: `CREATE task-board/...` lines ending with `Packages installed successfully.`):
+   ```text
+   npx --yes -p @angular/cli@22.3.0 ng new task-board --routing --style=css --ssr=false --skip-git --skip-tests --ai-config=none --package-manager=npm --defaults
+   ```
+2. **Open it.** `cd task-board`, then `code .`. Open the VS Code terminal (**Terminal, New Terminal**); it starts in `task-board`. Delete `public/favicon.ico` (Explorer: right-click, **Delete**).
+3. **Replace the generated files** with the course files: `.gitignore`, `angular.json`, `tsconfig.json`, `tsconfig.app.json`, `src/index.html`, `src/main.ts`, `src/styles.css`, `src/app/app.routes.ts` and the new file `public/favicon.svg` are shown in the block **Project files (open this block in Step 1)** at the end of this page (click the line to open it); `package.json` and `src/environments/environment.ts` are below. To replace a file: click it in the Explorer, Ctrl+A (macOS: Cmd+A), paste, Ctrl+S (Cmd+S). To create a file: right-click the parent folder, **New File**, type the path (`src/environments/environment.ts` creates the folder too). `package.json` differs from lesson 01: it has two more scripts, `mock` and `mock:auth`.
+
 **File: `package.json`**
 ```json
 {
@@ -104,8 +112,10 @@ export const environment = {
 
 The API address lives in one place. The browser uses `localhost` (not `127.0.0.1`), because later the sign-in issuer must match exactly.
 
+4. **Install the pinned packages.** In the VS Code terminal (folder `task-board`): `npm install --no-audit --no-fund`. Expected (typical): `added 2xx packages in 40s`, no red `npm error` lines (`ERESOLVE` or `ETARGET` means `package.json` was not pasted exactly). Check with `npm ls @angular/core --depth=0`: a line ending in `@angular/core@22.3.0`.
+
 ### Step 2. The mock API
-Create `server/mock-api.mjs`. You do not need to understand every line today; read the parts called out below. It implements: `GET /health`, `GET /v1/me`, teams, projects, tasks (list with cursor, create with `Idempotency-Key`, get with `ETag`, patch with `If-Match`), and the demo endpoints for this lesson. Every error answer is `application/problem+json`.
+Create the folder `server` and the file `server/mock-api.mjs` in it (Explorer: right-click the project root, **New File**, type `server/mock-api.mjs`). It is plain Node.js and needs no package. You do not need to understand every line today; read the parts called out below. It implements: `GET /health`, `GET /v1/me`, teams, projects, tasks (list with cursor, create with `Idempotency-Key`, get with `ETag`, patch with `If-Match`), and the demo endpoints for this lesson. Every error answer is `application/problem+json`.
 
 **File: `server/mock-api.mjs`**
 ```js
@@ -401,6 +411,8 @@ Read these parts:
 - `problem(...)` builds the RFC 9457 body and sets `Content-Type: application/problem+json`.
 - `/v1/demo/error/:status`, `/v1/demo/limited` (429 on odd calls, 200 on even) and `/v1/demo/drop` (closes the socket) exist only for this lesson.
 
+**Check the mock alone.** Save the file. In the VS Code terminal (folder `task-board`) run `npm run mock`. Expected: `Mock API on http://localhost:8000`. Open a second terminal (`+` button, folder `task-board`) and run `curl.exe -s http://localhost:8000/health` (Windows PowerShell; plain `curl` is another command there) or `curl -s http://localhost:8000/health` (macOS, Linux). Expected: `{"status":"ok","version":"mock","database":"up"}`. Stop the mock with Ctrl+C in its terminal; you start it again in Run it.
+
 ### Step 3. The problem type and parser
 **File: `src/app/http/problem.ts`**
 ```ts
@@ -587,7 +599,7 @@ export class ApiClient {
 **File: `src/app/app.config.ts`**
 ```ts
 import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
-import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/http';
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { provideRouter } from '@angular/router';
 
 import { routes } from './app.routes';
@@ -598,7 +610,7 @@ import { timingInterceptor } from './http/timing.interceptor';
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
-    provideHttpClient(withFetch(), withInterceptors([timingInterceptor, problemInterceptor, retryAfterInterceptor])),
+    provideHttpClient(withInterceptors([timingInterceptor, problemInterceptor, retryAfterInterceptor])),
     provideRouter(routes)
   ]
 };
@@ -795,16 +807,17 @@ export class App {}
 ```
 
 ## Run it
-Terminal 1: `npm run mock`. Terminal 2: `npm start`. Open http://localhost:4200/ and the browser console.
-
-Expected output of the mock terminal (derived from the code):
-```text
-Mock API on http://localhost:8000
-```
+1. **Start the mock.** Terminal 1, folder `task-board`: `npm run mock`. Expected (typical):
+   ```text
+   Mock API on http://localhost:8000
+   ```
+2. **Start the app.** Terminal 2 (the `+` button; folder `task-board`; check with `Get-Location` or `pwd`): `npm start`. Expected (typical): `Application bundle generation complete.` and `Local:   http://localhost:4200/`.
+3. **Open** http://localhost:4200/ and the browser console (F12, **Console** tab).
+4. When finished, press Ctrl+C in both terminals.
 
 **Predict:** for the button "Too many requests, retried once", which status does the user see, how long does it take, and how many lines does the timing interceptor log?
 
-Expected behaviour (derived by reading the code, not yet seen in a browser; times vary):
+Expected behaviour (times vary):
 1. **Health check**: `{"status":"ok","version":"mock","database":"up"}`; console `GET /health -> 200 in N ms`.
 2. **Not found (404)**: a red box "Demo error 404 (404)", "This is a demo answer with status 404." and a "Support code" with 32 hex characters.
 3. **Validation failed (422)**: the same, plus the list item "Field **title**: must be between 1 and 200 characters" (from the pointer `/title`).
@@ -814,8 +827,8 @@ Expected behaviour (derived by reading the code, not yet seen in a browser; time
 7. Stop the mock (Ctrl+C) and press **Health check**: the same "Request failed (0)" box. A stopped server and a dropped connection look the same to the browser.
 
 ## How it works
-1. `provideHttpClient(withFetch(), withInterceptors([...]))` builds a chain; each request runs through the interceptors in order.
-2. The `fetch` backend rejects only on network failure; for HTTP error statuses Angular wraps the answer in an `HttpErrorResponse` and `HttpClient` emits it as an error. The problem interceptor reads its headers and body.
+1. `provideHttpClient(withInterceptors([...]))` builds a chain; each request runs through the interceptors in order.
+2. A request that gets no answer at all (network failure) and an HTTP error status both arrive as an `HttpErrorResponse`; `HttpClient` emits it as an error (status `0` when there was no answer). The problem interceptor reads its headers and body.
 3. `application/problem+json` is JSON with a standard vocabulary, so clients can handle all errors the same way. `errors[].pointer` (RFC 6901 JSON Pointer) names the bad field.
 4. The retry rule is deliberately narrow: only GET (it is safe and idempotent), only 429, only once. Anything wider (retry on 500, retry POST) risks repeating a payment or hammering a struggling server.
 
@@ -826,7 +839,7 @@ Expected behaviour (derived by reading the code, not yet seen in a browser; time
 **Misconception:** "the interceptor gets the response body as an object for errors too." It does for JSON error bodies, but the content type must be checked: a proxy may answer with HTML.
 
 ## Try it
-Starter file: `exercise/starter/src/app/http/accept.interceptor.ts`.
+Starter file: `exercise/starter/src/app/http/accept.interceptor.ts`. Before you begin, copy that file from the downloaded pack to the same path in `task-board` (it is a new file there) and keep both servers running.
 1. **Guided:** write `acceptInterceptor` (TODO 1): for API addresses, clone the request with `Accept: application/json, application/problem+json`, then register it first in `app.config.ts` (TODO 2). Predict the effect on the browser's request headers (look at the Network tab).
 2. **Change:** make `retryAfterInterceptor` also retry once for **503** (`Retry-After` allowed), but still only for GET. What risks does a 503 retry add compared with 429?
 3. **Stretch (optional):** add a global "offline" banner: when `problemInterceptor` sees status 0, set a signal in a `Connectivity` service. Where should the signal live, and who resets it?
@@ -861,7 +874,7 @@ In `app.config.ts`: `withInterceptors([acceptInterceptor, timingInterceptor, pro
 |---|---|---|
 | Browser console: typical message `has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header` | The page origin is not `http://localhost:4200`, or the mock is not running | Use `localhost:4200`; start `npm run mock` |
 | Every button shows "Request failed (0)" | The mock is not running or a different program owns port 8000 | Start the mock; stop other servers on 8000 |
-| Typical message: `EADDRINUSE` in the mock terminal | Port 8000 is taken (a backend, an older mock) | Stop that process first |
+| Typical message: `EADDRINUSE` in the mock terminal | Port 8000 is taken (a backend, an older mock) | Find and stop the owner (see "If a port is busy" in Before you start) |
 | Errors arrive as `HttpErrorResponse`, not `ApiProblem` | `problemInterceptor` is not registered, or the URL is not under `apiBaseUrl` | Check `app.config.ts` and `environment.ts` |
 | The retry runs forever | The retry was written inside the pipe of the second request | Keep the second `next(request)` outside `catchError` |
 | Typical message: `NG0201: No provider found for HttpClient` | `provideHttpClient` is missing | Add it to `app.config.ts` |
@@ -883,7 +896,7 @@ Handle HTTP concerns once, in interceptors that check the target address, and gi
 05. A typed API client from OpenAPI: stop hand-writing calls; generate typed functions from the contract with ng-openapi-gen.
 
 <details>
-<summary>Files that did not change in this lesson (listed so this page is complete)</summary>
+<summary>Project files (open this block in Step 1)</summary>
 
 **File: `.gitignore`**
 

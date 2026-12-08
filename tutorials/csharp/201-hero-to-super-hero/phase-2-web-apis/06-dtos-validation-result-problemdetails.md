@@ -8,14 +8,13 @@ title: "DTOs, validation, the Result pattern and ProblemDetails"
 time: "70-80 min"
 prerequisites: [201.2.05]
 versions: { dotnet_sdk: "11.0.100 (latestPatch in 11.0.1xx)", target_framework: "net11.0", FluentValidation.DependencyInjectionExtensions: "12.2.0" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, .NET SDK 11.0.100
 source: source/csharp/201-hero-to-super-hero/phase-2-web-apis/06-dtos-validation-result-problemdetails/
 assets: []
 ---
 
 # 06. DTOs, validation, the Result pattern and ProblemDetails
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -57,7 +56,13 @@ flowchart TD
 
 ## Before you start
 - **Prerequisites:** [C# 201 lesson 05, first ASP.NET Core API](05-first-aspnet-core-api.md).
-- Tools: .NET SDK **11.0.100**, the editor, and `curl` as in [lesson 05](05-first-aspnet-core-api.md) (`curl.exe` in Windows PowerShell). One NuGet package is downloaded: FluentValidation.
+- Tools from [C# 101 lesson 01](../../101-zero-to-hero/phase-1-foundations/01-hello-csharp.md) and [lesson 05](05-first-aspnet-core-api.md): .NET SDK **11.0.100** (or a later 11.0.1xx patch; check `dotnet --version`), VS Code, and `curl` (`curl.exe` in Windows PowerShell; check `curl.exe --version`). New in this lesson:
+
+| New package | Version | Why | Install | Check |
+|---|---|---|---|---|
+| NuGet package `FluentValidation.DependencyInjectionExtensions` | 12.2.0 | request validation rules plus the helper that registers validators | none by hand: `dotnet run` restores it from the `PackageReference` in `NotesApi.csproj` (internet access needed once) | after the first run: `dotnet list package` in `lesson06` shows `FluentValidation.DependencyInjectionExtensions ... 12.2.0` |
+
+- Port used: 5061. If it is busy, stop the other program or change the port in `--urls`.
 - Time: 70-80 min including the exercise.
 - Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
   course repository https://github.com/Uee03/Code101 under `source/csharp/201-hero-to-super-hero/phase-2-web-apis/06-dtos-validation-result-problemdetails/` (on that page choose **Code, Download ZIP**, or run
@@ -65,16 +70,16 @@ flowchart TD
 
 ## Steps
 ### Step 1. Make the folder, the pin and the project file
-**Folder: any folder (terminal)**
+**Windows (PowerShell), any folder**
 ```powershell
 New-Item -ItemType Directory -Force "$HOME/code101/csharp201/lesson06" | Out-Null
 Set-Location "$HOME/code101/csharp201/lesson06"
 ```
-**Folder: any folder (terminal)**
+**macOS and Linux (bash or zsh), any folder**
 ```bash
 mkdir -p ~/code101/csharp201/lesson06 && cd ~/code101/csharp201/lesson06
 ```
-Create `global.json` (identical to [lesson 05, Step 1](05-first-aspnet-core-api.md#step-1-make-the-lesson-folder-and-the-sdk-pin)) and the project file. The only new line is the `PackageReference`: `FluentValidation.DependencyInjectionExtensions` brings FluentValidation itself plus the helper that registers validators in dependency injection.
+Expected result: no printed text. Open the folder in VS Code (`code .`) and create `global.json` (identical to [lesson 05, Step 1](05-first-aspnet-core-api.md#step-1-make-the-lesson-folder-and-the-sdk-pin)) and the project file. The only new line is the `PackageReference`: `FluentValidation.DependencyInjectionExtensions` brings FluentValidation itself plus the helper that registers validators in dependency injection.
 
 **File: `global.json`**
 ```json
@@ -361,6 +366,7 @@ app.Run();
 ```
 
 ### Step 10. Two request files
+Create both in `lesson06`, beside `Program.cs`; the `curl` commands send them.
 **File: `good.json`**
 ```json
 {"title":"Buy milk","body":"2 litres"}
@@ -371,13 +377,13 @@ app.Run();
 ```
 
 ## Run it
-**Folder: `~/code101/csharp201/lesson06` (terminal 1)**
-```powershell
+**Folder: `lesson06`, terminal 1 (Windows PowerShell, macOS or Linux)**
+```text
 dotnet run --project . --urls http://localhost:5061
 ```
-Before you send anything, **predict** the status code for each of the five requests below. Then, in a second terminal in the same folder (use `curl` instead of `curl.exe` on macOS and Linux), run them in this order. (Without a launch profile `dotnet run` uses the *Production* environment, which is what we want for the last request.)
+Expected: the console shows `Now listening on: http://localhost:5061`. Before you send anything, **predict** the status code for each of the five requests below. Then open a second terminal, go to `lesson06` and run them in this order. (Without a launch profile `dotnet run` uses the *Production* environment, which is what we want for the last request.)
 
-**Folder: `~/code101/csharp201/lesson06` (terminal 2)**
+**Windows (PowerShell), folder `lesson06`, terminal 2**
 ```powershell
 curl.exe -s -H "Content-Type: application/json" -d "@good.json" http://localhost:5061/notes
 curl.exe -s -H "Content-Type: application/json" -d "@good.json" http://localhost:5061/notes
@@ -385,7 +391,9 @@ curl.exe -s -H "Content-Type: application/json" -d "@bad.json" http://localhost:
 curl.exe -s http://localhost:5061/notes/42
 curl.exe -s http://localhost:5061/boom
 ```
-Expected output, in order (not yet run; the `type` URL and a `traceId` member may differ or be added, so `...` stands for them):
+**macOS and Linux, folder `lesson06`, terminal 2**: the same five commands with `curl` instead of `curl.exe`.
+
+Expected output, in order (the `type` URL and a `traceId` member may differ or be added; `...` stands for them):
 ```text
 {"id":1,"title":"Buy milk","body":"2 litres"}
 {"type":"...","title":"Conflict","status":409,"detail":"A note titled 'Buy milk' already exists.","code":"note.duplicate_title"...}
@@ -418,11 +426,25 @@ In FastEndpoints (lesson 05) the validator is a class that inherits `Validator<T
 ## Try it
 The domain keeps growing. You will add the two helper methods that make `Result<T>` pleasant to use, in a tiny console project (no web server needed).
 
-1. **Guided.** Copy the starter folder below to `exercise06` (a console project with its own `Result.cs`). Implement `Map<TOut>`: when the result failed, return a failed `Result<TOut>` with the same error; otherwise return an `Ok` with the converted value.
+1. **Guided.** Make the console project `exercise06` outside `lesson06` (a project folder inside `lesson06` would be compiled into the web project). It needs `global.json`, `Lesson.csproj` (the console file from lesson 01) and `Result.cs` (from this lesson):
+
+   **Windows (PowerShell), folder `lesson06`**
+   ```powershell
+   New-Item -ItemType Directory -Force "$HOME/code101/csharp201/exercise06" | Out-Null
+   Copy-Item global.json, Result.cs "$HOME/code101/csharp201/exercise06"
+   Copy-Item "$HOME/code101/csharp201/lesson01/Lesson.csproj" "$HOME/code101/csharp201/exercise06"
+   Set-Location "$HOME/code101/csharp201/exercise06"
+   ```
+   **macOS and Linux, folder `lesson06`**
+   ```bash
+   mkdir -p ~/code101/csharp201/exercise06
+   cp global.json Result.cs ~/code101/csharp201/exercise06
+   cp ~/code101/csharp201/lesson01/Lesson.csproj ~/code101/csharp201/exercise06
+   cd ~/code101/csharp201/exercise06
+   ```
+   Add the two methods of the starter below at the end of the `Result<T>` class in `exercise06/Result.cs` (before its last `}`), create `exercise06/Program.cs`, and implement `Map<TOut>`: when the result failed, return a failed `Result<TOut>` with the same error; otherwise return an `Ok` with the converted value. Run with `dotnet run --project . --nologo` in `exercise06`.
 2. **Change.** Implement `Match<TOut>`: call `onOk` with the value on success or `onError` with the error on failure. The starter `Program.cs` already uses it.
 3. **Stretch (no single answer).** Write `Bind<TOut>(Func<T, Result<TOut>> next)` so two fallible steps chain without nested `if`s. Where would you use it in `CreateNote`? Does it make the endpoint easier or harder to read for your team?
-
-To create the starter yourself: make `exercise06` as in Step 1, copy `global.json`, create `Lesson.csproj` (the console project from [lesson 01, Step 2](../phase-1-core-skills/01-interfaces-inheritance-polymorphism.md#step-2-add-the-sdk-pin-and-the-project-file)), copy `Result.cs` from this lesson and add the two methods below inside the class.
 
 **File: `exercise06/Result.cs` (starter: add these two methods at the end of the class)**
 ```csharp
@@ -478,7 +500,7 @@ Check `IsSuccess` once, then use `Value` or `Error`; the `MemberNotNullWhen` att
         return onOk(Value);
     }
 ```
-Expected output (not yet run):
+Expected output:
 ```text
 Value is 40
 number.missing

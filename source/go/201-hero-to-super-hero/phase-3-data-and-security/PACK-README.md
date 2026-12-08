@@ -23,14 +23,14 @@ These modules use libraries (`pgx` in lesson 08, `golang-jwt` in lesson 09). `go
 ## How to run
 
 1. Install Go 1.22.0 or newer, `curl` (in Windows PowerShell type `curl.exe`) and, for lesson 08, Docker with Compose v2 (the Docker engine must be running).
-2. Unzip the pack and open a terminal **in one lesson's `code` folder**.
+2. Unzip `packs/go.zip` (this pack is the folder `go/201-hero-to-super-hero/phase-3-data-and-security/` inside it, or the same folder in the repository) and open a terminal **in one lesson's `code` folder**.
 3. Lesson 08:
    ```text
    cp .env.example .env          (PowerShell: Copy-Item .env.example .env)
    docker compose up -d --wait
    go mod tidy
    ```
-   Set `DATABASE_URL` as the lesson shows, then `go run .` and `go test ./...`. Stop with `docker compose down` (add `-v` to delete the data).
+   Set `DATABASE_URL` as the lesson shows, then `go run .` and `go test ./...`. Clean up with `docker compose down -v --remove-orphans` (removes the container, the network and the data).
 4. Lesson 09: set `AUTH_SECRET` (at least 32 characters; the lesson gives a development value), then `go mod tidy`, `go test ./...` and `go run .`.
 
 ## Needs
@@ -39,4 +39,4 @@ Go 1.22.0 or newer; internet access for `go mod tidy`; Docker with Compose v2 an
 
 ## Status
 
-Written by reading the code and the official documentation; **not yet run**. The lessons say so at the top. Level 201 ends with `phase-4-quality-and-ship`.
+The code in this pack was run on Windows 11 with Go 1.27.4 (2026-12-06; the date is in each lesson's front matter). Level 201 ends with `phase-4-quality-and-ship`.

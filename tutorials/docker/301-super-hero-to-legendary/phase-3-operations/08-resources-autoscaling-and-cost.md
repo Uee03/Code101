@@ -7,15 +7,14 @@ lesson: 08
 title: Resource management, autoscaling concepts and cost
 time: 100 min
 prerequisites: ["docker 301 lessons 05 to 07", "docker 201 lessons 05, 07"]
-versions: { docker: "29.9.3 (inherited authoring baseline, not re-checked)", compose: "5.7.0 (inherited)", kubernetes: "client and cluster versions not pinned: use the current stable release", metrics_server: "v0.9.1 (latest release found on 2026-11-23, a lookup)", python_image: "3.13-slim", python: "3.13" }
-verified: not yet run
+versions: { docker: "29.9.3 (inherited authoring baseline, not re-checked)", compose: "5.7.0 (inherited)", kubernetes: "cluster v1.37.0 (kind v0.33.0 default node image); kubectl v1.37.3", kind: "v0.33.0", metrics_server: "v0.9.1", python_image: "3.13-slim", python: "3.13" }
+verified: 2026-12-06 on Windows 11, Docker 29.9.3
 source: source/docker/301-super-hero-to-legendary/phase-3-operations/08-resources-autoscaling-and-cost/
 assets: []
 ---
 
 # 08. Resource management, autoscaling concepts and cost
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 - Explain requests and limits, what happens when a container reaches each, and the three Kubernetes quality-of-service classes.
@@ -36,7 +35,16 @@ Two small Compose experiments (a program that eats memory until the kernel kills
 
 ## Before you start
 - **Prerequisites:** Docker 301 lessons [05, from Compose to Kubernetes](../phase-2-registries-and-orchestration/05-from-compose-to-kubernetes.md) to [07, observability for containers](07-observability-for-containers.md); Docker 201 lessons [05, Compose profiles](../../201-hero-to-super-hero/phase-2-compose-in-depth/05-profiles-overrides-extensions.md) and [07, networking and limits](../../201-hero-to-super-hero/phase-2-compose-in-depth/07-networking-and-limits.md).
-- Docker running. For Steps 5 to 8 also `kubectl` and `kind` (lesson 05). Python 3.13 is optional (a container route exists).
+- **Tools for this lesson** (nothing new to install beyond lesson 05's tools):
+
+| Tool | Version | Why | Install | Check (new terminal) | Expected output |
+|---|---|---|---|---|---|
+| Docker Engine / Docker Desktop with Compose | 29.9.3 and Compose v5.7.0 (newer 29.x / v5.x work) | Steps 2 to 4 (limits) and the `kind` cluster | [Docker 101 lesson 01](../../101-zero-to-hero/phase-1-containers/01-what-is-a-container.md), Steps 2 to 5 | `docker --version` then `docker compose version` | `Docker version 29.9.3, build ...` then `Docker Compose version v5.7.0` (or newer) |
+| kubectl and kind (Steps 5 to 9) | kubectl v1.37.3, kind v0.33.0 | Cluster, quota, autoscaler | [Lesson 05](../phase-2-registries-and-orchestration/05-from-compose-to-kubernetes.md), Step 2 | `kubectl version --client` and `kind version` | `Client Version: v1.37.3` and `kind v0.33.0 go... <os>/<arch>` |
+| metrics-server (a cluster add-on, installed by Step 7) | v0.9.1 | Gives the autoscaler CPU readings | Step 7 | `kubectl --context kind-code101 -n kube-system get deployment metrics-server` | `metrics-server   1/1 ...` (after Step 7) |
+| Python | 3.13 | Runs `cost_model.py` (Step 8) | [Lesson 01](../phase-1-secure-supply-chain/01-threat-model-for-containers.md), Before you start | Windows: `python --version`; macOS/Linux: `python3 --version` | `Python 3.13.x` |
+
+- Docker running (Docker Desktop shows the engine as running; on Linux `sudo systemctl status docker` says `active (running)`). Steps 2 to 4 need only Docker.
 - Time: 100 minutes. Two sittings: stop after Step 4 (Docker-level limits), do the cluster steps later.
 - Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
   course repository https://github.com/Uee03/Code101 under `source/docker/301-super-hero-to-legendary/phase-3-operations/08-resources-autoscaling-and-cost/` (on that page choose **Code, Download ZIP**, or run
@@ -155,13 +163,13 @@ Line by line:
 ```bash
 docker compose --profile memory up --exit-code-from memhog
 ```
-Expected output shape (not yet run): lines `memhog-1  | allocated 10 MiB`, `allocated 20 MiB` and so on, then the output stops and Compose reports that the container exited with code 137 (typical wording: `memhog-1 exited with code 137`). The last number printed depends on how much memory the Python interpreter itself used; it will be **below 64**. This lesson does not predict it. Now ask Docker why it stopped:
+Expected output shape (typical): lines `memhog-1  | allocated 10 MiB`, `allocated 20 MiB`, `allocated 30 MiB` (one line per 10 MiB step), then the output stops and Compose reports that the container exited with code 137 (typical wording: `memhog-1 exited with code 137`). The last number printed depends on how much memory the Python interpreter itself used; it will be **below 64**. This lesson does not predict it. Now ask Docker why it stopped:
 
 **Terminal (any OS; folder: `code`)**
 ```bash
 docker inspect --format "{{.State.OOMKilled}} {{.State.ExitCode}}" code101-resources-memhog-1
 ```
-Expected output (not yet run):
+Expected output (typical):
 ```text
 true 137
 ```
@@ -178,13 +186,13 @@ docker compose --profile memory down
 docker compose --profile cpu up -d
 docker stats --no-stream code101-resources-cpuburn-1
 ```
-Expected result (not yet run): a table with the columns `CONTAINER ID`, `NAME`, `CPU %`, `MEM USAGE / LIMIT` and others. For a container that keeps one thread busy under a limit of 0.5 CPU, `CPU %` should be near 50 (Docker reports it relative to one CPU), and the memory limit column shows 64MiB. The exact value fluctuates; do not expect precisely 50.0. Wait 60 seconds, then read the result:
+Expected result (typical): a table with the columns `CONTAINER ID`, `NAME`, `CPU %`, `MEM USAGE / LIMIT` and others. For a container that keeps one thread busy under a limit of 0.5 CPU, `CPU %` should be near 50 (Docker reports it relative to one CPU), and the memory limit column shows 64MiB. The exact value fluctuates; do not expect precisely 50.0. Wait 60 seconds, then read the result:
 
 **Terminal (any OS; folder: `code`)**
 ```bash
 docker compose --profile cpu logs cpuburn
 ```
-Expected output (not yet run): one line like `cpuburn-1  | iterations in 60 seconds: <a number>`. **Write the number down.** Now change `cpus: 0.5` to `cpus: 1.0` in `docker-compose.yml`, run `docker compose --profile cpu down`, repeat the two commands and compare the two numbers. If your machine has a free core, the second should be larger. By how much is something you measure, not guess; this is the point: a limit costs throughput, and you can measure the price. Clean up:
+Expected output (typical): one line like `cpuburn-1  | iterations in 60 seconds: <a number>`. **Write the number down.** Now change `cpus: 0.5` to `cpus: 1.0` in `docker-compose.yml`, run `docker compose --profile cpu down`, repeat the two commands and compare the two numbers. If your machine has a free core, the second should be larger. By how much is something you measure, not guess; this is the point: a limit costs throughput, and you can measure the price. Clean up:
 
 **Terminal (any OS; folder: `code`)**
 ```bash
@@ -192,7 +200,14 @@ docker compose --profile cpu down
 ```
 
 ### Step 5. A namespace with a quota and default limits (Kubernetes)
-Create the cluster first: `kind create cluster --name code101` (lesson 05).
+Create the cluster first (kubectl and kind are installed as in lesson 05, Step 2). The node image is pinned by digest, as in lesson 05, Step 5:
+
+**Terminal (any OS; folder: `code`)**
+```bash
+kind create cluster --name code101 --image kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5
+kubectl config current-context
+```
+Expected result: progress lines from `kind`, then `kind-code101`. If it prints another name, run `kubectl config use-context kind-code101`; every command below passes `--context kind-code101` anyway.
 
 **File: `k8s/00-namespace.yaml`**
 ```yaml
@@ -353,14 +368,14 @@ This downloads a manifest from the internet and applies it to your cluster. That
 kubectl --context kind-code101 -n kube-system patch deployment metrics-server --type=json --patch-file metrics-server-kind-patch.json
 kubectl --context kind-code101 -n kube-system rollout status deployment/metrics-server
 ```
-Expected output (not yet run): `deployment.apps/metrics-server patched`, then a final line `deployment "metrics-server" successfully rolled out`. Metrics appear about a minute after the pod is Ready. Now apply the lab:
+Expected output (typical): `deployment.apps/metrics-server patched`, then a final line `deployment "metrics-server" successfully rolled out`. Metrics appear about a minute after the pod is Ready. Now apply the lab:
 
 **Terminal (any OS; folder: `code`)**
 ```bash
 kubectl --context kind-code101 apply -f k8s/
 kubectl --context kind-code101 -n code101-scale get hpa
 ```
-Expected output of the second command (typical; not yet run; `TARGETS` shows `<unknown>/50%` until metrics-server has data, then a small percentage):
+Expected output of the second command (typical; `TARGETS` shows `<unknown>/50%` until metrics-server has data; then a small percentage):
 ```text
 NAME         REFERENCE               TARGETS         MINPODS   MAXPODS   REPLICAS   AGE
 php-apache   Deployment/php-apache   <unknown>/50%   1         10        1          10s
@@ -383,7 +398,7 @@ kubectl --context kind-code101 -n code101-scale get hpa php-apache --watch
 ```bash
 kubectl --context kind-code101 -n code101-scale describe quota compute-quota
 ```
-Expected output shape (not yet run): a table with `Resource`, `Used` and `Hard` columns for `limits.memory`, `pods`, `requests.cpu` and `requests.memory`.
+Expected output shape (typical): a table with `Resource`, `Used` and `Hard` columns for `limits.memory`, `pods`, `requests.cpu` and `requests.memory`.
 
 ### Step 8. The cost model
 Autoscaling decides how many pods exist; **requests** decide how much each one reserves, and reserved capacity is what you pay for. This model makes slack visible.
@@ -460,7 +475,7 @@ How it works:
 ```powershell
 python cost_model.py cost-inputs.json
 ```
-macOS/Linux: `python3 cost_model.py cost-inputs.json`. Expected output (derived by hand from the numbers above; not yet run):
+macOS/Linux: `python3 cost_model.py cost-inputs.json`. Expected output (typical):
 ```text
 Node: 116.80 per month; 14.60 per vCPU, 3.65 per GiB
 api      requested 21.90 used 9.49 slack 56.7%
@@ -471,12 +486,14 @@ Requests fill 75.0% of the node's CPU and 37.5% of its memory
 Read it: the worker reserves four times its measured use of CPU and twice its memory. The CPU fill is 75 percent but memory fill only 37.5 percent: this node type is **CPU-bound for scheduling and memory-rich**, so a node type with a different CPU-to-memory ratio would host the same pods more cheaply. The model is deliberately crude: it ignores system overhead per node, discounts, storage and network, and it prices requests, not the nodes you actually run (with autoscaling you pay per node, and nodes are bought in whole units). Use it to find candidates for right-sizing, and take real prices from your provider.
 
 ### Step 9. Clean up
-**Terminal (any OS)**
+In Terminal 1 and Terminal 2 stop anything still running with Ctrl+C, then:
+
+**Terminal (any OS; folder: `code`)**
 ```bash
 kind delete cluster --name code101
-docker compose --profile memory --profile cpu down -v
+docker compose --profile memory --profile cpu down -v --remove-orphans
 ```
-Deleting the cluster removes the quota, autoscaler and metrics-server with it. Remove the `python:3.13-slim` and `busybox` images from your cache if you need the space.
+Deleting the cluster removes the quota, autoscaler and metrics-server with it. Remove the `python:3.13-slim` and `busybox:1.37` images from your cache if you need the space (`docker image rm python:3.13-slim busybox:1.37`); Docker refuses to remove an image that a container still uses, and says so.
 
 ## How it works
 Two control loops are at work. The kernel enforces **limits** immediately and locally: a cgroup counts a container's memory and CPU time and either throttles or kills. The **HorizontalPodAutoscaler** is a slow loop in the control plane: every 15 seconds by default it reads the Metrics API, applies the formula to the average utilisation, applies the `behavior` rules and writes a new `replicas` value to the Deployment, whose controller then creates pods, which the scheduler places by **requests**, which the cluster autoscaler may answer by adding nodes. Each hop adds delay: metrics lag, pod scheduling, image pull, start-up and readiness warm-up. A sudden spike reaches users before new capacity does.
@@ -528,7 +545,22 @@ Misconceptions to correct. First, "limits make scheduling decisions": requests d
 - [ ] The scale-up delay was measured and fits the traffic pattern.
 
 ## Try it
-Work in a folder `exercise` and use `cost_model.py` from `code`. Copy the starter input:
+Create a folder `exercise` next to `code` (both inside `lesson08`) and save the starter input there (or copy `exercise/starter/cost-inputs.json` from the source pack). `cost_model.py` stays in `code`.
+
+**Terminal (PowerShell; folder: `code`)**
+```powershell
+Set-Location ..
+New-Item -ItemType Directory -Force exercise | Out-Null
+Set-Location exercise
+```
+
+**Terminal (macOS/Linux; folder: `code`)**
+```bash
+cd ..
+mkdir -p exercise
+cd exercise
+```
+Expected result: no output; the prompt is inside `exercise`. Starter input:
 
 **File: `exercise/cost-inputs.json` (starter)**
 ```json
@@ -542,13 +574,13 @@ Work in a folder `exercise` and use `cost_model.py` from `code`. Copy the starte
   ]
 }
 ```
-1. **Guided:** predict the `web` slack, then run `python ../code/cost_model.py cost-inputs.json` (from `exercise`; adjust the path to where you saved `cost_model.py`). Then lower only `cpu_request_m` to `300` (still above the 250 millicores of p95 use) and predict the new total and slack before running again.
+1. **Guided:** predict the `web` slack, then run `python ../code/cost_model.py cost-inputs.json` from `exercise` (macOS/Linux: `python3`). Then lower only `cpu_request_m` to `300` (still above the 250 millicores of p95 use) and predict the new total and slack before running again.
 2. **Change:** set `hours_per_month` to 365 (a node that runs half the month). **Predict** which printed numbers change and which do not, then run it and check. (Do not predict the exact digits.)
 3. **Stretch (no single answer):** `web` now uses 250 millicores at p95 but 450 at its daily peak for ten minutes. Argue for a CPU request and say what an HPA with a 50 percent target would do at the peak. Name the measurement that decides it.
 
 <details><summary>Solution</summary>
 
-The starter prints (derived by hand; not yet run):
+The starter prints (derived by hand):
 ```text
 Node: 116.80 per month; 14.60 per vCPU, 3.65 per GiB
 web      requested 21.90 used 10.95 slack 50.0%

@@ -42,15 +42,16 @@ A building has a front door for visitors and a service entrance for staff. Supab
 Expected end state (expected output, not yet run): `inspect_token.py --user bob` ends with `all parity checks passed`, and `supabase test db` prints `Result: PASS` for two files.
 
 ## Before you start
-- Chapter 01 done, or unzip `backend-supabase-phase-2-auth-and-rls.zip` and open `02-auth-and-rls/code`.
+- Chapter 01 done (folder `tasksteams-supabase` with migrations 0100 and 0200, the seed and `01_schema.test.sql`), or unzip `packs/backend-supabase.zip` and open `backend-supabase/phase-2-auth-and-rls/02-auth-and-rls/code` (README, "Get the code").
 - The stack from chapter 01 stopped (`supabase stop`): you change `config.toml`.
-- Python 3.10+ and the Supabase CLI on the PATH (the scripts call `supabase status` and `supabase gen signing-key`).
+- Tools, checked in a terminal: `supabase --version` prints `3.5.0`; `python --version` prints `Python 3.10` or newer (Windows: `py --version`); `docker compose version` prints `Docker Compose version v2...` with Docker Desktop running. The scripts call `supabase status` and `supabase gen signing-key`, so the CLI must be on the `PATH`.
 - Time: 120 minutes. Two sittings: stop after Step 4 (the SQL), continue with the scripts.
-- Source pack (optional): every new file is shown in full in this lesson. The finished code, the exercise starter and the solution are in the course repository https://github.com/Uee03/Code101 under `capstones/backend-supabase/source/phase-2-auth-and-rls/02-auth-and-rls/` (on that page choose **Code, Download ZIP**, or run `git clone https://github.com/Uee03/Code101.git`). Files unchanged from chapter 01 are not repeated: `.gitignore`, both migrations 0100 and 0200 and the test `01_schema.test.sql`.
+- Source pack (optional): every new file is shown in full in this lesson. The finished code, the exercise starter and the solution are in your clone under `capstones/backend-supabase/source/phase-2-auth-and-rls/02-auth-and-rls/`. Files unchanged from chapter 01 are not repeated: `.gitignore`, both migrations 0100 and 0200 and the test `01_schema.test.sql`.
+- **Tool:** Docker Desktop running in Linux-container mode. Check it with `docker compose version`.
 
 ## Steps
 ### Step 1. Auth settings in `config.toml`
-Replace your `supabase/config.toml` with this file (the first part is chapter 01's, the `[auth]` blocks are new).
+Open `supabase/config.toml`, select **all** its text and replace it with this file (the first part is chapter 01's, the `[auth]` blocks are new).
 
 **File: `supabase/config.toml`**
 ```toml
@@ -127,7 +128,13 @@ The new keys:
 - `enable_signup = false`: nobody can register. Users are created by the admin API. (Admin-created users still work.)
 - `enable_refresh_token_rotation`: every refresh gives a new refresh token and invalidates the old one; `refresh_token_reuse_interval = 10` tolerates a double request within 10 seconds.
 - `minimum_password_length = 8`: the fixture passwords (`alice-local-fake`) are longer.
-- `[auth.hook.custom_access_token]`: run the Postgres function `public.custom_access_token_hook` before each token is issued. The form is `pg-functions://<database>/<schema>/<function>`. (If the CLI rejects the URI, compare with the [auth hooks page](https://supabase.com/docs/guides/auth/auth-hooks) and tell us.)
+- `[auth.hook.custom_access_token]`: run the Postgres function `public.custom_access_token_hook` before each token is issued. The form is `pg-functions://<database>/<schema>/<function>`. (If the CLI rejects the URI, compare with the [auth hooks page](https://supabase.com/docs/guides/auth/auth-hooks).)
+
+Do not start the stack yet: `signing_keys.json` does not exist (Step 6 creates it). Check the file now:
+```bash
+supabase config validate
+```
+Expected: no problem reported, exit code `0` (typical). The key file itself is needed when the stack starts (Step 6).
 
 ### Step 2. Row level security and exposure (migration 0300)
 **What RLS is.** A table with `ENABLE ROW LEVEL SECURITY` shows each role only the rows that a **policy** allows; with no policy for a role, that role sees nothing. The table owner (`postgres`) is not affected. A `GRANT` is the first lock (can the role touch the table at all?), a policy is the second (which rows?).
@@ -334,7 +341,17 @@ rollback;
 - The `Secret Team` row is inserted **before** the role switch (as owner), so bob can only see it if a policy lets him.
 
 ### Step 5. The scripts
-All scripts use the standard library only.
+All scripts use the standard library only. They live in a new folder `scripts` in the project root; create it first (folder `tasksteams-supabase`):
+
+**PowerShell**
+```powershell
+New-Item -ItemType Directory -Force -Path scripts | Out-Null
+```
+**bash**
+```bash
+mkdir -p scripts
+```
+Create the four `.py` files below in `scripts/` and `.env.example` in the project root (next to `.gitignore`), each with exactly the text shown.
 
 **File: `scripts/supabase_env.py`**
 ```python
@@ -386,7 +403,7 @@ def need(name):
         raise SystemExit(f"{name} is not set: put it in .env or start the stack (supabase start)")
     return value
 ```
-`load()` first reads `.env` (if you made one from `.env.example`), then asks the CLI for the rest: `supabase status -o env` prints `API_URL="..."`, `PUBLISHABLE_KEY="..."`, `SECRET_KEY="..."` and so on, one per line. You never paste a secret into a file.
+`load()` first reads `.env` (if you made one from `.env.example`), then asks the CLI for the rest: `supabase status -o env` prints `API_URL="..."`, `PUBLISHABLE_KEY="..."`, `SECRET_KEY="..."`, `SERVICE_ROLE_KEY="..."` and `DB_URL="..."`, one per line. You never paste a secret into a file.
 
 **File: `.env.example`**
 ```text
@@ -401,7 +418,7 @@ SMOKE_ALICE_PASSWORD=alice-local-fake
 SMOKE_BOB_PASSWORD=bob-local-fake
 SMOKE_CAROL_PASSWORD=carol-local-fake
 ```
-You do not need a `.env` for this capstone; copy this file to `.env` only to override a value. The keys are left empty on purpose: the CLI supplies them. The passwords are the fake ones of the Keycloak realm.
+You do not need a `.env` for this capstone; copy this file to `.env` only to override a value (PowerShell: `Copy-Item .env.example .env`; bash: `cp .env.example .env`). The keys are left empty on purpose: the CLI supplies them through `supabase status -o env`. The passwords are the fake ones of the Keycloak realm. Line by line: `API_URL` is the gateway, `DB_URL` the local database, `TOKEN_ISSUER` the exact `iss` the scripts expect (same as `jwt_issuer` in `config.toml`), `BASE_URL` the proxy of chapter 03 (the contract's address), `SMOKE_*_PASSWORD` the passwords the scripts use to sign alice, bob and carol in. Change none of them.
 
 **File: `scripts/make_signing_key.py`**
 ```python
@@ -629,7 +646,9 @@ supabase start
 supabase db reset
 python scripts/create_fixture_users.py
 ```
-(Windows: `py` instead of `python` if `python` opens the Microsoft Store.) Why each: the key file must exist before `start`; `stop` and `start` make the CLI re-read `config.toml`; `db reset` applies the new migrations 0300 and 0400 and the seed to the database (an existing database does not pick up new migrations by itself; `supabase migration up` would also work but would not re-seed); `create_fixture_users.py` is needed after every reset because a reset empties Auth.
+(Windows: `py` instead of `python` if `python` opens the Microsoft Store.) Why each: the key file must exist before `start`; `stop` and `start` make the CLI re-read `config.toml` (if the stack from chapter 01 is already stopped, `supabase stop` only reports that nothing is running); `db reset` applies the new migrations 0300 and 0400 and the seed to the database (an existing database does not pick up new migrations by itself; `supabase migration up` would also work but would not re-seed); `create_fixture_users.py` is needed after every reset because a reset empties Auth.
+
+What you see: `supabase start` ends with `Started supabase local development setup.` and the tables of chapter 01 Step 6; `supabase db reset` prints one line per migration and for the seed it applies (the exact wording differs between CLI versions) and returns without an error. Keys that appear in `supabase status`: `Publishable` and `Secret` (see the README, "What `supabase status` shows"). If `supabase start` stops with an error that names `signing_keys.json`, the first command did not create it: run it again and check that `supabase\signing_keys.json` exists.
 
 Expected output (not yet run):
 ```text
@@ -683,20 +702,33 @@ Result: PASS
 ```
 (23 tests in the first file and 16 in the second.)
 
-Now try the Data API by hand. Get the publishable key with `supabase status -o env` (the value of `PUBLISHABLE_KEY`).
+Now try the Data API by hand. First run the token block of the [README, "Get a token and call the API by hand"](../../README.md#get-a-token-and-call-the-api-by-hand): it sets `$KEY` (the publishable key from `supabase status -o env`, the value of `PUBLISHABLE_KEY`) and `$TOKEN` (bob's token). In the commands below `$KEY` and `$TOKEN` are those values; in bash write `$KEY` and `$TOKEN` too.
 
 **1. Anonymous.**
+
+PowerShell:
+```powershell
+curl.exe -s -i http://127.0.0.1:54321/rest/v1/teams -H "apikey: $KEY"
+```
+bash:
 ```bash
-curl -i http://127.0.0.1:54321/rest/v1/teams -H "apikey: <PUBLISHABLE_KEY>"
+curl -s -i http://127.0.0.1:54321/rest/v1/teams -H "apikey: $KEY"
 ```
 Expected (typical): `HTTP/1.1 401` and a JSON body whose message is `permission denied for table teams` (code `42501`). The `anon` role has no privilege at all.
 
-**2. Bob.** Sign in and use the token (bash; in PowerShell use `Invoke-RestMethod` with the same URL, header and body):
+**2. Bob.** Three calls with bob's token: read the teams, try to change one, try to call a stored function.
+
+PowerShell:
+```powershell
+curl.exe -s "http://127.0.0.1:54321/rest/v1/teams?select=name" -H "apikey: $KEY" -H "Authorization: Bearer $TOKEN"
+'{"name":"Hacked"}' | curl.exe -s -i -X PATCH "http://127.0.0.1:54321/rest/v1/teams?name=eq.Mobile%20Team" -H "apikey: $KEY" -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" --data-binary "@-"
+'{"p_task_id":"7a500000-0000-4000-8000-000000000004","p_actor_id":"a11ce000-0000-4000-8000-000000000001"}' | curl.exe -s -i -X POST "http://127.0.0.1:54321/rest/v1/rpc/complete_task" -H "apikey: $KEY" -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" --data-binary "@-"
+```
+bash:
 ```bash
-TOKEN=$(curl -s "http://127.0.0.1:54321/auth/v1/token?grant_type=password" -H "apikey: <PUBLISHABLE_KEY>" -H "Content-Type: application/json" -d '{"email":"bob@tasksteams.test","password":"bob-local-fake"}' | python -c "import sys,json;print(json.load(sys.stdin)['access_token'])")
-curl -s "http://127.0.0.1:54321/rest/v1/teams?select=name" -H "apikey: <PUBLISHABLE_KEY>" -H "Authorization: Bearer $TOKEN"
-curl -s -i -X PATCH "http://127.0.0.1:54321/rest/v1/teams?name=eq.Mobile%20Team" -H "apikey: <PUBLISHABLE_KEY>" -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" -d '{"name":"Hacked"}'
-curl -s -i -X POST "http://127.0.0.1:54321/rest/v1/rpc/complete_task" -H "apikey: <PUBLISHABLE_KEY>" -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" -d '{"p_task_id":"7a500000-0000-4000-8000-000000000004","p_actor_id":"a11ce000-0000-4000-8000-000000000001"}'
+curl -s "http://127.0.0.1:54321/rest/v1/teams?select=name" -H "apikey: $KEY" -H "Authorization: Bearer $TOKEN"
+curl -s -i -X PATCH "http://127.0.0.1:54321/rest/v1/teams?name=eq.Mobile%20Team" -H "apikey: $KEY" -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" -d '{"name":"Hacked"}'
+curl -s -i -X POST "http://127.0.0.1:54321/rest/v1/rpc/complete_task" -H "apikey: $KEY" -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" -d '{"p_task_id":"7a500000-0000-4000-8000-000000000004","p_actor_id":"a11ce000-0000-4000-8000-000000000001"}'
 ```
 Expected: the first answers with both teams (`Mobile Team` and `Platform Team`, order not guaranteed) because bob belongs to both; the second is refused (typical `403` with `permission denied for table teams`: no `UPDATE` grant); the third is refused (typical `403`, `permission denied for function complete_task`, or `404` if the function is not visible to the role at all). If the third call **succeeds**, the revoke in migration 0300 did not work: stop and fix it, because that would let any user forge the audit trail.
 
@@ -708,7 +740,7 @@ Expected: the first answers with both teams (`Mobile Team` and `Platform Team`, 
 5. **Misconception:** "the publishable key is a secret". It is meant to be public; RLS and grants make it harmless. The **secret** and **service role** keys bypass RLS and are used by one script only.
 
 ## Try it
-**Rung 1, guided.** Mirror the policy `private.can_see_team` in Python so that you can reason about it without a database. Copy the `starter` folder, rename the copy `try02` and fill the four TODOs.
+**Rung 1, guided.** Mirror the policy `private.can_see_team` in Python so that you can reason about it without a database. Create a folder `try02` next to `tasksteams-supabase`, save the file below in it as `rls_matrix.py` (or copy `exercise/starter/rls_matrix.py` from your clone), and fill the four TODOs. Run it with `python rls_matrix.py` in that folder (Windows: `py rls_matrix.py`).
 
 **File: `exercise/starter/rls_matrix.py`**
 ```python
@@ -812,8 +844,8 @@ The order of the checks matters: the role check comes first (the grant), then th
 Make every table safe on its own: enable RLS on every table in an exposed schema, grant the least you can, put helper functions in an unexposed schema and never grant `EXECUTE` on a function that takes an identity as an argument. Source: Supabase, "Row Level Security" https://supabase.com/docs/guides/database/postgres/row-level-security and "Custom Access Token Hook" https://supabase.com/docs/guides/auth/auth-hooks/custom-access-token-hook
 
 ## Going further
-- Supabase 201 lessons [04 RLS design patterns](../../../../tutorials/supabase/201-hero-to-super-hero/phase-2-rls-and-auth/04-rls-design-patterns-and-performance.md), [05 testing RLS with pgTAP](../../../../tutorials/supabase/201-hero-to-super-hero/phase-2-rls-and-auth/05-testing-rls-with-pgtap.md) and [06 auth deep dive](../../../../tutorials/supabase/201-hero-to-super-hero/phase-2-rls-and-auth/06-auth-deep-dive-jwt-claims-and-hooks.md).
-- Supabase 101 lessons on [auth and security](../../../../tutorials/supabase/101-zero-to-hero/phase-2-auth-and-security/).
+- Supabase docs: [Row Level Security](https://supabase.com/docs/guides/database/postgres/row-level-security), [testing your database (pgTAP)](https://supabase.com/docs/guides/local-development/testing/overview), [JWTs](https://supabase.com/docs/guides/auth/jwts) and [Auth Hooks](https://supabase.com/docs/guides/auth/auth-hooks).
+- Supabase docs on [Auth](https://supabase.com/docs/guides/auth).
 - Chapter 03 verifies these tokens in an Edge Function.
 
 ## Summary

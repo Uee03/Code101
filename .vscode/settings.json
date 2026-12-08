@@ -1,3 +1,130 @@
 {
-    "python.terminal.useEnvFile": true
+    "python.terminal.useEnvFile": true,
+
+    // This repository is a library of tutorials. source/ and capstones/*/source/ hold hundreds of
+    // small lesson projects (C#, Rust, Go, Flutter, Kotlin, Gradle, npm, CMake, Python) that are meant to be
+    // copied out and opened on their own, not loaded together. Nothing below hides a file: it only
+    // stops language servers and task detectors from discovering and loading those projects.
+    // To work on one lesson with full IntelliSense, use File > Open Folder on that lesson's code folder.
+
+    // .NET (C# Dev Kit): do not load a solution or any of the 275 projects.
+    "dotnet.defaultSolution": "disable",
+    "dotnet.projects.enableAutomaticRestore": false,
+    "omnisharp.enableMsBuildLoadProjectsOnDemand": true,
+
+    // Java and Gradle (the Kotlin Android lessons and the android folder of the Flutter lessons)
+    "java.import.gradle.enabled": false,
+    "java.import.maven.enabled": false,
+    "java.configuration.updateBuildConfiguration": "disabled",
+    "java.autobuild.enabled": false,
+    "java.gradle.buildServer.enabled": "off",
+    "java.import.gradle.wrapper.enabled": false,
+    // Gradle for Java extension (vscjava.vscode-gradle): no project discovery, no daemons, no task detection
+    "gradle.autoDetect": "off",
+    "gradle.nestedProjects": false,
+    "gradle.reuseTerminals": "off",
+    "kotlin.languageServer.enabled": false,
+    "task.autoDetect": "off",
+    "java.import.exclusions": [
+        "**/source/**",
+        "**/capstones/**",
+        "**/node_modules/**",
+        "**/.metadata/**",
+        "**/archetype-resources/**",
+        "**/META-INF/maven/**"
+    ],
+
+    // Dart and Flutter
+    "dart.projectSearchDepth": 0,
+    "dart.runPubGetOnPubspecChanges": "never",
+    "dart.runPubGetOnNestedPubspecChanges": false,
+    "dart.analysisExcludedFolders": [
+        "source",
+        "capstones"
+    ],
+
+    // Rust
+    "rust-analyzer.files.exclude": [
+        "source",
+        "capstones"
+    ],
+    "rust-analyzer.cargo.autoreload": false,
+    "rust-analyzer.checkOnSave": false,
+    "rust-analyzer.linkedProjects": [],
+
+    // Go
+    "gopls": {
+        "build.directoryFilters": [
+            "-source",
+            "-capstones",
+            "-packs"
+        ]
+    },
+
+    "go.buildOnSave": "off",
+    "go.lintOnSave": "off",
+    "go.vetOnSave": "off",
+
+    // C and C++, CMake
+    "C_Cpp.files.exclude": {
+        "source/**": true,
+        "capstones/**": true
+    },
+    "cmake.configureOnOpen": false,
+    "cmake.automaticReconfigure": false,
+
+    // TypeScript, JavaScript, npm
+    "typescript.disableAutomaticTypeAcquisition": true,
+    "typescript.tsc.autoDetect": "off",
+    "npm.autoDetect": "off",
+    "grunt.autoDetect": "off",
+    "gulp.autoDetect": "off",
+    "jake.autoDetect": "off",
+
+    // Python
+    "python.analysis.exclude": [
+        "**/source/**",
+        "**/capstones/**",
+        "**/packs/**",
+        "**/node_modules/**",
+        "**/.venv/**"
+    ],
+    "python.testing.pytestEnabled": false,
+    "python.testing.unittestEnabled": false,
+    "python.testing.autoTestDiscoverOnSaveEnabled": false,
+
+    // Keep the file watcher and the search away from build output and downloaded packages.
+    "files.watcherExclude": {
+        "**/node_modules/**": true,
+        "**/bin/**": true,
+        "**/obj/**": true,
+        "**/target/**": true,
+        "**/build/**": true,
+        "**/dist/**": true,
+        "**/.gradle/**": true,
+        "**/.dart_tool/**": true,
+        "**/vcpkg_installed/**": true,
+        "**/.angular/**": true,
+        "**/__pycache__/**": true,
+        "**/.tools/**": true,
+        "**/.scratch-verify/**": true,
+        "**/packs/**": true
+    },
+    "search.exclude": {
+        "**/node_modules": true,
+        "**/bin": true,
+        "**/obj": true,
+        "**/target": true,
+        "**/build": true,
+        "**/dist": true,
+        "**/.gradle": true,
+        "**/.dart_tool": true,
+        "**/vcpkg_installed": true,
+        "**/package-lock.json": true,
+        "**/pubspec.lock": true,
+        "**/Cargo.lock": true,
+        "**/.tools": true,
+        "**/.scratch-verify": true,
+        "**/packs": true
+    }
 }

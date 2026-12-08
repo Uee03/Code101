@@ -8,14 +8,13 @@ title: "Native AOT, analyzers, EditorConfig and a production readiness review"
 time: 90-120 min
 prerequisites: [csharp 301.4.09, csharp 301.3.08, csharp 201.2.05, docker 101.1.03]
 versions: { dotnet_sdk: "11.0.100", target_framework: "net11.0", sdk_image: "mcr.microsoft.com/dotnet/sdk:11.0.100-alpine3.24", runtime_deps_image: "mcr.microsoft.com/dotnet/runtime-deps:11.0.0-alpine3.24" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, .NET SDK 11.0.100
 source: source/csharp/301-super-hero-to-legendary/phase-4-production/10-native-aot-analyzers-and-production-readiness/
 assets: []
 ---
 
 # 10. Native AOT, analyzers, EditorConfig and a production readiness review
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -38,17 +37,35 @@ A small `Inventory.Api` (two endpoints) configured for **Native AOT**, with team
 
 ## Before you start
 - **Prerequisites:** C# 301 lessons [08, observability with OpenTelemetry](../phase-3-resilience-and-messaging/08-observability-with-opentelemetry.md) and [09, modular monolith to microservices](09-modular-monolith-to-microservices.md); [C# 201 lesson 05, first ASP.NET Core API](../../201-hero-to-super-hero/phase-2-web-apis/05-first-aspnet-core-api.md); [Docker 101 lesson 03, your first Dockerfile](../../../docker/101-zero-to-hero/phase-1-containers/03-your-first-dockerfile.md).
-- Tools: .NET SDK **11.0.100**; Docker with Compose for the container part; `curl`. For a **local** Native AOT publish you also need the C++ toolchain for your OS (Windows: Visual Studio with the "Desktop development with C++" workload; Linux: `clang`; macOS: Xcode command line tools). See the Native AOT prerequisites page linked in Going further. The Docker route needs none of that on your machine.
+- **Tools:** the .NET SDK, installed once in [C# 101 lesson 01, Steps 2 and 3](../../101-zero-to-hero/phase-1-foundations/01-hello-csharp.md) (check: `dotnet --version` prints `11.0.100` or a later `11.0.1xx`); Docker with Compose for the container part, installed as in [Docker 101 lesson 01](../../../docker/101-zero-to-hero/phase-1-containers/01-what-is-a-container.md) (check: `docker --version`, `docker compose version`, and `docker info` without an error); `curl` (check `curl.exe --version` on Windows PowerShell, `curl --version` elsewhere).
+
+  | New in this lesson | Version | Why | Install | Check |
+  |---|---|---|---|---|
+  | `mcr.microsoft.com/dotnet/sdk` image | 11.0.100-alpine3.24 | builds the AOT executable inside Docker | pulled by `docker compose up -d --build --wait` in "Run it" step 4 | `docker image ls inventory-api` lists the built image |
+  | `mcr.microsoft.com/dotnet/runtime-deps` image | 11.0.0-alpine3.24 | the small runtime base for the native executable | same | same |
+  | C++ toolchain (only for the **optional** local publish in "Run it" step 3) | any current release | Native AOT links the executable with the system linker | Windows: in the Visual Studio Installer add the workload **Desktop development with C++** (Visual Studio or the Build Tools); Ubuntu and Debian: `sudo apt-get install -y clang zlib1g-dev`; macOS: `xcode-select --install` | Windows PowerShell: `& "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath` prints a folder path; Linux: `clang --version`; macOS: `xcode-select -p` prints a path |
+
+  No NuGet package is used. The Docker route needs no toolchain on your machine, so you can skip the toolchain row and "Run it" step 3. Details: the Native AOT prerequisites page linked in "Going further".
 - Time: 90-120 minutes in two sittings; break after Step 8. A first AOT publish takes noticeably longer than a normal build.
-- Ports: **5310** (local run) and **8310** (container).
-- Folder: create `lesson10` as in lesson 01 Step 1 (only `lesson10`, plus `src\Inventory.Api` inside it).
+- **Ports:** **5310** (local run) and **8310** (container). Find the holder of a port: Windows PowerShell `netstat -ano | findstr :8310`, macOS and Linux `lsof -i :8310`; stop it or change the number (in `appsettings.json` for 5310, in the left side of `ports:` in `docker-compose.yml` for 8310).
+- **Folder:** you create `$HOME\code101\csharp301\lesson10` (Windows) or `~/code101/csharp301/lesson10` (macOS, Linux), with `src\Inventory.Api` inside it, in Step 1 and work only there. Create each file in your editor at the path shown.
 - Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
   course repository https://github.com/Uee03/Code101 under `source/csharp/301-super-hero-to-legendary/phase-4-production/10-native-aot-analyzers-and-production-readiness/` (on that page choose **Code, Download ZIP**, or run
   `git clone https://github.com/Uee03/Code101.git`).
 
 ## Steps
 ### Step 1. Create the folder and pin the SDK
-PowerShell: `mkdir $HOME\code101\csharp301\lesson10\src\Inventory.Api` then `cd $HOME\code101\csharp301\lesson10`. bash or zsh: `mkdir -p ~/code101/csharp301/lesson10/src/Inventory.Api && cd ~/code101/csharp301/lesson10`. Every command below runs in `lesson10`.
+PowerShell (Windows), from any folder:
+```powershell
+mkdir $HOME\code101\csharp301\lesson10\src\Inventory.Api
+cd $HOME\code101\csharp301\lesson10
+```
+bash or zsh (macOS, Linux), from any folder:
+```bash
+mkdir -p ~/code101/csharp301/lesson10/src/Inventory.Api
+cd ~/code101/csharp301/lesson10
+```
+Every command below runs in `lesson10` (the folder that will hold `global.json`, `Dockerfile` and `src`).
 
 **File: `global.json`**
 ```json
@@ -348,22 +365,23 @@ The checklist is a file in the repository, so changes to it go through review li
 ## Run it
 **Predict first.** Which of these will fail the build under the settings above: (a) a block-scoped `namespace Shop { ... }`, (b) a `using` that is never used, (c) a package reference with a known vulnerability?
 
-**1. Build with the rules and run locally** (in `lesson10`):
+**1. Build with the rules and run locally** (in `lesson10`, terminal 1):
 ```text
 dotnet build src/Inventory.Api -c Release
 dotnet run --project src/Inventory.Api -c Release --no-build
 ```
-Answers: (a) fails (warning promoted to error by the editorconfig and `TreatWarningsAsErrors`); (b) does **not** fail, because the unused-using rule is not set to warning in this file (add it deliberately if you want it); (c) fails when the NuGet audit reports it, since the audit result is a warning. In a second terminal (`curl.exe` on Windows PowerShell):
+The build ends with `Build succeeded.`; the run logs that it listens on `http://127.0.0.1:5310` and keeps running.
+Answers: (a) fails (warning promoted to error by the editorconfig and `TreatWarningsAsErrors`); (b) does **not** fail, because the unused-using rule is not set to warning in this file (add it deliberately if you want it); (c) fails when the NuGet audit reports it, since the audit result is a warning. In a second terminal (`cd` into `lesson10`; `curl.exe` on Windows PowerShell, `curl` on macOS and Linux):
 ```text
 curl -s http://127.0.0.1:5310/stock/1
 ```
-Expected output (not yet run; derived from the code):
+Expected output (typical):
 ```text
 {"id":1,"name":"Pen","quantity":120}
 ```
 Check the other cases yourself: `/stock/2` returns `{"id":2,"name":"Cup","quantity":0}`, `/stock/99` returns HTTP 404 with an empty body, and `/healthz` returns `ok`. Stop the run with Ctrl+C.
 
-**2. Prove the analyzers bite.** Create a file `src/Inventory.Api/Bad.cs` with the content below, build, read the error, then delete the file:
+**2. Prove the analyzers bite.** Make sure the server from step 1 is stopped (Ctrl+C). Create a file `src/Inventory.Api/Bad.cs` with the content below, run `dotnet build src/Inventory.Api -c Release` in `lesson10`, read the error, then delete the file (`Remove-Item src\Inventory.Api\Bad.cs` in PowerShell, `rm src/Inventory.Api/Bad.cs` in bash) and build again to see `Build succeeded.`:
 ```csharp
 namespace Bad
 {
@@ -372,29 +390,30 @@ namespace Bad
     }
 }
 ```
-Expected (typical, not captured): the build fails and, among the errors, one for the namespace declaration style (rule `IDE0161`, "use file-scoped namespace") is reported. Read the error text in your terminal and note the rule id; that id is what you would change in `.editorconfig` to alter the rule. Other rules may also fire on this throw-away class; the point is that **a style rule just stopped the build**.
+Expected (typical): the build fails and, among the errors, one for the namespace declaration style (rule `IDE0161`, "use file-scoped namespace") is reported. Read the error text in your terminal and note the rule id; that id is what you would change in `.editorconfig` to alter the rule. Other rules may also fire on this throw-away class; the point is that **a style rule just stopped the build**.
 
-**3. Publish a native executable locally (needs the C++ toolchain).** Replace `win-x64` by your RID (`linux-x64`, `osx-arm64`, ...):
+**3. Publish a native executable locally (optional; needs the C++ toolchain from "Before you start"; the Docker route in step 4 does not).** In `lesson10`, replace `win-x64` by your RID (`linux-x64`, `osx-arm64`, ...):
 ```text
 dotnet publish src/Inventory.Api -c Release -r win-x64
 ```
 The output folder is `src/Inventory.Api/bin/Release/net11.0/win-x64/publish/` (the path uses `\` on Windows). Run the executable there and call `/stock/1` again. Any AOT warnings are printed during publish: **an app that publishes with AOT warnings may not work correctly**, so fix them rather than suppress them.
 
-**4. Build and run the container** (needs Docker; the first build downloads images and compiles natively, so it takes a while):
+**4. Build and run the container** (needs Docker running; in `lesson10`; the first build downloads images and compiles natively, so it takes several minutes). Stop the local run from step 1 first (Ctrl+C); it is not required, because the container uses port 8310, but it frees memory.
 ```text
 docker compose up -d --build --wait
 docker compose ps
 curl -s http://127.0.0.1:8310/stock/1
 ```
-Expected: the service is `running (healthy)` and the `curl` prints the same JSON as step 1. Inspect what is inside and how it runs:
+Expected: the service is `running (healthy)` and the `curl` prints the same JSON as step 1 (use `curl.exe` on Windows PowerShell). If the build stops with `manifest unknown` or a similar tag error, see "Common mistakes". Inspect what is inside and how it runs:
 ```text
 docker compose exec inventory id
 docker image ls inventory-api
 ```
 `id` should show a non-zero user id (not root) and `docker image ls` shows the image size. **Write both down.** Clean up with:
 ```text
-docker compose down --rmi local
+docker compose down -v --remove-orphans --rmi local
 ```
+Check: `docker compose ps` lists no services.
 
 ## How it works
 **What Native AOT is.** Normal .NET compiles to intermediate language (IL), and a just-in-time (JIT) compiler turns it into machine code **while the program runs**. Native AOT (ahead of time) compiles everything to machine code **at publish time**, trims what is unused, and links the runtime into one executable. According to the ASP.NET Core documentation the benefits are a smaller disk footprint, faster startup and lower memory demand, which matters most when you run many instances or scale from zero.
@@ -575,4 +594,4 @@ Make the compiler and the pipeline enforce your rules, ship the smallest and lea
 - You reviewed a flawed service against a production checklist, ranking findings by severity.
 
 ## Next lesson
-End of C# 301 (Super Hero to Legendary). Continue with the capstones; the 301 levels of the other tracks are written too, for example [Architecture 301 lesson 01, scaling to millions](../../../architecture/301-super-hero-to-legendary/phase-1-scale/01-scaling-to-millions.md).
+End of C# 301 (Super Hero to Legendary). Continue with the capstones; the 301 levels of the other tracks are written too, for example [Design 301 lesson 11, scaling to millions](../../../design/301-super-hero-to-legendary/phase-4-scale/11-scaling-to-millions.md).

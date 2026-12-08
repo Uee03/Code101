@@ -44,14 +44,14 @@ flowchart LR
     TA -.->|"on a miss only: GET /internal/teams/{id}/members/{user}"| TE["teams-service"]
 ```
 
-Conformance so far: the script still needs Keycloak. By hand, **checks 7 to 13 of the 18 are exercised** (create project and task, idempotency, ETag, `If-Match`, stale, cursor pagination), with the stand-in sign-in.
+Conformance so far: the script still needs Keycloak. By hand, **checks 8 to 13 of the 18 are exercised** (create project and task, idempotency, ETag, `If-Match`, stale, cursor pagination), with the stand-in sign-in.
 
 ## Before you start
-- Chapter 2 finished (or unzip `backend-microservices-phase-3-tasks-service.zip`); Docker; Python 3.10+.
-- Time: 150 minutes in two sittings. Break after Step 4 (SQL and compose).
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
-  course repository https://github.com/Uee03/Code101 under `capstones/backend-microservices/source/phase-3-tasks-service/03-tasks-service/` (on that page choose **Code, Download ZIP**, or run
-  `git clone https://github.com/Uee03/Code101.git`).
+- **Chapter 2 finished** in the folder `microservices` (or start here from `phase-2-teams-service/02-teams-service/code` in the clone `code101/Code101/capstones/backend-microservices/source/` or in `packs/backend-microservices.zip`; copy it to `code101/microservices` first).
+- **Tools** (README, [section 2](../../README.md#2-what-to-install)): Docker Desktop running (`docker version`), Python 3.10 or newer (`python --version`; `python3` on macOS and Linux) for `scripts/call.py`, the .NET SDK 11.0.100 or newer 11.0.x only for the exercise build check (`dotnet --version`). Host ports 8000 and 5432 free.
+- **Folder:** every command runs in `microservices`. On macOS and Linux write `mkdir -p a b c` (spaces, no commas) where this chapter shows `mkdir a, b, c`.
+- **Time:** 150 minutes in two sittings. Break after Step 4 (SQL and compose).
+- **Files:** every file is shown in full. The finished code, the exercise starter and the solution are in `code101/Code101/capstones/backend-microservices/source/phase-3-tasks-service/03-tasks-service/`.
 - Unchanged from chapter 2 (keep them): every `Kit` file, `Kit.csproj`, everything under `src/TeamsService`, `db/init/00-init.sh`, `db/teams.sql`, `db/teams-seed.sql`, `.env.example`, `scripts/call.py`, `requests/*team*.json`, the gateway files except those shown below, and the build files from chapter 1.
 
 New terms (see the [glossary](../../GLOSSARY.md)): **replica** (a small copy of another service's data, here `team_refs`, `member_refs`, `user_refs`), **read-through** (on a miss, ask the owner once and store the answer), **eventual consistency** (the copy catches up, it is not instantly equal), **route by query** (the gateway picks the service from a query parameter).
@@ -366,7 +366,7 @@ INSERT INTO user_refs (id, username, display_name) VALUES
 INSERT INTO projects (id, team_id, key, name, description, created_by) VALUES
     ('9a000000-0000-4000-8000-000000000001', '7ea00000-0000-4000-8000-000000000001', 'PLAT', 'Platform Launch', 'Get the first release out.', 'a11ce000-0000-4000-8000-000000000001'),
     ('9a000000-0000-4000-8000-000000000002', '7ea00000-0000-4000-8000-000000000001', 'DOCS', 'Documentation', 'Guides and API reference.', 'a11ce000-0000-4000-8000-000000000001'),
-    ('9a000000-0000-4000-8000-000000000003', '7ea00000-0000-4000-8000-000000000002', 'MOB', 'Mobile App', 'The Flutter and Kotlin clients.', 'ca401000-0000-4000-8000-000000000003');
+    ('9a000000-0000-4000-8000-000000000003', '7ea00000-0000-4000-8000-000000000002', 'MOB', 'Mobile App', 'The Flutter client.', 'ca401000-0000-4000-8000-000000000003');
 
 INSERT INTO tasks (id, project_id, title, description, status, priority, assignee_id, due_date, created_by) VALUES
     ('7a500000-0000-4000-8000-000000000001', '9a000000-0000-4000-8000-000000000001', 'Write the OpenAPI contract', 'Every endpoint and schema.', 'done', 'high', 'a11ce000-0000-4000-8000-000000000001', '2027-01-15', 'a11ce000-0000-4000-8000-000000000001'),
@@ -1593,7 +1593,11 @@ python scripts/call.py --as alice PATCH /v1/tasks/7a500000-0000-4000-8000-000000
 python scripts/call.py --as alice PATCH /v1/tasks/7a500000-0000-4000-8000-000000000004 --body-file requests/update-task.json --if-match 1
 python scripts/call.py --as alice GET /v1/tasks/7a500000-0000-4000-8000-000000000004 --if-none-match 2
 ```
-**Predict** the status of each. Expected: `HTTP 200 OK` with two projects (keys `DOCS` newest id first and `PLAT`; both created by one statement, so ties break by id, newest first: `9a...02` DOCS then `9a...01` PLAT); `200` with two tasks and `"nextCursor": "<opaque string>"` (the cursor is base64url text: do not parse it); `200` with `ETag: "1"` and the task `Run the conformance script`; `200` with `ETag: "2"` and `"status": "in_progress"`; `412 Precondition Failed` (the second `PATCH` still sent version 1); `HTTP 304 Not Modified` (bob's copy `"2"` is current). A second page: copy the `nextCursor` value into `--cursor`-style query: `.../tasks?limit=2&sort=createdAt&cursor=<value>` (URL-encode if your shell needs it).
+**Predict** the status of each. Expected: `HTTP 200 OK` with two projects (keys `DOCS` newest id first and `PLAT`; both created by one statement, so ties break by id, newest first: `9a...02` DOCS then `9a...01` PLAT); `200` with two tasks and `"nextCursor": "<opaque string>"` (the cursor is base64url text: do not parse it); `200` with `ETag: "1"` and the task `Run the conformance script`; `200` with `ETag: "2"` and `"status": "in_progress"`; `412 Precondition Failed` (the second `PATCH` still sent version 1); `HTTP 304 Not Modified` (the version `"2"` that you send is current). For the second page copy the value of `nextCursor` from the second answer and run (replace `<value>` by it; base64url needs no URL-encoding):
+```powershell
+python scripts/call.py --as bob GET "/v1/projects/9a000000-0000-4000-8000-000000000001/tasks?limit=2&sort=createdAt&cursor=<value>"
+```
+Expected: `HTTP 200 OK` with the next tasks; repeat with the new `nextCursor` until it is `null`, which marks the last page.
 
 The audit log goes to the owner of the entity type, which you can verify through the logs of the two services:
 ```powershell
@@ -1623,7 +1627,7 @@ python scripts/call.py --as bob GET /v1/teams/7ea00000-0000-4000-8000-0000000000
 python scripts/call.py --as bob GET /v1/teams
 docker compose -p code101-ms start teams-service
 ```
-Expected: `200` (the copy knows Platform and bob), then `503` with `"detail": "teams-service did not answer in time."` and `Retry-After: 5` (the copy does not know the Mobile Team, and the read-through cannot be made), then a gateway-level **502 or 503-class error** for `/v1/teams` (that route needs the stopped service; chapter 4 makes the gateway answer a proper 503). Your Step 1 answers: tasks-service stopped means no task can be listed (the route needs it); teams-service stopped means tasks still work for everything the copy knows. **That asymmetry is the reason for the copy.**
+Expected: `200` (the copy knows Platform and bob), then `503` with `"detail": "teams-service did not answer in time."` and `Retry-After: 5` (the copy does not know the Mobile Team, and the read-through cannot be made), then `502 Bad Gateway` from the gateway for `/v1/teams` (that route needs the stopped service; chapter 4 makes the gateway answer a proper 503). Your Step 1 answers: tasks-service stopped means no task can be listed (the route needs it); teams-service stopped means tasks still work for everything the copy knows. **That asymmetry is the reason for the copy.**
 
 **Expected output of the checks in detail (not yet run).** The gateway health answers `{"status":"ok","version":"1.0.0","database":"up"}`. Bob lists the projects of the Platform Team:
 ```text
@@ -1652,6 +1656,8 @@ The status lines of the other calls: a stale `If-Match` gives `HTTP 412 Precondi
 ```
 After the local copy was wiped and bob read the projects once, the read-through refilled exactly one membership row: the `psql` query of the copy prints `(1 row)`. With teams-service unreachable, a team the copy does not know answers `HTTP 503`. After you copy the solution of the exercise over the project, `dotnet build src/TasksService/TasksService.csproj --nologo` ends with `0 Error(s)`.
 
+**Clean up** when you stop: `docker compose -p code101-ms down -v --remove-orphans`. The next chapter starts with `up` again.
+
 ## How it works
 1. **Where each rule is decided.** Scope and role: the policy on the endpoint. "Is the caller in this team?": `TeamAccess` asks `TeamDirectory`, which asks the local copy, and only on a miss the owner. "Is this assignee allowed?": the same directory, plus the SQL function reading the (just refreshed) copy.
 2. **Why the read-through stores its answer.** A cache that is filled by a failing neighbour is no cache. Storing makes the next call local. The seed and (chapter 5) the events keep the copy fresh without anyone calling.
@@ -1660,7 +1666,7 @@ After the local copy was wiped and bob read the projects once, the read-through 
 5. **Misconception to correct.** "The gateway aggregates." Here it does not: it forwards. If one operation needed data from two services (a task list with team names) it would be a **composition** (a new service or an API-composition layer), and you would pay for it in latency and failure modes.
 
 ## Try it
-Starter: `exercise/starter/src/TasksService/Endpoints/ProjectStatsEndpoint.cs`; solution: `exercise/solution/` (it also holds the changed `Program.cs`).
+Starter: `exercise/starter/src/TasksService/Endpoints/ProjectStatsEndpoint.cs`; solution: `exercise/solution/` (it also holds the changed `Program.cs`). Copy the starter file into your project (folder `microservices`). Windows (PowerShell): `Copy-Item ..\Code101\capstones\backend-microservices\source\phase-3-tasks-service\03-tasks-service\exercise\starter\src\TasksService\Endpoints\ProjectStatsEndpoint.cs src\TasksService\Endpoints\ProjectStatsEndpoint.cs`. macOS and Linux: the same with `cp` and forward slashes. Then:
 1. **Guided.** Implement `GET /v1/projects/{projectId}/stats`: members of the project's team only (TODO 1; `TeamAccess` has the method), the number of tasks per status (TODO 2). Register it with `app.MapProjectStats();`. The gateway route `/v1/projects/{**rest}` already forwards it.
 2. **Change.** Add `overdue`: tasks with a due date before today that are neither `done` nor `cancelled` (TODO 3).
 3. **Stretch (design).** A client wants the stats **per team** (all projects). Which service should answer, what does it need from the other one, and which of the three options (call, copy, event) would you choose? What would you measure to know you chose wrong?

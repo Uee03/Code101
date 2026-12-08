@@ -1,17 +1,17 @@
 # Backend Supabase, phase 4: Conformance and clients
 
-The platform's conformance script (unchanged copy), its Supabase Auth token mode `conformance_supabase.py` (the 14 API checks unchanged), the client presets in `clients/` and `check_clients.py`. With tokens from Keycloak or Authentik the platform script itself is used with `POSTGRES_PORT=54322`. The pack holds the whole project at the end of this phase. Status: **written (not run)**.
+The platform's conformance script (unchanged copy), its Supabase Auth token mode `conformance_supabase.py` (the 14 API checks unchanged), the client presets in `clients/` and `check_clients.py`. With tokens from Keycloak or Authentik the platform script itself is used with `POSTGRES_PORT=54322`. The pack holds the whole project at the end of this phase.
 
 | Folder | Chapter | Outcome |
 |--------|---------|---------|
 | `05-conformance-and-clients` | Conformance in two token modes and the client switch | `18 passed, 0 failed` in both modes; `check_clients.py` prints `12 passed, 0 failed` |
 
 ## Prerequisites and extraction
-- Docker, Supabase CLI 3.5.0, Python 3.10+. For the Keycloak mode also the platform capstone (`docker compose -p platform up -d --wait keycloak`).
-- Extract the zip and open `05-conformance-and-clients/code`.
+- Install Docker, Supabase CLI 3.5.0 and Python 3.10+ (install commands: the capstone README, "What to install"). For the Keycloak mode also the platform capstone from your clone (chapter 05, Step 4).
+- Extract `packs/backend-supabase.zip` (this pack is the folder `backend-supabase/phase-4-conformance-and-clients/` inside it) and open `05-conformance-and-clients/code`.
 
-## Run (expected, not yet run)
-**Terminal (folder `05-conformance-and-clients/code`)**
+## Run
+**Terminal (folder `05-conformance-and-clients/code`; Windows: `py` instead of `python` if needed)**
 ```bash
 python scripts/make_signing_key.py
 python scripts/use_mode.py supabase
@@ -29,6 +29,3 @@ supabase stop --no-backup
 
 ## Exercise
 `exercise/starter/cors_rule.py`: the CORS allow-list rule as two functions.
-
-## For maintainers
-`verify.json` runs the identity checks, then the full 18 checks with retries (the first requests wake the function), `check_clients.py` and the exercise solution. Lock `supabase`. `scripts/conformance.py` must stay byte-identical to `capstones/platform/source/phase-4-conformance/04-conformance-script/code/scripts/conformance.py` (compare hashes after any platform change). The Keycloak mode is not part of `verify.json` (it needs the platform stack and a mode switch): run it by hand once.

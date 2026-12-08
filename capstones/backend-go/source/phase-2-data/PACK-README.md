@@ -10,7 +10,7 @@ The store layer on `pgxpool`, teams, members, projects, tasks, comments, the aud
 
 ## Prerequisites and extraction
 - Go 1.27, `curl`, Docker running in Linux-container mode; host port 5432 free (and 8000 for the API).
-- Extract the zip as in phase 1 and open the chapter's `code` folder. Each folder holds the whole project at that point, including byte-identical copies of the platform files (`docker-compose.yml`, `.env.example`, `db/`, `keycloak/`, `scripts/conformance.py`).
+- Extract `packs/backend-go.zip` as in phase 1 (this pack is the folder `backend-go/phase-2-data/` inside it) and open the chapter's `code` folder. Each folder holds the whole project at that point, including byte-identical copies of the platform files (`docker-compose.yml`, `.env.example`, `db/`, `keycloak/`, `scripts/conformance.py`).
 
 ## Run
 **Terminal (folder `0N-.../code`)**
@@ -26,6 +26,3 @@ docker compose -p tasksteams down -v --remove-orphans
 
 ## Exercises
 Chapter 02: `likePrefix` (escape LIKE wildcards). Chapter 03: `etagMatches` (the `If-None-Match` comparison). Chapter 04: `requestHash` (identify a request for the idempotency check). Starters and solutions are in each chapter's `exercise` folder.
-
-## For maintainers
-`verify.json` of each chapter starts only the database under a throwaway Compose project, builds and starts the API in the background, probes it with `curl` and runs the exercise solution; `cleanup` always runs `docker compose -p {project} down -v --remove-orphans --rmi local`. All chapters take the exclusive lock `tasksteams`. Platform copies, files unchanged since the previous chapter (shown there in full) and the generated `go.sum` are listed in `skip_lesson_check`.

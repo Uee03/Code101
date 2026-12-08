@@ -8,14 +8,13 @@ title: "Modern layout: container queries, clamp() and logical properties"
 time: 45 min
 prerequisites: [web-201.1.01]
 versions: { browser: "current Edge/Chrome/Firefox/Safari" }
-verified: not yet run
+verified: 2026-12-07 on Windows 11, Node 26.13.1
 source: source/web/201-hero-to-super-hero/phase-1-modern-css/02-modern-layout/
 assets: []
 ---
 
 # 02. Modern layout: container queries, clamp() and logical properties
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -45,13 +44,12 @@ flowchart TD
 ```
 
 ## Before you start
-- **Prerequisites:** [Web 201 lesson 01, custom properties and theming](01-custom-properties-and-theming.md).
-- Lesson 01 of this level done (tokens and `light-dark()` are reused here). Browser only; no terminal.
+- Prerequisite lessons: [Web 201 lesson 01, custom properties and theming](01-custom-properties-and-theming.md) (tokens and `light-dark()` are reused here).
+- Tools (nothing new to install): VS Code, a current browser and the Live Server extension, all installed as in lesson 01 of this level. No terminal in this lesson.
 - Time: 45 minutes.
 - Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
   course repository https://github.com/Uee03/Code101 under `source/web/201-hero-to-super-hero/phase-1-modern-css/02-modern-layout/` (on that page choose **Code, Download ZIP**, or run
   `git clone https://github.com/Uee03/Code101.git`).
-- Browser notes describe what the CSS asks for; they come from reading the code, not from a screenshot.
 
 ## Steps
 
@@ -291,7 +289,8 @@ Now drag the window edge (or use DevTools device mode, F12, then the device tool
 `clamp(min, preferred, max)` returns the preferred value but never below `min` or above `max`. In `--gap: clamp(1rem, 0.5rem + 2vw, 2rem)` the gap grows with the window between 1rem and 2rem. Why `0.5rem + 2vw` and not just `4vw`? `vw` alone does not respond to the visitor's zoom or font-size setting; adding a `rem` part keeps some of the size tied to the root font size, so zooming still enlarges the text. WCAG success criterion 1.4.4 requires text to be resizable to 200 percent. Test: press **Ctrl +** (macOS **Command +**) to zoom to 200 percent and confirm the heading and gaps get larger.
 
 ## Run it
-Open `index.html` in the browser. Resize the window, zoom in and out, and compare the two notes at the bottom. To prove the notes use one set of CSS rules, open DevTools **Elements**, select `.note` in each, and compare the **Styles** pane: the same rules apply, and only `dir` differs.
+1. In VS Code Explorer right-click `index.html` > **Open with Live Server**. The browser opens an address such as `http://127.0.0.1:5500/index.html`. Reload after each saved edit if the tab does not reload by itself; stop the server by clicking **Port: 5500** in the status bar.
+2. Resize the window, zoom in and out, and compare the two notes at the bottom. To prove the notes use one set of CSS rules, open DevTools **Elements** (F12), select `.note` in each, and compare the **Styles** pane: the same rules apply, and only `dir` differs.
 
 ## How it works
 - **Container.** `container: card / inline-size` is a shorthand for `container-name: card` and `container-type: inline-size`. The element becomes a **query container**: its inline size (width in horizontal writing) can be tested. An element cannot query itself, which is why `.slot` is the container and `.product` is styled by the query.

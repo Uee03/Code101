@@ -8,14 +8,13 @@ title: Image scanning and supply-chain basics
 time: 30 min
 prerequisites: [201.1.03]
 versions: { docker: "29.9.3", compose: "5.7.0" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Docker 29.9.3
 source: source/docker/201-hero-to-super-hero/phase-1-better-images/04-scanning-and-supply-chain/
 assets: []
 ---
 
 # 04. Image scanning and supply-chain basics
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -50,8 +49,16 @@ flowchart LR
 ## Before you start
 - **Prerequisites:** [Docker 201 lesson 03, non-root users and hardening](03-non-root-and-hardening.md).
 - Lesson 03 done; Docker 29.9.3 running. Time: 30 minutes.
-- Docker Scout is part of Docker Desktop and available as a CLI plugin; some Scout features need you to be signed in to Docker (`docker login`). Check with `docker scout version`. If it is missing, install it from https://docs.docker.com/scout/ or use only the Trivy part.
-- Trivy runs from its own container image (`aquasec/trivy`), so nothing to install. The first run downloads the vulnerability database, which needs internet.
+- **New tools this lesson uses:**
+
+| Tool | Version | Why | Install | Check and expected output |
+|---|---|---|---|---|
+| Docker Scout CLI plugin | any 1.x (1.30.0 at the time of writing) | Lists vulnerabilities in an image | Docker Desktop (Windows, macOS): already included. Linux Engine and macOS without Desktop: `curl -fsSL https://raw.githubusercontent.com/docker/scout-cli/main/install.sh -o install-scout.sh`, read the file, then `sh install-scout.sh` (official page: https://docs.docker.com/scout/install/) | `docker scout version` prints a block that starts with `version:` followed by `v1.` and a number |
+| Trivy (runs as a container, nothing to install) | image tag `0.77.0` | Open-source vulnerability scanner | `docker pull aquasec/trivy:0.77.0` | `docker run --rm aquasec/trivy:0.77.0 --version` prints `Version: 0.77.0` |
+
+- Some Scout features need a Docker account: `docker login` (typical message when missing: `docker: 'docker scout' is not a docker command`, or a request to sign in). Without Scout you can still do every Trivy step.
+- The first Trivy run downloads the vulnerability database and needs internet.
+- This lesson reuses `python:3.13-slim` (pull and check commands in [lesson 02](02-build-cache-and-buildkit.md)).
 - Windows: PowerShell 5.1. macOS/Linux: a POSIX shell. Ubuntu Engine users prefix Docker commands with `sudo`.
 - Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the course repository https://github.com/Uee03/Code101 under `source/docker/201-hero-to-super-hero/phase-1-better-images/04-scanning-and-supply-chain/` (on that page choose **Code, Download ZIP**, or run `git clone https://github.com/Uee03/Code101.git`).
 
@@ -126,7 +133,7 @@ docker build --build-arg VCS_REF=demo -t code101-supply:201 .
 docker run --rm code101-supply:201
 docker inspect --format "{{json .Config.Labels}}" code101-supply:201
 ```
-Expected output (not yet run; build progress lines vary):
+Expected output (typical; build progress lines vary):
 ```text
 Hello from an image that has been scanned
 {"org.opencontainers.image.description":"Docker 201 supply-chain demo","org.opencontainers.image.revision":"demo","org.opencontainers.image.source":"https://github.com/Uee03/Code101","org.opencontainers.image.title":"code101-supply"}
@@ -166,7 +173,7 @@ docker scout cves --only-severity critical,high "$IMAGE"
 
 echo "== Trivy: reads a saved tarball, so no Docker socket is mounted =="
 docker save "$IMAGE" -o scan-image.tar
-docker run --rm -v "$PWD:/work:ro" -v trivy-cache:/root/.cache/ aquasec/trivy:latest image --input /work/scan-image.tar --severity HIGH,CRITICAL --exit-code 1
+docker run --rm -v "$PWD:/work:ro" -v trivy-cache:/root/.cache/ aquasec/trivy:0.77.0 image --input /work/scan-image.tar --severity HIGH,CRITICAL --exit-code 1
 ```
 
 | Line | Explanation |
@@ -179,7 +186,7 @@ docker run --rm -v "$PWD:/work:ro" -v trivy-cache:/root/.cache/ aquasec/trivy:la
 | 10-11 | Scout list of critical and high findings. |
 | 13 | Prints a heading. The comment in the heading matters: Trivy reads a file, not the Docker socket. Mounting `docker.sock` into a scanner would give it control of your Docker daemon (lesson 03). |
 | 14 | Saves the image as a tar file in the current folder. |
-| 15 | Runs Trivy in a throwaway container. `-v "$PWD:/work:ro"` shares the current folder read-only; `-v trivy-cache:/root/.cache/` keeps the vulnerability database in a named volume so the next scan is faster; `--input` scans the tarball; `--severity HIGH,CRITICAL` reports only those levels; `--exit-code 1` makes the command fail (exit status 1) if any are found. `latest` is used here because a scanner should be current; in CI, pin a version and update it deliberately. |
+| 15 | Runs Trivy in a throwaway container. `-v "$PWD:/work:ro"` shares the current folder read-only; `-v trivy-cache:/root/.cache/` keeps the vulnerability database in a named volume so the next scan is faster; `--input` scans the tarball; `--severity HIGH,CRITICAL` reports only those levels; `--exit-code 1` makes the command fail (exit status 1) if any are found. The tag is pinned to the exact version `0.77.0` so every reader gets the same scanner; its vulnerability database is still downloaded fresh. To move to a newer scanner, change the tag in both scripts. |
 
 **File: `scan.ps1`** (Windows)
 ```powershell
@@ -194,7 +201,7 @@ docker scout cves --only-severity critical,high $Image
 Write-Host "== Trivy: reads a saved tarball, so no Docker socket is mounted =="
 docker save $Image -o scan-image.tar
 try {
-    docker run --rm -v "${PWD}:/work:ro" -v trivy-cache:/root/.cache/ aquasec/trivy:latest image --input /work/scan-image.tar --severity HIGH,CRITICAL --exit-code 1
+    docker run --rm -v "${PWD}:/work:ro" -v trivy-cache:/root/.cache/ aquasec/trivy:0.77.0 image --input /work/scan-image.tar --severity HIGH,CRITICAL --exit-code 1
     $trivyExit = $LASTEXITCODE
 }
 finally {
@@ -226,7 +233,7 @@ Expected result: Scout summaries, then Trivy printing a report of results for th
 # Example line (commented out, not a real exception):
 # CVE-0000-00000
 ```
-Trivy reads `.trivyignore` from the folder it runs in. Treat every entry as a decision with an owner and an expiry date, not as a way to silence the scanner. (To use it, mount the folder and run Trivy from it, or pass `--ignorefile`; see the Trivy documentation.)
+Trivy reads the file named by `--ignorefile` (default: `.trivyignore` in its working folder). In the scripts the lesson folder is mounted at `/work`, so to use the file append `--ignorefile /work/.trivyignore` to the Trivy command. Treat every entry as a decision with an owner and an expiry date, not as a way to silence the scanner.
 
 ### SBOM and provenance
 An **SBOM** (software bill of materials) is a list of the packages inside an image. **Provenance** is a record of how and from what source the image was built. Both can be attached to an image at build time:
@@ -244,7 +251,7 @@ Clean up:
 docker image rm code101-supply:201
 docker volume rm trivy-cache
 ```
-If you built `code101-supply:201-attested`, remove it too. `docker volume rm trivy-cache` deletes only the scanner's database cache.
+If you built `code101-supply:201-attested`, remove it too: `docker image rm code101-supply:201-attested`. `docker volume rm trivy-cache` deletes only the scanner's database cache.
 
 ## How it works
 A scanner reads the list of packages and libraries in each image layer and compares name and version with a database of known vulnerabilities (CVEs: Common Vulnerabilities and Exposures). It does not run your code.
@@ -267,10 +274,26 @@ A scanner reads the list of packages and libraries in each image layer and compa
 Supply-chain habits worth the effort: rebuild regularly with `docker build --pull` so base patches arrive; do not `curl ... | sh` inside a Dockerfile without verifying a checksum; commit lock files (lesson 02); keep secrets out of images (lesson 06); keep build recipes in source control.
 
 ## Try it
-Copy `exercise/starter/Dockerfile` into a `practice` folder together with `app.py`.
+Create the practice folder and the two starting files. The image from Step 3 was removed in Run it, so the Guided rung builds its own. Windows PowerShell, from any folder:
 
-1. **Guided:** fix the four `TODO` items so that the file matches the finished `Dockerfile` (apart from the digest comment).
-2. **Change:** write the single Trivy command that fails only on `CRITICAL` findings, and the Scout command that lists only critical findings. Write them as comments at the top of a file named `ci-scan.txt`.
+**Commands: folder `any folder`**
+```powershell
+New-Item -ItemType Directory -Force "$HOME\code101\docker201\practice04" | Out-Null
+Copy-Item "$HOME\code101\docker201\lesson04\app.py" "$HOME\code101\docker201\practice04"
+Set-Location "$HOME\code101\docker201\practice04"
+```
+macOS/Linux:
+
+**Commands: folder `any folder`**
+```bash
+mkdir -p ~/code101/docker201/practice04
+cp ~/code101/docker201/lesson04/app.py ~/code101/docker201/practice04/
+cd ~/code101/docker201/practice04
+```
+Create `practice04/Dockerfile` with the starter shown below.
+
+1. **Guided:** fix the four `TODO` items so that the file matches the finished `Dockerfile` (apart from the digest comment). Build it with `docker build -t code101-supply-practice:201 .` and run `docker image rm code101-supply-practice:201` when it works. Success: the build finishes and `docker run --rm code101-supply-practice:201` prints `Hello from an image that has been scanned`.
+2. **Change:** write the single Trivy command that fails only on `CRITICAL` findings, and the Scout command that lists only critical findings. Save them as two comment lines (each starting with `#`) in a new file `practice04/ci-scan.txt`.
 3. **Stretch (no single answer):** your team has 40 findings and a release tomorrow. Write down your triage rule: what must be fixed before release, what may be accepted with an expiry date, and who decides.
 
 **File: `exercise/starter/Dockerfile`**
@@ -302,7 +325,7 @@ COPY --chmod=0444 app.py ./
 USER 10001:10001
 CMD ["python", "app.py"]
 ```
-Change rung (one answer): `docker run --rm -v "$PWD:/work:ro" -v trivy-cache:/root/.cache/ aquasec/trivy:latest image --input /work/scan-image.tar --severity CRITICAL --exit-code 1` and `docker scout cves --only-severity critical code101-supply:201`. Stretch (one possible rule): fix every critical or high finding that has a fixed version and affects code your service runs; accept others only with a written reason, an owner and a review date within 30 days.
+Change rung (one answer): `docker run --rm -v "$PWD:/work:ro" -v trivy-cache:/root/.cache/ aquasec/trivy:0.77.0 image --input /work/scan-image.tar --severity CRITICAL --exit-code 1` and `docker scout cves --only-severity critical code101-supply:201`. Stretch (one possible rule): fix every critical or high finding that has a fixed version and affects code your service runs; accept others only with a written reason, an owner and a review date within 30 days.
 
 </details>
 

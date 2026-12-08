@@ -140,18 +140,8 @@ No code101-verify* or author containers, volumes or networks remain. No images w
 
 ## Built source packs
 
-Command: `python scripts/build_packs.py databases-101`
+Command: `python scripts/build_packs.py databases` (the project zip `packs/databases.zip`, one zip for all levels; the earlier per-phase and `-all` zips listed here were removed on 2026-12-08).
 
-```text
-built databases-101-phase-1-first-queries.zip (31 files)
-built databases-101-phase-2-shaping-data.zip (33 files)
-built databases-101-phase-3-designing.zip (36 files)
-built databases-101-all.zip (3 phases)
-```
-
-- `dist/packs/databases-101-all.zip`: 52,617 bytes, 100 files; no generated .env, dumps or author helpers.
-- `dist/packs/databases-101-phase-1-first-queries.zip`: 15,283 bytes, 31 files; no generated .env, dumps or author helpers.
-- `dist/packs/databases-101-phase-2-shaping-data.zip`: 16,612 bytes, 33 files; no generated .env, dumps or author helpers.
-- `dist/packs/databases-101-phase-3-designing.zip`: 17,966 bytes, 36 files; no generated .env, dumps or author helpers.
+- The 101 pack folders are `databases/101-zero-to-hero/phase-1-first-queries/` (31 files), `phase-2-shaping-data/` (33 files) and `phase-3-designing/` (36 files) inside it; no generated .env, dumps or author helpers.
 
 Final navigation recheck: the concurrent Docker task has now written its lesson 01 at the linked path; the prerequisite dependency is resolved. No decisions or UNVERIFIED lessons remain.

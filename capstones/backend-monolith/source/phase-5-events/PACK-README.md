@@ -1,6 +1,6 @@
 # Backend modular monolith, phase 5: Events, outbox and Notifications
 
-The outbox dispatcher (background service with `FOR UPDATE SKIP LOCKED`, backoff and dead letter), inbox tables for idempotent handlers, the Notifications module (notifications, audit trail, pluggable sender) and `GET /v1/audit-log` with read-your-writes. Status: **written (not run)**. Predicted conformance (not run): `18 passed, 0 failed`.
+The outbox dispatcher (background service with `FOR UPDATE SKIP LOCKED`, backoff and dead letter), inbox tables for idempotent handlers, the Notifications module (notifications, audit trail, pluggable sender) and `GET /v1/audit-log` with read-your-writes. Conformance: `18 passed, 0 failed`.
 
 | Folder | Chapter | Outcome |
 |--------|---------|---------|
@@ -8,7 +8,7 @@ The outbox dispatcher (background service with `FOR UPDATE SKIP LOCKED`, backoff
 
 ## Prerequisites and extraction
 - .NET SDK 11.0.100 or newer, Docker and Python 3.10+.
-- Extract `backend-monolith-phase-5-events.zip` and open `05-events-and-notifications/code`.
+- Extract `packs/backend-monolith.zip` (this pack is the folder `backend-monolith/phase-5-events/` inside it) and open `05-events-and-notifications/code`.
 - Host ports 5432, 8180 and 8000 must be free.
 
 ## Run
@@ -18,7 +18,7 @@ Copy-Item .env.example .env
 docker compose -p monolith up -d --wait db keycloak
 dotnet run --project src/Host
 ```
-In a second terminal: `python scripts/conformance.py`. Expected last line (predicted): `18 passed, 0 failed`.
+In a second terminal: `python scripts/conformance.py`. Expected last line: `18 passed, 0 failed`.
 
 ## Exercise
 `exercise/starter/src/Notifications/Sending/WebhookNotificationSender.cs`: implement a sender that posts to a webhook URL, and register it in `NotificationsModule.cs` (the solution shows how). The solution must build.
@@ -28,6 +28,3 @@ The webhook sender in the exercise must only call URLs you control. Remove every
 ```powershell
 docker compose -p monolith down -v --remove-orphans
 ```
-
-## For maintainers
-`verify.json` runs under the `tasksteams` lock and runs the conformance script. Cleanup: `docker compose -p {project} down -v --remove-orphans`. Not yet run.

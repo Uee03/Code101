@@ -4,7 +4,7 @@ Copy this structure. Replace every `<...>`. Keep every section; write "None" for
 
 ````markdown
 ---
-track: <python|csharp|c|cpp|go|rust|web|angular|react|flutter|kotlin|databases|supabase|docker|ollama|architecture|patterns|capstone>
+track: <python|csharp|c|cpp|go|rust|web|angular|react|flutter|kotlin|databases|supabase|docker|design|capstone>
 level: <101|201|301>
 phase: <number>
 phase_name: <slug, e.g. foundations>
@@ -39,7 +39,7 @@ By the end of this lesson you will be able to (2 to 4 measurable outcomes, each 
 - Time: <realistic first-timer minutes>. <Optional: "two sittings, break at Step N" for project lessons>
 - Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
   course repository https://github.com/Uee03/Code101 under `source/<track>/<level>/<phase>/<NN-slug>/` (on that page choose **Code, Download ZIP**, or run
-  `git clone https://github.com/Uee03/Code101.git`).
+  `git clone https://github.com/Uee03/Code101.git`). The same folder is inside the one project zip `packs/<track>.zip` at `<track>/<level>/<phase>/<NN-slug>/`.
 
 ## Steps
 ### Step 1. <Action>

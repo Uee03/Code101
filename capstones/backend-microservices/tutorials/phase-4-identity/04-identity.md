@@ -58,13 +58,13 @@ sequenceDiagram
 Conformance: with Keycloak in the stack, every one of the 18 checks can run. Expected result, **not yet run**: `18 passed, 0 failed`. Events do not matter for these 18 checks: the replica fills itself through the read-through of chapter 3.
 
 ## Before you start
-- Chapter 3 finished (or unzip `backend-microservices-phase-4-identity.zip`); Docker; Python 3.10+. Host ports 8000, 8180 and 5432 free (one stack of the family at a time).
-- Time: 90 minutes. Keycloak takes up to a minute to start the first time.
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
-  course repository https://github.com/Uee03/Code101 under `capstones/backend-microservices/source/phase-4-identity/04-identity/` (on that page choose **Code, Download ZIP**, or run
-  `git clone https://github.com/Uee03/Code101.git`).
+- **Chapter 3 finished** in the folder `microservices` (or start here from `phase-3-tasks-service/03-tasks-service/code` in the clone `code101/Code101/capstones/backend-microservices/source/` or in `packs/backend-microservices.zip`; copy it to `code101/microservices` first).
+- **Tools** (README, [section 2](../../README.md#2-what-to-install)): Docker Desktop running (`docker version`), Python 3.10 or newer (`python --version`; `python3` on macOS and Linux) for `scripts/call.py` and `scripts/conformance.py`, the .NET SDK 11.0.100 or newer 11.0.x only for the exercise build check (`dotnet --version`). Host ports 8000, 8180 and 5432 free (one stack of the platform family at a time; README, section 4, table "Ports").
+- **Folder:** every command runs in `microservices`.
+- **Time:** 90 minutes. Keycloak takes up to a minute to start the first time.
+- **Files:** every file is shown in full. The finished code, the exercise starter and the solution are in `code101/Code101/capstones/backend-microservices/source/phase-4-identity/04-identity/`.
 - Unchanged from chapter 3 (keep): all of `src/TeamsService` and `src/TasksService` except the three files below, `Kit` files not listed, `db/`, `requests/`, the gateway's route files and `Edge/GatewayHealth.cs`.
-- Delete `src/Kit/Security/DevStandInAuth.cs`. Copy the realm file byte for byte (the platform capstone chapter 03 explains it): from `capstones/platform/source/phase-4-conformance/04-conformance-script/code/keycloak/realm-tasksteams.json` to `keycloak/realm-tasksteams.json`.
+- Delete `src/Kit/Security/DevStandInAuth.cs` (Windows: `Remove-Item src\Kit\Security\DevStandInAuth.cs`; macOS and Linux: `rm src/Kit/Security/DevStandInAuth.cs`). Copy the Keycloak realm file byte for byte (the platform capstone chapter 03 explains it); folder `microservices`, with the clone as the sibling folder `Code101`: Windows `mkdir keycloak ; Copy-Item ..\Code101\capstones\platform\source\phase-4-conformance\04-conformance-script\code\keycloak\realm-tasksteams.json keycloak\realm-tasksteams.json`; macOS and Linux `mkdir -p keycloak && cp ../Code101/capstones/platform/source/phase-4-conformance/04-conformance-script/code/keycloak/realm-tasksteams.json keycloak/realm-tasksteams.json`. Check that the copy equals the original: Windows (PowerShell) `Get-FileHash keycloak\realm-tasksteams.json, ..\Code101\capstones\platform\source\phase-4-conformance\04-conformance-script\code\keycloak\realm-tasksteams.json -Algorithm SHA256`; macOS and Linux `shasum -a 256 keycloak/realm-tasksteams.json ../Code101/capstones/platform/source/phase-4-conformance/04-conformance-script/code/keycloak/realm-tasksteams.json`. You see two identical hashes.
 
 New terms (see the [glossary](../../GLOSSARY.md)): **zero trust** (no request is trusted because of where it came from), **token relay** (pass the caller's token on), **service account** (an identity for a program, not a person), **mTLS** (both sides of a connection prove who they are with certificates).
 
@@ -812,7 +812,7 @@ Expected, in order: `HTTP/1.1 401 Unauthorized` with `WWW-Authenticate: Bearer r
 ```powershell
 python scripts/conformance.py
 ```
-Expected, **not yet run** (the script prints one line per check; the details in brackets come from the script):
+Expected, **not yet run** (the script prints one line per check, 18 in all; the details in brackets come from the script and the uuids differ on every run):
 ```text
 PASS  keycloak discovery (issuer matches, PKCE S256 offered)
 PASS  token for alice (iss, aud tasks-api, sub, role admin, three scopes)
@@ -820,7 +820,16 @@ PASS  token for bob (role member only)
 PASS  postgres reachable (127.0.0.1:5432 answers the Postgres protocol)
 PASS  health (200, status ok, no token needed)
 PASS  me (alice is admin, RateLimit headers present)
-...
+PASS  create team (201, Location and ETag set, team <uuid>)
+PASS  create project (201, project <uuid>)
+PASS  create task with Idempotency-Key (created once, replay returned the same task, other body gave 422)
+PASS  get task with ETag (ETag "1", If-None-Match gave 304)
+PASS  update with If-Match (200, version 1 -> 2)
+PASS  stale If-Match gives 412 (stale If-Match gave 412, missing If-Match gave 428)
+PASS  cursor pagination (2 + 1 tasks, no overlap, last page has nextCursor null)
+PASS  401 without token (401 problem details with a Bearer challenge)
+PASS  403 for member on admin route (bob (member) gets 403 on the audit log and on creating a team)
+PASS  problem details shape (422 with errors[/name], 404 with type, title and status)
 PASS  audit log (task create and update are in the audit trail)
 PASS  cleanup (team deleted, then 404)
 18 passed, 0 failed
@@ -859,6 +868,8 @@ PASS  403 for member on admin route (bob (member) gets 403 on the audit log and 
 ```
 After you copy the solution of the exercise over the project, `dotnet build src/Gateway/Gateway.csproj --nologo` ends with `0 Error(s)`.
 
+**Clean up** when you stop: `docker compose -p code101-ms down -v --remove-orphans`. The next chapter starts with `up` again.
+
 ## How it works
 1. **Two checks, two jobs.** The gateway answers "valid token? too many requests? browser origin allowed?" for everyone, cheaply, before a service spends a connection. The service answers "may *this user* touch *this object*?" because only it has the data. If the gateway also tried the second question it would need every service's data (a distributed monolith in the front).
 2. **The audience.** The realm issues `aud: tasks-api` to all four clients through a mapper, so the same token is accepted by the gateway and every service. A production system with stricter isolation would give each service its own audience and exchange tokens (RFC 8693); that is more moving parts and is listed under "Going further".
@@ -866,7 +877,7 @@ After you copy the solution of the exercise over the project, `dotnet build src/
 4. **Misconception to correct.** "The gateway is the security boundary." It is the **first** boundary. Every container on the network is a possible caller, so every service validates, authorizes and logs for itself.
 
 ## Try it
-Starter: `exercise/starter/src/Gateway/Edge/SecurityHeadersMiddleware.cs`; solution: `exercise/solution/`.
+Starter: `exercise/starter/src/Gateway/Edge/SecurityHeadersMiddleware.cs`; solution: `exercise/solution/src/Gateway/Edge/SecurityHeadersMiddleware.cs`. The starter is your `src/Gateway/Edge/SecurityHeadersMiddleware.cs` plus `TODO` comments, so edit your own file (folder `microservices`). After editing, rebuild the gateway: `docker compose -p code101-ms up -d --build --wait gateway`.
 1. **Guided.** Add the header `Permissions-Policy: camera=(), microphone=(), geolocation=()` to every response (TODO 1). Check with `curl.exe -s -i http://127.0.0.1:8000/health` after rebuilding the gateway.
 2. **Change.** Read the `Strict-Transport-Security` lines (TODO 2) and explain in two sentences why it is only sent for HTTPS requests and what would happen on `http://localhost` if it were always sent.
 3. **Stretch (design, no code).** Replace the token relay on the internal call by a **service account**: a Keycloak client `tasks-service` with the client-credentials grant and a realm role `service`. Write down: what `/internal` must now check, how tasks-service caches its own token (lifetime, refresh), what happens when Keycloak is down, and what the audit trail would show.
@@ -919,7 +930,7 @@ HSTS tells a browser "use https only for this host for a year"; sent over plain 
 | `IDX20803: Unable to obtain configuration from: 'http://keycloak:8080/...'` (typical) | The service started before Keycloak, or the metadata address is wrong | Wait for Keycloak healthy; check `Auth__MetadataAddress` |
 | `/v1/me` works for alice and fails for a new user with 500 | The user row was not created (the provisioning middleware runs after authorization) | Check the log; the first call should insert the user |
 | Keycloak container unhealthy for minutes | First start imports the realm; a very small machine is slow | Wait; `docker compose logs keycloak` shows `Listening on` when ready |
-| `CORS` error in a browser from `http://localhost:3000` | Origin not in `Cors:Origins` | Add it to `appsettings.json` (and think about why you need it) |
+| `CORS` error in a browser from `http://localhost:3000` | Origin not in `Cors:Origins` | Add it to the `Cors` > `Origins` list in `src/Gateway/appsettings.json`, then `docker compose -p code101-ms up -d --build --wait gateway` (and think about why you need it) |
 | After editing `realm-tasksteams.json` nothing changes | Realm is imported once | `down -v` and start again |
 
 ## Best practice
@@ -927,7 +938,7 @@ Validate tokens in **every** process that serves data, authorize next to the dat
 
 ## Going further
 - Token exchange (RFC 8693) and per-service audiences; mTLS with a service mesh: not built here, described in TDD section 7.
-- The Authentik variant: the same variables point at another issuer ([platform-authentik](../../../platform-authentik/README.md)).
+- The Authentik variant: the same variables point at another issuer ([Authentik guide](../../../../tutorials/authentik/GUIDE.md)).
 - Chapter 5 adds the broker; messages carry **no** user token, so the consumers are services acting on their own behalf. Think about what that implies for authorization.
 
 ## Summary

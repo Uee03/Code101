@@ -22,20 +22,15 @@ A theatre uses the same script with different signs and a locked backstage key. 
 A configurable web greeting with a demonstration secret mounted as a file. The page says whether it loaded, never what the secret contains.
 
 ## Before you start
-- Complete lesson 04. Docker must be running: docker info must show a Server section.
-- Author baseline: Windows 11, CLI/Engine 29.9.3, Desktop 4.99.0, Compose v5.7.0, WSL2 Ubuntu-26.04, 2026-11-23.
-  Windows labs actually ran. macOS/Linux installation routes are official-docs checked, not machine-tested.
-  WSL integration is off on the author machine; use PowerShell with Desktop rather than installing a second engine in Ubuntu.
-- Time: about 40 minutes (about 5 minutes per new idea plus setup; Docker is already installed).
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
-  course repository https://github.com/Uee03/Code101 under `source/docker/101-zero-to-hero/phase-2-compose/05-environment-and-secrets/` (on that page choose **Code, Download ZIP**, or run
-  `git clone https://github.com/Uee03/Code101.git`).
-- Image tags were confirmed by successful pulls on **2026-11-23**. Explicit version-family tags can receive patches:
-  `python:3.13-slim`, `postgres:17-alpine`, `nginx:1.28-alpine`, `alpine:3.22`.
-  `hello-world:latest` is the official diagnostic exception, not a production choice.
+- Complete lesson 04. Docker must be running: `docker info` must show a Server section (Docker is installed in lesson 01).
+- Tools: Docker Engine/CLI 29.9.3 and Docker Compose v5.7.0 (any newer 29.x / v5.x works). Check, from any folder: `docker compose version` prints `Docker Compose version v5.7.0`. On Windows use PowerShell with Docker Desktop.
+- Time: about 40 minutes (about 5 minutes per new idea plus setup).
+- Source pack (optional): every file is shown in full here. Finished code, exercise starter and solution: `source/docker/101-zero-to-hero/phase-2-compose/05-environment-and-secrets/` in `packs/docker.zip` ([how to get it](../../README.md#get-the-source-optional)). The pack has `.env.example` but no `.env`: Step 4 shows the copy command.
+- Image downloaded in this lesson: `python:3.13-slim` (version-family tags can receive patch updates). You do not need Python on your computer.
 - Windows uses PowerShell 5.1. Docker commands are identical on macOS/Linux unless noted. Use `curl.exe` on Windows
   (bare curl is a PowerShell alias); replace it with `curl` on macOS/Linux. Ubuntu Engine users: prefix every Docker command
-  with `sudo`. Desktop users: do not use sudo. No host Python installation is needed.
+  with `sudo`. Desktop users: do not use sudo.
+- Port: **8080** on your computer must be free (find what uses it: [lesson 02, "Common mistakes"](../phase-1-containers/02-images-and-containers.md#common-mistakes)).
 
 ## Steps
 
@@ -61,13 +56,11 @@ cd ~/code101/docker/lesson05
 
 Expected result: your terminal is inside `lesson05`. The prompt usually shows the folder; check with `Get-Location`
 (Windows) or `pwd` (macOS/Linux). If lost, the Set-Location/cd line above returns here. All subsequent commands run here
-unless marked otherwise. Stop other Docker lessons before using port 8080.
+unless marked otherwise.
 
-Create each file in a plain-text editor: **File > New**, paste its full contents, **File > Save As**, save in this folder.
-Windows Notepad: **Save as type: All files**, encoding **UTF-8**, exact filename. In File Explorer enable
-**View > Show > File name extensions** to catch accidental `.txt` suffixes. macOS TextEdit: **Format > Make Plain Text**;
-disable automatic `.txt` extension when saving. Linux: use your plain-text editor. Save before running;
-a dot on an editor tab usually means unsaved changes.
+Create each file in a plain-text editor and save it in this folder under its exact filename (how, including the Notepad and TextEdit settings:
+[lesson 01, Step 1](../phase-1-containers/01-what-is-a-container.md#step-1-make-your-working-folder)). Files that start with a dot (`.env`, `.gitignore`) may be hidden in your file manager.
+
 ### Step 2. Create the supplied web app
 Copy this complete Python program into app.py. It is a supplied program for learning Docker; no host Python install is needed.
 
@@ -108,14 +101,7 @@ RUN python -m compileall -q app.py
 CMD ["python", "-u", "app.py"]
 ```
 
-| Line | Explanation (changing a path/value requires matching its consumer) |
-|---|---|
-| 1 | Start with this tagged Python/Linux image; changing it changes the runtime. The slim variant has fewer extra tools. |
-| 2 | Attach course ownership metadata. Labels are not a secret store. |
-| 3 | Make /app the folder for later instructions and the running command. |
-| 4 | Copy the app into /app; host edits require a rebuild. |
-| 5 | Quietly compile the file during the build, catching syntax errors; not a test suite. |
-| 6 | Default startup command as a JSON list. -u sends logs immediately; app.py must match the copied filename. |
+The Dockerfile is identical to the one in [lesson 03, Step 3](../phase-1-containers/03-your-first-dockerfile.md#step-3-create-the-complete-image-recipe); its line-by-line explanation is there.
 
 **File: `.dockerignore`**
 ```text
@@ -127,22 +113,12 @@ __pycache__/
 secrets/
 ```
 
-| Line | Explanation (changing a path/value requires matching its consumer) |
-|---|---|
-| 1 | Exclude generated Python bytecode folders from the build context. |
-| 2 | Exclude individual bytecode files; * matches any name. |
-| 3 | Exclude version-history files from the image build. |
-| 4 | Exclude local runtime settings; Compose can still read them on the host. |
-| 5 | Exclude alternate environment files, including .env.example, from the build. |
-| 6 | Exclude the entire host secrets directory from images. |
-
-The Dockerfile instructions are not terminal commands. Its build context is this folder; COPY takes only the app and dependency list.
-RUN installs dependencies during the build, while CMD starts the finished container. Changing .env does not need a build;
-changing app.py or requirements.txt does.
+The `.dockerignore` is identical to the one in [lesson 03, Step 4](../phase-1-containers/03-your-first-dockerfile.md#step-4-keep-unwanted-files-out-of-the-build); its line-by-line explanation is there.
+The build context is this folder; COPY takes only `app.py`, and RUN only compiles it. Changing `.env` does not need a build; changing `app.py` does.
 
 ### Step 4. Create local settings and the safe example
-Create these as **two separate files** in your lesson folder. The second is safe to share; the first is where local values belong.
-The password below is deliberately public and disposable. Never reuse it on a real service or replace it with a real secret in shared files.
+`.env.example` is the safe file you may share; `.env` holds your local values and is the file Compose actually reads. Here both hold the same public text, and there is no password in this lesson.
+Create them as **two separate files** in your lesson folder: first `.env.example` below, then make `.env` by copying it:
 
 **File: `.env.example`**
 ```dotenv
@@ -153,19 +129,17 @@ GREETING=Hello from settings
 |---|---|
 | 1 | Public displayed message. Changing this requires recreation, not an image rebuild. Spaces belong to the value. |
 
+Copy it to `.env`. Windows PowerShell, from your lesson folder: `Copy-Item .env.example .env`. macOS and Linux: `cp .env.example .env`. The file `.env` then contains exactly:
+
 **File: `.env`**
 ```dotenv
 GREETING=Hello from settings
 ```
 
-| Line | Explanation (changing a path/value requires matching its consumer) |
-|---|---|
-| 1 | Public displayed message. Changing this requires recreation, not an image rebuild. Spaces belong to the value. |
-
 An **environment variable** is a named value passed to a process. A real **secret** is a password/token that must not be shared.
 .env is plain text, not encryption. Compose reads .env for `${NAME}` substitution; the service must also specify environment/env_file
 for values to reach its process. A host environment variable can override the .env interpolation value; use a fresh terminal if results differ.
-If you take the files from the optional pack instead, note that it ships `.env.example`, not `.env`: copy it to `.env` first (Windows PowerShell: `Copy-Item .env.example .env`; macOS and Linux: `cp .env.example .env`). Your own project should track only the safe `.env.example` and keep the real `.env` out of Git.
+The optional pack ships `.env.example`, not `.env`, so with the pack you must run the copy command above. Your own project should track only the safe `.env.example` and keep the real `.env` out of Git.
 
 ### Step 5. Ignore local files in Git
 **Git** records project-file changes. If you later use Git, create this full .gitignore first:
@@ -191,7 +165,7 @@ Never commit real .env files or secrets. An ignore file does not undo an earlier
 rotate/revoke it rather than assuming deletion makes it safe. We intentionally do not require Git installed for this lesson.
 
 ### Step 6. Create a demonstration secret file
-In the editor's file browser create a folder named secrets under your lesson folder, then create demo_token.txt inside it:
+Create a folder named `secrets` inside your lesson folder (Windows PowerShell: `New-Item -ItemType Directory secrets`; macOS/Linux: `mkdir secrets`), then create `demo_token.txt` inside it:
 
 **File: `secrets/demo_token.txt`**
 ```text
@@ -235,14 +209,15 @@ secrets:
 | 5 | Group host-to-container port mappings. |
 | 6 | Bind host loopback only: host port 8080 forwards to web port 8000. Change the middle number if occupied. |
 | 7 | Inject variables from this host file. Compose interpolation alone does not inject every .env variable. |
-| 8 | Inside web: grant access. At the left edge: define available secret sources. |
+| 8 | Inside web: list the secrets web may read. |
 | 9 | Grant web the file at /run/secrets/demo_token; peers do not automatically receive it. |
-| 10 | Inside web: grant access. At the left edge: define available secret sources. |
+| 10 | At the left edge: define the available secret sources. |
 | 11 | Name the top-level secret definition. |
 | 12 | Read this host file at runtime. Local Compose uses a file mount, not an encrypted vault. |
 This is a one-service preview of Compose; lesson 06 adds a database and explains service networking.
 A secret needs both a top-level definition and a service grant. It is mounted at runtime, not baked into the image.
 Local Compose secrets are file mounts, not an encrypted vault; authorized host/engine users can still access them.
+
 ## Run it
 From your lesson folder, start this throwaway project. `-p` supplies a project name that groups its containers, network and volumes;
 `up` creates/starts services, `-d` detaches, `--build` builds the web image. Keep the same project name for every command.
@@ -443,17 +418,15 @@ On macOS/Linux the Docker commands are identical; use curl instead of curl.exe. 
    <details><summary>Answer</summary>No; recreate the container with Compose up to refresh the runtime setting.</details>
 
 ## Common mistakes
-These error excerpts were deliberately triggered. IDs vary. Never remove an unfamiliar container to fix a conflict.
+Never remove an unfamiliar container to fix a conflict. Rows marked typical message were not captured on the author machine; the others were.
 
 | Real error text | Cause | Fix |
 |---|---|---|
-| `Bind for 127.0.0.1:8080 failed: port is already allocated` | Another running container owns host port 8080 | Run docker ps; stop only your earlier container, or change host 8080 to 8081 (leave the container port unchanged). |
-| `did not find expected key` | ports indented 3 spaces instead of 4 | Use spaces, align ports with image under web, restore the full file, then docker compose config --quiet. |
-| `check if the path is correct and if the daemon is running` | No reachable engine endpoint; author used a nonexistent pipe without stopping Desktop | Start Desktop and wait for Engine running; on Ubuntu use sudo systemctl start docker. Inspect docker context ls; do not change a working context blindly. |
+| `Bind for 127.0.0.1:8080 failed: port is already allocated` | Another running container owns host port 8080 | Run `docker ps`; stop only your earlier container, or change host 8080 to 8081 in `docker-compose.yml` and in the address you open (leave the container port 8000 unchanged). |
+| `did not find expected key` | A line in `docker-compose.yml` is indented with the wrong number of spaces (for example `ports` indented 3 spaces instead of 4) | Use spaces, align `ports` with `image` under `web`, restore the full file from Step 7, then run `docker compose config --quiet` (no output means the file is valid). |
+| `check if the path is correct and if the daemon is running` | No reachable engine | Start Docker Desktop and wait for **Engine running**; on Ubuntu run `sudo systemctl start docker`. |
 | `no configuration file provided: not found` (typical message) | You ran `docker compose` in the wrong folder, one without `docker-compose.yml` | Move to your lesson folder (the `Set-Location` or `cd` line in Step 1) and repeat the command. |
-| `env file` ... `.env not found: stat` ... `no such file or directory` (typical message) | `.env` is missing, for example you only created `.env.example` or copied from the pack without copying it to `.env` | Create `.env` (Step 4) or run the copy command shown there, then run `up` again. |
-
-Rows marked typical message were not captured here.
+| `env file` ... `.env not found: stat` ... `no such file or directory` (typical message) | `.env` is missing, for example you only created `.env.example` or copied from the pack without copying it to `.env` | Run the copy command from Step 4 (`Copy-Item .env.example .env` or `cp .env.example .env`), then run `up` again. |
 
 ## Best practice
 Use file-mounted secrets rather than baking secrets into an image; keep real secret files out of version control. Source: Docker Compose secrets https://docs.docker.com/compose/how-tos/use-secrets/

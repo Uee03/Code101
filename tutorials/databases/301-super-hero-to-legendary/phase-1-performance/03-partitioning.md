@@ -8,14 +8,13 @@ title: "Partitioning: range, list, hash, pruning and maintenance"
 time: 90 min
 prerequisites: [301.1.02]
 versions: { postgres_image: "17-alpine", postgresql: "17", compose: "5.7.0", docker: "29.9.3" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Docker 29.9.3 (run by the maintainer)
 source: source/databases/301-super-hero-to-legendary/phase-1-performance/03-partitioning/
 assets: []
 ---
 
 # 03. Partitioning: range, list, hash, pruning and maintenance
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 - Choose between range, list and hash partitioning for a stated workload, and say when not to partition at all.
@@ -36,26 +35,32 @@ Partitioning splits one logical table into physical pieces. It is **not** a gene
 Three small partitioned tables whose placement you can derive by hand: measurements by **range** (month), sales by **list** (region, with a default partition) and sessions by **hash** (four buckets). A helper counts how many partitions a query plan touches, and a maintenance sequence attaches and detaches a month.
 
 ## Before you start
-- Finished lessons 01 and 02 of this level and [201 lesson 07](../../201-hero-to-super-hero/phase-2-querying/07-indexes-and-explain.md). No host PostgreSQL needed.
-- Docker with Compose and `postgres:17-alpine`; same Compose file as lesson 02.
-- Time: 90 minutes. Two sittings are reasonable: break after Step 4.
-- Source pack (optional): every file is shown here. Finished code, starter and solution: https://github.com/Uee03/Code101 under `source/databases/301-super-hero-to-legendary/phase-1-performance/03-partitioning/` (**Code, Download ZIP**, or `git clone https://github.com/Uee03/Code101.git`). Generated phase pack: `databases-301-phase-1-performance.zip`.
-- **One database lab at a time:** stop other labs before using `127.0.0.1:5432`.
-- Disposable local credentials only. Nothing here has been run; results are derived by hand or described.
+- **Prerequisite lessons:** lessons 01 and 02 of this level and [201 lesson 07](../../201-hero-to-super-hero/phase-2-querying/07-indexes-and-explain.md). No host PostgreSQL needed.
+- **Tools** (installed once; steps in [301 lesson 01, Before you start](01-query-tuning-method.md#before-you-start)): Docker Engine 29.9.3 (`docker --version` prints `Docker version 29.9.3, build ...`), Docker Compose v5.7.0 (`docker compose version` prints `Docker Compose version v5.7.0`), image `postgres:17-alpine` (Step 5 prints `postgres (PostgreSQL) 17.x`). Newer Docker releases work. Declarative partitioning is built into PostgreSQL 17: no extension is needed. `pg_partman`, named in the maintenance routine, is optional and not used by the lab (see the note there).
+- **Folder:** `$HOME/code101/databases-301-phase-1-performance/03-partitioning/code` (created in Step 1).
+- **Time:** 90 minutes. Two sittings are reasonable: break after Step 4.
+- **Source pack (optional):** every file is shown here. Finished code, starter and solution: https://github.com/Uee03/Code101 under `source/databases/301-super-hero-to-legendary/phase-1-performance/03-partitioning/` (**Code, Download ZIP**) and `packs/databases.zip` under `databases/301-super-hero-to-legendary/phase-1-performance/`.
+- **One database lab at a time:** finish or clean up other labs before using `127.0.0.1:5432` (port conflict: [101 lesson 01, Step 5](../../101-zero-to-hero/phase-1-first-queries/01-what-a-database-is.md#step-5-start-and-inspect-postgresql)). Credentials are disposable local examples.
 
 ## Steps
 ### Step 1. Prepare the workspace
-Follow [lesson 01, Step 1](01-query-tuning-method.md#step-1-prepare-the-lesson-workspace) (genuinely identical) with the folder `03-partitioning`. To get back to the right folder:
+Same steps as [lesson 01, Step 1](01-query-tuning-method.md#step-1-prepare-the-lesson-workspace); only the lesson folder name differs. Run:
 
-**Terminal (PowerShell; folder: this lesson `code/`)**
+**Terminal (PowerShell; folder: any)**
 ```powershell
-Set-Location "$HOME\code101\databases-301-phase-1-performance\03-partitioning\code"
+$lesson = "$HOME\code101\databases-301-phase-1-performance\03-partitioning"
+New-Item -ItemType Directory -Force "$lesson\code", "$lesson\exercise\starter", "$lesson\exercise\solution" | Out-Null
+Set-Location "$lesson\code"
 ```
 
-**Terminal (macOS/Linux; folder: this lesson `code/`)**
+**Terminal (macOS/Linux; folder: any)**
 ```bash
-cd "$HOME/code101/databases-301-phase-1-performance/03-partitioning/code"
+lesson="$HOME/code101/databases-301-phase-1-performance/03-partitioning"
+mkdir -p "$lesson/code" "$lesson/exercise/starter" "$lesson/exercise/solution"
+cd "$lesson/code"
 ```
+
+Expected output: nothing printed. To return to the `code` folder later, run the `Set-Location` (or `cd`) line again with the same path. Save every file below as UTF-8 without BOM.
 
 ### Step 2. Save the complete Compose configuration
 **File: `code/docker-compose.yml`**
@@ -85,7 +90,7 @@ volumes:
   pg_data:
 ```
 
-Identical to [lesson 02, Step 2](02-statistics-vacuum-and-bloat.md#step-2-save-the-complete-compose-configuration); the line-by-line table is in [lesson 01, Step 2](01-query-tuning-method.md#step-2-save-the-complete-compose-configuration). No Dockerfile; no art (`assets: []`).
+Identical to [lesson 02, Step 2](02-statistics-vacuum-and-bloat.md#step-2-save-the-complete-compose-configuration); the line-by-line table is in [lesson 01, Step 2](01-query-tuning-method.md#step-2-save-the-complete-compose-configuration). Change nothing in it.
 
 ### Step 3. Create the environment files
 **File: `code/.env.example`**
@@ -112,7 +117,7 @@ Copy-Item .env.example .env
 cp .env.example .env
 ```
 
-Expected output, not yet run: nothing printed.
+Expected output (typical): nothing printed.
 
 ### Step 4. Model the feature, then save the files
 New terms. A **partitioned table** has no rows of its own; it routes each row to a **partition**, an ordinary table, by the **partition key**. **Range** partitioning uses non-overlapping intervals, **list** uses explicit values, **hash** uses `hash(key) MODULUS m = REMAINDER r`. **Pruning** is the planner or executor skipping partitions that cannot match the query's conditions on the key. A **default partition** receives rows that match no other partition. **Attach** and **detach** turn an existing table into a partition and back.
@@ -252,18 +257,27 @@ Reading the script: `tableoid::regclass` is the table a row physically lives in,
 docker compose -p code101-db301-03 up -d --wait
 ```
 
-Expected output, not yet run: network, volume and `db` container created and reported healthy; progress text varies.
+Expected output (typical): network, volume and `db` container created and reported healthy; progress text varies.
 
 **Terminal (all OS; folder: this lesson `code/`)**
 ```powershell
 docker compose -p code101-db301-03 ps --format "{{.Service}} {{.State}} {{.Health}}"
 ```
 
-**Expected output, not yet run:**
+**Expected output (typical):**
 
 ```text
 db running healthy
 ```
+
+Check the server version:
+
+**Terminal (all OS; folder: this lesson `code/`)**
+```powershell
+docker compose -p code101-db301-03 exec -T db postgres --version
+```
+
+Expected output: `postgres (PostgreSQL) 17.x`.
 
 Optional IDE connection: as in [201 lesson 07, Step 6](../../201-hero-to-super-hero/phase-2-querying/07-indexes-and-explain.md) with display name `Code101 DB301 03`.
 
@@ -275,7 +289,7 @@ Optional IDE connection: as in [201 lesson 07, Step 6](../../201-hero-to-super-h
 docker compose -p code101-db301-03 exec -T db psql -X -q -v ON_ERROR_STOP=1 -U learner -d code101 -f /scripts/lesson.sql
 ```
 
-**Expected output, not yet run (hand-derived):**
+**Expected output (typical):**
 
 ```text
 partition|rows
@@ -323,11 +337,13 @@ Look for: only one partition named under the plan; with a prepared statement and
 - Do not partition to "speed up" a table you can fix with an index or a rewritten predicate (lesson 01). A rule of thumb to **measure**, not trust: partitioning becomes worth discussing when a single table's size makes maintenance (vacuum, index builds, backups) painful, not at a fixed row count.
 
 **Maintenance routine (range by month).**
-1. Create next month's partition early (a scheduled job, or an extension such as `pg_partman`). Alert when fewer than N future partitions exist.
+1. Create next month's partition early (a scheduled job, or the `pg_partman` extension). Alert when fewer than N future partitions exist.
 2. Build the new partition as a plain table with its `CHECK` constraint, then `ATTACH` (as in the script) when loading data from outside.
 3. Retire old data with `DETACH PARTITION` (on busy systems `DETACH PARTITION ... CONCURRENTLY`, which cannot run inside a transaction block and has restrictions, for example with a default partition); archive the detached table, then `DROP` it.
 4. Keep a default partition only if you also monitor it: a non-empty default blocks creating a partition whose range overlaps its rows, and attaching scans it to check.
 5. Remember `ANALYZE` on the parent is not run by autovacuum for partitioned tables; analyze them yourself on a schedule.
+
+**Optional tool: `pg_partman`.** Not in the `postgres:17-alpine` image and not used by the lab. Version at the time of writing: 5.5.1 (releases: https://github.com/pgpartman/pg_partman/releases). Install: build or install the package that matches your PostgreSQL major version on a server you administer (instructions in the project README https://github.com/pgpartman/pg_partman), then run `CREATE EXTENSION pg_partman;`. Check: `SELECT extversion FROM pg_extension WHERE extname = 'pg_partman';` prints your installed version. Skip it if a scheduled `CREATE TABLE ... PARTITION OF` script is enough.
 
 **Failure modes.** Missing future partition (inserts fail at the boundary); `ATTACH` taking a lock while it scans a large table without a matching `CHECK`; unique constraints missing across partitions (enforce global uniqueness another way, for example by including the key in application identifiers); queries wrapping the key in functions; over-partitioning (daily partitions for ten years of low volume).
 
@@ -374,9 +390,9 @@ SELECT (SELECT count(*) FROM pg_inherits WHERE inhparent = 'app.measurements'::r
 docker compose -p code101-db301-03 exec -T db psql -X -q -v ON_ERROR_STOP=1 -U learner -d code101 -f /scripts/exercise.sql
 ```
 
-Target for the completed program, derived by hand: three partitions plus May makes four, and the insert now finds a home. Before you fill the TODO, the starter should show three partitions and a failure code for the insert.
+Target for the completed program, derived by hand: three partitions plus May makes four, and the insert now finds a home. Before you fill the TODO, the starter prints `3|err:23514` (three partitions; the May insert is rejected because no partition covers it).
 
-**Expected output, not yet run:**
+**Expected output (typical):**
 
 ```text
 partitions|may_insert
@@ -424,7 +440,7 @@ docker compose -p code101-db301-03 stop
 docker compose -p code101-db301-03 down -v --remove-orphans
 ```
 
-Expected output, not yet run: variable stop and removal progress. `down -v` deletes this disposable project's data.
+Expected output (typical): variable stop and removal progress. `down -v` deletes this disposable project's data.
 
 ## Check yourself
 1. Why must the primary key of a partitioned table include the partition key? <details><summary>Answer</summary>Each partition enforces uniqueness only inside itself; including the key guarantees equal keys always land in the same partition, so a per-partition check is a global check.</details>

@@ -21,8 +21,8 @@ The optional source is also available at https://github.com/Uee03/Code101 under 
 
 ## How to run any program
 
-1. Install a C compiler and CMake (lesson 01).
-2. Unzip the pack: Windows right-click > **Extract All** > **Extract**; macOS double-click; Linux `unzip` or **Extract Here**.
+1. Install a C compiler and CMake (lesson 01). Type commands in Windows PowerShell (gcc route), Developer PowerShell for VS (Microsoft route) or Terminal (macOS/Linux).
+2. Unzip the project zip `packs/c.zip` (this pack is the folder `c/101-zero-to-hero/phase-1-foundations/` inside it, or the same folder in the repository): Windows right-click > **Extract All** > **Extract**; macOS double-click; Linux `unzip` or **Extract Here**.
 3. Open a terminal **in the folder that holds the `.c` file** (for example `01-hello-c/code`). Check with `Get-Location` (PowerShell) or `pwd` (macOS/Linux).
 4. Build and run. gcc or clang (Windows with MSYS2, macOS, Linux):
 
@@ -44,8 +44,7 @@ Lessons 02, 03 and 04 read from the keyboard; type the numbers named in the less
 
 ## Needs
 
-A C compiler with C17 support (gcc 8 or newer, any recent clang, or Microsoft Visual C++ 2019 16.8 or newer) and CMake 3.21 or newer. Standard library only; no downloads at run time, art or accounts.
+A C compiler with C17 support (gcc 11 or newer, any recent clang, or Microsoft Visual C++ 2019 16.8 or newer) and CMake 3.21 or newer; install them with lesson 01. Standard library only; no downloads at run time, art or accounts.
 Lesson text: `tutorials/c/101-zero-to-hero/phase-1-foundations/` in the repository.
-Status: written, not yet run.
 
 Next: Phase 2, Building Blocks.

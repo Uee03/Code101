@@ -43,22 +43,7 @@ Last updated: 2026-11-23. C# 101 beginner walk-through findings applied; all 12 
 Static authoring audit: section order, consecutive steps, local links, byte-matching snippets or exact identical-file reconstruction, optional source sentence, skip lists and UTF-8 without BOM. The .NET 11 download page fetched successfully; VS Code and CLI-environment-variable doc refreshes failed twice through the proxy, so they were not retried. Existing official install guidance retained; no unresolved code/toolchain blocker.
 
 ## Packs
-`python scripts\build_packs.py csharp-101` completed after the PASS. All four archives passed ZIP integrity, expected lesson counts, build-output exclusion and 25 MB limit. Phase READMEs now distinguish phase zip, all-in-one archive and repository-root cd examples, exact exercise copying, revised scope and realistic times.
-
-Actual pack-builder output:
-```text
-built csharp-101-phase-1-foundations.zip (41 files)
-built csharp-101-phase-2-building-blocks.zip (41 files)
-built csharp-101-phase-3-real-programs.zip (50 files)
-built csharp-101-all.zip (3 phases)
-```
-
-| Zip | Files | Bytes |
-|---|---|---|
-| `csharp-101-all.zip` | 132 | 62,894 |
-| `csharp-101-phase-1-foundations.zip` | 41 | 17,696 |
-| `csharp-101-phase-2-building-blocks.zip` | 41 | 17,558 |
-| `csharp-101-phase-3-real-programs.zip` | 50 | 24,780 |
+Packs are now ONE zip per project: `packs/csharp.zip` (all levels), built with `python scripts\build_packs.py csharp`. The earlier per-phase and `-all` zips (csharp-101-phase-1-foundations and so on) were removed on 2026-12-08. The 101 phase READMEs say the pack is a folder inside the project zip, or the same folder in the repository; they keep the exact exercise-copying steps, revised scope and realistic times.
 
 ## Decisions needed
 None. Art remains assets: [] everywhere. No actionable Nit was deferred.

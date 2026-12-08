@@ -8,14 +8,13 @@ title: "Domain modeling and SOLID in practice"
 time: "80 min"
 prerequisites: [301.1.01, 201.1.01]
 versions: { python: "3.14 or newer", dependencies: "standard library only" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Python 3.15.2
 source: source/python/301-super-hero-to-legendary/phase-1-architecture/02-domain-modeling-and-solid/
 assets: []
 ---
 
 # 02. Domain modeling and SOLID in practice
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 - Choose between an entity, a value object and an aggregate root for a concept, and justify the choice by identity and by the consistency rule it protects.
@@ -73,9 +72,10 @@ classDiagram
 ## Before you start
 - **Prerequisites:** [Python 301 lesson 01, clean and hexagonal architecture](01-clean-and-hexagonal-architecture.md) and [Python 201 lesson 01, classes in depth](../../201-hero-to-super-hero/phase-1-core-skills/01-classes-in-depth.md).
 - Time: 80 min, including the exercise. Natural break after Step 6.
-- Python **3.14 or newer**; Windows commands use `py -3.14`, macOS and Linux `python3.14`. Standard library only, no network.
-- Finish lesson 01 (the vocabulary of ports and use cases is assumed).
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the course repository https://github.com/Uee03/Code101 under `source/python/301-super-hero-to-legendary/phase-1-architecture/02-domain-modeling-and-solid/` (on that page choose **Code, Download ZIP**, or run `git clone https://github.com/Uee03/Code101.git`).
+- Tools: Python **3.14 or newer** and VS Code (install and check steps: [lesson 01, What to install](01-clean-and-hexagonal-architecture.md#what-to-install)). Check: Windows `py -3.14 --version`, macOS and Linux `python3.14 --version`; expected `Python 3.14.` followed by a patch number (a newer number is fine; use it instead of `14` in the commands).
+- Standard library only: no package to install, no network.
+- Folder: `~/code101/python301/lesson02` (Step 1 creates it).
+- Source pack (optional): `source/python/301-super-hero-to-legendary/phase-1-architecture/02-domain-modeling-and-solid/` in the course repository https://github.com/Uee03/Code101 (on that page choose **Code, Download ZIP**). Every file is also shown in full below.
 
 ## Steps
 ### Step 1. Create the workspace
@@ -92,7 +92,7 @@ mkdir -p ~/code101/python301/lesson02
 cd ~/code101/python301/lesson02
 code .
 ```
-Create each file below in this folder (flat, no sub-folders), paste the full content and save. If lost: `cd ~/code101/python301/lesson02`.
+Create each file below in this folder (flat, no sub-folders), paste the full content and save. Open the built-in terminal with **Terminal > New Terminal**; its prompt must end with `lesson02`. If lost: `cd ~/code101/python301/lesson02`.
 
 ### Step 2. The domain: value object, entity and aggregate root
 **File: `domain.py`**
@@ -297,7 +297,7 @@ py -3.14 main.py
 ```bash
 python3.14 main.py
 ```
-Expected output, not yet run:
+Expected output (typical):
 ```text
 added task 1
 added task 2
@@ -406,7 +406,7 @@ py -3.14 -m unittest -v
 ```bash
 python3.14 -m unittest -v
 ```
-Expected output, not yet run: nine tests, each ending in `ok`, then `Ran 9 tests in <time>s` and `OK`. (`subTest` loops count as one test.)
+Expected output (typical): nine tests, each ending in `ok`, then `Ran 9 tests in <time>s` and `OK`. (`subTest` loops count as one test.)
 
 ## How it works
 1. `Estimate` validates in `__post_init__`, so the rule "0 < hours <= 40" is enforced at the one place a value can be born.
@@ -453,7 +453,7 @@ Expected output, not yet run: nine tests, each ending in `ok`, then `Ran 9 tests
 - [ ] Domain exceptions carry no secrets and no storage details.
 
 ## Try it
-Starter: `exercise/starter/exercise.py`. Copy the `starter` folder itself and rename the copy `try02`, then work in `try02`.
+Starter: `exercise/starter/exercise.py`. Do the exercise in its own folder: create the folder `try02` inside `lesson02` (PowerShell: `New-Item -ItemType Directory -Path "$HOME/code101/python301/lesson02/try02" -Force | Out-Null`; macOS/Linux: `mkdir -p ~/code101/python301/lesson02/try02`), create `try02/exercise.py` with the starter file shown below and run it from `try02`. Tasks 2 and 3 build on lesson files, so for those copy `domain.py`, `ports.py`, `adapters.py` and `test_domain.py` into `try02` first.
 1. **Guided:** complete the three TODOs of the `Budget` value object. Spending returns a **new** object, the original is unchanged, and an overspend raises `DomainError` from the constructor.
 2. **Change:** add a `SqliteProjectRepository` (tables `projects` and `tasks`, reuse the `?` placeholder style from lesson 01) and a `SqliteRepositoryTests` class that mixes in `ProjectRepositoryContract`. The two inherited tests must pass without being edited. Decide what the repository does to rebuild a `Project` without touching `_tasks` from outside, and write down the trade-off.
 3. **Stretch (no single answer):** two requests add a task to the same project at the same moment. Compare three fixes (row lock, version column, serialisable transaction) by correctness, throughput and operational complexity. Which one would you choose for a project edited by two people versus by two hundred?
@@ -495,7 +495,16 @@ if __name__ == "__main__":
     except DomainError as error:
         print(error)
 ```
-Expected output once complete:
+**PowerShell - folder: `~/code101/python301/lesson02/try02`**
+```powershell
+py -3.14 exercise.py
+```
+
+**macOS/Linux - folder: `~/code101/python301/lesson02/try02`**
+```bash
+python3.14 exercise.py
+```
+Before you implement anything it stops at once with `NotImplementedError`. Expected output once complete:
 ```text
 Budget(hours=12.0)
 Budget(hours=20.0)

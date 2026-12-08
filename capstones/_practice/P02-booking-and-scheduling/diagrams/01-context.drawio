@@ -1,0 +1,52 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="p02-context" name="P02 system context">
+    <mxGraphModel dx="1000" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1100" pageHeight="620" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="client" value="Client&lt;br&gt;(role client, Sofia)" style="rounded=1;dashed=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="practitioner" value="Practitioner&lt;br&gt;(role practitioner, Daniel)" style="rounded=1;dashed=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="160" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="frontdesk" value="Front desk&lt;br&gt;(role frontdesk, Aoife)" style="rounded=1;dashed=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="280" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="admin" value="Owner&lt;br&gt;(role admin, Rui)" style="rounded=1;dashed=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="400" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="system" value="Lumen Booking System&lt;br&gt;(api + worker + db)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="400" y="220" width="200" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="keycloak" value="Keycloak&lt;br&gt;(realm lumen)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="800" y="100" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="sink" value="Fake mail sink&lt;br&gt;(files in ./sink)" style="rounded=1;dashed=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="800" y="360" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="legend" value="Legend: dashed = outside the product or simulated; blue = the product; yellow = identity provider. Users sign in at Keycloak and send the access token to the API." style="text;whiteSpace=wrap;html=1;align=left;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="40" y="520" width="560" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="e1" value="books and cancels" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="client" target="system" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" value="own calendar, time off" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="practitioner" target="system" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" value="books for walk-ins" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="frontdesk" target="system" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e4" value="manages master data" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="admin" target="system" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e5" value="validates tokens (JWKS)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="system" target="keycloak" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e6" value="writes reminder files" style="edgeStyle=orthogonalEdgeStyle;rounded=1;dashed=1;html=1;" edge="1" source="system" target="sink" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

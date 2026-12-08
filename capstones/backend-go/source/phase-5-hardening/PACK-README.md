@@ -8,7 +8,7 @@ Rate limiting with `RateLimit-*` headers and 429, security headers, a CORS allow
 
 ## Prerequisites and extraction
 - Docker (Linux containers); host ports 5432, 8000 and 8180 free. Python 3.10+. Go only for the exercise.
-- Extract the zip and open `07-hardening/code`.
+- Extract `packs/backend-go.zip` (this pack is the folder `backend-go/phase-5-hardening/` inside it) and open `07-hardening/code`.
 
 ## Run
 **Terminal (folder `07-hardening/code`)**
@@ -24,6 +24,3 @@ docker compose -p tasksteams down -v --remove-orphans --rmi local
 
 ## Exercise
 `exercise/starter`: write the fixed-window `allow` function of the rate limiter and watch the decisions over time.
-
-## For maintainers
-`verify.json` builds and starts the stack under a throwaway project, runs the conformance script once and expects `18 passed, 0 failed`, checks the security headers and the container flags, and runs the exercise solution; `cleanup` always runs `docker compose -p {project} down -v --remove-orphans --rmi local`. It takes the exclusive lock `tasksteams`. The `Dockerfile` and `.dockerignore` are unchanged from phase 4 (shown in full in chapter 06).

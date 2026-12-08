@@ -5,7 +5,7 @@ Audience: senior-bound developers who finished Python 201 and the [backend-pytho
 ## Delivery and verification boundary
 
 - Track `python`; level `301-super-hero-to-legendary`; numbering restarts at 01. Nine lessons in three phases, 815 minutes of typing, reading, measuring and exercises.
-- Status: **written (not run)**. Every lesson has `verified: not yet run` and the verbatim draft notice under the H1. Nothing was executed: no lesson code, tests, mypy, pip, builds, servers, Docker or Collector. The only commands used by the author were `python scripts\verify_labs.py --static python/301` and `python scripts\build_packs.py python-301`.
+- Status: **written (not run)**. Every lesson has `verified: not yet run` and the verbatim draft notice under the H1. Nothing was executed: no lesson code, tests, mypy, pip, builds, servers, Docker or Collector. The only commands used by the author were `python scripts\verify_labs.py --static python/301` and `python scripts\build_packs.py python`.
 - Output shown in lessons is derived by reading the code. Where it cannot be derived (timings, byte counts, pip, Docker, Collector and profiler transcripts) the lesson shows the *shape* with placeholders such as `<seconds>` and says "typical" or "not yet run". Timing-dependent lines in `verify.json` use `expect_contains` only for the deterministic fragment.
 - `verify.json` files describe future probes. Lessons that need dependencies create a `.venv` and call its interpreter by path. Docker and network steps (Redis in 05, the Collector in 07, the image in 09) are manual steps in the lesson and are not in `verify.json`, so the verifier needs only Python (and network for `pip`). No lock files were created; the lessons say so.
 

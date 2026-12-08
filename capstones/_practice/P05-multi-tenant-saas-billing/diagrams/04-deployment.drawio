@@ -1,0 +1,64 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="p05-deployment" name="P05 local deployment">
+    <mxGraphModel dx="1000" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1100" pageHeight="640" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="machine" value="Your machine (Windows, macOS or Linux)" style="swimlane;startSize=30;fillColor=#f5f5f5;strokeColor=#666666;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="20" width="1000" height="540" as="geometry"/>
+        </mxCell>
+        <mxCell id="docker" value="Docker project p05 (temporary)" style="swimlane;startSize=30;fillColor=#e1d5e7;strokeColor=#9673a6;html=1;" vertex="1" parent="machine">
+          <mxGeometry x="600" y="60" width="370" height="200" as="geometry"/>
+        </mxCell>
+        <mxCell id="db" value="db: Postgres 17&lt;br&gt;127.0.0.1:55432" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="docker">
+          <mxGeometry x="20" y="60" width="160" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="keycloak" value="keycloak: Keycloak 26.8.2&lt;br&gt;127.0.0.1:8185" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="docker">
+          <mxGeometry x="200" y="60" width="160" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="web" value="Web client&lt;br&gt;port 5105" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="machine">
+          <mxGeometry x="40" y="80" width="160" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="api" value="Billing API&lt;br&gt;port 8105" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="machine">
+          <mxGeometry x="320" y="80" width="160" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="worker" value="Billing worker&lt;br&gt;tick every 5 seconds (when started)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="machine">
+          <mxGeometry x="320" y="240" width="160" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="payfake" value="PayFake&lt;br&gt;port 8106" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="machine">
+          <mxGeometry x="320" y="400" width="160" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="tests" value="Test harness and scripts&lt;br&gt;(Python, scripts/dev.py)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="machine">
+          <mxGeometry x="40" y="400" width="180" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="legend" value="Legend: blue = host processes started by scripts/dev.py (or npm for the Web client); inside the purple box = containers removed by docker compose down -v" style="text;whiteSpace=wrap;html=1;align=left;" vertex="1" parent="machine">
+          <mxGeometry x="40" y="490" width="900" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="e1" value="HTTP 8105" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="web" target="api" parent="machine">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" value="OIDC 8185" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="web" target="keycloak" parent="machine">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" value="JWKS 8185" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="api" target="keycloak" parent="machine">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e4" value="SQL 55432" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="api" target="db" parent="machine">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e5" value="SQL 55432" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="worker" target="db" parent="machine">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e6" value="HTTP 8106" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="worker" target="payfake" parent="machine">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e7" value="webhook 8105" style="edgeStyle=orthogonalEdgeStyle;rounded=1;dashed=1;html=1;" edge="1" source="payfake" target="api" parent="machine">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e8" value="HTTP, SQL" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="tests" target="api" parent="machine">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

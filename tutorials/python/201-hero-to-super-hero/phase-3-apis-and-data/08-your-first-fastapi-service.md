@@ -8,14 +8,12 @@ title: "Your first FastAPI service"
 time: "90 min"
 prerequisites: [201.2.07]
 versions: { python: "3.12", dependencies: "exact direct pins in source manifests" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Python 3.15.2
 source: source/python/201-hero-to-super-hero/phase-3-apis-and-data/08-your-first-fastapi-service/
 assets: []
 ---
 
 # 08. Your first FastAPI service
-
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 - Define routes with distinct input DTOs, internal entities and response models.
@@ -37,16 +35,23 @@ A create/read notes API with in-memory storage, strict title validation and a fi
 ## Before you start
 - **Prerequisites:** [Python 201 lesson 07, logging, configuration and secrets](../phase-2-concurrency-and-packaging/07-logging-configuration-and-secrets.md).
 - Time: 90 min, including typing, reasoning and the exercise.
-- Python **3.12** installed using the setup from Python 101 lesson 01; a code editor and terminal from that track. Windows commands select it with `py -3.12`; macOS/Linux commands use `python3.12`. If necessary, Windows install-manager users can run `py install 3.12` from any folder, then reopen the terminal. Other platforms: [official Python setup](https://docs.python.org/3.12/using/index.html). Do not point the dependency snapshots at an arbitrary newer interpreter and assume compatibility.
-- Source pack (optional): every new file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the course repository https://github.com/Uee03/Code101 under `source/python/201-hero-to-super-hero/phase-3-apis-and-data/08-your-first-fastapi-service/` (on that page choose **Code, Download ZIP**, or run `git clone https://github.com/Uee03/Code101.git`).
-- Extract ZIPs before using them: Windows **Extract All > Extract**; macOS double-click; Linux use your archive manager's **Extract**. A repository ZIP contains `Code101-main` followed by the source path above. Phase ZIPs contain this lesson's `code` and `exercise` folders. Work in a copy, not inside the ZIP.
-- Third-party versions below are teaching snapshots, **not a claim of current security support**. Direct requirements are pinned, transitive dependencies are not locked; review supported releases and resolve a lock before deployment. All output below is unrun.
+- Tools: Python 3.12, VS Code and a terminal, installed in [Python 201 lesson 01, What to install](../phase-1-core-skills/01-classes-in-depth.md#what-to-install). Check: `py -3.12 --version` (Windows) or `python3.12 --version` (macOS, Linux) prints `Python 3.12.` and a patch number. A web browser is needed for the interactive docs page. No Docker, database or uv is needed in this lesson.
+- Source pack (optional): every new file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the course repository https://github.com/Uee03/Code101 under `source/python/201-hero-to-super-hero/phase-3-apis-and-data/08-your-first-fastapi-service/` (on that page choose **Code, Download ZIP**, or run `git clone https://github.com/Uee03/Code101.git`). Extract a ZIP first and work in a copy; the extraction steps are in lesson 01.
+- Port: the server in "Run it" uses `127.0.0.1:8008`. If the port is taken, see "Common mistakes".
 
-Finish lesson 07. Allow two sittings; pause before Step 5. **HTTP** is the request/response protocol used here. An **API** is an interface another program calls. A **route** maps an HTTP method and path to a handler. **JSON** is the text data format for these request and response bodies. No Docker or database is needed for this lesson.
+### New in this lesson
+| Package | Version | Why you need it | Install command | Check command | Expected output |
+|---|---|---|---|---|---|
+| fastapi | 0.115.12 | Web framework: routes, validation, generated `/docs` page | Step 2 installs all four packages into this lesson's `.venv` | Windows: `& ./.venv/Scripts/python.exe -m pip show fastapi`<br>macOS, Linux: `.venv/bin/python -m pip show fastapi` | `Version: 0.115.12` |
+| pydantic | 2.11.3 | Validates request data and filters responses | same `requirements.txt` | same command with `pydantic` | `Version: 2.11.3` |
+| uvicorn | 0.34.2 | ASGI server that listens on a port and calls the app | same `requirements.txt` | same command with `uvicorn` | `Version: 0.34.2` |
+| httpx | 0.28.1 | HTTP client that `TestClient` is built on | same `requirements.txt` | same command with `httpx` | `Version: 0.28.1` |
+
+Allow two sittings; pause before Step 5. **HTTP** is the request/response protocol used here. An **API** is an interface another program calls. A **route** maps an HTTP method and path to a handler. **JSON** is the text data format for these request and response bodies. Official docs: https://fastapi.tiangolo.com/.
 
 ## Steps
 ### Step 1. Create the workspace
-Open **Terminal > New Terminal** in VS Code. The path before `>` or `$` is the current folder. From anywhere:
+Open a terminal (VS Code **Terminal > New Terminal**, or any terminal). From anywhere:
 
 **PowerShell - folder: anywhere**
 ```powershell
@@ -61,9 +66,9 @@ mkdir -p ~/code101/python201/lesson08
 cd ~/code101/python201/lesson08
 code .
 ```
-Expected result, not yet run: the folder exists and the editor opens it. If `code` is unavailable, choose **File > Open Folder** instead. In that window open a new terminal; it must show this lesson folder. If asked, trust your own folder.
+Expected result: no output; VS Code opens the new folder. If `code` is not recognised, use **File > Open Folder** in VS Code. Open **Terminal > New Terminal** there; the prompt must end with `lesson08`.
 
-For every file below use **Explorer > New File** (create named subfolders first), enter the exact filename, paste/type its complete content and save. **Ctrl+S**, or **Cmd+S** on macOS, removes the unsaved dot on the tab. Enable filename extensions in your file manager so `.py` does not become `.py.txt`. Paths below are relative to this lesson folder. If lost, `cd ~/code101/python201/lesson08` returns here on all three platforms.
+Create every file below with **Explorer > New File** (create subfolders first), enter the exact filename, paste or type the content and save with **Ctrl+S** (**Cmd+S** on macOS). Paths are relative to this lesson folder; `cd ~/code101/python201/lesson08` returns you here on all three platforms.
 
 ### Step 2. Install the framework, server and test client
 **File: `~/code101/python201/lesson08/requirements.txt`**
@@ -73,7 +78,7 @@ pydantic==2.11.3
 uvicorn==0.34.2
 httpx==0.28.1
 ```
-Use the requirements file above in an isolated environment. No activation is needed, so PowerShell's Restricted script policy cannot block these commands.
+The commands below create an isolated environment in the `.venv` folder and install into it. Calling the environment's own `python` means nothing has to be activated, so PowerShell's Restricted script policy cannot block them.
 
 **PowerShell - folder: `~/code101/python201/lesson08`**
 ```powershell
@@ -86,7 +91,8 @@ py -3.12 -m venv .venv
 python3.12 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
 ```
-Expected result, not yet run: `.venv` is created and the requirements install successfully. Package download lines and resolved transitive versions vary; no installer transcript is claimed. If installation fails, stop and read the first error rather than proceeding with a partially prepared environment. The Python 101 virtual-environment lesson covers a missing `venv` component. Always use this lesson's interpreter, not a global `pip`.
+Expected result: the first command prints nothing and creates `.venv`; the second ends with a line starting `Successfully installed` that lists `fastapi-0.115.12`, `pydantic-2.11.3`, `uvicorn-0.34.2` and `httpx-0.28.1` (other packages vary). If installation fails, read the first error: a network error means retry when online; on Debian/Ubuntu `ensurepip is not available` means `sudo apt install python3.12-venv`. Always use this lesson's `.venv` interpreter, not a global `pip`.
+
 FastAPI defines the application; Pydantic validates data; Uvicorn is an **ASGI server**, the process that connects network requests to the Python application. ASGI is the asynchronous server gateway interface. HTTPX supplies the client machinery used by `TestClient`.
 
 ### Step 3. Separate boundary data from internal state
@@ -234,7 +240,7 @@ First inspect deterministic behavior without a server:
 ```bash
 .venv/bin/python probe.py
 ```
-Expected output, not yet run:
+Expected output:
 ```text
 201 {'id': 1, 'title': 'Read docs'}
 404 note not found
@@ -249,7 +255,7 @@ Expected output, not yet run:
 ```bash
 .venv/bin/python -m unittest -v
 ```
-Expected outcome, not yet run: four test methods should pass (with subcases inside the input test), ending with `OK`.
+Expected outcome: four test methods listed with `ok` (the input test runs three subcases inside it), then `Ran 4 tests in` and a time, and `OK`.
 
 Now start one local server; keep this terminal open:
 **PowerShell - folder: `~/code101/python201/lesson08`**
@@ -261,7 +267,7 @@ Now start one local server; keep this terminal open:
 ```bash
 .venv/bin/python -m uvicorn app:create_app --factory --host 127.0.0.1 --port 8008
 ```
-Expected result, not yet run: Uvicorn listens on `http://127.0.0.1:8008`; its PID, startup and request-log formatting vary. No captured server transcript is claimed. `app:create_app` selects the module and factory; `--factory` calls it once to obtain an app. Loopback prevents LAN exposure. There is deliberately no `--reload` or multi-worker configuration.
+Expected result: the terminal stays busy (no prompt) and prints startup lines ending with `Uvicorn running on http://127.0.0.1:8008 (Press CTRL+C to quit)`. Process IDs and log formatting vary. `app:create_app` selects the module and factory; `--factory` calls it once to obtain an app. Loopback (`127.0.0.1`) prevents LAN exposure. There is deliberately no `--reload` or multi-worker configuration. If it prints an error that the address is already in use, another program owns port 8008: see "Common mistakes".
 
 In a browser open `http://127.0.0.1:8008/docs`. Expand **POST /notes**, choose **Try it out**, replace the request body with the following and choose **Execute**.
 
@@ -269,9 +275,9 @@ In a browser open `http://127.0.0.1:8008/docs`. Expand **POST /notes**, choose *
 ```json
 {"title": "Read docs"}
 ```
-Expected response, not yet run, in this fresh server process: HTTP 201 and `{"id":1,"title":"Read docs"}` (whitespace formatting may differ). Expand **GET /notes/{note_id}**, choose **Try it out**, enter `1` and execute: expect the same public fields with HTTP 200. Try ID `999`: expect HTTP 404 with `{"detail":"note not found"}`. Try an empty title in POST: expect HTTP 422; Pydantic's detailed validation document is version-dependent, so it is not fabricated here. Reloading the browser does not reset storage; restarting this server does.
+Expected response in this fresh server process: HTTP 201 and `{"id":1,"title":"Read docs"}` (whitespace formatting may differ). Expand **GET /notes/{note_id}**, choose **Try it out**, enter `1` and execute: expect the same public fields with HTTP 200. Try ID `999`: expect HTTP 404 with `{"detail":"note not found"}`. Try a blank title (`" "`) in POST: expect HTTP 422 and a JSON body whose `detail` list names the failing field; its exact text depends on the Pydantic version, so do not compare it. Reloading the browser does not reset storage; restarting this server does.
 
-The interactive documentation is a framework-provided interface, not a custom UI. Use its labeled fields and keyboard controls; there are no custom visual components or art in this lesson. Return to the server terminal and press **Ctrl+C** to stop it. Expected result, not yet run: it shuts down and returns to a shell prompt. This also discards its in-memory notes.
+The interactive documentation is a framework-provided page, not part of this lesson's code. Return to the server terminal and press **Ctrl+C** to stop it. Expected result: it prints shutdown lines and returns to the prompt. This also discards its in-memory notes.
 
 ## How it works
 FastAPI parses the path/body and resolves dependencies before invoking the handler. Pydantic rejects invalid input. The repository produces an entity; the response model validates and filters its public representation. HTTP exceptions describe expected client-facing outcomes without exposing a Python traceback.
@@ -291,7 +297,7 @@ Common misconception: a correct input model is also the correct output model. Cr
 
 ## Try it
 1. **Guided:** complete a small route's explicit found/missing behavior. The starter fails safely until implemented.
-Without the pack, create `try08` inside this lesson folder and create the starter below there. With the pack, **instead** copy the `exercise/starter` folder itself into this lesson folder and rename the copy `try08`. Do not copy it *into* an existing `try08`: the file must be `lesson08/try08/exercise.py`, not `try08/starter/exercise.py`. Keep the original starter unchanged. Run from the lesson root with the command below. Its checks intentionally fail until the TODOs are finished.
+Without the pack, create `try08` inside this lesson folder and create the starter below there. With the pack, **instead** copy the `exercise/starter` folder itself into this lesson folder and rename the copy `try08`. Do not copy it *into* an existing `try08`: the file must be `lesson08/try08/exercise.py`, not `try08/starter/exercise.py`. Keep the original starter unchanged. Run from the lesson root with the command below. Until you finish the TODO it stops with `NotImplementedError: complete the route`.
 **File: `~/code101/python201/lesson08/try08/exercise.py`**
 ```python
 from fastapi import FastAPI, HTTPException
@@ -321,11 +327,11 @@ print("found: 200; missing: 404")
 ```bash
 .venv/bin/python try08/exercise.py
 ```
-Expected completed output, not yet run:
+Expected completed output:
 ```text
 found: 200; missing: 404
 ```
-2. **Change:** test a noninteger path value and assert its validation status. Do not compare a full version-sensitive error message.
+2. **Change:** request `/notes/abc` (a noninteger path value) and assert its status code is 422. Do not compare a full version-sensitive error message.
 3. **Stretch (optional):** design a public output DTO if the internal note later stores an owner and an audit timestamp. State which fields should remain internal and why.
 
 <details><summary>Solution to the guided rung</summary>
@@ -363,10 +369,11 @@ The route raises a deliberate not-found response rather than letting dictionary 
    <details><summary>Answer</summary>No. It tests the in-process application, not network binding, proxies or deployment setup.</details>
 
 ## Common mistakes
-| Symptom or typical message (not captured) | Cause | Fix |
+| Symptom or typical message | Cause | Fix |
 |---|---|---|
-| Uvicorn cannot import `app` | Ran from the wrong folder or named the file differently | Return to `lesson08`, save `app.py` and use the exact import string. |
-| Browser cannot connect | Server stopped, wrong port or failed startup | Read the server's real output; open the documented port only after successful startup. |
+| `Error loading ASGI app. Could not import module "app"` | Ran from the wrong folder or named the file differently | Return to `lesson08`, save `app.py` and use the exact import string. |
+| Browser cannot connect | Server stopped, wrong port or failed startup | Read the server terminal's output; open the page only after the `Uvicorn running on` line appears. |
+| `[Errno 10048]` (Windows) or `[Errno 98] Address already in use` (Linux, macOS: `[Errno 48]`) | Another program uses port 8008, often an earlier server you did not stop | Press Ctrl+C in the old terminal, or find the owner: `Get-NetTCPConnection -LocalPort 8008` (PowerShell) or `lsof -i :8008` (macOS, Linux). As an alternative use `--port 8009` and open `/docs` on that port. |
 | HTTP 422 for a seemingly valid title | Unknown input field or overlength/blank text | Send only the declared DTO fields and inspect the response's field location. |
 | Notes disappear after restart | Memory is not persistent storage | This is deliberate; lesson 09 introduces a database. |
 

@@ -8,14 +8,13 @@ title: Runtime hardening - seccomp, AppArmor, user namespaces, rootless Docker a
 time: 90 min
 prerequisites: ["docker 301 lesson 01", "docker 301 lesson 02", "docker 201 lessons 03, 05, 06"]
 versions: { docker: "29.9.3 (inherited authoring baseline, not re-checked)", compose: "5.7.0 (inherited)", python_image: "3.13-slim", alpine_image: "3.22" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Docker 29.9.3
 source: source/docker/301-super-hero-to-legendary/phase-1-secure-supply-chain/03-runtime-hardening/
 assets: []
 ---
 
 # 03. Runtime hardening - seccomp, AppArmor, user namespaces, rootless Docker and read-only roots
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 - Compare a default container with a hardened one by reading what the process inside can see (user, writable paths, capabilities, privilege flags).
@@ -36,7 +35,14 @@ One small web service that reports its own privileges as JSON, run twice: with n
 
 ## Before you start
 - **Prerequisites:** Docker 301 lessons [01, threat model for containers](01-threat-model-for-containers.md) and [02, image provenance, SBOM and signing](02-image-provenance-sbom-and-signing.md); Docker 201 lessons [03, non-root users and hardening](../../201-hero-to-super-hero/phase-1-better-images/03-non-root-and-hardening.md), [05, Compose profiles](../../201-hero-to-super-hero/phase-2-compose-in-depth/05-profiles-overrides-extensions.md) and [06, secrets and configs](../../201-hero-to-super-hero/phase-2-compose-in-depth/06-secrets-and-configs.md); [Docker 101 lesson 07, healthchecks and cleanup](../../101-zero-to-hero/phase-2-compose/07-healthchecks-and-cleanup.md).
-- Docker running; Windows PowerShell or a macOS/Linux terminal; `curl` (Windows: `curl.exe`).
+- **Tools for this lesson** (nothing new to install; Docker as in [Docker 101 lesson 01](../../101-zero-to-hero/phase-1-containers/01-what-is-a-container.md), Steps 2 to 5):
+
+| Tool | Version | Why | Check (new terminal) | Expected output |
+|---|---|---|---|---|
+| Docker Engine / Docker Desktop with Compose | 29.9.3 and Compose v5.7.0 (newer 29.x / v5.x work) | Builds and runs the demo | `docker --version` then `docker compose version` | `Docker version 29.9.3, build ...` then `Docker Compose version v5.7.0` (or newer) |
+| curl | any recent | Reads the JSON report | Windows: `curl.exe --version`; macOS/Linux: `curl --version` | A first line starting with `curl ` and a version number |
+
+- Docker running (Docker Desktop shows the engine as running; on Linux `sudo systemctl status docker` says `active (running)`); Windows PowerShell or a macOS/Linux terminal.
 - Time: 90 minutes. Two sittings: stop after Step 6 (the compose comparison) and do Steps 7 to 9 later.
 - Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
   course repository https://github.com/Uee03/Code101 under `source/docker/301-super-hero-to-legendary/phase-1-secure-supply-chain/03-runtime-hardening/` (on that page choose **Code, Download ZIP**, or run
@@ -220,7 +226,7 @@ curl.exe -s http://127.0.0.1:8090/
 ```
 macOS/Linux: the same, with `curl` instead of `curl.exe`. The first command builds the image and starts the container (several lines of build output; the exact lines vary). If the port is already in use, the message contains `port is already allocated`: stop the other lab first.
 
-Expected output of the `curl` command (derived by reading the code; the `cap_bounding` value depends on your engine, so it is shown as a placeholder; not yet run):
+Expected output of the `curl` command (typical; the `cap_bounding` value depends on your engine; so it is shown as a placeholder):
 ```text
 {"uid": 10001, "var_tmp_writable": true, "tmp_writable": true, "cap_bounding": "<non-zero hexadecimal mask>", "no_new_privs": "0", "seccomp": "2"}
 ```
@@ -239,7 +245,7 @@ docker compose -f docker-compose.baseline.yml down
 docker compose -f docker-compose.hardened.yml up -d --build
 curl.exe -s http://127.0.0.1:8090/
 ```
-Expected output (derived by reading the code and the Compose file; not yet run):
+Expected output (typical):
 ```text
 {"uid": 10001, "var_tmp_writable": false, "tmp_writable": true, "cap_bounding": "0000000000000000", "no_new_privs": "1", "seccomp": "2"}
 ```
@@ -255,7 +261,7 @@ Expected result (typical message; the exact text depends on the shell in the ima
 ```bash
 docker compose -f docker-compose.hardened.yml ps
 ```
-Expected result (not yet run): the `STATUS` column shows `healthy` after about ten seconds (it shows `health: starting` before that). Clean up:
+Expected result (typical): the `STATUS` column shows `healthy` after about ten seconds (it shows `health: starting` before that). Clean up:
 
 **Terminal (any OS; folder: `code`)**
 ```bash
@@ -287,7 +293,7 @@ First without the profile, then with it (the folder must contain the JSON file; 
 docker run --rm alpine:3.22 mkdir /tmp/allowed
 docker run --rm --security-opt seccomp=seccomp-no-mkdir.json alpine:3.22 mkdir /tmp/blocked
 ```
-Expected result (not yet run): the first command prints nothing and exits 0. The second prints a message like `mkdir: can't create directory '/tmp/blocked': Operation not permitted` (typical message) and exits with a non-zero code. Note the error text: `Operation not permitted` is the same text as a file-permission problem. That is why seccomp failures are hard to diagnose; when a hardened container fails with "operation not permitted" and file permissions are fine, suspect seccomp and capabilities.
+Expected result (typical): the first command prints nothing and exits 0. The second prints a message like `mkdir: can't create directory '/tmp/blocked': Operation not permitted` (typical message) and exits with a non-zero code. Note the error text: `Operation not permitted` is the same text as a file-permission problem. That is why seccomp failures are hard to diagnose; when a hardened container fails with "operation not permitted" and file permissions are fine, suspect seccomp and capabilities.
 
 ### Step 8. AppArmor (Linux hosts with AppArmor only; not run in this lesson)
 **AppArmor** is a Linux security module that confines a program to files, network and capabilities listed in a profile. On Linux hosts that use AppArmor, Docker applies a default profile named `docker-default` to containers. Docker Desktop's VM and hosts without AppArmor do not use it. Rootless Docker does not support AppArmor (see the Docker rootless documentation); that is a real trade-off in the choice below.
@@ -312,7 +318,7 @@ profile code101-deny-etc-write flags=(attach_disconnected,mediate_deleted) {
 - `file, network, capability,` allow all file access, all networking and all (already restricted by Docker) capabilities. The profile is a **denylist** with one rule.
 - `deny /etc/** w,` forbids writing anything under `/etc`, whatever else is allowed. A `deny` rule overrides allows.
 
-Load and use it on a Linux host (reference commands, not run here; they need administrator rights and change the host's AppArmor state):
+Load and use it on a Linux host (reference commands, not run here; they need administrator rights and change the host's AppArmor state). First check that the host uses AppArmor: `sudo aa-status` prints `apparmor module is loaded.` on such hosts (Ubuntu has it by default); if the command is missing or reports the module is not loaded, skip this step.
 ```bash
 sudo apparmor_parser -r -W code101-deny-etc-write.apparmor
 docker run --rm --security-opt apparmor=code101-deny-etc-write alpine:3.22 sh -c "echo x > /etc/probe"
@@ -388,7 +394,24 @@ Stronger isolation exists for higher-risk multi-tenant code: user-space kernels 
 - [ ] Decision recorded for rootless or user-namespace remapping on each class of host.
 
 ## Try it
-Work in a new folder `exercise` and copy `Dockerfile`, `app.py` and `.dockerignore` from `code` into it, so `build: .` works. Create the starter compose file there.
+Create a folder `exercise` next to `code` and copy the three build files into it, so `build: .` works.
+
+**Terminal (PowerShell; folder: `code`)**
+```powershell
+Set-Location ..
+New-Item -ItemType Directory -Force exercise | Out-Null
+Copy-Item code\Dockerfile, code\app.py, code\.dockerignore exercise\
+Set-Location exercise
+```
+
+**Terminal (macOS/Linux; folder: `code`)**
+```bash
+cd ..
+mkdir -p exercise
+cp code/Dockerfile code/app.py code/.dockerignore exercise/
+cd exercise
+```
+Expected result: no output; the prompt is inside `exercise`. Save the starter compose file there.
 
 **File: `exercise/docker-compose.exercise.yml` (starter)**
 ```yaml

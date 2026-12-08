@@ -8,7 +8,7 @@ The finished platform: contract, database, Keycloak, Compose and the full confor
 
 ## Prerequisites and extraction
 - Docker running in Linux-container mode; Python 3.10+; host ports 5432 and 8180 free.
-- Extract the zip as in phase 1; open `04-conformance-script/code`.
+- Extract `packs/platform.zip` as in phase 1 (this pack is the folder `platform/phase-4-conformance/` inside it); open `04-conformance-script/code`.
 
 ## Run
 **Terminal (PowerShell; folder: `04-conformance-script/code`)**
@@ -27,6 +27,3 @@ Fake local passwords only. Remove everything when done:
 ```powershell
 docker compose -p platform down -v --remove-orphans
 ```
-
-## For maintainers
-`verify.json` starts a throwaway project, runs `--help` and `--infra-only` (with retries), compiles the exercise solution and always cleans up. Only `scripts/conformance.py` is checked against the lesson text; every other file is unchanged from earlier chapters and is in `skip_lesson_check`. Do not add API checks to the verification until a backend exists.

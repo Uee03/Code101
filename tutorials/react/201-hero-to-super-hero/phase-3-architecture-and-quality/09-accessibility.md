@@ -8,14 +8,13 @@ title: "Accessibility"
 time: 90 min
 prerequisites: [react.201.3.08]
 versions: { node: "26.13.1", npm: "11.20.0", react: "19.3.1", vite: "8.3.8", typescript: "5.9.3", react-router: "8.5.2" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Node 26.13.1 (run by the maintainer)
 source: source/react/201-hero-to-super-hero/phase-3-architecture-and-quality/09-accessibility/
 assets: [ui/plus, ui/x, ui/check-circle]
 ---
 
 # 09. Accessibility
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 - build a page shell with a skip link, landmarks, one `h1` per page and a page title that changes on navigation;
@@ -35,13 +34,11 @@ Accessibility means that people who use a keyboard, a screen reader, zoom, a hig
 Project `a11y-lab`: a small task board with three columns, a "New task" form, a skip link, landmarks, route-change focus with a changing page title, a polite live region for messages, an icon-only delete button with an accessible name, a native confirmation dialog, and light, dark, reduced-motion and forced-colours styles. No backend is needed.
 
 ## Before you start
-- Time: 90 minutes. New folder `code101/a11y-lab`.
-- Unchanged: `vite.config.ts`, the three `tsconfig` files and `.gitignore` (lesson 01 and lesson 07).
-- Icons: this course uses only its own CC0 icons from `assets/art`. You need three (`plus`, `x`, `check-circle`); their full text is in Step 3.
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
-  course repository https://github.com/Uee03/Code101 under `source/react/201-hero-to-super-hero/phase-3-architecture-and-quality/09-accessibility/` (on that page choose **Code, Download ZIP**, or run
-  `git clone https://github.com/Uee03/Code101.git`).
-- Tests are not part of this track; you check this lesson by hand, with the keyboard walk in Step 10.
+- Time: 90 minutes. Prerequisite: [lesson 08](08-performance.md). Tools: Node 26.13.1 and npm 11.20.0 (`node --version` prints `v26.13.1`, `npm --version` prints `11.20.0`; install steps in the table of [lesson 01](../phase-1-hooks-and-state/01-hooks-in-depth.md)), VS Code and a desktop browser (Edge, Chrome or Firefox). No backend is needed. Optional for Step 10, item 9: a screen reader (Narrator on Windows, VoiceOver on macOS, both built in).
+- Folder: `code101/a11y-lab` (you make it in Step 2).
+- Unchanged, copied in Step 2: `vite.config.ts`, the three `tsconfig` files and `.gitignore` (from `hooks-lab`, lesson 01).
+- Icons: this course uses only its own CC0 icons from `assets/art`. You need three (`plus`, `x`, `check-circle`) and the licence text; their full text is in Step 3.
+- Source pack (optional): `source/react/201-hero-to-super-hero/phase-3-architecture-and-quality/09-accessibility/` in https://github.com/Uee03/Code101 holds the finished code, the starter and the solution (**Code > Download ZIP**, or `git clone https://github.com/Uee03/Code101.git`). You can follow without it: every file is shown in full.
 
 ## Steps
 
@@ -65,7 +62,26 @@ Project `a11y-lab`: a small task board with three columns, a "New task" form, a 
 
 **Rule of thumb, "first rule of ARIA":** if a native element does the job (`button`, `a`, `select`, `dialog`, `label`), use it. ARIA attributes change what assistive technology is told, never what the browser does.
 
-### Step 2. package.json and index.html
+### Step 2. The folder, the unchanged files, package.json and index.html
+1. **Make the folder and copy the five unchanged files from `hooks-lab`.** In any terminal:
+
+   **Windows PowerShell**
+   ```powershell
+   Set-Location "$HOME\code101"
+   New-Item -ItemType Directory -Force "a11y-lab\src\core", "a11y-lab\src\pages", "a11y-lab\src\shared", "a11y-lab\public\icons\ui" | Out-Null
+   foreach ($name in 'vite.config.ts', 'tsconfig.json', 'tsconfig.app.json', 'tsconfig.node.json', '.gitignore') { Copy-Item "hooks-lab\$name" "a11y-lab\$name" }
+   Set-Location a11y-lab
+   ```
+   **macOS and Linux**
+   ```bash
+   cd "$HOME/code101"
+   mkdir -p a11y-lab/src/core a11y-lab/src/pages a11y-lab/src/shared a11y-lab/public/icons/ui
+   for name in vite.config.ts tsconfig.json tsconfig.app.json tsconfig.node.json .gitignore; do cp "hooks-lab/$name" "a11y-lab/$name"; done
+   cd a11y-lab
+   ```
+   Check: `Get-ChildItem -Force` (macOS and Linux: `ls -a`) lists the five files, `public` and `src`. If you did not build `hooks-lab`, create the five files from lesson 01, Step 1 instead.
+2. **Open `a11y-lab` in VS Code** (**File > Open Folder**, then **Terminal > New Terminal**; the prompt ends in `a11y-lab`) and create the files below.
+
 **File: `package.json`**
 ```json
 {
@@ -109,10 +125,10 @@ Project `a11y-lab`: a small task board with three columns, a "New task" form, a 
   </body>
 </html>
 ```
-`lang="en"` tells screen readers which language to speak (WCAG 3.1.1). Do not remove the `viewport` line, and never add `user-scalable=no` or `maximum-scale=1`: they block zoom. Run `npm install`. Expected result: `node_modules` and `package-lock.json` appear.
+`lang="en"` tells screen readers which language to speak (WCAG 3.1.1). Do not remove the `viewport` line, and never add `user-scalable=no` or `maximum-scale=1`: they block zoom. In the terminal (prompt ends in `a11y-lab`) run `npm install`. Expected result: a summary line such as `added 72 packages` (the number differs); `node_modules` and `package-lock.json` appear.
 
 ### Step 3. The icons
-An SVG is a picture written as text. Create the folders `public/icons/ui` and these files; the contents are the course's CC0 (public domain) icons.
+An SVG is a picture written as text. The folder `public/icons/ui` exists from Step 2; create these files in it. The contents are the course's CC0 (public domain) icons.
 
 **File: `public/icons/ui/plus.svg`**
 ```xml
@@ -134,7 +150,24 @@ An SVG is a picture written as text. Create the folders `public/icons/ui` and th
   <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>
 </svg>
 ```
-Also copy `LICENSE-ICONS-CC0.txt` (from `assets/art` in the course repository, or from `public/icons` of your 101 lesson 10 project) to `public/icons/LICENSE-ICONS-CC0.txt` and keep it next to the icons. It is not shown here because it is only a licence text.
+Also create the licence text next to the icons (the same text is in `assets/art/LICENSE-ICONS-CC0.txt` of the course repository).
+
+**File: `public/icons/LICENSE-ICONS-CC0.txt`**
+```text
+Creative Commons Legal Code
+
+CC0 1.0 Universal
+
+The person who associated a work with this deed has dedicated the work to the
+public domain by waiving all of his or her rights to the work worldwide under
+copyright law, including all related and neighboring rights, to the extent
+allowed by law.
+
+You can copy, modify, distribute and perform the work, even for commercial
+purposes, all without asking permission.
+
+For the full legal text, see: https://creativecommons.org/publicdomain/zero/1.0/legalcode
+```
 
 **File: `src/shared/Icon.tsx`**
 ```tsx
@@ -861,12 +894,12 @@ Where each pattern is:
 - **Messages.** Each action calls `toast.show(...)`, which the live region reads out.
 
 ### Step 10. Check by hand
-This is the "test" for this lesson, and it takes about ten minutes. Run:
-**Folder: `a11y-lab`**
+This is the check for this lesson, and it takes about ten minutes. Run:
+**Folder: `a11y-lab`** (the VS Code terminal)
 ```powershell
 npm run dev
 ```
-Open `http://localhost:5173/`. Put the mouse aside. Expected results, derived from the code:
+Expected: a Vite banner with `Local:   http://localhost:5173/`. If it prints `Error: Port 5173 is already in use`, stop the older lab with **Ctrl+C** in its terminal. Open `http://localhost:5173/`. Put the mouse aside. Expected results, derived from the code:
 1. **Tab** once: the "Skip to main content" link slides into the top-left corner with a border. Press **Enter**, then **Tab**: focus lands on the Title input (the first control in `main`).
 2. Press **Tab** with the Title input empty, then Enter on **Add task**: the error "Error: Enter a title." appears in red under the field, and focus is back in the input. A screen reader typically reads the label, the field type and the error text.
 3. Type `Test the form` and press **Enter**: the task appears under "To do (2)", the input empties and a toast "Added "Test the form" to To do." shows at the bottom left. A screen reader says the same text without moving focus.
@@ -877,8 +910,9 @@ Open `http://localhost:5173/`. Put the mouse aside. Expected results, derived fr
 8. Switch the operating system to **dark** mode: the page follows it. In DevTools, open **Rendering** (three dots, More tools) and try **Emulate CSS media feature prefers-reduced-motion: reduce**: the toast no longer slides.
 9. Optional: turn on a screen reader (Narrator on Windows with Win+Ctrl+Enter, VoiceOver on macOS with Cmd+F5) and repeat items 2 to 6. Also open the browser **Accessibility** pane in DevTools and look at the tree: you should see the landmarks, the headings, and the names "Delete Plan the sprint" and "Move Plan the sprint to".
 10. Optional: an automated checker (for example the axe DevTools browser extension, or Lighthouse's Accessibility audit) finds **some** problems, such as missing labels and low contrast. It cannot tell you whether focus moves sensibly or whether the order makes sense. Use it as an addition to the walk above, not instead of it.
+11. Stop the server with **Ctrl+C** in its terminal.
 
-> This lesson's expected behaviour was derived from the code and the standards; it has not been observed in a browser or with a screen reader.
+The behaviour above is derived from the code and the standards; how a particular screen reader words each announcement differs by product and version.
 
 ## How it works
 ```mermaid
@@ -913,8 +947,18 @@ flowchart TB
 **Common misconception:** "accessibility is for blind users." People with low vision, motor difficulty, a broken arm, a bright sunny screen, a slow connection, a tremor, dyslexia or only a keyboard are all helped by the same patterns.
 
 ## Try it
-Starter: `exercise/starter/src/core/toast.tsx` (one TODO).
-1. **Guided.** The live region in the starter is created together with the message. Always render the `div` with `role="status"` and put only the message inside the condition. Expected: the page behaves as in Step 10 item 3, and a screen reader reliably announces the toast.
+Starter: the pack's `exercise/starter/src/core/toast.tsx` is `toast.tsx` with a live-region bug. To make the starter yourself, in `src/core/toast.tsx` replace the `<div role="status" className="toast-region">...</div>` element (inside `ToastContext.Provider`, after `{children}`) by:
+```tsx
+      {message && (
+        <div role="status" className="toast-region">
+          <p className="toast">
+            <Icon name="check-circle" />
+            {message}
+          </p>
+        </div>
+      )}
+```
+1. **Guided.** Fix it again: always render the `div` with `role="status"` and put only the message inside the condition (the Step 4 code). Expected: the page behaves as in Step 10 item 3, and a screen reader reliably announces the toast.
 2. **Change.** Add a second kind of message: `show(message, 'error')`. Errors go to a `role="alert"` region, stay until the next message, and have no timer. Use it in `Tasks.tsx` when you decide a title longer than 80 characters is not allowed (you write that check).
 3. **Stretch (optional).** Audit your own project from lesson 12 of the 101 course (or this one) with the Step 10 walk and write down three findings with the WCAG criterion each one breaks, and how you would fix it.
 

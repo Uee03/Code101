@@ -74,23 +74,7 @@ Lessons 01 and 12 were replayed from Markdown in clean sandbox projects, not cop
 
 ## Packaging
 
-`python scripts/build_packs.py rust-101` completed after the final smoke PASS. Actual output:
-
-```text
-built rust-101-phase-1-foundations.zip (54 files)
-built rust-101-phase-2-building-blocks.zip (60 files)
-built rust-101-phase-3-real-programs.zip (67 files)
-built rust-101-all.zip (3 phases)
-```
-
-All four archives passed ZIP integrity checks; no target directories or compiled executables/debug libraries are shipped. Every phase is below 25 MB. Final source check: zero target folders under source/rust.
-
-| Built archive | Entries | Size |
-|---|---|---|
-| `rust-101-all.zip` | 181 | 88,462 bytes |
-| `rust-101-phase-1-foundations.zip` | 54 | 23,331 bytes |
-| `rust-101-phase-2-building-blocks.zip` | 60 | 25,448 bytes |
-| `rust-101-phase-3-real-programs.zip` | 67 | 36,469 bytes |
+`python scripts/build_packs.py rust` now builds the one project zip `packs/rust.zip` (all levels; the 101 packs are `rust/101-zero-to-hero/phase-1-foundations`, `phase-2-building-blocks` and `phase-3-real-programs` inside it). The earlier per-phase and `-all` zips listed here were removed on 2026-12-08. No target directories or compiled executables/debug libraries are shipped. Final source check: zero target folders under source/rust.
 
 ## Blockers / decisions
 

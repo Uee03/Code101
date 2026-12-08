@@ -8,14 +8,13 @@ title: "Project: a task list app"
 time: 150 min (two sittings)
 prerequisites: [angular-101.3.11]
 versions: { node: "26.13.1", angular: "22.3.0", typescript: "6.0.3", rxjs: "7.8.2" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Node 26.13.1
 source: source/angular/101-zero-to-hero/phase-3-data-and-polish/12-project-task-list-app/
 assets: [ui/plus, ui/x, ui/alert-triangle, arrows/refresh-cw]
 ---
 
 # 12. Project: a task list app
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -40,37 +39,57 @@ Learning to play single notes is not playing a song. A project forces you to dec
 - First-run data from `/api/tasks.json`; after that, your changes are saved in this browser (`localStorage`).
 - A skip link, a visible focus ring, focus on the content after navigation, and screen reader announcements for add, toggle and remove.
 
-```mermaid
-flowchart TB
-    APP["App shell: header, nav, router outlet"] --> TP["TasksPage"]
-    APP --> DP["TaskDetailPage"]
-    APP --> AB["About, NotFound"]
-    TP --> TF["TaskForm (reactive, output added)"]
-    TP --> TI["TaskItem (input task, outputs toggled and removed)"]
-    TP --> ST["TaskStore (signals, HttpClient, localStorage)"]
-    DP --> ST
-    APP --> ST
-```
+**Diagram 1: component map.** Open [diagrams/101-12-component-map.drawio](../../diagrams/101-12-component-map.drawio) (VS Code extension "Draw.io Integration", id `hediet.vscode-drawio`, or drag the file onto https://app.diagrams.net).
+
+How to read it:
+- Blue: the **App shell** (header, navigation, `<router-outlet />`). Arrows from it are labelled with the route that shows the page: `/` shows TasksPage, `/tasks/:id` shows TaskDetailPage, other routes show About or NotFound.
+- Grey box: **TasksPage** owns two child components (green): **TaskForm** (output `added`) and **TaskItem** (input `task`, outputs `toggled` and `removed`).
+- Yellow: **TaskStore**, the one shared service (signals, `HttpClient`, `localStorage`). The arrows "injects" show TasksPage and TaskDetailPage using it; the App shell injects it too, for the open-task count in the navigation.
 
 ## Before you start
-- Lessons 01 to 11 done. Time: about 150 minutes; **two sittings**: break after Step 4 (the data layer is complete and the shell runs).
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
-  course repository https://github.com/Uee03/Code101 under `source/angular/101-zero-to-hero/phase-3-data-and-polish/12-project-task-list-app/` (on that page choose **Code, Download ZIP**, or run
-  `git clone https://github.com/Uee03/Code101.git`).
+- **Lessons 01 to 11 done.** This project is new: you create `task-list` next to `tasks-first` (both inside `code101/angular`). Time: about 150 minutes; **two sittings**: break after Step 4 (the data layer is complete; do not run the app until Step 6).
+- **Tools:** Node and npm from [lesson 01](../phase-1-first-app/01-install-node-and-first-app.md) (check: `node --version` prints `v26.13.1`, `npm --version` prints `11.20.0`; any Node 22.22.3+, 24.15+ or 26.x works). Nothing new to install.
+- **Port 4200** must be free. If `tasks-first` still runs in another terminal, stop it there with Ctrl+C.
+- **Source pack (optional):** only needed for the Try it starter files; see [Get the optional source](../../README.md#get-the-optional-source). This lesson's folder: `source/angular/101-zero-to-hero/phase-3-data-and-polish/12-project-task-list-app/`.
 - Try to write each file yourself from what you remember before you read the version shown: the struggle is what makes it stick.
 
 ## Steps
 
 ### Step 1. Create the project and replace the configuration
-**Where: `code101/angular`** (not inside `tasks-first`). Same command as lesson 01, with a new name:
-```text
-npx --yes -p @angular/cli@22.3.0 ng new task-list --routing --style=css --ssr=false --skip-git --skip-tests --ai-config=none --package-manager=npm --defaults
-```
-Then `cd task-list`. As in lesson 01, replace these files with the course versions so that everyone has identical settings: `package.json`, `angular.json`, `tsconfig.json`, `tsconfig.app.json`, `src/index.html`, `src/main.ts`, delete `public/favicon.ico` and create `public/favicon.svg`. They are listed in full at the end of this page, under "Files that did not change in this lesson". Only the project name differs from lesson 01 (`task-list` instead of `tasks-first`) and the page title.
-
-After saving `package.json`, run `npm install --no-audit --no-fund`. Remember: it creates `package-lock.json`; do not edit it.
+1. **Where: any terminal.** Move to the folder that contains `tasks-first`:
+   ```powershell
+   cd $HOME\code101\angular
+   ```
+   ```bash
+   cd ~/code101/angular
+   ```
+   Check: `dir` (Windows PowerShell) or `ls` (macOS, Linux) lists `tasks-first`.
+2. **Where: `code101/angular` (not inside `tasks-first`).** Run the command from lesson 01 Step 4 with a new name, as **one line**:
+   ```text
+   npx --yes -p @angular/cli@22.3.0 ng new task-list --routing --style=css --ssr=false --skip-git --skip-tests --ai-config=none --package-manager=npm --defaults
+   ```
+   You see the same `CREATE task-list/...` lines as in lesson 01 and, at the end, `Packages installed successfully.` It asks no questions; see lesson 01 Step 4 for what to answer if one appears.
+3. Move in and open the project: `cd task-list`, then `code .` (VS Code opens the folder; if `code` is missing use **File, Open Folder**). Open a VS Code terminal (**Terminal, New Terminal**); it starts in `task-list`.
+4. Replace the CLI's files with the course versions so that everyone has identical settings. For each file below, open it (or create it), select all, paste the content from the "Files that did not change in this lesson" block at the end of this page (search the page for the file name), and save:
+   `package.json` (`"name"` is `task-list`), `angular.json` (the project key is `task-list`, in three places), `tsconfig.json`, `tsconfig.app.json`, `src/index.html` (the title is `Task List`), `src/main.ts`.
+5. Delete `public/favicon.ico` (VS Code: right-click it, **Delete**) and create `public/favicon.svg` from the block at the end of the page.
+6. **Where: `task-list`, terminal.** The new `package.json` pins exact versions, so install again:
+   ```text
+   npm install --no-audit --no-fund
+   ```
+   You see a line like `added 1xx packages` (the number differs). It creates `package-lock.json`; do not edit it.
 
 ### Step 2. The data: a JSON file, icons and the types
+First create every folder this project needs. **Where: the `task-list` folder, terminal.** Windows PowerShell:
+```powershell
+mkdir src\app\task-form, src\app\task-item, src\app\pages\tasks, src\app\pages\task-detail, src\app\pages\about, src\app\pages\not-found, public\api, public\icons\ui, public\icons\arrows
+```
+macOS and Linux:
+```bash
+mkdir -p src/app/task-form src/app/task-item src/app/pages/{tasks,task-detail,about,not-found} public/api public/icons/ui public/icons/arrows
+```
+Expected: no output and no error. How to create and replace files is described in [lesson 01, Step 6](../phase-1-first-app/01-install-node-and-first-app.md#step-6-make-your-project-identical-to-the-course-project).
+
 **File: `public/api/tasks.json`** (the first-run data)
 ```json
 [
@@ -81,7 +100,7 @@ After saving `package.json`, run `npm install --no-audit --no-fund`. Remember: i
 ]
 ```
 
-Add the four icons exactly as in lesson 10, step 1 (`public/icons/ui/plus.svg`, `ui/x.svg`, `ui/alert-triangle.svg`, `arrows/refresh-cw.svg`); they are listed with the unchanged files at the end of this page.
+Add the four icons exactly as in [lesson 10, Step 1](10-styling-and-accessibility.md#step-1-put-the-icons-in-public): the folders `public/icons/ui` and `public/icons/arrows` already exist, so create the four files `public/icons/ui/plus.svg`, `ui/x.svg`, `ui/alert-triangle.svg` and `arrows/refresh-cw.svg`. Their full text is in the "Files that did not change in this lesson" block at the end of this page.
 
 **File: `src/app/task.ts`**
 ```ts
@@ -196,7 +215,7 @@ Read it against lessons 08 and 09:
 **File: `src/app/app.config.ts`**
 ```ts
 import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
-import { provideHttpClient, withFetch } from '@angular/common/http';
+import { provideHttpClient } from '@angular/common/http';
 import { provideRouter, withComponentInputBinding } from '@angular/router';
 
 import { routes } from './app.routes';
@@ -204,7 +223,7 @@ import { routes } from './app.routes';
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
-    provideHttpClient(withFetch()),
+    provideHttpClient(),
     provideRouter(routes, withComponentInputBinding())
   ]
 };
@@ -443,7 +462,7 @@ select {
 
 New compared with lesson 10: the `input` and `select` rules, and `.visually-hidden`, a class that hides text visually but keeps it for screen readers (used for the announcement line).
 
-**Take a break here.** Run `npm start` and open http://localhost:4200/. The shell shows, but the pages do not exist yet and the build will stop with errors: finish Step 5 and 6 first. Come back, read the last file you wrote, and continue.
+**Take a break here.** Save all files. Do not run `npm start` yet: the pages `TasksPage`, `TaskDetailPage`, `About` and `NotFound` that `app.routes.ts` imports do not exist until Step 6, so the build would stop with "Cannot find module" errors. When you come back, open the last file you wrote and continue with Step 5.
 
 ### Step 5. The form and the list item
 **File: `src/app/task-form/task-form.ts`**
@@ -879,10 +898,11 @@ export class NotFound {}
 ```
 
 ## Run it
+**Where: the `task-list` folder, terminal.**
 ```text
 npm start
 ```
-Open http://localhost:4200/.
+Wait for the line `Local:   http://localhost:4200/` (typical). Open http://localhost:4200/. If the terminal shows a build error instead, the first message names the missing or misspelled file; fix it, save, and the server rebuilds by itself. Stop the server with Ctrl+C when you are done.
 
 **Predict:** on the very first visit, how many tasks are listed and what does the status line say? After you add a task and reload the page (F5), is it still there?
 
@@ -903,7 +923,7 @@ Finally run `npm run build`: it should finish without errors and print the sizes
 4. Everything the user can do works with the keyboard, has a name, and announces its result.
 
 ## Try it
-Starter files: `exercise/starter/src/app/task-stats.ts` and `exercise/starter/src/app/pages/about/about.ts`.
+Starter files: `exercise/starter/src/app/task-stats.ts` and `exercise/starter/src/app/pages/about/about.ts` (copy them over your project with the [starter recipe](../../README.md#apply-an-exercise-starter); the source folder is named in Before you start).
 1. **Guided:** finish the `TaskStats` service (TODO 1) and show the numbers on the About page (TODOs 2 and 3). Predict the text with the four starting tasks (one of them high priority).
 2. **Change:** add a "Clear finished" button to the tasks page (a store method `clearDone()` and a disabled state while nothing is finished), announce "Finished tasks removed", and make sure it is saved.
 3. **Stretch (optional):** sort the list by due date with the tasks without a date last; or add an "edit title" form on the detail page. Sketch the design first: which file changes, which new files are needed?
@@ -956,7 +976,7 @@ export class About {
 ## Common mistakes
 | Symptom or error text | Cause | Fix |
 |---|---|---|
-| Typical message: no provider for `HttpClient` | `provideHttpClient(withFetch())` is missing in `app.config.ts` | Add it |
+| Typical message: no provider for `HttpClient` | `provideHttpClient()` is missing in `app.config.ts` | Add it |
 | The list never loads on the first visit | `public/api/tasks.json` is missing or `npm start` was not restarted | Create the file and restart |
 | Old data keeps coming back after you change `tasks.json` | The first visit already saved a copy in `localStorage` | Clear the site data of `localhost` and reload |
 | The page is blank and the terminal lists many errors | A file from steps 5 or 6 is missing | Read the first error: it names the file |

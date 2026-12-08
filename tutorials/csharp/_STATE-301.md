@@ -36,10 +36,10 @@ Updated: 2026-11-23. Status: **written (not run)**. Ten lessons, four phases. C#
 Run on 2026-11-23, repository root:
 ```text
 python scripts\verify_labs.py --static csharp/301-super-hero-to-legendary
-python scripts\build_packs.py csharp-301
+python scripts\build_packs.py csharp
 ```
 Results are recorded below after the final run.
 
 - Static check: `0 passed, 10 static-checked (not run), 0 failed, 0 unverified`.
-- Pack build: `csharp-301-phase-1-architecture.zip` (39 files), `csharp-301-phase-2-performance.zip` (16), `csharp-301-phase-3-resilience-and-messaging.zip` (28), `csharp-301-phase-4-production.zip` (41) and `csharp-301-all.zip` (4 phases) in `dist\packs\`.
+- Pack build: now one project zip, `packs/csharp.zip` (all levels); the earlier per-phase and `-all` zips were removed on 2026-12-08.
 - Hygiene: all 10 lessons carry the draft notice and `verified: not yet run`; no UTF-8 BOM in any new file; no `bin` or `obj` folders under `source\csharp\301-super-hero-to-legendary`.

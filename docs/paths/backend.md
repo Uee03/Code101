@@ -297,7 +297,7 @@ Pick the same language you chose above. Each 301 lesson assumes the 201 lessons 
 
 ## Optional next steps
 
-- Design: the [design path](design.md) covers Design Patterns (101, 201 and 301) and System Architecture (101, 201 and 301).
+- Design: the [design path](design.md) covers the Software Design track (patterns, SOLID and system architecture at 101, 201 and 301).
 - Identity: the [identity path](identity.md) goes deeper on Keycloak, Authentik and OIDC.
 - Pair your backend with a client: [Web path](web.md), [Mobile path](mobile.md) or [Desktop path](desktop.md).
-- More paths: [data and DevOps](data-and-devops.md) and [AI](ai.md).
+- More paths: [data and DevOps](data-and-devops.md) and [design](design.md).

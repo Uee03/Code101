@@ -23,11 +23,10 @@ The optional source is also available at https://github.com/Uee03/Code101 under 
 1. Go **1.26.0 or newer**.
 2. Lessons 07 and 08: run `go mod tidy` once (downloads dependencies, creates `go.sum`, which is not shipped), then `go test ./...` and `go run .`.
 3. Lesson 07 and 09 containers: Docker with Compose v2 (lesson 09 also Buildx). In lesson 07 run `go mod tidy` **before** `docker compose up --build`, because the Dockerfile copies `go.sum`. Copy `.env.example` to `.env`; never commit `.env`.
-4. Lesson 09 needs no `go.sum` (no dependencies). SBOM, signing and multi-architecture push commands are a recipe: they need tools and a registry you provide.
+4. Lesson 09 needs no `go.sum` (no dependencies). Its SBOM step needs `syft`, its multi-architecture step needs Docker Buildx, and signing needs `cosign`, a registry and a sign-in (all explained in the lesson).
 5. Exercises: copy `starter` and rename the copy `try07`, `try08`, `try09`.
 
 ## Needs
 
-Go 1.26.0 or newer; Docker with Compose v2 for the container parts; internet access for `go mod tidy` and image pulls (`golang:1.27.4-alpine`, `gcr.io/distroless/static-debian13:nonroot`, `prom/prometheus:v3.16.0`).
+Go 1.26.0 or newer (upgrade steps per system: Go 301 lesson 01, "Setup for the whole 301 level"); Docker with Compose v2 for the container parts (lesson 09 also Buildx); `govulncheck` v1.10.0 for lesson 08 and, optionally, `syft` v1.57.2 and `cosign` v3.1.6 for lesson 09 (install and check commands are in the lessons); internet access for `go mod tidy` and image pulls (`golang:1.27.4-alpine`, `gcr.io/distroless/static-debian13:nonroot`, `prom/prometheus:v3.16.0`).
 Lesson text: `tutorials/go/301-super-hero-to-legendary/phase-3-production/` in the repository.
-Status: all three lessons are **written (not run)**. Go 301 is complete after this phase.

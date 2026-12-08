@@ -17,7 +17,7 @@ Chapter 03 replaces the development stand-in of chapter 02 with real validation 
   code/                  the whole project at the end of chapter 03
   exercise/starter/      claims.py with TODOs
   exercise/solution/     claims.py finished
-  verify.json            what scripts/verify_labs.py runs
+  verify.json            maintainer check list; you can ignore it
 ```
 
 ## Run it
@@ -31,7 +31,7 @@ python -m pip install -r requirements.txt
 python scripts/token_rules.py       (offline, no Keycloak needed)
 python -m uvicorn app.main:app --port 8000
 python scripts/conformance.py       (second terminal)
-docker compose down -v              (when you are done)
+docker compose down -v --remove-orphans   (when you are done)
 ```
 
 ## Conformance state

@@ -7,15 +7,14 @@ lesson: 09
 title: "Release engineering and the production checklist: build flags, reproducible builds, SBOM, multi-arch images, versioning"
 time: 120 min
 prerequisites: [go-301.3.08, go-301.3.07, go-301.2.06]
-versions: { go: "1.26.0 or newer", docker: "Docker Engine with Buildx and Compose v2", "golang image": "1.27.4-alpine", "distroless static": "debian13 nonroot" }
-verified: not yet run
+versions: { go: "1.26.0 or newer", docker: "Docker Engine with Buildx and Compose v2", syft: "v1.57.2", cosign: "v3.1.6", "golang image": "1.27.4-alpine", "distroless static": "debian13 nonroot" }
+verified: 2026-12-06 on Windows 11, Go 1.27.4 (run by the maintainer)
 source: source/go/301-super-hero-to-legendary/phase-3-production/09-release-engineering/
 assets: []
 ---
 
 # 09. Release engineering and the production checklist: build flags, reproducible builds, SBOM, multi-arch images, versioning
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -52,14 +51,29 @@ flowchart LR
 ```
 
 ## Before you start
-- Lessons 03, 04, 07 and 08. Go 1.26.0 or newer. [Go 201 lesson 10](../../201-hero-to-super-hero/phase-4-quality-and-ship/10-testing-and-notes-api.md) shipped a small non-root container; this lesson turns that into a release process.
-- Docker with **Buildx** and **Compose v2** for the container parts. The Go-only parts (version stamping, reproducibility) need no Docker.
+- Lessons 03, 04, 07 and 08. Go 1.26.0 or newer ([setup in lesson 01](../phase-1-concurrency-and-performance/01-concurrency-patterns.md#setup-for-the-whole-301-level)). [Go 201 lesson 10](../../201-hero-to-super-hero/phase-4-quality-and-ship/10-testing-and-notes-api.md) shipped a small non-root container; this lesson turns that into a release process. The Go-only parts (Steps 1 to 5, 9 and the "Run it (Go only)" section) need no Docker.
+- **Docker with Buildx and Compose v2** for Steps 6 and 7. Install and start Docker as in [lesson 07, Before you start](07-observability.md#before-you-start) (Windows: `winget install -e --id Docker.DockerDesktop`; macOS: `brew install --cask docker-desktop`; Linux: Docker Engine from https://docs.docker.com/engine/install/ with the `docker-buildx-plugin` and `docker-compose-plugin` packages). Check both plugins: 
+
+  | Check | What you see |
+  |---|---|
+  | `docker compose version` | a line starting `Docker Compose version v2` |
+  | `docker buildx version` | a line starting `github.com/docker/buildx` followed by a version |
+  | `docker info` | many lines including `Server Version:` (the engine is running) |
+
+  Images pulled the first time (internet needed): `golang:1.27.4-alpine`, `gcr.io/distroless/static-debian13:nonroot`.
+- **Optional tools for Step 7** (the SBOM and signing recipe). Both are installed with `go install`, which needs the `go install` folder on your `PATH` (lesson 01 setup, part 3). Each is built with a newer Go than 1.26.0 (`syft` needs 1.26.8, `cosign` needs 1.27.0): the `go` command downloads that toolchain for the install if `go env GOTOOLCHAIN` prints `auto`.
+
+  | Tool | Version | Why | Install | Check (new terminal) | What you see |
+  |---|---|---|---|---|---|
+  | `syft` | `v1.57.2` | writes an SBOM from a binary or an image | `go install github.com/anchore/syft/cmd/syft@v1.57.2` | `syft version` | a table with a `Version:` row of `1.57.2` (typical) |
+  | `cosign` | `v3.1.6` | signs an image digest (Sigstore) | `go install github.com/sigstore/cosign/v3/cmd/cosign@v3.1.6` | `cosign version` | a block with `GitVersion:` of `v3.1.6` (typical) |
+- Port **8080** on `127.0.0.1` must be free. Check: Windows `netstat -ano | findstr :8080`, macOS and Linux `lsof -i :8080`; no output means free. Stop the lesson 07 containers (`docker compose down` in the `lesson07` folder) and any Go program from earlier lessons first.
 - Time: 120 minutes; two sittings, break after Step 6.
 - Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
   course repository https://github.com/Uee03/Code101 under `source/go/301-super-hero-to-legendary/phase-3-production/09-release-engineering/` (on that page choose **Code, Download ZIP**, or run
   `git clone https://github.com/Uee03/Code101.git`).
 - [How every lesson works](../../README.md#how-every-lesson-works) explains folders, saving and running.
-- This module has no third-party dependency, so there is **no `go.sum`** and the Dockerfile copies only `go.mod`.
+- This module has no third-party dependency, so there is **no `go.sum`**, no `go mod tidy`, and the Dockerfile copies only `go.mod`.
 - The capstone's production image is explained in [Go backend capstone chapter 06](../../../../capstones/backend-go/tutorials/phase-4-run-and-ship/06-docker.md).
 
 ## Steps
@@ -307,7 +321,7 @@ Run these in the lesson folder. First the unstamped and stamped versions:
 ```text
 go run ./cmd/app -version
 ```
-Expected output (derived by reading the code; not yet run):
+Expected output (typical):
 ```text
 app dev (commit none)
 ```
@@ -362,7 +376,7 @@ go build -trimpath -buildvcs=false -o dist/app-a ./cmd/app
 go build -trimpath -buildvcs=false -o dist/app-b ./cmd/app
 sha256sum dist/app-a dist/app-b
 ```
-Expected result (reasoned from how the toolchain works; not yet run): the two SHA-256 values are **identical**. Then prove that the path really mattered: copy the whole lesson folder to another location (for example `lesson09-copy`), build there with the **same** command and compare again: identical with `-trimpath`. Remove `-trimpath` from both builds and the hashes differ, because the absolute source path is embedded.
+Expected result (typical; reasoned from how the toolchain works): the two SHA-256 values are **identical**. Then prove that the path really mattered: copy the whole lesson folder to another location (for example `lesson09-copy`), build there with the **same** command and compare again: identical with `-trimpath`. Remove `-trimpath` from both builds and the hashes differ, because the absolute source path is embedded.
 
 What breaks reproducibility, and what to do:
 - **Different Go version** (a floating `latest` image): pin the exact toolchain.
@@ -374,6 +388,8 @@ What breaks reproducibility, and what to do:
 Reproducibility is a **verification tool**, not a ritual: its value is that a second, independent builder can confirm the published artefact. Do it if you ship software others must trust, or have strong supply-chain requirements; for an internal service it may be enough to get the pinned, stamped build right and add the SBOM.
 
 ### Step 6. The container image
+Create the next four files (`Dockerfile`, `.dockerignore`, `compose.yaml`, `.env.example`) in the `lesson09` folder, next to `go.mod` (not inside `cmd`).
+
 **File: `Dockerfile`**
 ```dockerfile
 # syntax=docker/dockerfile:1
@@ -467,32 +483,87 @@ VERSION=1.0.0
 COMMIT=local
 SHUTDOWN_DELAY=0s
 ```
-Copy it (`Copy-Item .env.example .env` or `cp .env.example .env`). Run it (Docker required):
+Copy it to `.env` in the lesson folder (`Copy-Item .env.example .env` or `cp .env.example .env`). Compose reads `.env` automatically. The three keys: `VERSION` is the release name stamped into the binary and used as the image tag (change it to any `MAJOR.MINOR.PATCH` you like); `COMMIT` is the commit label stamped in (any short text); `SHUTDOWN_DELAY` is how long the app stays "not ready" before it stops accepting connections (keep `0s` here). Run it (Docker required), in the lesson folder:
 
-**File: terminal (not a saved file)**
-```text
+**File: terminal (not a saved file), Windows PowerShell**
+```powershell
 docker compose up --build -d
 docker compose ps
 curl.exe -s http://127.0.0.1:8080/version
 curl.exe -s -o NUL -w "%{http_code}\n" http://127.0.0.1:8080/readyz
-docker compose down
 ```
-(On macOS and Linux use `curl`, and `-o /dev/null` instead of `-o NUL`.) Expected: `docker compose ps` shows `app` as `running` and, after the start period, `healthy`. `/version` returns one JSON line of this shape (typical; the Go version is yours): `{"version":"1.0.0","commit":"local","go_version":"go1.27.4"}`; the `vcs_*` fields are absent because the Dockerfile passes `-buildvcs=false`. The `readyz` probe prints `200`. `docker compose down` removes the container and the network.
+**File: terminal (not a saved file), macOS and Linux**
+```bash
+docker compose up --build -d
+docker compose ps
+curl -s http://127.0.0.1:8080/version
+curl -s -o /dev/null -w "%{http_code}\n" http://127.0.0.1:8080/readyz
+```
+What you see: the first command builds the image (the first time it also pulls the Go and distroless images, which takes a few minutes) and ends with `Started`. `docker compose ps` shows `app` as `running` and, after the start period (5 seconds plus one 10-second check), `healthy`. `/version` returns one JSON line of this shape (typical; the Go version is yours): `{"version":"1.0.0","commit":"local","go_version":"go1.27.4"}`; the `vcs_*` fields are absent because the Dockerfile passes `-buildvcs=false`. The `readyz` probe prints `200`. Typical failures: `Bind for 127.0.0.1:8080 failed: port is already allocated` (something else uses 8080: stop it); `failed to connect to the docker API` (start Docker Desktop and wait).
 
-Check the result with `docker image ls code101/l09-app` and record the image size. Compare with a build FROM `golang:1.27.4-alpine` alone: the difference is what you are no longer shipping and patching.
+Check the result with `docker image ls code101/l09-app` and record the image size. Compare with a build FROM `golang:1.27.4-alpine` alone: the difference is what you are no longer shipping and patching. Clean up completely (container, network, volumes, and the image this lesson built):
+
+**File: terminal (not a saved file)**
+```text
+docker compose down -v --remove-orphans --rmi all
+```
+What you see: lines saying the container and the network were `Removed` and the image `code101/l09-app:1.0.0` removed. Check: `docker compose ps` lists nothing. (The pulled `golang` and `distroless` base images stay in the cache.)
 
 ### Step 7. SBOM, multi-architecture builds, signing
 An **SBOM** (software bill of materials) is a machine-readable list of everything in an artefact: modules and versions, packages, base-image components. It is what lets you answer "are we affected by CVE-X?" in minutes across every service, and it is increasingly required by customers and regulators. Formats: **SPDX** and **CycloneDX**. **Provenance** (for example SLSA provenance) is a signed statement of *how* an artefact was built: which source, which builder, which inputs.
 
-The commands below need the tools installed and, for pushing, a registry you control. They are shown as a recipe; `registry.example.com/team/app` is a placeholder for your registry path. **Pin the version of every tool you install** in CI.
+Steps 7a and 7b run on your computer (7a needs `syft`, 7b needs Docker with Buildx). Step 7c needs a registry you control and an identity for signing, so it is shown as a recipe: `registry.example.com/team/app` is a placeholder for your registry path. **Pin the version of every tool you install** in CI.
+
+**7a. An SBOM from the binary** (needs `syft` v1.57.2 from Before you start, and the binary from Step 4). In the `lesson09` folder:
+
+**File: terminal (not a saved file)**
+```powershell
+syft dist/app-a.exe -o cyclonedx-json=sbom.cdx.json
+Select-String -Path sbom.cdx.json -Pattern '"bomFormat"'
+```
+```bash
+syft dist/app-a -o cyclonedx-json=sbom.cdx.json
+grep '"bomFormat"' sbom.cdx.json
+```
+What you see: `syft` prints a few progress lines and writes `sbom.cdx.json`; the check prints a line containing `"bomFormat": "CycloneDX"` (typical). The file lists the Go standard library and your module, because Go embeds that list in every binary.
+
+**7b. Both architectures from one Dockerfile, without a registry** (needs Docker with Buildx). A `docker-container` builder can build several platforms at once; the first command creates it (the first time Docker pulls the BuildKit image). The second builds `linux/amd64` and `linux/arm64` with an SBOM and provenance attached and writes the result to an OCI archive instead of pushing. In the `lesson09` folder:
+
+**File: terminal (not a saved file), Windows PowerShell**
+```powershell
+docker buildx create --name release --use
+docker buildx build `
+  --platform linux/amd64,linux/arm64 `
+  --build-arg VERSION=1.2.3 `
+  --build-arg COMMIT=local `
+  --sbom=true --provenance=mode=max `
+  -t code101/l09-app:1.2.3 `
+  --output type=oci,dest=dist/app.oci.tar .
+```
+**File: terminal (not a saved file), macOS and Linux**
+```bash
+docker buildx create --name release --use
+docker buildx build \
+  --platform linux/amd64,linux/arm64 \
+  --build-arg VERSION=1.2.3 \
+  --build-arg COMMIT=local \
+  --sbom=true --provenance=mode=max \
+  -t code101/l09-app:1.2.3 \
+  --output type=oci,dest=dist/app.oci.tar .
+```
+What you see: build progress for both platforms, the Go stage running once per target, and at the end `exporting to oci image format`; then the file `dist/app.oci.tar` exists (`Get-Item dist/app.oci.tar` or `ls -l dist/app.oci.tar`). The archive holds one image per platform; you cannot `docker run` it directly (load a single platform with `docker buildx build --platform linux/amd64 --load ...` if you want to). Remove the builder when you are done:
+
+**File: terminal (not a saved file)**
+```text
+docker buildx rm release
+```
+What you see: `release` printed; `docker buildx ls` no longer lists it. Delete `dist/app.oci.tar` too if you do not need it.
+
+**7c. Push, find the digest and sign** (needs a registry and, for keyless signing, a browser sign-in; run `docker login registry.example.com` first):
 
 **File: terminal (not a saved file)**
 ```bash
-# 1. Inventory from the Go binary (reads the embedded module list)
-syft dist/app-a -o cyclonedx-json=sbom.cdx.json
-
-# 2. Build for two architectures and attach an SBOM and provenance (BuildKit)
-docker buildx create --name release --use          # once: a builder that supports multi-platform
+# 1. Build for two architectures, attach an SBOM and provenance, and push
 docker buildx build \
   --platform linux/amd64,linux/arm64 \
   --build-arg VERSION=1.2.3 \
@@ -501,10 +572,13 @@ docker buildx build \
   -t registry.example.com/team/app:1.2.3 \
   --push .
 
-# 3. Find the digest of what you pushed, and sign it (keyless, needs an identity provider)
+# 2. Find the digest of what you pushed (the line that starts with Digest:)
 docker buildx imagetools inspect registry.example.com/team/app:1.2.3
+
+# 3. Sign that digest (keyless: cosign opens a browser to sign in)
 cosign sign registry.example.com/team/app@sha256:<digest>
 ```
+Replace `<digest>` with the hex string after `sha256:` from step 2. `$(git rev-parse --short HEAD)` needs your code to be in a Git repository; use any short text otherwise. What you see: the push ends with `pushing manifest`, `imagetools inspect` prints a `Name:`, `MediaType:` and `Digest:` block, and `cosign sign` ends with a message saying the signature was pushed to the registry (typical).
 - `syft` (an SBOM generator) reads the module list Go embedded in the binary; `-o cyclonedx-json=FILE` selects the format and file. Alternatives: `cyclonedx-gomod`, or Docker's own `docker sbom` and BuildKit attestations.
 - `--platform linux/amd64,linux/arm64` builds both architectures from one Dockerfile and pushes a **manifest list**: a client pulling `app:1.2.3` automatically receives the right image for its CPU. The `--platform=$BUILDPLATFORM` line in the Dockerfile is what keeps the `arm64` build fast. Multi-platform images generally must be pushed to a registry (or loaded into the containerd image store), which is why this example uses `--push`.
 - `--sbom=true --provenance=mode=max` ask BuildKit to attach attestations to the image; they are stored **next to** the image in the registry.
@@ -540,11 +614,13 @@ go test ./...
 Expected: `go vet` prints nothing; `go test` ends with `ok  	example.com/code101/go301/l09/internal/version` and a duration, with `no test files` for the other packages.
 
 ## Run it (Go only)
+In the `lesson09` folder, stop Compose first if it is still running (`docker compose down`), because both use port 8080:
+
 **File: terminal (not a saved file)**
 ```text
 go run ./cmd/app
 ```
-Expected: one JSON log line on standard output (typical shape; the time is yours): `{"time":"...","level":"INFO","msg":"started","addr":"127.0.0.1:8080","version":"dev","commit":"none"}`. In another terminal: `curl.exe -s http://127.0.0.1:8080/version` returns `{"version":"dev","commit":"none","go_version":"..."}` (and the `go_version` is your toolchain's). Press Ctrl+C: the log shows `stopped`.
+What you see: one JSON log line on standard output (typical shape; the time is yours): `{"time":"...","level":"INFO","msg":"started","addr":"127.0.0.1:8080","version":"dev","commit":"none"}`, and the terminal stays busy. Open a **second terminal** (in VS Code: **Terminal > New Terminal**), move to the lesson folder (`Set-Location "$HOME/code101/go301/lesson09"` on Windows, `cd ~/code101/go301/lesson09` on macOS and Linux) and run `curl.exe -s http://127.0.0.1:8080/version` (macOS and Linux: `curl`). What you see: `{"version":"dev","commit":"none","go_version":"..."}` (and the `go_version` is your toolchain's). Press Ctrl+C in the first terminal: the log shows `stopped`.
 
 ## The production checklist
 This is the checklist for the whole level. Each line has an **ID** so review findings can refer to it. Copy it into your repository as a template and mark every item **Yes, No (with a ticket) or Not applicable (with a reason)**; never leave a blank.
@@ -635,9 +711,24 @@ This is the checklist for the whole level. Each line has an **ID** so review fin
 7. **SBOM coverage**: the share of running services whose current SBOM you can query.
 
 ## Try it
-**This exercise is a review, not a coding task.** Copy `exercise/starter` next to your lesson folder and rename it `try09`. Inside is a folder `service/` with four files: `go.mod`, `main.go`, `Dockerfile` and `compose.yaml`, written by "a colleague in a hurry". Read them against the checklist above.
+**This exercise is a review, not a coding task.** You read four files written by "a colleague in a hurry" and audit them against the checklist above. Create them in a new folder `try09/service` next to the lesson folder (the pack's `exercise/starter/service` holds the same four files). Do **not** run the Dockerfile or compose file: they are flawed on purpose.
 
-**File: `exercise/starter/service/main.go`**
+**File: terminal (not a saved file)**
+```powershell
+New-Item -ItemType Directory -Force "$HOME/code101/go301/try09/service" | Out-Null
+Set-Location "$HOME/code101/go301/try09/service"
+```
+```bash
+mkdir -p ~/code101/go301/try09/service
+cd ~/code101/go301/try09/service
+```
+**File: `try09/service/go.mod`**
+```text
+module example.com/code101/go301/l09/review
+
+go 1.26.0
+```
+**File: `try09/service/main.go`**
 ```go
 package main
 
@@ -658,7 +749,7 @@ func main() {
 	http.ListenAndServe(":8080", nil)
 }
 ```
-**File: `exercise/starter/service/Dockerfile`**
+**File: `try09/service/Dockerfile`**
 ```dockerfile
 FROM golang:latest
 WORKDIR /app
@@ -668,7 +759,7 @@ RUN go build -o app .
 EXPOSE 8080
 CMD ./app
 ```
-**File: `exercise/starter/service/compose.yaml`**
+**File: `try09/service/compose.yaml`**
 ```yaml
 services:
   app:
@@ -681,29 +772,134 @@ services:
     privileged: true
     restart: always
 ```
-1. **Guided.** Write `REVIEW.md` with a table: `#`, finding, severity (High, Medium, Low), checklist ID, and the fix. Aim for every issue you can see: there are more than twenty. Group by file. Rank by what you would fix **first**.
-2. **Change.** Fix `main.go` yourself (do not touch the Dockerfile and compose files yet): timeouts, escaping, health endpoint, no secret, no pprof on the public mux, graceful shutdown. Run `go vet ./...` in the folder.
+1. **Guided.** Write `REVIEW.md` in `try09` with a table whose columns are `#`, finding, severity (High, Medium, Low), checklist ID, and the fix. Aim for every issue you can see: there are more than twenty. Group by file. Rank by what you would fix **first**.
+2. **Change.** Fix `service/main.go` yourself (do not touch the Dockerfile and compose files yet): timeouts, escaping, health endpoint, no secret, no pprof on the public mux, graceful shutdown. Then, in `try09/service`, run `go vet ./...`. What you see: no output.
 3. **Stretch (no single answer).** The reviewer must decide which findings **block the release** and which can be tickets. Write the rule you would use (for example: "any High finding blocks; Medium needs a ticket and an owner; Low is optional"), then say which item of the list you would defend against a manager who wants to ship tomorrow, and why.
 
 <details><summary>Solution</summary>
 
-The full review is in `exercise/solution/REVIEW.md`: 24 findings (10 High, 12 Medium, 2 Low). The most important ones, in the order to fix them:
-1. **Rotate the leaked password** and remove it from the code, the Dockerfile `ENV`, the compose file and the log line (S1): it is in Git history and in an image layer, so it is compromised.
-2. **Remove pprof from the public listener** (X3) and **add server timeouts** (R1).
-3. **Escape the `name` parameter** (X2): reflected cross-site scripting.
-4. **Run as non-root, not privileged, with capabilities dropped and a read-only file system** (C1).
-5. **Pin the toolchain and the image tags; build in two stages; use exec-form entrypoint** (B1, B6, C4).
-6. **Add health endpoints, graceful shutdown, limits, loopback publishing** (C3, C4, C2, C5).
+**File: `exercise/solution/REVIEW.md`** (24 findings: 10 High, 12 Medium, 2 Low). The most important ones, in the order to fix them: (1) **rotate the leaked password** and remove it from the code, the Dockerfile `ENV`, the compose file and the log line (S1): it is in Git history and in an image layer, so it is compromised; (2) remove pprof from the public listener (X3) and add server timeouts (R1); (3) escape the `name` parameter (X2): reflected cross-site scripting; (4) run as non-root, not privileged, with capabilities dropped and a read-only file system (C1); (5) pin the toolchain and the image tags, build in two stages, use an exec-form entrypoint (B1, B6, C4); (6) add health endpoints, graceful shutdown, limits, loopback publishing (C3, C4, C2, C5). The full list:
 
-**File: `exercise/solution/service/main.go`** fixes findings 1 to 8; its structure is the same as `cmd/app/main.go` in this lesson, with an escaped handler:
-```go
-mux.HandleFunc("GET /hello", func(w http.ResponseWriter, r *http.Request) {
-	log.InfoContext(r.Context(), "hello", "remote", r.RemoteAddr)
-	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	fmt.Fprintf(w, "<h1>Hello %s</h1>", html.EscapeString(r.URL.Query().Get("name")))
-})
+```markdown
+# Review of the starter service against the production checklist
+
+Item IDs refer to the checklist in lesson 09. Severity: **High** can lead to a breach or an outage; **Medium** weakens operations; **Low** is hygiene.
+
+## `main.go`
+
+| # | Finding | Severity | Checklist | Fix |
+|---|---------|----------|-----------|-----|
+| 1 | Password is a string constant in source code | High | S1 | read it from a mounted secret file or the secret store; rotate it, because it is already in Git history |
+| 2 | The handler logs the password on every request | High | S1, O1 | never log secrets; use a `Secret` type that redacts itself (lesson 07) |
+| 3 | The `name` query parameter is written into HTML unescaped (cross-site scripting) | High | X2 | `html.EscapeString`, or `html/template`; set a `Content-Type` |
+| 4 | `http.ListenAndServe` has no timeouts: a slow client holds a connection forever | High | R1 | use an `http.Server` with `ReadHeaderTimeout`, `ReadTimeout`, `WriteTimeout`, `IdleTimeout` |
+| 5 | `import _ "net/http/pprof"` registers profiling endpoints on the default mux, which is served on every interface | High | X3 | register pprof on a separate loopback or admin listener only (lesson 03) |
+| 6 | The error from `ListenAndServe` is ignored and there is no graceful shutdown: a deploy cuts requests in flight | Medium | C4 | `Serve` in a goroutine, `signal.NotifyContext`, `Shutdown` with a timeout |
+| 7 | No liveness or readiness endpoint | Medium | C3 | add `/healthz` and `/readyz` |
+| 8 | Hard-coded `:8080` listens on all interfaces | Medium | C5, S2 | configurable address, default `127.0.0.1:8080`; containers set `0.0.0.0` explicitly |
+
+## `Dockerfile`
+
+| # | Finding | Severity | Checklist | Fix |
+|---|---------|----------|-----------|-----|
+| 9 | `FROM golang:latest`: the toolchain changes without a commit | Medium | B1 | pin an exact tag (and a digest in production) |
+| 10 | One stage: the compiler, sources and caches ship in the runtime image | Medium | B6 | multi-stage build; runtime on `distroless/static` |
+| 11 | `COPY . .` before dependencies, and no `.dockerignore`: `.git` and `.env` enter the image and every code change invalidates the dependency cache | High | S1, B6 | copy `go.mod` first, `go mod download`, then the source; add `.dockerignore` |
+| 12 | `ENV DB_PASSWORD=hunter2`: the secret is stored in an image layer for ever | High | S1 | no secrets in images; mount at run time |
+| 13 | No `USER`: the process runs as root | High | C1 | `USER nonroot:nonroot` |
+| 14 | Shell-form `CMD ./app`: a shell becomes process 1 and does not forward `SIGTERM`, so shutdown is a hard kill after the grace period | Medium | C4 | exec form `ENTRYPOINT ["/app"]` |
+| 15 | No `-trimpath`, no version stamp, `CGO_ENABLED` not set: the binary is not reproducible, not traceable to a commit and may link the C library | Medium | B2, B4 | `CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -X ...Version=..."` |
+
+## `compose.yaml`
+
+| # | Finding | Severity | Checklist | Fix |
+|---|---------|----------|-----------|-----|
+| 16 | `image: myorg/app:latest`: not a version, cannot be rolled back precisely | Medium | B1, B6, P1 | immutable version tag, deploy by digest |
+| 17 | `"8080:8080"` publishes on every host interface | Medium | C5 | `"127.0.0.1:8080:8080"` (or an explicit interface) |
+| 18 | The password is in the compose file (and so in version control) | High | S1 | `secrets:` or an untracked `.env`/secret store |
+| 19 | `privileged: true` gives the container nearly the host's power | High | C1 | remove it; drop capabilities instead |
+| 20 | No memory, CPU or process limits | Medium | C2 | `mem_limit`, `cpus`, `pids_limit` from measurement |
+| 21 | No `read_only`, `cap_drop`, `no-new-privileges` | Medium | C1 | add them (and `tmpfs` for `/tmp` if needed) |
+| 22 | No `healthcheck` | Medium | C3 | `healthcheck` using the binary's own `-healthcheck` flag |
+| 23 | No `stop_grace_period` | Low | C4 | longer than the application's shutdown timeout |
+| 24 | `restart: always` restarts a crash-looping container forever and hides the failure | Low | P4 | `unless-stopped` with an alert on restarts, or `on-failure` with a limit |
 ```
-The corrected Dockerfile and compose file are the files of this lesson. For rung 3, a defensible rule is that **High findings block the release**, because each is a direct route to a breach (secrets, injection, root, public profiler), while Medium findings need a named owner and a date. The item to defend against schedule pressure is the secret: it needs only minutes to rotate, and the cost of leaving it is unbounded.
+Two follow-ups are needed outside the files: the leaked password must be **rotated** (findings 1, 12 and 18), and the image history should be scanned for other secrets. The corrected Dockerfile and compose file are the files of this lesson (`Dockerfile` and `compose.yaml` in Step 6).
+
+**File: `exercise/solution/service/main.go`** fixes findings 1 to 8:
+```go
+package main
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"html"
+	"log/slog"
+	"net"
+	"net/http"
+	"os"
+	"os/signal"
+	"syscall"
+	"time"
+)
+
+func main() {
+	if err := run(); err != nil {
+		slog.Error("server stopped", "error", err)
+		os.Exit(1)
+	}
+}
+
+func run() error {
+	addr := os.Getenv("HTTP_ADDR")
+	if addr == "" {
+		addr = "127.0.0.1:8080"
+	}
+	log := slog.New(slog.NewJSONHandler(os.Stdout, nil))
+
+	mux := http.NewServeMux()
+	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) {
+		w.WriteHeader(http.StatusOK)
+	})
+	mux.HandleFunc("GET /hello", func(w http.ResponseWriter, r *http.Request) {
+		log.InfoContext(r.Context(), "hello", "remote", r.RemoteAddr)
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		fmt.Fprintf(w, "<h1>Hello %s</h1>", html.EscapeString(r.URL.Query().Get("name")))
+	})
+
+	srv := &http.Server{
+		Addr:              addr,
+		Handler:           mux,
+		ReadHeaderTimeout: 5 * time.Second,
+		ReadTimeout:       10 * time.Second,
+		WriteTimeout:      10 * time.Second,
+		IdleTimeout:       time.Minute,
+	}
+	ln, err := net.Listen("tcp", addr)
+	if err != nil {
+		return err
+	}
+
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+	errCh := make(chan error, 1)
+	go func() { errCh <- srv.Serve(ln) }()
+
+	select {
+	case err := <-errCh:
+		return err
+	case <-ctx.Done():
+	}
+	shutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	if err := srv.Shutdown(shutdownCtx); err != nil && !errors.Is(err, http.ErrServerClosed) {
+		return err
+	}
+	return nil
+}
+```
+Its structure is the same as `cmd/app/main.go` in this lesson (it keeps `/healthz` and leaves out `/readyz` and the `-version` flag to stay small). For rung 3, a defensible rule is that **High findings block the release**, because each is a direct route to a breach (secrets, injection, root, public profiler), while Medium findings need a named owner and a date. The item to defend against schedule pressure is the secret: it needs only minutes to rotate, and the cost of leaving it is unbounded.
 </details>
 
 ## Check yourself

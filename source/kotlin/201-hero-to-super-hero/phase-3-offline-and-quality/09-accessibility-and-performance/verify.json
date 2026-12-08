@@ -2,7 +2,7 @@
   "requires": [
     "java"
   ],
-  "note": "Copy gradlew, gradlew.bat and gradle-wrapper.jar from capstones/mobile-kotlin/source/phase-1-setup/01-setup/code into code/ before a maintainer run, and make sure ANDROID_HOME points to an SDK with the compileSdk platform. Nothing in this pack has been run yet. The manual TalkBack, font-scale and Scanner checks of the lesson are not automated.",
+  "note": "Copy gradlew, gradlew.bat and gradle-wrapper.jar from scripts/gradle-wrapper into code/ before a maintainer run (verify_labs.py does this for you), and make sure ANDROID_HOME points to an SDK with the compileSdk platform. Nothing in this pack has been run yet. The manual TalkBack, font-scale and Scanner checks of the lesson are not automated.",
   "steps": [
     {
       "name": "overlay exercise solution",

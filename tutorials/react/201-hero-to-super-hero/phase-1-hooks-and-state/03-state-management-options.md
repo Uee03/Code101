@@ -8,14 +8,13 @@ title: "State management options: context versus Zustand"
 time: 70 min
 prerequisites: [react.201.1.02]
 versions: { node: "26.13.1", npm: "11.20.0", react: "19.3.1", vite: "8.3.8", typescript: "5.9.3", tanstack-query: "5.108.3", zustand: "5.1.0" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Node 26.13.1 (run by the maintainer)
 source: source/react/201-hero-to-super-hero/phase-1-hooks-and-state/03-state-management-options/
 assets: []
 ---
 
 # 03. State management options: context versus Zustand
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 - sort state into **server**, **URL**, **local** and **shared UI** state and say where each belongs;
@@ -34,11 +33,10 @@ Most "state management" arguments mix up different kinds of state. If server dat
 Project `state-lab`: the board from lesson 02 plus a toolbar (view switch and search) and a toast. The view switch uses **context**; the search text and the toast use a **Zustand** store. Console lines show who redraws.
 
 ## Before you start
-- Time: 70 minutes. New folder `code101/state-lab`.
-- Unchanged from lessons 01 and 02: `vite.config.ts`, `tsconfig.json`, `tsconfig.app.json`, `tsconfig.node.json`, `.gitignore`, `src/main.tsx`, `src/tasks.ts`, `src/fake-api.ts` and `src/hooks/tasks.ts` (take them from lesson 02's `query-lab`; their text is in [lesson 02](02-tanstack-query.md)).
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
-  course repository https://github.com/Uee03/Code101 under `source/react/201-hero-to-super-hero/phase-1-hooks-and-state/03-state-management-options/` (on that page choose **Code, Download ZIP**, or run
-  `git clone https://github.com/Uee03/Code101.git`).
+- Time: 70 minutes. Prerequisite: [lesson 02](02-tanstack-query.md). Tools: Node 26.13.1 and npm 11.20.0 (`node --version` prints `v26.13.1`, `npm --version` prints `11.20.0`; install steps in the table of [lesson 01](01-hooks-in-depth.md)), VS Code and a browser. No backend is needed.
+- Folder: `code101/state-lab` (you make it in Step 2).
+- Unchanged from lessons 01 and 02, copied in Step 2: `vite.config.ts`, `tsconfig.json`, `tsconfig.app.json`, `tsconfig.node.json`, `.gitignore`, `src/main.tsx`, `src/tasks.ts`, `src/fake-api.ts` and `src/hooks/tasks.ts` (their text is in [lesson 02](02-tanstack-query.md)).
+- Source pack (optional): `source/react/201-hero-to-super-hero/phase-1-hooks-and-state/03-state-management-options/` in https://github.com/Uee03/Code101 holds the finished code, the starter and the solution (**Code > Download ZIP**, or `git clone https://github.com/Uee03/Code101.git`). You can follow without it: every file is shown in full.
 
 ## Steps
 
@@ -53,7 +51,28 @@ Project `state-lab`: the board from lesson 02 plus a toolbar (view switch and se
 
 The capstone puts *view* and *filters* in the URL so they can be shared and survive reload. In this lab the view switch is plain context instead, to show how context works; it is the better teaching shape, not necessarily the better product choice.
 
-### Step 2. package.json and index.html
+### Step 2. The folder, the unchanged files, package.json and index.html
+1. **Make the folder and copy the nine unchanged files from `query-lab`.** In any terminal:
+
+   **Windows PowerShell**
+   ```powershell
+   Set-Location "$HOME\code101"
+   New-Item -ItemType Directory -Force "state-lab\src\components", "state-lab\src\hooks", "state-lab\src\ui" | Out-Null
+   foreach ($name in 'vite.config.ts', 'tsconfig.json', 'tsconfig.app.json', 'tsconfig.node.json', '.gitignore') { Copy-Item "query-lab\$name" "state-lab\$name" }
+   foreach ($name in 'main.tsx', 'tasks.ts', 'fake-api.ts', 'hooks\tasks.ts') { Copy-Item "query-lab\src\$name" "state-lab\src\$name" }
+   Set-Location state-lab
+   ```
+   **macOS and Linux**
+   ```bash
+   cd "$HOME/code101"
+   mkdir -p state-lab/src/components state-lab/src/hooks state-lab/src/ui
+   for name in vite.config.ts tsconfig.json tsconfig.app.json tsconfig.node.json .gitignore; do cp "query-lab/$name" "state-lab/$name"; done
+   for name in main.tsx tasks.ts fake-api.ts hooks/tasks.ts; do cp "query-lab/src/$name" "state-lab/src/$name"; done
+   cd state-lab
+   ```
+   Check: `Get-ChildItem -Recurse src` (macOS and Linux: `ls -R src`) lists `main.tsx`, `tasks.ts`, `fake-api.ts` and `hooks/tasks.ts`. If you did not build `query-lab`, create these files from lesson 02 instead.
+2. **Open `state-lab` in VS Code** (**File > Open Folder**, then **Terminal > New Terminal**; the prompt ends in `state-lab`) and create the two files below.
+
 **File: `package.json`**
 ```json
 {
@@ -98,10 +117,10 @@ The capstone puts *view* and *filters* in the URL so they can be shared and surv
   </body>
 </html>
 ```
-Run `npm install` in the project folder. Expected result: a summary line; `node_modules` and `package-lock.json` appear.
+3. In the terminal (prompt ends in `state-lab`) run `npm install`. Expected result: a summary line such as `added 73 packages` (the number differs); `node_modules` and `package-lock.json` appear.
 
 ### Step 3. Option A: a context provider
-Make the folder `src/ui`.
+Create the file `src/ui/view-context.tsx` (the folder `src/ui` exists from Step 2).
 
 **File: `src/ui/view-context.tsx`**
 ```tsx
@@ -426,15 +445,16 @@ button {
 ```
 
 ## Run it
-**Folder: `state-lab`**
+**Folder: `state-lab`** (the VS Code terminal)
 ```powershell
 npm run dev
 ```
-Open `http://localhost:5173/` with the console open. (In development `StrictMode` may double lines.) Expected:
+Expected: a Vite banner with `Local:   http://localhost:5173/`. If it prints `Error: Port 5173 is already in use`, stop the older lab with **Ctrl+C** in its terminal. Open `http://localhost:5173/` with the browser console open (F12, **Console**). (In development `StrictMode` may double lines.) Expected:
 1. Load. Console: `render ViewToggle`, `render SearchBox`, `render Toast`.
 2. Type `rev` in Search. Expected console: only `render SearchBox` per keystroke. The `Board` redraws too (it reads `query` to filter) but it prints nothing. `ViewToggle` and `Toast` stay silent: they do not select `query`. The board now shows only "Review the code".
 3. Click "Show list". Expected console: `render ViewToggle` only. The board becomes one list.
 4. Add a task. Expected: the toast text "Task added" for about three seconds; console shows `render Toast` when it appears and when it clears.
+5. Stop the server with **Ctrl+C** in its terminal.
 
 ## How it works
 - **Context** has no selectors. `useContext(ViewContext)` re-draws the consumer whenever the provider's `value` is a *different object*. That is fine for a value that changes rarely (a view mode, a theme, the signed-in user). It is a poor fit for something that changes on every keystroke, because every consumer redraws, even those that need only part of the value.
@@ -455,8 +475,8 @@ Open `http://localhost:5173/` with the console open. (In development `StrictMode
 **Common misconception:** "context is slow." Context is not slow; unneeded redraws are. A context with a stable value and rare changes costs nothing noticeable.
 
 ## Try it
-Starter: `exercise/starter/src/ui/ui-store.ts` and `exercise/starter/src/components/Toolbar.tsx` (four TODOs).
-1. **Guided.** Add `compact` and `toggleCompact` to the store and a `CompactToggle` checkbox in the toolbar. Expected: ticking it prints `render CompactToggle` only; typing in Search does not.
+Starter: the files `src/ui/ui-store.ts` (Step 4) and `src/components/Toolbar.tsx` (Step 5) as you wrote them are the starter; you add to them (the pack's `exercise/starter/` holds the same files with four TODO comments). The finished versions are in the solution below.
+1. **Guided.** Add `compact: boolean` (start `false`) and `toggleCompact: () => void` to the store type and to the store (`toggleCompact: () => set((state) => ({ compact: !state.compact }))`). Write a `CompactToggle` component in `Toolbar.tsx` (a checkbox labelled "Compact" that reads `compact` and `toggleCompact` with two selectors, logs `render CompactToggle`, and shows "Compact mode is on" or "Compact mode is off") and show it in `Toolbar` after `<SearchBox />`. Expected: ticking it prints `render CompactToggle` only; typing in Search does not.
 2. **Change.** Experiment: move `query` and `setQuery` into `ViewContext` (put them in the provider's state and value) and read them with `useView` in `SearchBox` and `Board`. Type in Search and watch the console. Expected: `render ViewToggle` now appears on every keystroke. Undo the experiment afterwards.
 3. **Stretch (optional).** Decide which of the toolbar's state belongs in the URL (`?q=` and `?view=`) and write down the trade-off (shareable and back button friendly, but each keystroke adds a history entry unless you use `replace`).
 

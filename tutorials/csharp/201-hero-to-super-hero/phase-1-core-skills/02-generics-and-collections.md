@@ -8,14 +8,13 @@ title: "Generics and collections in depth"
 time: "50-60 min"
 prerequisites: [201.1.01, 101.2.07]
 versions: { dotnet_sdk: "11.0.100 (latestPatch in 11.0.1xx)", target_framework: "net11.0" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, .NET SDK 11.0.100
 source: source/csharp/201-hero-to-super-hero/phase-1-core-skills/02-generics-and-collections/
 assets: []
 ---
 
 # 02. Generics and collections in depth
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -46,7 +45,20 @@ A console program with a generic `InMemoryRepository<T>`, a generic `Pick.Larges
 
 ## Steps
 ### Step 1. Make the folder and copy the shared project files
-Repeat [lesson 01, Step 1](01-interfaces-inheritance-polymorphism.md#step-1-make-the-lesson-folder) with `lesson02` instead of `lesson01`. Then create `global.json` and `Lesson.csproj` exactly as in [lesson 01, Step 2](01-interfaces-inheritance-polymorphism.md#step-2-add-the-sdk-pin-and-the-project-file) (identical content; nothing changes in this lesson). Only the two C# files below are new.
+Run the block for your system. It makes `lesson02` next to `lesson01` and copies the two shared project files (`global.json`, `Lesson.csproj`, identical to [lesson 01, Step 2](01-interfaces-inheritance-polymorphism.md#step-2-add-the-sdk-pin-and-the-project-file)). If you skipped lesson 01, create those two files from its Step 2 instead.
+
+**Windows (PowerShell), any folder**
+```powershell
+New-Item -ItemType Directory -Force "$HOME/code101/csharp201/lesson02" | Out-Null
+Set-Location "$HOME/code101/csharp201/lesson02"
+Copy-Item ../lesson01/global.json, ../lesson01/Lesson.csproj .
+```
+**macOS and Linux (terminal), any folder**
+```bash
+mkdir -p ~/code101/csharp201/lesson02 && cd ~/code101/csharp201/lesson02
+cp ../lesson01/global.json ../lesson01/Lesson.csproj .
+```
+Expected result: no printed text; `ls` (or `Get-ChildItem`) lists `global.json` and `Lesson.csproj`. Open the folder in VS Code with `code .`. Only the two C# files below are new.
 
 ### Step 2. Write the generic types
 `where T : class, IEntity` is a **constraint**: the caller may only use types that are reference types *and* have an `Id`. The constraint is what lets the repository read `item.Id` without knowing the real type.
@@ -172,11 +184,11 @@ Console.WriteLine($"Dequeued: {queue.Dequeue()}, left: {queue.Count}");
 ```
 
 ## Run it
-**Folder: `~/code101/csharp201/lesson02` (terminal)**
-```powershell
+**Folder: `lesson02`, Windows PowerShell and macOS/Linux terminal (same command)**
+```text
 dotnet run --project . --nologo
 ```
-Expected output (not yet run; derived from the code):
+Expected output:
 ```text
 Call Ada tomorrow
 missing
@@ -232,7 +244,21 @@ flowchart TD
 ## Try it
 Write a `UniqueQueue<T>`: a first-in-first-out queue that ignores an item already waiting in it (a job queue that must not run the same job twice).
 
-1. **Guided.** Copy your `lesson02` folder to `exercise02`. Replace `Program.cs` and add `UniqueQueue.cs` with the two starter files below; fill in the two `TODO` bodies. `Enqueue` returns `true` when the item was added.
+1. **Guided.** Make the folder `exercise02` with the two shared project files (run in `lesson02`):
+
+   **Windows (PowerShell), folder `lesson02`**
+   ```powershell
+   New-Item -ItemType Directory -Force "$HOME/code101/csharp201/exercise02" | Out-Null
+   Copy-Item global.json, Lesson.csproj "$HOME/code101/csharp201/exercise02"
+   Set-Location "$HOME/code101/csharp201/exercise02"
+   ```
+   **macOS and Linux (terminal), folder `lesson02`**
+   ```bash
+   mkdir -p ~/code101/csharp201/exercise02
+   cp global.json Lesson.csproj ~/code101/csharp201/exercise02
+   cd ~/code101/csharp201/exercise02
+   ```
+   Create `UniqueQueue.cs` and `Program.cs` in `exercise02` with the two starter files below and fill in the two `TODO` bodies. `Enqueue` returns `true` when the item was added. Run `dotnet run --project . --nologo` in `exercise02`.
 2. **Change.** Let the caller pass an `IEqualityComparer<T>` to the constructor so that `"Ada"` and `"ADA"` count as the same item. Add two lines to `Program.cs` that show `True` then `False`.
 3. **Stretch (no single answer).** Add a maximum size. Should `Enqueue` throw, return `false`, or drop the oldest item when the queue is full? Write down who has to handle each choice.
 
@@ -269,7 +295,7 @@ Console.WriteLine($"Dequeued: {queue.Dequeue()}");
 Console.WriteLine(queue.Enqueue("a"));
 Console.WriteLine($"Count: {queue.Count}");
 ```
-Starter output before your change (not yet run): `False`, `False`, `False`, `Count: 0`, then the program stops with an unhandled `NotImplementedException`. When you are done, it prints `True`, `True`, `False`, `Count: 2`, `Dequeued: a`, `True`, `Count: 2`.
+Starter output before your change: `False`, `False`, `False`, `Count: 0`, then the program stops with an unhandled `NotImplementedException`. When you are done, it prints `True`, `True`, `False`, `Count: 2`, `Dequeued: a`, `True`, `Count: 2`.
 
 <details><summary>Solution</summary>
 
@@ -323,7 +349,7 @@ var names = new UniqueQueue<string>(StringComparer.OrdinalIgnoreCase);
 Console.WriteLine(names.Enqueue("Ada"));
 Console.WriteLine(names.Enqueue("ADA"));
 ```
-Expected output (not yet run):
+Expected output:
 ```text
 True
 True

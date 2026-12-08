@@ -12,7 +12,7 @@ Status words: `written (not run)` means the lesson and its source were written b
 | 5 production | 06 Production hardening | `tutorials/phase-5-production/06-production-hardening.md` | `source/phase-5-production/06-production-hardening/` | yes | written (not run) |
 | docs | README, TDD, GLOSSARY, VERSIONS, _BRIEF, _STATE, CONTRACT-NOTES, five PACK-READMEs | repository | | | written (not run) |
 
-Not done on purpose: `verify_labs.py` (also `--static`), `build_packs.py` (the zips in `packs/` do not exist yet), any Docker, Supabase CLI, Deno or script run. Before sharing with learners: `python scripts/verify_labs.py --static capstones/backend-supabase`, `python scripts/verify_labs.py capstones/backend-supabase`, `python scripts/build_packs.py backend-supabase`, then the first-run checklist below. Expect the static check to need small fixes: for chapters 03, 04 and 06 a few changed regions are shown instead of whole files (listed in `skip_lesson_check`), and the `expect_stdout` texts must appear in the lessons.
+Not done on purpose: `verify_labs.py` (also `--static`), `build_packs.py` (the author did not run it; the maintainer built `packs/backend-supabase.zip`), any Docker, Supabase CLI, Deno or script run. Before sharing with learners: `python scripts/verify_labs.py --static capstones/backend-supabase`, `python scripts/verify_labs.py capstones/backend-supabase`, `python scripts/build_packs.py backend-supabase`, then the first-run checklist below. Expect the static check to need small fixes: for chapters 03, 04 and 06 a few changed regions are shown instead of whole files (listed in `skip_lesson_check`), and the `expect_stdout` texts must appear in the lessons.
 
 Phase snapshots: `code/` of chapter N is chapter N-1's `code/` copied unchanged plus the files new or changed in chapter N. The chapter 03 pack folder and the chapter 04 pack folder both live in phase 3. If you edit an early file, copy it forward again (Windows: `Copy-Item`, others `cp`) into every later `code/` folder.
 
@@ -44,7 +44,7 @@ Phase snapshots: `code/` of chapter N is chapter N-1's `code/` copied unchanged 
 | R-14 | Hosted facts used from memory and the docs, not verified by a hosted run: `db push --remote`, `config push`, the pooler user name `tasks_app.<ref>` and port 6543, the hook switch in the dashboard | checklist 6 |
 | R-15 | The Edge Function CPU limit (2 s) with `jose` and postgres.js cold starts; no measurements exist | chapter 06 timing loop |
 | R-16 | Keycloak or Authentik reached as `host.docker.internal:<port>` from the function (Authentik's `iss` has a trailing slash; its JWKS is under `.../jwks/`) | checklist 5 |
-| R-17 | The Supabase tutorials this capstone links to are written in parallel; folder and file names were taken from the task text | open the links once |
+| R-17 | The Supabase tutorial track was deleted on 2026-12-08; the capstone links to the official docs instead | open the docs links once |
 
 ## Decisions
 ADR-1 to ADR-15 in [TDD.md](TDD.md) section 4. The main ones: one Edge Function with Hono instead of PostgREST (ADR-1), direct SQL as `tasks_app` (ADR-2), a Caddy proxy for the base URL (ADR-3), two token modes so the clients stay unchanged (ADR-4), the baseline schema untouched (ADR-7), RLS read-only for the Data API plus a trusted API role (ADR-8).

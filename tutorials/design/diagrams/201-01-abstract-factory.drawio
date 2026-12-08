@@ -1,0 +1,70 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="abstract-factory" name="Abstract Factory: theme widgets">
+    <mxGraphModel dx="1000" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1000" pageHeight="640" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="factory" value="&lt;i&gt;&amp;lt;&amp;lt;interface&amp;gt;&amp;gt;&lt;/i&gt;&lt;br&gt;&lt;b&gt;ThemeFactory&lt;/b&gt;&lt;br&gt;+ create_button() Button&lt;br&gt;+ create_checkbox() Checkbox" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="380" y="40" width="180" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="light" value="&lt;b&gt;LightTheme&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="200" y="180" width="140" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="dark" value="&lt;b&gt;DarkTheme&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="600" y="180" width="140" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="lbutton" value="LightButton" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="40" y="300" width="140" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="lcheck" value="LightCheckbox" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="220" y="300" width="140" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="dbutton" value="DarkButton" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="580" y="300" width="140" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="dcheck" value="DarkCheckbox" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="760" y="300" width="140" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="button" value="&lt;i&gt;&amp;lt;&amp;lt;interface&amp;gt;&amp;gt;&lt;/i&gt;&lt;br&gt;&lt;b&gt;Button&lt;/b&gt;&lt;br&gt;+ render() str" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="220" y="430" width="160" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="checkbox" value="&lt;i&gt;&amp;lt;&amp;lt;interface&amp;gt;&amp;gt;&lt;/i&gt;&lt;br&gt;&lt;b&gt;Checkbox&lt;/b&gt;&lt;br&gt;+ render() str" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="560" y="430" width="160" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="r1" value="implements" style="endArrow=block;endSize=16;endFill=0;dashed=1;html=1;" edge="1" source="light" target="factory" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="r2" value="implements" style="endArrow=block;endSize=16;endFill=0;dashed=1;html=1;" edge="1" source="dark" target="factory" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="r3" value="implements" style="endArrow=block;endSize=16;endFill=0;dashed=1;html=1;" edge="1" source="lbutton" target="button" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="r4" value="implements" style="endArrow=block;endSize=16;endFill=0;dashed=1;html=1;" edge="1" source="dbutton" target="button" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="r5" value="implements" style="endArrow=block;endSize=16;endFill=0;dashed=1;html=1;" edge="1" source="lcheck" target="checkbox" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="r6" value="implements" style="endArrow=block;endSize=16;endFill=0;dashed=1;html=1;" edge="1" source="dcheck" target="checkbox" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="c1" value="creates" style="endArrow=open;endSize=12;html=1;" edge="1" source="light" target="lbutton" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="c2" value="creates" style="endArrow=open;endSize=12;html=1;" edge="1" source="light" target="lcheck" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="c3" value="creates" style="endArrow=open;endSize=12;html=1;" edge="1" source="dark" target="dbutton" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="c4" value="creates" style="endArrow=open;endSize=12;html=1;" edge="1" source="dark" target="dcheck" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="legend" value="&lt;b&gt;Legend&lt;/b&gt;&lt;br&gt;Blue: the factory interface and its two concrete factories. Yellow: Button and its implementations. Green: Checkbox and its implementations.&lt;br&gt;Dashed line with hollow triangle: implements. Solid line with open arrow: creates." style="text;html=1;align=left;verticalAlign=top;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="40" y="540" width="700" height="70" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

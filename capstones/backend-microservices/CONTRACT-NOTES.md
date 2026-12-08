@@ -1,6 +1,6 @@
 # Contract notes (backend-microservices)
 
-Where this backend differs from the [platform contract](../platform/README.md), adds to it, or must make a choice the contract leaves open. The decisions where the contract is silent follow [backend-dotnet](../backend-dotnet/README.md), so the five backends behave the same on those points. Written by reading the code and the contract; none of it was run. Maintainers of the platform capstone: items 1 to 3 are the ones worth settling in contract v1.1.
+Where this backend differs from the [platform contract](../platform/README.md), adds to it, or must make a choice the contract leaves open. The decisions where the contract is silent follow [backend-dotnet](../backend-dotnet/README.md), so the five backends behave the same on those points. This is the one place that holds the proposals for contract v1.1: deviations 1 to 3 are the ones worth settling there.
 
 ## Deviations (behaviour a client could notice)
 | # | Contract says | This backend does | Why | Proposal for the contract |

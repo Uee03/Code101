@@ -8,14 +8,13 @@ title: "A generated API client (swagger_parser) with dio"
 time: "80-100 min"
 prerequisites: ["flutter-201-03"]
 versions: { flutter: "3.50.1", dart: "3.14.0", dio: "5.11.1", swagger_parser: "2.3.0", json_serializable: "6.15.2", build_runner: "2.17.1", uuid: "4.6.0" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Flutter 3.50.1
 source: source/flutter/201-hero-to-super-hero/phase-2-network-and-auth/04-generated-api-client/
 assets: [ui/list, ui/settings]
 ---
 
 # 04. A generated API client (swagger_parser) with dio
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 - Generate a typed Dart client from an OpenAPI file with one command, and keep generated code out of hand-written code.
@@ -36,36 +35,54 @@ The platform contract (`openapi.yaml`, 27 operations) is the single source of tr
 The Tasks app talks to the real Tasks and Teams API. The fake service and its DTO are deleted; `ApiService` wraps the generated client; the repository maps the generated DTOs; Settings gets a **Connection** test that calls the unauthenticated `/health` operation. Listing tasks will answer **401** until lesson 06 adds sign-in, which is the point of lessons 05 and 06.
 
 ## Before you start
-- Lesson 03 finished: continue in `tasks_app`.
-- Time: 80-100 minutes. The first generation and the first Android build with new plugins are slow.
-- A running backend is only needed for the last part ("Run it"). Generation and the build need none. To start one, follow the disposable-backend procedure in [mobile-flutter chapter 05, section "Start a disposable backend session"](../../../../capstones/mobile-flutter/tutorials/phase-5-ship/05-build-run-ship.md) (platform plus one backend on port 8000, Docker only for the backend). Stop it again afterwards as that chapter says.
-- Source pack (optional): every file except the OpenAPI file is shown in full in this lesson. The finished code, the exercise starter and the solution are in the
-  course repository https://github.com/Uee03/Code101 under `source/flutter/201-hero-to-super-hero/phase-2-network-and-auth/04-generated-api-client/` (on that page choose **Code, Download ZIP**, or run
-  `git clone https://github.com/Uee03/Code101.git`).
-- Unchanged from lesson 03 and not repeated: `lib/app/app.dart`, `lib/app/app_shell.dart`, `lib/app/router.dart`, `lib/core/result.dart`, `lib/core/widgets/art_icon.dart`, `lib/data/models/task.dart`, the login, task detail and tasks feature files, `lib/features/tasks/view_model/tasks_view_model.dart`, and the icons.
-- Deleted from lesson 03: `lib/data/services/fake_task_service.dart` and `lib/data/services/task_dto.dart`. Delete them in your project now.
-- `pubspec.lock` and `lib/data/generated/` are not in the pack: `flutter pub get` creates the lock and the generator creates the folder.
+- Prerequisite: lesson 03 finished. Continue in `tasks_app` (`$HOME\code101\flutter201\tasks_app` on Windows, `~/code101/flutter201/tasks_app` on macOS and Linux); commands run there unless a step names another folder.
+- Tools:
+
+| Tool | Version | Why | Check (any terminal) | You should see |
+|---|---|---|---|---|
+| Flutter SDK (with Dart) | Flutter 3.50.1, Dart 3.14.0 | builds the app and runs the generators | `flutter --version` | first line starts `Flutter 3.50.1` |
+| Android emulator or phone | any Android device | runs the app | `flutter devices` | a line with your device |
+| Git | any current release | clones the course repository (it holds the contract file and the backend) | `git --version` | `git version 2.x.x` |
+| Docker Desktop | any current release | runs the backend, Keycloak and the database for the last part ("Run it") | `docker compose version` | `Docker Compose version v2...` |
+
+  Flutter, Android and Git: [Flutter 101 lesson 01](../../101-zero-to-hero/phase-1-first-app/01-install-and-first-app.md). Docker Desktop (Windows needs WSL 2): the install row in [docs/SETUP.md](../../../../docs/SETUP.md). Docker is needed only for "Run it"; generation and the build need none, so you can do Steps 1 to 11 without it.
+- Course repository: `git clone https://github.com/Uee03/Code101.git` into a folder you choose (for example `$HOME\code101\Code101`). Step 1 copies a file from it and "Run it" starts the backend from it. Later "from the repository root" means that `Code101` folder.
+- Source pack (optional): every file except the OpenAPI file is shown in full in this lesson. The finished code, the exercise starter and the solution are in the course repository under `source/flutter/201-hero-to-super-hero/phase-2-network-and-auth/04-generated-api-client/`.
+- Keep these files from lesson 03 exactly as they are: `lib/app/app.dart`, `lib/app/app_shell.dart`, `lib/app/router.dart`, `lib/core/result.dart`, `lib/core/widgets/art_icon.dart`, `lib/data/models/task.dart`, `lib/features/login/view/login_screen.dart`, `lib/features/login/view/session_check_screen.dart`, `lib/features/login/view_model/auth_controller.dart`, `lib/features/task_detail/view/task_detail_screen.dart`, `lib/features/task_detail/view_model/task_detail_view_model.dart`, `lib/features/tasks/view/tasks_screen.dart`, `lib/features/tasks/view/task_composer.dart`, `lib/features/tasks/view_model/tasks_view_model.dart`, and the two icons in `assets/`.
+- `pubspec.lock` and `lib/data/generated/` are not in the source pack: `flutter pub get` creates the lock and the generator creates the folder.
 - Capstone link: this is [mobile-flutter chapter 01](../../../../capstones/mobile-flutter/tutorials/phase-1-setup/01-setup.md), section by section.
 
 ## Steps
-### Step 1. Add the contract
-Create the folder `contract` next to `lib` and copy the platform's OpenAPI file into it **unchanged**:
+### Step 1. Remove the fake service and add the contract
+First delete the two files of lesson 03 that this lesson replaces, and create the two new folders.
 
-**File: `terminal (Windows PowerShell, from the Code101 repository root)`**
+**File: `terminal (Windows PowerShell, folder tasks_app)`**
 ```powershell
-Copy-Item capstones\platform\source\phase-1-contract\01-openapi-contract\code\openapi.yaml `
-  "$HOME\code101\flutter201\tasks_app\contract\openapi.yaml"
+Remove-Item lib\data\services\fake_task_service.dart, lib\data\services\task_dto.dart
+New-Item -ItemType Directory -Force contract, config, lib\features\settings\view_model | Out-Null
 ```
 
-**File: `terminal (macOS or Linux, from the Code101 repository root)`**
+**File: `terminal (macOS or Linux, folder tasks_app)`**
 ```bash
-cp capstones/platform/source/phase-1-contract/01-openapi-contract/code/openapi.yaml \
-  ~/code101/flutter201/tasks_app/contract/openapi.yaml
+rm lib/data/services/fake_task_service.dart lib/data/services/task_dto.dart
+mkdir -p contract config lib/features/settings/view_model
 ```
-If you did not clone the repository, download that file from https://github.com/Uee03/Code101 (path in the command). It is about 1,200 lines and is the one file this course does not print in full: the platform capstone explains it section by section. Treat it as read-only.
+
+Now copy the platform's OpenAPI file into `contract` **unchanged**. Replace `<repo>` with the path of your `Code101` clone.
+
+**File: `terminal (Windows PowerShell, any folder)`**
+```powershell
+Copy-Item "<repo>\capstones\platform\source\phase-1-contract\01-openapi-contract\code\openapi.yaml" "$HOME\code101\flutter201\tasks_app\contract\openapi.yaml"
+```
+
+**File: `terminal (macOS or Linux, any folder)`**
+```bash
+cp "<repo>/capstones/platform/source/phase-1-contract/01-openapi-contract/code/openapi.yaml" ~/code101/flutter201/tasks_app/contract/openapi.yaml
+```
+What you see: no output. Check: the first line of `contract/openapi.yaml` is `openapi: 3.1.1` and the file has about 1,200 lines. It is the one file this course does not print in full: the platform capstone explains it section by section. Treat it as read-only.
 
 ### Step 2. `pubspec.yaml`
-Replace the file. Runtime packages: `dio` (the HTTP client), `json_annotation` (annotations the generated classes use), `uuid` (idempotency keys). Dev-only tools: `swagger_parser` (the generator), `json_serializable` and `build_runner` (they write the `*.g.dart` JSON code). Run `flutter pub get`.
+Open `pubspec.yaml` in `tasks_app`, replace its whole content with the file below and save. Runtime packages: `dio` (the HTTP client), `json_annotation` (annotations the generated classes use), `uuid` (idempotency keys). Dev-only tools: `swagger_parser` (the generator), `json_serializable` and `build_runner` (they write the `*.g.dart` JSON code).
 
 **File: `pubspec.yaml`**
 ```yaml
@@ -101,14 +118,20 @@ flutter:
     - assets/icons/settings.svg
 ```
 
-Expected output of `flutter pub get` (typical; not yet run):
+Then run, in `tasks_app`:
+
+**File: `terminal (folder tasks_app)`**
+```text
+flutter pub get
+```
+Expected output (typical):
 ```text
 Resolving dependencies...
 Got dependencies!
 ```
 
 ### Step 3. Configure the generator
-`swagger_parser.yaml` tells the generator where the contract is and what to produce. `http_client: dio` and `serializer: json_serializable` select the Dio client and generated JSON code; `root_api_class_name: TasksApi` gives the entry class; `response_mode: first_success` makes each method return the first success response type.
+Create `swagger_parser.yaml` in `tasks_app` (next to `pubspec.yaml`) with the content below. It tells the generator where the contract is and what to produce: `schema_path` is the contract you copied, `output_directory` is where the Dart code is written, `http_client: dio` and `serializer: json_serializable` select the Dio client and generated JSON code, `root_api_class_name: TasksApi` names the entry class, `response_mode: first_success` makes each method return the first success response type, and `generate_docs: true` copies the contract's descriptions into doc comments.
 
 **File: `swagger_parser.yaml`**
 ```yaml
@@ -124,17 +147,21 @@ swagger_parser:
 ```
 
 ### Step 4. Generate
+Run both commands in `tasks_app`, in this order (the second needs the output of the first).
+
 **File: `terminal (folder tasks_app)`**
 ```text
 dart run swagger_parser
 dart run build_runner build
 ```
-The first command writes Dart sources into `lib/data/generated/`: one client class per tag (`tasks`, `teams`, `projects`, `comments`, `platform`, ...), model classes such as `Task$Response`, `TaskCreate` and `TaskPage$Response`, and an entry class `TasksApi`. The second command writes the `*.g.dart` files with the JSON code. Expected result (typical, count differs): the first prints a line saying it generated files; the second ends with a message that the build finished. Open `lib/data/generated/tasks/tasks_client.dart` and look at `listTasks`: required `projectId`, optional `limit`, `cursor`, `sort`, repeated `status`. Do **not** edit these files; change the contract and regenerate.
+What you see: the first command prints a line saying it generated files and writes Dart sources into `lib/data/generated/`: one client class per tag (`tasks`, `teams`, `projects`, `comments`, `platform`, ...), model classes such as `Task$Response`, `TaskCreate` and `TaskPage$Response`, and an entry class `TasksApi`. The second command writes the `*.g.dart` files with the JSON code and ends with a message that the build finished with a number of outputs (typical; the counts differ). If you run them a second time and `build_runner` stops with `Conflicting outputs were detected`, run `dart run build_runner build --delete-conflicting-outputs`. Check: `lib/data/generated/tasks_api.dart` exists. Open `lib/data/generated/tasks/tasks_client.dart` and look at `listTasks`: required `projectId`, optional `limit`, `cursor`, `sort`, repeated `status`. Do **not** edit these files; change the contract and regenerate.
 
 Generated code is output of a tool: whether you commit it is a team decision. The capstone commits it so a fresh checkout builds without the generator; this pack does not include it, so you generate it yourself.
 
 ### Step 5. Configuration without literals
-Create `config/dev.json` (a **dart-define file**: key-value pairs compiled into the app, not secrets, because the app is a public client). `10.0.2.2` is the emulator's alias for your computer's loopback. The project id is the seeded "Mobile App" project of the platform; lesson 10 replaces it by a project picker.
+Create `config/dev.json` (the `config` folder exists since Step 1). It is a **dart-define file**: key-value pairs compiled into the app. They are not secrets, because the app is a public client. Keys:
+- `API_BASE_URL`: where the API runs. `10.0.2.2` is the emulator's alias for your computer's loopback; the backend of "Run it" listens on port 8000. Change nothing for an emulator.
+- `DEV_PROJECT_ID`: the seeded "Mobile App" project of the platform; lesson 10 replaces it by a project picker. Change nothing.
 
 **File: `config/dev.json`**
 ```json
@@ -219,7 +246,17 @@ Android 9 and newer block cleartext HTTP unless allowed. Our local backend speak
 </manifest>
 ```
 
-Replace `android/app/src/debug/AndroidManifest.xml` and create `android/app/src/debug/res/xml/network_security_config.xml` (create the folders):
+Replace `android/app/src/debug/AndroidManifest.xml` and create `android/app/src/debug/res/xml/network_security_config.xml`. The folder `res/xml` does not exist yet:
+
+**File: `terminal (Windows PowerShell, folder tasks_app)`**
+```powershell
+New-Item -ItemType Directory -Force android\app\src\debug\res\xml | Out-Null
+```
+
+**File: `terminal (macOS or Linux, folder tasks_app)`**
+```bash
+mkdir -p android/app/src/debug/res/xml
+```
 
 **File: `android/app/src/debug/AndroidManifest.xml`**
 ```xml
@@ -244,7 +281,7 @@ Replace `android/app/src/debug/AndroidManifest.xml` and create `android/app/src/
 `android:allowBackup="false"` keeps Android from copying the app's data to the cloud (matters from lesson 06 on). `base-config cleartextTrafficPermitted="false"` is the default for everything else.
 
 ### Step 7. `ApiService`: the only door to the generated code
-The service imports the generated entry file with a prefix (`as dto`), because the generated enums `TaskStatus` and `TaskPriority` have the same names as our domain enums. Each method forwards to a generated client method. Note `completeTask` sends `If-Match: "<version>"` (optimistic concurrency: the server rejects the call with 412 if the task changed), and `createTask` requires an `Idempotency-Key`.
+Create `lib/data/services/api_service.dart`. The service imports the generated entry file with a prefix (`as dto`), because the generated enums `TaskStatus` and `TaskPriority` have the same names as our domain enums. Each method forwards to a generated client method. Note `completeTask` sends `If-Match: "<version>"` (optimistic concurrency: the server rejects the call with 412 if the task changed), and `createTask` requires an `Idempotency-Key`.
 
 **File: `lib/data/services/api_service.dart`**
 ```dart
@@ -296,7 +333,7 @@ class ApiService {
 ```
 
 ### Step 8. The repository now maps generated DTOs
-Only the repository changes: it takes an `ApiService`, catches `DioException` (Dio's error type) and maps `Task$Response` to `Task`. The view model and views are untouched.
+Replace `lib/data/repositories/task_repository.dart`. Only the repository changes: it takes an `ApiService`, catches `DioException` (Dio's error type) and maps `Task$Response` to `Task`. The view model and views are untouched.
 
 **File: `lib/data/repositories/task_repository.dart`**
 ```dart
@@ -415,7 +452,7 @@ final defaultProjectIdProvider = Provider<String>((ref) => Config.devProjectId);
 ```
 
 ### Step 10. The connection test
-`lib/features/settings/view_model/settings_view_model.dart` calls `/health` (which needs no sign-in) and `lib/features/settings/view/settings_screen.dart` shows the answer.
+Create `lib/features/settings/view_model/settings_view_model.dart` (it calls `/health`, which needs no sign-in) and replace `lib/features/settings/view/settings_screen.dart` (it shows the answer).
 
 **File: `lib/features/settings/view_model/settings_view_model.dart`**
 ```dart
@@ -538,7 +575,7 @@ class ConfigErrorApp extends StatelessWidget {
 ```
 
 ## Run it
-Generated code follows the generator's style, not yours, so keep the analyzer off it. `flutter create` writes a default `analysis_options.yaml` only when none exists, so create this one first:
+1. Keep the analyzer off generated code: it follows the generator's style, not yours. Replace the content of `analysis_options.yaml` in `tasks_app` (`flutter create` made one in lesson 01) with:
 
 **File: `analysis_options.yaml`**
 ```yaml
@@ -550,15 +587,15 @@ analyzer:
 ```
 `include` keeps the standard Flutter lint set for your own code; `exclude` skips the folder that `dart run swagger_parser` rewrites on every run. Later lessons keep this file unchanged.
 
-Check the project before you run it (the lab check runs the same commands):
+2. Check the project. In `tasks_app`:
 
-**File: `terminal (folder tasks)`**
+**File: `terminal (folder tasks_app)`**
 ```text
 flutter analyze --no-pub
 flutter build apk --debug --no-pub --dart-define-from-file=config/dev.json
 ```
 
-Expected output (typical; not yet run; timings and paths differ on your machine):
+Expected output (typical; timings and paths differ on your machine; the first build takes several minutes; the path separator is `/` on macOS and Linux):
 ```text
 Analyzing tasks...
 No issues found! (ran in 2.1s)
@@ -566,14 +603,57 @@ No issues found! (ran in 2.1s)
 Running Gradle task 'assembleDebug'...
 ✓ Built build\app\outputs\flutter-apk\app-debug.apk
 ```
+If `flutter analyze` reports `Target of URI doesn't exist: '../generated/tasks_api.dart'`, Step 4 was not done.
 
-Start the platform and one backend (see "Before you start"), start an emulator, then:
+3. Start the backend with the commands in "Start and stop the disposable backend" below, then continue here.
+4. Start the emulator (or connect your phone) and confirm `flutter devices` lists it. Run the app:
 
 **File: `terminal (folder tasks_app)`**
 ```text
 flutter run --dart-define-from-file=config/dev.json
 ```
-Expected behaviour (described from the code and the contract, not yet seen): the app opens on the splash, then login. Tap **Sign in (demo)**. The **Tasks** tab shows an error: the request reached the server and was refused because there is no bearer token yet (HTTP 401); the screen text is Dio's raw error message. That is correct for this lesson. Open **Settings**: **Connection** shows `API ok, database up` (the contract's healthy answer). If it shows `Failed: ...`, the backend is not reachable at `10.0.2.2:8000` or is not running. Without `--dart-define-from-file` you get the "The app is not configured" screen.
+To stop the app press `q` in this terminal. Expected behaviour: the app opens on the splash, then login. Tap **Sign in (demo)**. The **Tasks** tab shows an error: the request reached the server and was refused because there is no bearer token yet (HTTP 401); the screen text is Dio's raw error message. That is correct for this lesson. Open **Settings**: **Connection** shows `API ok, database up` (the contract's healthy answer). If it shows `Failed: ...`, the backend is not reachable at `10.0.2.2:8000` or is not running. Without `--dart-define-from-file` you get the "The app is not configured" screen.
+5. When you are done, stop the app (`q`) and stop the backend as described below.
+
+### Start and stop the disposable backend
+Lessons 04, 05 and 06 test against the platform's Python backend (API on port 8000, Keycloak on port 8180, PostgreSQL on port 5432), run by Docker Compose. It uses the capstone's own files and fake development passwords (`.env.example`); nothing here is a real secret. This is the same procedure as the "Manual acceptance checklist" in [mobile-flutter chapter 05](../../../../capstones/mobile-flutter/tutorials/phase-5-ship/05-build-run-ship.md), without the lock script that capstone tooling uses.
+
+1. Start Docker Desktop and wait until it says it is running. Check that the ports are free: Windows PowerShell `Get-NetTCPConnection -LocalPort 8000,8180,5432 -ErrorAction SilentlyContinue` prints nothing; macOS and Linux `lsof -i :8000 -i :8180 -i :5432` prints nothing. If a port is taken, stop the program that uses it (its name is in the output) before you go on.
+2. Start the backend, from the repository root (`<repo>` is your `Code101` clone). The first start builds an image and downloads base images, which takes several minutes.
+
+**File: `terminal (Windows PowerShell, any folder)`**
+```powershell
+Set-Location "<repo>\capstones\backend-python\source\phase-5-hardening\05-hardening\code"
+Copy-Item .env.example .env
+docker compose -p flutter201 up -d --build --wait
+docker compose -p flutter201 ps
+```
+
+**File: `terminal (macOS or Linux, any folder)`**
+```bash
+cd "<repo>/capstones/backend-python/source/phase-5-hardening/05-hardening/code"
+cp .env.example .env
+docker compose -p flutter201 up -d --build --wait
+docker compose -p flutter201 ps
+```
+What you see: `up --wait` returns when the services are healthy, and `ps` lists the database, Keycloak and the API as running (typical). `.env` holds the fake development passwords; change nothing in it. `-p flutter201` names the Compose project so cleanup affects only this session. If startup fails, read `docker compose -p flutter201 logs --tail 30` and still run the cleanup below.
+3. Check the API: `curl.exe http://127.0.0.1:8000/health` (Windows) or `curl http://127.0.0.1:8000/health` (macOS, Linux) prints a small JSON answer whose status is `ok` (typical).
+4. Cleanup when you are done with lessons 04 to 06 (same folder as step 2):
+
+**File: `terminal (Windows PowerShell, backend code folder)`**
+```powershell
+docker compose -p flutter201 down -v --remove-orphans
+docker image rm flutter201-api
+Remove-Item .env
+```
+
+**File: `terminal (macOS or Linux, backend code folder)`**
+```bash
+docker compose -p flutter201 down -v --remove-orphans
+docker image rm flutter201-api
+rm .env
+```
+What you see: the containers, the volume and the network are removed. `docker ps -a` shows no `flutter201` containers.
 
 ## How it works
 **Contract first.** The server team owns `openapi.yaml`. A client generated from it can only call operations that exist, with the right parameter names and types. When the contract changes you regenerate and fix compile errors; you do not discover the change at run time.
@@ -604,7 +684,10 @@ Expected behaviour (described from the code and the contract, not yet seen): the
 Common misconception: "A generated client means no thinking about the API." You still decide mapping, errors, retries and headers; the generator removes the typing, not the design.
 
 ## Try it
-Make a folder `try04` and use the starter below with `dart run main.dart` (plain Dart). It rehearses three rules from this lesson: the `If-Match` header text, mapping wire status text to an enum, and a merge patch that tells "absent" from "null".
+Rehearse three rules from this lesson in plain Dart (no emulator): the `If-Match` header text, mapping wire status text to an enum, and a merge patch that tells "absent" from "null". Set it up once:
+1. Create the folder `try04` outside `tasks_app`: `New-Item -ItemType Directory -Force "$HOME\code101\flutter201\try04"` (Windows PowerShell) or `mkdir -p ~/code101/flutter201/try04` (macOS, Linux).
+2. Create `main.dart` in it with the starter below and save.
+3. In a terminal in `try04` run `dart run main.dart`. The starter runs but prints wrong values (an empty line, `todo`, `{}`, `{}`, `{}`) until you complete the TODOs.
 
 **File: `exercise/starter/main.dart`**
 ```dart
@@ -772,7 +855,7 @@ The `if (...) key: value` entries in a map literal include a key only when the c
 Keep generated code isolated behind one service, and make contract changes the first step of every API change. Source: [swagger_parser 2.3.0](https://pub.dev/packages/swagger_parser/versions/2.3.0), [dio 5.11.1](https://pub.dev/packages/dio/versions/5.11.1) and the [Android network security configuration](https://developer.android.com/privacy-and-security/security-config)
 
 ## Going further
-- The capstone adds the other clients (teams, projects, comments) behind the same service. [mobile-flutter VERSION-NOTES](../../../../capstones/mobile-flutter/VERSION-NOTES.md) explains the generator options.
+- [mobile-flutter VERSION-NOTES](../../../../capstones/mobile-flutter/VERSION-NOTES.md) explains the generator options, and the capstone adds the other clients (teams, projects, comments) behind the same service.
 
 ## Summary
 - You generated a typed client from the contract and isolated it behind `ApiService`.

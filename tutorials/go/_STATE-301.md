@@ -23,7 +23,7 @@ Last updated: 2026-11-23. Written under the "no smoke tests" policy: nothing was
 - `python scripts/verify_labs.py --static go/301`: 9 static-checked, 0 failed. Every non-blank line of every text file in each `code/` folder and every `expect_stdout` / `expect_contains` appear in the lesson text. Files that cannot be exact because they are generated are not in `code/`: `go.sum` (by `go mod tidy`) and `gen/` (by `buf generate`).
 - Draft notice verbatim under each H1; front matter `verified: not yet run`.
 - Manual audit while writing (reading, no compiler): imports used in every `.go` file, gofmt-style import grouping, relative links to Go 201 lessons and capstone chapters, UTF-8 without BOM.
-- Pack build: `python scripts/build_packs.py go-301` (zips only, nothing executed).
+- Pack build: `python scripts/build_packs.py go` (zips only, nothing executed; one project zip `packs/go.zip`).
 - Module and tool versions were looked up on the Go module proxy (`proxy.golang.org`) and Docker Hub on 2026-11-23; every dependency's `go` directive is at most 1.26.0.
 
 ## What the first real run must check (open risks, in order of likelihood)
@@ -46,12 +46,5 @@ Last updated: 2026-11-23. Written under the "no smoke tests" policy: nothing was
 
 ## Packs
 
-Command: `python scripts/build_packs.py go-301` (zips only, nothing executed). Result:
-
-```text
-built go-301-phase-1-concurrency-and-performance.zip (35 files)
-built go-301-phase-2-architecture-and-services.zip (51 files)
-built go-301-phase-3-production.zip (48 files)
-built go-301-all.zip (3 phases)
-```
+Command: `python scripts/build_packs.py go` (zips only, nothing executed). The project zip `packs/go.zip` holds `go/301-super-hero-to-legendary/phase-1-concurrency-and-performance`, `phase-2-architecture-and-services` and `phase-3-production`; the earlier per-phase and `-all` zips were removed on 2026-12-08.
 Static check result: `0 passed, 9 static-checked (not run), 0 failed, 0 unverified`.

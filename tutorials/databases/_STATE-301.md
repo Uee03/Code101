@@ -17,11 +17,11 @@ Updated: 2026-11-23. Status: **written (not run)**. Ten lessons, four phases. Da
 
 ## Scope and honesty
 - Every lesson carries the mandatory draft notice directly under H1 and `verified: not yet run`. Static checking never upgrades runtime status to verified.
-- Nothing was executed: no Docker, psql, SQL, EXPLAIN, pgbouncer, replication, restore, SQL Server, SQLite, Ollama or benchmark. No timings, costs, buffer counts, plan text or speedups are claimed. Error texts are SQLSTATE codes or marked "typical message".
+- Nothing was executed: no Docker, psql, SQL, EXPLAIN, pgbouncer, replication, restore, SQL Server, SQLite or benchmark. No timings, costs, buffer counts, plan text or speedups are claimed. Error texts are SQLSTATE codes or marked "typical message".
 - Source files were written first, then verify.json, starters and solutions; the lesson text copies the files and the static check enforces it.
 - Pending runtime review (most likely to differ when first run): the `f` for the pre-ANALYZE estimate in lesson 02 and the `dependencies` estimate of 100; pruning counts in lesson 03 (default partition effect is left to the learner); SQLSTATE `0A000` for a unique index missing the partition key (03), `55000` for update without replica identity (08), `22000` for a wrong vector dimension (09), `23514` for no partition (03); deadlock victim and timing of the two-terminal scenarios (04); `data_checksums`, `ssl`, `archive_mode` defaults of the images (08, 10); the pgvector image tag and its data directory (09); `psql` header-only output for empty results and blank-line-free unaligned output (all); exact pg_stat_statements text normalisation (01, only the shape column is asserted).
 - Reference-only content, not validated by execution: `pgbouncer.ini` (05), `primary.conf.example`, `standby.conf.example`, `pitr.conf.example`, `pg_hba.conf.example` (08), `reference/sqlserver.sql` and `reference/sqlite.sql` (10).
-- Cross-track links: Ollama 101 lesson 07 (embeddings), capstone platform database chapter and TDD, Databases 201 lessons 07 and 11, Databases 101 lesson 02 IDE steps (through 201 lesson 07 Step 6).
+- Cross-track links: capstone platform database chapter and TDD, Databases 201 lessons 07 and 11, Databases 101 lesson 02 IDE steps (through 201 lesson 07 Step 6).
 
 ## Static and packaging evidence
 Completed on 2026-11-23. The only checks run were the static check and the pack build; no lab program was executed.
@@ -36,18 +36,6 @@ Actual final output (summary line):
 0 passed, 10 static-checked (not run), 0 failed, 0 unverified (missing tools)
 ```
 
-```powershell
-python scripts\build_packs.py databases-301
-```
+Packaging command: `python scripts\build_packs.py databases` builds the one project zip `packs\databases.zip`; the 301 packs are the folders `databases/301-super-hero-to-legendary/phase-1-performance`, `phase-2-concurrency-and-integrity`, `phase-3-security-and-multitenancy` and `phase-4-scale-and-operations` inside it. The earlier per-phase and `-all` zips were removed on 2026-12-08.
 
-Actual packaging output:
-
-```text
-built databases-301-phase-1-performance.zip (26 files)
-built databases-301-phase-2-concurrency-and-integrity.zip (24 files)
-built databases-301-phase-3-security-and-multitenancy.zip (18 files)
-built databases-301-phase-4-scale-and-operations.zip (34 files)
-built databases-301-all.zip (4 phases)
-```
-
-Generated archives are in dist/packs under the explicit packaging scope exception. No .env, dump or runtime artifact exists in source. Only tutorials/databases and source/databases/301-super-hero-to-legendary were edited (plus the generated zips).
+The generated archive is in packs under the explicit packaging scope exception. No .env, dump or runtime artifact exists in source. Only tutorials/databases and source/databases/301-super-hero-to-legendary were edited (plus the generated zip).

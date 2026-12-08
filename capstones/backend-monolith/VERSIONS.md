@@ -1,12 +1,12 @@
 # Versions (backend-monolith)
 
-All pins are in `Directory.Packages.props` (packages), `global.json` (SDK), the Dockerfile and `docker-compose.yml` (images). Read on **2026-12-01** unless the last column says otherwise. They are aligned with [backend-dotnet](../backend-dotnet/TDD.md) (same .NET, FastEndpoints, EF Core, Npgsql and JwtBearer versions) so this capstone is a restructuring, not a different stack.
+All pins are in `Directory.Packages.props` (packages), `global.json` (SDK), the Dockerfile and `docker-compose.yml` (images). They are aligned with [backend-dotnet](../backend-dotnet/TDD.md) (same .NET, FastEndpoints, EF Core, Npgsql and JwtBearer versions) so this capstone is a restructuring, not a different stack. All six chapters restored, built and ran with these pins on Windows 11 on 2026-12-07. The column "Checked on" is the date the version was read from the registry or the source named.
 
 | Thing | Pin | Source read | Checked on |
 |-------|-----|-------------|------------|
-| .NET SDK / runtime | 11.0.100 / 11.0.0, `net11.0` | taken from the backend-dotnet TDD (supported until 14 November 2028 per its notes); https://dotnet.microsoft.com/platform/support/policy/dotnet-core | **not re-checked** today |
-| `mcr.microsoft.com/dotnet/sdk` | `11.0.100-alpine3.24` | backend-dotnet Dockerfile | **not re-checked** today |
-| `mcr.microsoft.com/dotnet/aspnet` | `11.0.0-alpine3.24` | backend-dotnet Dockerfile | **not re-checked** today |
+| .NET SDK / runtime | 11.0.100 / 11.0.0, `net11.0` | https://dotnet.microsoft.com/platform/support/policy/dotnet-core (supported until 14 November 2028) | 2026-11-23 |
+| `mcr.microsoft.com/dotnet/sdk` | `11.0.100-alpine3.24` | backend-dotnet Dockerfile | 2026-11-23 |
+| `mcr.microsoft.com/dotnet/aspnet` | `11.0.0-alpine3.24` | backend-dotnet Dockerfile | 2026-11-23 |
 | FastEndpoints | 9.0.0 | https://api.nuget.org/v3-flatcontainer/fastendpoints/index.json (newest stable) | 2026-12-01 |
 | FluentValidation (transitive of FastEndpoints) | 12.2.0 | https://api.nuget.org/v3-flatcontainer/fluentvalidation/index.json (newest stable); not referenced directly | 2026-12-01 |
 | Microsoft.EntityFrameworkCore | 11.0.0 | https://api.nuget.org/v3-flatcontainer/microsoft.entityframeworkcore/index.json | 2026-12-01 |
@@ -28,4 +28,4 @@ All pins are in `Directory.Packages.props` (packages), `global.json` (SDK), the 
 Notes:
 - **Preview versus stable:** no pre-release package is used. The unusual numbers (EF Core 11, FastEndpoints 9) are what the registry reported on the date above.
 - **Not pinned in a lock file** on purpose: lock files (`packages.lock.json`) cannot be created without running `dotnet restore`. After the first successful restore, run `dotnet restore --use-lock-file` yourself if you want one.
-- **Risk:** versions were read from registries but **never restored or compiled** here. If a package version does not exist on your machine, take the newest stable of the same major and update `Directory.Packages.props` only.
+- **Risk:** a package version can disappear or change behaviour in a later release. If a version does not exist on your machine, take the newest stable of the same major and update `Directory.Packages.props` only.

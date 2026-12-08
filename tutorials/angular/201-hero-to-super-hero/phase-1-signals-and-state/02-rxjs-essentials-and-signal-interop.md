@@ -8,14 +8,13 @@ title: "RxJS essentials and signal interop"
 time: 75 min
 prerequisites: [angular-201.1.01]
 versions: { node: "26.13.1", angular: "22.3.0", typescript: "6.0.3", rxjs: "7.8.2" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Node 26.13.1
 source: source/angular/201-hero-to-super-hero/phase-1-signals-and-state/02-rxjs-essentials-and-signal-interop/
 assets: []
 ---
 
 # 02. RxJS essentials and signal interop
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -44,16 +43,28 @@ flowchart LR
 ```
 
 ## Before you start
-- Lesson 01 done (the `signals-lab` project). Time: about 75 minutes.
+- Lesson 01 done (the `signals-lab` project, folder `code101/angular/signals-lab`). Time: about 75 minutes. Tools: Node.js 26.13.1 and npm 11.20.0 as in lesson 01 (`node --version`, `npm --version`); nothing new to install.
 - Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
   course repository https://github.com/Uee03/Code101 under `source/angular/201-hero-to-super-hero/phase-1-signals-and-state/02-rxjs-essentials-and-signal-interop/` (on that page choose **Code, Download ZIP**, or run
   `git clone https://github.com/Uee03/Code101.git`).
-- **Clean-up:** delete `src/app/data.ts` and the folders `src/app/derived`, `chooser` and `theme`. Keep `src/styles.css`.
-- The files `package.json`, `angular.json`, `tsconfig.json`, `tsconfig.app.json`, `src/index.html`, `src/main.ts`, `src/app/app.config.ts` and `src/app/app.routes.ts` are the ones you created in lesson 01 and have not changed; the source pack contains them.
+- **Clean-up of lesson 01.** Open `signals-lab` in VS Code (`cd ~/code101/angular/signals-lab` or `cd $HOME\code101\angular\signals-lab`, then `code .`) and stop `npm start` if it still runs (Ctrl+C). In the VS Code terminal (folder `signals-lab`) delete the lesson 01 files. Windows (PowerShell):
+  ```powershell
+  Remove-Item src\app\data.ts
+  Remove-Item -Recurse src\app\derived, src\app\chooser, src\app\theme
+  ```
+  macOS and Linux:
+  ```bash
+  rm src/app/data.ts
+  rm -r src/app/derived src/app/chooser src/app/theme
+  ```
+  Keep `src/styles.css`. No output is expected; the Explorer no longer shows those files.
+- Every other file (`package.json`, `angular.json`, `tsconfig.json`, `tsconfig.app.json`, `src/index.html`, `src/main.ts`, `src/app/app.config.ts`, `src/app/app.routes.ts`, `src/app/app.css`) stays exactly as in lesson 01.
 
 ## Steps
 
 ### Step 1. A fake search service
+Create the file `src/app/search.service.ts` (Explorer: right-click `src/app`, **New File**, type `search.service.ts`) with this content, and save it.
+
 **File: `src/app/search.service.ts`**
 ```ts
 import { Injectable } from '@angular/core';
@@ -92,6 +103,8 @@ export class SearchService {
 `timer(300)` emits once after 300 ms: a stand-in for a network delay. Throwing inside `map` turns into an **error notification** on the stream, exactly like a failed HTTP request would.
 
 ### Step 2. The component class
+Create the files `src/app/search/search.ts`, `search.html` and `search.css` (Explorer: right-click `src/app`, **New File**, type `search/search.ts`: a path with a folder creates the folder too). Content of the first one:
+
 **File: `src/app/search/search.ts`**
 ```ts
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
@@ -233,6 +246,9 @@ input {
 }
 ```
 
+### Step 3. Replace the shell
+Replace the content of `src/app/app.ts` and `src/app/app.html` (click the file, Ctrl+A, paste, Ctrl+S) with the following, then save every file (**File, Save All**).
+
 **File: `src/app/app.ts`**
 ```ts
 import { ChangeDetectionStrategy, Component } from '@angular/core';
@@ -257,14 +273,13 @@ export class App {}
 ```
 
 ## Run it
-```text
-npm start
-```
-Open http://localhost:4200/.
+1. **Start the server.** Where: the VS Code terminal in `signals-lab`. Run `npm start`. Expected (typical): `Application bundle generation complete.` and `Local:   http://localhost:4200/`. Port busy: see Run it step 7 of [101 lesson 01](../../101-zero-to-hero/phase-1-first-app/01-install-node-and-first-app.md#run-it).
+2. **Open** http://localhost:4200/ in the browser.
+3. Try the behaviour below. **Stop the server** with Ctrl+C in the terminal.
 
 **Predict before you try:** you type `explain`, wait, press Space, wait, then type `boom`, wait, then clear the box and type `demo`. How large is "Requests sent" at the end?
 
-Expected behaviour (derived by reading the code, not yet seen in a browser):
+Expected behaviour:
 1. Initially: "Type at least two characters.", "Requests sent: 0. Network: online. Open for N s." (N counts up each second).
 2. Type `explain` and stop: after about 300 ms "Searching...", after another 300 ms the list "Explain signals" and "Explain RxJS". Requests sent: 1.
 3. Add a space: nothing happens (the trimmed text is the same).
@@ -291,7 +306,7 @@ Expected behaviour (derived by reading the code, not yet seen in a browser):
 **Misconception:** "Observables are asynchronous." They can be synchronous (`of(1)` emits at once); what is true is that they *can* deliver over time.
 
 ## Try it
-Starter file: `exercise/starter/src/app/search/search.ts`.
+Starter file: `exercise/starter/src/app/search/search.ts`. Before you begin, replace your `src/app/search/search.ts` with the starter's content (from the downloaded pack), save it and keep `npm start` running.
 1. **Guided:** the starter searches twice for the same text and dies after `boom`. Add `distinctUntilChanged()` (TODO 1) and the inner `catchError` (TODO 2). Predict how many requests `explain` then `explain ` produce before and after.
 2. **Change:** switch `switchMap` to `exhaustMap` and type a second query while the first is loading. What does the user see, and why is that worse for search?
 3. **Stretch (optional):** add a "Retry" button that re-runs the last search. Which operator or signal design lets you re-run the same text without changing the query?

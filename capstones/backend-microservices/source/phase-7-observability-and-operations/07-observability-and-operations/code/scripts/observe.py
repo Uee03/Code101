@@ -12,6 +12,7 @@ metric  runs an instant query against Prometheus and prints every series; exit 1
 JAEGER_URL (default http://127.0.0.1:16686) and PROMETHEUS_URL (default http://127.0.0.1:9090) change the addresses.
 """
 import argparse
+import datetime
 import json
 import os
 import sys
@@ -21,7 +22,7 @@ import urllib.request
 
 JAEGER = os.environ.get("JAEGER_URL", "http://127.0.0.1:16686").rstrip("/")
 PROMETHEUS = os.environ.get("PROMETHEUS_URL", "http://127.0.0.1:9090").rstrip("/")
-HIDDEN_LABELS = {"__name__", "job", "instance", "otel_scope_name", "otel_scope_version"}
+HIDDEN_LABELS = {"__name__", "job", "instance", "exported_job", "exported_instance", "otel_scope_name", "otel_scope_version"}
 
 
 def get_json(url):
@@ -32,25 +33,60 @@ def get_json(url):
         sys.exit(f"Cannot reach {url}: {err}")
 
 
-def trace(args):
-    query = urllib.parse.urlencode({"service": args.service, "lookback": args.lookback, "limit": 50})
-    traces = get_json(f"{JAEGER}/api/traces?{query}").get("data") or []
-    best = None
-    for item in traces:
-        spans = item["spans"]
-        if args.operation and not any(args.operation in span["operationName"] for span in spans):
+def search_traces(service, lookback):
+    """Jaeger 2 answers /api/v3/traces with OTLP JSON: one or more objects holding resourceSpans. Returns {traceId: [(service, name, start)]}."""
+    now = datetime.datetime.now(datetime.timezone.utc)
+    minutes = int(lookback[:-1]) * {"m": 1, "h": 60, "d": 1440}[lookback[-1]]
+    query = urllib.parse.urlencode({
+        "query.service_name": service,
+        "query.start_time_min": (now - datetime.timedelta(minutes=minutes)).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "query.start_time_max": (now + datetime.timedelta(minutes=5)).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "query.num_traces": 50,
+    })
+    url = f"{JAEGER}/api/v3/traces?{query}"
+    try:
+        with urllib.request.urlopen(url, timeout=15) as response:
+            text = response.read().decode("utf-8")
+    except urllib.error.HTTPError as err:
+        if err.code == 404:  # no trace matches yet
+            return {}
+        sys.exit(f"Cannot reach {url}: {err}")
+    except (urllib.error.URLError, OSError) as err:
+        sys.exit(f"Cannot reach {url}: {err}")
+
+    decoder = json.JSONDecoder()
+    traces = {}
+    position = 0
+    while position < len(text):
+        if text[position].isspace():
+            position += 1
             continue
-        services = {item["processes"][span["processID"]]["serviceName"] for span in spans}
-        if best is None or len(services) > len(best[1]):
-            best = (item, services)
+        chunk, position = decoder.raw_decode(text, position)
+        for resource_spans in chunk.get("result", {}).get("resourceSpans", []):
+            attributes = {a["key"]: a["value"].get("stringValue", "") for a in resource_spans["resource"]["attributes"]}
+            name = attributes.get("service.name", "unknown")
+            for scope_spans in resource_spans["scopeSpans"]:
+                for span in scope_spans["spans"]:
+                    traces.setdefault(span["traceId"], []).append((name, span["name"], int(span["startTimeUnixNano"])))
+    return traces
+
+
+def trace(args):
+    best = None
+    for trace_id, spans in search_traces(args.service, args.lookback).items():
+        if args.operation and not any(args.operation in operation for _, operation, _ in spans):
+            continue
+        services = {name for name, _, _ in spans}
+        if best is None or len(services) > len(best[2]):
+            best = (trace_id, spans, services)
     if best is None:
         print(f"No trace of {args.service} with an operation containing '{args.operation}' was found.")
         return 1
 
-    item, services = best
-    print(f"trace {item['traceID']}: {len(item['spans'])} spans in {len(services)} services")
-    for span in sorted(item["spans"], key=lambda s: s["startTime"]):
-        print(f"  {item['processes'][span['processID']]['serviceName']:<22} {span['operationName']}")
+    trace_id, spans, services = best
+    print(f"trace {trace_id}: {len(spans)} spans in {len(services)} services")
+    for name, operation, _ in sorted(spans, key=lambda s: s[2]):
+        print(f"  {name:<22} {operation}")
     print("services: " + ", ".join(sorted(services)))
     missing = [name for name in args.expect.split(",") if name and name not in services]
     if missing:

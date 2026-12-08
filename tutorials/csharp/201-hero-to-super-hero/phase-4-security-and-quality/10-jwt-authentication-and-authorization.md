@@ -8,14 +8,13 @@ title: "JWT bearer authentication and authorization policies"
 time: "70-80 min"
 prerequisites: [201.2.07]
 versions: { dotnet_sdk: "11.0.100 (latestPatch in 11.0.1xx)", target_framework: "net11.0", Microsoft.AspNetCore.Authentication.JwtBearer: "11.0.0" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, .NET SDK 11.0.100
 source: source/csharp/201-hero-to-super-hero/phase-4-security-and-quality/10-jwt-authentication-and-authorization/
 assets: []
 ---
 
 # 10. JWT bearer authentication and authorization policies
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -56,7 +55,13 @@ sequenceDiagram
 ```
 
 ## Before you start
-- Tools: .NET SDK **11.0.100**, the editor and `curl` as in [lesson 05](../phase-2-web-apis/05-first-aspnet-core-api.md) (`curl.exe` in Windows PowerShell).
+- Tools from [lesson 05](../phase-2-web-apis/05-first-aspnet-core-api.md): .NET SDK **11.0.100** (or a later 11.0.1xx patch; `dotnet --version`) and `curl` (`curl.exe` in Windows PowerShell; check `curl.exe --version`). Docker is not needed in this lesson. New in this lesson:
+
+| New package | Version | Why | Install | Check |
+|---|---|---|---|---|
+| NuGet package `Microsoft.AspNetCore.Authentication.JwtBearer` | 11.0.0 | validates JWT bearer tokens (it brings the token libraries used by `TokenIssuer`) | none by hand: `dotnet run` restores it from `NotesApi.csproj` (internet access needed once) | after the first run: `dotnet list package` in `lesson10` shows `Microsoft.AspNetCore.Authentication.JwtBearer ... 11.0.0` |
+
+- Ports used: 5081 (and 5082 for the exercise). If one is busy, stop the other program or change the port in `--urls`.
 - Time: 70-80 min including the exercise.
 - Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
   course repository https://github.com/Uee03/Code101 under `source/csharp/201-hero-to-super-hero/phase-4-security-and-quality/10-jwt-authentication-and-authorization/` (on that page choose **Code, Download ZIP**, or run
@@ -64,16 +69,16 @@ sequenceDiagram
 
 ## Steps
 ### Step 1. Folder, pin and project file
-**Folder: any folder (terminal)**
+**Windows (PowerShell), any folder**
 ```powershell
 New-Item -ItemType Directory -Force "$HOME/code101/csharp201/lesson10" | Out-Null
 Set-Location "$HOME/code101/csharp201/lesson10"
 ```
-**Folder: any folder (terminal)**
+**macOS and Linux (bash or zsh), any folder**
 ```bash
 mkdir -p ~/code101/csharp201/lesson10 && cd ~/code101/csharp201/lesson10
 ```
-Create `global.json` (identical to [lesson 05, Step 1](../phase-2-web-apis/05-first-aspnet-core-api.md#step-1-make-the-lesson-folder-and-the-sdk-pin)) and the project file. The new line is the JWT bearer package.
+Expected result: no printed text. Open the folder in VS Code (`code .`). Create `global.json` (identical to [lesson 05, Step 1](../phase-2-web-apis/05-first-aspnet-core-api.md#step-1-make-the-lesson-folder-and-the-sdk-pin)) and the project file. The new line is the JWT bearer package.
 
 **File: `global.json`**
 ```json
@@ -254,41 +259,46 @@ app.Run();
 ```
 
 ## Run it
-Start the API with the environment set to Development:
+Start the API with the environment set to Development (the lone `--` hands `--environment Development` to your app instead of to `dotnet run`):
 
-**Folder: `~/code101/csharp201/lesson10` (terminal 1)**
-```powershell
+**Folder: `lesson10`, terminal 1 (Windows PowerShell, macOS or Linux)**
+```text
 dotnet run --project . --urls http://localhost:5081 -- --environment Development
 ```
-In a second terminal in the same folder, ask for three tokens and keep them in variables:
+Expected: the console shows `Now listening on: http://localhost:5081` and `Hosting environment: Development`. Open a second terminal, go to `lesson10`, and ask for three tokens and keep them in variables:
 
-**Folder: `~/code101/csharp201/lesson10` (terminal 2)**
+**Windows (PowerShell), folder `lesson10`, terminal 2**
 ```powershell
 $ada = curl.exe -s -X POST "http://localhost:5081/dev/token?who=ada"
 $grace = curl.exe -s -X POST "http://localhost:5081/dev/token?who=grace"
 $root = curl.exe -s -X POST "http://localhost:5081/dev/token?who=root"
 ```
-**Folder: `~/code101/csharp201/lesson10` (terminal 2)**
+**macOS and Linux (bash or zsh), folder `lesson10`, terminal 2**
 ```bash
 ada=$(curl -s -X POST "http://localhost:5081/dev/token?who=ada")
 grace=$(curl -s -X POST "http://localhost:5081/dev/token?who=grace")
 root=$(curl -s -X POST "http://localhost:5081/dev/token?who=root")
 ```
-Each variable now holds a long text of three parts separated by dots. Now try the calls (macOS and Linux: `curl` instead of `curl.exe`, `-o /dev/null` instead of `-o NUL`). First, the two that return a body:
+Check: `echo $ada` prints a long text of three parts separated by dots (starting `eyJ`). First, the two calls that return a body:
 
-**Folder: `~/code101/csharp201/lesson10` (terminal 2)**
+**Windows (PowerShell), folder `lesson10`, terminal 2**
 ```powershell
 curl.exe -s http://localhost:5081/public
 curl.exe -s -H "Authorization: Bearer $grace" http://localhost:5081/me
 ```
-Expected output (not yet run):
+**macOS and Linux, folder `lesson10`, terminal 2**
+```bash
+curl -s http://localhost:5081/public
+curl -s -H "Authorization: Bearer $grace" http://localhost:5081/me
+```
+Expected output:
 ```text
 Anyone can read this.
 {"name":"grace","role":"user","permissions":["notes:read","notes:write"]}
 ```
 Then see the **status code** of other calls (`-w "%{http_code}"` prints only the number):
 
-**Folder: `~/code101/csharp201/lesson10` (terminal 2)**
+**Windows (PowerShell), folder `lesson10`, terminal 2**
 ```powershell
 curl.exe -s -o NUL -w "%{http_code}" http://localhost:5081/me
 curl.exe -s -o NUL -w "%{http_code}" -X POST -H "Authorization: Bearer $ada" http://localhost:5081/notes
@@ -298,7 +308,17 @@ curl.exe -s -o NUL -w "%{http_code}" -H "Authorization: Bearer $ada" http://loca
 curl.exe -s -o NUL -w "%{http_code}" -X DELETE -H "Authorization: Bearer $grace" http://localhost:5081/notes/1
 curl.exe -s -o NUL -w "%{http_code}" -X DELETE -H "Authorization: Bearer $root" http://localhost:5081/notes/1
 ```
-Expected statuses, in order (not yet run; derived from the code):
+**macOS and Linux, folder `lesson10`, terminal 2**
+```bash
+curl -s -o /dev/null -w "%{http_code}\n" http://localhost:5081/me
+curl -s -o /dev/null -w "%{http_code}\n" -X POST -H "Authorization: Bearer $ada" http://localhost:5081/notes
+curl -s -o /dev/null -w "%{http_code}\n" -X POST -H "Authorization: Bearer $grace" http://localhost:5081/notes
+curl -s -o /dev/null -w "%{http_code}\n" -H "Authorization: Bearer $grace" http://localhost:5081/notes/1
+curl -s -o /dev/null -w "%{http_code}\n" -H "Authorization: Bearer $ada" http://localhost:5081/notes/1
+curl -s -o /dev/null -w "%{http_code}\n" -X DELETE -H "Authorization: Bearer $grace" http://localhost:5081/notes/1
+curl -s -o /dev/null -w "%{http_code}\n" -X DELETE -H "Authorization: Bearer $root" http://localhost:5081/notes/1
+```
+(The Windows commands print the numbers without a line break, so they run together on one line, for example `401403201...`; add `"%{http_code}\n"` in PowerShell too if you prefer one per line.) Expected statuses, in order:
 
 | # | Call | Status | Why |
 |---|---|---|---|
@@ -310,7 +330,7 @@ Expected statuses, in order (not yet run; derived from the code):
 | 6 | `DELETE /notes/1` as `grace` | `403` | not in the `admin` role |
 | 7 | `DELETE /notes/1` as `root` | `204` | admin |
 
-To see the header that tells a client to log in, run `curl.exe -s -i http://localhost:5081/me`: the response starts with `HTTP/1.1 401 Unauthorized` and contains `WWW-Authenticate: Bearer` (typical output). Stop the server with Ctrl+C when you are done.
+To see the header that tells a client to log in, run `curl.exe -s -i http://localhost:5081/me` (macOS and Linux: `curl -s -i ...`): the response starts with `HTTP/1.1 401 Unauthorized` and contains `WWW-Authenticate: Bearer` (typical output). Stop the server with Ctrl+C in terminal 1 when you are done.
 
 ## How it works
 1. **Authentication** is the middleware that reads `Authorization: Bearer <token>`, checks the signature with the key, the `iss` (issuer), `aud` (audience) and `exp` (expiry) and, if all pass, builds a `ClaimsPrincipal` from the payload. If anything fails (or there is no token) the user is anonymous.
@@ -341,7 +361,21 @@ In FastEndpoints endpoints are secure by default (that is why lesson 05 called `
 ## Try it
 Add a read-all endpoint, a read policy, and stop leaking which ids exist.
 
-1. **Guided.** Copy your `lesson10` folder to `exercise10`. In `Program.cs` do **TODO 1** (add the `CanReadNotes` policy requiring `permission` = `notes:read`) and **TODO 2** (map `GET /notes` returning every note as `{ id, owner }` ordered by id, protected by that policy). An anonymous call must return `401`; `ada` must see both notes.
+1. **Guided.** Make `exercise10` with copies of the four project files, then edit `exercise10/Program.cs`:
+
+   **Windows (PowerShell), folder `lesson10`**
+   ```powershell
+   New-Item -ItemType Directory -Force "$HOME/code101/csharp201/exercise10" | Out-Null
+   Copy-Item global.json, NotesApi.csproj, DemoUsers.cs, TokenIssuer.cs, Program.cs "$HOME/code101/csharp201/exercise10"
+   Set-Location "$HOME/code101/csharp201/exercise10"
+   ```
+   **macOS and Linux, folder `lesson10`**
+   ```bash
+   mkdir -p ~/code101/csharp201/exercise10
+   cp global.json NotesApi.csproj DemoUsers.cs TokenIssuer.cs Program.cs ~/code101/csharp201/exercise10
+   cd ~/code101/csharp201/exercise10
+   ```
+   In `Program.cs` do **TODO 1** (add the `CanReadNotes` policy requiring `permission` = `notes:read`: insert the solution's `.AddPolicy(...)` line between the `CanWriteNotes` and `AdminOnly` lines) and **TODO 2** (map `GET /notes` returning every note as `{ id, owner }` ordered by id, protected by that policy: insert it after the `/me` endpoint and before `app.MapGet("/notes/{id:int}", ...)`). Run it on port 5082 with `dotnet run --project . --urls http://localhost:5082 -- --environment Development` (the lesson's server on 5081 may keep running; the ports differ). Get tokens as in Run it, with port 5082. An anonymous call must return `401`; `ada` must see both notes.
 2. **Change.** Do **TODO 3**: answer `404` instead of `403` for someone else's note. Predict the status for `GET /notes/1` as `grace` before you run it.
 3. **Stretch (no single answer).** Write down, in four lines, which parts of this program you would delete or change to use Keycloak, which claims you would need (`sub`, roles, permissions) and where in the app you would map them. Check your answer against capstone chapter 03.
 
@@ -377,7 +411,7 @@ app.MapGet("/notes", () => noteOwners
 ```csharp
     return Results.NotFound();
 ```
-Expected results (not yet run): `GET /notes` without a token is `401`; with `ada`'s token it returns `[{"id":1,"owner":"ada"},{"id":2,"owner":"grace"}]`; `GET /notes/1` as `grace` is now `404`.
+Expected results: `GET /notes` without a token is `401`; with `ada`'s token it returns `[{"id":1,"owner":"ada"},{"id":2,"owner":"grace"}]`; `GET /notes/1` as `grace` is now `404`.
 
 </details>
 

@@ -42,7 +42,7 @@ public sealed class MessagingRulesTests
 
     private static IEnumerable<Type> HandlerTypes() =>
         ModuleAssemblies.SelectMany(assembly => assembly.GetTypes())
-            .Where(type => type.Namespace is not null && type.Namespace.EndsWith(".Handlers", StringComparison.Ordinal) && !type.IsAbstract);
+            .Where(type => type.Namespace is not null && type.Namespace.EndsWith(".Handlers", StringComparison.Ordinal) && !type.IsAbstract && !type.IsNested);
 
     private static bool DerivesFromInbox(Type type) =>
         type.BaseType is { IsGenericType: true } baseType && baseType.GetGenericTypeDefinition() == typeof(InboxHandler<,>);

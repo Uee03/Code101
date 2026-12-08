@@ -8,14 +8,13 @@ title: Multi-stage builds
 time: 30 min
 prerequisites: [101.1.03, 101.2.06]
 versions: { docker: "29.9.3", compose: "5.7.0" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Docker 29.9.3
 source: source/docker/201-hero-to-super-hero/phase-1-better-images/01-multi-stage-builds/
 assets: []
 ---
 
 # 01. Multi-stage builds
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -52,7 +51,15 @@ flowchart LR
 - Time: 30 minutes. First builds download base images, so allow extra time on a slow connection.
 - Windows uses PowerShell 5.1 and `curl.exe`; macOS/Linux use `curl`. No Go or Node installation is needed on your computer: the compilers live inside the build stage.
 - Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the course repository https://github.com/Uee03/Code101 under `source/docker/201-hero-to-super-hero/phase-1-better-images/01-multi-stage-builds/` (on that page choose **Code, Download ZIP**, or run `git clone https://github.com/Uee03/Code101.git`).
-- Image tags used: `golang:1.25-alpine`, `node:24-alpine`, `scratch`. Version-family tags receive patch updates; check the tag exists on Docker Hub if a pull fails.
+- **New images this lesson uses** (Docker pulls them automatically during the first `docker build`; to download and check them now, run the commands in any terminal, same on every OS; add `sudo` on Ubuntu Engine):
+
+| Image | Version | Why | Pull | Check and expected output |
+|---|---|---|---|---|
+| `golang` | tag `1.25-alpine` (Go 1.25.x, patch updates) | Compiler for the Go build stage | `docker pull golang:1.25-alpine` | `docker run --rm golang:1.25-alpine go version` prints `go version go1.25.<patch> linux/<arch>` |
+| `node` | tag `24-alpine` (Node 24.x) | Build and runtime stages of the Node app | `docker pull node:24-alpine` | `docker run --rm node:24-alpine node --version` prints `v24.<minor>.<patch>` |
+| `scratch` | reserved name, nothing to pull | The empty base of the final Go image | none | none |
+
+  If a pull fails with `manifest unknown`, the tag was removed from Docker Hub: look up the current tag on https://hub.docker.com/_/golang or https://hub.docker.com/_/node and use it in both the Dockerfile and the commands.
 
 ## Steps
 
@@ -277,7 +284,7 @@ From `lesson01\node-app`:
 ```powershell
 docker build -t code101-node:201 .
 ```
-The commands are identical on macOS/Linux. Expected result: each build finishes and the last lines name the image (`naming to docker.io/library/code101-go:201`). In the Node build log you should see the line `built dist/server.js for version 1.0.0` from the build stage (expected output, not yet run). Progress lines, timings and layer ids vary.
+The commands are identical on macOS/Linux. Expected result: each build finishes and the last lines name the image (`naming to docker.io/library/code101-go:201`). In the Node build log you should see the line `built dist/server.js for version 1.0.0` from the build stage. Progress lines, timings and layer ids vary.
 
 ## Run it
 Compare sizes:
@@ -345,10 +352,24 @@ Why `scratch` works for Go: with `CGO_ENABLED=0` the binary has no dependency on
 | Single stage | A throwaway dev image | Ships the toolchain and source |
 
 ## Try it
-Copy the finished `lesson01` folder to `practice` first (copy the whole `lesson01` folder and rename the copy `practice`), then open `practice\node-app`. The starter lives in the pack at `exercise/starter/node-app/Dockerfile`; every other file stays as in the Steps.
+Copy the finished folder first. Windows PowerShell, from any folder:
 
-1. **Guided:** replace `practice/node-app/Dockerfile` with the starter and complete the four `TODO` comments so that it becomes a two-stage build with the stage names `build` and `runtime`, copying only `dist`, running as `node`. Build and run it like Step 7.
-2. **Change:** add a third stage named `check`, based on the `build` stage, that runs Node's syntax check on `dist/server.js` (`node --check`). Build it alone with `--target check`. Predict first: is the `check` stage part of the final image?
+**Commands: folder `any folder`**
+```powershell
+Copy-Item -Recurse "$HOME\code101\docker201\lesson01" "$HOME\code101\docker201\practice01"
+Set-Location "$HOME\code101\docker201\practice01\node-app"
+```
+macOS/Linux:
+
+**Commands: folder `any folder`**
+```bash
+cp -r ~/code101/docker201/lesson01 ~/code101/docker201/practice01
+cd ~/code101/docker201/practice01/node-app
+```
+Every file in `practice01/node-app` stays as in the Steps; only the `Dockerfile` changes. The starter is the file shown below (also in the pack at `exercise/starter/node-app/Dockerfile`).
+
+1. **Guided:** replace `practice01/node-app/Dockerfile` with the starter below and complete the four `TODO` comments so that it becomes a two-stage build with the stage names `build` and `runtime`, copying only `dist`, running as `node`. Build it with `docker build -t code101-node-practice:201 .` and run it like Step 7 (`docker run -d --rm --name code101-node-practice -p 127.0.0.1:8080:8080 code101-node-practice:201`; stop it with `docker stop code101-node-practice`). Success is the same JSON as in Step 7.
+2. **Change:** add a third stage named `check`, based on the `build` stage, that runs Node's syntax check on `dist/server.js` (`node --check`). Build it alone with `docker build --target check -t code101-node-check:201 .`. Predict first: is the `check` stage part of the final image? When you finish, remove the practice images: `docker image rm code101-node-practice:201 code101-node-check:201`.
 3. **Stretch (no single answer):** change the Go runtime stage from `scratch` to `gcr.io/distroless/static` or `alpine`. List one thing you gain and one thing you give up.
 
 **File: `exercise/starter/node-app/Dockerfile`**
@@ -417,7 +438,6 @@ Build in a toolchain stage and ship only the artifact in a minimal final stage, 
 
 ## Going further
 - Best practices for Dockerfiles: https://docs.docker.com/build/building/best-practices/
-- A real multi-service stack is built in the platform capstone: `capstones/platform`.
 
 ## Summary
 - You wrote a multi-stage `Dockerfile` for a compiled Go app and a Node app with a build step.

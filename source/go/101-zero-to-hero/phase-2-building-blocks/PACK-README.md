@@ -22,11 +22,11 @@ The optional source is also available at https://github.com/Uee03/Code101 under 
 ## How to run any program
 
 1. Install Go 1.22.0 or newer and VS Code with the Go extension (lesson 01).
-2. Unzip `go-101-phase-2-building-blocks.zip`: Windows right-click > **Extract All** > **Extract**; macOS double-click; Linux run `unzip go-101-phase-2-building-blocks.zip` in the download folder or use **Extract Here** in your file manager. The archive contains the folder `go-101-phase-2-building-blocks`.
-3. Open `go-101-phase-2-building-blocks/05-loops/code` using VS Code **File > Open Folder**. Select **Terminal > New Terminal**; confirm this code folder is current with `Get-Location` (PowerShell) or `pwd` (macOS/Linux).
+2. Unzip `packs/go.zip`: Windows right-click > **Extract All** > **Extract**; macOS double-click; Linux run `unzip go.zip` in the download folder or use **Extract Here** in your file manager. This pack is the folder `go/101-zero-to-hero/phase-2-building-blocks/` inside it (or the same folder in the repository).
+3. Open `05-loops/code` in that folder using VS Code **File > Open Folder**. Select **Terminal > New Terminal**; confirm this code folder is current with `Get-Location` (PowerShell) or `pwd` (macOS/Linux).
 4. Run `go run .` there on every OS. The dot means the current package. Do not run go mod init on supplied code: go.mod is included. No go test or go vet.
 
-Example, starting in the extracted **go-101-phase-2-building-blocks** folder. Windows PowerShell:
+Example, starting in the pack folder `go/101-zero-to-hero/phase-2-building-blocks`. Windows PowerShell:
 
 ```powershell
 Set-Location "05-loops/code"
@@ -58,4 +58,4 @@ Smoke status: four lessons verified on Windows, Go 1.27.4 (2026-11-23).
 
 Next: Phase 3, Real Programs.
 
-Generated module versions may differ from the reference minimum `go 1.22.0`; leave them alone. A supplied module is ready to run. The all-level ZIP adds a `go-101/` parent above the phase-pack folders; repository ZIPs instead use the `source/go/101-zero-to-hero/` layout.
+Generated module versions may differ from the reference minimum `go 1.22.0`; leave them alone. A supplied module is ready to run. The project zip `packs/go.zip` and the repository use the same layout: `go/101-zero-to-hero/<phase>/` inside the zip, `source/go/101-zero-to-hero/<phase>/` in the repository.

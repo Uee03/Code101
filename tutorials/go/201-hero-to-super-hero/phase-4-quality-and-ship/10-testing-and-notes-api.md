@@ -8,14 +8,13 @@ title: "Testing, and a mini project: the notes API in a container"
 time: 90 min, two sittings
 prerequisites: [go.201.1.01, go.201.2.05, go.201.2.06, go.201.2.07]
 versions: { go: "1.22.0 or newer", docker: "Docker Engine with Compose v2", "golang image": "1.27.4-alpine3.24", "runtime image": "gcr.io/distroless/static-debian13:nonroot" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Go 1.27.4 (run by the maintainer)
 source: source/go/201-hero-to-super-hero/phase-4-quality-and-ship/10-testing-and-notes-api/
 assets: []
 ---
 
 # 10. Testing, and a mini project: the notes API in a container
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -52,23 +51,43 @@ flowchart TD
 ```
 
 ## Before you start
-- **Prerequisites:** Go 201 lessons [01, interfaces and embedding](../phase-1-core-skills/01-interfaces-and-embedding.md), [05, the net/http server](../phase-2-http-and-json/05-net-http-server.md), [06, JSON, DTOs and problems](../phase-2-http-and-json/06-json-dtos-and-problems.md) and [07, config, slog and shutdown](../phase-2-http-and-json/07-config-slog-shutdown.md).
-- Lessons 01 to 07 finished (lesson 08 is not needed). Go 1.22.0 or newer. For the second sitting: Docker with Compose v2 and the engine **running**.
-- `curl` (`curl.exe` in PowerShell).
-- Time: 90 minutes in **two sittings**. First sitting: Steps 1 to 8 (code, tests, run it locally). Break after Step 8. Second sitting: Steps 9 to 12 (container).
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
-  course repository https://github.com/Uee03/Code101 under `source/go/201-hero-to-super-hero/phase-4-quality-and-ship/10-testing-and-notes-api/` (on that page choose **Code, Download ZIP**, or run
-  `git clone https://github.com/Uee03/Code101.git`).
+- **Prerequisites:** Go 201 lessons [01, interfaces and embedding](../phase-1-core-skills/01-interfaces-and-embedding.md), [05, the net/http server](../phase-2-http-and-json/05-net-http-server.md), [06, JSON, DTOs and problems](../phase-2-http-and-json/06-json-dtos-and-problems.md) and [07, config, slog and shutdown](../phase-2-http-and-json/07-config-slog-shutdown.md) (lesson 08 is not needed).
+- Time: 90 minutes in **two sittings**. First sitting: Steps 1 to 8 (code, tests, run it locally; needs only Go and curl). Break after Step 8. Second sitting: Steps 9 to 12 (container; needs Docker).
+- Tools:
+
+| Tool | Version this lesson uses | Why | Install | Check, and expected output |
+|---|---|---|---|---|
+| Go | 1.22.0 or newer | builds, tests and runs the program | [Go 101 lesson 01, Step 2](../../101-zero-to-hero/phase-1-foundations/01-hello-go.md#step-2-install-go-for-your-os) | `go version` prints a line such as `go version go1.27.4 windows/amd64` |
+| curl | any recent version | calls the server | [lesson 05, Before you start](../phase-2-http-and-json/05-net-http-server.md#before-you-start) (`curl.exe` in PowerShell) | `curl.exe --version` (Windows PowerShell) or `curl --version` prints a line starting `curl ` |
+| Docker Desktop (Windows, macOS) or Docker Engine with the Compose plugin (Linux), second sitting only | Compose v2 or newer | builds and runs the image | [Docker 101 lesson 01](../../../docker/101-zero-to-hero/phase-1-containers/01-what-is-a-container.md) (Windows `winget install -e --id Docker.DockerDesktop`; macOS `brew install --cask docker-desktop`; Linux: the official steps in that lesson) | `docker compose version` prints a line starting `Docker Compose version v2` or higher; `docker info` prints a `Server:` section (if it prints `failed to connect to the docker API`, start Docker Desktop and wait until it is running) |
+| Images `golang:1.27.4-alpine3.24` and `gcr.io/distroless/static-debian13:nonroot` | as written | build stage and runtime stage | pulled automatically by Step 12 (internet access needed; the Go image is the large download) | `docker image ls` lists both after Step 12 |
+
+- No Go modules to download: the lesson uses only the standard library, so there is no `go.sum`.
+- Folder: `$HOME/code101/go201/lesson10`, created in Step 1. Port `127.0.0.1:8080` must be free in both sittings (lesson 05, "Common mistakes"). Source pack (optional): [level 201 guide, "Get the optional source"](../README.md#get-the-optional-source).
 - Much of the code repeats ideas from earlier lessons in a compact form; each file's comments point to the lesson. Reading it as a revision is part of the exercise.
 
 ## Steps
 
-### Step 1. Create the folder and the module
-As in [lesson 01, Step 1](../phase-1-core-skills/01-interfaces-and-embedding.md#step-1-create-the-folder-and-the-module), with folder `lesson10` and module `example.com/code101/go201/lesson10`. Expected output of `go mod init`:
+### Step 1. Create the folders and the module
+Same as [lesson 01, Step 1](../phase-1-core-skills/01-interfaces-and-embedding.md#step-1-create-the-folder-and-the-module); only the folder name (`lesson10`) and the module name change. Also create the `requests` folder (Step 8 uses it).
+
+PowerShell (Windows):
+```powershell
+New-Item -ItemType Directory -Force -Path "$HOME/code101/go201/lesson10/requests" | Out-Null
+Set-Location "$HOME/code101/go201/lesson10"
+go mod init example.com/code101/go201/lesson10
+```
+macOS and Linux:
+```bash
+mkdir -p "$HOME/code101/go201/lesson10/requests"
+cd "$HOME/code101/go201/lesson10"
+go mod init example.com/code101/go201/lesson10
+```
+Expected output of `go mod init`:
 ```text
 go: creating new go.mod: module example.com/code101/go201/lesson10
 ```
-There are no dependencies, so there is no `go.sum` and nothing to download. Also create a folder `requests` inside `lesson10` (Step 8 uses it).
+There are no dependencies, so there is no `go.sum` and nothing to download.
 
 ### Step 2. The store and its interface
 Create `store.go`.
@@ -868,7 +887,7 @@ ok  	example.com/code101/go201/lesson10	0.0xxs
 ```
 - `-cover` appends `coverage: NN.N% of statements` to the `ok` line (the number depends on the code). Coverage tells you which lines never ran, not whether the tests are good.
 - `go test` **caches** successful results: if neither code nor inputs changed, the line ends with `(cached)`. `-count=1` forces a real run.
-- `-race` turns on the race detector (lesson 03). It may need a C compiler on your platform.
+- `-race` turns on the race detector (lesson 03). It needs a C compiler on some platforms; if it is refused (typical message: `go: -race requires cgo; enable cgo by setting CGO_ENABLED=1`), skip it.
 
 ### Step 8. Run the service and call it
 In `lesson10`:
@@ -1077,10 +1096,11 @@ Typical output (the end of the log):
 api-1  | {"time":"<time>","level":"INFO","msg":"shutdown requested","timeout":10000000000}
 api-1  | {"time":"<time>","level":"INFO","msg":"server stopped"}
 ```
-Clean up the container, the network and the image you built:
+Clean up (in `lesson10`): remove the container, the network and the image you built:
 ```text
-docker compose down --rmi local
+docker compose down -v --remove-orphans --rmi local
 ```
+Verify: `docker compose ps -a` lists no containers. (The two base images stay in Docker's cache; remove them with `docker image rm golang:1.27.4-alpine3.24 gcr.io/distroless/static-debian13:nonroot` if you want the disk space back.)
 
 ## How it works
 - **Request path:** `requestLog` (outer) starts a clock and wraps the writer; `recoverer` guards the handler; the mux picks the handler; the handler decodes, validates and calls the store; `fail` or `writeJSON` answers; the log record is written last.
@@ -1104,7 +1124,19 @@ docker compose down --rmi local
 | Tags | A pinned tag (better: a digest) | `latest` | Reproducible builds; a digest also resists tag changes |
 
 ## Try it
-This exercise is a separate small package about writing tests. Use the [exercise folders](../README.md#exercise-folders) steps; the folder is `try10`.
+This exercise is a separate small package about writing tests (conventions: [exercise folders](../README.md#exercise-folders)). Work in a separate folder `try10` with its own module.
+
+PowerShell (Windows):
+```powershell
+New-Item -ItemType Directory -Force -Path "$HOME/code101/go201/try10" | Out-Null
+Set-Location "$HOME/code101/go201/try10"
+```
+macOS and Linux:
+```bash
+mkdir -p "$HOME/code101/go201/try10"
+cd "$HOME/code101/go201/try10"
+```
+Create the three starter files below in it (`go.mod` is complete: do not run `go mod init`), or copy `exercise/starter` from the source download to `try10`.
 
 1. **Guided.** `slug_test.go` has two rows. Add the five rows listed in the TODO comment, each with the result the rules in `slug.go` demand. Run `go test ./...` and read the failures: expect the given row `"Hello, World!"` to fail already.
 2. **Change.** The failure tells you `Make` has a bug. Find it from the rules in the comment and fix `slug.go` so every row passes.

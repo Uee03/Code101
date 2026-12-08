@@ -8,14 +8,13 @@ title: "Migrations with plain SQL and a small runner"
 time: 60 min
 prerequisites: [201.1.02]
 versions: { postgres_image: "17-alpine", postgresql: "17", compose: "5.7.0", docker: "29.9.3" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Docker 29.9.3 (run by the maintainer)
 source: source/databases/201-hero-to-super-hero/phase-1-schema-design/03-plain-sql-migrations/
 assets: []
 ---
 
 # 03. Migrations with plain SQL and a small runner
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 - Apply ordered migrations using a ledger and transactional runner.
@@ -36,16 +35,26 @@ Two numbered SQL migrations, an applied-version ledger, a container shell entry 
 
 ## Before you start
 - Finished [Databases 101](../../101-zero-to-hero/phase-3-designing/12-library-project.md): Docker PostgreSQL, psql/IDE connections, joins, transactions and basic indexes. No host PostgreSQL or psql install is needed.
-- Docker in Linux-container mode with Compose, a text editor, and the same `postgres:17-alpine` image as 101. Docker/Compose versions above are the inherited authoring baseline, not a new runtime check. The tag pins major version/flavour, not a patch digest.
+- Tools: nothing new to install. Docker, Compose and the PostgreSQL image `postgres:17-alpine` are the same as in Databases 101 ([lesson 01, "What to install"](../../101-zero-to-hero/phase-1-first-queries/01-what-a-database-is.md#what-to-install)); a text editor is the only other tool. The migration runner is `sh` plus `psql`, both already inside the image. The lessons use Docker 29.9.3 and Compose 5.7.0 (newer releases work). On Linux put `sudo` before every `docker` command in this lesson.
 - Time: 60 minutes including reading, typing and exercise. Two sittings are reasonable: save the feature files before Step 5, then return for the run and exercise.
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the course repository https://github.com/Uee03/Code101 under `source/databases/201-hero-to-super-hero/phase-1-schema-design/03-plain-sql-migrations/` (on that page choose **Code, Download ZIP**, or run `git clone https://github.com/Uee03/Code101.git`). Generated phase pack: `databases-201-phase-1-schema-design.zip`.
+- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the course repository https://github.com/Uee03/Code101 under `source/databases/201-hero-to-super-hero/phase-1-schema-design/03-plain-sql-migrations/` (on that page choose **Code, Download ZIP**, or run `git clone https://github.com/Uee03/Code101.git`). The same folder is in `packs/databases.zip` at `databases/201-hero-to-super-hero/phase-1-schema-design/`.
 - **One database lab at a time:** stop the previous 101/201 or capstone lab before using 127.0.0.1:5432. Do not stop unrelated services. These lessons are independent; do not carry a schema forward.
 - All reset scripts/passwords are disposable local examples. Never aim them at work data. `learner` is the official image's initial administrative user, not an application login design.
-- SQL, Docker, negative cases and IDE steps have not been run for this lesson. Result rows are derived by hand; variable tool output is described, not invented.
+
+**Check your tools before Step 1.** Open a terminal in any folder (Docker Desktop must be running on Windows and macOS) and run:
+
+**Terminal (PowerShell or shell; folder: any)**
+```powershell
+docker --version
+docker compose version
+docker info --format "{{.ServerVersion}} | {{.OSType}}"
+```
+
+Expected output: `Docker version 29.9.3, build ...`, `Docker Compose version v5.7.0` and `29.9.3 | linux` (your numbers may be higher; the last word must be `linux`). If the third command cannot connect to the Docker daemon, start Docker Desktop and wait for **Engine running**; if a command is not found, install Docker with the 101 lesson linked above.
 
 ## Steps
 ### Step 1. Prepare the lesson workspace
-1. In your home folder create `code101` with your file manager. Obtain the source folder from the repository link above, or extract the phase ZIP: Windows **right-click > Extract All**; macOS double-click; Linux use your archive manager's **Extract Here**. Move `databases-201-phase-1-schema-design` into `code101`. Keep `03-plain-sql-migrations/code` and its sibling `exercise` together.
+1. In your home folder create `code101` with your file manager. Obtain the source folder from the repository link above, or extract `packs/databases.zip`: Windows **right-click > Extract All**; macOS double-click; Linux use your archive manager's **Extract Here**. Move the phase folder `databases/201-hero-to-super-hero/phase-1-schema-design` into `code101` and rename it `databases-201-phase-1-schema-design`. Keep `03-plain-sql-migrations/code` and its sibling `exercise` together.
 2. Without a pack, create the same `databases-201-phase-1-schema-design/03-plain-sql-migrations/code` structure and sibling `exercise/starter` and `exercise/solution` folders using **New Folder**. You will create every file shown below. Leave the finished solution unopened until you try the exercise.
 3. Open a terminal (Windows: type `powershell` in File Explorer's address bar in the code folder; macOS/Linux: open Terminal). Do not type a prompt's `>` or `$`. The text before the prompt shows your current directory. Recover to this exact folder if needed:
 
@@ -59,7 +68,7 @@ Set-Location "$HOME\code101\databases-201-phase-1-schema-design\03-plain-sql-mig
 cd "$HOME/code101/databases-201-phase-1-schema-design/03-plain-sql-migrations/code"
 ```
 
-Expected result, not yet run: the prompt is in this lesson code folder; Set-Location/cd normally print no text. Using the repository directly is also fine: open its matching source code folder and use the same subsequent relative commands.
+Expected result (typical): the prompt is in this lesson code folder; Set-Location/cd normally print no text. Using the repository directly is also fine: open its matching source code folder and use the same subsequent relative commands.
 
 4. Open that folder in your editor. For each file caption choose **File > New File > Save As** at the shown path relative to the lesson root (`code/` is where your terminal is). If supplied, open and compare instead of creating duplicates. Create displayed subfolders first. Save as UTF-8 without BOM; use LF for shell files. On Windows enable **View > Show > File name extensions** so `.sql.txt` cannot hide. Save with Ctrl+S (Cmd+S on macOS); an editor-tab dot often means unsaved changes.
 
@@ -131,7 +140,7 @@ Copy-Item .env.example .env
 cp .env.example .env
 ```
 
-Expected output, not yet run: a successful copy prints no text. The complete generated local file is:
+Expected output (typical): a successful copy prints no text. The complete generated local file is:
 
 **File: `code/.env`** (local copy, not shipped)
 ```dotenv
@@ -152,7 +161,19 @@ These patterns exclude .env and dump archives from Git; they do not encrypt them
 ### Step 4. Model the feature, then save its files
 A **migration** is a versioned schema/data change. A **ledger** records which versions committed. **Idempotency** means repeating an operation has the same final effect as applying it once. Our runner is repeatable because it skips recorded files; the files themselves deliberately use strict CREATE/ALTER so **schema drift** (an unexpected difference between intended and actual schema) fails visibly.
 
-Create the migrations subfolder before saving its files. Save migrate.sh with LF (Unix) line endings; running it with `sh` means no chmod or host shell installation is needed. The container already has sh and psql.
+Create the `migrations` subfolder before saving its files.
+
+**Terminal (PowerShell; folder: this lesson `code/`)**
+```powershell
+New-Item -ItemType Directory -Force migrations | Out-Null
+```
+
+**Terminal (macOS/Linux; folder: this lesson `code/`)**
+```bash
+mkdir -p migrations
+```
+
+Save migrate.sh with LF (Unix) line endings (VS Code: click `CRLF` in the status bar and choose `LF`); running it with `sh` means no chmod or host shell installation is needed. The container already has sh and psql.
 
 The driver lists 001 then 002 explicitly. It does not scan filenames. A new numbered file is not applied until you also add its conditional include and ledger insert. Never edit an applied file: write 003 for a correction. Only one migrator should initialize an empty database. The ledger lock serializes subsequent batches, but this is not a production deployment orchestrator.
 
@@ -249,14 +270,14 @@ From this code folder use project `code101-db201-03` consistently. `-p` isolates
 docker compose -p code101-db201-03 up -d --wait
 ```
 
-Expected output, not yet run: Compose creates the network, volume and db container, then reports healthy readiness. Progress order, IDs and timings vary; no startup transcript is claimed.
+Expected output: Compose creates the network, volume and `db` container, then reports the container healthy. The line order and IDs vary. If port 5432 is already taken, see Common mistakes.
 
 **Terminal (all OS; folder: this lesson `code/`)**
 ```powershell
 docker compose -p code101-db201-03 ps --format "{{.Service}} {{.State}} {{.Health}}"
 ```
 
-**Expected output, not yet run:**
+**Expected output (typical):**
 
 ```text
 db running healthy
@@ -267,28 +288,31 @@ db running healthy
 docker compose -p code101-db201-03 logs --no-log-prefix --tail 10 db
 ```
 
-Expected output, not yet run: timestamped PostgreSQL log lines indicating readiness to accept connections. Exact timestamps/process IDs are unpredictable. Read real logs if startup fails.
+Expected output: timestamped PostgreSQL log lines, the last ones saying the database system is ready to accept connections. Timestamps and process IDs differ on your machine. If startup failed, the log names the reason.
 
-### Step 6. Connect using the existing 101 IDE pattern (optional)
-The psql command below is sufficient. Repeat [101 lesson 02's IDE steps](../../101-zero-to-hero/phase-1-first-queries/02-connect-with-a-tool.md) with these fields; the differences are this lesson workspace and display name. No server install or Azure sign-in is needed for local access.
+Confirm the server version:
+
+**Terminal (all OS; folder: this lesson `code/`)**
+```powershell
+docker compose -p code101-db201-03 exec -T db postgres --version
+```
+
+Expected output: `postgres (PostgreSQL) 17.x` (any 17 patch release).
+
+### Step 6. Connect from an IDE (optional)
+The psql commands in this lesson are enough; skip this step if you do not use an IDE. To connect an IDE, follow [Databases 101 lesson 02, Step 6](../../101-zero-to-hero/phase-1-first-queries/02-connect-with-a-tool.md) (JetBrains and VS Code extension `ms-ossdata.vscode-pgsql`) with these field values:
 
 | Field | Value |
 |---|---|
-| Host / Server | `127.0.0.1` (IPv4 localhost) |
+| Host / Server | `127.0.0.1` |
 | Port | `5432` |
 | Database | `code101` |
 | User | `learner` |
-| Password | `learn_local_only` (local only) |
-| Authentication | Password / User & Password |
-| SSL mode | Disable, only for this loopback lab |
-| SSH tunnel | off |
+| Password | `learn_local_only` |
+| SSL mode | Disable (only for this loopback lab) |
 | Display name | `Code101 DB201 03` |
 
-- JetBrains: **Database / Database Explorer > + > Data Source > PostgreSQL**; enter General fields, **Download missing driver files** if offered, then **SSH/SSL** off for this local lab, **Test Connection > OK > New Query Console**. Run selected SQL with Ctrl+Enter (Cmd+Enter on macOS).
-- VS Code: Microsoft's **PostgreSQL** extension (`ms-ossdata.vscode-pgsql`), **PostgreSQL > Connections > + / Add New Connection > Parameters**; enter fields, **Advanced** port/SSL, then **Test Connection > Save & Connect > New Query**. Run selected SQL with Ctrl+Shift+E (Cmd+Shift+E on macOS). UI labels may vary; 101 links the vendor directions.
-- Visual Studio is not VS Code. Built-in SQL Server Object Explorer is not a PostgreSQL tool; Npgsql alone does not install a Server Explorer provider. Use the existing provider if available, or the terminal/IDE routes above.
-
-Run only selected queries after setup; do not casually reapply destructive setup. A socket connection inside db does not prove a host-network password works. Require TLS for remote production connections; disabling SSL is only for local practice.
+Run only selected server SQL in an IDE, never the backslash lines; run whole `.sql` files with psql. Require TLS for any remote production connection.
 
 ## Run it
 **Predict first:** Predict how many task rows remain after including migrate.sql twice. Which insert is skipped on the second pass?
@@ -301,7 +325,7 @@ From this code folder run the entry file. `exec -T` runs the container client wi
 docker compose -p code101-db201-03 exec -T db psql -X -q -v ON_ERROR_STOP=1 -U learner -d code101 -f /scripts/lesson.sql
 ```
 
-**Expected output, not yet run:**
+**Expected output (typical):**
 
 ```text
 version
@@ -313,10 +337,10 @@ task_id|title|priority
 
 The first include records 001 and 002 and inserts Pack order once. The second sees both versions, so it changes no tasks. The constant default gives the existing row priority 1.
 
-These are hand-derived unaligned result tables, not captured output. Missing-schema/dependency notices may appear on stderr; they are not data rows. An unexpected error means stop and inspect the first failing file/statement before continuing.
+The second include prints two notices on stderr, not data rows: `NOTICE:  schema "app" already exists, skipping` and `NOTICE:  relation "schema_migrations" already exists, skipping`. If an error appears instead, fix the first failing statement before continuing (see Common mistakes).
 
 ### Try the shell runner and the explicit rollback (optional, local data only)
-After Run it, from this lesson code folder:
+After Run it, from this lesson code folder run the three commands below: apply the migrations through the shell wrapper, run the destructive rollback of 002, then apply again.
 
 **Terminal (all OS; folder: this lesson `code/`)**
 ```powershell
@@ -324,7 +348,7 @@ docker compose -p code101-db201-03 exec -T db sh /scripts/migrate.sh
 docker compose -p code101-db201-03 exec -T db psql -X -q -v ON_ERROR_STOP=1 -U learner -d code101 -f /scripts/rollback_002.sql
 docker compose -p code101-db201-03 exec -T db sh /scripts/migrate.sh
 ```
-Expected output, not yet run: no query rows; repeat-run notices may appear on stderr. These commands apply, remove, then reapply 002. Run lesson.sql again to inspect the two ledger versions and the single priority-1 task. Do not use this down script after collecting real priority values: the column values would be lost.
+Expected output: no query rows; the two `already exists, skipping` notices appear for each `migrate.sh` run. Run lesson.sql again with the Run it command: the output is the same five lines as above, because 002 was removed and reapplied. Do not use the rollback script after collecting real priority values: the column values would be lost.
 
 ## How it works
 `BEGIN` makes this small batch atomic. If any SQL fails, ON_ERROR_STOP terminates psql; closing that connection rolls back the uncommitted batch, including ledger inserts. The exclusive lock lasts until commit. `SELECT ... \gset` sends one Boolean row into a psql variable instead of printing it; `\if :apply_001` consumes that variable. `\ir` paths are relative to the driver, not your host folder.
@@ -334,7 +358,7 @@ Expected output, not yet run: no query rows; repeat-run notices may appear on st
 **Rollback strategy:** before commit, rollback is lossless for this batch. After commit, prefer a forward corrective migration, backed by a tested backup. The supplied down script removes priority data permanently; it is only for this disposable seed before other versions depend on 002. For live changes use expand (add compatible shape), backfill, migrate application readers/writers, then contract (remove old shape) across deployments.
 
 ## Try it
-Keep db running after Run it. The starter resets the disposable schema, except lesson 03 which expects the already-applied migrations and rolls back its trial column.
+Keep db running after Run it. This starter does not reset the schema: it needs the migrations that Run it applied, and it rolls back its trial column.
 
 1. **Guided:** In a transaction, add nullable due_on and select title plus whether it starts NULL. Roll back. This rehearses an expand step without altering the ledger.
 2. Copy the single starter file into your code folder. This is a file copy, not a folder copy; setup includes use the absolute container /scripts path. Without a pack create the file from the complete starter listing. Edit only your working copy and save it.
@@ -349,7 +373,7 @@ Copy-Item ..\exercise\starter\exercise.sql .\exercise.sql
 cp ../exercise/starter/exercise.sql ./exercise.sql
 ```
 
-Expected output, not yet run: no text after a successful copy.
+Expected output (typical): no text after a successful copy.
 
 **File: `exercise/starter/exercise.sql`** (copy to `code/exercise.sql`)
 ```sql
@@ -373,7 +397,7 @@ docker compose -p code101-db201-03 exec -T db psql -X -q -v ON_ERROR_STOP=1 -U l
 
 Target after completing the TODOs:
 
-**Expected output, not yet run:**
+**Expected output (typical):**
 
 ```text
 title|starts_empty
@@ -382,8 +406,18 @@ Pack order|t
 
 The target is for the completed program, not the untouched starter, which deliberately may return no rows or an uncorrected value.
 
-4. **Change:** Design migration 003 for due_on on paper: list the new file, driver branch and ledger value that must ship together. Do not edit 001 or 002.
-5. **Stretch (optional):** Describe how checksum validation would detect someone editing 001 after it was applied.
+4. **Change:** Ship migration 003 that adds `due_on`, without editing 001 or 002. Do these four things in your `code` folder, then run the check below.
+   1. Create `migrations/003_add_due_on.sql` containing the single line `ALTER TABLE app.tasks ADD COLUMN due_on date;`.
+   2. In `migrate.sql`, insert after the `\endif` of the 002 block and before `COMMIT;` the same block with 003: `SELECT NOT EXISTS (SELECT 1 FROM app.schema_migrations WHERE version = '003') AS apply_003`, then `\gset` on its own line, then `\if :apply_003`, `\ir migrations/003_add_due_on.sql`, `INSERT INTO app.schema_migrations (version) VALUES ('003');`, `\endif`.
+   3. Run the shell runner: `docker compose -p code101-db201-03 exec -T db sh /scripts/migrate.sh` (no rows are printed; the two `already exists, skipping` notices are normal).
+   4. Check the ledger. Expected output is three lines, `001`, `002`, `003`.
+
+**Terminal (all OS; folder: this lesson `code/`)**
+```powershell
+docker compose -p code101-db201-03 exec -T db psql -X -A -t -U learner -d code101 -c "SELECT version FROM app.schema_migrations ORDER BY version;"
+```
+
+5. **Stretch (optional):** Describe how checksum validation would detect someone editing 001 after it was applied. The answer is in the solution section.
 
 <details><summary>Solution (open after trying)</summary>
 
@@ -411,6 +445,8 @@ Copy-Item ..\exercise\solution\exercise.sql .\exercise.sql
 cp ../exercise/solution/exercise.sql ./exercise.sql
 ```
 
+Stretch answer: add a `checksum text NOT NULL` column to `app.schema_migrations`, store the SHA-256 of each migration file when it is applied, and before skipping an already-recorded version compare the stored value with the current file's hash. A mismatch means the file was edited after deployment, so the runner stops with an error instead of silently skipping it.
+
 </details>
 
 ### Stop and clean up before the next lab
@@ -422,7 +458,7 @@ docker compose -p code101-db201-03 stop
 docker compose -p code101-db201-03 ps -a --format "{{.Service}} {{.State}}"
 ```
 
-Expected output, not yet run: variable stop progress, then:
+Expected output (typical): variable stop progress, then:
 
 ```text
 db exited
@@ -433,14 +469,14 @@ db exited
 docker compose -p code101-db201-03 down -v --remove-orphans
 ```
 
-Expected output, not yet run: Compose removes this project container/network and saved volume; exact progress text varies. **-v destroys saved database data**, including the restored target in lesson 11. It does not erase other projects or the host dump file. Never use it on valuable data.
+Expected output: Compose removes this project's container, network and volume; the progress text varies. **-v destroys the saved database data** of this disposable lab. It does not touch other projects. Never use it on valuable data.
 
 **Terminal (all OS; folder: this lesson `code/`)**
 ```powershell
 docker compose -p code101-db201-03 ps -a --format "{{.Service}} {{.State}}"
 ```
 
-Expected output, not yet run: no service rows; port 5432 is no longer held by this project.
+Expected output (typical): no service rows; port 5432 is no longer held by this project.
 
 ## Check yourself
 1. Why is there only one Pack order after two passes?
@@ -460,13 +496,13 @@ Try without looking back; these connect this phase to earlier work.
   <details><summary>Answer</summary>No: DDL and ledger writes belong to the same transaction.</details>
 
 ## Common mistakes
-No new error transcript has been captured. These are symptoms; wording marked typical message is illustrative, not observed output.
+Real messages are quoted; "(typical message)" means the wording varies by version.
 
 | Symptom | Cause | Fix |
 |---|---|---|
-| Compose cannot find its configuration (typical message) | Terminal is in the wrong folder | Recover to code using Step 1; keep code/exercise siblings. |
+| `no configuration file provided: not found` | Terminal is in the wrong folder | Run the Step 1 `Set-Location`/`cd` command; keep `code` and `exercise` as siblings. |
 | Old behavior persists | Unsaved file, hidden .sql.txt extension or wrong project | Save, check filename extensions and use the exact -p name in every command. |
-| Startup cannot claim 5432 (typical message) | Another lab owns the host port | Stop the previous lab from its own code folder; never kill unrelated processes. |
+| `Bind for 127.0.0.1:5432 failed: port is already allocated` (typical message) | Another lab owns the host port | Run `docker ps --filter publish=5432`, then stop that lab with `down -v --remove-orphans` from its own code folder. For a non-Docker owner see [101 lesson 01, Step 5](../../101-zero-to-hero/phase-1-first-queries/01-what-a-database-is.md). Never kill unrelated processes. |
 | A new numbered file is ignored | The driver has no automatic discovery | Add a matching conditional include and ledger insert to migrate.sql. |
 | The shell runner reports an option problem (typical message) | migrate.sh was saved with CRLF line endings | Save the shell file as LF and run with sh, not the host shell. |
 | An IDE rejects a backslash line (typical message) | psql meta-commands were sent as SQL | Use psql for whole scripts; select only server SQL in an IDE. |
@@ -475,18 +511,15 @@ No new error transcript has been captured. These are symptoms; wording marked ty
 Review ALTER TABLE changes for locking and data-loss consequences, and separate incompatible deployment steps. Source: [PostgreSQL 17: modifying tables](https://www.postgresql.org/docs/17/ddl-alter.html).
 
 ## Going further
-Official PostgreSQL **17** references checked for this draft:
+Official PostgreSQL **17** references:
 - [PostgreSQL 17: modifying tables](https://www.postgresql.org/docs/17/ddl-alter.html)
 - [psql conditionals and includes](https://www.postgresql.org/docs/17/app-psql.html)
 - [LOCK](https://www.postgresql.org/docs/17/sql-lock.html)
-
-This returns in [lesson 11](../phase-4-operations-and-security/11-roles-rls-backup-and-pooling.md): every schema/query/routine decision also needs a permission and recovery story.
 
 ## Summary
 - You worked through how to apply ordered migrations using a ledger and transactional runner.
 - You worked through how to distinguish repeatable runner behavior from blindly idempotent DDL.
 - You worked through how to choose a safe correction or rollback strategy for a deployed change.
-- The code and derived output remain written but not run; the draft notice is intentional.
 
 ## Next lesson
 [04. CTEs and recursive queries](../phase-2-querying/04-ctes-and-recursive-queries.md): Factor an aggregate query into a named CTE.

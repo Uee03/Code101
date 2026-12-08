@@ -10,10 +10,10 @@ A short-lived bearer credential sent to the API, never to the screen or database
 A native OAuth/OIDC library used through flutter_appauth; the password stays in the system browser.
 
 ## Application id
-The Android install identity; com.code101.tasks.flutter deliberately differs from the Kotlin app.
+The Android install identity; com.code101.tasks.flutter.
 
 ## AsyncValue
-Riverpod?s immutable loading/data/error representation.
+Riverpod's immutable loading/data/error representation.
 
 ## Backoff
 An increasing delay between retryable failed attempts; jitter adds a small random delay.
@@ -43,7 +43,7 @@ A typed SQLite library whose generated database code is rebuilt from the authore
 An HTTP entity tag. This contract uses the quoted numeric version, for example "3".
 
 ## Feature-first
-Keep one feature?s view and ViewModel together instead of grouping every screen in one folder.
+Keep one feature's view and ViewModel together instead of grouping every screen in one folder.
 
 ## Idempotency key
 A stable key for retrying the same create request without producing duplicate server objects.
@@ -58,13 +58,13 @@ A separate Dart execution context with its own memory; a background worker does 
 A partial JSON object: absent means unchanged; explicit null clears a nullable property.
 
 ## Keystore
-Android?s protected storage for encryption keys; tokens are encrypted by flutter_secure_storage.
+Android's protected storage for encryption keys; tokens are encrypted by flutter_secure_storage.
 
 ## Lease
 A time-limited claim on draining the outbox; an abandoned claim expires after a crash.
 
 ## MVVM
-Model?View?ViewModel: widgets present immutable state and delegate commands to a ViewModel.
+Model-View-ViewModel: widgets present immutable state and delegate commands to a ViewModel.
 
 ## Notifier
 A Riverpod state owner exposing commands that replace immutable screen state.
@@ -85,7 +85,7 @@ An RFC 9457 error object; a type chooses a message and validation pointers ident
 A refresh may invalidate the old refresh token; serialize refresh and persist the replacement first.
 
 ## Repository
-The data layer?s source of truth for one kind of data; it coordinates services and cache.
+The data layer's source of truth for one kind of data; it coordinates services and cache.
 
 ## Riverpod
 The single state-management and dependency-injection approach used here.
@@ -109,8 +109,8 @@ A group of database changes committed together or rolled back together.
 The Dart allow-list permitting only HTTPS or debug-only loopback HTTP.
 
 ## WorkManager
-Android?s deferred background work scheduler; a 15-minute periodic request is not an exact deadline.
+Android's deferred background work scheduler; a 15-minute periodic request is not an exact deadline.
 
 ## Write-ahead log
-SQLite?s WAL mode, which improves coordination of readers and a writer.
+SQLite's WAL mode, which improves coordination of readers and a writer.
 

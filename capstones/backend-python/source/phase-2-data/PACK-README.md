@@ -17,7 +17,7 @@ Chapter 02 connects the skeleton to the platform Postgres: repositories with bou
   code/                  the whole project at the end of chapter 02
   exercise/starter/      cursor.py with TODOs
   exercise/solution/     cursor.py finished
-  verify.json            what scripts/verify_labs.py runs
+  verify.json            maintainer check list; you can ignore it
 ```
 
 ## Run it
@@ -30,7 +30,7 @@ python -m venv .venv
 python -m pip install -r requirements.txt
 python -m uvicorn app.main:app --port 8000
 python scripts/conformance.py       (second terminal)
-docker compose down -v              (when you are done)
+docker compose down -v --remove-orphans   (when you are done)
 ```
 
 ## Conformance state

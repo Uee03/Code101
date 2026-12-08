@@ -7,15 +7,14 @@ lesson: "07"
 title: "Dependencies and CMake presets with vcpkg"
 time: 80 min
 prerequisites: [cpp-101, cpp-201-06]
-versions: { cmake: "3.28 or newer", cxx: "C++20", vcpkg-baseline: "9eec002df1cd109f8f104cd966a763daf9751489 (release 2026.10.16)", nlohmann-json: "3.12.0 (at the baseline)", tl-expected: "1.3.1 (at the baseline)" }
-verified: not yet run
+versions: { cmake: "3.28 or newer", cxx: "C++20", git: "any recent release", ninja: "any recent release (Linux and macOS only)", vcpkg: "a clone containing commit 9eec002df1cd109f8f104cd966a763daf9751489", vcpkg-baseline: "9eec002df1cd109f8f104cd966a763daf9751489 (release 2026.10.16)", nlohmann-json: "3.12.0 (at the baseline)", tl-expected: "1.3.1 (at the baseline)" }
+verified: 2026-12-06 on Windows 11, MSVC 19.52, CMake 4.3.1
 source: source/cpp/201-hero-to-super-hero/phase-2-tools-and-quality/07-vcpkg-and-cmake-presets/
 assets: []
 ---
 
 # 07. Dependencies and CMake presets with vcpkg
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -39,7 +38,18 @@ A kitchen that cooks from a recipe card can be reproduced in any kitchen; a kitc
 A small "config reader": it parses configuration text as JSON with `nlohmann-json`, returns `tl::expected<Config, Error>` and prints five results. The program is split in a library (`config_core`) and an executable (`config_reader`), which lesson 08 reuses for tests.
 
 ## Before you start
-- Recommended: lessons 01 to 06 and C++ 101 lesson 01. Tools: a C++20 compiler (Windows: Visual Studio 2022 or newer, or its Build Tools, with the workload "Desktop development with C++"; macOS: `xcode-select --install`; Linux: GCC 11+ or Clang 14+), **CMake 3.28 or newer**, **Git**, and on Linux/macOS **Ninja** (`apt install ninja-build` or `brew install ninja`).
+- Recommended: lessons 01 to 06 and C++ 101 lesson 01.
+- Tools. New in this lesson: **Git**, **vcpkg** and, on Linux and macOS, **Ninja**. The compiler and CMake are the ones from [C++ 101 lesson 01](../../101-zero-to-hero/phase-1-foundations/01-hello-cpp.md#step-2-install-a-compiler-and-cmake). Step 1 installs what is missing and checks it.
+
+| Tool | Version | Why you need it | Check (new terminal) | Expected output |
+|---|---|---|---|---|
+| C++20 compiler | Visual Studio 2022 or 2026 Build Tools with the workload "Desktop development with C++" and the **English** language pack (vcpkg needs it); macOS Xcode command line tools; Linux GCC 11+ or Clang 14+ | Builds the libraries and your code | Windows: the `vswhere` command of 101 lesson 01 Step 3; macOS `clang++ --version`; Linux `g++ --version` | As in 101 lesson 01 Step 3 |
+| CMake | 3.28 or newer | Runs the configure and build steps and reads the presets | `cmake --version` | `cmake version 3.28.x` or higher |
+| Git | any recent release | vcpkg is installed by cloning its repository, and it needs the history | `git --version` | `git version 2.x.x` |
+| Ninja (Linux and macOS only) | any recent release | The build program behind the `Ninja Multi-Config` presets; Windows uses Visual Studio instead | `ninja --version` | A version number such as `1.11.1` |
+| vcpkg | a clone that contains the baseline commit `9eec002df1cd109f8f104cd966a763daf9751489` (release 2026.10.16) | Downloads and builds `nlohmann-json` 3.12.0 and `tl-expected` 1.3.1 (and later SQLite, SDL3, Dear ImGui, Catch2) from source | `vcpkg version` (Step 1) | A first line starting `vcpkg package management program version` |
+
+  Install commands for what is missing (run in a normal terminal, then close it and open a new one): **Windows PowerShell:** `winget install --id Kitware.CMake -e` and `winget install --id Git.Git -e`; **macOS:** `xcode-select --install`, then `brew install cmake ninja git` ([Homebrew](https://brew.sh)); **Ubuntu or Debian:** `sudo apt install build-essential cmake ninja-build pkg-config curl zip unzip tar git` (Ubuntu 22.04 ships CMake 3.22; take a newer one from https://cmake.org/download/ or `sudo snap install cmake --classic`). Download pages: https://cmake.org/download/, https://git-scm.com/downloads, https://github.com/microsoft/vcpkg. The English language pack: Start menu, **Visual Studio Installer**, **Modify**, tab **Language packs**, tick **English**, **Modify**.
 - Time: 80 minutes. The first configure downloads and builds the two libraries (small ones, a few minutes); later builds are fast.
 - Versions: the baseline in this lesson is the vcpkg release `2026.10.16` (commit `9eec002df1cd109f8f104cd966a763daf9751489`), the same one as the [desktop capstone](../../../../capstones/desktop-cpp/VERSIONS.md). The library versions are the ones the baseline selects; vcpkg prints them when it installs. Read from the baseline commit's port files: nlohmann-json 3.12.0 and tl-expected 1.3.1.
 - Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
@@ -49,51 +59,61 @@ A small "config reader": it parses configuration text as JSON with `nlohmann-jso
 ## Steps
 
 ### Step 1. Check your tools, then install vcpkg once
-First check what you already have. Open a terminal and run (macOS and Linux: also `ninja --version`):
+1. Open a terminal (**Windows:** PowerShell; **macOS/Linux:** Terminal) and check what you already have (macOS and Linux: also `ninja --version`):
 
-**File: terminal (not a saved file)**
-```text
-cmake --version
-git --version
-```
-`cmake` must report 3.28 or newer. If a tool is missing: **Windows**, `winget install Kitware.CMake Git.Git` (or the installers from cmake.org and git-scm.com), and install Visual Studio 2022 or its Build Tools with the workload "Desktop development with C++"; **macOS**, `xcode-select --install`, then `brew install cmake ninja` ([Homebrew](https://brew.sh)); **Linux (Ubuntu or Debian)**, `sudo apt install build-essential cmake ninja-build pkg-config curl zip unzip tar git` (Ubuntu 22.04 ships CMake 3.22: take a newer one from `pip install cmake`, snap, or Kitware's APT repository). After installing, close the terminal and open a new one.
+   **File: terminal (not a saved file)**
+   ```text
+   cmake --version
+   git --version
+   ```
+   What you see: `cmake version 3.28.x` or higher and `git version 2.x.x`. If a command is not found, install the tool with the commands under the table above, close the terminal, open a new one and check again.
+2. vcpkg lives in one folder in your home directory and is shared by all your projects. Look for an existing one. **Windows PowerShell:** `echo $env:VCPKG_ROOT`; **macOS/Linux:** `echo "$VCPKG_ROOT"`. If it prints a folder and you did the [desktop capstone](../../../../capstones/desktop-cpp/README.md) or installed vcpkg yourself with `git clone`, run the baseline check in item 4 against that folder and skip item 3 when it prints `commit`. If it prints nothing, or the folder came bundled with Visual Studio (it has no Git history), do item 3.
+3. Install vcpkg in `$HOME/vcpkg`. This downloads a few hundred megabytes and takes a few minutes. Setting `VCPKG_ROOT` for your user replaces any other value.
 
-vcpkg lives in one folder in your home directory and is shared by all your projects. If you did the [desktop capstone](../../../../capstones/desktop-cpp/README.md), you already have it: skip to Step 2.
+   **Windows PowerShell**
 
-**Windows PowerShell**
+   **File: terminal (not a saved file)**
+   ```powershell
+   git clone https://github.com/microsoft/vcpkg.git "$HOME\vcpkg"
+   & "$HOME\vcpkg\bootstrap-vcpkg.bat" -disableMetrics
+   [Environment]::SetEnvironmentVariable('VCPKG_ROOT', "$HOME\vcpkg", 'User')
+   ```
 
-**File: terminal (not a saved file)**
-```powershell
-git clone https://github.com/microsoft/vcpkg.git "$HOME\vcpkg"
-& "$HOME\vcpkg\bootstrap-vcpkg.bat" -disableMetrics
-[Environment]::SetEnvironmentVariable('VCPKG_ROOT', "$HOME\vcpkg", 'User')
-```
+   **Linux (bash)**
 
-**Linux (bash)**
+   **File: terminal (not a saved file)**
+   ```bash
+   git clone https://github.com/microsoft/vcpkg.git "$HOME/vcpkg"
+   "$HOME/vcpkg/bootstrap-vcpkg.sh" -disableMetrics
+   echo 'export VCPKG_ROOT="$HOME/vcpkg"' >> ~/.bashrc
+   ```
 
-**File: terminal (not a saved file)**
-```bash
-git clone https://github.com/microsoft/vcpkg.git "$HOME/vcpkg"
-"$HOME/vcpkg/bootstrap-vcpkg.sh" -disableMetrics
-echo 'export VCPKG_ROOT="$HOME/vcpkg"' >> ~/.bashrc
-```
+   **macOS (zsh, the default shell)**
 
-**macOS (zsh, the default shell)**
+   **File: terminal (not a saved file)**
+   ```bash
+   git clone https://github.com/microsoft/vcpkg.git "$HOME/vcpkg"
+   "$HOME/vcpkg/bootstrap-vcpkg.sh" -disableMetrics
+   echo 'export VCPKG_ROOT="$HOME/vcpkg"' >> ~/.zshrc
+   ```
+   Line by line: `git clone` downloads vcpkg itself (use a full clone, not a shallow one: the baseline below is a commit id that must exist in your copy). The bootstrap script builds the small `vcpkg` program (it ends with a line saying the executable was created; typical text) and `-disableMetrics` turns off usage statistics. The last line sets the environment variable `VCPKG_ROOT`, which the presets read (on Windows it is stored for your user; on Linux and macOS it is added to the file your shell reads at start: `~/.bashrc` for bash, `~/.zshrc` for zsh). **Close the terminal and open a new one.**
+4. Check vcpkg in the new terminal. **Windows PowerShell:**
 
-**File: terminal (not a saved file)**
-```bash
-git clone https://github.com/microsoft/vcpkg.git "$HOME/vcpkg"
-"$HOME/vcpkg/bootstrap-vcpkg.sh" -disableMetrics
-echo 'export VCPKG_ROOT="$HOME/vcpkg"' >> ~/.zshrc
-```
-Line by line: `git clone` downloads vcpkg itself (use a full clone, not a shallow one: the baseline below is a commit id that must exist in your copy). The bootstrap script builds the small `vcpkg` program; `-disableMetrics` turns off usage statistics. The last line sets the environment variable `VCPKG_ROOT`, which the presets read (on Windows it is stored for your user; on Linux and macOS it is added to the file your shell reads at start: `~/.bashrc` for bash, `~/.zshrc` for zsh). **Close the terminal and open a new one**, then check:
+   **File: terminal (not a saved file)**
+   ```powershell
+   echo $env:VCPKG_ROOT
+   & "$env:VCPKG_ROOT\vcpkg.exe" version
+   git -C "$env:VCPKG_ROOT" cat-file -t 9eec002df1cd109f8f104cd966a763daf9751489
+   ```
+   **macOS and Linux:**
 
-**File: terminal (not a saved file)**
-```text
-echo $env:VCPKG_ROOT      (Windows PowerShell)
-echo $VCPKG_ROOT          (macOS and Linux)
-```
-It must print the folder of your vcpkg clone.
+   **File: terminal (not a saved file)**
+   ```bash
+   echo "$VCPKG_ROOT"
+   "$VCPKG_ROOT/vcpkg" version
+   git -C "$VCPKG_ROOT" cat-file -t 9eec002df1cd109f8f104cd966a763daf9751489
+   ```
+   What you see: the folder of your vcpkg clone; a first line starting `vcpkg package management program version`; and the word `commit`. If the last command prints `fatal: Not a valid object name` or `Not a git repository`, your clone is too old or has no history: run `git -C "$HOME/vcpkg" pull` (clone from item 3 if there is no clone).
 
 ### Step 2. Create the project folder
 **File: terminal (not a saved file), Windows PowerShell**
@@ -107,7 +127,7 @@ Set-Location "$HOME/code101/cpp201/lesson07"
 mkdir -p "$HOME/code101/cpp201/lesson07/src/config"
 cd "$HOME/code101/cpp201/lesson07"
 ```
-Open only `lesson07` in VS Code.
+Open only `lesson07` in VS Code (**File > Open Folder**, choose `lesson07`, then **Terminal > New Terminal**). From here on, create each file below in that folder (in the Explorer, hover over the folder name and choose **New File**), paste its text and save it.
 
 ### Step 3. List the dependencies in `vcpkg.json`
 **File: `vcpkg.json`**
@@ -355,7 +375,7 @@ int main() {
 **Predict before you run:** which of the five inputs succeed? For the failures, which `ErrorKind` do you expect?
 
 ## Run it
-Use the commands for your system, in `lesson07`. The first configure prints a lot of vcpkg output and takes a few minutes; do not interrupt it.
+Use the commands for your system, in `lesson07`. The first configure prints a lot of vcpkg output and takes a few minutes; do not interrupt it. The `Release` and `Debug` words in the build presets are the build configurations; `Debug` is used throughout the course.
 
 **Windows PowerShell**
 
@@ -383,7 +403,7 @@ cmake --preset macos
 cmake --build --preset macos-debug
 ./build/macos/out/config_reader
 ```
-Typical (not exact) configure output: vcpkg lines such as "Running vcpkg install", a list of packages to build (`nlohmann-json`, `tl-expected` and two small helper ports), then CMake's "Configuring done" and "Generating done". Expected program output (derived by reading the code, not yet run):
+What you see during `cmake --preset ...` (typical, not exact): vcpkg lines such as "Running vcpkg install", a list of packages to build (`nlohmann-json`, `tl-expected` and two small helper ports; the versions appear as `nlohmann-json:<triplet>@3.12.0` and `tl-expected:<triplet>@1.3.1`), then CMake's `-- Configuring done` and `-- Generating done`. The build command ends without a line containing `error`. Expected program output:
 
 **File: terminal output (program output only, not a saved file)**
 ```text
@@ -424,7 +444,25 @@ flowchart LR
 
 ## Try it
 
-**Rung 1, guided.** This exercise is an *overlay*: it changes one file. Copy the finished `code` folder (or your own `lesson07`) and rename the copy `try07`. Copy `exercise/starter/src/main.cpp` over `try07/src/main.cpp`. In the starter, `describe` must return the text `<name>@<port>`, with ` [debug]` appended when `debug` is on.
+**Rung 1, guided.** This exercise is an *overlay*: it changes one file. Make your working copy `try07` of the finished project (without the build output). **Windows PowerShell:**
+
+**File: terminal (not a saved file)**
+```powershell
+Set-Location "$HOME/code101/cpp201"
+Copy-Item -Recurse lesson07 try07
+Remove-Item -Recurse -Force try07/build, try07/vcpkg_installed -ErrorAction SilentlyContinue
+Set-Location try07
+```
+**macOS/Linux:**
+
+**File: terminal (not a saved file)**
+```bash
+cd "$HOME/code101/cpp201"
+cp -r lesson07 try07
+rm -rf try07/build try07/vcpkg_installed
+cd try07
+```
+(With the source pack you may copy `code` instead of `lesson07` and then copy `exercise/starter/src/main.cpp` over `try07/src/main.cpp`.) Without the pack, replace the content of `try07/src/main.cpp` with the starter below and save it. In the starter, `describe` must return the text `<name>@<port>`, with ` [debug]` appended when `debug` is on.
 
 **File: `try07/src/main.cpp (starter)`**
 ```cpp
@@ -462,7 +500,7 @@ int main() {
     }
 }
 ```
-Build in `try07` with your preset. Expected output after you finish:
+Build in `try07` with your preset (`cmake --preset windows`, `cmake --build --preset windows-debug`, then run `.\build\windows\out\config_reader.exe`; Linux and macOS as in Run it). Expected output after you finish:
 
 **File: terminal output (program output only, not a saved file)**
 ```text
@@ -473,7 +511,7 @@ error: syntax: the text is not a JSON object
 ```
 Before your change the two `ok:` lines are empty after the colon.
 
-**Rung 2, change (tooling).** Add the logging library `spdlog` to `vcpkg.json` and to `CMakeLists.txt` (`find_package(spdlog CONFIG REQUIRED)` and link `spdlog::spdlog` to `config_core`), and print each error with `spdlog::warn` instead of `std::cout`. Look up the exact names in the library's vcpkg port page and README, and re-run the configure preset.
+**Rung 2, change (tooling).** Add the logging library `spdlog` (vcpkg port name `spdlog`). Three edits in your copy: add `"spdlog"` to `dependencies` in `vcpkg.json`; in `CMakeLists.txt` add `find_package(spdlog CONFIG REQUIRED)` after the other two `find_package` lines and add `spdlog::spdlog` to the `target_link_libraries(config_core PUBLIC ...)` list; in `src/main.cpp` add `#include <spdlog/spdlog.h>` and print each error with `spdlog::warn("{}: {}", cfg::toString(result.error().kind), result.error().detail);` instead of `std::cout`. Run the configure preset again (vcpkg builds `spdlog` and its helper `fmt`) and build. Expected: the three error lines now come from spdlog and carry a time stamp and `[warning]` (the exact layout is spdlog's default); the two `ok:` lines are unchanged.
 
 **Rung 3, stretch (optional).** Add a second preset, `windows-ninja` or `linux-clang`, in `CMakeUserPresets.json` that selects another compiler. Write down which files you changed and which you did not need to touch.
 

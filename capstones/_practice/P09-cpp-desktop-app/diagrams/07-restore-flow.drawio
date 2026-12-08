@@ -1,0 +1,67 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="restore-flow" name="Restore flow">
+    <mxGraphModel dx="1000" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="800" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="start" value="File, Restore..." style="ellipse;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="pick" value="Choose a *.flbk file" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="40" y="160" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="confirm" value="User confirms replace?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="40" y="280" width="160" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="verify" value="Verify container, check free space, copy missing files, stage library.db in a temp folder" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="40" y="400" width="160" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="valid" value="Hashes ok, integrity ok, schema 1 or 2 and equal to header?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="40" y="520" width="160" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell id="swap" value="Close library, rename library.db to library.db.bak, move staged db in" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="40" y="670" width="160" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="reopen" value="Reopen library and refresh the UI" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="40" y="810" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="done" value="Done" style="ellipse;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="40" y="930" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="fail" value="Stop: live library untouched, message on errors" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1">
+          <mxGeometry x="400" y="420" width="180" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="legend" value="Legend: blue = user action; yellow = check or decision; green = change to the library; red = stop." style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="400" y="40" width="300" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="f1" value="opens dialog" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="start" target="pick" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="f2" value="file chosen" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="pick" target="confirm" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="f3" value="Yes" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="confirm" target="verify" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="f4" value="No" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="confirm" target="fail" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="f5" value="staged" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="verify" target="valid" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="f6" value="Yes" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="valid" target="swap" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="f7" value="No" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="valid" target="fail" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="f8" value="swapped" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="swap" target="reopen" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="f9" value="opened" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="reopen" target="done" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

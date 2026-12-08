@@ -22,10 +22,10 @@ Before four backends, two web apps and two phone apps are built, they must agree
 `openapi.yaml`, a valid OpenAPI 3.1 description of the Tasks and Teams API (27 operations, 33 schemas), and a small checker script that proves the file is valid and follows the platform rules. You read the file's important parts here; the complete file is in the pack. Nothing runs against a server yet: this phase is only the contract.
 
 ## Before you start
-- Python 3.10 or newer with `pip`. The author run used Python 3.15.2. Check with `python --version` (use `python3` on macOS and Linux).
+- **Python 3.10 or newer** with `pip` (install it with the table in the [platform README](../../README.md#what-to-install)). Check: PowerShell `python --version`; macOS and Linux `python3 --version`. Expected: `Python 3.` followed by 10 or higher (the author run used `Python 3.15.2`).
 - No Docker in this chapter.
 - Read the [platform README](../../README.md) and the [TDD](../../TDD.md) sections 3 and 6 once, so the requirement ids (R-xx) below make sense.
-- Source pack: unzip `platform-phase-1-contract.zip` and open folder `01-openapi-contract/code`. Every later phase pack contains this same file, so you may also start from a later pack.
+- **Folder:** unzip `packs/platform.zip` as the README's "Get the code" shows and open the folder `platform/phase-1-contract/01-openapi-contract/code` (in a clone: `capstones/platform/source/phase-1-contract/01-openapi-contract/code`). Every later phase pack contains this same file, so you may also start from a later pack. Keep the sibling folder `exercise` next to `code`.
 
 ## Steps
 ### Step 1. Open a terminal in the code folder and install the checker
@@ -45,7 +45,7 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-A virtual environment (`.venv`) is a private folder of Python packages, so this project does not change your system Python. The prompt starts with `(.venv)` while it is active. Reading the packages file first:
+A virtual environment (`.venv`) is a private folder of Python packages, so this project does not change your system Python. The first command prints nothing; after the second the prompt starts with `(.venv)`. The `pip install` command downloads the packages and ends with a line that starts with `Successfully installed` and lists `PyYAML-6.0.4` and `openapi-spec-validator-0.9.0` among the packages (the exact list differs). If PowerShell answers `Activate.ps1 cannot be loaded because running scripts is disabled on this system`, run `Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned`, answer `Y`, and repeat the second command. Reading the packages file first:
 
 **File: `code/requirements.txt`**
 ```text
@@ -112,17 +112,17 @@ Line by line:
 | Lines | Meaning | If you change it |
 |-------|---------|------------------|
 | `openapi: 3.1.1` | The version of the OpenAPI language. 3.1 speaks full JSON Schema 2020-12, so `type: [string, 'null']` is legal. | `3.0.x` would reject that null syntax and use the older `nullable: true`. |
-| `info` | Name, contract version (`1.0.0`) and the conventions every backend must follow. The `|` starts a block of text that keeps its line breaks. | Bump `version` when the contract changes. |
+| `info` | Name, contract version (`1.0.0`) and the conventions every backend must follow. The pipe sign after `description:` starts a block of text that keeps its line breaks. | Bump `version` when the contract changes. |
 | `servers` | The base URL of a local backend. All four backends listen on port 8000, so a client switches backend without changing this. | A different port breaks the host-port table in the TDD. |
 | `tags` | Groups for documentation and for generated client classes (`TeamsApi`, `TasksApi`). | Names must match the `tags:` used by operations. |
 | `security` | The default: every operation needs an access token with the scope `tasks:read`. `/health` turns this off with `security: []`. | Removing it makes every endpoint public by accident. |
 
-**Why this, not that.** OpenAPI 3.1.1 was chosen over 3.0 because of the JSON Schema alignment, and over 3.2 because the generators used by the client capstones (Angular, React, Flutter, Kotlin) support 3.1 best today. The patch level (`.1` vs `.2`) only fixes wording, so any 3.1.x tool reads this file. Source: [OpenAPI Specification versions](https://spec.openapis.org/oas/).
+**Why this, not that.** OpenAPI 3.1.1 was chosen over 3.0 because of the JSON Schema alignment, and over 3.2 because the generators used by the client capstones (Angular, React, Flutter) support 3.1 best today. The patch level (`.1` vs `.2`) only fixes wording, so any 3.1.x tool reads this file. Source: [OpenAPI Specification versions](https://spec.openapis.org/oas/).
 
 ### Step 3. Read one operation completely: update a task
 Operations live under `paths`. This is the biggest one, `PATCH /v1/tasks/{taskId}`, which uses optimistic concurrency, merge patch and problem details together.
 
-**File: `code/openapi.yaml` (path item for tasks, abridged to the update operation)**
+**File: `code/openapi.yaml` (path item for tasks, abridged to the update operation; the path item starts at line 483, the `patch:` key at line 508)**
 ```yaml
   /v1/tasks/{taskId}:
     parameters:
@@ -177,7 +177,7 @@ Operations live under `paths`. This is the biggest one, `PATCH /v1/tasks/{taskId
 R-09 and R-12 in the TDD (problem details and optimistic concurrency) are exactly these lines.
 
 ### Step 4. Read the reusable pieces
-Everything marked `$ref` is defined once in `components`. These three show the pattern.
+Everything marked `$ref` is defined once in `components` (the section starts at line 725 of `code/openapi.yaml`: `parameters` at 734, `headers` at 792, `responses` at 817, `schemas` at 918). These three show the pattern; search the file for `    IfMatch:` (line 777), `    ETag:` (line 793) and `    PreconditionFailed:` (line 872).
 
 **File: `code/openapi.yaml` (parameters, headers and one response from `components`)**
 ```yaml
@@ -213,7 +213,7 @@ Everything marked `$ref` is defined once in `components`. These three show the p
 `in: header` places the parameter in an HTTP header. The ETag is the row's `version` in quotes (`"3"`), so a backend needs no hashing. The example response is a real RFC 9457 body: `type` is a URI that names the problem, `title` is the same for every occurrence, `detail` explains this one, `instance` is the request path, `traceId` links to the server log. The domain `code101.example` is reserved for examples (RFC 2606) and never resolves.
 
 ### Step 5. Read the shared schemas
-Schemas describe JSON bodies. Three matter most.
+Schemas describe JSON bodies. Three matter most; find them under `components > schemas`: `    Problem:` (line 919), `    PageInfo:` (line 958) and `    TaskUpdate:` (line 1139).
 
 **File: `code/openapi.yaml` (schemas `Problem`, `PageInfo`, `TaskUpdate`)**
 ```yaml
@@ -380,14 +380,21 @@ Expected output:
 OpenAPI 3.1.1 valid: 27 operations, 33 schemas
 ```
 
-Break it on purpose to see the checker work. Make a copy named `broken.yaml`, change one `$ref: '#/components/schemas/TaskPage'` to `TaskPag`, and run `python scripts/check_openapi.py broken.yaml`:
+Break it on purpose to see the checker work (folder: `01-openapi-contract/code`, environment active). Copy the file, then edit the copy in an editor:
+
+**Terminal (PowerShell)**
+```powershell
+Copy-Item openapi.yaml broken.yaml
+```
+On macOS and Linux: `cp openapi.yaml broken.yaml`. In `broken.yaml` change the first `$ref: '#/components/schemas/TaskPage'` to `$ref: '#/components/schemas/TaskPag'` (search for `TaskPage`), save, and run `python scripts/check_openapi.py broken.yaml`:
 ```text
 INVALID: PointerToNowhere: '/components/schemas/TaskPag' does not exist
 ```
-Delete the line `x-access: public` from `/health` in a copy and the script reports:
+Run the original again with `python scripts/check_openapi.py` (it prints the `valid` line). Then in `broken.yaml` undo the typo, delete the line `x-access: public` under `/health` and run it again; the script reports:
 ```text
 GET /health: missing x-access
 ```
+Delete `broken.yaml` when you are done.
 
 ## How it works
 - **Contract first.** The file is the single source of truth. Backends are checked against it (phase 4), clients are generated from it, and the TDD tables are derived from it. Code-first (generate the file from backend code) gives four different files; contract-first gives one.
@@ -396,7 +403,13 @@ GET /health: missing x-access
 - **Terms.** *Operation*: one method on one path. *Schema*: the shape of a JSON body. *`$ref`*: a pointer to a shared definition. *Problem details*: the standard JSON error body. *ETag*: a version label of one resource.
 
 ## Try it
-Starter: `exercise/starter/count_by_tag.py`. Copy it next to the code folder, with the virtual environment active, finish the four TODOs, and print how many operations each tag has, in tag order. Run `python count_by_tag.py ../code/openapi.yaml` (adjust the path to where you copied it).
+Starter: `exercise/starter/count_by_tag.py` (it sits next to `code`; open it in an editor and read its four `TODO` comments). Finish the four TODOs so it prints how many operations each tag has, in tag order. Run it with the virtual environment still active (prompt starts with `(.venv)`):
+
+**Terminal (PowerShell; folder: `01-openapi-contract/exercise/starter`)**
+```powershell
+python count_by_tag.py ../../code/openapi.yaml
+```
+On macOS and Linux use `python3`. If the `import yaml` line fails with `ModuleNotFoundError: No module named 'yaml'`, the virtual environment of Step 1 is not active in this terminal: activate it with `..\..\code\.venv\Scripts\Activate.ps1` (macOS and Linux: `source ../../code/.venv/bin/activate`) and run the command again. Compare your output with the solution below.
 
 <details><summary>Solution</summary>
 
@@ -450,6 +463,7 @@ The dictionary comprehension starts every declared tag at 0, so a tag without op
 | `GET /health: missing x-access` | An operation lacks the `x-access` line. | Add `x-access:` with one of the documented values. |
 | YAML error about indentation or a tab | YAML uses spaces only, two per level. | Replace tabs with spaces and keep the nesting shown above. |
 | `python` is not found on Windows | Python is not installed or this terminal predates the install. | Install Python, close the terminal, open a new one. |
+| `Activate.ps1 cannot be loaded because running scripts is disabled on this system` | PowerShell's execution policy blocks the activation script. | `Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned`, answer `Y`, activate again. |
 
 ## Best practice
 Treat the API description as the source of truth and validate it on every change, so clients and servers cannot drift apart. Source: [OpenAPI Specification v3.1.1](https://spec.openapis.org/oas/v3.1.1.html) and the [OpenAPI best practices](https://learn.openapis.org/best-practices.html).

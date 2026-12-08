@@ -1,6 +1,6 @@
 # Backend modular monolith, phase 1: Skeleton
 
-The solution at the end of chapter 1: ten projects (SharedKernel, BuildingBlocks, one contracts project and one module project per module, Host, architecture tests), seven architecture tests that enforce the module rules, `/health` and problem documents for every failure. No database and no sign-in yet. Status: **written (not run)**.
+The solution at the end of chapter 1: ten projects (SharedKernel, BuildingBlocks, one contracts project and one module project per module, Host, architecture tests), seven architecture tests that enforce the module rules, `/health` and problem documents for every failure. No database and no sign-in yet.
 
 | Folder | Chapter | Outcome |
 |--------|---------|---------|
@@ -8,7 +8,7 @@ The solution at the end of chapter 1: ten projects (SharedKernel, BuildingBlocks
 
 ## Prerequisites and extraction
 - .NET SDK 11.0.100 or newer 11.0.x (`dotnet --version`). Docker is not needed in this phase.
-- Extract `backend-monolith-phase-1-skeleton.zip` (Windows: right-click, Extract All; macOS: double-click; Linux: `unzip backend-monolith-phase-1-skeleton.zip`) and open `01-skeleton-and-modules/code`.
+- Extract `packs/backend-monolith.zip` once (Windows: right-click, Extract All; macOS: double-click; Linux: `unzip backend-monolith.zip`). This pack is the folder `backend-monolith/phase-1-skeleton/` inside it (or the same folder in the repository). Open `01-skeleton-and-modules/code`.
 - Host port 8000 must be free.
 
 ## Run
@@ -25,6 +25,3 @@ In a second terminal: `curl.exe -s http://127.0.0.1:8000/health` (macOS and Linu
 
 ## Safety and cleanup
 Nothing is created outside the folder. Delete the `bin` and `obj` folders to remove build output.
-
-## For maintainers
-`verify.json` builds, runs the architecture tests, starts the Host on port 8000 under the `tasksteams` lock, calls it with `curl` and runs the exercise solution. Not yet run.

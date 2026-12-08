@@ -8,14 +8,13 @@ title: MVVM and clean layers
 time: 75-90 min
 prerequisites: [101-05, 101-09, 101-11]
 versions: { android-gradle-plugin: "9.5.1", kotlin: "2.4.21", gradle: "9.6.0", compose-bom: "2026.11.01", lifecycle: "2.11.1", navigation-compose: "2.10.2", compileSdk: "37", minSdk: "26" }
-verified: not yet run
+verified: 2026-12-07 on Windows 11, Gradle 9.6.0, JDK 25
 source: source/kotlin/201-hero-to-super-hero/phase-1-architecture/01-mvvm-and-clean-layers/
 assets: []
 ---
 
 # 01. MVVM and clean layers
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -29,10 +28,10 @@ By the end of this lesson you will be able to:
 2. In 101 lesson 11, what did the repository hide from the ViewModel? <details><summary>Answer</summary>Where data comes from: Room, DataStore or the network.</details>
 
 ## Why it matters
-A restaurant works because roles are separate: the dining room (what the guest sees), the recipes and menu (what the restaurant promises) and the kitchen supply chain (where the food comes from). If the waiter cooked and bought the food, every change would break something else. In 101 your task app already had these roles in embryo. This lesson names them, separates them in packages, and states one rule that keeps them separate. The capstone `capstones/mobile-kotlin` is built exactly this way (TDD section 4 and 8), so every package here has the same name there.
+A restaurant works because roles are separate: the dining room (what the guest sees), the recipes and menu (what the restaurant promises) and the kitchen supply chain (where the food comes from). If the waiter cooked and bought the food, every change would break something else. In 101 your task app already had these roles in embryo. This lesson names them, separates them in packages, and states one rule that keeps them separate.
 
 ## What you will build
-**Tasks Mini**, a thin slice of the capstone: Teams, then Projects of a team, then Tasks of a project with an "add task" field, all from an in-memory fake. The slice is the base for lessons 02 to 10; the fake is replaced by the real platform API from lesson 04 on.
+**Tasks Mini**, a small version of the Tasks and Teams client: Teams, then Projects of a team, then Tasks of a project with an "add task" field, all from an in-memory fake. The slice is the base for lessons 02 to 10; the fake is replaced by the real platform API from lesson 04 on.
 
 ```mermaid
 flowchart LR
@@ -56,19 +55,35 @@ flowchart LR
 The dependency rule is `ui -> domain <- data`: `ui` and `data` both know `domain`, but `domain` knows neither, and `ui` never imports `data`.
 
 ## Before you start
-- Android Studio, the Android 37 platform and an emulator, as in 101 lesson 05. The 101 lessons on Compose, ViewModel and Room are assumed.
-- Time: about 75 to 90 minutes.
+- Prerequisite lessons: Kotlin 101 lessons 05 (first Compose app), 09 (ViewModel and StateFlow) and 11 (saving data).
+- Time: about 75 to 90 minutes. Memory: 16 GB RAM recommended (`gradle.properties` below gives Gradle 3 GB).
+- Folder you work in: `code101/tasks-mini` inside your Documents folder (created in Step 1). Lessons 02 to 10 keep editing this same folder.
 - Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
   course repository https://github.com/Uee03/Code101 under `source/kotlin/201-hero-to-super-hero/phase-1-architecture/01-mvvm-and-clean-layers/` (on that page choose **Code, Download ZIP**, or run
   `git clone https://github.com/Uee03/Code101.git`).
-- Naming: the project is called `TasksMini`, the Kotlin package `com.code101.tasks` (the capstone's package) and the application id `com.code101.tasks.lab`. Android identifies an installed app by its application id, so this id differs from the capstone's `com.code101.tasks.kotlin` and both can be installed. From lesson 06 both claim the same sign-in redirect scheme; install one at a time then.
+- Naming: the project is called `TasksMini`, the Kotlin package `com.code101.tasks` (the package the redirect scheme in lesson 06 is built from) and the application id `com.code101.tasks.lab`. Android identifies an installed app by its application id, so this id differs from the Flutter capstone's `com.code101.tasks.flutter` and both can be installed. From lesson 06 both claim the same sign-in redirect scheme; install one at a time then.
+
+### What to install
+Nothing new: everything comes from Kotlin 101 lesson 01. Install steps per operating system, download URLs and check commands are in [Kotlin 101 lesson 01, Steps 1 to 5](../../101-zero-to-hero/phase-1-kotlin-basics/01-install-and-first-program.md). If you finished 101, check this table and continue.
+
+| Tool | Version this level uses | Why you need it | Check (expected result) |
+|---|---|---|---|
+| JDK | 17 or newer | Runs Gradle when you type `gradlew` in a terminal | New terminal: `java -version`; the first line starts with `openjdk version "17.` (or a newer number) |
+| Android Studio | current stable; it must be new enough for Android Gradle Plugin 9.5.1 | Editor, build and emulator control | **Help > About** shows a version; if sync later says Studio is too old, use **Help > Check for Updates** (macOS: **Android Studio > Check for Updates**) |
+| Android SDK Platform 37 (the file below asks for 37.2), Build-Tools 36.0.0 or newer, Platform-Tools, Emulator | as listed | Build and run the app, and `adb` | **Tools > SDK Manager**: the entries are ticked as installed |
+| An emulator (AVD, API 26 or higher) or a USB phone | as in 101 lesson 05, Step 8 | Runs the app | **View > Tool Windows > Device Manager** lists a device |
+| Gradle 9.6.0, Kotlin 2.4.21, Android Gradle Plugin 9.5.1, Compose BOM 2026.11.01 | named in the files below | Downloaded by Gradle on the first sync; you install none of them by hand | n/a |
 
 New words: MVVM, layer, dependency rule, domain model, repository interface, `UiState`, generic, type-safe route, use case, module.
 
 ## Steps
 
 ### Step 1. Create the project folder and the Gradle files
-Create `Documents/code101/tasks-mini` and open it in Android Studio (**File > Open**, **Trust Project**). Create these files (right-click, **New > File**; slashes create folders). The project is a normal Android app as in 101 lesson 05; differences are explained.
+1. Create the folder. Windows (PowerShell): `New-Item -ItemType Directory -Force -Path (Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'code101\tasks-mini')`. macOS and Linux (Terminal): `mkdir -p ~/Documents/code101/tasks-mini`. Expected result: an empty folder `tasks-mini` (on Windows its full name looks like `C:\Users\<you>\Documents\code101\tasks-mini`).
+2. In Android Studio choose **File > Open**, select `tasks-mini`, press **OK** and choose **Trust Project**. If Studio asks whether to open it in this window or a new one, either works. In the Project panel choose the **Project** view in the drop-down (not **Android**), so you see real folders. Expected result: an empty `tasks-mini` in the panel.
+3. Create each file below: right-click the folder where it belongs in the Project panel, choose **New > File** and type the path shown after the folder (slashes create missing folders; if Studio refuses, create the folder first with **New > Directory**). Paste the content, and save with **Ctrl+S** (macOS **Cmd+S**).
+
+The project is a normal Android app as in 101 lesson 05; differences are explained. Do **not** press Sync yet: Step 10 syncs once, after all files exist.
 
 **File: `settings.gradle.kts`**
 ```kotlin
@@ -122,7 +137,7 @@ zipStoreBase=GRADLE_USER_HOME
 zipStorePath=wrapper/dists
 distributionSha256Sum=bbaeb2fef8710818cf0e261201dab964c572f92b942812df0c3620d62a529a01
 ```
-`distributionSha256Sum` is new compared with 101: Gradle checks that the downloaded distribution has exactly this SHA-256 fingerprint. If a download were tampered with, the build would stop (supply-chain protection). The value is the fingerprint Gradle publishes for 9.6.0. Android Studio still creates `gradlew`, `gradlew.bat` and the wrapper jar for you; do not copy them from anywhere.
+`distributionSha256Sum` is new compared with 101: Gradle checks that the downloaded distribution has exactly this SHA-256 fingerprint. If a download were tampered with, the build would stop (supply-chain protection). The value is the fingerprint Gradle publishes for 9.6.0. The files `gradlew`, `gradlew.bat` and `gradle/wrapper/gradle-wrapper.jar` are not typed: Step 10 generates them with Gradle's `wrapper` task.
 
 **File: `.gitignore`**
 ```text
@@ -167,7 +182,7 @@ android-application = { id = "com.android.application", version.ref = "agp" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
 ```
-These are the capstone's pins (see its VERSIONS.md); later lessons add libraries to this file when they need them.
+These are the pins of the whole Kotlin track (listed in the track's `README.md`); later lessons add libraries to this file when they need them.
 
 **File: `app/build.gradle.kts`**
 ```kotlin
@@ -179,7 +194,7 @@ plugins {
 
 android {
     namespace = "com.code101.tasks"
-    compileSdk { version = release(37) }
+    compileSdk { version = release(37) { minorApiLevel = 2 } }
 
     defaultConfig {
         applicationId = "com.code101.tasks.lab"
@@ -219,9 +234,10 @@ dependencies {
     debugImplementation(libs.compose.ui.tooling)
 }
 ```
-The capstone writes `release(37) { minorApiLevel = 2 }` because its author had platform 37.2 installed; use `release(37)` with whatever Android 37 platform your SDK Manager shows.
+The file above writes `release(37) { minorApiLevel = 2 }` because the author had platform 37.2 installed. Step 10 says what to do when your SDK Manager lists a different 37.x.
 
 ### Step 2. Manifest and strings
+Create the folder `app/src/main/res/values` (right-click `app` > **New > Directory**, type `src/main/res/values`), then the two files below.
 **File: `app/src/main/AndroidManifest.xml`**
 ```xml
 <?xml version="1.0" encoding="utf-8"?>
@@ -242,7 +258,7 @@ The capstone writes `release(37) { minorApiLevel = 2 }` because its author had p
     </application>
 </manifest>
 ```
-`allowBackup="false"` is a security default from the capstone (M-06 and the design's STORAGE row): app data is not copied to cloud backups.
+`allowBackup="false"` is a security default: app data is not copied to cloud backups.
 
 **File: `app/src/main/res/values/strings.xml`**
 ```xml
@@ -266,7 +282,7 @@ The capstone writes `release(37) { minorApiLevel = 2 }` because its author had p
     <string name="status_cancelled">Cancelled</string>
 </resources>
 ```
-Every user-visible text lives here (capstone requirement M-23: no string literals in `ui/` files).
+Every user-visible text lives here (the rule of this track: no string literals in `ui/` files).
 
 ### Step 3. The domain layer: plain Kotlin
 Create the folders `app/src/main/kotlin/com/code101/tasks/domain/model` and `.../domain/repository`.
@@ -1008,17 +1024,26 @@ fun AppGraph() {
     }
 }
 ```
-This is the only place that knows both the ViewModels and the repository instance. Predict before you run: the Mobile Team has one project, "Tasks app". How many tasks will you see inside it, and what do you expect to see for about 300 ms after you open each screen?
+This is the only place that knows both the ViewModels and the repository instance.
+
+### Step 10. Sync, install the SDK platform if asked, generate the wrapper
+1. Click **Sync Now** in the banner at the top of the editor (or the elephant icon in the toolbar, **Sync Project with Gradle Files**). The first sync downloads Gradle 9.6.0, the Android plugin and the libraries: expect several minutes. Watch **View > Tool Windows > Build**. Expected result: it ends without red errors.
+2. If the Build window says that an SDK platform is missing (typical wording: `failed to find Platform SDK with path: platforms;android-37`), click the link it offers, or follow 101 lesson 05 Step 7 item 2: **Settings > Languages & Frameworks > Android SDK > SDK Platforms**, tick **Android SDK Platform 37.2** (use **Show Package Details**), press **Apply**. If the highest 37.x that your SDK Manager lists is lower than 37.2, change `minorApiLevel = 2` in `app/build.gradle.kts` to that number and sync again.
+3. Generate the wrapper files as in 101 lesson 01 Step 10: **View > Tool Windows > Gradle**, expand `TasksMini` > **Tasks** > **build setup**, double-click **wrapper** (if there is no **Tasks** node, press **Execute Gradle Task**, type `wrapper` and press **Enter**). Expected result: `gradlew`, `gradlew.bat` and `gradle/wrapper/gradle-wrapper.jar` appear in the Project panel, and `gradle-wrapper.properties` still names `gradle-9.6.0-bin.zip`.
+4. Make sure an emulator exists: **View > Tool Windows > Device Manager** must list one device (create one as in 101 lesson 05 Step 8 if the list is empty).
 
 ## Run it
-Sync Gradle, choose an emulator and press **Run**.
+Predict before you run: the Mobile Team has one project, "Tasks app". How many tasks will you see inside it, and what do you expect to see for about 300 ms after you open each screen?
 
-Expected result (described, not yet seen): a **Teams** screen with "Platform Team" (4 members) and "Mobile Team" (3 members), after a short spinner. Tap **Mobile Team**: **Projects** shows "Tasks app" (key MOB). Tap it: **Tasks** shows "Draw the login screen" (To do) and "Wire the Retrofit client" (In progress). Type a title and press **Add**: the list reloads with the new task as "To do". The system Back gesture or the **Back** button goes up one level.
+1. In the toolbar choose your emulator in the device drop-down (next to **app**).
+2. Press the green **Run** triangle. The first build takes a few minutes; the emulator starts if it is not running, installs the app and opens it.
+
+Expected result (derived from the code): a **Teams** screen with "Platform Team" (4 members) and "Mobile Team" (3 members), after a short spinner. Tap **Mobile Team**: **Projects** shows "Tasks app" (key MOB). Tap it: **Tasks** shows "Draw the login screen" (To do) and "Wire the Retrofit client" (In progress). Type a title and press **Add**: the list reloads with the new task as "To do". The system Back gesture or the **Back** button goes up one level.
 
 ### Optional: check the build from a terminal
-Android Studio creates the Gradle wrapper with the project. To build the debug app without running it, open a terminal in the project root. Windows: `gradlew.bat assembleDebug --console=plain`; macOS and Linux: `./gradlew assembleDebug --console=plain`.
+In the Studio Terminal (**View > Tool Windows > Terminal**, it opens in the project root), run: Windows (PowerShell) `.\gradlew.bat assembleDebug --console=plain`; macOS and Linux `./gradlew assembleDebug --console=plain`. The same check works in lessons 02 to 10.
 
-Expected output (typical; not yet run), the end of it:
+Expected output (typical), the end of it:
 ```text
 > Task :app:assembleDebug
 
@@ -1031,7 +1056,7 @@ The time and the number of tasks differ on your machine; the last lines must say
 
 **The dependency rule.** `ui` imports `domain`; `data` imports `domain`; `domain` imports nothing of Android. Check your imports: no file in `ui/` mentions `data.repository`. Only `TasksApplication` (and, from lesson 02, the DI module) knows the concrete class. The payoff: you can swap the fake for the network, then for a database, without touching a single screen or ViewModel; and the domain can be understood without knowing Android. The official architecture guide (see Best practice) recommends this separation, with the domain layer *optional* for small apps.
 
-**One module, packages for layers.** We keep one Gradle module and enforce the layers by package names (capstone TDD section 4). Splitting into modules per layer would enforce the rule at compile time but costs build complexity; that is the 301 topic.
+**One module, packages for layers.** We keep one Gradle module and enforce the layers by package names. Splitting into modules per layer would enforce the rule at compile time but costs build complexity; it is outside this track.
 
 **Generic `UiState` and the shared composable.** Instead of three copies of "if loading … else if error …", `UiState<T>` and `UiStateContent` appear once. A `sealed` hierarchy means `when` must handle all three states. Misconception: a boolean `isLoading` plus a nullable `error` would be simpler. It allows impossible combinations (loading *and* error); the sealed type allows exactly three valid states.
 
@@ -1047,11 +1072,11 @@ The time and the number of tasks differ on your machine; the last lines must say
 |---|---|---|---|
 | State holder | ViewModel + `StateFlow` | `LiveData`; Compose `mutableStateOf` inside the ViewModel | Flows compose with Room and Retrofit later and are plain Kotlin; `mutableStateOf` ties the ViewModel to Compose |
 | Architecture style | MVVM, unidirectional data flow | MVI with one reducer | MVVM is what the official guide teaches; MVI adds ceremony that this app does not need |
-| Use cases | None yet | A class per action ("GetTeams", "AddTask") | A use case earns its place only when logic merges repositories or is reused (capstone: `SyncAllUseCase`); a class that only forwards one call is noise |
-| Modules | One | One per layer | Simplicity; modularisation is a 301 topic |
+| Use cases | None yet | A class per action ("GetTeams", "AddTask") | A use case earns its place only when logic merges repositories or is reused (for example a "sync everything" use case that drives several repositories); a class that only forwards one call is noise |
+| Modules | One | One per layer | Simplicity; modularisation is outside this track |
 | Fake data | In-memory repository | Hard-coded lists in ViewModels | The interface boundary is the point; the fake can be swapped for the real thing |
 
-**Where this reappears.** The capstone's chapter 01 (setup) and 03 (screens and state) use exactly these packages and the same `UiState` idea; read `capstones/mobile-kotlin/tutorials/phase-1-setup/01-setup.md` after lesson 04.
+**Where to go next.** Lesson 02 wires this same app with Hilt. The Flutter capstone (`capstones/mobile-flutter/tutorials/phase-3-screens/03-screens.md`) builds the same screens with the same `UiState` idea in another stack.
 
 ## Try it
 1. **Guided:** create `domain/model/TaskStats.kt` from the starter and write the body: count the tasks that are neither `done` nor `cancelled`. It is plain Kotlin, so no Android is needed.
@@ -1065,8 +1090,8 @@ import com.code101.tasks.domain.model.TaskItem
 // TODO: return how many tasks are still open: every status except "done" and "cancelled"
 fun List<TaskItem>.openCount(): Int = 0
 ```
-Expected: for the Tasks app project, `listOf(todo, in_progress).openCount()` is `2`.
-2. **Change:** show the count above the list in `TasksScreen`, using the string `open_count` that already exists (`stringResource(R.string.open_count, tasks.openCount())`).
+Expected: the file compiles (Build > Make Project). The visible check is item 2: the two sample tasks of "Tasks app" are `todo` and `in_progress`, so the count is `2`.
+2. **Change:** show the count above the list. In `TasksScreen.kt` (a) add the import `import com.code101.tasks.domain.model.openCount` next to the other `com.code101.tasks.domain.model` import; (b) inside the lambda `{ tasks ->`, in the `else {` branch, insert this line directly above `LazyColumn(`: `Text(text = stringResource(R.string.open_count, tasks.openCount()))` (the string `open_count` already exists in `strings.xml`). Run the app: open Mobile Team, then "Tasks app"; expected: the line **2 open** above the two tasks. Add a task: it becomes **3 open**.
 3. **Stretch (optional):** write down which layer should own "a task counts as open unless it is done or cancelled", and why that is not a ViewModel decision. Would you make it a use case? Defend your answer in three sentences.
 
 <details><summary>Solution</summary>
@@ -1096,13 +1121,15 @@ An extension function in the domain is enough: it is a business rule, pure and r
 | `ClassCastException` for `TasksApplication` at start (typical) | `android:name=".TasksApplication"` missing in the manifest | Add it to `<application>` |
 | The spinner never stops | The coroutine threw a non-`IOException` | The fake never throws; if you edited it, catch the right exception |
 | A new task shows after the reload but disappears on restart | The fake is in memory | Expected; persistence arrives in lesson 07 |
+| `The term 'gradlew.bat' is not recognized` (Windows) or `./gradlew: No such file` (typical) | The wrapper was not generated yet, or the terminal is not in the project root | Do Step 10 item 3; use the Studio Terminal, which starts in the project root |
+| Sync fails with `failed to find Platform SDK with path: platforms;android-37` (typical) | The SDK platform is missing | Step 10 item 2 |
 
 ## Best practice
 Separate the UI, optional domain and data layers; expose state from ViewModels and depend on repository interfaces. Source: Guide to app architecture https://developer.android.com/topic/architecture and Architecture recommendations https://developer.android.com/topic/architecture/recommendations
 
 ## Going further
-- Android's modularisation guide (for the 301 level): https://developer.android.com/topic/modularization
-- Capstone TDD, sections 4 and 8: `capstones/mobile-kotlin/TDD.md`.
+- Android's modularisation guide (optional reading): https://developer.android.com/topic/modularization
+- The platform contract this app talks to from lesson 04 on: `capstones/platform/README.md`.
 
 ## Summary
 - You explained MVVM and the three layers and the dependency rule.

@@ -8,14 +8,13 @@ title: Dependency injection with Hilt
 time: 60-75 min
 prerequisites: [201-01]
 versions: { hilt: "2.60.1", androidx-hilt: "1.4.0", ksp: "2.3.14", kotlin: "2.4.21", agp: "9.5.1" }
-verified: not yet run
+verified: 2026-12-07 on Windows 11, Gradle 9.6.0, JDK 25
 source: source/kotlin/201-hero-to-super-hero/phase-1-architecture/02-dependency-injection-hilt/
 assets: []
 ---
 
 # 02. Dependency injection with Hilt
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -29,30 +28,24 @@ By the end of this lesson you will be able to:
 2. What is the dependency rule? <details><summary>Answer</summary>`ui -> domain <- data`; ui never imports data.</details>
 
 ## Why it matters
-Your three ViewModels each need a repository, and two need an id. In lesson 01 you wrote a factory per ViewModel and a hand-built object in the `Application`. That works for three classes; for thirty it is a chore that is easy to get wrong. **Dependency injection** (DI) means a class does not build the things it needs; it *asks* for them in its constructor and someone else supplies them. **Hilt** is Google's DI library for Android; it checks the whole graph while compiling and ships the ViewModel, WorkManager and Navigation integrations that the capstone uses.
+Your three ViewModels each need a repository, and two need an id. In lesson 01 you wrote a factory per ViewModel and a hand-built object in the `Application`. That works for three classes; for thirty it is a chore that is easy to get wrong. **Dependency injection** (DI) means a class does not build the things it needs; it *asks* for them in its constructor and someone else supplies them. **Hilt** is Google's DI library for Android; it checks the whole graph while compiling and ships the ViewModel, WorkManager and Navigation integrations that the later lessons use.
 
 ## What you will build
 The same Tasks Mini app, with no behaviour change, but wired by Hilt:
 
-```mermaid
-flowchart LR
-    APP["@HiltAndroidApp<br/>TasksApplication"] --> SC["SingletonComponent<br/>(lives as long as the app)"]
-    SC -->|"@Binds @Singleton"| REPO["TasksRepository<br/>= FakeTasksRepository"]
-    ACT["@AndroidEntryPoint<br/>MainActivity"] --> VMC["ViewModelComponent"]
-    VMC --> TVM["TeamsViewModel"]
-    VMC --> PVM["ProjectsViewModel<br/>(SavedStateHandle)"]
-    VMC --> KVM["TasksViewModel<br/>(SavedStateHandle)"]
-    TVM --> REPO
-    PVM --> REPO
-    KVM --> REPO
-```
+**Diagram 1: the Hilt graph of Tasks Mini.** Open [diagrams/201-02-hilt-graph.drawio](../../diagrams/201-02-hilt-graph.drawio) (VS Code extension "Draw.io Integration", id `hediet.vscode-drawio`, or drag the file onto https://app.diagrams.net).
+
+How to read it:
+- Blue boxes are the two Android entry points: `TasksApplication` (`@HiltAndroidApp`) and `MainActivity` (`@AndroidEntryPoint`).
+- Yellow boxes are Hilt containers: `SingletonComponent` lives as long as the app and holds the one `TasksRepository` (`@Binds @Singleton`, bound to `FakeTasksRepository`); `ViewModelComponent` creates one ViewModel per back-stack entry when a screen calls `hiltViewModel()`.
+- Grey boxes are the three ViewModels (`ProjectsViewModel` and `TasksViewModel` also read their route id from a `SavedStateHandle`); green is the repository they all receive ("injects").
 
 ## Before you start
-- The project from lesson 01.
+- Prerequisite lesson: 201-01 (you finished it and the app runs).
+- No new tools: the JDK, Android Studio, SDK platform and emulator are those of [lesson 01, "What to install"](01-mvvm-and-clean-layers.md#what-to-install).
+- Folder you work in: the same `code101/tasks-mini` folder. In Android Studio use **File > Open** and select it if it is not open. You edit the lesson 01 files in place.
 - Time: about 60 to 75 minutes.
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
-  course repository https://github.com/Uee03/Code101 under `source/kotlin/201-hero-to-super-hero/phase-1-architecture/02-dependency-injection-hilt/` (on that page choose **Code, Download ZIP**, or run
-  `git clone https://github.com/Uee03/Code101.git`).
+- Source pack (optional): `source/kotlin/201-hero-to-super-hero/phase-1-architecture/02-dependency-injection-hilt/` in https://github.com/Uee03/Code101 (**Code, Download ZIP**). Every file is shown in full below.
 
 Files that stay **exactly as in lesson 01**: `settings.gradle.kts`, `gradle.properties`, `gradle/wrapper/gradle-wrapper.properties`, `.gitignore`, the manifest, `strings.xml`, `Theme.kt`, `domain/model/Models.kt`, `domain/repository/TasksRepository.kt`, `UiState.kt`, `Components.kt`, `Routes.kt`, `TeamsScreen.kt`, `ProjectsScreen.kt` and `TasksScreen.kt`. Changed: `build.gradle.kts` (root), `libs.versions.toml`, `app/build.gradle.kts`, `TasksApplication.kt`, `MainActivity.kt`, `FakeTasksRepository.kt`, the three ViewModels and `AppGraph.kt`. New: `di/RepositoryModule.kt`.
 
@@ -62,6 +55,8 @@ New words: dependency, injection, graph, component, scope, `@Inject`, `@Module`,
 
 ### Step 1. Add Hilt and KSP
 Hilt generates code at build time. It does that through **KSP** (Kotlin Symbol Processing), which reads your annotations.
+
+For every file below that already exists, open it in Studio, select all (**Ctrl+A**; macOS **Cmd+A**), paste the new content over it and save. Create the new folder `app/src/main/kotlin/com/code101/tasks/di` when Step 3 asks for it (right-click `tasks` > **New > Directory**, type `di`).
 
 **File: `build.gradle.kts`**
 ```kotlin
@@ -111,7 +106,7 @@ kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", versi
 ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
 hilt = { id = "com.google.dagger.hilt.android", version.ref = "hilt" }
 ```
-The capstone notes (TDD section 4, from the AGP 9 migration notes) that AGP 9 needs Hilt 2.59.2 or newer and KSP 2.3.6 or newer; the pins above satisfy both. `hilt-viewmodel` is the AndroidX Hilt artifact `hilt-lifecycle-viewmodel-compose`, which provides `hiltViewModel()` for Compose.
+The AGP 9 migration notes say that AGP 9 needs Hilt 2.59.2 or newer and KSP 2.3.6 or newer; the pins above satisfy both. `hilt-viewmodel` is the AndroidX Hilt artifact `hilt-lifecycle-viewmodel-compose`, which provides `hiltViewModel()` for Compose.
 
 **File: `app/build.gradle.kts`**
 ```kotlin
@@ -125,7 +120,7 @@ plugins {
 
 android {
     namespace = "com.code101.tasks"
-    compileSdk { version = release(37) }
+    compileSdk { version = release(37) { minorApiLevel = 2 } }
 
     defaultConfig {
         applicationId = "com.code101.tasks.lab"
@@ -168,7 +163,7 @@ dependencies {
     debugImplementation(libs.compose.ui.tooling)
 }
 ```
-New: two plugins and three dependency lines (`hilt.android`, `hilt.viewmodel`, and the `ksp(hilt.compiler)` that runs Hilt's code generator). Sync Gradle.
+New: two plugins and three dependency lines (`hilt.android`, `hilt.viewmodel`, and the `ksp(hilt.compiler)` that runs Hilt's code generator). Press **Sync Now** (banner at the top of the editor, or the elephant icon). Expected result: the sync ends without red errors; it downloads Hilt and KSP the first time, so allow a few minutes. (Building the app would fail until Step 5 is done; that is expected.)
 
 ### Step 2. The application and the activity become entry points
 **File: `app/src/main/kotlin/com/code101/tasks/TasksApplication.kt`**
@@ -501,14 +496,16 @@ fun AppGraph() {
 Predict before you run: add a task in "Tasks app", go back twice and open it again. Is the task still there? Would it still be there if `@Singleton` were removed from `@Binds`?
 
 ## Run it
-Sync and run.
+1. Press **Sync Now** if a banner is showing (otherwise the sync of Step 1 is enough).
+2. Choose your emulator in the toolbar's device drop-down (next to **app**) and press the green **Run** triangle. The first build with KSP is slower than lesson 01; expected: the app opens.
+3. Open **Mobile Team** > **Tasks app**, type `Hilt test` in the field and press **Add**. Press **Back** twice (the on-screen **Back** button or the system gesture), then open **Mobile Team** > **Tasks app** again.
 
-Expected result (described, not yet seen): identical to lesson 01. Also the new task is still in the list after you leave and return, because every screen receives the same singleton repository. Without `@Singleton` each new ViewModel would get a fresh fake and the task would disappear.
+Expected result (derived from the code): the screens look exactly like lesson 01. The task `Hilt test` is still in the list after you leave and return, because every screen receives the same singleton repository. Without `@Singleton` each new ViewModel would get a fresh fake and the task would disappear.
 
 ### Optional: check the build from a terminal
-Android Studio creates the Gradle wrapper with the project. To build the debug app without running it, open a terminal in the project root. Windows: `gradlew.bat assembleDebug --console=plain`; macOS and Linux: `./gradlew assembleDebug --console=plain`.
+In the Studio Terminal (project root): Windows (PowerShell) `.\gradlew.bat assembleDebug --console=plain`; macOS and Linux `./gradlew assembleDebug --console=plain`.
 
-Expected output (typical; not yet run), the end of it:
+Expected output (typical), the end of it:
 ```text
 > Task :app:assembleDebug
 
@@ -536,13 +533,13 @@ The time and the number of tasks differ on your machine; the last lines must say
 | Option | Verdict |
 |---|---|
 | Hand-written factories (lesson 01) | Fine for a few classes; repeated code and every new dependency touches many files |
-| Koin or another service locator | Simple setup, but missing bindings fail at run time and it is not what the capstone uses |
+| Koin or another service locator | Simple setup, but missing bindings fail at run time and it is not what this track uses |
 | Plain Dagger | Same engine as Hilt with far more set-up code |
 | Hilt | Standard Android components, ViewModel, WorkManager and Navigation support; compile-time checks; needs KSP and some annotations |
 
 **KSP, not kapt.** KSP is the faster, Kotlin-aware annotation processor. The older `kapt` is in maintenance mode, so new projects use `ksp(...)`.
 
-**Where this reappears.** The capstone has `di/NetworkModule`, `DatabaseModule`, `AuthModule`, `SyncModule` and `RepositoryModule`; you will write the first ones in lessons 04, 06, 07 and 08.
+**Where to go next.** The app grows one module per concern: `di/NetworkModule`, `DatabaseModule`, `AuthModule`, `SyncModule` and `RepositoryModule`; you will write the first ones in lessons 04, 06, 07 and 08.
 
 ## Try it
 1. **Guided:** the starter `TimeModule.kt` is an empty module. Add a function that provides one shared `java.time.Clock` (`Clock.systemUTC()`), annotated so that Hilt treats it as a provider and keeps a single instance.
@@ -563,9 +560,9 @@ object TimeModule {
     // (annotate it so that Hilt knows it is a provider and keeps a single instance)
 }
 ```
-Expected: the project still builds. `Clock` is a library type, which is why `@Provides` and not `@Binds`.
-2. **Change:** inject the `Clock` into `FakeTasksRepository` (`class FakeTasksRepository @Inject constructor(private val clock: Clock)`) and use `clock.millis()` in `addTask`. Why is this easier to change than calling `System.currentTimeMillis()` directly?
-3. **Stretch (optional):** make a second class `EmptyTasksRepository` that returns empty lists and change **only** `RepositoryModule`. Which files did you not have to touch?
+Expected: the project still builds (**Build > Make Project** ends with **BUILD SUCCESSFUL** in the Build window). `Clock` is a library type, which is why `@Provides` and not `@Binds`.
+2. **Change:** in `FakeTasksRepository.kt` change the class line to `class FakeTasksRepository @Inject constructor(private val clock: Clock)` (add `import java.time.Clock`) and, in `addTask`, change the new task's title argument from `title` to `"$title (${clock.millis()})"`. Run the app and add a task: the title now ends with a number of milliseconds. Why is this easier to change than calling `System.currentTimeMillis()` directly? Undo the title change afterwards (keep the injection if you like).
+3. **Stretch (optional):** make a second class `EmptyTasksRepository` (`@Inject constructor()`, implements `TasksRepository`, every function returns an empty list or throws `UnsupportedOperationException`) and in `RepositoryModule` change **only** the type in the `@Binds` function's parameter. Which files did you not have to touch?
 
 <details><summary>Solution</summary>
 
@@ -612,7 +609,6 @@ Prefer constructor injection, depend on interfaces, scope as narrowly as possibl
 
 ## Going further
 - Hilt and Jetpack integrations: https://developer.android.com/training/dependency-injection/hilt-jetpack
-- Capstone chapter 01 (`capstones/mobile-kotlin/tutorials/phase-1-setup/01-setup.md`) shows the finished module set.
 
 ## Summary
 - You explained dependencies, injection and the Hilt graph.

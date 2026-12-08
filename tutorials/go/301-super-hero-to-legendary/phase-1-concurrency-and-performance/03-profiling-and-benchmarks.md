@@ -7,15 +7,14 @@ lesson: 03
 title: "Profiling with pprof and benchmarks: measure first, then change one thing"
 time: 75 min
 prerequisites: [go-301.1.01, go-301.1.02]
-versions: { go: "1.26.0 or newer" }
-verified: not yet run
+versions: { go: "1.26.0 or newer", benchstat: "v0.0.0-20261117185222-4febdb082b2c" }
+verified: 2026-12-06 on Windows 11, Go 1.27.4 (run by the maintainer)
 source: source/go/301-super-hero-to-legendary/phase-1-concurrency-and-performance/03-profiling-and-benchmarks/
 assets: []
 ---
 
 # 03. Profiling with pprof and benchmarks: measure first, then change one thing
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -38,15 +37,29 @@ A doctor does not prescribe after one glance at the patient: she measures temper
 A module `l03` with a package `wordfreq` that counts words in two ways (a naive one that recompiles a regular expression on every call, and a faster one), tests that prove both return the same result, two benchmarks, and a `main.go` that can write profiles to files or serve live pprof endpoints on localhost.
 
 ## Before you start
-- Lessons 01 and 02. Go 1.26.0 or newer.
-- `benchstat` (optional but used): `go install golang.org/x/perf/cmd/benchstat@latest`. This installs a tool, not a dependency of your module; pin a version in CI (see lesson 08, "supply chain").
-- Graphviz is **not** required: the pprof web UI and the `-top` and `-list` views work without it.
+- Lessons 01 and 02 done. Go 1.26.0 or newer ([setup in lesson 01](01-concurrency-patterns.md#setup-for-the-whole-301-level)), with the `go install` folder on your `PATH` (part 3 of that setup).
+- **Tool shipped with Go: `pprof`.** `go tool pprof` is part of the Go toolchain; there is nothing to install. Check: run `go tool pprof -h` in any folder; what you see is a usage text for pprof (a `go: no such tool "pprof"` message would mean a broken Go install: reinstall Go).
+- **New tool to install: `benchstat`**, which says whether a difference between two benchmark runs is larger than the noise. It is a program, not a dependency of your module. `golang.org/x/perf` has no release tags, so the exact version is a pseudo-version (a date and a commit); it was the latest on 2026-12-08. Run in any folder (the same command on Windows, macOS and Linux):
+
+  ```text
+  go install golang.org/x/perf/cmd/benchstat@v0.0.0-20261117185222-4febdb082b2c
+  ```
+  What you see: no output on success (the first run downloads modules, which can take a minute). Check that it is installed with the exact version:
+  ```powershell
+  go version -m "$(go env GOPATH)\bin\benchstat.exe"
+  ```
+  ```bash
+  go version -m "$(go env GOPATH)/bin/benchstat"
+  ```
+  What you see: a list of lines; one of them is `mod	golang.org/x/perf	v0.0.0-20261117185222-4febdb082b2c` (the separators are tabs). Then, **in a new terminal**, type `benchstat`: it prints a usage text instead of `not recognized` / `command not found`. If you get that error, your `PATH` lacks the folder printed by `go env GOPATH` plus `bin`: do part 3 of the lesson 01 setup. Pin a version in CI too (lesson 08, "supply chain").
+- Graphviz is **not** required: the pprof web UI's flame graph and the `-top` and `-list` views work without it. (Only the older **View > Graph** page in the web UI needs Graphviz: https://graphviz.org/download/.)
+- `curl` for the live-program step: macOS and Linux have `curl`; on Windows 10 and 11 use `curl.exe` (plain `curl` in Windows PowerShell 5.1 is an alias of `Invoke-WebRequest`). Check: `curl.exe --version` (Windows) or `curl --version` prints a version line.
 - Time: 75 minutes. Break after Step 4.
 - Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
   course repository https://github.com/Uee03/Code101 under `source/go/301-super-hero-to-legendary/phase-1-concurrency-and-performance/03-profiling-and-benchmarks/` (on that page choose **Code, Download ZIP**, or run
   `git clone https://github.com/Uee03/Code101.git`).
 - [How every lesson works](../../README.md#how-every-lesson-works) explains folders, saving and running.
-- No dependencies: no `go.sum`.
+- No module dependencies: no `go.sum`, and no `go mod tidy` is needed.
 
 ## Steps
 
@@ -312,7 +325,7 @@ Points to read carefully:
 ```text
 go run .
 ```
-Expected output (derived by reading the code; not yet run):
+Expected output (typical):
 ```text
 the 4
 did 2
@@ -330,12 +343,14 @@ Expected: `ok` followed by `example.com/code101/go301/l03/wordfreq` and a durati
 
 **Predict before you run the benchmarks.** Which of the two benchmarks will report more `allocs/op`, and which function in the standard library do you expect to dominate the naive one? Write it down.
 
-### Benchmarks
+### Step 5. Run the benchmarks
+In the `lesson03` folder:
+
 **File: terminal (not a saved file)**
 ```text
 go test -run '^$' -bench . -benchmem -count 10 ./wordfreq
 ```
-`-run '^$'` runs no tests (the pattern matches nothing) so only benchmarks run; `-bench .` selects all benchmarks; `-benchmem` prints allocation columns (we already call `ReportAllocs`); `-count 10` repeats each benchmark ten times so you can see the noise. The output has this shape, one line per run (numbers are yours; none are given here):
+`-run '^$'` runs no tests (the pattern matches nothing) so only benchmarks run; `-bench .` selects all benchmarks; `-benchmem` prints allocation columns (we already call `ReportAllocs`); `-count 10` repeats each benchmark ten times so you can see the noise. What you see after about half a minute: this shape, ten lines per benchmark (numbers are yours; none are given here):
 ```text
 goos: <your os>
 goarch: <your architecture>
@@ -346,25 +361,35 @@ BenchmarkCount-<GOMAXPROCS>        <iterations>   <ns> ns/op   <bytes> B/op   <a
 PASS
 ok  	example.com/code101/go301/l03/wordfreq	<seconds>s
 ```
-### Compare with benchstat
-A single run is an anecdote. Save the results of each variant and let `benchstat` say whether a difference is larger than the noise:
+Write the `ns/op` and `allocs/op` of both functions in the optimisation log table further down.
 
-**File: terminal (not a saved file)**
-```text
-go test -run '^$' -bench 'CountNaive' -benchmem -count 10 ./wordfreq > old.txt
-go test -run '^$' -bench 'Count$' -benchmem -count 10 ./wordfreq > new.txt
+### Step 6. Compare two runs with benchstat
+A single run is an anecdote. Save the results of each variant and let `benchstat` say whether a difference is larger than the noise. The same benchmark with the same code is the clean experiment, and the garbage collector's `GOGC` setting (how much the heap may grow before a collection; see "How it works") lets you change something without editing code. Run the benchmark twice, once with the default and once with `GOGC=400`:
+
+**File: terminal (not a saved file), Windows PowerShell**
+```powershell
+go test -run '^$' -bench 'Count$' -benchmem -count 10 ./wordfreq | Out-File -Encoding ascii old.txt
+$env:GOGC = "400"
+go test -run '^$' -bench 'Count$' -benchmem -count 10 ./wordfreq | Out-File -Encoding ascii new.txt
+Remove-Item Env:GOGC
 benchstat old.txt new.txt
 ```
-(The benchmark names differ, so `benchstat` shows them as separate rows; for a true before/after comparison keep the **same** benchmark name, change the code, and save `old.txt` before and `new.txt` after. This is the workflow to use on your own code.) `benchstat` prints the median of each metric with a confidence interval and a `p` value; a `~` means "no statistically significant difference".
+**File: terminal (not a saved file), macOS and Linux**
+```bash
+go test -run '^$' -bench 'Count$' -benchmem -count 10 ./wordfreq > old.txt
+GOGC=400 go test -run '^$' -bench 'Count$' -benchmem -count 10 ./wordfreq > new.txt
+benchstat old.txt new.txt
+```
+(`Out-File -Encoding ascii` matters: in Windows PowerShell 5.1 a plain `>` writes UTF-16, which `benchstat` cannot read.) What you see: a table with one row per metric (time, bytes and allocations per operation) and one column per file; on the right of each row either a percentage change with a `p` value, or `~`, which means "no statistically significant difference". Typical: `B/op` and `allocs/op` show `~` (the program allocates the same), time may or may not differ: read what **your** numbers say and write it in the log. This is the workflow for your own code: keep the benchmark name, change the code (or an environment variable), save `old.txt` before and `new.txt` after, and run `benchstat old.txt new.txt`. (If the two files hold benchmarks with different names, `benchstat` has nothing to compare and prints each one on its own row.)
 
-### Profile the benchmark
+### Step 7. Profile the benchmark
 **File: terminal (not a saved file)**
 ```text
 go test -run '^$' -bench CountNaive -cpuprofile cpu.out -memprofile mem.out ./wordfreq
 go tool pprof -top cpu.out
 go tool pprof -sample_index=alloc_space -top mem.out
 ```
-The profile flags work with a single package. `-top` prints the heaviest functions. Two columns matter: **flat** is the time spent in the function itself, **cum** (cumulative) includes everything it calls. A function with a small flat and a large cum is just a conduit; the one with a large flat is where the CPU is. For memory, `-sample_index` chooses `alloc_space` (bytes allocated in total), `alloc_objects` (number of allocations), `inuse_space` and `inuse_objects` (what is alive now, which is what you want for a leak). Expected: functions from `regexp` (for example compile and parse functions) should appear near the top for the naive version, because that is what the code does. If they do not, believe the profile, not this paragraph.
+What you see: the benchmark output, then two tables of functions. The profile flags work with a single package. `-top` prints the heaviest functions. Two columns matter: **flat** is the time spent in the function itself, **cum** (cumulative) includes everything it calls. A function with a small flat and a large cum is just a conduit; the one with a large flat is where the CPU is. For memory, `-sample_index` chooses `alloc_space` (bytes allocated in total), `alloc_objects` (number of allocations), `inuse_space` and `inuse_objects` (what is alive now, which is what you want for a leak). Expected: functions from `regexp` (for example compile and parse functions) should appear near the top for the naive version, because that is what the code does. If they do not, believe the profile, not this paragraph. (The test binary `wordfreq.test` is also written to the current folder; delete it later.)
 
 Look at one function line by line, then open the web UI:
 
@@ -373,24 +398,31 @@ Look at one function line by line, then open the web UI:
 go tool pprof -list 'CountNaive' cpu.out
 go tool pprof -http=127.0.0.1:8081 cpu.out
 ```
-In Go 1.26 the web UI opens on the **flame graph**: wide boxes are expensive, stacked boxes are callers above callees. The older graph is under **View > Graph**. Always bind the UI to `127.0.0.1`.
+What you see: `-list` prints the source of `CountNaive` and the neighbours that matter with time per line. The second command starts a web server and opens your browser at `http://127.0.0.1:8081`; if no tab opens, open that address yourself. In Go 1.26 the web UI opens on the **flame graph**: wide boxes are expensive, stacked boxes are callers above callees. The older graph is under **View > Graph**. Always bind the UI to `127.0.0.1`. Press Ctrl+C in the terminal to stop the web UI before the next step.
 
-### A live program
+### Step 8. Profile a live program
 **File: terminal (not a saved file)**
 ```text
 go run . -naive -debug-addr 127.0.0.1:6060
 ```
-In a second terminal, ask for ten seconds of CPU profile, then a goroutine dump and a heap snapshot:
+What you see: `serving pprof on http://127.0.0.1:6060/debug/pprof/ ; press Ctrl+C to stop`. Leave it running. Open a **second terminal**, move to the lesson folder (`Set-Location "$HOME/code101/go301/lesson03"` on Windows, `cd ~/code101/go301/lesson03` on macOS and Linux) and ask for ten seconds of CPU profile (the command waits ten seconds), then a goroutine dump and a heap snapshot:
 
-**File: terminal (not a saved file)**
-```text
+**File: terminal (not a saved file), second terminal**
+```powershell
+go tool pprof -top "http://127.0.0.1:6060/debug/pprof/profile?seconds=10"
+curl.exe -s "http://127.0.0.1:6060/debug/pprof/goroutine?debug=2"
+go tool pprof -top http://127.0.0.1:6060/debug/pprof/allocs
+```
+```bash
 go tool pprof -top "http://127.0.0.1:6060/debug/pprof/profile?seconds=10"
 curl -s "http://127.0.0.1:6060/debug/pprof/goroutine?debug=2"
 go tool pprof -top http://127.0.0.1:6060/debug/pprof/allocs
 ```
-`goroutine?debug=2` prints every goroutine's stack as text: the first thing to look at when the goroutine count rises (lesson 01) or the service hangs. Press Ctrl+C in the first terminal to stop the program.
+What you see: a `-top` table of functions, then a text dump that starts with `goroutine 1 [running]:` or similar and lists every goroutine's stack, then a second table. `goroutine?debug=2` is the first thing to look at when the goroutine count rises (lesson 01) or the service hangs. Press Ctrl+C in the first terminal to stop the program.
 
 Two profiles are **off by default** because they cost something: the **mutex** profile (`runtime.SetMutexProfileFraction`) and the **block** profile (`runtime.SetBlockProfileRate`). Turn them on only while you investigate contention.
+
+Clean up: delete `old.txt`, `new.txt`, `cpu.out`, `mem.out` and `wordfreq.test` from the `lesson03` folder when you have recorded your numbers (PowerShell: `Remove-Item old.txt, new.txt, cpu.out, mem.out, wordfreq.test`; bash: `rm old.txt new.txt cpu.out mem.out wordfreq.test`).
 
 ## How it works
 - **A benchmark answers "how fast is this function on this machine?"** A **profile** answers "where does the time or memory go?" You need both: the benchmark gives a repeatable number, the profile tells you what to change, the benchmark confirms the change.
@@ -443,7 +475,25 @@ Two profiles are **off by default** because they cost something: the **mutex** p
 - [ ] Toolchain upgrades are followed by a benchmark re-run.
 
 ## Try it
-Copy `exercise/starter` next to your lesson folder and rename the copy `try03` (it must directly contain `go.mod`, `main.go` and `join_test.go`).
+Work in a new folder next to the lesson folder.
+
+**File: terminal (not a saved file)**
+```powershell
+New-Item -ItemType Directory -Force "$HOME/code101/go301/try03" | Out-Null
+Set-Location "$HOME/code101/go301/try03"
+```
+```bash
+mkdir -p ~/code101/go301/try03
+cd ~/code101/go301/try03
+```
+Create three files in `try03` (the pack's `exercise/starter` holds the same files): `go.mod`, `main.go` and `join_test.go`.
+
+**File: `try03/go.mod`**
+```text
+module example.com/code101/go301/l03/try
+
+go 1.26.0
+```
 
 **File: `exercise/starter/main.go`**
 ```go
@@ -500,8 +550,8 @@ var parts = strings.Split(strings.Repeat("word,", 1000), ",")
 // Use b.ReportAllocs() and `for b.Loop() { ... }`, and join `parts` with ",".
 ```
 1. **Guided.** Run `go test ./...` in `try03`: the test fails, because `JoinBuilder` returns an empty string. Implement `JoinBuilder` (TODO 1) until it passes, then `go run .` must print `a,b,c` twice.
-2. **Change.** Write the two benchmarks (TODO 2). Run them with `-benchmem -count 10`, save the results in `join.txt`, and record the medians in your optimisation log. Then change the input to 10 parts and measure again. Does the winner change? Write one sentence about what that means for "always use a builder".
-3. **Stretch (no single answer).** Take the `Count` function from `wordfreq` and find, with a CPU profile of `go run . -n 20000 -cpuprofile cpu.out`, the next most expensive function. Decide whether a further change is worth its complexity, and write the decision as a two-line ADR.
+2. **Change.** Write the two benchmarks (TODO 2). Run them with `go test -run '^$' -bench . -benchmem -count 10`, save the results in `join.txt` (PowerShell: pipe into `Out-File -Encoding ascii join.txt`), and record the medians in your optimisation log. Then change the input to 10 parts and measure again. Does the winner change? Write one sentence about what that means for "always use a builder".
+3. **Stretch (no single answer).** Back in the `lesson03` folder, take the `Count` function from `wordfreq` and find, with a CPU profile of `go run . -n 20000 -cpuprofile cpu.out` followed by `go tool pprof -top cpu.out`, the next most expensive function. Decide whether a further change is worth its complexity, and write the decision as a two-line ADR.
 
 <details><summary>Solution</summary>
 
@@ -548,7 +598,7 @@ func BenchmarkJoinBuilder(b *testing.B) {
 	}
 }
 ```
-Expected output of `go run .` in the solution (derived by reading the code):
+Expected output of `go run .` in the solution (typical):
 ```text
 a,b,c
 a,b,c
@@ -570,7 +620,9 @@ For rung 2 the exact numbers are yours to measure. Expect `JoinNaive` to report 
 | `cannot use -cpuprofile flag with multiple packages` (typical message) | the profile flags work for one package | name the package: `./wordfreq` |
 | `pprof` shows only a handful of samples | run too short | loop the workload or run longer |
 | Empty profile file | the program ended through `os.Exit` or `log.Fatal` before `StopCPUProfile` | return from `main` normally; keep `os.Exit` outside the code that holds defers |
-| `benchstat` is not recognized, or `command not found` (typical message) | the Go bin folder is not on `PATH` | add `$(go env GOPATH)/bin` to `PATH` and open a new terminal |
+| `benchstat` is not recognized, or `command not found` (typical message) | the Go bin folder is not on `PATH`, or the terminal was opened before you changed `PATH` | do part 3 of the [lesson 01 setup](01-concurrency-patterns.md#setup-for-the-whole-301-level) and open a new terminal |
+| `benchstat` prints garbage or no rows for a file made in Windows PowerShell | `>` wrote the file as UTF-16 | write it with `Out-File -Encoding ascii old.txt`, as in Step 6 |
+| `curl : ... parameter cannot be found that matches parameter name 's'` (typical) | Windows PowerShell 5.1 `curl` is `Invoke-WebRequest` | type `curl.exe` |
 | `bind: address already in use` (typical message) | another program uses port 6060 or 8081 | choose another port |
 
 ## Best practice

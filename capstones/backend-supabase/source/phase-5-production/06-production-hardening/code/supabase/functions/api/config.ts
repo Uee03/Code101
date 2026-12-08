@@ -19,6 +19,8 @@ function databaseUrl(): string {
   if (explicit) return explicit
   // Local stack: reuse the host and database of SUPABASE_DB_URL, but connect as the limited role tasks_app.
   const url = new URL(required('SUPABASE_DB_URL'))
+  // Under `supabase start` the host is supabase_db_<project>, which postgres.js cannot resolve; the container's network alias is `db`.
+  if (url.hostname.startsWith('supabase_db_')) url.hostname = 'db'
   url.username = 'tasks_app'
   url.password = required('TASKS_APP_PASSWORD')
   return url.toString()

@@ -8,14 +8,13 @@ title: "Custom properties and theming"
 time: 45 min
 prerequisites: [web-101.04, web-101.07]
 versions: { browser: "current Edge/Chrome/Firefox/Safari" }
-verified: not yet run
+verified: 2026-12-07 on Windows 11, Node 26.13.1
 source: source/web/201-hero-to-super-hero/phase-1-modern-css/01-custom-properties-and-theming/
 assets: [weather/sun, weather/moon]
 ---
 
 # 01. Custom properties and theming
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -46,9 +45,10 @@ flowchart LR
 ```
 
 ## Before you start
-- A current Edge, Chrome, Firefox or Safari and VS Code (from Web 101 lesson 01). No terminal and no Node in this lesson.
+- Prerequisite lessons: Web 101 lessons 04 (CSS basics), 07 (responsive design) and 09 (the DOM and events).
+- Tools (nothing new to install): VS Code and a current Edge, Chrome, Firefox or Safari, both from [Web 101 lesson 01](../../101-zero-to-hero/phase-1-html-and-css/01-first-html-page.md#what-to-install), plus the **Live Server** extension (id `ritwickdey.LiveServer`) from [Web 101 lesson 03](../../101-zero-to-hero/phase-1-html-and-css/03-forms-and-semantic-html.md). Check: in VS Code open **Extensions** (Ctrl+Shift+X, macOS Command+Shift+X) and search `Live Server`; the entry shows **Disable** and **Uninstall** buttons instead of **Install**. If it shows **Install**, click it. No terminal and no Node in this lesson.
 - Time: 45 minutes. Two idea groups: tokens (Steps 1 to 4), toggle (Steps 5 to 7).
-- Browser notes in this lesson describe what the CSS tells the browser to draw. They were derived from the code, not from a screenshot; if your screen differs, trust the screen and report it.
+- Browser notes in this lesson describe what the CSS tells the browser to draw. If your screen differs, trust the screen and check your code against the lesson.
 - Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
   course repository https://github.com/Uee03/Code101 under `source/web/201-hero-to-super-hero/phase-1-modern-css/01-custom-properties-and-theming/` (on that page choose **Code, Download ZIP**, or run
   `git clone https://github.com/Uee03/Code101.git`).
@@ -302,7 +302,7 @@ main {
   color: var(--on-accent);
 }
 ```
-Expected result: open `index.html` in the browser (right-click the file, **Open with** your browser, or use Live Server from Web 101). With a light system theme you should see a white page, a pale blue-grey header and cards, dark navy text and a blue button. With a dark system theme the same page is near-black navy with light text and a light-blue button. The toggle does nothing yet.
+Expected result: open `index.html` in the browser: in VS Code Explorer right-click `index.html` > **Open with Live Server** (the browser opens an address such as `http://127.0.0.1:5500/index.html`; reload the tab after each saved edit if it does not reload by itself). To stop the server, click **Port: 5500** in the VS Code status bar. With a light system theme you should see a white page, a pale blue-grey header and cards, dark navy text and a blue button. With a dark system theme the same page is near-black navy with light text and a light-blue button. The toggle does nothing yet.
 
 ### Step 4. Predict, then verify
 Before you change your system theme, predict: **the page is in dark mode and you press F12 and delete the line `color-scheme: light dark;` from `:root` in the DevTools Styles pane. Does the page stay dark?** Then try it.

@@ -49,7 +49,8 @@ Users are internal users with a throwaway password that you choose. Never reuse 
 |---|---|---|---|
 | Strict | Authorization | http://localhost:4200/auth/callback | Angular client |
 | Strict | Authorization | http://localhost:5173/auth/callback | React client |
-| Strict | Authorization | com.code101.tasks:/oauth2redirect | Flutter and Kotlin clients |
+| Strict | Authorization | com.code101.tasks:/oauth2redirect | Flutter clients |
 | Regex | Authorization | http://127\.0\.0\.1:\d+/callback | C and C++ desktop clients (any port) |
-| Strict | Logout | http://localhost:4200/login | Angular client |
-| Strict | Logout | http://localhost:5173/login | React client |
+| Strict | Post Logout | http://localhost:4200/login | Angular client |
+| Strict | Post Logout | http://localhost:5173/login | React client |
+| Strict | Post Logout | com.code101.tasks:/logout | Flutter clients |

@@ -61,14 +61,11 @@ Final requested commands, in order:
 ```text
 python scripts\verify_labs.py source/python/
 12 passed, 0 failed, 0 unverified (missing tools)
-python scripts\build_packs.py python-101
-built python-101-phase-1-foundations.zip (19 files)
-built python-101-phase-2-building-blocks.zip (18 files)
-built python-101-phase-3-real-programs.zip (29 files)
-built python-101-all.zip (3 phases)
+python scripts\build_packs.py python
+packs\python.zip rebuilt (one project zip; the earlier python-101 phase and -all zips were removed on 2026-12-08)
 ```
 
-All 12 lessons retain status `verified`; none is UNVERIFIED. Four ignored pack artifacts were rebuilt as requested.
+All 12 lessons retain status `verified`; none is UNVERIFIED. The project zip was rebuilt as requested.
 No review, tooling, CONTEXT, docs or other-track files were edited. No commit was made.
 
 ## Level 201 / 301

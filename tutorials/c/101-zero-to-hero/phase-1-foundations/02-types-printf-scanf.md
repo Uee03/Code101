@@ -8,14 +8,13 @@ title: "Types, printf and scanf"
 time: 60 min
 prerequisites: [101.1.01]
 versions: { c_standard: "C17", gcc: "any recent version (11 or newer)" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, gcc 16.2.0, CMake 4.3.1
 source: source/c/101-zero-to-hero/phase-1-foundations/02-types-printf-scanf/
 assets: []
 ---
 
 # 02. Types, printf and scanf
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -37,16 +36,30 @@ Two small programs. First, `types.c` shows variables and `printf`. Second, `main
 ## Before you start
 - Finish lesson 01 (a working compiler and the build-and-run routine).
 - Time: 60 minutes.
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
-  course repository https://github.com/Uee03/Code101 under `source/c/101-zero-to-hero/phase-1-foundations/02-types-printf-scanf/` (on that page choose **Code, Download ZIP**, or run
-  `git clone https://github.com/Uee03/Code101.git`).
-- [How every lesson works](../../README.md#how-every-lesson-works) explains the working folder and the [build and run](../../README.md#build-and-run) commands for gcc/clang and Microsoft `cl`.
-- Working folder: `lesson02` in `$HOME/code101/c`. Recovery: PowerShell `Set-Location "$HOME/code101/c/lesson02"`; macOS/Linux `cd "$HOME/code101/c/lesson02"`.
+- Tools: the C compiler from [lesson 01, Step 2](01-hello-c.md#step-2-install-a-c-compiler-and-cmake). Check: `gcc --version` prints a version line (Microsoft route: `cl` in Developer PowerShell for VS prints a banner). Type all commands in Windows PowerShell (Windows route A), Developer PowerShell for VS (route B), or Terminal (macOS/Linux).
+- Working folder: `lesson02` in `$HOME/code101/c`, created in Step 1.
+- Source pack (optional): `source/c/101-zero-to-hero/phase-1-foundations/02-types-printf-scanf/`; see [Get the optional source](../../README.md#get-the-optional-source). Every file is shown in full in this lesson.
 
 ## Steps
 
 ### Step 1. Create the working folder
-Repeat the [working-folder steps](../../README.md#working-folder) with the folder name `lesson02` (full path `$HOME/code101/c/lesson02`). Open only `lesson02` in your editor and open a terminal there.
+Windows PowerShell (Developer PowerShell on route B):
+
+**File: terminal (not a saved file)**
+```powershell
+New-Item -ItemType Directory -Force -Path "$HOME/code101/c/lesson02" | Out-Null
+Set-Location "$HOME/code101/c/lesson02"
+```
+
+macOS/Linux:
+
+**File: terminal (not a saved file)**
+```bash
+mkdir -p "$HOME/code101/c/lesson02"
+cd "$HOME/code101/c/lesson02"
+```
+
+Nothing is printed. Check with `Get-Location` (PowerShell) or `pwd` (macOS/Linux): the path ends in `lesson02`. Open only `lesson02` in your editor (**File > Open Folder**). To come back to this folder later, run the same `Set-Location` or `cd` line.
 
 ### Step 2. Variables and printf
 A variable is created by a **declaration**: the type, a name, `=` and a first value. The most common types are:
@@ -82,14 +95,21 @@ int main(void) {
 }
 ```
 
-Save it. **Predict first:** what will `Value:` print? Then build and run (gcc/clang shown; Microsoft `cl` row in the README table uses `/Fe:types.exe types.c`):
+Save it. **Predict first:** what will `Value:` print? Then build and run it. gcc or clang (Windows route A in PowerShell, macOS, Linux):
 
 **File: terminal (not a saved file)**
 ```text
 gcc -std=c17 -Wall -Wextra -o types types.c
 ```
 
-macOS/Linux run `./types`; Windows PowerShell run `.\types`. Expected output (not yet run):
+Microsoft route B (Developer PowerShell for VS):
+
+**File: terminal (not a saved file)**
+```text
+cl /nologo /std:c17 /W4 /D_CRT_SECURE_NO_WARNINGS /Fe:types.exe types.c
+```
+
+No error message means the build worked. Run it with `./types` (macOS/Linux) or `.\types` (Windows PowerShell). Expected output (typical):
 
 ```text
 Apples: 12
@@ -150,14 +170,21 @@ int main(void) {
 Save it. Type **80**, not `$80`, and **15**, not `15%`, with no extra characters.
 
 ## Run it
-Build in `lesson02` (gcc/clang):
+Build in `lesson02`. gcc or clang (Windows route A in PowerShell, macOS, Linux):
 
 **File: terminal (not a saved file)**
 ```text
 gcc -std=c17 -Wall -Wextra -o app main.c
 ```
 
-Microsoft `cl` instead: `cl /nologo /std:c17 /W4 /D_CRT_SECURE_NO_WARNINGS /Fe:app.exe main.c`. Run with `./app` (macOS/Linux) or `.\app` (Windows). Type these three lines, pressing Enter after each:
+Microsoft route B (Developer PowerShell for VS):
+
+**File: terminal (not a saved file)**
+```text
+cl /nologo /std:c17 /W4 /D_CRT_SECURE_NO_WARNINGS /Fe:app.exe main.c
+```
+
+Run with `./app` (macOS/Linux) or `.\app` (Windows PowerShell). Type these three lines, pressing Enter after each:
 
 **File: keyboard input (not a saved file)**
 ```text
@@ -166,7 +193,7 @@ Microsoft `cl` instead: `cl /nologo /std:c17 /W4 /D_CRT_SECURE_NO_WARNINGS /Fe:a
 2
 ```
 
-Expected output (not yet run; your terminal also shows the numbers you typed, mixed between these lines):
+Expected output (typical; your terminal also shows the numbers you typed; mixed between these lines):
 
 ```text
 Bill amount (e.g. 80):
@@ -187,7 +214,7 @@ Whole division: 3 Remainder: 1
 6. `%.2f` prints a `double` with exactly two decimals. It changes only how the value is shown, not the value itself.
 
 ## Try it
-**Guided.** Make a **stock update** in `try02` (a new folder next to `lesson02`; see [exercise folders](../../README.md#exercise-folders)). It starts with 24 bottles at 1.25 each. Sell 5 bottles, then print how many are left and the income from the 5 sold.
+**Guided.** Make a **stock update** in `try02`, a new folder next to `lesson02` (see [exercise folders](../../README.md#exercise-folders)); create it with the commands of Step 1 using `try02` instead of `lesson02`. It starts with 24 bottles at 1.25 each. Sell 5 bottles, then print how many are left and the income from the 5 sold.
 
 **File: `main.c` (starter)**
 ```c
@@ -204,7 +231,7 @@ int main(void) {
 }
 ```
 
-Build with `gcc -std=c17 -Wall -Wextra -o app main.c` in `try02` and run it. Aim for:
+Build and run in `try02` with the two commands of **Run it** (this exercise also uses `main.c` and `app`; it asks for no typing). Aim for:
 
 ```text
 Shop opened with 24 bottles at 1.25 each

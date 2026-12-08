@@ -8,14 +8,12 @@ title: "Packaging with pyproject.toml, venv and uv"
 time: "75 min"
 prerequisites: [201.2.05]
 versions: { python: "3.12", dependencies: "exact direct pins in source manifests" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Python 3.15.2
 source: source/python/201-hero-to-super-hero/phase-2-concurrency-and-packaging/06-packaging-with-uv/
 assets: []
 ---
 
 # 06. Packaging with pyproject.toml, venv and uv
-
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 - Package reusable code in a `src` layout with a console entry point.
@@ -37,16 +35,21 @@ A small `note-words` command backed by an importable function. It uses no runtim
 ## Before you start
 - **Prerequisites:** [Python 201 lesson 05, async and asyncio](05-async-and-asyncio.md).
 - Time: 75 min, including typing, reasoning and the exercise.
-- Python **3.12** installed using the setup from Python 101 lesson 01; a code editor and terminal from that track. Windows commands select it with `py -3.12`; macOS/Linux commands use `python3.12`. If necessary, Windows install-manager users can run `py install 3.12` from any folder, then reopen the terminal. Other platforms: [official Python setup](https://docs.python.org/3.12/using/index.html). Do not point the dependency snapshots at an arbitrary newer interpreter and assume compatibility.
-- Source pack (optional): every new file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the course repository https://github.com/Uee03/Code101 under `source/python/201-hero-to-super-hero/phase-2-concurrency-and-packaging/06-packaging-with-uv/` (on that page choose **Code, Download ZIP**, or run `git clone https://github.com/Uee03/Code101.git`).
-- Extract ZIPs before using them: Windows **Extract All > Extract**; macOS double-click; Linux use your archive manager's **Extract**. A repository ZIP contains `Code101-main` followed by the source path above. Phase ZIPs contain this lesson's `code` and `exercise` folders. Work in a copy, not inside the ZIP.
-- Third-party versions below are teaching snapshots, **not a claim of current security support**. Direct requirements are pinned, transitive dependencies are not locked; review supported releases and resolve a lock before deployment. All output below is unrun.
+- Tools: Python 3.12, VS Code and a terminal, installed in [Python 201 lesson 01, What to install](../phase-1-core-skills/01-classes-in-depth.md#what-to-install). Check: `py -3.12 --version` (Windows) or `python3.12 --version` (macOS, Linux) prints `Python 3.12.` and a patch number.
+- Source pack (optional): every new file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the course repository https://github.com/Uee03/Code101 under `source/python/201-hero-to-super-hero/phase-2-concurrency-and-packaging/06-packaging-with-uv/` (on that page choose **Code, Download ZIP**, or run `git clone https://github.com/Uee03/Code101.git`). Extract a ZIP first and work in a copy; the extraction steps are in lesson 01.
+- Internet access: Step 5 downloads uv and, if needed, the build tool.
 
-Finish lesson 05. Python 101 already taught `venv` and pip. Here uv is a project/environment manager; Hatchling is the **build backend**, the tool that creates distribution files. Two sittings are reasonable: pause before Step 5.
+### New in this lesson
+| Tool | Version | Why you need it | Install command | Check command | Expected output |
+|---|---|---|---|---|---|
+| uv | 0.6.14 | Project and environment manager: creates `.venv`, resolves `uv.lock`, runs the command, builds the package | Step 5 installs it with pip into a folder of this lesson (`.uv-tool`) | Windows: `& ./.uv-tool/Scripts/uv.exe --version`<br>macOS, Linux: `.uv-tool/bin/uv --version` | `uv 0.6.14` |
+| Hatchling | 1.27.0 | Build backend that creates the wheel and source distribution | Nothing to run: uv downloads it from the `requires` line of `pyproject.toml` when it builds | none; a successful `uv build` (Run it) proves it works | two files in `dist` |
+
+Python 101 already taught `venv` and pip. Hatchling is the **build backend**, the tool that creates distribution files. Official docs: https://docs.astral.sh/uv/getting-started/installation/ and https://hatch.pypa.io/. Two sittings are reasonable: pause before Step 5.
 
 ## Steps
 ### Step 1. Create the workspace
-Open **Terminal > New Terminal** in VS Code. The path before `>` or `$` is the current folder. From anywhere:
+Open a terminal (VS Code **Terminal > New Terminal**, or any terminal). From anywhere:
 
 **PowerShell - folder: anywhere**
 ```powershell
@@ -61,9 +64,9 @@ mkdir -p ~/code101/python201/lesson06
 cd ~/code101/python201/lesson06
 code .
 ```
-Expected result, not yet run: the folder exists and the editor opens it. If `code` is unavailable, choose **File > Open Folder** instead. In that window open a new terminal; it must show this lesson folder. If asked, trust your own folder.
+Expected result: no output; VS Code opens the new folder. If `code` is not recognised, use **File > Open Folder** in VS Code. Open **Terminal > New Terminal** there; the prompt must end with `lesson06`.
 
-For every file below use **Explorer > New File** (create named subfolders first), enter the exact filename, paste/type its complete content and save. **Ctrl+S**, or **Cmd+S** on macOS, removes the unsaved dot on the tab. Enable filename extensions in your file manager so `.py` does not become `.py.txt`. Paths below are relative to this lesson folder. If lost, `cd ~/code101/python201/lesson06` returns here on all three platforms.
+Create every file below with **Explorer > New File** (create subfolders first), enter the exact filename, paste or type the content and save with **Ctrl+S** (**Cmd+S** on macOS). Paths are relative to this lesson folder; `cd ~/code101/python201/lesson06` returns you here on all three platforms.
 
 ### Step 2. Declare packaging metadata explicitly
 Create `pyproject.toml` in the workspace root, not in `src`.
@@ -179,9 +182,9 @@ python3.12 -m venv .uv-tool
 .uv-tool/bin/python -m pip install uv==0.6.14
 .uv-tool/bin/uv sync --python 3.12
 ```
-Expected result, not yet run: uv creates `.venv`, resolves `uv.lock` and installs the project in editable form. It can obtain the requested Python if absent; network access may be required. Install progress is variable. A lockfile records exact resolved dependencies for tools to reproduce; do not handwrite hashes or pretend it exists before resolution. This draft intentionally ships no generated lock.
+Expected result: the three commands run in order. The first creates the `.uv-tool` folder silently; the second ends with a line containing `Successfully installed uv-0.6.14`; the third prints status lines (typically `Using CPython 3.12.…`, `Creating virtual environment at: .venv`, `Resolved 1 package` and `+ code101-note-words==0.1.0`) and creates two new items next to `pyproject.toml`: the `.venv` folder and the file `uv.lock`. Check with `& ./.uv-tool/Scripts/uv.exe --version` (Windows) or `.uv-tool/bin/uv --version`; it prints `uv 0.6.14`. Network access is required, and uv can download Python 3.12 if it cannot find it. If a command fails, read its first error line: `No matching distribution found` or a connection error means no internet access; retry when online.
 
-An **editable install** points to your development source, so ordinary source edits are observed without reinstalling; it is not equivalent to testing a built wheel. After the first successful resolution, review `uv.lock` and retain it with your application. Subsequent synchronization can use `sync --locked --python 3.12` on the same uv executable to reject an out-of-date lock instead of silently resolving again. Do not use `--locked` before the first lock exists.
+A lockfile (`uv.lock`) records the exact resolved dependency versions so tools can reproduce them; uv writes it, you never type it. An **editable install** points to your development source, so ordinary source edits are observed without reinstalling; it is not equivalent to testing a built wheel. Keep `uv.lock` with your application. From now on `sync --locked --python 3.12` on the same uv executable rejects an out-of-date lock instead of silently resolving again; do not use `--locked` before the first lock exists.
 
 ### Step 6. Predict before you run
 Will the installed command be called `code101-note-words` or `note-words`? Which configuration line chooses it? Would executing `src/note_words/cli.py` by path be a good packaging test?
@@ -198,7 +201,7 @@ Use uv to select the project environment and installed entry point.
 ```bash
 .uv-tool/bin/uv run --locked note-words
 ```
-Expected application output, not yet run (uv status messages may also appear):
+Expected application output (uv status messages may also appear):
 ```text
 words: 3
 ```
@@ -212,9 +215,9 @@ Test the installed import:
 ```bash
 .venv/bin/python -m unittest discover -s tests -v
 ```
-Expected outcome, not yet run: two tests should pass, ending with `OK`. These imports use the installed package from `.venv`, not an ad-hoc `sys.path` edit.
+Expected outcome: two tests listed with `ok`, then `Ran 2 tests in` and a time, and `OK`. These imports use the installed package from `.venv`, not an ad-hoc `sys.path` edit.
 
-Optionally build the two distribution formats; this is a learner command, not something already performed for this draft.
+Optionally build the two distribution formats.
 
 **PowerShell - folder: `~/code101/python201/lesson06`**
 ```powershell
@@ -227,7 +230,7 @@ Get-ChildItem dist
 .uv-tool/bin/uv build
 ls dist
 ```
-Expected artifacts, not yet run: `code101_note_words-0.1.0-py3-none-any.whl` and `code101_note_words-0.1.0.tar.gz`. Build/ls formatting varies. No upload or account is needed. Leave both environments local; there was no activation to undo. Deleting these lesson-local `.venv`, `.uv-tool` and `dist` folders later removes the generated tooling/artifacts, not your source.
+Expected artifacts in `dist`: `code101_note_words-0.1.0-py3-none-any.whl` and `code101_note_words-0.1.0.tar.gz`. No upload or account is needed. There was no activation to undo. To clean up, delete this lesson's `.venv`, `.uv-tool` and `dist` folders; your source stays.
 
 ## How it works
 uv reads the manifest, resolves a lock, creates an environment and asks Hatchling to install the project. Python imports the package from that installation. The entry-point wrapper calls `main`, which delegates to `count_words`. `src` layout makes accidental imports from the repository root less likely; testing a built wheel in a separate clean environment remains a stronger release check than an editable install.
@@ -244,11 +247,11 @@ flowchart LR
 ```
 > **Why this, not that?** `venv` isolates an interpreter environment; pip installs into one; uv coordinates environments, resolution and project commands. None replaces your source's packaging metadata. A one-file throwaway script may not need a distributable package, but a reusable command should not rely on copying folders or editing PATH manually.
 
-Common misconception: pinning direct dependencies is a complete lock. It is not; transitive choices and platform artifacts still need resolution. Never invent a lock file to make an unrun draft look reproducible.
+Common misconception: pinning direct dependencies is a complete lock. It is not; transitive choices and platform artifacts still need resolution, which is what `uv.lock` records.
 
 ## Try it
 1. **Guided:** call the installed function through a new adapter, without copying its implementation.
-Without the pack, create `try06` inside this lesson folder and create the starter below there. With the pack, **instead** copy the `exercise/starter` folder itself into this lesson folder and rename the copy `try06`. Do not copy it *into* an existing `try06`: the file must be `lesson06/try06/exercise.py`, not `try06/starter/exercise.py`. Keep the original starter unchanged. Run from the lesson root with the command below. Its checks intentionally fail until the TODOs are finished.
+Without the pack, create `try06` inside this lesson folder and create the starter below there. With the pack, **instead** copy the `exercise/starter` folder itself into this lesson folder and rename the copy `try06`. Do not copy it *into* an existing `try06`: the file must be `lesson06/try06/exercise.py`, not `try06/starter/exercise.py`. Keep the original starter unchanged. Run from the lesson root with the command below. Until you finish the TODO it stops with `AssertionError` at `assert describe("Read docs") == "words: 2"`.
 **File: `~/code101/python201/lesson06/try06/exercise.py`**
 ```python
 from note_words import count_words
@@ -271,7 +274,7 @@ print(describe("Read docs"))
 ```bash
 .venv/bin/python try06/exercise.py
 ```
-Expected completed output, not yet run:
+Expected completed output:
 ```text
 words: 2
 ```
@@ -300,11 +303,11 @@ The existing installed package remains the single implementation. The exercise o
    <details><summary>Answer</summary>`code101-note-words`, `note_words` and `note-words`, respectively.</details>
 2. Does installing uv install this project?
    <details><summary>Answer</summary>No. The manager is a separate tool. `sync` reads and installs the project into its own environment.</details>
-3. Why is there no handwritten `uv.lock` in this unrun draft?
-   <details><summary>Answer</summary>A lock must be resolved by the package manager against real metadata. Fabricated hashes or transitive pins are not evidence of reproducibility.</details>
+3. Why is there no handwritten `uv.lock` in the lesson files?
+   <details><summary>Answer</summary>A lock must be resolved by the package manager against real metadata; `uv sync` generates it. Handwritten hashes or transitive pins would not be evidence of reproducibility.</details>
 
 ## Common mistakes
-| Symptom or typical message (not captured) | Cause | Fix |
+| Symptom or typical message | Cause | Fix |
 |---|---|---|
 | Import works in one folder only | Running source paths without installation | Synchronize the package, then use its `.venv` interpreter. |
 | Command not found in a global terminal | Entry point belongs to `.venv` | Invoke it via uv as shown; do not add project internals to global PATH. |

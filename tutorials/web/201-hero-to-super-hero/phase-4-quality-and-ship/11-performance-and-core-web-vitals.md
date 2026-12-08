@@ -8,14 +8,13 @@ title: "Performance and Core Web Vitals"
 time: 65 min
 prerequisites: [web-201.2.06, web-201.4.10]
 versions: { node: ">=22.12.0 (author target 26.13.1)", npm: "11.20.0", typescript: "7.0.2", vite: "8.3.8", browser: "current Chrome or Edge for Lighthouse; other browsers for the page" }
-verified: not yet run
+verified: 2026-12-07 on Windows 11, Node 26.13.1
 source: source/web/201-hero-to-super-hero/phase-4-quality-and-ship/11-performance-and-core-web-vitals/
 assets: []
 ---
 
 # 11. Performance and Core Web Vitals
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -53,17 +52,19 @@ flowchart LR
 ```
 
 ## Before you start
-- Lessons 06 to 10. Same tools. A Chromium browser (Chrome or Edge) for Lighthouse. Time: 65 minutes; break after Step 7.
-- Create `code101/web201/lesson11` with `src` and `public/images` inside. Copy `tsconfig.json`, `vite.config.ts`, `.gitignore` and `src/dom.ts` unchanged from lesson 06 ([Step 3](../phase-2-typescript-in-depth/06-modules-vite-and-dev-workflow.md#step-3-write-tsconfigjson), [Step 4](../phase-2-typescript-in-depth/06-modules-vite-and-dev-workflow.md#step-4-write-viteconfigts), [Step 9](../phase-2-typescript-in-depth/06-modules-vite-and-dev-workflow.md#step-9-ignore-generated-files-install-run-the-dev-server), [Step 7](../phase-2-typescript-in-depth/06-modules-vite-and-dev-workflow.md#step-7-write-the-typed-environment-the-data-and-the-dom-helper)).
+- Prerequisite lessons: Web 201 lessons 06 (supplies the copied files) to 10.
+- Tools: same as lesson 06, nothing new to install. Node 26.13.1, npm 11.20.0 ([Web 101 lesson 01](../../101-zero-to-hero/phase-1-html-and-css/01-first-html-page.md#what-to-install)); Vite 8.3.8, TypeScript 7.0.2 and @types/node 26.6.6 are installed by `npm install` in Step 1. A Chromium browser (Chrome or Edge) is required for Step 8: its DevTools contain Lighthouse (check: press F12 and look for the **Lighthouse** tab, under the `>>` menu if hidden). Ports 5173 and 4173 must be free (lesson 06 Common mistakes).
+- Time: 65 minutes; break after Step 7.
+- Four files are identical to lesson 06 and are copied by a command in Step 1: `tsconfig.json`, `vite.config.ts`, `.gitignore` and `src/dom.ts` (without your lesson 06 folder, create them from lesson 06: [Step 3](../phase-2-typescript-in-depth/06-modules-vite-and-dev-workflow.md#step-3-write-tsconfigjson), [Step 4](../phase-2-typescript-in-depth/06-modules-vite-and-dev-workflow.md#step-4-write-viteconfigts), [Step 9](../phase-2-typescript-in-depth/06-modules-vite-and-dev-workflow.md#step-9-ignore-generated-files-install-run-the-dev-server), [Step 7](../phase-2-typescript-in-depth/06-modules-vite-and-dev-workflow.md#step-7-write-the-typed-environment-the-data-and-the-dom-helper)).
 - Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
   course repository https://github.com/Uee03/Code101 under `source/web/201-hero-to-super-hero/phase-4-quality-and-ship/11-performance-and-core-web-vitals/` (on that page choose **Code, Download ZIP**, or run
   `git clone https://github.com/Uee03/Code101.git`).
-- Windows PowerShell: use `npm.cmd` if `npm.ps1` is blocked.
-- Numbers on your machine will differ from anyone else's. Performance is *measured*, and this lesson does not state numbers it did not measure.
+- Windows PowerShell: use `npm.cmd` and `npx.cmd` if `npm.ps1` is blocked.
+- Numbers on your machine differ from anyone else's: performance is measured, and this lesson states no numbers it did not measure.
 
 ## Steps
 
-### Step 1. Create the folders and package.json
+### Step 1. Create the folders, copy the shared files and write package.json
 **Folder: your user folder**
 ```powershell
 mkdir code101\web201\lesson11\src
@@ -72,6 +73,18 @@ mkdir code101\web201\lesson11\public\images
 ```bash
 mkdir -p ~/code101/web201/lesson11/src ~/code101/web201/lesson11/public/images
 ```
+Copy the four identical files. **Folder: `code101/web201`**:
+```powershell
+Set-Location "$HOME\code101\web201"
+Copy-Item lesson06\tsconfig.json, lesson06\vite.config.ts, lesson06\.gitignore -Destination lesson11
+Copy-Item lesson06\src\dom.ts -Destination lesson11\src
+```
+```bash
+cd ~/code101/web201
+cp lesson06/tsconfig.json lesson06/vite.config.ts lesson06/.gitignore lesson11/
+cp lesson06/src/dom.ts lesson11/src/
+```
+Open `lesson11` in VS Code (**File > Open Folder**), then **Terminal > New Terminal**; the prompt must end in `lesson11`. Create `package.json` in `lesson11`:
 
 **File: `package.json`**
 ```json
@@ -96,7 +109,11 @@ mkdir -p ~/code101/web201/lesson11/src ~/code101/web201/lesson11/public/images
   }
 }
 ```
-Add the four copied files, then run `npm install --no-audit --no-fund` in `lesson11`.
+Install in `lesson11` (**Folder: `lesson11`**):
+```bash
+npm install --no-audit --no-fund
+```
+Expected result: an install summary such as `added N packages`, a `node_modules` folder and a `package-lock.json`.
 
 ### Step 2. Write the sample picture
 A small vector picture (about 500 bytes of text). The page loads it under 14 different addresses (`?tile=0`, `?tile=1`, ...) so the browser treats each as a separate request, like 14 different photos. Vector images scale without extra files; photographs need the raster techniques in "How it works".
@@ -496,7 +513,7 @@ requireElement("#report-button", HTMLButtonElement).addEventListener("click", as
 npm run typecheck
 npm run dev
 ```
-Open the `Local:` address (typical: `http://localhost:5173/`). **Reload the page before each experiment** (the measurements accumulate during a visit).
+Open the `Local:` address (typical: `http://localhost:5173/`); stop the server later with `Ctrl+C`. **Reload the page before each experiment** (the measurements accumulate during a visit).
 
 **Predict, then try:**
 
@@ -557,7 +574,18 @@ Things to expect (from the code, not from a run): the report will list the hero 
 | `import()` for rarely used features | One big bundle | The first screen downloads less |
 
 ## Try it
-Copy `lesson11` to `lesson11-try` (without `node_modules` and `dist`), run `npm install`, then replace `src/gallery.ts` with the starter. The pack file is `exercise/starter/src/gallery.ts`. This version is slower and less stable on purpose.
+Work in a copy. Stop any running server first. **Folder: `code101/web201`**:
+```powershell
+Copy-Item lesson11 lesson11-try -Recurse
+Set-Location lesson11-try
+npm install --no-audit --no-fund
+```
+```bash
+cp -r lesson11 lesson11-try
+cd lesson11-try
+npm install --no-audit --no-fund
+```
+Open `lesson11-try` in VS Code, then replace `src/gallery.ts` with the starter (pack file `exercise/starter/src/gallery.ts`) and run `npm run dev`. This version is slower and less stable on purpose.
 
 **File: `src/gallery.ts`** (starter)
 ```ts

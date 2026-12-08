@@ -1,0 +1,37 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="system-context" name="System context">
+    <mxGraphModel dx="1000" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1000" pageHeight="440" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="client" value="Web or mobile client&lt;br&gt;(sends a bearer token)" style="rounded=1;dashed=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="100" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="conf" value="scripts/conformance.py&lt;br&gt;(18 checks)" style="rounded=1;dashed=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="280" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="api" value="TasksApi&lt;br&gt;ASP.NET Core 11, port 8000&lt;br&gt;27 FastEndpoints classes" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="360" y="180" width="200" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="kc" value="Keycloak 26.8.2&lt;br&gt;port 8180, realm tasksteams" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="720" y="60" width="200" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="pg" value="PostgreSQL 17&lt;br&gt;port 5432, role tasks_app" style="shape=cylinder3;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="740" y="290" width="160" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="e1" value="HTTP + JSON" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="client" target="api" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" value="black-box checks" style="edgeStyle=orthogonalEdgeStyle;rounded=1;dashed=1;html=1;" edge="1" source="conf" target="api" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" value="signing keys (cached)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="api" target="kc" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e4" value="SQL (Npgsql)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="api" target="pg" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

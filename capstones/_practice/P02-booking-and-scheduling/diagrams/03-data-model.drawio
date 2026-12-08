@@ -1,0 +1,91 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="p02-data-model" name="P02 data model">
+    <mxGraphModel dx="1000" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1100" pageHeight="850" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="frontdesk_assignment" value="&lt;b&gt;frontdesk_assignment&lt;/b&gt;&lt;hr&gt;PK keycloak_sub&lt;br&gt;FK location_id" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="200" height="220" as="geometry"/>
+        </mxCell>
+        <mxCell id="location" value="&lt;b&gt;location&lt;/b&gt;&lt;hr&gt;PK id&lt;br&gt;UQ name&lt;br&gt;time_zone&lt;br&gt;address_line" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="280" y="40" width="200" height="220" as="geometry"/>
+        </mxCell>
+        <mxCell id="room" value="&lt;b&gt;room&lt;/b&gt;&lt;hr&gt;PK id&lt;br&gt;FK location_id&lt;br&gt;UQ (location_id, name)&lt;br&gt;UQ (id, location_id)" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="520" y="40" width="200" height="220" as="geometry"/>
+        </mxCell>
+        <mxCell id="client" value="&lt;b&gt;client&lt;/b&gt;&lt;hr&gt;PK id (uuid)&lt;br&gt;UQ keycloak_sub (nullable)&lt;br&gt;full_name&lt;br&gt;email&lt;br&gt;phone" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="760" y="40" width="200" height="220" as="geometry"/>
+        </mxCell>
+        <mxCell id="working_hours" value="&lt;b&gt;working_hours&lt;/b&gt;&lt;hr&gt;PK id&lt;br&gt;FK practitioner_id&lt;br&gt;iso_weekday&lt;br&gt;start_local&lt;br&gt;end_local&lt;br&gt;UQ (practitioner_id, iso_weekday)" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="40" y="300" width="200" height="220" as="geometry"/>
+        </mxCell>
+        <mxCell id="practitioner" value="&lt;b&gt;practitioner&lt;/b&gt;&lt;hr&gt;PK id&lt;br&gt;FK location_id&lt;br&gt;FK default_room_id&lt;br&gt;UQ keycloak_sub (nullable)&lt;br&gt;display_name" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="280" y="300" width="200" height="220" as="geometry"/>
+        </mxCell>
+        <mxCell id="booking" value="&lt;b&gt;booking&lt;/b&gt;&lt;hr&gt;PK id (uuid)&lt;br&gt;FK client_id&lt;br&gt;FK practitioner_id&lt;br&gt;FK room_id&lt;br&gt;FK service_id&lt;br&gt;status&lt;br&gt;start_at, end_at, blocked_until&lt;br&gt;hold_expires_at&lt;br&gt;late, practitioner_note" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;fillColor=#f8cecc;strokeColor=#b85450;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="520" y="300" width="200" height="220" as="geometry"/>
+        </mxCell>
+        <mxCell id="booking_event" value="&lt;b&gt;booking_event&lt;/b&gt;&lt;hr&gt;PK id&lt;br&gt;FK booking_id&lt;br&gt;action&lt;br&gt;from_status, to_status&lt;br&gt;actor_sub, actor_role&lt;br&gt;at" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;fillColor=#f8cecc;strokeColor=#b85450;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="760" y="300" width="200" height="220" as="geometry"/>
+        </mxCell>
+        <mxCell id="availability_exception" value="&lt;b&gt;availability_exception&lt;/b&gt;&lt;hr&gt;PK id&lt;br&gt;FK practitioner_id&lt;br&gt;local_date&lt;br&gt;kind&lt;br&gt;start_local, end_local&lt;br&gt;note" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="40" y="560" width="200" height="220" as="geometry"/>
+        </mxCell>
+        <mxCell id="practitioner_service" value="&lt;b&gt;practitioner_service&lt;/b&gt;&lt;hr&gt;PK, FK practitioner_id&lt;br&gt;PK, FK service_id" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="280" y="560" width="200" height="220" as="geometry"/>
+        </mxCell>
+        <mxCell id="service" value="&lt;b&gt;service&lt;/b&gt;&lt;hr&gt;PK id&lt;br&gt;UQ name&lt;br&gt;duration_minutes&lt;br&gt;buffer_minutes&lt;br&gt;price_cents, currency" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="520" y="560" width="200" height="220" as="geometry"/>
+        </mxCell>
+        <mxCell id="reminder" value="&lt;b&gt;reminder&lt;/b&gt;&lt;hr&gt;PK id (uuid)&lt;br&gt;FK booking_id&lt;br&gt;kind&lt;br&gt;due_at&lt;br&gt;status, sent_at&lt;br&gt;UQ dedupe_key" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;fillColor=#f8cecc;strokeColor=#b85450;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="760" y="560" width="200" height="220" as="geometry"/>
+        </mxCell>
+        <mxCell id="legend" value="Legend: green = reference data; blue = availability rules; yellow = people; red = booking lifecycle. PK primary key, FK foreign key, UQ unique. 1..* and 0..* are read from the box on the left of the label to the box on the right." style="text;whiteSpace=wrap;html=1;align=left;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="40" y="800" width="920" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="r1" value="1 to 0..*" style="edgeStyle=entityRelationEdgeStyle;html=1;endArrow=ERmany;startArrow=ERone;" edge="1" source="location" target="frontdesk_assignment" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="r2" value="1 to 0..*" style="edgeStyle=entityRelationEdgeStyle;html=1;endArrow=ERmany;startArrow=ERone;" edge="1" source="location" target="room" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="r3" value="1 to 0..*" style="edgeStyle=entityRelationEdgeStyle;html=1;endArrow=ERmany;startArrow=ERone;" edge="1" source="location" target="practitioner" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="r4" value="default room, 1 to 0..*" style="edgeStyle=entityRelationEdgeStyle;html=1;endArrow=ERmany;startArrow=ERone;" edge="1" source="room" target="practitioner" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="r5" value="1 to 0..*" style="edgeStyle=entityRelationEdgeStyle;html=1;endArrow=ERmany;startArrow=ERone;" edge="1" source="room" target="booking" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="r6" value="1 to 0..*" style="edgeStyle=entityRelationEdgeStyle;html=1;endArrow=ERmany;startArrow=ERone;" edge="1" source="client" target="booking" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="r7" value="1 to 0..*" style="edgeStyle=entityRelationEdgeStyle;html=1;endArrow=ERmany;startArrow=ERone;" edge="1" source="practitioner" target="booking" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="r8" value="1 to 0..*" style="edgeStyle=entityRelationEdgeStyle;html=1;endArrow=ERmany;startArrow=ERone;" edge="1" source="practitioner" target="working_hours" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="r9" value="1 to 0..*" style="edgeStyle=entityRelationEdgeStyle;html=1;endArrow=ERmany;startArrow=ERone;" edge="1" source="practitioner" target="availability_exception" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="r10" value="1 to 0..*" style="edgeStyle=entityRelationEdgeStyle;html=1;endArrow=ERmany;startArrow=ERone;" edge="1" source="practitioner" target="practitioner_service" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="r11" value="1 to 0..*" style="edgeStyle=entityRelationEdgeStyle;html=1;endArrow=ERmany;startArrow=ERone;" edge="1" source="service" target="practitioner_service" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="r12" value="1 to 0..*" style="edgeStyle=entityRelationEdgeStyle;html=1;endArrow=ERmany;startArrow=ERone;" edge="1" source="service" target="booking" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="r13" value="1 to 1..*" style="edgeStyle=entityRelationEdgeStyle;html=1;endArrow=ERmany;startArrow=ERone;" edge="1" source="booking" target="booking_event" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="r14" value="1 to 0..*" style="edgeStyle=entityRelationEdgeStyle;html=1;endArrow=ERmany;startArrow=ERone;" edge="1" source="booking" target="reminder" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

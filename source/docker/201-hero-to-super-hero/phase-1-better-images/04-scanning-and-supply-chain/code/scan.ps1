@@ -9,7 +9,7 @@ docker scout cves --only-severity critical,high $Image
 Write-Host "== Trivy: reads a saved tarball, so no Docker socket is mounted =="
 docker save $Image -o scan-image.tar
 try {
-    docker run --rm -v "${PWD}:/work:ro" -v trivy-cache:/root/.cache/ aquasec/trivy:latest image --input /work/scan-image.tar --severity HIGH,CRITICAL --exit-code 1
+    docker run --rm -v "${PWD}:/work:ro" -v trivy-cache:/root/.cache/ aquasec/trivy:0.77.0 image --input /work/scan-image.tar --severity HIGH,CRITICAL --exit-code 1
     $trivyExit = $LASTEXITCODE
 }
 finally {

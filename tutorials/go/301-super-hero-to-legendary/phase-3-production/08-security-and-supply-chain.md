@@ -8,14 +8,13 @@ title: "Security and supply chain: govulncheck, secrets, input validation, TLS a
 time: 110 min
 prerequisites: [go-301.3.07, go-301.2.06, go-301.2.05]
 versions: { go: "1.26.0 or newer", "github.com/golang-jwt/jwt/v5": "v5.3.1", govulncheck: "v1.10.0" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Go 1.27.4 (run by the maintainer)
 source: source/go/301-super-hero-to-legendary/phase-3-production/08-security-and-supply-chain/
 assets: []
 ---
 
 # 08. Security and supply chain: govulncheck, secrets, input validation, TLS and service-to-service JWT
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -52,14 +51,21 @@ flowchart LR
 ```
 
 ## Before you start
-- Lessons 05, 06 and 07. Go 1.26.0 or newer. [Go 201 lesson 09](../../201-hero-to-super-hero/phase-3-data-and-security/09-auth-middleware-jwt.md) verified HS256 tokens with a shared secret; this lesson moves to asymmetric keys, rotation and service identity.
+- Lessons 05, 06 and 07. Go 1.26.0 or newer ([setup in lesson 01](../phase-1-concurrency-and-performance/01-concurrency-patterns.md#setup-for-the-whole-301-level)), including part 3 there (the `go install` folder on your `PATH`). [Go 201 lesson 09](../../201-hero-to-super-hero/phase-3-data-and-security/09-auth-middleware-jwt.md) verified HS256 tokens with a shared secret; this lesson moves to asymmetric keys, rotation and service identity.
+- **New tool: `govulncheck`**, the Go team's vulnerability scanner. The code part (Steps 1 to 8) needs only Go; you install and run it in Step 9 at the end. The install and check commands are repeated here so you can set it up now:
+
+  | Tool | Version | Why | Install | Check (new terminal) | What you see |
+  |---|---|---|---|---|---|
+  | `govulncheck` | `v1.10.0` | finds known vulnerabilities in the code you actually call | `go install golang.org/x/vuln/cmd/govulncheck@v1.10.0` | `govulncheck -version` | a few lines; one contains `govulncheck@v1.10.0` (typical) |
+
+  Needs internet (it downloads the vulnerability database, https://vuln.go.dev, when it runs). If the check says `not recognized` or `command not found`, do part 3 of the lesson 01 setup and open a new terminal. Official page: https://go.dev/doc/tutorial/govulncheck.
 - The race detector is not needed here.
 - Time: 110 minutes; two sittings, break after Step 5.
 - Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
   course repository https://github.com/Uee03/Code101 under `source/go/301-super-hero-to-legendary/phase-3-production/08-security-and-supply-chain/` (on that page choose **Code, Download ZIP**, or run
   `git clone https://github.com/Uee03/Code101.git`).
 - [How every lesson works](../../README.md#how-every-lesson-works) explains folders, saving and running.
-- `go.sum` is created by `go mod tidy`; the pack does not ship it.
+- `go.sum` is created by `go mod tidy` in "Run it"; the pack does not ship it. The module needs internet access once for that command.
 - The capstone shows the JWT validation of a real identity provider, with JWKS and roles: [Go backend capstone chapter 05](../../../../capstones/backend-go/tutorials/phase-3-identity/05-jwt-and-roles.md); the hardening checklist is in [chapter 07](../../../../capstones/backend-go/tutorials/phase-5-hardening/07-hardening.md).
 
 ## Steps
@@ -84,7 +90,7 @@ go 1.26.0
 
 require github.com/golang-jwt/jwt/v5 v5.3.1
 ```
-One third-party dependency, **pinned to an exact version**. Everything else in this lesson uses the standard library, including its cryptography. Run `go mod tidy` now: it creates `go.sum`, the file of cryptographic checksums that makes the dependency tamper-evident (see "Supply chain" below).
+One third-party dependency, **pinned to an exact version**. Everything else in this lesson uses the standard library, including its cryptography. Do **not** run `go mod tidy` yet: it removes every `require` line that no Go file imports, and you have not written one. The "Run it" section runs it once the code exists; it creates `go.sum`, the file of cryptographic checksums that makes the dependency tamper-evident (see "Supply chain" below).
 
 ### Step 2. A threat model before any code
 A **threat model** is the short list of who might attack, what they want and where they can get in. Write it down before choosing controls, or you will pick the controls you already know.
@@ -781,7 +787,7 @@ The tests are the security regression suite: each rejection in the demo is also 
 go mod tidy
 go run .
 ```
-Expected output (derived by reading the code; not yet run):
+Expected output (typical):
 ```text
 validate: valid request accepted: {Name:Ada Email:ada@example.com Role:member} (err=<nil>, problems=[])
 validate: unknown field rejected: decode: json: unknown field "admin"
@@ -804,18 +810,42 @@ go test ./...
 Expected: `ok` and the module path with a duration. The mTLS test generates keys, so it takes a few hundred milliseconds at most on a normal machine (measure it, do not assume).
 
 ## The toolchain side: vulnerabilities and the supply chain
-**govulncheck.** Go maintains a vulnerability database (https://pkg.go.dev/vuln) and the `govulncheck` tool checks your code against it. Its key idea is **reachability**: it reports vulnerabilities in functions your code can actually **call**, and lists the others as informational, so the alert list is short and actionable. Install with a **pinned version** and run it:
+**govulncheck.** Go maintains a vulnerability database (https://pkg.go.dev/vuln) and the `govulncheck` tool checks your code against it. Its key idea is **reachability**: it reports vulnerabilities in functions your code can actually **call**, and lists the others as informational, so the alert list is short and actionable.
+
+### Step 9. Install and run govulncheck
+1. Install the pinned version (skip if the check in Before you start already printed `govulncheck@v1.10.0`). In any folder:
 
 **File: terminal (not a saved file)**
 ```text
 go install golang.org/x/vuln/cmd/govulncheck@v1.10.0
+govulncheck -version
+```
+What you see: the first command prints nothing; the second prints a few lines, one with `govulncheck@v1.10.0` (typical).
+
+2. **Source mode**, in the `lesson08` folder (it analyses your module and its dependencies):
+
+**File: terminal (not a saved file)**
+```text
 govulncheck ./...
 ```
-When nothing is found it prints a line such as `No vulnerabilities found.` (typical message). When something is found, each finding names the vulnerability ID (`GO-YYYY-NNNN`), the affected module and version, the **fixed version** and an example call stack from your code into the vulnerable function. The fix is almost always `go get module@fixed-version`, `go mod tidy`, then your tests.
+What you see (typical): a line such as `No vulnerabilities found.` When something is found, each finding names the vulnerability ID (`GO-YYYY-NNNN`), the affected module and version, the **fixed version** and an example call stack from your code into the vulnerable function. The fix is almost always `go get module@fixed-version`, `go mod tidy`, then your tests. A message like `failed to fetch ... vuln.go.dev` means no internet access.
+
+3. **Binary mode**, still in `lesson08`: build the program, then scan the executable (it analyses what you **actually ship**, using the module list Go embeds in every binary, and works on artefacts from other teams):
+
+**File: terminal (not a saved file)**
+```powershell
+go build -o l08.exe .
+govulncheck -mode=binary l08.exe
+```
+```bash
+go build -o l08 .
+govulncheck -mode=binary l08
+```
+What you see (typical): again `No vulnerabilities found.` Delete the binary when you are done (`Remove-Item l08.exe` or `rm l08`).
 
 Two modes, two jobs:
-- **Source mode** (`govulncheck ./...`) analyses your module and its dependencies: run it on every pull request and on a **nightly schedule**, because new vulnerabilities are published against code that did not change.
-- **Binary mode** (`govulncheck -mode=binary ./app`) analyses a built executable, using the module list that Go embeds in every binary. It checks what you **actually ship** and works on artefacts from other teams. Run it on the release artefact.
+- **Source mode** (`govulncheck ./...`): run it on every pull request and on a **nightly schedule**, because new vulnerabilities are published against code that did not change.
+- **Binary mode** (`govulncheck -mode=binary ...`): run it on the release artefact.
 The Go standard library is checked too, which is one more reason to track Go patch releases: a toolchain update is a security update. With the default text output the tool exits with a non-zero status when it finds called vulnerabilities; with `-format json` or `sarif` it exits 0 and you must read the findings (check the tool's documentation for your version before you build a CI gate on exit codes).
 
 **What `go.sum` and the checksum database do.** `go.mod` lists the exact version of each module (Go uses *minimal version selection*: it builds with the versions the files say, and never silently floats to a newer one). `go.sum` stores a hash of each module version's contents. The first time a version is downloaded, the `go` command also checks the hash against the public **checksum database** (`sum.golang.org`), so everyone gets the same bytes for the same version and a re-tagged or modified version is detected. Consequences:
@@ -889,9 +919,28 @@ The Go standard library is checked too, which is one more reason to track Go pat
 - [ ] Containers run as non-root with a read-only file system and no capabilities (lesson 09).
 
 ## Try it
-Copy `exercise/starter` next to your lesson folder and rename the copy `try08` (it has `go.mod` and `main.go`; run `go mod tidy` in it once).
+Work in a new folder next to the lesson folder.
 
-**File: `exercise/starter/main.go`**
+**File: terminal (not a saved file)**
+```powershell
+New-Item -ItemType Directory -Force "$HOME/code101/go301/try08" | Out-Null
+Set-Location "$HOME/code101/go301/try08"
+```
+```bash
+mkdir -p ~/code101/go301/try08
+cd ~/code101/go301/try08
+```
+Create `go.mod` and `main.go` in `try08` (the pack's `exercise/starter` holds the same files). `main.go` imports the JWT library, so `go mod tidy` keeps the `require` line; run it once after you save both files.
+
+**File: `try08/go.mod`**
+```text
+module example.com/code101/go301/l08/try
+
+go 1.26.0
+
+require github.com/golang-jwt/jwt/v5 v5.3.1
+```
+**File: `try08/main.go`**
 ```go
 package main
 
@@ -957,7 +1006,7 @@ func main() {
 	}
 }
 ```
-1. **Guided.** Run the starter and note which two cases are **wrongly accepted** (this is a real kind of bug: a verifier that "works" for the happy path). Add the four options named in the TODO. Goal output:
+1. **Guided.** Run `go mod tidy` and then `go run .` in `try08`, and note which two cases are **wrongly accepted** (this is a real kind of bug: a verifier that "works" for the happy path). Add the four options named in the TODO. Goal output:
 ```text
 billing: accepted
 wrong audience: rejected

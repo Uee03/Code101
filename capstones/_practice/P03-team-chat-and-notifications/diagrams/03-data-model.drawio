@@ -1,0 +1,109 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="p03-data-model" name="03 Data model">
+    <mxGraphModel dx="1000" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="760" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="t_live_ticket" value="live_ticket" style="swimlane;fontStyle=1;align=center;verticalAlign=top;startSize=26;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="240" height="122" as="geometry"/>
+        </mxCell>
+        <mxCell id="c_live_ticket" value="PK ticket_hash&lt;br&gt;FK user_id&lt;br&gt;token_exp&lt;br&gt;expires_at&lt;br&gt;used_at" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;" vertex="1" parent="t_live_ticket">
+          <mxGeometry y="26" width="240" height="96" as="geometry"/>
+        </mxCell>
+        <mxCell id="t_presence" value="presence" style="swimlane;fontStyle=1;align=center;verticalAlign=top;startSize=26;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="40" y="220" width="240" height="104" as="geometry"/>
+        </mxCell>
+        <mxCell id="c_presence" value="PK, FK user_id&lt;br&gt;state&lt;br&gt;last_heartbeat_at&lt;br&gt;instance_id" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;" vertex="1" parent="t_presence">
+          <mxGeometry y="26" width="240" height="78" as="geometry"/>
+        </mxCell>
+        <mxCell id="t_app_setting" value="app_setting" style="swimlane;fontStyle=1;align=center;verticalAlign=top;startSize=26;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="40" y="380" width="240" height="104" as="geometry"/>
+        </mxCell>
+        <mxCell id="c_app_setting" value="PK key&lt;br&gt;value&lt;br&gt;updated_at&lt;br&gt;FK updated_by (nullable)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;" vertex="1" parent="t_app_setting">
+          <mxGeometry y="26" width="240" height="78" as="geometry"/>
+        </mxCell>
+        <mxCell id="t_app_user" value="app_user" style="swimlane;fontStyle=1;align=center;verticalAlign=top;startSize=26;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="400" y="40" width="240" height="122" as="geometry"/>
+        </mxCell>
+        <mxCell id="c_app_user" value="PK id (Keycloak sub)&lt;br&gt;UQ username&lt;br&gt;display_name&lt;br&gt;do_not_disturb&lt;br&gt;created_at" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;" vertex="1" parent="t_app_user">
+          <mxGeometry y="26" width="240" height="96" as="geometry"/>
+        </mxCell>
+        <mxCell id="t_digest_record" value="digest_record" style="swimlane;fontStyle=1;align=center;verticalAlign=top;startSize=26;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="400" y="220" width="240" height="140" as="geometry"/>
+        </mxCell>
+        <mxCell id="c_digest_record" value="PK id&lt;br&gt;FK user_id&lt;br&gt;created_at&lt;br&gt;subject&lt;br&gt;body&lt;br&gt;notification_count" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;" vertex="1" parent="t_digest_record">
+          <mxGeometry y="26" width="240" height="114" as="geometry"/>
+        </mxCell>
+        <mxCell id="t_moderation_entry" value="moderation_entry" style="swimlane;fontStyle=1;align=center;verticalAlign=top;startSize=26;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="400" y="420" width="240" height="194" as="geometry"/>
+        </mxCell>
+        <mxCell id="c_moderation_entry" value="PK id&lt;br&gt;FK actor_id&lt;br&gt;actor_role&lt;br&gt;action&lt;br&gt;FK channel_id&lt;br&gt;FK message_id&lt;br&gt;seq&lt;br&gt;reason&lt;br&gt;created_at" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;" vertex="1" parent="t_moderation_entry">
+          <mxGeometry y="26" width="240" height="168" as="geometry"/>
+        </mxCell>
+        <mxCell id="t_channel_member" value="channel_member" style="swimlane;fontStyle=1;align=center;verticalAlign=top;startSize=26;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="760" y="40" width="240" height="140" as="geometry"/>
+        </mxCell>
+        <mxCell id="c_channel_member" value="PK, FK channel_id&lt;br&gt;PK, FK user_id&lt;br&gt;role&lt;br&gt;muted&lt;br&gt;last_read_seq&lt;br&gt;joined_at" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;" vertex="1" parent="t_channel_member">
+          <mxGeometry y="26" width="240" height="114" as="geometry"/>
+        </mxCell>
+        <mxCell id="t_notification" value="notification" style="swimlane;fontStyle=1;align=center;verticalAlign=top;startSize=26;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="760" y="240" width="240" height="212" as="geometry"/>
+        </mxCell>
+        <mxCell id="c_notification" value="PK id&lt;br&gt;FK user_id&lt;br&gt;FK message_id&lt;br&gt;FK channel_id&lt;br&gt;kind&lt;br&gt;created_at&lt;br&gt;delivered_live_at&lt;br&gt;read_at&lt;br&gt;suppressed&lt;br&gt;FK digest_id (nullable)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;" vertex="1" parent="t_notification">
+          <mxGeometry y="26" width="240" height="186" as="geometry"/>
+        </mxCell>
+        <mxCell id="t_channel" value="channel" style="swimlane;fontStyle=1;align=center;verticalAlign=top;startSize=26;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="1120" y="40" width="240" height="176" as="geometry"/>
+        </mxCell>
+        <mxCell id="c_channel" value="PK id&lt;br&gt;kind&lt;br&gt;UQ name (not direct)&lt;br&gt;UQ direct_key (direct only)&lt;br&gt;topic&lt;br&gt;last_seq&lt;br&gt;FK created_by&lt;br&gt;created_at" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;" vertex="1" parent="t_channel">
+          <mxGeometry y="26" width="240" height="150" as="geometry"/>
+        </mxCell>
+        <mxCell id="t_message" value="message" style="swimlane;fontStyle=1;align=center;verticalAlign=top;startSize=26;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="1120" y="300" width="240" height="194" as="geometry"/>
+        </mxCell>
+        <mxCell id="c_message" value="PK id&lt;br&gt;FK channel_id&lt;br&gt;seq (UQ with channel_id)&lt;br&gt;FK author_id&lt;br&gt;client_message_id (UQ with author_id)&lt;br&gt;body (null when deleted)&lt;br&gt;created_at&lt;br&gt;deleted_at&lt;br&gt;FK deleted_by (nullable)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;" vertex="1" parent="t_message">
+          <mxGeometry y="26" width="240" height="168" as="geometry"/>
+        </mxCell>
+        <mxCell id="legend" value="Legend: blue = core chat tables; grey = supporting tables. PK primary key, FK foreign key, UQ unique. Crow's foot = many side. Foreign keys not drawn: channel.created_by, message.deleted_by, notification.channel_id, moderation_entry.channel_id, app_setting.updated_by (see section 9.1)." style="text;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="660" width="900" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="e1" value="issued to" style="edgeStyle=entityRelationEdgeStyle;endArrow=ERmandOne;startArrow=ERmany;html=1;rounded=1;" edge="1" source="t_live_ticket" target="t_app_user" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" value="heartbeat of" style="edgeStyle=entityRelationEdgeStyle;endArrow=ERmandOne;startArrow=ERmandOne;html=1;rounded=1;" edge="1" source="t_presence" target="t_app_user" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" value="mailed to" style="edgeStyle=entityRelationEdgeStyle;endArrow=ERmandOne;startArrow=ERmany;html=1;rounded=1;" edge="1" source="t_digest_record" target="t_app_user" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e4" value="acted by" style="edgeStyle=entityRelationEdgeStyle;endArrow=ERmandOne;startArrow=ERmany;html=1;rounded=1;" edge="1" source="t_moderation_entry" target="t_app_user" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e5" value="joins" style="edgeStyle=entityRelationEdgeStyle;endArrow=ERmandOne;startArrow=ERmany;html=1;rounded=1;" edge="1" source="t_channel_member" target="t_app_user" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e6" value="has members" style="edgeStyle=entityRelationEdgeStyle;endArrow=ERmandOne;startArrow=ERmany;html=1;rounded=1;" edge="1" source="t_channel_member" target="t_channel" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e7" value="contains" style="edgeStyle=entityRelationEdgeStyle;endArrow=ERmandOne;startArrow=ERmany;html=1;rounded=1;" edge="1" source="t_message" target="t_channel" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e8" value="written by" style="edgeStyle=entityRelationEdgeStyle;endArrow=ERmandOne;startArrow=ERmany;html=1;rounded=1;" edge="1" source="t_message" target="t_app_user" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e9" value="received by" style="edgeStyle=entityRelationEdgeStyle;endArrow=ERmandOne;startArrow=ERmany;html=1;rounded=1;" edge="1" source="t_notification" target="t_app_user" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e10" value="caused by" style="edgeStyle=entityRelationEdgeStyle;endArrow=ERmandOne;startArrow=ERmany;html=1;rounded=1;" edge="1" source="t_notification" target="t_message" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e11" value="batched in" style="edgeStyle=entityRelationEdgeStyle;endArrow=ERzeroToOne;startArrow=ERmany;html=1;rounded=1;" edge="1" source="t_notification" target="t_digest_record" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e12" value="audits" style="edgeStyle=entityRelationEdgeStyle;endArrow=ERmandOne;startArrow=ERmany;html=1;rounded=1;" edge="1" source="t_moderation_entry" target="t_message" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

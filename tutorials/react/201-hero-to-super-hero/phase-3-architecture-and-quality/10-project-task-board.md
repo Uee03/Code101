@@ -8,14 +8,13 @@ title: "Project: a task board against the platform contract"
 time: 150 min
 prerequisites: [react.201.3.09]
 versions: { node: "26.13.1", npm: "11.20.0", react: "19.3.1", vite: "8.3.8", typescript: "5.9.3", react-router: "8.5.2", tanstack-query: "5.108.3", openapi-typescript: "7.13.0", openapi-fetch: "0.17.0", react-oidc-context: "3.3.1", oidc-client-ts: "3.5.0" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Node 26.13.1 (run by the maintainer)
 source: source/react/201-hero-to-super-hero/phase-3-architecture-and-quality/10-project-task-board/
 assets: []
 ---
 
 # 10. Project: a task board against the platform contract
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 - combine the typed client, sign-in, TanStack Query, forms, performance and accessibility patterns of this level in one app;
@@ -37,48 +36,34 @@ Project `task-board`, a signed-in app with:
 - **Board** (`/projects/:projectId`): five columns by status (`todo`, `in_progress`, `blocked`, `done`, `cancelled`), a "Load more tasks" button (cursor paging), a "Move to" select on each card (optimistic `updateTask`), and a "New task" form (`createTask` with an idempotency key, error summary, 422 mapping);
 - shared pieces from earlier lessons: sign-in and the token gate (06), problem details and error panel (05), generated types (04), skip link, focus on the page heading and a polite live region (09), lazy routes and a memoised card (08).
 
-```mermaid
-flowchart TB
-    subgraph Routes
-        L["/login, /auth/callback<br/>(eager)"]
-        H["/ My teams<br/>(lazy)"]
-        B["/projects/:projectId Board<br/>(lazy)"]
-    end
-    subgraph Hooks["hooks (TanStack Query)"]
-        ME["useMe"]
-        PR["useTeamProjects, useProject"]
-        TK["useTasks (infinite), useCreateTask, useMoveTask"]
-    end
-    CL["api client: openapi-fetch + unwrap"]
-    AU["auth: token gate, PKCE, in-memory user store"]
-    API["Backend on port 8000"]
-    H --> ME & PR
-    B --> PR & TK
-    ME & PR & TK --> CL --> AU
-    CL -->|"HTTP + bearer"| API
-```
+**Diagram 1: Task board architecture.** Open [diagrams/201-10-task-board-architecture.drawio](../../diagrams/201-10-task-board-architecture.drawio) (VS Code extension "Draw.io Integration", id `hediet.vscode-drawio`, or drag the file onto https://app.diagrams.net).
+
+How to read it:
+- Left column (blue): the routes. `/login` and `/auth/callback` are loaded at once (eager); `/` My teams (`Home`) and `/projects/:projectId` (`Board`) are separate lazy files.
+- Second column (yellow): the TanStack Query hooks. `Home` reads `useMe` and `useTeamProjects`; `Board` reads `useProject` and reads and writes through `useTasks`, `useCreateTask` and `useMoveTask`.
+- Third column (green): the api client (`openapi-fetch` plus `unwrap`). Every hook calls it; it sends `HTTP + bearer` to the backend on port 8000 and asks the `auth` module for the token.
+- Bottom right (green): `auth` (token gate, PKCE, in-memory user store). The login routes start the sign-in; `auth` talks to Keycloak on port 8180 for sign-in and refresh.
+- Dashed grey boxes are servers outside the browser; every arrow means "calls", and nothing in a component calls `fetch` itself.
 
 ## Before you start
-- Time: 150 minutes. New folder `code101/task-board`.
-- A live run needs the platform stack (Keycloak on **8180**) and one conformant backend on **8000**: follow the capstone's [Start here](../../../../capstones/web-react/README.md), exactly as in lesson 06. Use `http://localhost:5173` in the browser, never `127.0.0.1`. Without a backend you can still type and build the project, but you cannot run it.
+- Time: 150 minutes. Prerequisite: [lesson 09](09-accessibility.md) and lessons 04 to 08 (this project reuses their files). Tools: Node 26.13.1 and npm 11.20.0 (`node --version` prints `v26.13.1`, `npm --version` prints `11.20.0`; install steps in the table of [lesson 01](../phase-1-hooks-and-state/01-hooks-in-depth.md)), VS Code and a browser.
+- Folder: `code101/task-board` (you make it in Step 2).
+- A live run needs Docker Desktop, the platform stack (Keycloak on **8180**) and one conformant backend on **8000**: install and start them with [lesson 04, Step 7](../phase-2-http-and-auth/04-typed-api-client.md#step-7-start-a-backend-optional), exactly as in lesson 06. Use `http://localhost:5173` in the browser, never `127.0.0.1`. Without a backend you can still type and build the project, but you cannot run it.
 - Local fixture accounts (fake, local only): `alice` / `alice-local-fake` (admin), `bob` / `bob-local-fake`, `carol` / `carol-local-fake`.
-- The seed data of the platform has teams Platform Team and Mobile Team, projects `PLAT`, `DOCS` and `MOB`, and 8 tasks in every status except `cancelled`, so the Cancelled column is empty.
-- Copy these files **unchanged** from your earlier projects (the lessons show them in full):
+- The seed data of the platform has two teams (Platform Team, Mobile Team), three projects (`PLAT`, `DOCS`, `MOB`) and 8 tasks in total: `PLAT` has 5 (done 2, in progress 1, to do 1, blocked 1), `DOCS` has 1 and `MOB` has 2. No task is cancelled, so the Cancelled column is empty. Alice is a lead of Platform Team only, so her My teams page shows that team with `PLAT` and `DOCS`.
+- Copy these files **unchanged** from your earlier projects (the lessons show them in full); Step 2 does the copying:
 
 | Files | From |
 |---|---|
-| `contract/openapi.yaml` (never edit it), `.env.example`, `vite.config.ts`, the three `tsconfig` files, `.gitignore`, `src/config.ts` | [lesson 06](../phase-2-http-and-auth/06-oidc-login-and-protected-routes.md) |
-| `src/api/client.ts`, `src/api/problem.ts`, `src/api/unwrap.ts`, `src/api/describe.ts` | lessons [04](../phase-2-http-and-auth/04-typed-api-client.md) and [05](../phase-2-http-and-auth/05-error-handling.md), as copied into lesson 06 |
-| `src/auth/auth-middleware.ts`, `oidc-config.ts`, `RequireAuth.tsx`, `safe-route.ts`, `token-gate.ts`, `user-manager.ts`, `src/hooks/me.ts`, `src/pages/Login.tsx`, `src/pages/Callback.tsx` | lesson 06 |
-| `src/shared/AppErrorBoundary.tsx`, `src/shared/ProblemPanel.tsx` | lessons 05 and 06 |
-| `src/components/Field.tsx`, `src/components/ErrorSummary.tsx` | [lesson 07](07-forms-and-validation.md) |
-| `src/core/PageTitle.tsx` | [lesson 09](09-accessibility.md) |
+| `contract/openapi.yaml` (never edit it), `.env.example`, `vite.config.ts`, the three `tsconfig` files, `.gitignore`, `src/config.ts` | [lesson 06](../phase-2-http-and-auth/06-oidc-login-and-protected-routes.md) (`auth-lab`) |
+| `src/api/client.ts`, `src/api/problem.ts`, `src/api/unwrap.ts`, `src/api/describe.ts` | lessons [04](../phase-2-http-and-auth/04-typed-api-client.md) and [05](../phase-2-http-and-auth/05-error-handling.md), as copied into lesson 06 (`auth-lab`) |
+| `src/auth/auth-middleware.ts`, `oidc-config.ts`, `RequireAuth.tsx`, `safe-route.ts`, `token-gate.ts`, `user-manager.ts`, `src/hooks/me.ts`, `src/pages/Login.tsx`, `src/pages/Callback.tsx` | lesson 06 (`auth-lab`) |
+| `src/shared/AppErrorBoundary.tsx`, `src/shared/ProblemPanel.tsx` | lessons 05 and 06 (`auth-lab`) |
+| `src/components/Field.tsx`, `src/components/ErrorSummary.tsx` | [lesson 07](07-forms-and-validation.md) (`forms-lab`) |
+| `src/core/PageTitle.tsx` | [lesson 09](09-accessibility.md) (`a11y-lab`) |
 
-  `.env.example` has three lines: `VITE_API_BASE_URL=http://localhost:8000`, `VITE_OIDC_AUTHORITY=http://localhost:8180/realms/tasksteams`, `VITE_OIDC_CLIENT_ID=tasks-web`. Copy it to `.env` only if your values differ; `.env` is never committed.
-- Source pack (optional): every new or changed file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
-  course repository https://github.com/Uee03/Code101 under `source/react/201-hero-to-super-hero/phase-3-architecture-and-quality/10-project-task-board/` (on that page choose **Code, Download ZIP**, or run
-  `git clone https://github.com/Uee03/Code101.git`).
-- Tests are not part of this track; the manual run in "Run it" is the check.
+  `.env.example` has three lines (`VITE_API_BASE_URL=http://localhost:8000`, `VITE_OIDC_AUTHORITY=http://localhost:8180/realms/tasksteams`, `VITE_OIDC_CLIENT_ID=tasks-web`); the table of keys is in lesson 06, Step 3. You do not need a `.env` file: the code has the same defaults.
+- Source pack (optional): `source/react/201-hero-to-super-hero/phase-3-architecture-and-quality/10-project-task-board/` in https://github.com/Uee03/Code101 holds the finished code, the starter and the solution (**Code > Download ZIP**, or `git clone https://github.com/Uee03/Code101.git`). You can follow without it: every new or changed file is shown in full.
 
 ## Steps
 
@@ -108,7 +93,30 @@ task-board/
     shared/     AppErrorBoundary.tsx  ProblemPanel.tsx
 ```
 
-### Step 2. package.json and index.html
+### Step 2. The folder, the copied files, package.json and index.html
+1. **Make the folder and copy the unchanged files.** In any terminal (the lab folders `auth-lab`, `forms-lab` and `a11y-lab` must exist in `code101`):
+
+   **Windows PowerShell**
+   ```powershell
+   Set-Location "$HOME\code101"
+   New-Item -ItemType Directory -Force "task-board\contract", "task-board\src\api", "task-board\src\auth", "task-board\src\board", "task-board\src\components", "task-board\src\core", "task-board\src\forms", "task-board\src\hooks", "task-board\src\pages", "task-board\src\shared" | Out-Null
+   foreach ($name in 'contract\openapi.yaml', '.env.example', 'vite.config.ts', 'tsconfig.json', 'tsconfig.app.json', 'tsconfig.node.json', '.gitignore', 'src\config.ts', 'src\api\client.ts', 'src\api\problem.ts', 'src\api\unwrap.ts', 'src\api\describe.ts', 'src\auth\auth-middleware.ts', 'src\auth\oidc-config.ts', 'src\auth\RequireAuth.tsx', 'src\auth\safe-route.ts', 'src\auth\token-gate.ts', 'src\auth\user-manager.ts', 'src\hooks\me.ts', 'src\pages\Login.tsx', 'src\pages\Callback.tsx', 'src\shared\AppErrorBoundary.tsx', 'src\shared\ProblemPanel.tsx') { Copy-Item "auth-lab\$name" "task-board\$name" }
+   foreach ($name in 'Field.tsx', 'ErrorSummary.tsx') { Copy-Item "forms-lab\src\components\$name" "task-board\src\components\$name" }
+   Copy-Item "a11y-lab\src\core\PageTitle.tsx" "task-board\src\core\PageTitle.tsx"
+   Set-Location task-board
+   ```
+   **macOS and Linux**
+   ```bash
+   cd "$HOME/code101"
+   mkdir -p task-board/contract task-board/src/api task-board/src/auth task-board/src/board task-board/src/components task-board/src/core task-board/src/forms task-board/src/hooks task-board/src/pages task-board/src/shared
+   for name in contract/openapi.yaml .env.example vite.config.ts tsconfig.json tsconfig.app.json tsconfig.node.json .gitignore src/config.ts src/api/client.ts src/api/problem.ts src/api/unwrap.ts src/api/describe.ts src/auth/auth-middleware.ts src/auth/oidc-config.ts src/auth/RequireAuth.tsx src/auth/safe-route.ts src/auth/token-gate.ts src/auth/user-manager.ts src/hooks/me.ts src/pages/Login.tsx src/pages/Callback.tsx src/shared/AppErrorBoundary.tsx src/shared/ProblemPanel.tsx; do cp "auth-lab/$name" "task-board/$name"; done
+   for name in Field.tsx ErrorSummary.tsx; do cp "forms-lab/src/components/$name" "task-board/src/components/$name"; done
+   cp a11y-lab/src/core/PageTitle.tsx task-board/src/core/PageTitle.tsx
+   cd task-board
+   ```
+   Check: `Get-ChildItem -Recurse -File src | Measure-Object` (macOS and Linux: `find src -type f | wc -l`) reports 19 files, and `Get-Content contract\openapi.yaml -TotalCount 1` (macOS and Linux: `head -n 1 contract/openapi.yaml`) prints `openapi: 3.1.1`. If you skipped a lab, create its files from the lesson named in the table above.
+2. **Open `task-board` in VS Code** (**File > Open Folder**, then **Terminal > New Terminal**; the prompt ends in `task-board`) and create the files below.
+
 **File: `package.json`**
 ```json
 {
@@ -161,7 +169,7 @@ The only change from lesson 06 is `"name": "task-board"`.
   </body>
 </html>
 ```
-Run `npm install`, then `npm run api:gen`. Expected result: `node_modules` and `package-lock.json` appear, and `src/api/schema.d.ts` is written (it is git-ignored and rebuilt by `predev` and `prebuild`). The generator prints a line naming the input and output files and a time (typical).
+Run `npm install`, then `npm run api:gen` in the terminal (prompt ends in `task-board`). Expected result: `npm install` prints a summary line such as `added 95 packages` (the number differs); `node_modules`, `package-lock.json` and `src/api/schema.d.ts` appear (the last is git-ignored and rebuilt by `predev` and `prebuild`). The generator prints a line naming the input and output files and a time (typical).
 
 ### Step 3. Types and the ETag helper
 **File: `src/api/types.ts`**
@@ -1146,25 +1154,28 @@ button {
 The same palette and rules as lesson 09, plus the form, summary and card styles from lesson 07.
 
 ## Run it
-Start the platform stack and a backend as in the capstone's Start here, then:
-**Folder: `task-board`**
+Start the platform stack and a backend with [lesson 04, Step 7](../phase-2-http-and-auth/04-typed-api-client.md#step-7-start-a-backend-optional) and run the two checks of lesson 06, Run it (both must print `200`), then:
+**Folder: `task-board`** (the VS Code terminal)
 ```powershell
 npm run dev
 ```
-`predev` regenerates the types first. Open `http://localhost:5173/`. Expected, derived from the code and the platform seed (not observed):
-1. You are redirected to `/login`. Press **Sign in**, sign in as `alice` / `alice-local-fake` on the Keycloak page. You return to **My teams** (the tab title reads "My teams - Task board" and the heading has focus) and see "Hello, ..." and one section per team with the projects as links, for example `PLAT: ...`.
-2. Open a project. The page heading is the project name and has focus. Under "Board" you see "N tasks loaded." and five columns; **Cancelled** says "No tasks." If the project has more than 25 tasks, **Load more tasks** appears and adds the next page.
+`predev` regenerates the types first. Expected: a Vite banner with `Local:   http://localhost:5173/`; if it prints `Error: Port 5173 is already in use`, stop the older lab with **Ctrl+C** in its terminal. Open `http://localhost:5173/`. Expected, derived from the code and the platform seed (not observed):
+1. You are redirected to `/login`. Press **Sign in**, sign in as `alice` / `alice-local-fake` on the Keycloak page. You return to **My teams** (the tab title reads "My teams - Task board" and the heading has focus) and see "Hello, ..." and the section "Platform Team (lead)" with the projects as links `PLAT: ...` and `DOCS: ...`.
+2. Open `PLAT`. The page heading is the project name and has focus. Under "Board" you see "5 tasks loaded." and five columns; **Cancelled** says "No tasks." The project has fewer than 26 tasks, so **Load more tasks** does not appear (it appears for a project with more than 25 tasks and adds the next page).
 3. Choose another column in a card's select. Expected: the card jumps at once (optimistic), a toast "Moved ... to ..." appears, and focus is still on that card's select. In DevTools, Network tab, you see a `PATCH` to `/v1/tasks/<id>` with the request header `If-Match: "N"` and a 200 answer.
 4. Submit the form empty: the summary heading takes focus ("There is 1 problem with the form") and the Title field shows "Error: Enter a title.". Type a title and submit: "Saving...", then the toast `Created "..."`, the form is empty and the new task is in the **To do** column (the list was refetched).
 5. **Conflict.** Open the same project in a second browser tab. In tab A move a task. In tab B (which still shows the old version) move the **same** task. Expected: tab B shows the card jumping back and the panel "Someone changed this first" with the advice to reload; a few moments later the list reloads and shows tab A's change. Behind it: the `PATCH` answered `412`, `onError` rolled back and invalidated the list.
 6. **Retry safety.** In DevTools set Network to **Offline**, submit a valid new task: the panel "You may be offline" appears (a `TypeError`, an uncertain outcome, so the key is kept). Set the network back to **No throttling** and submit **again without changing anything**: the request uses the **same** `Idempotency-Key` header (compare the two requests).
 7. Press **Sign out**: you return to `/login`, and the next visit to `/` sends you to the login page.
+8. Stop the server with **Ctrl+C** in its terminal.
 
 **Folder: `task-board`**
 ```powershell
 npm run build
 ```
 Expected: `tsc -b` finishes without errors, and Vite lists the output files; there is a separate JavaScript file for each lazy page (`Home-<hash>.js`, `Board-<hash>.js`; names and sizes differ). Read the gzip size of the largest file and compare it with the capstone's budget, 250 kB gzip for the initial JavaScript.
+
+**Clean up the backend** when you are done with the lessons: run the `down -v --remove-orphans` and `docker image rm web-react-lab-api` commands of [lesson 04, Step 7, item 6](../phase-2-http-and-auth/04-typed-api-client.md#step-7-start-a-backend-optional) in the capstone `code` folder you used there.
 
 ## How it works
 ```mermaid
@@ -1208,10 +1219,10 @@ sequenceDiagram
 **Common misconception:** "an optimistic update means we do not need to handle errors." It means the opposite: the error path (rollback and message) is what makes optimism safe.
 
 ## Try it
-Starter: `exercise/starter/src/board/columns.ts` (one TODO).
-1. **Guided.** Inside each column, show the most urgent tasks first (`urgent`, then `high`, `medium`, `low`) by sorting in `groupByStatus`. Expected: in a column with tasks of different priorities, the urgent ones are at the top; moving a task re-sorts the column.
-2. **Change.** Show the number of tasks in each column heading, for example "To do (3)". Decide where the number should come from and edit `Board.tsx`.
-3. **Stretch (optional).** Keep a priority filter in the address (`?priority=high`) with `useSearchParams` and send it to `listTasks` as a repeated `priority` query parameter. Explain what happens to the infinite query's key and to the cursor when the filter changes.
+Starter: the `src/board/columns.ts` you wrote in Step 4 is the starter (the pack's `exercise/starter/` holds the same file with a TODO comment).
+1. **Guided.** Inside each column, show the most urgent tasks first (`urgent`, then `high`, `medium`, `low`) by sorting in `groupByStatus`: replace `src/board/columns.ts` by the solution below (it adds the `priorityRank` table, the `TaskPriority` import and the sorting loop). Expected: in a column with tasks of different priorities, the urgent ones are at the top; moving a task re-sorts the column.
+2. **Change.** Show the number of tasks in each column heading, for example "To do (3)": in `Board.tsx` replace `{statusLabels[status]}` inside the `h3` by `` {statusLabels[status]} ({groups[status].length}) ``. The count comes from the grouped data, not from a separate state.
+3. **Stretch (optional).** Keep a priority filter in the address (`?priority=high`) with `useSearchParams` and send it to `listTasks` as a repeated `priority` query parameter. Explain what happens to the infinite query's key and to the cursor when the filter changes (the answer is under the solution).
 
 <details><summary>Solution</summary>
 

@@ -8,14 +8,13 @@ title: "Modules and opaque types"
 time: "55-70 min"
 prerequisites: ["c-201-03", "c-101-09"]
 versions: { c_standard: "C17", gcc: "11 or newer (or clang, or MSVC 2019 16.8+)" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, gcc 16.2.0, CMake 4.3.1
 source: source/c/201-hero-to-super-hero/phase-2-safety-and-tools/04-modules-and-opaque-types/
 assets: []
 ---
 
 # 04. Modules and opaque types
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -43,7 +42,8 @@ flowchart LR
 ```
 
 ## Before you start
-- Lessons 01 to 03 done. A C17 compiler as in C 101 lesson 01. Add `-lm` to the gcc line only if your linker complains about `isfinite` (normally it does not).
+- Knowledge: lessons 01 to 03 done; C 101 lesson 09 (headers and several files).
+- Tools (nothing new to install): a C17 compiler from [C 101 lesson 01, Step 2](../../101-zero-to-hero/phase-1-foundations/01-hello-c.md#step-2-install-a-c-compiler-and-cmake): gcc 11 or newer, or clang (any recent), or Microsoft `cl` (Visual Studio 2019 16.8 or newer). Check: `gcc --version` (macOS: `clang --version`; Windows route B, in Developer PowerShell for VS 2022: `cl`). Expected first line: `gcc (...) 14.2.0` or any version 11 or newer (MSYS2 starts it with `gcc.exe`), `Apple clang version ...`, or `Microsoft (R) C/C++ Optimizing Compiler Version 19...`. This lesson uses `isfinite` from `<math.h>`; if the Linux linker reports `undefined reference` to a math function, add `-lm` at the end of the gcc line.
 - Time: 55 to 70 minutes for a first read, typing and the exercise.
 - Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
   course repository https://github.com/Uee03/Code101 under `source/c/201-hero-to-super-hero/phase-2-safety-and-tools/04-modules-and-opaque-types/` (on that page choose **Code, Download ZIP**, or run
@@ -313,7 +313,7 @@ cl /nologo /std:c17 /W4 /D_CRT_SECURE_NO_WARNINGS /Fe:app.exe main.c stack.c
 ```
 Run: macOS/Linux `./app`, Windows PowerShell `.\app`. Also try your own expression: macOS/Linux `./app "2 3 4 * +"` (prints `14`); Windows PowerShell `.\app "2 3 4 * +"`.
 
-Expected output of the plain run (derived by reading the code, not yet run):
+Expected output of the plain run (typical):
 ```text
 3 4 + = 7
 5 1 2 + 4 * + 3 - = 14
@@ -326,7 +326,7 @@ Expected output of the plain run (derived by reading the code, not yet run):
 ## How it works
 Trace `5 1 2 + 4 * + 3 -`: the stack grows `5`, `5 1`, `5 1 2`; `+` pops 2 and 1 and pushes 3 (`5 3`); `4` gives `5 3 4`; `*` gives `5 12`; `+` gives `17`; `3` gives `17 3`; `-` gives `14`.
 
-Now **break the wall on purpose** (do this once, then undo it): in `main.c` add the line `printf("%zu\n", stack->size);` inside `evaluate`, after the `stack_create` check, and build again. The compiler stops. Typical message from gcc: `error: invalid use of incomplete typedef 'Stack'`; from `cl`: error C2037 about an undefined struct. That error *is* the feature: nobody outside `stack.c` can depend on the fields, so you may change them tomorrow (grow the array, add a field) without touching any caller.
+Now **break the wall on purpose** (do this once, then undo it): in `main.c` add the line `printf("%zu\n", stack->size);` inside `evaluate`, after the `stack_create` check, save, and build again with the command from "Run it". The compiler stops. Typical message from gcc: `error: invalid use of incomplete typedef 'Stack'`; from `cl`: error C2037 about an undefined struct. That error *is* the feature: nobody outside `stack.c` can depend on the fields, so you may change them tomorrow (grow the array, add a field) without touching any caller.
 
 **Misconception to drop:** "opaque means secret". The pointer is visible and can be passed around freely; only the layout is hidden. And "hiding" does not stop a determined programmer from casting memory, it stops *accidents* and accidental dependencies, which is the real cost in big programs.
 
@@ -342,7 +342,7 @@ Now **break the wall on purpose** (do this once, then undo it): in `main.c` add 
 > Use an opaque type when the object owns resources or its layout will change. Keep a plain visible struct for small data you copy around (`Dot`, `Score`). A header that only *looks* private (a comment "do not touch") is not a contract.
 
 ## Try it
-Copy the starter folder (three files) into a folder `try04` next to `lesson04` and open only that folder.
+**Set up the exercise.** Create the folder `try04` next to `lesson04`, and in it the three files `counter.h`, `counter.c` and `main.c` with the starter code below (the same files are in the repository under `source/c/201-hero-to-super-hero/phase-2-safety-and-tools/04-modules-and-opaque-types/exercise/starter/`). Windows PowerShell: `New-Item -ItemType Directory -Force -Path "$HOME/code101/c201/try04" | Out-Null; Set-Location "$HOME/code101/c201/try04"`. macOS/Linux: `mkdir -p "$HOME/code101/c201/try04"; cd "$HOME/code101/c201/try04"`. Open only `try04` in your editor.
 
 **Rung 1, guided.** `counter.h` already hides `struct Counter`. In `counter.c` the struct is missing and every function is a stub. Define the struct (a `long total` and a `size_t calls`), then implement the six functions. `counter_add` must not overflow: when the sum would be above `LONG_MAX` or below `LONG_MIN`, stop at that limit instead. Expected output once it works: `total: 12`, `calls: 3`, `saturated: yes`.
 
@@ -431,11 +431,11 @@ int main(void) {
     return EXIT_SUCCESS;
 }
 ```
-Build: `gcc -std=c17 -Wall -Wextra -Wpedantic -o exercise main.c counter.c`. Before you edit it prints `could not create counter` on the error stream and stops.
+Build in `try04`: `gcc -std=c17 -Wall -Wextra -Wpedantic -o exercise main.c counter.c` (Microsoft: `cl /nologo /std:c17 /W4 /D_CRT_SECURE_NO_WARNINGS /Fe:exercise.exe main.c counter.c`); run `./exercise` (Windows PowerShell: `.\exercise`). Before you edit it prints `could not create counter` on the error stream and stops.
 
 **Rung 2, change.** Add `void counter_reset(Counter *counter)` to the header and the source, call it from `main.c`, and print `calls: 0` afterwards. Notice that `main.c` is the only caller you had to touch.
 
-**Rung 3, stretch (no single answer).** A caller might want to supply its own allocator (an arena, a counting allocator, or `NULL` meaning "the default"). Sketch the new signature of `counter_create` and say which functions must remember the allocator and why `counter_destroy` becomes harder. (This level does not teach allocator design; just reason about the signatures.)
+**Rung 3, stretch (no single answer).** A caller might want to supply its own allocator (an arena, a counting allocator, or `NULL` meaning "the default"). Sketch the new signature of `counter_create` and say which functions must remember the allocator and why `counter_destroy` becomes harder. (This level does not teach allocator design; reason about the signatures only.)
 
 <details><summary>Solution (rung 1)</summary>
 
@@ -479,7 +479,7 @@ size_t counter_calls(const Counter *counter) {
     return counter->calls;
 }
 ```
-Expected output (not yet run):
+Expected output (typical):
 ```text
 total: 12
 calls: 3

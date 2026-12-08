@@ -2,16 +2,25 @@
 
 Chapter 04: Problem details, 412, offline, WCAG. Requirements: W-23 to W-28, W-33.
 
-Unzip (Windows: right-click Extract All; macOS: double-click; Linux: unzip). Open 04-problem-details-conflicts-offline-wcag/code. This is the complete app, not a delta. Read tutorials/phase-4-errors/04-problem-details-conflicts-offline-wcag.md in the repository for every file/command and the human acceptance checklist.
+## What is in this folder
+- `04-problem-details-conflicts-offline-wcag/code`: the whole app at the end of chapter 04 (not a delta), with `contract/openapi.yaml` (a copy of the platform contract, never edited), `smoke-backend/` (the Python backend of the Python capstone, used only for the checks), `public/icons` (14 CC0 icons with their licence) and `package-lock.json`.
+- `04-problem-details-conflicts-offline-wcag/exercise/starter` and `exercise/solution`: the chapter's exercise.
+- There is no `node_modules`, `dist`, `.angular` or `src/app/api`: `npm run api:gen` creates the generated client.
 
-Need Node 26.13.1, npm 11.20.0, Python 3.10+, Docker Desktop/Linux containers. In code: npm ci --no-audit --no-fund; npm run build; npm start. Client generation runs before build/start; package-lock.json is shipped; src/app/api is generated/git-ignored. No global CLI.
+## Get it
+Unzip `packs/web-angular.zip` (Windows: right-click, Extract All; macOS: double-click; Linux: `unzip web-angular.zip`) and open `web-angular/phase-4-errors/`, or use `capstones/web-angular/source/phase-4-errors/` in the repository.
 
-contract/openapi.yaml comes verbatim from platform final code. smoke-backend is byte-identical final backend-python app/database/realm/Compose, solely for temporary smoke. Every configuration is shown in the chapter. Copy smoke-backend/.env.example to smoke-backend/.env, enter smoke-backend, docker compose -p angular-manual up -d --build --wait --wait-timeout 400. Fake credentials only. From code npm run smoke runs one scenario. Human sign-in uses http://localhost:4200, never 127.0.0.1.
+## Read first
+The chapter `tutorials/phase-4-errors/04-problem-details-conflicts-offline-wcag.md` in the repository (every file, command, expected output and the accessibility, conflict and offline checks) and the capstone `README.md` (what to install, ports, troubleshooting).
 
-In a clone hold the whole session with python scripts/stack_lock.py tasksteams -- powershell -NoProfile (bash on macOS/Linux) from clone root, then cd to code. Never overlap another stack on 8000/8180/5432/4200. Stop npm start with Ctrl+C; in smoke-backend run docker compose -p angular-manual down -v --remove-orphans and docker image rm angular-manual-api before exiting the lock. The verifier uses its own project and always cleans up. For a standalone zip, coordinate exclusive access manually.
+## Run it
+Needs Node 26.13.1 with npm 11.20.0, Docker Desktop (Linux containers) running, and Python 3.12 or newer. Always use `http://localhost:4200`, never `127.0.0.1`. In the `code` folder:
 
-Copy exercise/starter elsewhere, run node main.mjs, edit and compare exercise/solution. Both run; no unit suites/ng test/lint.
+1. Create the fake backend settings: `Copy-Item smoke-backend/.env.example smoke-backend/.env` (macOS and Linux: `cp`).
+2. Start PostgreSQL, Keycloak and the Python API: in `smoke-backend` run `docker compose -p angular-manual up -d --build --wait --wait-timeout 400`. The three services must become `healthy`.
+3. In `code` run `npm ci --no-audit --no-fund`, then `npm run build`, then `npm start` (leave it running).
+4. In a second terminal in `code` run `npm run smoke`. After the list lines it prints `Idempotent-Replayed: true`, `412 precondition-failed`, `404 not-found`, `422 validation-error` and `429 canned Retry-After: 2`.
+5. In a browser open `http://localhost:4200/login`, sign in as `alice` / `alice-local-fake` (a fake local account), and do the checks of the chapter.
+6. Stop: `Ctrl+C` for `npm start`, then in `smoke-backend` run `docker compose -p angular-manual down -v --remove-orphans`, and run `docker image rm angular-manual-api`.
 
-Status: **written (not run)**. Runtime verification was stopped at the user's request. Earlier captures are historical references only, not a current PASS claim. Run/build/serve/Docker commands here are future learner instructions, not completed current verification. Only static lesson/source comparison is permitted during the pause. See repository _STATE.md. Browser authentication/storage/renewal, screen interactions, contrast and assistive technology remain HUMAN acceptance, not claimed verified.
-
-Static comparison: all five chapters text/source-aligned, 0 failed. This is not a runtime PASS; status remains written (not run). Source packs contain no node_modules, dist or .angular; generated client is restored by the documented future api:gen command, and package-lock.json is included.
+Copy `exercise/starter` to a folder of your own, run `node main.mjs`, edit it, and compare with `exercise/solution`.

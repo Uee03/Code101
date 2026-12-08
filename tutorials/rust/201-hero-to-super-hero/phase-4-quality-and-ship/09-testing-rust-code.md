@@ -8,14 +8,13 @@ title: "Testing Rust code"
 time: "50-65 min"
 prerequisites: ["rust-201-08"]
 versions: { rust: "1.100.0 (target)", cargo: "1.100.0 (target)", edition: "2024" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Rust 1.100.0 (run by the maintainer)
 source: source/rust/201-hero-to-super-hero/phase-4-quality-and-ship/09-testing-rust-code/
 assets: []
 ---
 
 # 09. Testing Rust code
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 - Place focused unit tests beside private implementation details.
@@ -37,18 +36,19 @@ A title-normalization library, two internal unit tests, one documentation test a
 
 ## Before you start
 - Audience: finished [Rust 101](../../101-zero-to-hero/phase-3-real-programs/12-expense-tracker.md), with 1-2 years of practice. Finish lesson 08 first.
-- Target Rust/Cargo 1.100.0, edition 2024. Reuse the Rust 101 installation and editor. No tools were installed for this draft. Exact direct crate versions/features are in the full manifest, checked in official documentation; this is not a claim they are the latest releases.
-- Time: 50-65 min. Allow extra time for the first future dependency download.
+- Tools (installed once in [Rust 101 lesson 01](../../101-zero-to-hero/phase-1-foundations/01-hello-rust.md), Steps 2 to 5): Rust toolchain 1.100.0 stable (any newer stable works; edition 2024 needs 1.85 or newer) and Visual Studio Code with the `rust-lang.rust-analyzer` extension. Check in any terminal: `cargo --version` prints `cargo 1.100.0 (...)`. If the command is not found, redo Step 3 of that lesson; if the version is older than 1.85, run `rustup update stable`.
+- New in this lesson: no new tool and no crate. `[dependencies]` is empty, so Cargo downloads nothing. The test runner, `cargo test`, and the documentation-test runner `rustdoc` come with the toolchain.
+- Time: 50-65 min.
 - Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
   course repository https://github.com/Uee03/Code101 under `source/rust/201-hero-to-super-hero/phase-4-quality-and-ship/09-testing-rust-code/` (on that page choose **Code, Download ZIP**, or run
   `git clone https://github.com/Uee03/Code101.git`).
 - Extract a ZIP: Windows right-click **Extract All**; macOS double-click; Linux use your file manager's **Extract** action. Open the source path above. If copying instead of typing, copy code directly into `$HOME/code101/rust201`, rename the copy lesson09, and do not nest it inside an already-created destination.
-- Save as UTF-8. On Windows enable **View, Show, File name extensions** so main.rs does not become main.rs.txt. Save every editor tab; a dot marks unsaved edits. Commands below are future learner instructions, not observed results.
-- No Cargo.lock is supplied: Cargo creates it on the first build. Keep/review the generated application lock. Exact direct pins alone do not lock transitive dependencies.
+- Save as UTF-8. On Windows enable **View, Show, File name extensions** so main.rs does not become main.rs.txt. Save every editor tab; a dot marks unsaved edits.
+- No Cargo.lock is supplied: Cargo creates it on the first build, and you keep it in version control for an application.
 
 ## Steps
 ### Step 1. Create your project folders
-Use the typed route below or the optional copy route, not both. Start in any terminal folder; these home-relative absolute paths recover from the wrong working directory. `$HOME` is your user home on all platforms.
+Use the typed route below or the optional copy route, not both. Run these in any terminal (PowerShell on Windows, a shell on macOS/Linux); the paths start at `$HOME`, your user home folder, so the current folder does not matter.
 
 **File: `terminal in any folder (Windows)`**
 ```powershell
@@ -63,7 +63,7 @@ mkdir -p "$HOME/code101/rust201/lesson09/src" "$HOME/code101/rust201/lesson09/te
 cd "$HOME/code101/rust201/lesson09"
 ```
 
-Expected result: the prompt ends in lesson09; src and the listed subfolders exist. PowerShell may print directory tables, not program output. Do not overwrite existing work; choose a different local folder name if needed.
+Expected result: the prompt ends in `lesson09` and the folders `src` and `tests` exist inside it. PowerShell may print a directory table; that is normal. If `lesson09` already holds your work, use another folder name instead of overwriting it.
 
 ### Step 2. Create the complete manifest
 In the project root create Cargo.toml in your editor.
@@ -78,11 +78,11 @@ edition = "2024"
 [dependencies]
 ```
 
-[package] names the package; 0.1.0 is its learning-project version and edition 2024 selects language rules. Cargo discovers src/lib.rs as the library and src/main.rs as the binary. [dependencies] lists external crates; an empty table uses std only. Exact = versions pin direct crates and features enable capabilities. No cargo add command is needed.
+`[package]` names the package; `0.1.0` is its learning-project version and edition 2024 selects the language rules. Cargo finds `src/lib.rs` as the library, `src/main.rs` as the binary and every file in `tests/` as a separate integration-test crate. `[dependencies]` is empty, so only the standard library is used.
 
-**Predict before you run:** Should 80 copies of ? pass a chars().count() rule? Can tests/title_contract.rs call the private too_long helper?
+**Predict before you run:** Should 80 copies of the letter é (`"\u{e9}"`, two bytes in UTF-8) pass a `chars().count()` rule? Can tests/title_contract.rs call the private too_long helper?
 
-Tests below use assert_eq for exact values, assert for conditions and matches for enum patterns. #[cfg(test)] includes a child test module for tests only; #[test] marks a normal test; #[tokio::test] supplies an async runtime where used. These are taught, not executed here. Lesson 09 explains unit, documentation and integration boundaries.
+The tests in this lesson use `assert_eq!` for exact values and `assert!` for conditions. `#[cfg(test)]` compiles the child module `tests` only for `cargo test`; `#[test]` marks one test function. Steps 3 and 5 show the three places tests can live.
 
 ### Step 3. Create `src/lib.rs`
 Create this exact file under $HOME/code101/rust201/lesson09; save the entire content, not a fragment.
@@ -179,14 +179,14 @@ fn external_caller_can_match_an_error() {
 Cargo discovers tests/ files as separate integration-test crates. They import the public library and each constructs isolated inputs/state.
 
 ## Run it
-Save every file. This command runs in the project root on Windows/macOS/Linux. It is for a future walk-through; no author runtime result is claimed.
+Save every file (Ctrl+S in each tab), then run this in the project root, the folder that holds `Cargo.toml`, on Windows, macOS and Linux.
 
 **File: `terminal in $HOME/code101/rust201/lesson09`**
 ```powershell
 cargo run --quiet
 ```
 
-Expected output, not yet run (derived from source; Cargo download/build messages omitted):
+Expected output (typical; Cargo download/build messages omitted):
 
 **File: `terminal standard output`**
 ```text
@@ -194,7 +194,7 @@ title: Rust notes
 blank rejected: true
 ```
 
-### Check the supplied feature tests later
+### Run all tests
 From this same project root, on all platforms:
 
 **File: `terminal in $HOME/code101/rust201/lesson09`**
@@ -202,26 +202,27 @@ From this same project root, on all platforms:
 cargo test
 ```
 
-Expected result, not yet run: the finished example's assertions pass. Harness paths, timings and test order are not assumed. No test suite was run while authoring.
+Expected result: four blocks in this order. `Running unittests src/lib.rs` shows `running 2 tests` and `test result: ok. 2 passed; 0 failed`. `Running unittests src/main.rs` shows `running 0 tests`. `Running tests/title_contract.rs` shows `running 2 tests` and `test result: ok. 2 passed; 0 failed`. `Doc-tests tested_titles` shows `running 1 test` and `test result: ok. 1 passed; 0 failed`. Paths and timings differ per machine.
 
 ### Select test boundaries deliberately
 All commands run in this project's root, on all platforms:
+
 **File: `terminal in $HOME/code101/rust201/lesson09`**
 ```powershell
 cargo test --lib
 cargo test --test title_contract
 cargo test --doc
 ```
-Expected results, not yet run: two unit tests, two integration tests and one documentation test respectively, with zero failures for the finished example. The completed guided solution has three integration tests because it adds the Unicode boundary. Harness paths, durations and build metadata have not been captured and are not reproduced here.
+Expected results: `cargo test --lib` runs the two unit tests, `cargo test --test title_contract` runs the two integration tests, and `cargo test --doc` runs the one documentation test; each ends with `test result: ok` and `0 failed`. The completed guided solution has three integration tests because it adds the Unicode boundary.
 
-cargo test runs all three categories. Never infer that a TODO-only test is useful because its empty body passes; inspect the assertion and the boundary it distinguishes.
+Never infer that a TODO-only test is useful because its empty body passes; inspect the assertion and the boundary it distinguishes.
 
 ## How it works
 Unit tests cover the private 80/81 boundary and empty-after-trimming behavior. The documentation example asserts a valid trimmed result and a typed empty error. Integration tests import tested_titles exactly like another package.
 
 **Why this, not that:** use unit tests for precise local rules and integration tests for the public boundary callers depend on. Integration does not necessarily mean database or network: this one integrates public library behavior only. Do not export a helper just so a test can call it; a child module already has the required visibility.
 
-Tests are independent and may run concurrently. Avoid ordering dependencies, shared mutable files, fixed ports and exact durations. The harness's hashes, times and test-line order are not reproduced here as captured output. A test containing only a TODO comment can pass while proving nothing; the starter makes this risk visible.
+Tests are independent and may run concurrently. Avoid ordering dependencies, shared mutable files, fixed ports and exact durations. A test containing only a TODO comment can pass while proving nothing; the starter makes this risk visible.
 
 **Structure:**
 
@@ -236,7 +237,7 @@ flowchart TD
 
 ## Try it
 ### Rung 1. Guided practice
-Fill the TODO integration test: accept 80 copies of ? and reject 81 with TitleError::TooLong. Use repeat to construct input and compare Result values, not bytes or display wording. The empty test body compiles but proves nothing before you add assertions.
+Fill the TODO integration test: accept 80 copies of `"\u{e9}"` (the letter é written as a Unicode escape; each copy is two bytes, so 80 copies are 160 bytes) and reject 81 with TitleError::TooLong. Use repeat to construct input and compare Result values, not bytes or display wording. The empty test body compiles but proves nothing before you add assertions.
 
 Work separately in `$HOME/code101/rust201/try09`. Optional download route: from `source/rust/201-hero-to-super-hero/phase-4-quality-and-ship/09-testing-rust-code/exercise`, copy starter directly into `$HOME/code101/rust201`, then rename the copied folder try09. Do not first create try09 and put starter inside it. Use this route only if the destination does not exist.
 
@@ -341,11 +342,17 @@ fn external_caller_can_match_an_error() {
 
 #[test]
 fn unicode_boundary_counts_characters_not_bytes() {
-    // TODO: accept 80 copies of ?, and reject 81 copies with TooLong.
+    // TODO: accept 80 copies of "\u{e9}" (two bytes each), and reject 81 copies with TooLong.
 }
 ```
 
-Save the TODO changes, then use these commands in the exercise root (all platforms):
+Open `tests/title_contract.rs` in the exercise root, replace the `// TODO` comment inside `unicode_boundary_counts_characters_not_bytes` with the three lines below, save every file, then run these commands in the exercise root (all platforms):
+
+```rust
+    let title = "\u{e9}".repeat(80);
+    assert_eq!(normalize_title(&title), Ok(title));
+    assert_eq!(normalize_title(&"\u{e9}".repeat(81)), Err(TitleError::TooLong));
+```
 
 **File: `terminal in $HOME/code101/rust201/try09`**
 ```powershell
@@ -353,7 +360,7 @@ cargo run --quiet
 cargo test
 ```
 
-Expected output, not yet run (derived from source; Cargo download/build messages omitted):
+Expected output (typical; Cargo download/build messages omitted):
 
 **File: `terminal standard output`**
 ```text
@@ -361,7 +368,7 @@ title: Rust notes
 blank rejected: true
 ```
 
-This is the completed guided target, not a claim the untouched starter satisfies it. The TODO-only test may already pass; it establishes no Unicode behavior until assertions are added.
+This is the completed guided target. The TODO-only test may already pass in the starter; it establishes no Unicode behavior until assertions are added.
 
 ### Rung 2. Change the behavior or coverage
 Add an integration test proving the returned String remains independent after the original input String is cleared. Keep borrowed input and owned output.
@@ -457,9 +464,9 @@ fn external_caller_can_match_an_error() {
 
 #[test]
 fn unicode_boundary_counts_characters_not_bytes() {
-    let title = "?".repeat(80);
+    let title = "\u{e9}".repeat(80);
     assert_eq!(normalize_title(&title), Ok(title));
-    assert_eq!(normalize_title(&"?".repeat(81)), Err(TitleError::TooLong));
+    assert_eq!(normalize_title(&"\u{e9}".repeat(81)), Err(TitleError::TooLong));
 }
 ```
 
@@ -476,7 +483,7 @@ fn unicode_boundary_counts_characters_not_bytes() {
    <details><summary>Answer</summary>It is inaccessible because that file is a separate crate and the helper is private.</details>
 
 ## Common mistakes
-These are symptoms and fixes, not fabricated compiler transcripts. Read your tool's actual diagnostic and file/line first.
+Read the compiler's own message and file/line first.
 
 | Symptom | Cause | Fix |
 |---|---|---|
@@ -490,14 +497,11 @@ These are symptoms and fixes, not fabricated compiler transcripts. Read your too
 Organize tests around the visibility and contract they exercise, keeping public examples executable. Source: [The Rust Book: test organization](https://doc.rust-lang.org/book/ch11-03-test-organization.html); [rustdoc: documentation tests](https://doc.rust-lang.org/rustdoc/write-documentation/documentation-tests.html).
 
 ## Going further
-- [The Rust Book: test organization](https://doc.rust-lang.org/book/ch11-03-test-organization.html) (official; version checked where applicable).
-- [rustdoc: documentation tests](https://doc.rust-lang.org/rustdoc/write-documentation/documentation-tests.html) (official; version checked where applicable).
 - [Rust backend capstone](../../../../capstones/backend-rust/README.md): data, identity and API hardening rather than a duplicate capstone inside this level.
 ## Summary
 - You practiced how to place focused unit tests beside private implementation details.
 - You practiced how to write an executable documentation example for a public function.
 - You practiced how to test the public contract from a separate tests crate.
-- You distinguished expected draft behavior from observed runtime evidence.
 
 ## Next lesson
 [10. Mini project: notes API](10-mini-project-notes-api.md): combine contracts, state, tests and packaging.

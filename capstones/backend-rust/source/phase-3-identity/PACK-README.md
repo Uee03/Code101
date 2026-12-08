@@ -8,7 +8,7 @@ Real token validation: a cached JWKS, `RS256` only, issuer, audience (a string o
 
 ## Prerequisites and extraction
 - Phase 2 tools, plus Keycloak on port 8180 (platform capstone, started by the same Compose file).
-- Extract `backend-rust-phase-3-identity.zip` and open `03-keycloak-token-validation/code`.
+- Extract `packs/backend-rust.zip` (this pack is the folder `backend-rust/phase-3-identity/` inside it) and open `03-keycloak-token-validation/code`.
 
 ## Run
 **Terminal (folder: `03-keycloak-token-validation/code`)**
@@ -24,6 +24,3 @@ Second terminal: `python scripts/api.py --as bob GET /v1/audit-log` (403), then 
 
 ## Safety and cleanup
 `docker compose -p backend down -v --remove-orphans`. Tokens are never logged.
-
-## For maintainers
-`verify.json` also sends a forged token (401), a bob token (200) and bob on the audit log (403). Only the files that changed in this phase are checked against the chapter text; the rest are in `skip_lesson_check` and are shown in chapters 01 and 02.

@@ -1,6 +1,6 @@
 # C++ 301, Phase 2: Concurrency and Performance
 
-**Written (not run).** The code, the expected output and the library facts of these lessons were prepared by reading the code and the official documentation. Nothing has been compiled or executed yet. If a result differs, trust your tool's real output and report it.
+**Verification.** Every lab of this phase was run on Windows 11 (MSVC 19.52, CMake 4.3.1) on 2026-12-06; the live record is `docs/VERIFY-STATUS.md` in the repository. Commands for Linux and macOS are given in the lessons and were not run on those systems. If a result differs on your machine, trust your tool's real output.
 
 Source pack for lessons 04 to 06 of **C++ 301 (Super Hero to Legendary)**: threads, stop tokens and synchronisation; atomics, the memory model and ThreadSanitizer; measuring performance (benchmarks, allocation, caches).
 The optional source is also available at https://github.com/Uee03/Code101 under `source/cpp/301-super-hero-to-legendary/phase-2-concurrency-and-performance/` (**Code > Download ZIP**, then extract the repository). Every file needed is shown in the lessons.
@@ -34,7 +34,6 @@ The optional source is also available at https://github.com/Uee03/Code101 under 
 
 ## Limits
 
-Benchmarks print numbers that depend on your machine; the lessons never quote a speed. ThreadSanitizer, `perf` and Instruments commands are given for other systems and were not run.
+Benchmarks print numbers that depend on your machine; the lessons never quote a speed. ThreadSanitizer (also inside WSL on Windows), `perf`, Valgrind and Instruments commands are given for other systems and were not run.
 
 Lesson text: `tutorials/cpp/301-super-hero-to-legendary/phase-2-concurrency-and-performance/` in the repository.
-Status: written, not yet run.

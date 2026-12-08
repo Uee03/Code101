@@ -8,14 +8,12 @@ title: "Template literal types, type-safe routing and exhaustive checks"
 time: 120 min
 prerequisites: [web-301.01, web-201.04]
 versions: { node: "26.13.1", npm: "11.20.0", typescript: "7.0.2", "@types/node": "26.6.6" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Node 26.13.1
 source: source/web/301-super-hero-to-legendary/phase-1-type-level-typescript/02-template-literal-types/
 assets: []
 ---
 
 # 02. Template literal types, type-safe routing and exhaustive checks
-
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -39,9 +37,19 @@ Strings are how the web talks to itself: URLs, event names, CSS custom property 
 A typed route table with three functions: `href` (build a URL), `matchRoute` (parse a pathname) and `describe` (an exhaustive `switch`). You also add a tolerant label function for server data and a `camelizeKeys` helper whose type and runtime must agree. The program prints eight lines.
 
 ## Before you start
-- Lesson 01 finished (the same toolchain: Node 26.13.1, npm 11.20.0, TypeScript 7.0.2).
-- Builds on Web 201 lesson [04 Unions, narrowing and utility types](../../201-hero-to-super-hero/phase-2-typescript-in-depth/04-unions-narrowing-utility-types.md), which introduced discriminated unions and `assertNever`; here the same idea is applied to strings and to data you do not control.
+- Prerequisite lessons: [Web 301 lesson 01](01-advanced-generics.md) (conditional types, `Expect<Equal<>>`, `@ts-expect-error`) and [Web 201 lesson 04 Unions, narrowing and utility types](../../201-hero-to-super-hero/phase-2-typescript-in-depth/04-unions-narrowing-utility-types.md), which introduced discriminated unions and `assertNever`; here the same idea is applied to strings and to data you do not control.
+- Folder: you create `web301-02` in step 1. Use the VS Code terminal (**Terminal > New Terminal**); commands are identical on Windows PowerShell, macOS and Linux unless a line says otherwise.
 - Time: 90 to 120 minutes.
+
+### What to install
+Nothing new beyond lesson 01. If you skipped it, install once from [lesson 01, What to install](01-advanced-generics.md#what-to-install):
+
+| Tool | Version | Check | Expected output |
+|---|---|---|---|
+| Node.js with npm | 26.13.1 / 11.20.0 | `node --version`, `npm --version` | `v26.13.1`, `11.20.0` |
+| TypeScript | 7.0.2 (installed per project in step 3) | `npx tsc --version` after step 3 | a line containing `7.0.2` |
+
+If PowerShell prints `npm.ps1 cannot be loaded`, write `npm.cmd` and `npx.cmd` instead of `npm` and `npx`.
 - Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
   course repository https://github.com/Uee03/Code101 under `source/web/301-super-hero-to-legendary/phase-1-type-level-typescript/02-template-literal-types/` (on that page choose **Code, Download ZIP**, or run
   `git clone https://github.com/Uee03/Code101.git`).
@@ -51,15 +59,19 @@ A typed route table with three functions: `href` (build a URL), `matchRoute` (pa
 ## Steps
 
 ### Step 1. Create the project
+In a terminal in the folder where you keep projects:
 ```text
 mkdir web301-02
 cd web301-02
 mkdir src
+code .
 ```
+(If the `code` command is not found, open the folder with **File > Open Folder...** in VS Code.) Open **Terminal > New Terminal** inside VS Code and use it from now on. To create a file, click the **New File** icon in the Explorer (inside `src` for files under `src`), type the name, paste the content, and save with **Ctrl+S** (macOS: **Cmd+S**).
+
 Expected result: an empty `web301-02` folder with an empty `src` folder inside it, and the terminal's current folder is `web301-02`.
 
 ### Step 2. Write package.json
-This is the same file as lesson 01 with only the `name` changed. The reasons for each line are in lesson 01, step 2.
+Create `package.json` in `web301-02`. This is the same file as lesson 01 with only the `name` changed. The reasons for each line are in lesson 01, step 2.
 
 **File: `package.json`**
 ```json
@@ -84,8 +96,8 @@ This is the same file as lesson 01 with only the `name` changed. The reasons for
 }
 ```
 
-### Step 3. Write tsconfig.json
-Identical to lesson 01, step 3 (strict flags, `nodenext`, explicit `rootDir` and `types`). Shown in full so you can copy it:
+### Step 3. Write tsconfig.json and install
+Create `tsconfig.json` in `web301-02`. It is identical to lesson 01, step 3 (strict flags, `nodenext`, explicit `rootDir` and `types`; the reasons are there). Shown in full so you can copy it:
 
 **File: `tsconfig.json`**
 ```json
@@ -113,13 +125,16 @@ Identical to lesson 01, step 3 (strict flags, `nodenext`, explicit `rootDir` and
   "include": ["src/**/*.ts"]
 }
 ```
-Then install:
+Then, in the VS Code terminal, folder `web301-02`, install:
 ```text
 npm install --no-audit --no-fund
+npx tsc --version
 ```
-Expected result: `node_modules` and `package-lock.json` appear; the summary line count varies.
+Expected result: `node_modules` and `package-lock.json` appear; the summary line count varies; `tsc --version` prints a line containing `7.0.2`. If npm prints an `ENOENT` error mentioning `package.json`, `cd` into `web301-02`.
 
 ### Step 4. Write the test helpers
+Create `src/testing.ts`.
+
 **File: `src/testing.ts`**
 ```ts
 // Compile-time test helpers (the same three as lesson 01).
@@ -131,6 +146,8 @@ export type CanAssign<From, To> = [From] extends [To] ? true : false;
 These are the same three helpers as lesson 01, step 5 (the differences: none). They are copied rather than shared because each lesson is a standalone project; lesson 05 shows how a monorepo removes that copying.
 
 ### Step 5. Write the route-level types
+Create `src/route-types.ts`.
+
 **File: `src/route-types.ts`**
 ```ts
 // Split "a.b.c" at a delimiter into ["a", "b", "c"].
@@ -171,6 +188,8 @@ Walk through `PathParams<'/teams/:teamId/projects/:projectId'>` by hand, the way
 `ParamArgs` turns that union into function arguments: no parameters means an empty tuple (the caller writes nothing), parameters mean one required object. `SnakeToCamel` and `CamelizeKeys` use the same idea with `Capitalize`, one of four built-in string helpers (`Uppercase`, `Lowercase`, `Capitalize`, `Uncapitalize`).
 
 ### Step 6. Write the route table
+Create `src/routes.ts`.
+
 **File: `src/routes.ts`**
 ```ts
 import type { ParamArgs, PathParams } from './route-types.js';
@@ -247,6 +266,8 @@ How it works:
 - Two casts remain, both at a boundary and both commented: one in `href` (rest tuple depending on `N`) and one for `Match` (a regex result is a plain record).
 
 ### Step 7. Write the exhaustive checks
+Create `src/exhaustive.ts`.
+
 **File: `src/exhaustive.ts`**
 ```ts
 export type TaskStatus = 'todo' | 'in_progress' | 'blocked' | 'done' | 'cancelled';
@@ -300,6 +321,8 @@ This file shows two opposite policies for one concept:
 - `Object.hasOwn` (ES2022) is used instead of `value in statusLabels`, which would accept inherited names such as `toString`.
 
 ### Step 8. Write the key rewriter
+Create `src/keys.ts`.
+
 **File: `src/keys.ts`**
 ```ts
 import type { CamelizeKeys, SnakeToCamel } from './route-types.js';
@@ -321,6 +344,8 @@ export function camelizeKeys<T extends Record<string, unknown>>(input: T): Camel
 The cast is a promise that the regex does what the type says. That promise can be broken: for `a__b` the type computes `aB` (it splits at the first underscore, leaving `_b`, which has an empty head), while the regex produces `a_B`. Types describe your *intent*; only a runtime test shows they match. Try it in the exercise's "Change" rung.
 
 ### Step 9. Write the compile-time tests
+Create `src/type-tests.ts`.
+
 **File: `src/type-tests.ts`**
 ```ts
 import { describe } from './exhaustive.js';
@@ -366,6 +391,8 @@ export function negativeTests(): void {
 ```
 
 ### Step 10. Write the program
+Create `src/index.ts`.
+
 **File: `src/index.ts`**
 ```ts
 import { describe, labelFor } from './exhaustive.js';
@@ -385,12 +412,13 @@ console.log(JSON.stringify(camelizeKeys({ due_date: '2026-12-01', assigned_to_id
 ## Run it
 **Predict first:** what does `href('team', { teamId: 't 1' })` print (think about the space)? What does `matchRoute('/nope')` print? Is `JSON.stringify(undefined)` a string?
 
+In the VS Code terminal, folder `web301-02`:
 ```text
 npx tsc --noEmit
 npm run build
 npm start
 ```
-Expected output of `tsc` (nothing, exit code 0). Expected output of `npm start` (not yet run):
+Expected output of `tsc`: nothing (exit code 0; your prompt returns). Expected output of `npm start` after npm's own `> ...` header lines (typical):
 ```text
 /
 /teams/t%201
@@ -436,8 +464,8 @@ Answers: the space becomes `%20` because of `encodeURIComponent`; `matchRoute('/
 - For dynamic route tables built at runtime: `as const` needs literals known at compile time.
 
 ## Try it
-Copy your finished project to `web301-02-try`.
-1. **Guided.** Create `src/exercise.ts` from the starter below. Replace the two placeholder types and the runtime function so the four type tests compile and `node dist/exercise.js` (after `npm run build`) prints `due_date assigned_to_id`.
+Copy your finished project: in a terminal in the folder that contains `web301-02`, run (Windows PowerShell) `Copy-Item -Recurse web301-02 web301-02-try` or (macOS and Linux) `cp -R web301-02 web301-02-try`, then `cd web301-02-try` and `code .`. Run every command below in that folder.
+1. **Guided.** Create `src/exercise.ts` from the starter below. Replace the two placeholder types and the runtime function so the four type tests compile (`npx tsc --noEmit` prints nothing) and, after `npm run build`, `node dist/exercise.js` prints `due_date assigned_to_id`.
 2. **Change.** In `route-types.ts`, test `SnakeToCamel<'a__b'>` and compare it with `camelize('a__b')` at runtime. Which is wrong, the type or the regex? Decide what the correct behaviour is for double underscores, change one of them, and add a test that would have caught it.
 3. **Stretch (no single answer).** Add a route `comment: '/tasks/:taskId/comments/:commentId'`, then design optional parameters (`/teams/:teamId?`). Does the type need a second table? Does `matchRoute` need a different regular expression? Write down which you would ship and what you would not support.
 

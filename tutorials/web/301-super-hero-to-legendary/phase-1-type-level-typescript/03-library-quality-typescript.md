@@ -8,14 +8,12 @@ title: "Library-quality TypeScript: declaration files, strictness flags, API des
 time: 150 min
 prerequisites: [web-301.01, web-301.02, web-201.06]
 versions: { node: "26.13.1", npm: "11.20.0", typescript: "7.0.2", "@arethetypeswrong/cli": "0.18.5" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Node 26.13.1
 source: source/web/301-super-hero-to-legendary/phase-1-type-level-typescript/03-library-quality-typescript/
 assets: []
 ---
 
 # 03. Library-quality TypeScript: declaration files, strictness flags, API design
-
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -39,8 +37,8 @@ An application can change its types every day because it owns all its callers. A
 A library with a `Result` type (success or failure without exceptions), a `parseJson` function and a `ParseError`; a **consumer test** that compiles against the built package under two configurations; an **API surface snapshot** that fails when the exported names change; and a package check with *Are the types wrong?* (`attw`). Since you meet the library through its public entry point only, the lesson also shows what is *not* exported.
 
 ## Before you start
-- Lessons 01 and 02 finished (Node 26.13.1, npm 11.20.0, TypeScript 7.0.2).
-- Builds on Web 201 lesson [06 Modules, Vite and the dev workflow](../../201-hero-to-super-hero/phase-2-typescript-in-depth/06-modules-vite-and-dev-workflow.md) (modules, `tsconfig.json`, building a project).
+- Prerequisite lessons: [Web 301 lessons 01](01-advanced-generics.md) and [02](02-template-literal-types.md), and Web 201 lesson [06 Modules, Vite and the dev workflow](../../201-hero-to-super-hero/phase-2-typescript-in-depth/06-modules-vite-and-dev-workflow.md) (modules, `tsconfig.json`, building a project).
+- Folder: you create `result-kit` in step 1. Use the VS Code terminal (**Terminal > New Terminal**); commands are identical on Windows PowerShell, macOS and Linux unless a line says otherwise.
 - Time: 120 to 150 minutes. Break after step 7.
 - Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
   course repository https://github.com/Uee03/Code101 under `source/web/301-super-hero-to-legendary/phase-1-type-level-typescript/03-library-quality-typescript/` (on that page choose **Code, Download ZIP**, or run
@@ -48,19 +46,36 @@ A library with a `Result` type (success or failure without exceptions), a `parse
 - No `package-lock.json` is shipped; `npm install` creates it.
 - Version note: TypeScript 7.0 ships **no programmatic API** (a stable one is expected later). Tools that import `typescript` as a library (for example linters that need type information, and API documentation generators) may need the side-by-side TypeScript 6 compatibility package described in the TypeScript 7.0 announcement. This lesson uses only the `tsc` command line, so it is unaffected; check the tool you adopt.
 
+### What to install
+Nothing beyond [lesson 01, What to install](01-advanced-generics.md#what-to-install); `npm install` in step 7 adds the two project tools below.
+
+| Tool | Version | Why you need it | Check | Expected output |
+|---|---|---|---|---|
+| Node.js with npm | 26.13.1 / 11.20.0 | Runs `npm`, the demo and the checks | `node --version`, `npm --version` | `v26.13.1`, `11.20.0` |
+| TypeScript (per project) | 7.0.2 | Builds the library and the consumer test | `npx tsc --version` after step 7 | a line containing `7.0.2` |
+| `@arethetypeswrong/cli` (per project) | 0.18.5 | `attw` checks how the packed package resolves | `npm ls @arethetypeswrong/cli` after step 7 | a tree line ending in `@arethetypeswrong/cli@0.18.5` |
+
+If PowerShell prints `npm.ps1 cannot be loaded`, write `npm.cmd` and `npx.cmd` instead of `npm` and `npx`.
+
 ## Steps
 
-### Step 1. Create the project
+### Step 1. Create the project and open it in VS Code
+In a terminal in the folder where you keep projects:
 ```text
 mkdir result-kit
 cd result-kit
 mkdir src
 mkdir consumer
 mkdir scripts
+code .
 ```
+(If the `code` command is not found, open the folder with **File > Open Folder...** in VS Code.) Open **Terminal > New Terminal** inside VS Code and use it from now on. To create a file, click the **New File** icon in the Explorer (inside the right folder for files in `src`, `consumer` or `scripts`), type the name, paste the content, and save with **Ctrl+S** (macOS: **Cmd+S**).
+
 Expected result: a folder `result-kit` with three empty folders: `src` (the library), `consumer` (a pretend user of the library) and `scripts` (checks that run Node on the built output).
 
 ### Step 2. Write package.json
+Create `package.json` in `result-kit`.
+
 **File: `package.json`**
 ```json
 {
@@ -108,6 +123,8 @@ Line by line:
 - `check:package` runs `attw` (the *Are the types wrong?* CLI) on the packed tarball. `--profile esm-only` tells it not to complain about the missing CommonJS build.
 
 ### Step 3. Write tsconfig.json (the library build)
+Create `tsconfig.json` in `result-kit`.
+
 **File: `tsconfig.json`**
 ```json
 {
@@ -160,6 +177,8 @@ Why each flag is here, and its cost to someone:
 Rule of thumb: strictness flags that affect only the **inside** of your code (`noUnusedLocals`, `noImplicitOverride`) are free for consumers. Flags that change **public types** (`exactOptionalPropertyTypes`, `strict`) must be tested from the consumer's side.
 
 ### Step 4. Write the Result type
+Create `src/result.ts`.
+
 **File: `src/result.ts`**
 ```ts
 export interface Ok<T> {
@@ -219,6 +238,8 @@ API design decisions in this file (ADR style):
 Because of `isolatedDeclarations` every function has an explicit return type. That is not decoration: it pins the public type so a refactor of the body cannot change what consumers see.
 
 ### Step 5. Write the error class
+Create `src/errors.ts`.
+
 **File: `src/errors.ts`**
 ```ts
 export class ParseError extends Error {
@@ -238,6 +259,8 @@ export class ParseError extends Error {
 - `override` is required by `noImplicitOverride` because `Error` already has a `name`.
 
 ### Step 6. Write parseJson and the public entry point
+Create `src/parse.ts` and `src/index.ts`.
+
 **File: `src/parse.ts`**
 ```ts
 import { ParseError } from './errors.js';
@@ -270,15 +293,18 @@ export { parseJson } from './parse.js';
 `parseJson` takes a *guard* rather than a schema so the library has **no dependency**. Lesson 06 shows the other design: validate with a schema library at the network boundary.
 
 ### Step 7. Install and build
+In the VS Code terminal, folder `result-kit`:
 ```text
 npm install --no-audit --no-fund
 npm run build
 ```
-Expected result: `npm run build` prints the script header lines and no errors. A folder `dist` appears with `index.js`, `index.d.ts`, `index.d.ts.map`, `index.js.map`, and the same four files for `result`, `errors` and `parse` (typical listing; names follow your source files). Open `dist/result.d.ts`: you should see the declarations without function bodies. That is what a consumer's editor reads.
+Expected result: `npm install` creates `node_modules` and `package-lock.json` and prints `added N packages` (N varies). `npm run build` prints the script header lines and no errors. A folder `dist` appears with `index.js`, `index.d.ts`, `index.d.ts.map`, `index.js.map`, and the same four files for `result`, `errors` and `parse` (typical listing; names follow your source files). Open `dist/result.d.ts`: you should see the declarations without function bodies. That is what a consumer's editor reads. If `tsc` reports errors, they name the file and line: compare that file with this lesson character by character.
 
 **Take a break here if you need one.**
 
 ### Step 8. Write the consumer test
+Create `consumer/consumer.ts` (inside the `consumer` folder), then `tsconfig.consumer.json` and `tsconfig.consumer-loose.json` in `result-kit` itself (next to `tsconfig.json`).
+
 **File: `consumer/consumer.ts`**
 ```ts
 import {
@@ -359,6 +385,8 @@ The consumer config inherits the strict library flags and turns off only what ma
 Your consumers will not all be as strict as you. The loose configuration checks that your declarations still compile for them, and that the `@ts-expect-error` line still errors (a wrong argument type is an error in any mode). Note `result.ok === true` in `increment`: with `strict` off (so `strictNullChecks` is off) TypeScript does not narrow a union by plain truthiness (`if (result.ok)`), so `result.error` would be an error for those consumers; comparing with `=== true` narrows in every mode. This is a real consumer problem, which is why the loose run exists.
 
 ### Step 9. Write the runtime checks
+Create `scripts/demo.mjs` and `scripts/check-surface.mjs` (inside the `scripts` folder), and `api-surface.txt` in `result-kit` (next to `package.json`).
+
 **File: `scripts/demo.mjs`**
 ```js
 import { err, map, match, ok, parseJson, unwrapOr } from '../dist/index.js';
@@ -416,14 +444,15 @@ The snapshot is a cheap, dependency-free guard: a pull request that adds or remo
 
 ## Run it
 **Predict first:**
-1. How many lines does `node scripts/demo.mjs` print?
+1. How many lines does `npm run demo` print (not counting npm's header lines)?
 2. What does `npm run check:consumer` print when everything is right?
 3. What happens to `check:surface` if you add `export { map as transform } from './result.js';` to `index.ts` and rebuild?
 
+Run each command in the VS Code terminal, folder `result-kit`, and compare:
 ```text
 npm run demo
 ```
-Expected output (the build prints its own script header first; these are the program lines):
+Expected output (npm prints its own `> ...` header lines and the build output first; these are the program lines):
 ```text
 ok 20
 err JSON does not match the expected shape
@@ -434,10 +463,7 @@ true
 ```text
 npm run check:consumer --silent
 ```
-Expected output (nothing; exit code 0):
-```text
-
-```
+Expected output: nothing (the prompt returns; both `tsc` runs succeeded).
 ```text
 npm run check:surface --silent
 ```
@@ -448,7 +474,7 @@ Public API unchanged: 8 exports
 ```text
 npm run check:package
 ```
-Expected output: `attw` prints a table of how the package resolves under different module systems. With `--profile esm-only` you should see no problem entries for the `.` entry point. I cannot print the exact table before running it: read it, and treat any red entry as a bug in `exports` or `types`.
+Expected output: `attw` packs the project and prints a table of how the package resolves under different module systems. With `--profile esm-only` there should be no problem entry for the `.` entry point. The exact table is not reproduced here: read it, and treat any red entry as a bug in `exports` or `types`.
 
 Answers to the predictions: (1) five lines; (2) nothing; (3) `check:surface` exits with code 1 and prints `Public API changed. Added: [transform] Removed: []`.
 
@@ -496,8 +522,8 @@ Answers to the predictions: (1) five lines; (2) nothing; (3) `check:surface` exi
 - When a good library already exists and you only wrap it with different names.
 
 ## Try it
-Copy your finished project to `result-kit-try`.
-1. **Guided.** Create `src/collect.ts` from the starter below and implement `all` and `mapErr`. Export both from `src/index.ts`, run `npm run build` and `npm run check:surface`. It must fail. Read the message, then update `api-surface.txt` on purpose and run it again.
+Copy your finished project: in a terminal in the folder that contains `result-kit`, run (Windows PowerShell) `Copy-Item -Recurse result-kit result-kit-try` or (macOS and Linux) `cp -R result-kit result-kit-try`, then `cd result-kit-try` and `code .`. Run every command below in that folder.
+1. **Guided.** Create `src/collect.ts` from the starter below and implement `all` and `mapErr`. Export both from `src/index.ts`, run `npm run build` and `npm run check:surface`. It must fail with `Public API changed. Added: [all, mapErr] Removed: []`. Read the message, then update `api-surface.txt` on purpose (the solution below shows the new content) and run `npm run check:surface` again.
 2. **Change.** Add consumer tests for `all` and `mapErr` to `consumer/consumer.ts`: one positive annotation each, and one `@ts-expect-error` (for example, `all` over results with two different error types).
 3. **Stretch (no single answer).** `ParseError` is a class. Should the library offer a plain-object error with a `code` field instead, so errors survive `structuredClone` and `postMessage` (classes lose their prototype when cloned)? Write down your decision as a four-line ADR: context, decision, consequence, and what would make you change it.
 

@@ -7,7 +7,9 @@ Definitions follow the first introduction in the lessons (101 first, then 201).
 - **SDK:** the Android tools and libraries Studio downloads. **Gradle:** the tool that reads build files, downloads dependencies and builds.
 - **project / folder / file:** a folder with code and build instructions; `.kt` marks a Kotlin file.
 - **program, function, `main`, `println`, string:** instructions; a named block; the start of a program; prints a line; text in quotes.
-- **version catalog:** `gradle/libs.versions.toml`, one place for versions. **wrapper:** pins the Gradle version.
+- **version catalog:** `gradle/libs.versions.toml`, one place for versions. **wrapper (`gradlew`, `gradlew.bat`, `gradle-wrapper.jar`):** a launcher in the project that downloads and runs the Gradle version pinned in `gradle-wrapper.properties`.
+- **JDK:** the Java Development Kit; the Java runtime Gradle runs on. **JetBrains Runtime (JBR):** the JDK that ships inside Android Studio. **terminal:** a window where you type commands (Studio has one: **View > Tool Windows > Terminal**).
+- **SDK Manager:** Studio's page for installing SDK platforms, build tools and the emulator. **hypervisor / virtualization:** the processor feature (WHPX on Windows, Hypervisor.framework on macOS, KVM on Linux) that makes the emulator fast.
 
 ## 101-02 Variables, types, null safety
 - **`val` / `var`:** unchangeable / changeable variable. **type, type inference:** kind of value; Kotlin works it out.

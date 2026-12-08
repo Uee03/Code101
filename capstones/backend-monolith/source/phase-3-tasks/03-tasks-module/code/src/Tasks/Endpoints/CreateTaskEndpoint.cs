@@ -54,7 +54,7 @@ internal sealed class CreateTaskEndpoint(TasksDbContext db, ICurrentUser user, T
             throw ProblemException.Conflict("The project is archived.", "project_archived");
         }
         await access.EnsureAssigneeAsync(teamId, req.AssigneeId, ct);
-        var (task, replayed) = await Idempotency.RunAsync(db, user.Id, HttpContext, req.IdempotencyKey, req, async () =>
+        var (task, replayed) = await TasksTeams.BuildingBlocks.Data.Idempotency.RunAsync(db, user.Id, HttpContext, req.IdempotencyKey, req, async () =>
         {
             var entity = new TaskItem
             {

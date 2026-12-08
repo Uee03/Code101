@@ -8,14 +8,13 @@ title: "Advanced traits and the type-state pattern"
 time: "55-70 min"
 prerequisites: ["rust-201-02", "rust-201-04"]
 versions: { rust: "1.100.0 (target)", cargo: "1.100.0 (target)", edition: "2024" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Rust 1.100.0 (run by the maintainer)
 source: source/rust/301-super-hero-to-legendary/phase-1-advanced-language/01-advanced-traits-and-type-state/
 assets: []
 ---
 
 # 01. Advanced traits and the type-state pattern
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 - Design a type-state API in which an illegal call order does not compile.
@@ -37,9 +36,17 @@ Every production service has objects that must go through steps in order: an inv
 An `invoice_states` library: `Invoice<Draft>` becomes `Invoice<Submitted>` becomes `Invoice<Approved>`. An empty draft cannot be submitted and is handed back, a draft cannot be approved (a `compile_fail` doc test proves it), and nobody outside the crate can invent a new state.
 
 ## Before you start
-- Audience: finished [Rust 201](../../201-hero-to-super-hero/phase-1-core-skills/02-traits-and-generics.md) and, for the production context, the [backend-rust capstone](../../../../capstones/backend-rust/README.md).
-- Target Rust/Cargo 1.100.0, edition 2024. No crates are needed: this lesson uses only `std`. No tools were installed for this draft.
+- Prerequisites: [Rust 201 lesson 02, traits and generics](../../201-hero-to-super-hero/phase-1-core-skills/02-traits-and-generics.md) and [Rust 201 lesson 04, errors in libraries and apps](../../201-hero-to-super-hero/phase-1-core-skills/04-errors-in-libraries-and-apps.md). For the production context, also the [backend-rust capstone](../../../../capstones/backend-rust/README.md).
+- Work in `$HOME/code101/rust301/lesson01` (Step 1 creates it). `$HOME` is your user folder.
 - Time: 55-70 min.
+
+**What to install.** Nothing new: the lesson uses only `std`, so Cargo downloads no crates.
+
+| Tool | Version | Why | Install | Check (any terminal) | Expected output |
+|---|---|---|---|---|---|
+| Rust toolchain (`rustc`, `cargo`) via rustup | 1.100.0 stable (a newer stable also works; edition 2024 needs 1.85 or newer) | compiles, runs and tests the crate | already done in [Rust 101 lesson 01](../../101-zero-to-hero/phase-1-foundations/01-hello-rust.md), Steps 2 to 4 (Windows, macOS and Linux) | `rustc --version` then `cargo --version` | `rustc 1.100.0 (...)` and `cargo 1.100.0 (...)` |
+
+If a check prints "not recognized" or "command not found", close the terminal, open a new one and retry; if it still fails, redo Steps 3 and 4 of that lesson.
 - Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
   course repository https://github.com/Uee03/Code101 under `source/rust/301-super-hero-to-legendary/phase-1-advanced-language/01-advanced-traits-and-type-state/` (on that page choose **Code, Download ZIP**, or run
   `git clone https://github.com/Uee03/Code101.git`).
@@ -271,7 +278,7 @@ fn main() {
 ```powershell
 cargo run --quiet
 ```
-Expected output, not yet run (derived from the code; cargo build messages omitted):
+Expected output (typical; cargo build messages omitted):
 ```text
 invoice #1 [Draft] total 1245.50
 invoice #1 [Submitted] total 1245.50
@@ -284,7 +291,7 @@ Then run the feature tests and the `compile_fail` doc test:
 ```powershell
 cargo test
 ```
-Expected result, not yet run: the three unit tests pass, and the doc test marked `compile_fail` passes because its code fails to compile. Harness wording, timings and test order are not claimed.
+Expected result (typical wording): `test result: ok. 3 passed` for the unit tests, `running 0 tests` for the binary, and `test result: ok. 1 passed` under `Doc-tests invoice_states`. That doc test is marked `compile_fail`, so it passes precisely because its code fails to compile. Test order and timings vary. If a `compile_fail` doc test reports `FAILED`, its code compiled after all: see Common mistakes.
 
 ## How it works
 **Type-state** means a value's current state is part of its type. `draft.submit()` takes `self` by value, so the draft is consumed and the old state cannot be used again; it returns a value of a different type. `approve` exists only in `impl Invoice<Submitted>`, so the compiler cannot find it on `Invoice<Draft>`.
@@ -337,8 +344,16 @@ Snippets below are illustrations, not part of the pack.
 
 ### Measurements to take (do not guess)
 - Compile time before and after the design on your real crate: `cargo build --timings` writes an HTML report of per-crate and per-step time.
-- Binary size of a release build: `cargo build --release` and compare the file size on disk; for a per-function view, a tool such as `cargo bloat` can be installed separately.
+- Binary size of a release build: `cargo build --release` and compare the file size on disk (`Get-Item target\release\invoice_states.exe` in PowerShell, `ls -l target/release/invoice_states` on macOS and Linux). For a per-function view use the optional tool below.
 - Review checklist: can a caller outside the crate create an `Invoice<Approved>` another way? (Try in a scratch crate.) Does every consuming method return the old value in its error?
+
+**Optional tool, not needed for any step: `cargo-bloat`** shows which functions take the most space in a release binary.
+
+| Tool | Version | Install (same on Windows, macOS, Linux; needs the toolchain from Rust 101 lesson 01) | Check | Expected output | Use |
+|---|---|---|---|---|---|
+| `cargo-bloat` | 0.12.1 | `cargo install cargo-bloat --version 0.12.1 --locked` (compiles it, a few minutes) | `cargo install --list` | a line `cargo-bloat v0.12.1:` | in `$HOME/code101/rust301/lesson01` run `cargo bloat --release` |
+
+If the install fails with a compiler error, that release does not build with your toolchain: skip the tool; nothing else in the lesson depends on it.
 
 ## Try it
 ### Rung 1. Guided practice
@@ -438,7 +453,12 @@ reopened, still 2 sent
 ```
 
 ### Rung 2. Change the behaviour
-Add an `Authenticated` state between `Open` and sending, so `send` exists only on `Connection<Authenticated>`. Decide where `sent` is allowed and write one test.
+Add an `Authenticated` state between `Open` and sending, so `send` exists only on `Connection<Authenticated>`. In `try01` do these steps:
+1. Declare `pub struct Authenticated;` next to `Closed` and `Open`.
+2. In `impl Connection<Open>` add `pub fn authenticate(self, _token: &str) -> Connection<Authenticated>` that moves `host` and `sent` into a new `Connection` (same shape as `open`), and keep `close` there (an open but unauthenticated connection can still be closed).
+3. Move `send` out of `impl Connection<Open>` into a new `impl Connection<Authenticated>` block, and give that block its own `close(self) -> Connection<Closed>`.
+4. Change `main` to call `.open().authenticate("demo").send("hello")`. `sent` stays in `impl<S> Connection<S>`, so it works in every state; say why in a one-line comment.
+5. Append a `#[cfg(test)] mod tests` block to `main.rs` with one `#[test]` that sends two messages, closes, and asserts `sent() == 2`; run `cargo test` and expect `test result: ok. 1 passed`.
 
 ### Rung 3. Stretch (optional design decision)
 Your team wants to load connection states from a config file and keep them in one `Vec`. Write down (five lines) whether you would keep type-state, switch to an enum, or wrap type-state in an enum, and which failure mode from this lesson decided it.

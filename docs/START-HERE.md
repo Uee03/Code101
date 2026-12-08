@@ -10,7 +10,7 @@ Useful pages: [SETUP](SETUP.md) (what to install, and only what you need), [STAC
 
 ## Learn by track
 
-Browse the [tutorials index](../tutorials/README.md): Python, C#, C, C++, Go, Rust, Web (HTML, CSS, TypeScript), Angular, React, Flutter, Kotlin, Databases, Docker, Design Patterns, System Architecture, Ollama and Authentik. Each has 101 and 201 (Authentik has one 101 lesson); every track except Flutter, Kotlin, C and Authentik also has 301 (C, Flutter and Kotlin 301 come later). Each track folder holds one `_BRIEF-<level>.md` and `_STATE-<level>.md` per level.
+Browse the [tutorials index](../tutorials/README.md): Python, C#, C, C++, Go, Rust, Web (HTML, CSS, TypeScript), Angular, React, Flutter, Kotlin, Databases, Docker, Software Design (patterns, SOLID and architecture) and Authentik. Each has 101 and 201 (Authentik has one 101 lesson); Python, C#, C++, Go, Rust, Web, Databases, Docker and Software Design also have 301. Angular and React share the general Web 301, and C and Flutter 301 come later (Kotlin 301 is not planned). Each track folder holds one `_BRIEF-<level>.md` and `_STATE-<level>.md` per level.
 
 ## Suggested paths by goal
 
@@ -18,11 +18,10 @@ Browse the [tutorials index](../tutorials/README.md): Python, C#, C, C++, Go, Ru
 |--------------------------|------|--------|
 | A web API and database (the backend) | [Backend path](paths/backend.md) | Python, C#, Go or Rust (or Supabase, or the same API as a monolith or microservices in the capstones) |
 | A website (the web client) | [Web path](paths/web.md) | Angular or React |
-| A phone app (the mobile client) | [Mobile path](paths/mobile.md) | Flutter or Kotlin |
+| A phone app (the mobile client) | [Mobile path](paths/mobile.md) | Flutter (with the capstone) or Kotlin (lessons only) |
 | A desktop app | [Desktop path](paths/desktop.md) | C or C++ |
-| Databases and containers | [Data and DevOps path](paths/data-and-devops.md) | Databases, Docker, optionally Ollama |
-| Local AI | [AI path](paths/ai.md) | Ollama, then the RAG practice project |
-| Software design | [Design path](paths/design.md) | Design Patterns and System Architecture |
+| Databases and containers | [Data and DevOps path](paths/data-and-devops.md) | Databases, Docker |
+| Software design | [Design path](paths/design.md) | The Software Design track (patterns, SOLID and architecture) |
 | Sign-in and identity | [Identity path](paths/identity.md) | Keycloak, Authentik, OIDC in a client |
 
 If you have never coded before, start with the language 101 lessons in the path you pick. You do not need to know which language is "best": every choice reaches the same finished project.
@@ -36,9 +35,9 @@ Nothing here is a gate. It is advice on where to enter.
 | A complete beginner | [SETUP](SETUP.md), then one language 101 track: [Python 101 lesson 01](../tutorials/python/101-zero-to-hero/phase-1-foundations/01-hello-python.md) is the gentlest first stop. Do all 12 lessons in order. When you want to share code, add the [Git primer](../capstones/platform/tutorials/phase-0-primers/01-git-and-github.md) |
 | Someone who knows one language and wants another | Skim that language's 101 track and read lessons 01, then the lessons whose titles name something you do not know (ownership in Rust, goroutines in Go). Then go on to its 201 |
 | Someone who knows a language and wants to build the capstone | Read the capstone's `TDD.md` first, then follow its tutorials chapter by chapter. Start with the [platform TDD](../capstones/platform/TDD.md) and the [platform README](../capstones/platform/README.md), then pick a backend: [Python](../capstones/backend-python/TDD.md), [ASP.NET](../capstones/backend-dotnet/TDD.md), [Go](../capstones/backend-go/TDD.md) or [Rust](../capstones/backend-rust/TDD.md). Check yourself with the [rubric](../capstones/RUBRIC.md) |
-| Someone who knows backend and wants a client | The [capstones README](../capstones/README.md), then a client TDD: [Angular](../capstones/web-angular/TDD.md), [React](../capstones/web-react/TDD.md), [Flutter](../capstones/mobile-flutter/TDD.md), [Kotlin](../capstones/mobile-kotlin/TDD.md), [C desktop](../capstones/desktop-c/TDD.md) or [C++ desktop](../capstones/desktop-cpp/TDD.md). The client lessons you need first are in the [web](paths/web.md), [mobile](paths/mobile.md) or [desktop](paths/desktop.md) path |
-| Experienced and want 301 depth | Pick a 301 track that exists: [Python](../tutorials/python/README.md), [C#](../tutorials/csharp/README.md), [Go](../tutorials/go/README.md), [Rust](../tutorials/rust/README.md), [Web](../tutorials/web/README.md), [Angular](../tutorials/angular/README.md), [React](../tutorials/react/README.md), [Databases](../tutorials/databases/README.md), [Docker](../tutorials/docker/README.md), [Design Patterns](../tutorials/patterns/README.md), [System Architecture](../tutorials/architecture/README.md) or [Ollama](../tutorials/ollama/README.md). Use the self-check below |
-| Someone who only wants to read about design | [System Architecture 101](../tutorials/architecture/101-zero-to-hero/phase-1-thinking-in-systems/01-what-architecture-is.md) needs no programming. [Design Patterns 101](../tutorials/patterns/101-zero-to-hero/phase-1-solid/01-why-design-matters.md) needs a little Python or C#. The [design path](paths/design.md) lists both |
+| Someone who knows backend and wants a client | The [capstones README](../capstones/README.md), then a client TDD: [Angular](../capstones/web-angular/TDD.md), [React](../capstones/web-react/TDD.md), [Flutter](../capstones/mobile-flutter/TDD.md), [C desktop](../capstones/desktop-c/TDD.md) or [C++ desktop](../capstones/desktop-cpp/TDD.md). The client lessons you need first are in the [web](paths/web.md), [mobile](paths/mobile.md) or [desktop](paths/desktop.md) path |
+| Experienced and want 301 depth | Pick a 301 track that exists: [Python](../tutorials/python/README.md), [C#](../tutorials/csharp/README.md), [Go](../tutorials/go/README.md), [Rust](../tutorials/rust/README.md), [Web](../tutorials/web/README.md) (301 covers Angular and React), [Databases](../tutorials/databases/README.md), [Docker](../tutorials/docker/README.md), [Software Design](../tutorials/design/README.md). Use the self-check below |
+| Someone who only wants to read about design | Software Design [lessons 01 to 07](../tutorials/design/101-zero-to-hero/phase-1-thinking-in-systems/01-what-architecture-is.md) and [17 to 19](../tutorials/design/101-zero-to-hero/phase-5-documenting-decisions/17-architecture-decision-records.md) need no programming. [Lessons 08 to 16](../tutorials/design/101-zero-to-hero/phase-3-solid/08-why-design-matters.md) (SOLID) need a little Python or C#. The [design path](paths/design.md) lists them all |
 
 ## Am I ready for 201 or 301? (a placement aid)
 
@@ -66,17 +65,17 @@ These lists are in plain words. If most of them are easy, start at that level. I
 
 All paths end in a capstone for the same product, **Tasks and Teams**. Every client and every backend follows one shared contract (the `platform` capstone), so any client works with any backend.
 
-- Platform contract and Keycloak: [capstones/platform](../capstones/platform/README.md). **Prefer Authentik?** Use [capstones/platform-authentik](../capstones/platform-authentik/README.md) and the [Authentik guide](../tutorials/authentik/GUIDE.md) instead: every backend and client works with either
+- Platform contract and Keycloak: [capstones/platform](../capstones/platform/README.md). **Prefer Authentik?** Do the standalone [Authentik 101 lesson](../tutorials/authentik/101-zero-to-hero/phase-1-identity-with-authentik/01-authentik-zero-to-hero.md) and read the [Authentik guide](../tutorials/authentik/GUIDE.md): they show how to swap the identity provider behind a backend and a client
 - Backends: [Python](../capstones/backend-python/README.md), [ASP.NET](../capstones/backend-dotnet/README.md), [Go](../capstones/backend-go/README.md), [Rust](../capstones/backend-rust/README.md)
 - Web clients: [Angular](../capstones/web-angular/README.md), [React](../capstones/web-react/README.md)
-- Mobile clients: [Flutter](../capstones/mobile-flutter/README.md), [Kotlin](../capstones/mobile-kotlin/README.md)
+- Mobile client: [Flutter](../capstones/mobile-flutter/README.md) (Kotlin has [lessons](../tutorials/kotlin/README.md) but no capstone)
 - Desktop clients: [C](../capstones/desktop-c/README.md), [C++](../capstones/desktop-cpp/README.md)
 - No-source practice projects: [practice capstones](../capstones/_practice/README.md)
 - What "done" means for a capstone: [RUBRIC](../capstones/RUBRIC.md)
 
 ## Other tracks
 
-Design Patterns, System Architecture, Ollama (local AI), Docker and Databases have their own folders under [tutorials](../tutorials/README.md), as do [C](../tutorials/c/README.md) and [C++](../tutorials/cpp/README.md) (101 and 201, desktop focus) and [Authentik](../tutorials/authentik/README.md) (a guide, one lesson and a capstone on identity). [Supabase](../tutorials/supabase/README.md) (101 and 201) is a hosted or local Postgres backend.
+Software Design (patterns, SOLID and architecture), Docker and Databases have their own folders under [tutorials](../tutorials/README.md), as do [C](../tutorials/c/README.md) and [C++](../tutorials/cpp/README.md) (101 and 201, desktop focus) and [Authentik](../tutorials/authentik/README.md) (a guide and one lesson on identity).
 
 ## How to read the draft notice
 

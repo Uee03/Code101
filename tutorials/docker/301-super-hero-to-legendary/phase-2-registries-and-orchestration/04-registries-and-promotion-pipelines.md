@@ -8,14 +8,13 @@ title: Registries and promotion pipelines - tags, digests, retention and private
 time: 90 min
 prerequisites: ["docker 301 lessons 01 to 03", "docker 201 lesson 09", "docker 101 lesson 07"]
 versions: { docker: "29.9.3 (inherited authoring baseline, not re-checked)", registry_image: "3.1.2", alpine_image: "3.22", python: "3.13" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Docker 29.9.3
 source: source/docker/301-super-hero-to-legendary/phase-2-registries-and-orchestration/04-registries-and-promotion-pipelines/
 assets: []
 ---
 
 # 04. Registries and promotion pipelines - tags, digests, retention and private registries
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 - Run a private registry locally, push an image to it and read its tags and digest through the registry API.
@@ -36,7 +35,16 @@ A private registry in Compose (`registry:3.1.2`, bound to loopback port 5050), t
 
 ## Before you start
 - **Prerequisites:** Docker 301 lessons [01, threat model for containers](../phase-1-secure-supply-chain/01-threat-model-for-containers.md) to [03, runtime hardening](../phase-1-secure-supply-chain/03-runtime-hardening.md); [Docker 201 lesson 09, CI with GitHub Actions](../../201-hero-to-super-hero/phase-3-workflows/09-ci-with-github-actions.md); [Docker 101 lesson 07, healthchecks and cleanup](../../101-zero-to-hero/phase-2-compose/07-healthchecks-and-cleanup.md).
-- Docker running, `curl` (Windows: `curl.exe`) and Python 3.13 (or the container route from lesson 01).
+- **Tools for this lesson** (nothing new to install; Docker as in [Docker 101 lesson 01](../../101-zero-to-hero/phase-1-containers/01-what-is-a-container.md), Steps 2 to 5; Python as in [lesson 01](../phase-1-secure-supply-chain/01-threat-model-for-containers.md) of this level):
+
+| Tool | Version | Why | Check (new terminal) | Expected output |
+|---|---|---|---|---|
+| Docker Engine / Docker Desktop with Compose | 29.9.3 and Compose v5.7.0 (newer 29.x / v5.x work) | Runs the registry and builds the sample image | `docker --version` then `docker compose version` | `Docker version 29.9.3, build ...` then `Docker Compose version v5.7.0` (or newer) |
+| Docker image `registry` | `registry:3.1.2` (pulled by Step 5) | The private registry | none needed | Step 5 prints `Started` |
+| curl | any recent | Calls the registry HTTP API | Windows: `curl.exe --version`; macOS/Linux: `curl --version` | A first line starting with `curl ` |
+| Python | 3.13 | Runs `retention_plan.py` (Step 9) | Windows: `python --version`; macOS/Linux: `python3 --version` | `Python 3.13.x` |
+
+- Docker running (Docker Desktop shows the engine as running; on Linux `sudo systemctl status docker` says `active (running)`).
 - Time: 90 minutes. Two sittings are fine: stop after Step 7.
 - Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
   course repository https://github.com/Uee03/Code101 under `source/docker/301-super-hero-to-legendary/phase-2-registries-and-orchestration/04-registries-and-promotion-pipelines/` (on that page choose **Code, Download ZIP**, or run
@@ -50,16 +58,12 @@ A private registry in Compose (`registry:3.1.2`, bound to loopback port 5050), t
 A registry stores **blobs** (layers and configuration, each named by its digest) and **manifests** (small JSON files that list blobs). A tag is a name stored by the registry that points at a manifest digest. Pushing `team/hello:1.0.0` twice with different content **moves** the tag; the old manifest remains but is untagged. The HTTP API that clients use is standardised in the OCI Distribution Specification (https://github.com/opencontainers/distribution-spec/blob/main/spec.md), so any compliant registry answers the same URLs you will use below.
 
 ### The pipeline rule: build once, promote by digest
-```mermaid
-flowchart LR
-  A[Commit] --> B[Build once]
-  B --> C["Push to ci repository<br/>tag 1.0.0-abc1234"]
-  C --> D[Test, scan, sign]
-  D --> E["Promote: same digest<br/>to staging repository"]
-  E --> F[Approval]
-  F --> G["Promote: same digest<br/>to prod repository"]
-  G --> H["Deploy by digest"]
-```
+**Diagram 1: the promotion pipeline.** Open [diagrams/301-04-promotion-pipeline.drawio](../../diagrams/301-04-promotion-pipeline.drawio) (VS Code extension "Draw.io Integration", id `hediet.vscode-drawio`, or drag the file onto https://app.diagrams.net).
+
+How to read it:
+- Top row, left to right: Commit, Build once (blue), the `ci` repository holding tag `1.0.0-abc1234` (yellow cylinder), then Test, scan, sign (blue).
+- Bottom row, right to left: the `staging` repository, the Approval decision (red), the `prod` repository, and Deploy by digest (green).
+- The two arrows labelled `promote same digest` are the promotions: the image is not rebuilt, it only gets a new name in the next repository.
 Promotion **copies a reference, not content**: the manifest and layers are the same, so the digest is the same, so every test result, scan, SBOM and signature collected earlier still applies. Rebuilding for production gives different bytes (timestamps, newly fetched packages) and quietly discards that evidence.
 
 ### Tag policy
@@ -189,7 +193,7 @@ Keeps Git data and the Markdown and JSON files of this lesson out of the build c
 ```bash
 docker compose up -d
 ```
-Expected output (not yet run; the pull lines and sizes vary):
+Expected output (typical; the pull lines and sizes vary):
 ```text
  Container code101-registry-registry-1  Started
 ```
@@ -199,7 +203,7 @@ Now ask the registry API whether it is alive. The `/v2/` URL is the standard "is
 ```powershell
 curl.exe -s http://127.0.0.1:5050/v2/
 ```
-macOS/Linux: `curl -s http://127.0.0.1:5050/v2/`. Expected output (not yet run):
+macOS/Linux: `curl -s http://127.0.0.1:5050/v2/`. Expected output (typical):
 ```text
 {}
 ```
@@ -218,7 +222,7 @@ The image name starts with the registry address (`localhost:5050`), then the rep
 curl.exe -s http://127.0.0.1:5050/v2/_catalog
 curl.exe -s http://127.0.0.1:5050/v2/team/hello/tags/list
 ```
-macOS/Linux: the same with `curl`. Expected output (not yet run):
+macOS/Linux: the same with `curl`. Expected output (typical):
 ```text
 {"repositories":["team/hello"]}
 {"name":"team/hello","tags":["1.0.0"]}
@@ -250,13 +254,13 @@ Replace `<D>` with the full `sha256:...` value. The push is quick: the registry 
 ```powershell
 (curl.exe -sI -H "Accept: application/vnd.oci.image.index.v1+json, application/vnd.oci.image.manifest.v1+json, application/vnd.docker.distribution.manifest.list.v2+json, application/vnd.docker.distribution.manifest.v2+json" http://127.0.0.1:5050/v2/prod/hello/manifests/1.0.0 | Select-String -Pattern "Docker-Content-Digest").Line
 ```
-macOS/Linux: use the `curl ... | grep -i docker-content-digest` form from Step 6 with the `prod/hello` URL. Expected result (not yet run): the **same** digest as in Step 6. That is promotion: a new name, identical content. Finally run it by digest, which is how a deployment should refer to it:
+macOS/Linux: use the `curl ... | grep -i docker-content-digest` form from Step 6 with the `prod/hello` URL. Expected result (typical): the **same** digest as in Step 6. That is promotion: a new name, identical content. Finally run it by digest, which is how a deployment should refer to it:
 
 **Terminal (any OS; folder: `code`)**
 ```bash
 docker run --rm localhost:5050/prod/hello@<D>
 ```
-Expected output (derived from the Dockerfile; not yet run):
+Expected output (typical):
 ```text
 1.0.0
 ```
@@ -272,7 +276,7 @@ docker push localhost:5050/team/hello:1.1.0
 ```powershell
 curl.exe -s http://127.0.0.1:5050/v2/team/hello/tags/list
 ```
-Expected output (not yet run; the registry lists tags in sorted order):
+Expected output (typical; the registry lists tags in sorted order):
 ```text
 {"name":"team/hello","tags":["1.0.0","1.1.0"]}
 ```
@@ -347,7 +351,7 @@ How it works:
 ```powershell
 python retention_plan.py inventory.json
 ```
-macOS/Linux: `python3 retention_plan.py inventory.json`. Expected output (derived by reading the script; not yet run):
+macOS/Linux: `python3 retention_plan.py inventory.json`. Expected output (typical):
 ```text
 Repository team/hello: keep the newest 2 plus anything deployed
 DELETE 1.0.0  2026-01-10  not deployed and not among the newest
@@ -378,10 +382,10 @@ The output lists blobs and manifests (names and counts depend on your pushes). T
 ### Step 11. Clean up
 **Terminal (any OS; folder: `code`)**
 ```bash
-docker compose down -v
+docker compose down -v --remove-orphans
 docker image rm localhost:5050/team/hello:1.0.0 localhost:5050/team/hello:1.1.0 localhost:5050/prod/hello:1.0.0
 ```
-`down -v` removes the container and the `registry-data` volume, which **deletes every image you pushed to this lab registry**. The `image rm` line removes the local copies; it prints `Untagged:` lines (and `Deleted:` lines for layers no other tag uses).
+`down -v --remove-orphans` removes the container and the `registry-data` volume, which **deletes every image you pushed to this lab registry**. The `image rm` line removes the local copies; it prints `Untagged:` lines (and `Deleted:` lines for layers no other tag uses). If `image rm` says `No such image` for a name, you did not create that tag (for example you skipped Step 8); ignore it.
 
 ## How it works
 The registry is a content-addressed store with a naming layer on top. A digest is the identity; a tag is a mutable pointer; a repository is a namespace with permissions. Promotion works because pushing a manifest that already exists under another name costs nothing and changes nothing about its content. Retention is the hard part, because "unused" is knowledge that lives outside the registry: in your deployment repository and in your clusters.
@@ -426,7 +430,18 @@ The misconception to correct: "`docker push` makes a copy for the environment". 
 - [ ] Pull-through cache or mirror for base images; credentials for pulls are scoped and rotated.
 
 ## Try it
-Use a new folder `exercise` and copy the starter inventory.
+Create a folder `exercise` **inside** `code` and save the starter inventory in it, so the commands below work from `code`.
+
+**Terminal (PowerShell; folder: `code`)**
+```powershell
+New-Item -ItemType Directory -Force exercise | Out-Null
+```
+
+**Terminal (macOS/Linux; folder: `code`)**
+```bash
+mkdir -p exercise
+```
+Expected result: no output. Save this file as `code/exercise/inventory.json` (or copy `exercise/starter/inventory.json` from the source pack).
 
 **File: `exercise/inventory.json` (starter)**
 ```json
@@ -441,7 +456,7 @@ Use a new folder `exercise` and copy the starter inventory.
   ]
 }
 ```
-1. **Guided:** predict the plan for this inventory (which are deleted?), then run `python retention_plan.py exercise/inventory.json` using the script from `code`.
+1. **Guided:** predict the plan for this inventory (which are deleted?), then run `python retention_plan.py exercise/inventory.json` (macOS/Linux: `python3`) in the `code` folder, using the script from Step 9.
 2. **Change:** the team says `2.2.0` is the **previous** production version and must stay available for rollback. Record that in the inventory using the environment name `prod-previous` (only the JSON changes) and predict the new summary line.
 3. **Stretch (no single answer):** how many rollback targets should a service keep, and what does that depend on (database migrations that cannot be reversed, release frequency, storage cost)? Write three sentences and one measurement you would use to check it.
 

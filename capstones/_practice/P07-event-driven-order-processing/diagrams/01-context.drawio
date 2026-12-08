@@ -1,0 +1,64 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="p07-context" name="System context">
+    <mxGraphModel dx="1000" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1100" pageHeight="600" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="chloe" value="Chloe&lt;br&gt;(customer)" style="rounded=1;dashed=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="dev" value="Dev&lt;br&gt;(warehouse operator)" style="rounded=1;dashed=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="160" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="sana" value="Sana&lt;br&gt;(support agent)" style="rounded=1;dashed=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="280" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="ola" value="Ola&lt;br&gt;(on-call engineer)" style="rounded=1;dashed=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="400" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="system" value="Order processing system&lt;br&gt;(Saltmarsh)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="400" y="170" width="180" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell id="keycloak" value="Keycloak&lt;br&gt;(identity provider)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="800" y="40" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="paymentprovider" value="Payment provider&lt;br&gt;(payment fake)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="800" y="160" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="courier" value="Courier&lt;br&gt;(courier fake)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="800" y="280" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="telemetry" value="Jaeger and Prometheus&lt;br&gt;(telemetry UIs)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="800" y="400" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="legend" value="Legend: dashed = person; blue = system you build; grey = external system or fake" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="40" y="520" width="560" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="e1" value="places orders" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="chloe" target="system" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" value="ships parcels" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="dev" target="system" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" value="reads, cancels orders" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="sana" target="system" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e4" value="reads traces" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="ola" target="telemetry" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e5" value="keys and tokens" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="system" target="keycloak" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e6" value="charges, refunds" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="system" target="paymentprovider" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e7" value="books shipments" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="system" target="courier" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e8" value="sends telemetry" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="system" target="telemetry" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -8,14 +8,13 @@ title: "Styling and accessibility"
 time: 80 min
 prerequisites: [react.101.3.09]
 versions: { node: "26.13.1", npm: "11.20.0", react: "19.3.1", vite: "8.3.8", typescript: "5.9.3" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Node 26.13.1 (run by the maintainer)
 source: source/react/101-zero-to-hero/phase-3-data-and-polish/10-styling-and-accessibility/
 assets: [ui/plus, ui/x, ui/check-circle]
 ---
 
 # 10. Styling and accessibility
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 - style React components with one CSS file, custom properties and a dark scheme;
@@ -34,17 +33,15 @@ A building needs a ramp next to the stairs. Many people rely on a keyboard, a sc
 The same app with a cleaner look, automatic dark mode, a "Skip to the content" link, a thick focus outline, three icons (a plus on the add button, a check on the "Read" label) and form fields that point to their error message.
 
 ## Before you start
-- Time: 80 minutes. Project `react-app` after lesson 09, dev server running.
+- Time: 80 minutes. Project `react-app` after lesson 09, dev server running (if it is not, open a terminal in `react-app` and run `npm run dev`; see lesson 01, Step 8).
 - Icons: this course uses only the course's own CC0 icons from `assets/art`. You need three: `plus`, `x` and `check-circle`. Their full text is below; you create them yourself.
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
-  course repository https://github.com/Uee03/Code101 under `source/react/101-zero-to-hero/phase-3-data-and-polish/10-styling-and-accessibility/` (on that page choose **Code, Download ZIP**, or run
-  `git clone https://github.com/Uee03/Code101.git`).
+- Source pack (optional): every file is shown in full, see [How to get the source](../../README.md#how-to-get-the-source-optional). This lesson's folder is `source/react/101-zero-to-hero/phase-3-data-and-polish/10-styling-and-accessibility/`.
 - Unchanged: `package.json`, config files, `index.html`, `.gitignore`, `public/api/books.json`, `main.tsx`, `books.ts`, `api.ts`, `BooksContext.tsx`, `BookList.tsx`, `FilterBar.tsx`, `Header.tsx`, `Footer.tsx`, `Panel.tsx`, `Counter.tsx` and the four pages.
 
 ## Steps
 
 ### Step 1. Create the icon files
-Make the folders `public/icons/ui` (inside `public`). An **SVG** is a picture written as text. Create three files with these exact contents. They are CC0 (public domain) icons; the licence text is in the next paragraph.
+In the Explorer, hover over the existing `public` folder, click **New Folder**, name it `icons`, then hover over `icons`, click **New Folder** and name it `ui`. An **SVG** is a picture written as text. Create three files in `public/icons/ui` with these exact contents. They are CC0 (public domain) icons.
 
 **File: `public/icons/ui/plus.svg`**
 ```xml
@@ -66,7 +63,25 @@ Make the folders `public/icons/ui` (inside `public`). An **SVG** is a picture wr
   <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>
 </svg>
 ```
-Also create `public/icons/LICENSE-ICONS-CC0.txt` and keep it next to them (the licence is "CC0 1.0 Universal": the authors gave the icons to the public domain; the full legal text is at https://creativecommons.org/publicdomain/zero/1.0/legalcode). Expected result: opening `http://localhost:5173/icons/ui/plus.svg` shows a black plus.
+Then create the licence file next to them, in `public/icons` (not in `ui`). CC0 1.0 Universal means the authors gave the icons to the public domain.
+
+**File: `public/icons/LICENSE-ICONS-CC0.txt`**
+```text
+Creative Commons Legal Code
+
+CC0 1.0 Universal
+
+The person who associated a work with this deed has dedicated the work to the
+public domain by waiving all of his or her rights to the work worldwide under
+copyright law, including all related and neighboring rights, to the extent
+allowed by law.
+
+You can copy, modify, distribute and perform the work, even for commercial
+purposes, all without asking permission.
+
+For the full legal text, see: https://creativecommons.org/publicdomain/zero/1.0/legalcode
+```
+Expected result: opening `http://localhost:5173/icons/ui/plus.svg` in the browser shows a black plus.
 
 ### Step 2. Write the Icon component
 The SVG files are used as a **mask**: CSS fills the icon's shape with the text colour. So the icon turns white in dark mode, grey on a disabled button, and so on.

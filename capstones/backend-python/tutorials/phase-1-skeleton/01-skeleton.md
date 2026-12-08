@@ -33,31 +33,32 @@ flowchart LR
 ```
 
 ## Before you start
-- Python 3.12 or newer (`python --version`; on macOS and Linux often `python3`). The lessons in `tutorials/python` cover the language; this chapter assumes you know functions, classes, type hints and `pip`.
-- The platform capstone read at least up to its OpenAPI chapter: [platform TDD](../../../platform/TDD.md), sections 3 and 6.
-- A terminal. On Windows use PowerShell; on macOS and Linux a normal shell. The text before the `>` or `$` is the folder you are in.
-- Source pack: unzip `backend-python-phase-1-skeleton.zip` (Windows: right-click, Extract All; macOS: double-click; Linux: `unzip`) and open `01-skeleton/code`. You can compare your files with it, or copy it. The steps below create every file by hand, in the order that teaches best.
+- **Tools:** Python 3.12 or newer. Check: `python --version` (macOS and Linux: `python3 --version`); expect `Python 3.15.2` or any newer 3.12+ number. `curl` for the requests in "Run it": `curl.exe --version` on Windows, `curl --version` on macOS and Linux; expect a first line starting with `curl `. Docker is **not** needed in this chapter. Install instructions for both tools, with download links, are in the [README, "What to install"](../../README.md#what-to-install). The lessons in `tutorials/python` cover the language; this chapter assumes you know functions, classes, type hints and `pip`.
+- **Read first:** the [platform TDD](../../../platform/TDD.md), sections 3 and 6 (the contract this service implements).
+- **Terminal:** Windows PowerShell on Windows, a normal shell on macOS and Linux. In the examples the text before the `>` is the folder you are in.
+- **Folder:** you create the project folder `tasksteams-api` in Step 1. Every command in this chapter runs inside it with the virtual environment active.
+- **Compare with the finished chapter (optional):** unzip `packs/backend-python.zip` as shown in the [README, "Get the code"](../../README.md#get-the-code) and open `backend-python/phase-1-skeleton/01-skeleton/code`. The steps below create every file by hand, in the order that teaches best.
 
 ## Steps
 ### Step 1. Create the project folder and a virtual environment
-A **virtual environment** is a private copy of Python for one project, so its packages never collide with other projects. Run these commands in the folder where you keep code:
+A **virtual environment** is a private copy of Python for one project, so its packages never collide with other projects. The project lives in a folder `tasksteams-api` inside a folder `code101` in your home folder (the same `code101` folder that holds the unzipped packs, so chapter 02 finds the platform files next to it). Run these commands from any folder:
 
 ```powershell
 # Windows PowerShell
-mkdir tasksteams-api
-cd tasksteams-api
+New-Item -ItemType Directory -Force "$HOME\code101\tasksteams-api" | Out-Null
+cd "$HOME\code101\tasksteams-api"
 python -m venv .venv
 .venv\Scripts\Activate.ps1
 ```
 
 ```bash
 # macOS and Linux
-mkdir tasksteams-api && cd tasksteams-api
+mkdir -p ~/code101/tasksteams-api && cd ~/code101/tasksteams-api
 python3 -m venv .venv
 source .venv/bin/activate
 ```
 
-Expected result: the prompt now starts with `(.venv)`. Every command in this chapter runs inside the `tasksteams-api` folder with the environment active. If you close the terminal, `cd` back and run the last line again (`.venv\Scripts\Activate.ps1` or `source .venv/bin/activate`).
+Expected result: the prompt now starts with `(.venv)`. Every command in this chapter runs inside the `tasksteams-api` folder with the environment active. If you close the terminal, `cd` back into the folder and run the last line again (`.venv\Scripts\Activate.ps1` or `source .venv/bin/activate`). Most likely failure on Windows: `.venv\Scripts\Activate.ps1 cannot be loaded because running scripts is disabled on this system`; fix it once with `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`, answer `Y`, open a new PowerShell and repeat the `cd` and the activate line. On Debian and Ubuntu `python3 -m venv .venv` can fail with `ensurepip is not available`; run `sudo apt install python3-venv` and repeat.
 
 ### Step 2. Pin the dependencies
 `requirements.txt` lists the exact versions this chapter was verified with. A pinned file means everyone gets the same behaviour, today and in a year.
@@ -785,7 +786,7 @@ app = create_app()
 `create_app()` is an **application factory**: it builds the `FastAPI` object, adds the middleware, registers the error handlers and includes the routers. The last line, `app = create_app()`, is the object Uvicorn imports as `app.main:app`. `ENABLE_DOCS` switches the interactive documentation (`/docs`) on or off, which chapter 05 uses.
 
 ### Step 13. Request files for curl
-Typing JSON into a shell differs between PowerShell, cmd and bash, so we keep request bodies in files and send them with `--data-binary @file`. Create the folder `requests` with two files.
+Typing JSON into a shell differs between PowerShell, cmd and bash, so we keep request bodies in files and send them with `--data-binary "@file"` (the quotes matter in PowerShell, where a bare `@` starts a different feature). Create the folder `requests` with two files.
 
 **File: `requests/team-valid.json`**
 ```json
@@ -843,7 +844,7 @@ x-trace-id: 76568a9c692c41c68efe620f8329a8d9
 **2. A valid create** answers 201 with `location` and `etag` headers:
 
 ```text
-tasksteams-api> curl -s -i -X POST http://127.0.0.1:8000/v1/teams -H "Content-Type: application/json" --data-binary @requests/team-valid.json
+tasksteams-api> curl -s -i -X POST http://127.0.0.1:8000/v1/teams -H "Content-Type: application/json" --data-binary "@requests/team-valid.json"
 ```
 
 ```text
@@ -862,7 +863,7 @@ x-trace-id: 1359f5fc587b425b92486aeeaefcc611
 **3. An invalid create** answers 422 with one entry per wrong field:
 
 ```text
-tasksteams-api> curl -s -i -X POST http://127.0.0.1:8000/v1/teams -H "Content-Type: application/json" --data-binary @requests/team-invalid.json
+tasksteams-api> curl -s -i -X POST http://127.0.0.1:8000/v1/teams -H "Content-Type: application/json" --data-binary "@requests/team-invalid.json"
 ```
 
 ```text
@@ -905,6 +906,11 @@ x-trace-id: 5b02671e90d44f868cbf9ad579948025
 
 Stop the server with Ctrl+C. You can also open the interactive documentation FastAPI generates from your code, `http://127.0.0.1:8000/docs`, while the server runs.
 
+### Check it works
+- `curl -s -i http://127.0.0.1:8000/health` answers `200` with `{"status":"ok","version":"1.0.0"}`.
+- The valid `POST /v1/teams` answers `201` with `location` and `etag` headers; the invalid one answers `422` with `application/problem+json` and two `errors` entries (`/name` and `/colour`).
+- Every request wrote one JSON line in the first terminal, and its `traceId` equals the `x-trace-id` header of the answer.
+
 ## How it works
 A request enters Uvicorn, which calls the `app` object. The middleware assigns a trace id, then Starlette matches the URL to a route. FastAPI reads the function signature: the `body: TeamCreate` parameter becomes "parse JSON, validate with this DTO"; `Depends(get_settings)` becomes "call this function and pass the result". If validation fails, FastAPI raises `RequestValidationError` and our `handle_validation` answers. If the function returns, FastAPI converts the returned object through `response_model` into JSON using the **camelCase aliases**. The middleware adds the trace header and writes the access line on the way out.
 
@@ -921,7 +927,7 @@ Why this, not that:
 | Stubs first | wait for the database | Client teams can start from a real URL and a real error format today |
 
 ## Try it
-Exercise: **build a problem body yourself.** Copy `exercise/starter/problem.py` into a folder of your own and finish the three TODOs: add the statuses 412 and 428 to `PROBLEMS`, and write `problem_body(status, detail, instance)` so it returns the dictionary the API sends (keys `type`, `title`, `status`, `detail`, `instance`, in this order). Run it with `python problem.py`; the two lines it prints must show the type URIs `.../precondition-failed` and `.../precondition-required`.
+Exercise: **build a problem body yourself.** Create a folder of your own (for example `code101/exercises`), and in it a file `problem.py` with the starter listing below (the same file is in the unzipped pack at `backend-python/phase-1-skeleton/01-skeleton/exercise/starter/problem.py`). Finish the three TODOs: add the statuses 412 and 428 to `PROBLEMS`, and write `problem_body(status, detail, instance)` so it returns the dictionary the API sends (keys `type`, `title`, `status`, `detail`, `instance`, in this order). In that folder run `python problem.py` (macOS and Linux: `python3 problem.py`); the two lines it prints must show the type URIs `.../precondition-failed` and `.../precondition-required`.
 
 **File: `exercise/starter/problem.py`**
 ```python
@@ -1015,6 +1021,7 @@ if __name__ == "__main__":
 | A POST without the header returns 422 with `"pointer":"","detail":"Input should be a valid dictionary or object to extract fields from"` | `curl -d` sends `application/x-www-form-urlencoded` unless you add `-H "Content-Type: application/json"`, so the body was not read as JSON | Add the header |
 | 422 with `"pointer":"/description","detail":"Input should be a valid string"` | The value has the wrong type (a number where text is required) | Send `"5"` as text, or fix the client |
 | `curl` in PowerShell prints a table of headers or asks for parameters | In Windows PowerShell `curl` is an alias for `Invoke-WebRequest` | Type `curl.exe` |
+| `.venv\Scripts\Activate.ps1 cannot be loaded because running scripts is disabled on this system` | PowerShell's execution policy blocks the activation script | `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`, answer `Y`, open a new PowerShell, `cd` into the project folder and activate again |
 
 ## Best practice
 Make errors part of the design, not an afterthought: one error shape, a machine-readable pointer for field errors and an id that links the answer to the log. Source: RFC 9457 Problem Details for HTTP APIs https://www.rfc-editor.org/info/rfc9457 and FastAPI, Handling Errors https://fastapi.tiangolo.com/tutorial/handling-errors/

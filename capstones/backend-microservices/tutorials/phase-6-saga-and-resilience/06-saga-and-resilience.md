@@ -6,7 +6,7 @@ phase_name: saga-and-resilience
 lesson: 06
 title: "The saga and resilience: deleting a team across services, and surviving a dead dependency"
 time: 120 min
-prerequisites: [capstone-backend-microservices-05, csharp-301-06, csharp-301-07, architecture-301-04]
+prerequisites: [capstone-backend-microservices-05, csharp-301-06, csharp-301-07, design-301-14]
 versions: { dotnet_sdk: "11.0.100", http_resilience: "11.0.0", rabbitmq: "4.4.1", rabbitmq_client: "7.3.0" }
 verified: not yet run
 source: capstones/backend-microservices/source/phase-6-saga-and-resilience/06-saga-and-resilience/
@@ -85,11 +85,11 @@ What each part protects you from:
 Conformance: still expected `18 passed, 0 failed` (not yet run). The 18 checks create and delete their own data; the deleted team is invisible from the first moment (`deleting_since`), which is what the delete check reads.
 
 ## Before you start
-- Chapter 5 finished (or unzip `backend-microservices-phase-6-saga-and-resilience.zip`); Docker; Python 3.10+. Host ports 8000, 8180, 5432 and 15672 free.
-- Time: 120 minutes; break after Step 5.
-- Source pack (optional): every file that changes in this chapter is shown in full, so you can follow without it. The finished code, the exercise starter and the solution are in the
-  course repository https://github.com/Uee03/Code101 under `capstones/backend-microservices/source/phase-6-saga-and-resilience/06-saga-and-resilience/` (on that page choose **Code, Download ZIP**, or run
-  `git clone https://github.com/Uee03/Code101.git`).
+- **Chapter 5 finished** in the folder `microservices` (or start here from `phase-5-events/05-events-and-notifications/code` in the clone `code101/Code101/capstones/backend-microservices/source/` or in `packs/backend-microservices.zip`; copy it to `code101/microservices` first).
+- **Tools** (README, [section 2](../../README.md#2-what-to-install)): Docker Desktop running (`docker version`), Python 3.10 or newer (`python --version`; `python3` on macOS and Linux) for the scripts, the .NET SDK 11.0.100 or newer 11.0.x only for the exercise build check (`dotnet --version`). Host ports 8000, 8180, 5432 and 15672 free.
+- **Folder:** every command runs in `microservices`.
+- **Time:** 120 minutes; break after Step 5.
+- **Files:** every file that changes in this chapter is shown in full. The finished code, the exercise starter and the solution are in `code101/Code101/capstones/backend-microservices/source/phase-6-saga-and-resilience/06-saga-and-resilience/`.
 - Unchanged from chapter 5 (keep): the gateway (all files except `routes.teams.json`), `Dockerfile`, `.dockerignore`, `Directory.*`, `global.json`, `Microservices.slnx`, `contract/`, `keycloak/`, `db/` (all of it: the saga table and the `held_at` and `deleting_since` columns have existed since chapters 2 and 3), `requests/`, `scripts/call.py`, `scripts/conformance.py`, `scripts/mq.py`; in `Kit` everything except `Kit.csproj` and the new `Resilience` folder; in teams-service the `Access`, the `Data` files `Dtos.cs` and `Entities.cs`, and the endpoint files except `DeleteTeamEndpoint.cs`; in tasks-service everything except what is listed below; in notifications-service everything except `NotificationHandlers.cs`.
 
 New terms (see the [glossary](../../GLOSSARY.md)): **saga**, **compensation**, **pivot**, **orchestration**, **timeout**, **retry with jitter**, **circuit breaker**, **bulkhead**, **failure injection**.
@@ -1402,13 +1402,14 @@ if __name__ == "__main__":
 ```
 
 ### Step 8. Run it and test your three predictions
-Folder `microservices`. For the drills the saga deadline is 20 seconds instead of 120. No schema changed, so `down -v` is not needed, but the images must be rebuilt:
+Folder `microservices`. For the drills the saga deadline is 20 seconds instead of 120. No schema changed, so `down -v` is not needed, but the images must be rebuilt. Create `.env` from the example and change the one line `SAGA_DEADLINE_SECONDS=120` to `SAGA_DEADLINE_SECONDS=20` (open `.env` in an editor, or run the command for your system):
 ```powershell
 Copy-Item .env.example .env -Force
 (Get-Content .env) -replace 'SAGA_DEADLINE_SECONDS=120', 'SAGA_DEADLINE_SECONDS=20' | Set-Content .env
 docker compose -p code101-ms up -d --build --wait
 python scripts/conformance.py
 ```
+On macOS and Linux the first two lines are `cp .env.example .env` and `sed -i.bak 's/SAGA_DEADLINE_SECONDS=120/SAGA_DEADLINE_SECONDS=20/' .env`. Check: `docker compose -p code101-ms config` prints `Saga__DeadlineSeconds: "20"` under `teams-service`.
 Expected (not yet run): all services healthy; the last line of the conformance script `18 passed, 0 failed`.
 
 **The happy saga.**
@@ -1468,26 +1469,28 @@ python scripts/call.py --as alice GET /v1/teams/7ea00000-0000-4000-8000-00000000
 python scripts/call.py --as alice GET /v1/teams/7ea00000-0000-4000-8000-000000000002/projects
 docker compose -p code101-ms logs tasks-service --no-log-prefix
 ```
-Expected (not yet run): each call answers `HTTP 503`, with `Retry-After: 5` and a problem body whose `detail` is `teams-service is not available right now. Try again in a few seconds.` The first calls take about a second (three attempts, each failing at once because the name `teams-service` no longer resolves, with 0.2 s and 0.4 s pauses and jitter); the third answers at once. The log explains why:
+Expected (run on Docker Desktop for Windows): each call answers `HTTP 503`, with `Retry-After: 5` and a problem body whose `detail` is `teams-service is not available right now. Try again in a few seconds.` The first call takes about 7 seconds and the second about 5: the name `teams-service` no longer resolves, but the lookup does not fail at once, it hangs until the 2-second attempt timeout, so every attempt is a timeout and the 6-second total timeout ends the first request. The third call answers at once (a fraction of a second). The log explains why:
 ```
-The call to teams-service failed: HttpRequestException
-The call to teams-service failed: HttpRequestException
+The call to teams-service failed: TimeoutRejectedException
+The call to teams-service failed: BrokenCircuitException
 The call to teams-service failed: BrokenCircuitException
 ```
-Six failed attempts out of six in ten seconds is above the 50% and above the minimum of 5: the breaker opened and the third request did not even try. Start teams-service again and repeat the call until it works:
+The failed attempts of the first two requests are above the 50% and above the minimum of 5 in ten seconds: the breaker opened during the second request and the third request did not even try. Depending on your Docker network the lookup can fail at once instead; the log then starts with `HttpRequestException`. Start teams-service again and repeat the call until it works:
 ```powershell
 docker compose -p code101-ms start teams-service
 python scripts/call.py --as alice GET /v1/teams/7ea00000-0000-4000-8000-000000000002/projects
 ```
 Expected: `503` for up to 15 seconds (the break duration; the breaker then lets one call through, finds it working and closes), then `HTTP 200 OK` with the project `Mobile App`.
 
-**(d) A hung dependency (not automated).** A stopped service fails *fast*. The nastier failure is a service that accepts the connection and never answers. Docker can freeze one:
+**(d) A hung dependency (not automated).** A stopped service usually fails fast (on Docker Desktop the name lookup can hang for the attempt timeout, as in (c)). The nastier failure is a service that accepts the connection and never answers. Docker can freeze one:
 ```powershell
 docker compose -p code101-ms pause teams-service
 python scripts/call.py --as alice GET /v1/teams/7ea00000-0000-4000-8000-000000000002/projects
 docker compose -p code101-ms unpause teams-service
 ```
 Expected (not yet run): (if the local copy was wiped as in (c) and the breaker is closed) a `503` after about **6 seconds**: attempts of 2 seconds each, cut off by the total timeout. Without the pipeline the caller would wait for the default 100 seconds of an `HttpClient`. A breaker only opens against a hung service when enough calls arrive in parallel (several terminals): a single caller makes at most five slow attempts in ten seconds, which is the minimum, so measure it before you trust it.
+
+**Clean up.** Set the deadline back in `.env` (`SAGA_DEADLINE_SECONDS=120`, or delete `.env` and copy `.env.example` again), then `docker compose -p code101-ms down -v --remove-orphans`. The next chapter starts with `up` again.
 
 ## How it works
 1. **Why an orchestrated saga.** teams-service knows the whole story: it starts the saga, waits for the answer, decides the pivot, applies the deadline. The alternative, **choreography**, has each service react to the previous one's event with nobody in charge. For two services that would be fine; as the steps grow, the flow becomes impossible to read from any single place. The price of orchestration: the orchestrator is a coordination point (it must be correct and observable, which is why the saga row and the admin endpoints exist).
@@ -1499,7 +1502,7 @@ Expected (not yet run): (if the local copy was wiped as in (c) and the breaker i
 7. **Misconception to correct.** "Resilience makes the failures go away." It decides *how* the failure looks to the caller: fast and explicit instead of slow and mysterious. The caller still has no answer.
 
 ## Try it
-Starter: `exercise/starter/src/TeamsService/Sagas/SagaEndpoints.cs`; solution: `exercise/solution/`.
+Starter: `exercise/starter/src/TeamsService/Sagas/SagaEndpoints.cs`; solution: `exercise/solution/src/TeamsService/Sagas/SagaEndpoints.cs`. The starter is your `src/TeamsService/Sagas/SagaEndpoints.cs` plus two `TODO` comments, so edit your own file (folder `microservices`) and rebuild: `docker compose -p code101-ms up -d --build --wait teams-service`.
 1. **Guided (configuration).** Run drill (a) with `SAGA_DEADLINE_SECONDS=60` and then with `10`. Before you run: when does the compensation happen, and what is the lowest deadline that still lets drill (b) complete? Write the numbers, run, and explain any difference (hint: the sweep interval and the time tasks-service needs to start).
 2. **Change (code).** Add two filters to `GET /v1/admin/sagas`: `teamId` (only the sagas of one team) and `overdue=true` (sagas that are still `holding` after their deadline: the ones an operator should look at). The starter has two TODO comments.
 3. **Stretch (design).** An operator wants to cancel a `holding` saga by hand (`POST /v1/admin/sagas/{id}/cancel`). Sketch the handler without writing it: which row must it lock, what must it check, which event does it emit, and what happens when `team.content-held` arrives a moment later? Then say which existing method it should share code with.
@@ -1560,7 +1563,7 @@ public static class SagaEndpoints
     }
 }
 ```
-Check: `python scripts/call.py --as alice GET "/v1/admin/sagas?overdue=true"` answers `200` with an empty `items` list when no saga is late, and `python scripts/call.py --as alice GET "/v1/admin/sagas?teamId=not-a-guid"` answers `400` (the binder cannot read the Guid). To build the solution: copy `code` and the solution folder over it and run `dotnet build src/TeamsService/TeamsService.csproj`; expected `0 Error(s)`.
+Check: `python scripts/call.py --as alice GET "/v1/admin/sagas?overdue=true"` answers `200` with an empty `items` list when no saga is late, and `python scripts/call.py --as alice GET "/v1/admin/sagas?teamId=not-a-guid"` answers `400` (the binder cannot read the Guid). To build the solution: replace your `src/TeamsService/Sagas/SagaEndpoints.cs` with the solution file above, rebuild with `docker compose -p code101-ms up -d --build --wait teams-service`, and run the two checks; or only compile it with `dotnet build src/TeamsService/TeamsService.csproj --nologo`, which ends with `0 Error(s)`.
 
 Rung 3 (no code): the handler locks the saga row with `SELECT ... FOR UPDATE`, exactly like `ContentHeldHandler` and the timeout worker (a third party in the same decision, so it uses the same lock). It checks that the state is still `holding` (otherwise `409`: the saga already ended). It does what the worker does for one saga: `deleting_since = NULL`, state `compensated`, `reason = "cancelled by <admin>"`, and the event `team.deletion-cancelled`. If `team.content-held` arrives a moment later, `ContentHeldHandler` finds the state `compensated` and ignores it, so no extra code is needed. It should share the body of the loop in `SagaTimeoutWorker` (extract a method `CompensateAsync(db, saga, reason)`), so the two ways to cancel cannot drift apart.
 </details>
@@ -1589,7 +1592,7 @@ Rung 3 (no code): the handler locks the saga row with `SELECT ... FOR UPDATE`, e
 Make every failure of a cross-service workflow **visible and bounded**: a saga row with a state and a deadline, a compensation for every step before the pivot, idempotent handlers, and a timeout, a retry budget and a breaker on every synchronous call. Test the failure branch as often as the happy path; the failure branch is the part nobody has run. Source: Microservices.io, "Saga" <https://microservices.io/patterns/data/saga.html>; Microsoft Learn, "Build resilient HTTP apps: key development patterns" <https://learn.microsoft.com/dotnet/core/resilience/http-resilience>; Polly documentation, "Resilience strategies" <https://www.pollydocs.org/strategies/index.html>; Amazon Builders' Library, "Timeouts, retries, and backoff with jitter" <https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/>.
 
 ## Going further
-- Compare with the saga and outbox lessons of C# 301 (single process, SQLite) and with the `architecture` 301 lesson on resilience: here the same ideas cross a network, and the failure modes are real.
+- Compare with the saga and outbox lessons of C# 301 (single process, SQLite) and with the `design` 301 lesson 14 on resilience: here the same ideas cross a network, and the failure modes are real.
 - ADR-08 (the orchestrated saga), ADR-11 (the resilience handler) and ADR-16 (why `204` is kept although the saga can compensate) of the [TDD](../../TDD.md) give the alternatives and the costs.
 - A workflow engine (Temporal, Elsa, a durable-task framework) stores the saga state and the timers for you; the trade-off is one more system to run. Read the "when not to use microservices" notes before adding it.
 

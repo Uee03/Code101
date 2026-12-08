@@ -1,0 +1,61 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="federation-runtime" name="Federation at run time">
+    <mxGraphModel dx="1000" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1100" pageHeight="420" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="shellServer" value="Shell server (http://localhost:4200)" style="swimlane;startSize=30;fillColor=#f5f5f5;strokeColor=#666666;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="20" width="260" height="250" as="geometry"/>
+        </mxCell>
+        <mxCell id="shellApp" value="shell&lt;br&gt;(application files)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="shellServer">
+          <mxGeometry x="60" y="50" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="manifest" value="federation.manifest.json" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="shellServer">
+          <mxGeometry x="60" y="160" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="browser" value="Browser page (shell origin)" style="swimlane;startSize=30;fillColor=#f5f5f5;strokeColor=#666666;html=1;" vertex="1" parent="1">
+          <mxGeometry x="340" y="20" width="380" height="250" as="geometry"/>
+        </mxCell>
+        <mxCell id="runtime" value="loadRemoteModule&lt;br&gt;(federation runtime)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="browser">
+          <mxGeometry x="120" y="50" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="fallback" value="RemoteUnavailable&lt;br&gt;(shell page)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="browser">
+          <mxGeometry x="20" y="160" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="shared" value="Angular and RxJS&lt;br&gt;(one shared copy)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="browser">
+          <mxGeometry x="220" y="160" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="remoteServer" value="Remote server mfe-tasks (http://localhost:4201)" style="swimlane;startSize=30;fillColor=#f5f5f5;strokeColor=#666666;html=1;" vertex="1" parent="1">
+          <mxGeometry x="760" y="20" width="300" height="250" as="geometry"/>
+        </mxCell>
+        <mxCell id="entry" value="remoteEntry.json" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="remoteServer">
+          <mxGeometry x="80" y="50" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="chunk" value="TasksPage&lt;br&gt;(exposed chunk)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="remoteServer">
+          <mxGeometry x="80" y="160" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="legend" value="Colours: blue = shell, yellow = files you deploy, green = shared package, red = fallback. Solid arrow = normal path, dashed arrow = failure path. Numbers give the order." style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="40" y="300" width="1020" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="e1" value="serves" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="shellApp" target="runtime" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" value="1 reads" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="runtime" target="manifest" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" value="2 reads" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="runtime" target="entry" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e4" value="3 loads" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="runtime" target="chunk" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e5" value="imports" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="chunk" target="shared" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e6" value="on failure" style="edgeStyle=orthogonalEdgeStyle;rounded=1;dashed=1;html=1;" edge="1" source="runtime" target="fallback" parent="browser">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

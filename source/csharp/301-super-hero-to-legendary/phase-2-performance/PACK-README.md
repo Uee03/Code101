@@ -21,7 +21,7 @@ Source pack for lessons 04 and 05 of **C# 301 (Super Hero to Legendary)**. The o
 1. Install the .NET SDK **11.0.100**. Docker is only needed for the optional Redis part of lesson 05.
 2. Open a terminal in the lesson's `code` folder.
 3. Lesson 04: `dotnet run --project . -c Release --nologo -- --check`, then `-- --alloc`, then `-- --filter "*SumBenchmarks*"`. **Always use `-c Release` for anything you measure.**
-4. Lesson 05: `dotnet run --project . --nologo`. For Redis: copy `.env.example` to `.env`, change the password, `docker compose up -d --wait`, set `REDIS_CONFIGURATION` as the lesson shows, run again, then `docker compose down -v`.
+4. Lesson 05: `dotnet run --project . --nologo`. For Redis: copy `.env.example` to `.env`, change the password, `docker compose up -d --wait`, set `REDIS_CONFIGURATION` as the lesson shows, run again, then `docker compose down -v --remove-orphans`.
 
 ## Needs
 .NET SDK 11.0.100 / net11.0. NuGet packages (internet for the first restore): BenchmarkDotNet 0.15.8 (lesson 04); Microsoft.Extensions.Hosting 11.0.0, Microsoft.Extensions.Caching.Memory 11.0.0, Microsoft.Extensions.Caching.Hybrid 11.0.1 and Microsoft.Extensions.Caching.StackExchangeRedis 11.0.0 (lesson 05). Redis image `redis:8.8-alpine` (optional). Benchmarks create a `BenchmarkDotNet.Artifacts` folder: do not commit it. No lockfiles are included.

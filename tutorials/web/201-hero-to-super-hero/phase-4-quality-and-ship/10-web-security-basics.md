@@ -8,14 +8,13 @@ title: "Web security basics: XSS, CSP, CORS and safe DOM APIs"
 time: 70 min
 prerequisites: [web-201.3.07, web-201.3.08, web-201.3.09]
 versions: { node: ">=22.12.0 (author target 26.13.1)", npm: "11.20.0", typescript: "7.0.2", vite: "8.3.8", browser: "current Edge/Chrome/Firefox/Safari" }
-verified: not yet run
+verified: 2026-12-07 on Windows 11, Node 26.13.1
 source: source/web/201-hero-to-super-hero/phase-4-quality-and-ship/10-web-security-basics/
 assets: []
 ---
 
 # 10. Web security basics: XSS, CSP, CORS and safe DOM APIs
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -46,18 +45,20 @@ flowchart TD
 ```
 
 ## Before you start
-- Lessons 06 to 09. Same tools. Time: 70 minutes in two sittings; break after Step 9.
-- Two terminals will be open at once in the last part (dev server and demo server). Use **Terminal > New Terminal** twice.
-- This lesson's project is again lesson 06's setup: create `code101/web201/lesson10` with `src` and `server` folders inside; copy `tsconfig.json`, `.gitignore` and `src/dom.ts` unchanged from lesson 06 ([Step 3](../phase-2-typescript-in-depth/06-modules-vite-and-dev-workflow.md#step-3-write-tsconfigjson), [Step 9](../phase-2-typescript-in-depth/06-modules-vite-and-dev-workflow.md#step-9-ignore-generated-files-install-run-the-dev-server), [Step 7](../phase-2-typescript-in-depth/06-modules-vite-and-dev-workflow.md#step-7-write-the-typed-environment-the-data-and-the-dom-helper)). `package.json` and `vite.config.ts` are shown below because they differ.
+- Prerequisite lessons: Web 201 lessons 06 (supplies the copied files), 07, 08 and 09.
+- Tools: same as lesson 06, nothing new. Node 26.13.1, npm 11.20.0 ([Web 101 lesson 01](../../101-zero-to-hero/phase-1-html-and-css/01-first-html-page.md#what-to-install)); Vite 8.3.8, TypeScript 7.0.2 and @types/node 26.6.6 are installed by `npm install` in Step 1. The demo server uses only Node's built-in `node:http`, so no new package.
+- Ports used: 5173 (dev server), 4173 (preview server), 4000 (CORS demo server). If one is busy: Windows PowerShell `Get-NetTCPConnection -LocalPort 4000 | Select-Object OwningProcess` then `Get-Process -Id <that number>`; macOS and Linux `lsof -i :4000`; then stop that program.
+- Time: 70 minutes in two sittings; break after Step 9. Two terminals will be open at once in Step 11: use **Terminal > New Terminal** twice.
+- Three files are identical to lesson 06 and are copied by a command in Step 1: `tsconfig.json`, `.gitignore` and `src/dom.ts` (without your lesson 06 folder, create them from lesson 06: [Step 3](../phase-2-typescript-in-depth/06-modules-vite-and-dev-workflow.md#step-3-write-tsconfigjson), [Step 9](../phase-2-typescript-in-depth/06-modules-vite-and-dev-workflow.md#step-9-ignore-generated-files-install-run-the-dev-server), [Step 7](../phase-2-typescript-in-depth/06-modules-vite-and-dev-workflow.md#step-7-write-the-typed-environment-the-data-and-the-dom-helper)). `package.json` and `vite.config.ts` are shown below because they differ.
 - Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
   course repository https://github.com/Uee03/Code101 under `source/web/201-hero-to-super-hero/phase-4-quality-and-ship/10-web-security-basics/` (on that page choose **Code, Download ZIP**, or run
   `git clone https://github.com/Uee03/Code101.git`).
-- Windows PowerShell: use `npm.cmd` if `npm.ps1` is blocked.
+- Windows PowerShell: use `npm.cmd` and `npx.cmd` if `npm.ps1` is blocked.
 - Safety note: the "attack sample" is a harmless message box (`alert`). It only runs in your own browser, on your own page, from text you typed. Never test XSS on sites you do not own.
 
 ## Steps
 
-### Step 1. Create the folders and package.json
+### Step 1. Create the folders, copy the shared files and write package.json
 Same as lesson 06 plus a `cors-server` script.
 
 **Folder: your user folder**
@@ -68,6 +69,18 @@ mkdir code101\web201\lesson10\server
 ```bash
 mkdir -p ~/code101/web201/lesson10/src ~/code101/web201/lesson10/server
 ```
+Copy the three identical files. **Folder: `code101/web201`**:
+```powershell
+Set-Location "$HOME\code101\web201"
+Copy-Item lesson06\tsconfig.json, lesson06\.gitignore -Destination lesson10
+Copy-Item lesson06\src\dom.ts -Destination lesson10\src
+```
+```bash
+cd ~/code101/web201
+cp lesson06/tsconfig.json lesson06/.gitignore lesson10/
+cp lesson06/src/dom.ts lesson10/src/
+```
+Open `lesson10` in VS Code (**File > Open Folder**), then **Terminal > New Terminal**; the prompt must end in `lesson10`. Create `package.json` in `lesson10`:
 
 **File: `package.json`**
 ```json
@@ -93,7 +106,11 @@ mkdir -p ~/code101/web201/lesson10/src ~/code101/web201/lesson10/server
   }
 }
 ```
-Add the copied files, then run `npm install --no-audit --no-fund` in `lesson10`.
+Install in `lesson10` (**Folder: `lesson10`**):
+```bash
+npm install --no-audit --no-fund
+```
+Expected result: an install summary such as `added N packages`, a `node_modules` folder and a `package-lock.json`. Create the file `vite.config.ts` in Step 2 next.
 
 ### Step 2. Write vite.config.ts with a Content Security Policy
 This is lesson 06's config plus `preview.headers`, so the **built** site (served by `vite preview`) sends security headers. The development server is left without CSP on purpose: Vite's hot reload uses inline code and a WebSocket that a strict policy would block, and you want to see the difference.
@@ -563,7 +580,7 @@ Stop the preview server. Start the demo server in the *first* terminal and the d
 ```bash
 npm run cors-server
 ```
-Expected output (derived from the code; the exact `npm` header lines before it vary):
+Expected output (typical; the exact `npm` header lines before it vary):
 ```text
 CORS demo server listening on http://127.0.0.1:4000
 ```
@@ -607,7 +624,18 @@ The commands in order: `npm run dev` (attack, no CSP), `npm run build` then `npm
 | HttpOnly cookies for sessions | Token in `localStorage` | `localStorage` is readable by any script that runs on the page |
 
 ## Try it
-Copy `lesson10` to `lesson10-try` (without `node_modules` and `dist`), run `npm install`. The starter file replaces `src/rich-text.ts` (pack: `exercise/starter/src/rich-text.ts`).
+Work in a copy. Stop any running server first. **Folder: `code101/web201`**:
+```powershell
+Copy-Item lesson10 lesson10-try -Recurse
+Set-Location lesson10-try
+npm install --no-audit --no-fund
+```
+```bash
+cp -r lesson10 lesson10-try
+cd lesson10-try
+npm install --no-audit --no-fund
+```
+Open `lesson10-try` in VS Code. The starter file replaces `src/rich-text.ts` (pack: `exercise/starter/src/rich-text.ts`). Check it with `npm run dev` and the comment wall.
 
 **File: `src/rich-text.ts`** (starter)
 ```ts

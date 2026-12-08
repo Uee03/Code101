@@ -8,14 +8,13 @@ title: "Clean and hexagonal architecture in Python"
 time: "75 min"
 prerequisites: [201.1.02, 201.3.08, 201.4.11]
 versions: { python: "3.14 or newer", dependencies: "standard library only" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Python 3.15.2
 source: source/python/301-super-hero-to-legendary/phase-1-architecture/01-clean-and-hexagonal-architecture/
 assets: []
 ---
 
 # 01. Clean and hexagonal architecture in Python
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 - Explain the dependency rule and name the layers (domain, ports, use cases, adapters) of a ports-and-adapters design.
@@ -64,10 +63,27 @@ One use case, `CompleteTask`, runs unchanged against an in-memory repository and
 ## Before you start
 - **Prerequisites:** Python 201 lessons [02, type hints and mypy](../../201-hero-to-super-hero/phase-1-core-skills/02-type-hints-and-mypy.md), [08, your first FastAPI service](../../201-hero-to-super-hero/phase-3-apis-and-data/08-your-first-fastapi-service.md) and [11, testing and the notes API](../../201-hero-to-super-hero/phase-4-quality/11-testing-and-notes-api.md).
 - Time: 75 min for a senior developer, including typing and the exercise. Two sittings are fine; the natural break is after Step 6.
-- Python **3.14 or newer** (the capstone container uses 3.14). The code needs 3.10 or newer for the `X | None` syntax; 3.14 is the teaching baseline. Windows commands use `py -3.14`; macOS and Linux use `python3.14`. If your interpreter is newer, change the version number.
-- Terminal and editor from Python 101 lesson 01. If you are unsure which folder a terminal is in, the text before `>` or `$` shows it, and `cd ~/code101/python301/lesson01` returns you here on every platform.
+- Tools: Python **3.14 or newer** and VS Code, listed in "What to install" below. This is the one place in Python 301 that installs Python; lessons 02 to 09 repeat only the check command and add the packages and tools they name.
+- Folder: `~/code101/python301/lesson01` (Step 1 creates it). The text before `>` or `$` in a terminal shows the current folder, and `cd ~/code101/python301/lesson01` returns you here on every platform.
 - Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the course repository https://github.com/Uee03/Code101 under `source/python/301-super-hero-to-legendary/phase-1-architecture/01-clean-and-hexagonal-architecture/` (on that page choose **Code, Download ZIP**, or run `git clone https://github.com/Uee03/Code101.git`).
-- No dependencies and no network. Nothing is installed.
+- This lesson installs no package and needs no network after Python itself is installed.
+
+### What to install
+Python 201 used Python 3.12. Python 301 uses **Python 3.14 or newer**, installed **next to** 3.12 (nothing is uninstalled or replaced). Every 301 command selects the interpreter by name, `py -3.14` on Windows and `python3.14` on macOS and Linux, so an older interpreter is never used by mistake. The code itself needs only 3.11 or newer (`typing.Self`, `X | None`); 3.14 is the version the lessons and the [backend-python capstone](https://github.com/Uee03/Code101/tree/main/capstones/backend-python) container use. If you already have a newer release (for example 3.15), use its number instead of `14` in every command of the track.
+
+| Tool | Version | Why you need it | Install command | Check command | Expected output |
+|---|---|---|---|---|---|
+| Python | 3.14.x (any patch release; 3.14 or newer) | Runs every 301 lesson | Windows (PowerShell): `py install 3.14`<br>macOS (Terminal): `brew install python@3.14`<br>Ubuntu 26.04 (Terminal): `sudo apt update` then `sudo apt install python3.14 python3.14-venv`<br>Ubuntu 24.04 (Terminal): `sudo apt update`, `sudo apt install software-properties-common`, `sudo add-apt-repository ppa:deadsnakes/ppa`, `sudo apt update`, then `sudo apt install python3.14 python3.14-venv` | Windows: `py -3.14 --version`<br>macOS, Linux: `python3.14 --version` | `Python 3.14.` followed by a patch number |
+| VS Code | Any current release | Editor and built-in terminal; installed in Python 101 lesson 01 | Windows: `winget install --id Microsoft.VisualStudioCode -e`<br>macOS: `brew install --cask visual-studio-code` | `code --version` | A version number on the first line |
+
+Official downloads: Python https://www.python.org/downloads/ (choose a 3.14 or newer release), VS Code https://code.visualstudio.com/download. On Windows `py` is the Python install manager from Python 101 lesson 01 (`winget install --id Python.PythonInstallManager -e`); `py list` shows what it has installed. `brew` is [Homebrew](https://brew.sh). The Ubuntu 24.04 route uses the community deadsnakes archive (https://launchpad.net/~deadsnakes/+archive/ubuntu/ppa), which is not an official Python source; on Ubuntu 26.04 the distribution itself provides `python3.14`. Other Linux distributions: install a `python3.14` package from your package manager if it has one, or build from source ([official guide](https://docs.python.org/3/using/unix.html)); the `python3.14-venv` part must be present too, or `python3.14 -m venv` fails.
+
+1. **Check first.** Run the check command for your system in a terminal. If it prints `Python 3.14.` or a newer number, skip to step 4.
+2. **Install Python 3.14.** Run the install command for your system (on Windows it downloads 3.14 and prints a progress list; on Linux `apt` asks for your password).
+3. **Open a new terminal** so it sees the install, then run the check command again. Expected: `Python 3.14.` followed by a patch number. If Windows says no matching Python runtime is installed (typical message: `No suitable Python runtime found`), step 2 did not finish: run `py install 3.14` again and read its last line. If macOS prints `command not found: python3.14`, run `brew --prefix python@3.14`: it must print a folder, otherwise run the install command again.
+4. **Check VS Code.** Run `code --version`. If it is not recognised, reinstall VS Code (Python 101 lesson 01, Step 4) and open a new terminal.
+
+**Virtual environments.** Lessons 01, 02, 04 and 06 use only the standard library and need none. Lessons 03, 05, 07, 08 and 09 install packages, so each creates a private copy of Python in a folder named `.venv` inside its own lesson folder (`py -3.14 -m venv .venv`) and calls that copy by its path, for example `.\.venv\Scripts\python.exe` on Windows and `.venv/bin/python` on macOS and Linux. Packages then never touch your system Python, and deleting the `.venv` folder removes them. Lessons 05, 07 and 09 also use **Docker**; it is installed in lesson 05, "What to install".
 
 ## Steps
 ### Step 1. Create the workspace
@@ -84,7 +100,7 @@ mkdir -p ~/code101/python301/lesson01/taskapp/adapters
 cd ~/code101/python301/lesson01
 code .
 ```
-Expected result: the folder `lesson01` with an empty `taskapp/adapters` inside exists and the editor opens it. If `code` is not found, use **File > Open Folder**. Create each file below with **Explorer > New File**, paste the full content and save (a dot on the editor tab means "not saved").
+Expected result: the folder `lesson01` with an empty `taskapp/adapters` inside exists and VS Code opens it (if it asks "Do you trust the authors of the files in this folder?", choose **Yes, I trust the authors**: you created the folder). If `code` is not found, open VS Code and use **File > Open Folder**. Open the built-in terminal with **Terminal > New Terminal**: its prompt must end with `lesson01`. Create each file below with **Explorer > New File** (create sub-folders first), type the exact name, paste the full content and save with **Ctrl+S** (**Cmd+S** on macOS); a dot on the editor tab means "not saved".
 
 ### Step 2. Mark the packages
 Two files stay empty on purpose. They make `taskapp` and `taskapp.adapters` regular packages.
@@ -303,7 +319,7 @@ py -3.14 main.py
 ```bash
 python3.14 main.py
 ```
-Expected output, not yet run:
+Expected output (typical):
 ```text
 memory: Write the report -> done at 2026-01-15T09:30:00+00:00
 memory: notified [1]
@@ -364,7 +380,7 @@ py -3.14 check_dependency_rule.py
 ```bash
 python3.14 check_dependency_rule.py
 ```
-Expected output, not yet run:
+Expected output (typical):
 ```text
 dependency rule holds
 ```
@@ -432,7 +448,7 @@ py -3.14 -m unittest -v
 ```bash
 python3.14 -m unittest -v
 ```
-Expected output, not yet run: five test lines ending in `ok`, then a blank line, `Ran 5 tests in <time>s`, a blank line and `OK`. The time differs on every machine.
+Expected output (typical): five test lines ending in `ok`, then a blank line, `Ran 5 tests in <time>s`, a blank line and `OK`. The time differs on every machine.
 
 ## How it works
 1. `main.py` builds concrete objects and passes them into `CompleteTask`. That is **dependency injection by constructor**; no container or framework is needed.
@@ -471,7 +487,11 @@ Never adopt this because it "feels clean". Take these measurements before and af
 - [ ] Each real adapter has at least one test against the real technology (integration test), because fakes cannot prove SQL or network behaviour.
 
 ## Try it
-Starter: `exercise/starter/exercise.py`. Copy the `starter` folder itself and rename the copy `try01` in your lesson folder, then work in `try01`.
+Starter: `exercise/starter/exercise.py`. Do the exercise in its own folder so it cannot disturb the lesson files:
+1. Create the folder `try01` inside `lesson01` (PowerShell: `New-Item -ItemType Directory -Path "$HOME/code101/python301/lesson01/try01" -Force | Out-Null`; macOS/Linux: `mkdir -p ~/code101/python301/lesson01/try01`).
+2. Create `try01/exercise.py` and paste the starter file shown below (or copy `exercise/starter/exercise.py` from the source pack into `try01`).
+3. Work on the tasks below, running the file from `try01` (the run command follows the starter code).
+
 1. **Guided:** implement the three TODOs in `ReopenTask.__call__`. The program prints the reopened task, then one error message for task 2 (still open) and one for task 9 (missing).
 2. **Change:** add a `Notifier`-style port named `AuditLog` with one method `task_reopened(task)`. Inject it into `ReopenTask`, write a recording fake, and make a test show that reopening a task records exactly one entry and a failed reopen records none.
 3. **Stretch (no single answer):** `CompleteTask` saves, then notifies. If the process stops between those two calls, the notification is lost. Write three sentences on what you would change and what each choice costs. Lesson 06 returns to this problem.
@@ -527,7 +547,16 @@ if __name__ == "__main__":
         except (LookupError, ValueError) as error:
             print(error)
 ```
-Run it in `try01` with `py -3.14 exercise.py` (macOS and Linux: `python3.14 exercise.py`). Expected output once complete:
+**PowerShell - folder: `~/code101/python301/lesson01/try01`**
+```powershell
+py -3.14 exercise.py
+```
+
+**macOS/Linux - folder: `~/code101/python301/lesson01/try01`**
+```bash
+python3.14 exercise.py
+```
+Before you implement anything it stops with `NotImplementedError`. Expected output once complete:
 ```text
 Task(id=1, title='Write the report', done=False)
 task 2 is not done
@@ -576,7 +605,7 @@ Keep business rules free of framework and driver imports, and enforce that with 
 
 ## Going further
 - The capstone applies a pragmatic version of this layering: routers, repositories and stored functions. Read [TDD.md](https://github.com/Uee03/Code101/blob/main/capstones/backend-python/TDD.md) section 3 and ask which of its modules would have to move to satisfy the rule here.
-- Run `py -3.14 -m pip install import-linter` later and compare its contract syntax with the hand-written script. A tool earns its place when you have more than a handful of rules.
+- Optional: the tool `import-linter` expresses rules like `check_dependency_rule.py` as configuration. Look up its current version and install steps in its documentation (https://import-linter.readthedocs.io/) and compare its contract syntax with the hand-written script. A tool earns its place when you have more than a handful of rules.
 
 ## Summary
 - You explained the dependency rule and named the four layers.

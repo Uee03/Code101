@@ -8,14 +8,13 @@ title: "Performance (memo, code splitting, Suspense)"
 time: 80 min
 prerequisites: [react.201.3.07]
 versions: { node: "26.13.1", npm: "11.20.0", react: "19.3.1", vite: "8.3.8", typescript: "5.9.3" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Node 26.13.1 (run by the maintainer)
 source: source/react/201-hero-to-super-hero/phase-3-architecture-and-quality/08-performance/
 assets: []
 ---
 
 # 08. Performance (memo, code splitting, Suspense)
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 - measure before you optimise: React DevTools, the `Profiler` component and the build output;
@@ -34,12 +33,10 @@ Most React screens are fast without any tuning. Slow ones usually have one of th
 Project `perf-lab`: a list of 2000 tasks with a filter box, a click counter that has nothing to do with the list, a "Log row commits" button that counts how many rows were drawn, a lazily loaded **Report** panel and a **Suspense** boundary around data read with `use`. No backend is needed.
 
 ## Before you start
-- Time: 80 minutes. New folder `code101/perf-lab`. Use a desktop browser with the **React Developer Tools** extension (optional but recommended).
-- Unchanged: `vite.config.ts`, the three `tsconfig` files, `.gitignore` and `src/main.tsx` (lesson 07, which took them from lesson 01).
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
-  course repository https://github.com/Uee03/Code101 under `source/react/201-hero-to-super-hero/phase-3-architecture-and-quality/08-performance/` (on that page choose **Code, Download ZIP**, or run
-  `git clone https://github.com/Uee03/Code101.git`).
-- Tests are not part of this track; the counters in this lab are how you check your work.
+- Time: 80 minutes. Prerequisite: [lesson 07](07-forms-and-validation.md). Tools: Node 26.13.1 and npm 11.20.0 (`node --version` prints `v26.13.1`, `npm --version` prints `11.20.0`; install steps in the table of [lesson 01](../phase-1-hooks-and-state/01-hooks-in-depth.md)), VS Code and a desktop browser (Edge, Chrome or Firefox) with the optional but recommended **React Developer Tools** extension (https://react.dev/learn/react-developer-tools). No backend is needed.
+- Folder: `code101/perf-lab` (you make it in Step 2).
+- Unchanged, copied in Step 2: `vite.config.ts`, the three `tsconfig` files, `.gitignore` and `src/main.tsx` (from `hooks-lab`, lesson 01).
+- Source pack (optional): `source/react/201-hero-to-super-hero/phase-3-architecture-and-quality/08-performance/` in https://github.com/Uee03/Code101 holds the finished code, the starter and the solution (**Code > Download ZIP**, or `git clone https://github.com/Uee03/Code101.git`). You can follow without it: every file is shown in full.
 
 ## Steps
 
@@ -62,7 +59,26 @@ flowchart LR
 
 Numbers from your computer are only a comparison between your own "before" and "after". Do not copy numbers from a tutorial.
 
-### Step 2. package.json and index.html
+### Step 2. The folder, the unchanged files, package.json and index.html
+1. **Make the folder and copy the six unchanged files from `hooks-lab`.** In any terminal:
+
+   **Windows PowerShell**
+   ```powershell
+   Set-Location "$HOME\code101"
+   New-Item -ItemType Directory -Force "perf-lab\src\components" | Out-Null
+   foreach ($name in 'vite.config.ts', 'tsconfig.json', 'tsconfig.app.json', 'tsconfig.node.json', '.gitignore', 'src\main.tsx') { Copy-Item "hooks-lab\$name" "perf-lab\$name" }
+   Set-Location perf-lab
+   ```
+   **macOS and Linux**
+   ```bash
+   cd "$HOME/code101"
+   mkdir -p perf-lab/src/components
+   for name in vite.config.ts tsconfig.json tsconfig.app.json tsconfig.node.json .gitignore src/main.tsx; do cp "hooks-lab/$name" "perf-lab/$name"; done
+   cd perf-lab
+   ```
+   Check: `Get-ChildItem -Force` (macOS and Linux: `ls -a`) lists the five config files and `src`; `src` holds `main.tsx` and `components`. If you did not build `hooks-lab`, create the files from lesson 01, Step 1 instead.
+2. **Open `perf-lab` in VS Code** (**File > Open Folder**, then **Terminal > New Terminal**; the prompt ends in `perf-lab`) and create the files below.
+
 **File: `package.json`**
 ```json
 {
@@ -105,7 +121,7 @@ Numbers from your computer are only a comparison between your own "before" and "
   </body>
 </html>
 ```
-Run `npm install`. Expected result: `node_modules` and `package-lock.json` appear.
+3. In the terminal (prompt ends in `perf-lab`) run `npm install`. Expected result: a summary line such as `added 70 packages` (the number differs); `node_modules` and `package-lock.json` appear.
 
 ### Step 3. Data and a row counter
 **File: `src/data.ts`**
@@ -407,11 +423,11 @@ td {
 `src/main.tsx` is unchanged from lesson 07.
 
 ### Step 8. Measure the slow version
-**Folder: `perf-lab`**
+**Folder: `perf-lab`** (the VS Code terminal)
 ```powershell
 npm run dev
 ```
-Open `http://localhost:5173/` and DevTools (F12), tab **Console**. Expected, derived from the code:
+Expected: a Vite banner with `Local:   http://localhost:5173/`. If it prints `Error: Port 5173 is already in use`, stop the older lab with **Ctrl+C** in its terminal. Open `http://localhost:5173/` and DevTools (F12), tab **Console**. Expected, derived from the code:
 1. A line like `[Profiler] task-list mount: N ms` (the number is yours). The page shows "Showing 2000 of 2000 tasks".
 2. Click **Log row commits** once. Expected: `Rows committed since the last reading: <a number about twice the row count>`. In development `StrictMode` runs every effect twice on mount (lesson 01), so the first reading is high. Reading it **resets** the counter, which is why you click once now.
 3. Click **Count clicks (0)**. The label changes to `(1)`. A `[Profiler] task-list update` line appears: **the list was drawn again** although nothing in it changed.
@@ -496,7 +512,7 @@ Do this checklist once with the finished code (Step 9 applied). Expected results
 | Type `docs` in the filter, then read | `0`: typing a longer text only removes rows, and the rows that stay keep their props, so `memo` skips them (deleting characters again would mount rows and give a positive number) |
 | Show report | `0` (the report is outside the list) |
 
-Then run `npm run build` and `npm run preview` (it serves the production build on port 4173 by default). Expected: the page works the same, but **no `[Profiler]` lines** appear, because `Profiler` is switched off in production builds.
+Then run `npm run build` and `npm run preview` (it serves the production build on port 4173 by default; open `http://localhost:4173/`). Expected: the page works the same, but **no `[Profiler]` lines** appear, because `Profiler` is switched off in production builds. Stop the preview server with **Ctrl+C**.
 
 ## How it works
 - **Render and commit.** *Rendering* is React calling your function to find out what the screen should look like. *Committing* is applying the difference to the page. A component can render without changing anything on screen; the cost you pay is the render. By default, when a component renders, **all its children render too**.
@@ -521,8 +537,8 @@ Then run `npm run build` and `npm run preview` (it serves the production build o
 **Common misconception:** "wrap everything in `memo` and `useCallback`." Every `memo` costs a comparison on each render and makes code harder to read. Use it where a measurement shows a repeated component redrawing for nothing.
 
 ## Try it
-Starter: `exercise/starter/src/App.tsx` (one TODO).
-1. **Guided.** Load the report code **before** the click: give the import a name, pass it to `lazy`, and call it when the pointer enters or the keyboard focuses the "Show report" button. Expected: in the DevTools **Network** tab the `Report-<hash>.js` request appears when you hover the button (in development the file name is the source path), and the click then shows the report without the "Loading report..." line.
+Starter: the `src/App.tsx` you wrote in Step 6 is the starter (the pack's `exercise/starter/` holds the same file with a TODO comment).
+1. **Guided.** Load the report code **before** the click: replace `const Report = lazy(() => import('./components/Report'));` by the two lines of the solution below, then call `loadReport()` when the pointer enters or the keyboard focuses the "Show report" button (the solution shows the button). Expected: in the DevTools **Network** tab the `Report-<hash>.js` request appears when you hover the button (in development the file name is the source path), and the click then shows the report without the "Loading report..." line.
 2. **Change.** In `App.tsx`, replace `onToggle={toggle}` with `onToggle={(id) => toggle(id)}`. **Predict** the reading after "Count clicks", then check it, then explain it and undo the change.
 3. **Stretch (optional).** The list has 2000 rows. Find out (with the Profiler) how long a mount takes on your computer. Decide what you would do at 50,000 rows, and which of the tools in this lesson would **not** be enough.
 

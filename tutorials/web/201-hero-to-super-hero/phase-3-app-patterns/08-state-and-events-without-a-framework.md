@@ -8,14 +8,13 @@ title: "State and events without a framework"
 time: 60 min
 prerequisites: [web-201.2.04, web-201.2.05, web-201.2.06]
 versions: { node: ">=22.12.0 (author target 26.13.1)", npm: "11.20.0", typescript: "7.0.2", vite: "8.3.8", browser: "current Edge/Chrome/Firefox/Safari" }
-verified: not yet run
+verified: 2026-12-07 on Windows 11, Node 26.13.1
 source: source/web/201-hero-to-super-hero/phase-3-app-patterns/08-state-and-events-without-a-framework/
 assets: []
 ---
 
 # 08. State and events without a framework
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -47,16 +46,18 @@ flowchart LR
 ```
 
 ## Before you start
-- Lessons 04, 05 and 06. Same tools as lesson 06. Time: 60 minutes; break after Step 8.
-- Create `code101/web201/lesson08` with `src` inside. Copy from lesson 06 these identical files: `tsconfig.json`, `vite.config.ts`, `.gitignore` and `src/dom.ts` (steps in lesson 06: [Step 3](../phase-2-typescript-in-depth/06-modules-vite-and-dev-workflow.md#step-3-write-tsconfigjson), [Step 4](../phase-2-typescript-in-depth/06-modules-vite-and-dev-workflow.md#step-4-write-viteconfigts), [Step 9](../phase-2-typescript-in-depth/06-modules-vite-and-dev-workflow.md#step-9-ignore-generated-files-install-run-the-dev-server), [Step 7](../phase-2-typescript-in-depth/06-modules-vite-and-dev-workflow.md#step-7-write-the-typed-environment-the-data-and-the-dom-helper)). Only `package.json` differs (the `name`).
+- Prerequisite lessons: Web 201 lessons 04, 05 and 06 (lesson 06 provides the project files copied below).
+- Tools: same as lesson 06, nothing new. Node 26.13.1, npm 11.20.0 ([Web 101 lesson 01](../../101-zero-to-hero/phase-1-html-and-css/01-first-html-page.md#what-to-install)); Vite 8.3.8, TypeScript 7.0.2 and @types/node 26.6.6 are installed by `npm install` in Step 1. Port 5173 must be free (lesson 06 Common mistakes).
+- Time: 60 minutes; break after Step 8.
+- Four files are identical to lesson 06 and are copied by a command in Step 1: `tsconfig.json`, `vite.config.ts`, `.gitignore` and `src/dom.ts`. Only `package.json` differs (the `name`). Without your lesson 06 folder, create them from lesson 06: [Step 3](../phase-2-typescript-in-depth/06-modules-vite-and-dev-workflow.md#step-3-write-tsconfigjson), [Step 4](../phase-2-typescript-in-depth/06-modules-vite-and-dev-workflow.md#step-4-write-viteconfigts), [Step 9](../phase-2-typescript-in-depth/06-modules-vite-and-dev-workflow.md#step-9-ignore-generated-files-install-run-the-dev-server), [Step 7](../phase-2-typescript-in-depth/06-modules-vite-and-dev-workflow.md#step-7-write-the-typed-environment-the-data-and-the-dom-helper).
 - Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
   course repository https://github.com/Uee03/Code101 under `source/web/201-hero-to-super-hero/phase-3-app-patterns/08-state-and-events-without-a-framework/` (on that page choose **Code, Download ZIP**, or run
   `git clone https://github.com/Uee03/Code101.git`).
-- Windows PowerShell: use `npm.cmd` if `npm.ps1` is blocked.
+- Windows PowerShell: use `npm.cmd` and `npx.cmd` if `npm.ps1` is blocked.
 
 ## Steps
 
-### Step 1. Create the folders and package.json
+### Step 1. Create the folders, copy the shared files and write package.json
 **Folder: your user folder**
 ```powershell
 mkdir code101\web201\lesson08\src
@@ -64,7 +65,18 @@ mkdir code101\web201\lesson08\src
 ```bash
 mkdir -p ~/code101/web201/lesson08/src
 ```
-
+Copy the four identical files. **Folder: `code101/web201`**:
+```powershell
+Set-Location "$HOME\code101\web201"
+Copy-Item lesson06\tsconfig.json, lesson06\vite.config.ts, lesson06\.gitignore -Destination lesson08
+Copy-Item lesson06\src\dom.ts -Destination lesson08\src
+```
+```bash
+cd ~/code101/web201
+cp lesson06/tsconfig.json lesson06/vite.config.ts lesson06/.gitignore lesson08/
+cp lesson06/src/dom.ts lesson08/src/
+```
+Open `lesson08` in VS Code (**File > Open Folder**), then **Terminal > New Terminal**; the prompt must end in `lesson08`. Create `package.json` in `lesson08`:
 **File: `package.json`**
 ```json
 {
@@ -88,7 +100,11 @@ mkdir -p ~/code101/web201/lesson08/src
   }
 }
 ```
-Add the four copied files, then run `npm install --no-audit --no-fund` in `lesson08`.
+Install in `lesson08` (**Folder: `lesson08`**):
+```bash
+npm install --no-audit --no-fund
+```
+Expected result: an install summary such as `added N packages`, a `node_modules` folder and a `package-lock.json`.
 
 ### Step 2. Write the page
 The filter buttons form a group (`role="group"` with an `aria-label`) and report their state with `aria-pressed`. The summary line is a polite live region, so a screen reader announces "2 open of 3" after each change. `required` on the input makes the browser block an empty submit with its own message.
@@ -549,7 +565,7 @@ After a removal the row that had focus no longer exists, so the code moves focus
 npm run typecheck
 npm run dev
 ```
-`typecheck` should print nothing but npm's header lines. The dev server prints a `Local:` address (typical: `http://localhost:5173/`).
+`typecheck` should print nothing but npm's header lines. The dev server prints a `Local:` address (typical: `http://localhost:5173/`); open it in the browser and stop the server later with `Ctrl+C`.
 
 **Predict first:** from the code, what do the summary and the list show on load, and what appears in Activity? Then check.
 
@@ -589,7 +605,18 @@ Then try, and compare with the expected result:
 | Full re-render with focus restore | Patching the DOM by hand | Simple and correct; optimise only when measured |
 
 ## Try it
-Copy `lesson08` to `lesson08-try` (without `node_modules`), run `npm install`, and add the starter file below as `src/select.ts` (pack: `exercise/starter/src/select.ts`).
+Work in a copy. Stop any running dev server first. **Folder: `code101/web201`**:
+```powershell
+Copy-Item lesson08 lesson08-try -Recurse
+Set-Location lesson08-try
+npm install --no-audit --no-fund
+```
+```bash
+cp -r lesson08 lesson08-try
+cd lesson08-try
+npm install --no-audit --no-fund
+```
+Open `lesson08-try` in VS Code and add the starter file below as `src/select.ts` (pack: `exercise/starter/src/select.ts`).
 
 **File: `src/select.ts`** (starter)
 ```ts

@@ -8,14 +8,13 @@ title: "Replication and high availability: streaming replication, failover and W
 time: 105 min
 prerequisites: [301.2.05, 301.1.02]
 versions: { postgres_image: "17-alpine", postgresql: "17", compose: "5.7.0", docker: "29.9.3" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Docker 29.9.3 (run by the maintainer)
 source: source/databases/301-super-hero-to-legendary/phase-4-scale-and-operations/08-replication-and-high-availability/
 assets: []
 ---
 
 # 08. Replication and high availability: streaming replication, failover and WAL/PITR backups
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 - Explain how write-ahead log (WAL) shipping gives you a standby, a backup chain and point-in-time recovery, and read the settings that control each.
@@ -36,27 +35,40 @@ Hardware fails, deployments go wrong and people run `DELETE` without `WHERE`. Hi
 A single-node lab that you can **inspect without building a cluster**: the settings that enable replication and archiving, the log position moving as you write, a replication slot appearing and disappearing, and a publication with its replica-identity trap. Four example configuration files show a primary, a standby, point-in-time recovery and the access rule for replication; none of them is applied. Building a real two-node cluster is described as a runbook, not executed.
 
 ## Before you start
-- **Prerequisites:** Databases 301 lessons [02, statistics, vacuum and bloat](../phase-1-performance/02-statistics-vacuum-and-bloat.md) and [05, connection pooling](../phase-2-concurrency-and-integrity/05-connection-pooling.md).
-- Finished lessons 02, 04 and 05 of this level and 201 lesson 11. No host PostgreSQL needed.
-- Docker with Compose and `postgres:17-alpine`; same Compose file as lessons 02 to 07.
-- Time: 105 minutes. Two sittings: break after Run it.
-- Source pack (optional): every file is shown here. Finished code, starter and solution: https://github.com/Uee03/Code101 under `source/databases/301-super-hero-to-legendary/phase-4-scale-and-operations/08-replication-and-high-availability/` (**Code, Download ZIP**, or `git clone https://github.com/Uee03/Code101.git`). Generated phase pack: `databases-301-phase-4-scale-and-operations.zip`.
-- **One database lab at a time:** stop other labs before using `127.0.0.1:5432`.
-- Disposable local credentials only. Nothing here has been run. The hand-derived values depend on default settings of the official image; if you changed flags they will differ.
+- **Prerequisite lessons:** Databases 301 lessons [02, statistics, vacuum and bloat](../phase-1-performance/02-statistics-vacuum-and-bloat.md) and [05, connection pooling](../phase-2-concurrency-and-integrity/05-connection-pooling.md) (and the rest of lessons 01 to 07 of this level), and 201 lesson 11. No host PostgreSQL needed.
+- **Tools** (installed once; steps in [301 lesson 01, Before you start](../phase-1-performance/01-query-tuning-method.md#before-you-start)): Docker Engine 29.9.3 (`docker --version` prints `Docker version 29.9.3, build ...`), Docker Compose v5.7.0 (`docker compose version` prints `Docker Compose version v5.7.0`), image `postgres:17-alpine` (Step 5 prints `postgres (PostgreSQL) 17.x`). Newer Docker releases work. WAL, replication slots, publications and `pg_stat_replication` are built into PostgreSQL 17: no extension.
+- **Tools named but not run in this lesson.** The lab is one server and never builds a standby, so nothing below is installed or started by the lesson.
+
+| Tool | Version | Where it comes from | Check |
+|---|---|---|---|
+| `pg_basebackup`, `pg_combinebackup`, `pg_verifybackup`, `pg_rewind`, `pg_ctl` | 17.x (client programs of PostgreSQL 17) | Already inside the `postgres:17-alpine` image | `docker compose -p code101-db301-08 exec -T db pg_basebackup --version` (after Step 5) prints `pg_basebackup (PostgreSQL) 17.x` (same form for the others) |
+| pgBackRest, WAL-G, Barman | No version pinned (alternatives to the `archive_command` example; pick one, do not combine) | Each project's own documentation: https://pgbackrest.org, https://github.com/wal-g/wal-g, https://pgbarman.org | `pgbackrest version`, `wal-g --version`, `barman --version` |
+| Patroni, repmgr, pg_auto_failover | No version pinned (failover automation; choose one) | Each project's own documentation: https://patroni.readthedocs.io, https://repmgr.org, https://github.com/hapostgres/pg_auto_failover | `patroni --version`, `repmgr --version`, `pg_autoctl --version` |
+
+- **Folder:** `$HOME/code101/databases-301-phase-4-scale-and-operations/08-replication-and-high-availability/code` (created in Step 1).
+- **Time:** 105 minutes. Two sittings: break after Run it.
+- **Source pack (optional):** every file is shown here. Finished code, starter and solution: https://github.com/Uee03/Code101 under `source/databases/301-super-hero-to-legendary/phase-4-scale-and-operations/08-replication-and-high-availability/` (**Code, Download ZIP**) and `packs/databases.zip` under `databases/301-super-hero-to-legendary/phase-4-scale-and-operations/`.
+- **One database lab at a time:** finish or clean up other labs before using `127.0.0.1:5432` (port conflict: [101 lesson 01, Step 5](../../101-zero-to-hero/phase-1-first-queries/01-what-a-database-is.md#step-5-start-and-inspect-postgresql)). Credentials are disposable local examples. The hand-derived values depend on the default settings of the official image; if you changed flags they will differ.
 
 ## Steps
 ### Step 1. Prepare the workspace
-Follow [lesson 06, Step 1](../phase-3-security-and-multitenancy/06-row-level-security-in-depth.md#step-1-prepare-the-workspace) (genuinely identical) with the phase folder `databases-301-phase-4-scale-and-operations` and lesson folder `08-replication-and-high-availability`. To get back:
+Same steps as [lesson 06, Step 1](../phase-3-security-and-multitenancy/06-row-level-security-in-depth.md#step-1-prepare-the-workspace); only the folder names differ. Run:
 
-**Terminal (PowerShell; folder: this lesson `code/`)**
+**Terminal (PowerShell; folder: any)**
 ```powershell
-Set-Location "$HOME\code101\databases-301-phase-4-scale-and-operations\08-replication-and-high-availability\code"
+$lesson = "$HOME\code101\databases-301-phase-4-scale-and-operations\08-replication-and-high-availability"
+New-Item -ItemType Directory -Force "$lesson\code", "$lesson\exercise\starter", "$lesson\exercise\solution" | Out-Null
+Set-Location "$lesson\code"
 ```
 
-**Terminal (macOS/Linux; folder: this lesson `code/`)**
+**Terminal (macOS/Linux; folder: any)**
 ```bash
-cd "$HOME/code101/databases-301-phase-4-scale-and-operations/08-replication-and-high-availability/code"
+lesson="$HOME/code101/databases-301-phase-4-scale-and-operations/08-replication-and-high-availability"
+mkdir -p "$lesson/code" "$lesson/exercise/starter" "$lesson/exercise/solution"
+cd "$lesson/code"
 ```
+
+Expected output: nothing printed. To return to the `code` folder later, run the `Set-Location` (or `cd`) line again with the same path. Save every file below as UTF-8 without BOM. The four `*.conf.example` and `pg_hba.conf.example` files are examples to read: save them in `code/` but never copy them into a real server.
 
 ### Step 2. Save the complete Compose configuration
 **File: `code/docker-compose.yml`**
@@ -86,7 +98,7 @@ volumes:
   pg_data:
 ```
 
-Identical to [lesson 02, Step 2](../phase-1-performance/02-statistics-vacuum-and-bloat.md#step-2-save-the-complete-compose-configuration); the line-by-line table is in [lesson 01, Step 2](../phase-1-performance/01-query-tuning-method.md#step-2-save-the-complete-compose-configuration). One server only: this lab does not start a standby. No Dockerfile; no art (`assets: []`).
+Identical to [lesson 02, Step 2](../phase-1-performance/02-statistics-vacuum-and-bloat.md#step-2-save-the-complete-compose-configuration); the line-by-line table is in [lesson 01, Step 2](../phase-1-performance/01-query-tuning-method.md#step-2-save-the-complete-compose-configuration). One server only: this lab does not start a standby. Change nothing in it.
 
 ### Step 3. Create the environment files
 **File: `code/.env.example`**
@@ -113,10 +125,19 @@ Copy-Item .env.example .env
 cp .env.example .env
 ```
 
-Expected output, not yet run: nothing printed.
+Expected output (typical): nothing printed.
 
 ### Step 4. Learn the model, then save the files
 New terms. **WAL (write-ahead log)**: the sequential record of every change, written before the data files change; it is what makes crash recovery work. **LSN (log sequence number)**: a position in the WAL. **Streaming replication**: a standby connects to the primary and continuously receives and replays WAL. **Hot standby**: a standby that accepts read-only queries. **Replication slot**: a server-side bookmark that makes the primary keep the WAL a standby (or consumer) still needs. **Base backup**: a physical copy of the whole data directory taken while the server runs. **PITR (point-in-time recovery)**: restoring a base backup and replaying archived WAL up to a chosen moment. **RPO (recovery point objective)**: how much recent data you can afford to lose. **RTO (recovery time objective)**: how long you can afford to be down. **Failover**: promoting a standby to take over. **Split brain**: two nodes both believing they are the primary.
+
+**Diagram 1: replication and backup topology.** Open [diagrams/301-08-replication-topology.drawio](../../diagrams/301-08-replication-topology.drawio) (VS Code extension "Draw.io Integration", id `hediet.vscode-drawio`, or drag the file onto https://app.diagrams.net).
+
+How to read it:
+- Blue cylinders are running servers: the **Primary** (read-write) and two hot standbys, `standby1` and `standby2` (the names used in `synchronous_standby_names`). The dashed **Application** box is the client; it writes only to the primary and may send tolerant reads to `standby1` (they can lag).
+- Each **streams WAL** arrow is continuous streaming replication from the primary to a standby (`primary.conf.example`, `standby.conf.example`).
+- Grey boxes are stored files: the **WAL archive** (filled by `archive_command`, continuously) and a **Base backup** (taken with `pg_basebackup`, on demand, shown dashed). Keep the archive in a different failure domain from the primary.
+- The yellow dashed cylinder is the **Restored copy** you build only for a restore drill: base backup plus archived WAL replayed with `restore_command` up to a target time (`pitr.conf.example`).
+- Solid arrows are continuous flows; dashed arrows happen on demand. The lab starts only the Primary; the rest is explained, not built.
 
 **Lab data.** Three orders (1 250, 830 and 2 000 cents). The lesson adds a fourth of 500 cents, so the fingerprint after the lesson is 4 orders, 4,580 cents in total, last id 4. `audit_events` deliberately has **no primary key**, to show a replica-identity problem.
 
@@ -256,18 +277,28 @@ The fields are connection type (`hostssl`: TLS only), database (the special word
 docker compose -p code101-db301-08 up -d --wait
 ```
 
-Expected output, not yet run: network, volume and `db` container created, then healthy; progress text varies.
+Expected output (typical): network, volume and `db` container created, then healthy; progress text varies.
 
 **Terminal (all OS; folder: this lesson `code/`)**
 ```powershell
 docker compose -p code101-db301-08 ps --format "{{.Service}} {{.State}} {{.Health}}"
 ```
 
-**Expected output, not yet run:**
+**Expected output (typical):**
 
 ```text
 db running healthy
 ```
+
+Check the server version and the backup client programs:
+
+**Terminal (all OS; folder: this lesson `code/`)**
+```powershell
+docker compose -p code101-db301-08 exec -T db postgres --version
+docker compose -p code101-db301-08 exec -T db pg_basebackup --version
+```
+
+Expected output: `postgres (PostgreSQL) 17.x` and `pg_basebackup (PostgreSQL) 17.x`.
 
 Optional IDE connection: as in [201 lesson 07, Step 6](../../201-hero-to-super-hero/phase-2-querying/07-indexes-and-explain.md), display name `Code101 DB301 08`.
 
@@ -279,7 +310,7 @@ Optional IDE connection: as in [201 lesson 07, Step 6](../../201-hero-to-super-h
 docker compose -p code101-db301-08 exec -T db psql -X -q -v ON_ERROR_STOP=1 -U learner -d code101 -f /scripts/lesson.sql
 ```
 
-**Expected output, not yet run (hand-derived from the documented defaults of PostgreSQL 17):**
+**Expected output (typical; hand-derived from the documented defaults of PostgreSQL 17):**
 
 ```text
 name|setting
@@ -409,7 +440,7 @@ docker compose -p code101-db301-08 exec -T db psql -X -q -v ON_ERROR_STOP=1 -U l
 
 Target for the completed program, derived by hand: the slot is not active (nothing is connected) but it holds a restart position, so it retains WAL. The untouched starter creates the slot without a reservation, and should show `exercise_slot|f|f` (no restart position until a consumer connects).
 
-**Expected output, not yet run:**
+**Expected output (typical):**
 
 ```text
 slot_name|active|retains_wal
@@ -458,7 +489,7 @@ docker compose -p code101-db301-08 stop
 docker compose -p code101-db301-08 down -v --remove-orphans
 ```
 
-Expected output, not yet run: variable stop and removal progress. `down -v` deletes this disposable project's data.
+Expected output (typical): variable stop and removal progress. `down -v` deletes this disposable project's data.
 
 ## Check yourself
 1. A developer runs `DROP TABLE orders` at 10:03. The standby is one second behind. Can you fail over to it to recover the table? <details><summary>Answer</summary>No: it replays the drop within a second. Recover from a base backup plus archived WAL to a point before 10:03 (PITR), or from a delayed replica if you have one.</details>

@@ -8,14 +8,13 @@ title: "Background services, the outbox pattern and sagas"
 time: 80-100 min
 prerequisites: [csharp 301.1.03, csharp 301.3.06, csharp 201.1.04, csharp 201.2.07]
 versions: { dotnet_sdk: "11.0.100", target_framework: "net11.0", Microsoft.Extensions.Hosting: "11.0.0", Microsoft.Data.Sqlite: "11.0.0" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, .NET SDK 11.0.100
 source: source/csharp/301-super-hero-to-legendary/phase-3-resilience-and-messaging/07-background-services-outbox-and-sagas/
 assets: []
 ---
 
 # 07. Background services, the outbox pattern and sagas
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -38,8 +37,25 @@ A console program with: an `OrderService` that writes an order and an outbox row
 
 ## Before you start
 - **Prerequisites:** C# 301 lessons [03, domain-driven design essentials](../phase-1-architecture/03-domain-driven-design-essentials.md) and [06, resilience with Polly](06-resilience-with-polly.md); C# 201 lessons [04, async/await and Task](../../201-hero-to-super-hero/phase-1-core-skills/04-async-await-and-task.md) and [07, dependency injection and options](../../201-hero-to-super-hero/phase-2-web-apis/07-dependency-injection-and-options.md).
-- Tools: .NET SDK **11.0.100**. SQLite is embedded in the NuGet package; no database server. Time: 80-100 minutes (break after Step 6).
-- Folder: create `lesson07` as in lesson 01 Step 1 (only `lesson07`, files directly inside) and copy `global.json` from lesson 01 Step 2.
+- **Tools:** the .NET SDK, installed once in [C# 101 lesson 01, Steps 2 and 3](../../101-zero-to-hero/phase-1-foundations/01-hello-csharp.md) (check: `dotnet --version` prints `11.0.100` or a later `11.0.1xx`). No Docker, no database server, no `sqlite3` program: SQLite is embedded in the NuGet package. Time: 80-100 minutes (break after Step 6).
+
+  | New in this lesson | Version | Why | Install | Check |
+  |---|---|---|---|---|
+  | Microsoft.Extensions.Hosting (NuGet; also used in lesson 05) | 11.0.0 | `BackgroundService` and the generic host | nothing to type: `dotnet build`/`dotnet run` restores both packages from the `PackageReference` lines in Step 1 (internet needed once). Single package: `dotnet add package Microsoft.Extensions.Hosting --version 11.0.0` | `dotnet list package` in `lesson07` shows both |
+  | **New:** Microsoft.Data.Sqlite (NuGet) | 11.0.0 | ADO.NET over an embedded SQLite file (the outbox and inbox tables) | same (`dotnet add package Microsoft.Data.Sqlite --version 11.0.0`) | `dotnet list package` shows `Microsoft.Data.Sqlite` `11.0.0`; running the program creates `outbox.db` in the current folder |
+- **Folder:** create `lesson07` next to `lesson01` and work in it; all files go directly in `lesson07`. From `$HOME\code101\csharp301` (Windows PowerShell):
+  ```powershell
+  mkdir lesson07
+  Copy-Item lesson01\global.json lesson07\global.json
+  cd lesson07
+  ```
+  macOS and Linux, from `~/code101/csharp301`:
+  ```bash
+  mkdir -p lesson07
+  cp lesson01/global.json lesson07/global.json
+  cd lesson07
+  ```
+  If you skipped lesson 01, create `global.json` with the content shown in [lesson 01, Step 2](../phase-1-architecture/01-clean-architecture-and-vertical-slices.md). Create every file below in `lesson07` with your editor.
 - Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
   course repository https://github.com/Uee03/Code101 under `source/csharp/301-super-hero-to-legendary/phase-3-resilience-and-messaging/07-background-services-outbox-and-sagas/` (on that page choose **Code, Download ZIP**, or run
   `git clone https://github.com/Uee03/Code101.git`).
@@ -400,11 +416,11 @@ Console.WriteLine($"saga result: {(completed ? "completed" : "compensated")}");
 ## Run it
 **Predict first.** Message 1 fails once (broker down). Message 2 is delivered, then fails once (acknowledgement lost). How many publish **failures** will the relay count? How many **raw deliveries** reach the broker's consumer? How many messages are **handled once**?
 
-In `lesson07`:
+In `lesson07` (the folder that contains `Outbox.csproj`), in any shell:
 ```text
 dotnet run --project . --nologo
 ```
-Expected output (not yet run; derived from the code):
+Expected output (typical):
 ```text
 placed orders 1 and 2; outbox rows waiting: 2
 relay failures: 2
@@ -417,7 +433,7 @@ saga step charge-payment failed: card declined
 saga compensate: reserve-stock
 saga result: compensated
 ```
-The reasoning: tick 1 fails on message 1 (failure 1, nothing delivered). Tick 2 delivers message 1, then delivers message 2 and loses its acknowledgement (failure 2, delivery count now 2). Tick 3 delivers message 2 **again** (delivery 3) and marks it processed. The inbox ignores the duplicate, so two messages were handled once each. The program leaves `outbox.db` in the folder; delete it when you are done.
+The reasoning: tick 1 fails on message 1 (failure 1, nothing delivered). Tick 2 delivers message 1, then delivers message 2 and loses its acknowledgement (failure 2, delivery count now 2). Tick 3 delivers message 2 **again** (delivery 3) and marks it processed. The inbox ignores the duplicate, so two messages were handled once each. The program exits by itself and leaves `outbox.db` in the folder (it deletes and recreates it on the next run); delete it when you are done: `Remove-Item outbox.db` (PowerShell) or `rm outbox.db` (macOS, Linux). If it prints `placed orders` and then stops with a `TaskCanceledException`, the relay did not drain the outbox within 10 seconds: compare `OutboxRelay.cs` with Step 5.
 
 ## How it works
 ```mermaid
@@ -488,7 +504,18 @@ sequenceDiagram
 
 ## Try it
 Rehearse a failure **later** in a saga.
-1. **Guided.** Copy your finished `lesson07` to `exercise07` and add this starter file.
+1. **Guided.** Copy your finished folder without build output and add this starter file. From `$HOME\code101\csharp301` (PowerShell):
+```powershell
+Copy-Item lesson07 exercise07 -Recurse
+Remove-Item exercise07\bin, exercise07\obj, exercise07\outbox.db* -Recurse -Force -ErrorAction SilentlyContinue
+cd exercise07
+```
+macOS and Linux, from `~/code101/csharp301`:
+```bash
+cp -r lesson07 exercise07
+rm -rf exercise07/bin exercise07/obj exercise07/outbox.db*
+cd exercise07
+```
 
 **File: `SagaDemo.cs`**
 ```csharp
@@ -506,7 +533,7 @@ public static class SagaDemo
     }
 }
 ```
-Append to `Program.cs`:
+Append to the end of `Program.cs`, then run `dotnet run --project . --nologo` in `exercise07`:
 ```csharp
 var shippingCompleted = await SagaDemo.ShippingFailsAsync(Console.WriteLine);
 Console.WriteLine($"saga result: {(shippingCompleted ? "completed" : "compensated")}");

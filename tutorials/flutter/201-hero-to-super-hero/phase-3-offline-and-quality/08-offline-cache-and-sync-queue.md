@@ -8,14 +8,13 @@ title: "Offline cache and a sync queue"
 time: "120-150 min"
 prerequisites: ["flutter-201-07"]
 versions: { flutter: "3.50.1", dart: "3.14.0", drift: "2.35.4", drift_dev: "2.35.3", drift_flutter: "0.3.1", connectivity_plus: "7.3.2", flutter_riverpod: "3.5.0", dio: "5.11.1" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Flutter 3.50.1
 source: source/flutter/201-hero-to-super-hero/phase-3-offline-and-quality/08-offline-cache-and-sync-queue/
 assets: [ui/list, ui/settings]
 ---
 
 # 08. Offline cache and a sync queue
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 - Explain the **outbox pattern**: a write is saved on the phone together with a queue row, in one transaction, and sent later.
@@ -30,10 +29,20 @@ assets: [ui/list, ui/settings]
 3. What does `syncState` hold today, and what is it for? <details><summary>Answer</summary>`synced` for every row. It is how the refresh rule tells "the server owns this" from "this waits to be sent".</details>
 
 ## Why it matters
-Reading offline (lesson 07) is half of the job. People also *write* when the connection is bad: they create a task in a lift and expect it to be there. If the app simply shows an error, the person types it again later, or forgets. An **outbox** makes the write safe: the app accepts it at once, stores it durably, and delivers it when it can. The hard parts are not the happy path. They are: what if the app is killed in the middle of sending, what if the server answered but the answer was lost, what if two writes about one task must keep their order, and what if the server says no.
+Reading offline (lesson 07) is half of the job. People also *write* when the connection is bad: they create a task in a lift and expect it to be there. If the app only shows an error, the person types it again later, or forgets. An **outbox** makes the write safe: the app accepts it at once, stores it durably, and delivers it when it can. The hard parts are not the happy path. They are: what if the app is killed in the middle of sending, what if the server answered but the answer was lost, what if two writes about one task must keep their order, and what if the server says no.
 
 ## What you will build
 Creating and completing a task now work offline. The task appears at once, marked "waiting to sync". A **sync engine** sends the queue when the person is signed in and the network is back, with growing waits between failed attempts. A banner above the bottom bar says how many changes are not on the server yet, and **Settings > Sync queue** lists them with **Retry now** and **Discard**.
+
+**Diagram 1: the parts of the offline layer.** Open [201-08-offline-parts.drawio](../../diagrams/201-08-offline-parts.drawio) (VS Code extension "Draw.io Integration", id `hediet.vscode-drawio`, or drag the file onto https://app.diagrams.net).
+
+How to read it:
+- Boxes are classes or providers you write in this lesson; the cylinder is the SQLite file; the dashed box is the server. Blue is screens and view models, yellow is the repository and the engine, green is storage and network services, grey is what starts the engine.
+- Arrows point from the caller to the callee; the label says what travels. The top row is the path of a screen: `TasksScreen`, `TasksViewModel`, `TaskRepository`, then `TaskLocalService` and `OutboxDao`, which both end in `AppDatabase`.
+- The bottom half is the engine: `syncRunnerProvider` starts `SyncEngine` when `AuthController` says "signed in" and when `ConnectivityService` says the network is back. The engine reads the queue through `OutboxDao`, stores the server's copy through `TaskLocalService` and sends through `ApiService`.
+- Not drawn, to keep the picture readable: the view models also call `SyncEngine.drain` after a save, and `TaskRepository` also calls `ApiService` for a refresh.
+
+The order of one write:
 
 ```mermaid
 sequenceDiagram
@@ -75,9 +84,10 @@ stateDiagram-v2
 ```
 
 ## Before you start
-- Lesson 07 finished: continue in `tasks_app`.
+- Lesson 07 finished. Open the project exactly as in [lesson 07, "Before you start", **Open the project**](07-local-database.md), steps 1 to 4 (terminal in `tasks_app`, the `name: tasks` check, the editor). One extra check for this lesson: the generated file `lib/data/local/database.g.dart` exists (Windows `Test-Path lib\data\local\database.g.dart` prints `True`; macOS and Linux `ls lib/data/local/database.g.dart`). If it does not, run `dart run build_runner build --delete-conflicting-outputs`.
 - Time: 120-150 minutes.
-- To see the engine work you need the platform and a backend (lesson 06) and an emulator on which you can switch airplane mode on and off (the quick settings of the emulator, or its extended controls).
+- Tools: the same as in lesson 07 (Flutter 3.50.1 with Dart 3.14.0, an emulator with a **Google APIs** image, `adb`); install nothing new. The one new package, `connectivity_plus` 7.3.2, comes in through `pubspec.yaml` in Step 2. Quick check: `flutter --version` starts with `Flutter 3.50.1`, and `adb devices` lists `emulator-5554` as `device` once the emulator runs.
+- To see the engine work you need the platform and one backend, and an emulator whose airplane mode you can switch on and off (quick settings: drag down from the top edge of the emulator screen and tap **Airplane mode**). Start them with [lesson 07, "Run it", section B](07-local-database.md) (steps B1 to B3); the cleanup is step C3 there.
 - Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
   course repository https://github.com/Uee03/Code101 under `source/flutter/201-hero-to-super-hero/phase-3-offline-and-quality/08-offline-cache-and-sync-queue/` (on that page choose **Code, Download ZIP**, or run
   `git clone https://github.com/Uee03/Code101.git`).
@@ -103,7 +113,30 @@ The capstone design (section 5) fixes the queue columns. Read the table before t
 Rules: (1) a user write changes the task row and inserts the queue row in **one** transaction; (2) writes about one task are sent in order; (3) a retry of a create carries the same key, so the server answers with the first result instead of creating a second task; (4) network trouble and 5xx are **retried**, other 4xx are **parked** for the user.
 
 ### Step 2. `pubspec.yaml`
-One new package: `connectivity_plus` tells the app when the network changes. Its Android part adds the permission it needs (`ACCESS_NETWORK_STATE`) to the merged manifest by itself. Run `flutter pub get`.
+First, every file this lesson touches. "New" means the file does not exist yet (create it, and its folder if needed); "Replace" means open the existing file, select all, paste the new content, save.
+
+| File | Action | Step |
+|---|---|---|
+| `pubspec.yaml` | Replace | 2 |
+| `lib/data/local/tables.dart`, `lib/data/local/database.dart` | Replace | 3 |
+| `lib/data/models/outbox_types.dart`, `lib/data/models/task_mapper.dart` | New | 4 |
+| `lib/data/services/task_local_service.dart` | Replace | 5 |
+| `lib/data/sync/outbox_dao.dart` | New (folder `lib/data/sync`) | 6 |
+| `lib/data/sync/backoff.dart` | New | 7 |
+| `lib/data/services/connectivity_service.dart` | New | 8 |
+| `lib/data/repositories/task_repository.dart` | Replace | 9 |
+| `lib/data/sync/sync_engine.dart` | New | 10 |
+| `lib/app/providers.dart`, `lib/app/app.dart` | Replace | 11 |
+| `lib/features/tasks/view_model/tasks_view_model.dart`, `lib/features/tasks/view/tasks_screen.dart` | Replace | 12 |
+| `lib/core/widgets/offline_banner.dart` | New | 13 |
+| `lib/app/app_shell.dart` | Replace | 13 |
+| `lib/features/sync/view_model/sync_view_model.dart`, `lib/features/sync/view/sync_screen.dart` | New (folders `lib/features/sync/view_model` and `lib/features/sync/view`) | 14 |
+| `lib/app/router.dart` | Replace | 14 |
+| `lib/features/settings/view_model/settings_view_model.dart`, `lib/features/settings/view/settings_screen.dart` | Replace | 15 |
+
+Create the new folders now, in the terminal, folder `tasks_app`. Windows (PowerShell): `New-Item -ItemType Directory -Force lib\data\sync, lib\features\sync\view, lib\features\sync\view_model`. macOS and Linux: `mkdir -p lib/data/sync lib/features/sync/view lib/features/sync/view_model`.
+
+One new package: `connectivity_plus` tells the app when the network changes. Its Android part adds the permission it needs (`ACCESS_NETWORK_STATE`) to the merged manifest by itself. Replace `pubspec.yaml`, save, and run `flutter pub get` in the terminal (folder `tasks_app`). Expected: `Got dependencies!`.
 
 **File: `pubspec.yaml`**
 ```yaml
@@ -235,7 +268,7 @@ class AppDatabase extends _$AppDatabase {
 }
 ```
 
-Run the generator again: `dart run build_runner build --delete-conflicting-outputs`.
+Run the generator again in the terminal (folder `tasks_app`): `dart run build_runner build --delete-conflicting-outputs`. Expected: a line that starts `Succeeded after` (typical wording). Until you do, the editor shows errors on `OutboxCompanion` and `outboxByState`; that is expected.
 
 ### Step 4. Names for kinds and states, and a mapper
 `OutboxKind` and `OutboxState` give the stored text a Dart name, so `switch` statements are checked for completeness. `TaskMapper` moves the row-to-model and DTO-to-row conversions out of the repository, because the sync engine needs the same conversions.
@@ -1933,16 +1966,18 @@ class SettingsScreen extends ConsumerWidget {
 ```
 
 ## Run it
-Check the project before you run it (the lab check runs the same commands):
+### A. Check the project (no server needed)
+1. Make sure the generated code is current (Step 3).
+2. In the terminal, folder `tasks_app` (the lab check runs the same three commands):
 
-**File: `terminal (folder tasks)`**
+**File: `terminal (folder tasks_app)`**
 ```text
 flutter pub get
 flutter analyze --no-pub
 flutter build apk --debug --no-pub --dart-define-from-file=config/dev.json
 ```
 
-Expected output (typical; not yet run; timings and paths differ on your machine):
+Expected output (typical; timings and paths differ on your machine):
 ```text
 Resolving dependencies...
 Got dependencies!
@@ -1952,20 +1987,25 @@ No issues found! (ran in 2.1s)
 Running Gradle task 'assembleDebug'...
 ✓ Built build\app\outputs\flutter-apk\app-debug.apk
 ```
+If the analyzer reports `Target of URI hasn't been generated`, repeat Step 3.
 
-Generate the code (Step 3), then run with `flutter run --dart-define-from-file=config/dev.json` and `adb reverse tcp:8180 tcp:8180` as in lesson 06.
+### B. Start the run environment
+Do steps B1 (platform and backend), B2 (emulator) and B3 (`adb reverse tcp:8180 tcp:8180`) of [lesson 07, "Run it"](07-local-database.md) unchanged: they are identical for this lesson.
 
-Expected behaviour (described from the code, not yet seen):
-1. Signed in and online: type a title in **New task** and tap **Add**. The task appears at once (it may say "waiting to sync" for a moment) and then plain "To do".
-2. Switch the emulator to airplane mode. The banner says "You are offline. Saved tasks are shown."
-3. Add a task titled `Offline one`. It appears at once with "To do, waiting to sync". The banner changes to "You are offline. 1 change not on the server yet." with **Queue**.
-4. Tap **Complete** on that task. The status becomes Done, still "waiting to sync"; the banner counts 2 changes.
-5. Open **Queue**: two lines, "Create task" and "Complete task" for `Offline one`, both "Waiting to be sent." (or "Waiting to try again" if a send was attempted).
-6. Force-stop the app and open it again: the task and the banner are still there (the queue is in the database).
-7. Switch airplane mode off. Within a moment the banner disappears, the task says only "Done", and the server has **one** `Offline one` task.
-8. Tap **Sync now** (visible while changes wait and the phone is online) or **Retry now** on the queue screen to force a try.
-
-To test failures: stop the backend, add a task and watch **Waiting to try again (attempt 2)** appear with growing waits; start the backend again and wait for the retry or tap **Retry now**.
+### C. Run the app
+1. In the terminal, folder `tasks_app`: `flutter run --dart-define-from-file=config/dev.json`. Expected: the app **Tasks and Teams** opens on the emulator.
+2. Work through this list (described from the code, not yet seen). Airplane mode: drag down from the top edge of the emulator screen and tap the **Airplane mode** tile.
+   1. Signed in and online: type a title in **New task** and tap **Add**. The task appears at once (it may say "waiting to sync" for a moment) and then plain "To do".
+   2. Switch airplane mode on. The banner above the bottom bar says "You are offline. Saved tasks are shown."
+   3. Add a task titled `Offline one`. It appears at once with "To do, waiting to sync". The banner changes to "You are offline. 1 change not on the server yet." and has a **Queue** button.
+   4. Tap **Complete** on that task. The status becomes Done, still "waiting to sync"; the banner counts 2 changes.
+   5. Tap **Queue** in the banner: two lines, "Create task" and "Complete task" for `Offline one`, both "Waiting to be sent." (or "Waiting to try again" if a send was attempted).
+   6. Press `q` in the `flutter run` terminal, then tap the **Tasks and Teams** icon in the emulator's app list. The task and the banner are still there (the queue is in the database).
+   7. Switch airplane mode off. The banner disappears and the task says only "Done" as soon as the next retry time of the queue rows arrives (a few seconds after a short outage, longer after a long one, because the waits grow). To skip the wait, open **Queue** and tap **Retry now** on each line.
+   8. To check that the server holds exactly **one** `Offline one`: press `q` and start the app from its icon again; the refresh on opening replaces the list with the server's page, and it shows one `Offline one`.
+   9. **Sync now** (in the banner, visible while changes wait and the phone is online) wakes the engine and sends every row that is due. A row that still waits for its retry time is not sent by it: **Retry now** on the queue screen resets that time to zero.
+3. Test a failure. Stop the API: in the terminal that holds the backend session (the one from B1, at the backend `code` folder), Windows PowerShell `docker compose -p $project stop api`, macOS and Linux `docker compose -p "$project" stop api`. In the app add a task and open **Queue**: the line says "Waiting to try again (attempt 2)" with a problem text, and the attempt number grows while the waits get longer. Start the API again with the same command and `start` instead of `stop`; the queue empties at the next retry time, or at once when you tap **Retry now**.
+4. Stop everything as in step C3 of [lesson 07, "Run it"](07-local-database.md).
 
 ## How it works
 **Atomic write.** The task row and the queue row are in one transaction. There is no moment in which the screen shows a task that no queue row will ever send, or a queue row for a task the screen does not show.
@@ -1994,7 +2034,7 @@ To test failures: stop the backend, add a task and watch **Waiting to try again 
 Common misconception: "Online status means the server is reachable." `connectivity_plus` reports a network interface. Captive portals, a down server and a bad route all look "online". Only a real request tells the truth, so every failure goes through the same retry path.
 
 ## Try it
-The exercise is the backoff function in plain Dart. Make a folder `try08`, save the starter as `main.dart` and run `dart run main.dart`.
+The exercise is the backoff function in plain Dart. It needs only Dart (`dart --version` prints a line that starts `Dart SDK version: 3.14.0`). Create a folder outside the app. Windows (PowerShell): `New-Item -ItemType Directory -Force "$HOME\code101\flutter201\try08"; Set-Location "$HOME\code101\flutter201\try08"`. macOS and Linux: `mkdir -p ~/code101/flutter201/try08 && cd ~/code101/flutter201/try08`. Save the starter below as `main.dart` in that folder and run `dart run main.dart`.
 
 **File: `exercise/starter/main.dart`**
 ```dart
@@ -2079,6 +2119,8 @@ void main() {
 
 A pure function with the random number as a parameter gives the same answer for the same input, so you can check the minimum and maximum of every attempt without waiting or guessing.
 
+Task 2: with a cap of 60 seconds the doubled value is 64 s at attempt 6, so the ceiling stops growing at attempt 6 (every later attempt waits 30 to 60 s). Five minutes is a defensible cap for an app that is used a few times a day: it limits battery and server load during an outage, and the person can always tap **Retry now**.
+
 </details>
 
 ## Check yourself
@@ -2095,6 +2137,7 @@ A pure function with the random number as a parameter gives the same answer for 
 | A task is created twice on the server | The key changed between tries | Use the queue row id for every send of that row |
 | Nothing is sent after sign-in | The runner provider is not watched | `TasksApp` must `ref.watch(syncRunnerProvider)` |
 | Rows stay "Waiting to try again" with an old time | The engine only wakes on events | `_scheduleNext` sets a timer; check that `drain` finishes (no exception thrown inside it) |
+| **Sync now** sends nothing while a line says "Waiting to try again" | **Sync now** sends only rows whose retry time has come | Tap **Retry now** on the queue screen; it resets the retry time |
 | The task disappears after Delete offline data | Intended: the queue is deleted with the cache | The confirm dialog warns when changes wait |
 | `Waiting to try again (attempt 2)` shows no problem text | The last problem kind is stored, not its message | The view model rebuilds the message from the kind |
 
@@ -2102,8 +2145,7 @@ A pure function with the random number as a parameter gives the same answer for 
 Write locally and enqueue in one transaction, deliver with an idempotency key, retry only what can succeed with backoff and jitter, and show the user what is still waiting. Source: [Flutter architecture: offline-first](https://docs.flutter.dev/app-architecture/design-patterns/offline-first), [IETF draft: The Idempotency-Key HTTP Header Field](https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/), [AWS Architecture Blog: Exponential Backoff and Jitter](https://aws.amazon.com/blogs/architecture/exponential-backoff-and-jitter/), [connectivity_plus 7.3.2](https://pub.dev/packages/connectivity_plus/versions/7.3.2) and [drift migrations](https://drift.simonbinder.eu/migrations/)
 
 ## Going further
-- drift can generate tests for your migrations (`dart run drift_dev make-migrations`); read the migrations guide before your first real release.
-- Think about what a "Sync now" button should do while a drain is running (answer: ask for another round, as `drain` does).
+- drift can generate tests for your migrations (`dart run drift_dev make-migrations`); read the [drift migrations guide](https://drift.simonbinder.eu/migrations/) before your first real release.
 - Read the capstone chapter for the lease, WorkManager and the per-field conflict sheet.
 
 ## Summary

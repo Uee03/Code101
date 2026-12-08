@@ -1,0 +1,82 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="screens" name="Screens and routes">
+    <mxGraphModel dx="1000" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1100" pageHeight="600" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="s1" value="Session check&lt;br&gt;/" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="40" y="200" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="s2" value="Login&lt;br&gt;/login" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="40" y="340" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="shell" value="Shell with the bottom bar: Teams tab and Settings tab" style="swimlane;startSize=30;fillColor=#f5f5f5;strokeColor=#666666;html=1;" vertex="1" parent="1">
+          <mxGeometry x="240" y="20" width="600" height="300" as="geometry"/>
+        </mxCell>
+        <mxCell id="s9" value="Settings&lt;br&gt;/settings" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="shell">
+          <mxGeometry x="20" y="50" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="s10" value="Sync queue&lt;br&gt;/settings/sync" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="shell">
+          <mxGeometry x="220" y="50" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="s3" value="Teams&lt;br&gt;/teams" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="shell">
+          <mxGeometry x="20" y="200" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="s4" value="Projects&lt;br&gt;/teams/:teamId/projects" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="shell">
+          <mxGeometry x="220" y="200" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="s5" value="Tasks&lt;br&gt;/projects/:projectId/tasks" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="shell">
+          <mxGeometry x="420" y="200" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="s7" value="Task form (new)&lt;br&gt;/projects/:projectId/tasks/new" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="440" y="400" width="180" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="s6" value="Task detail&lt;br&gt;/tasks/:taskId" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="660" y="400" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="s7b" value="Task form (edit)&lt;br&gt;/tasks/:taskId/edit" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="860" y="400" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="lg1" value="Start-up screen" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="40" y="520" width="180" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="lg2" value="Tab screen (bottom bar shown)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="260" y="520" width="220" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="lg3" value="Full screen (no bottom bar)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="520" y="520" width="220" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="e1" value="signed in" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="s1" target="s3" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" value="signed out" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="s1" target="s2" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" value="signed in" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="s2" target="s3" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e4" value="open team" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="s3" target="s4" parent="shell">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e5" value="open project" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="s4" target="s5" parent="shell">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e6" value="New task" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="s5" target="s7" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e7" value="open task" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="s5" target="s6" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e8" value="Edit" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="s6" target="s7b" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e9" value="bottom bar" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="s3" target="s9" parent="shell">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e10" value="Sync queue row" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="s9" target="s10" parent="shell">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

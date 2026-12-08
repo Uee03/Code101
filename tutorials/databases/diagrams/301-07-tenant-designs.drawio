@@ -1,0 +1,52 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="tenant-designs" name="Where tenant data lives">
+    <mxGraphModel dx="1000" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1000" pageHeight="560" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="router" value="Application&lt;br&gt;+ tenant directory" style="rounded=1;dashed=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="370" y="20" width="200" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="pool" value="Shared tables (pool)" style="swimlane;startSize=30;fillColor=#f5f5f5;strokeColor=#666666;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="180" width="260" height="300" as="geometry"/>
+        </mxCell>
+        <mxCell id="pool_tables" value="app.projects, app.tasks&lt;br&gt;every row has tenant_id" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="pool">
+          <mxGeometry x="30" y="60" width="200" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="pool_rls" value="Row-level security&lt;br&gt;policy on tenant_id" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="pool">
+          <mxGeometry x="30" y="170" width="200" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="schemas" value="Schema per tenant (one database)" style="swimlane;startSize=30;fillColor=#f5f5f5;strokeColor=#666666;html=1;" vertex="1" parent="1">
+          <mxGeometry x="340" y="180" width="260" height="300" as="geometry"/>
+        </mxCell>
+        <mxCell id="sc_acme" value="tenant_acme.notes" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="schemas">
+          <mxGeometry x="30" y="55" width="200" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="sc_globex" value="tenant_globex.notes" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="schemas">
+          <mxGeometry x="30" y="135" width="200" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="sc_initech" value="tenant_initech.notes" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="schemas">
+          <mxGeometry x="30" y="215" width="200" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="silos" value="Database per tenant (silo)" style="swimlane;startSize=30;fillColor=#f5f5f5;strokeColor=#666666;html=1;" vertex="1" parent="1">
+          <mxGeometry x="640" y="180" width="260" height="300" as="geometry"/>
+        </mxCell>
+        <mxCell id="db_acme" value="database acme" style="shape=cylinder3;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="silos">
+          <mxGeometry x="80" y="55" width="100" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="db_globex" value="database globex" style="shape=cylinder3;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="silos">
+          <mxGeometry x="80" y="175" width="100" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="e1" value="WHERE tenant_id" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="router" target="pool" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" value="SET search_path" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="router" target="schemas" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" value="connect per tenant" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="router" target="silos" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

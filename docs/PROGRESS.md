@@ -23,11 +23,11 @@ Tick the boxes as you finish lessons. You may learn in **any order** (free choic
 
 Where to start: [START-HERE.md](START-HERE.md). Set-up help: [SETUP.md](SETUP.md).
 
-Lesson counts below were read from the `tutorials/` folders; The Supabase track is at the end of the tracks list, and C 301 is still to come.
+Lesson counts below were read from the `tutorials/` folders; C 301 is still to come.
 
 ## Contents
 
-[Python](#python) | [C#](#c) | [Web (HTML, CSS, TypeScript)](#web-html-css-javascript-and-typescript) | [Go](#go) | [Rust](#rust) | [C](#c-language) | [C++](#c-1) | [Docker](#docker) | [Databases (PostgreSQL)](#databases-postgresql) | [Angular](#angular) | [React](#react) | [Flutter](#flutter) | [Kotlin](#kotlin-and-jetpack-compose) | [Ollama](#ollama) | [Architecture](#system-architecture) | [Design patterns](#design-patterns-and-solid) | [Authentik](#authentik) | [Capstones](#capstones) | [Badges](#badges)
+[Python](#python) | [C#](#c) | [Web (HTML, CSS, TypeScript)](#web-html-css-javascript-and-typescript) | [Go](#go) | [Rust](#rust) | [C](#c-language) | [C++](#c-1) | [Docker](#docker) | [Databases (PostgreSQL)](#databases-postgresql) | [Angular](#angular) | [React](#react) | [Flutter](#flutter) | [Kotlin](#kotlin-and-jetpack-compose) | [Software design](#software-design-patterns-and-architecture) | [Authentik](#authentik) | [Capstones](#capstones) | [Badges](#badges)
 
 ## Python
 
@@ -218,7 +218,9 @@ Badge when all 12 are ticked: **Web 101 done**
 
 Badge when all 12 are ticked: **Web 201 done**
 
-### Web 301 Super Hero to Legendary (9 lessons)
+### Web 301 Super Hero to Legendary (16 lessons)
+
+One general level for the whole web stack. The framework lessons (07, 09, 10, 11, 12, 15, 16) have an Angular part and a React part: do the part for the framework you use, or both.
 
 **Phase 1: type-level TypeScript**
 - [ ] [01 Advanced generics, conditional and mapped types](../tutorials/web/301-super-hero-to-legendary/phase-1-type-level-typescript/01-advanced-generics.md)
@@ -229,13 +231,22 @@ Badge when all 12 are ticked: **Web 201 done**
 - [ ] [04 Design systems and design tokens](../tutorials/web/301-super-hero-to-legendary/phase-2-systems/04-design-systems-tokens.md)
 - [ ] [05 Monorepos and build tooling](../tutorials/web/301-super-hero-to-legendary/phase-2-systems/05-monorepos-build-tooling.md)
 - [ ] [06 API clients generated from OpenAPI](../tutorials/web/301-super-hero-to-legendary/phase-2-systems/06-openapi-clients.md)
+- [ ] [07 Feature slices and boundaries (Angular and React)](../tutorials/web/301-super-hero-to-legendary/phase-2-systems/07-feature-slices-and-boundaries.md)
 
-**Phase 3: production web**
-- [ ] [07 Performance budgets and browser internals](../tutorials/web/301-super-hero-to-legendary/phase-3-production-web/07-performance-budgets.md)
-- [ ] [08 Security hardening](../tutorials/web/301-super-hero-to-legendary/phase-3-production-web/08-security-hardening.md)
-- [ ] [09 Micro-frontends, release strategy and a production readiness checklist](../tutorials/web/301-super-hero-to-legendary/phase-3-production-web/09-micro-frontends-release-readiness.md)
+**Phase 3: rendering and performance**
+- [ ] [08 Performance budgets and browser internals](../tutorials/web/301-super-hero-to-legendary/phase-3-rendering-and-performance/08-performance-budgets.md)
+- [ ] [09 Framework performance: Angular zoneless and defer, React Compiler and transitions](../tutorials/web/301-super-hero-to-legendary/phase-3-rendering-and-performance/09-framework-performance.md)
+- [ ] [10 Server rendering: Angular SSR and hydration, React Server Components](../tutorials/web/301-super-hero-to-legendary/phase-3-rendering-and-performance/10-server-rendering.md)
+- [ ] [11 Accessibility at scale: focus, announcements, dialogs and audits](../tutorials/web/301-super-hero-to-legendary/phase-3-rendering-and-performance/11-accessibility-at-scale.md)
 
-Badge when all 9 are ticked: **Web 301 done**
+**Phase 4: production**
+- [ ] [12 Observability: errors, logs, traces and privacy](../tutorials/web/301-super-hero-to-legendary/phase-4-production/12-observability.md)
+- [ ] [13 Security hardening](../tutorials/web/301-super-hero-to-legendary/phase-4-production/13-security-hardening.md)
+- [ ] [14 Micro-frontends, release strategy and a production readiness checklist](../tutorials/web/301-super-hero-to-legendary/phase-4-production/14-micro-frontends-release-readiness.md)
+- [ ] [15 Micro-frontends with Angular and React: Native Federation and Module Federation](../tutorials/web/301-super-hero-to-legendary/phase-4-production/15-micro-frontends-angular-react.md)
+- [ ] [16 Upgrades and the production review](../tutorials/web/301-super-hero-to-legendary/phase-4-production/16-upgrades-and-production-review.md)
+
+Badge when all 16 are ticked: **Web 301 done**
 
 ## Go
 
@@ -655,25 +666,7 @@ Badge when all 12 are ticked: **Angular 101 done**
 
 Badge when all 10 are ticked: **Angular 201 done**
 
-### Angular 301 Super Hero to Legendary (10 lessons)
-
-**Phase 1: architecture and performance**
-- [ ] [01 Feature slices, boundaries and workspace libraries](../tutorials/angular/301-super-hero-to-legendary/phase-1-architecture-and-performance/01-feature-slices-and-boundaries.md)
-- [ ] [02 A design system with tokens and themes](../tutorials/angular/301-super-hero-to-legendary/phase-1-architecture-and-performance/02-design-system-and-tokens.md)
-- [ ] [03 Performance: zoneless, OnPush, @defer, budgets and Core Web Vitals](../tutorials/angular/301-super-hero-to-legendary/phase-1-architecture-and-performance/03-performance-zoneless-defer-and-vitals.md)
-
-**Phase 2: rendering and delivery**
-- [ ] [04 SSR, hydration, incremental hydration and render modes](../tutorials/angular/301-super-hero-to-legendary/phase-2-rendering-and-delivery/04-ssr-hydration-and-render-modes.md)
-- [ ] [05 Accessibility at scale: focus, announcements, dialogs and audits](../tutorials/angular/301-super-hero-to-legendary/phase-2-rendering-and-delivery/05-accessibility-at-scale.md)
-- [ ] [06 Micro frontends with Native Federation](../tutorials/angular/301-super-hero-to-legendary/phase-2-rendering-and-delivery/06-micro-frontends-with-native-federation.md)
-
-**Phase 3: production**
-- [ ] [07 Observability: errors, logs, traces and privacy](../tutorials/angular/301-super-hero-to-legendary/phase-3-production/07-observability.md)
-- [ ] [08 Security: CSP, Trusted Types, token handling and the supply chain](../tutorials/angular/301-super-hero-to-legendary/phase-3-production/08-security-csp-trusted-types-and-supply-chain.md)
-- [ ] [09 Upgrade strategy: ng update, migration schematics and a deprecation policy](../tutorials/angular/301-super-hero-to-legendary/phase-3-production/09-upgrade-strategy-and-schematics.md)
-- [ ] [10 The production review: a release gate, evidence and a go/no-go](../tutorials/angular/301-super-hero-to-legendary/phase-3-production/10-production-review.md)
-
-Badge when all 10 are ticked: **Angular 301 done**
+Angular has no framework-only 301 level. Continue with [Web 301](#web-301-super-hero-to-legendary-16-lessons), which has an Angular part and a React part in its framework lessons.
 
 ## React
 
@@ -721,25 +714,7 @@ Badge when all 12 are ticked: **React 101 done**
 
 Badge when all 10 are ticked: **React 201 done**
 
-### React 301 Super Hero to Legendary (10 lessons)
-
-**Phase 1: architecture and systems**
-- [ ] [01 Feature slices and enforced boundaries](../tutorials/react/301-super-hero-to-legendary/phase-1-architecture-and-systems/01-feature-slices-and-boundaries.md)
-- [ ] [02 Design tokens and a shared component library](../tutorials/react/301-super-hero-to-legendary/phase-1-architecture-and-systems/02-design-tokens-and-components.md)
-- [ ] [03 Accessibility at scale](../tutorials/react/301-super-hero-to-legendary/phase-1-architecture-and-systems/03-accessibility-at-scale.md)
-- [ ] [04 Micro-frontends with Module Federation](../tutorials/react/301-super-hero-to-legendary/phase-1-architecture-and-systems/04-micro-frontends.md)
-
-**Phase 2: performance and rendering**
-- [ ] [05 React Compiler, memoization and transitions](../tutorials/react/301-super-hero-to-legendary/phase-2-performance-and-rendering/05-react-compiler-and-transitions.md)
-- [ ] [06 Virtualization, code splitting and bundle budgets](../tutorials/react/301-super-hero-to-legendary/phase-2-performance-and-rendering/06-virtualization-and-bundle-budgets.md)
-- [ ] [07 Server rendering, hydration and Server Components](../tutorials/react/301-super-hero-to-legendary/phase-2-performance-and-rendering/07-server-rendering-and-server-components.md)
-
-**Phase 3: production**
-- [ ] [08 Observability: errors, Web Vitals and traces](../tutorials/react/301-super-hero-to-legendary/phase-3-production/08-observability.md)
-- [ ] [09 Security and the supply chain](../tutorials/react/301-super-hero-to-legendary/phase-3-production/09-security-and-supply-chain.md)
-- [ ] [10 Upgrades and the production review](../tutorials/react/301-super-hero-to-legendary/phase-3-production/10-upgrades-and-production-review.md)
-
-Badge when all 10 are ticked: **React 301 done**
+React has no framework-only 301 level. Continue with [Web 301](#web-301-super-hero-to-legendary-16-lessons), which has an Angular part and a React part in its framework lessons.
 
 ## Flutter
 
@@ -789,7 +764,7 @@ Badge when all 10 are ticked: **Flutter 201 done**
 
 ## Kotlin and Jetpack Compose
 
-Track folder: [tutorials/kotlin/](../tutorials/kotlin/). The Kotlin 301 level is not written yet.
+Track folder: [tutorials/kotlin/](../tutorials/kotlin/). Lessons only: there is no Kotlin capstone (the mobile capstone is Flutter) and a Kotlin 301 level is not planned.
 
 ### Kotlin 101 Zero to Hero (12 lessons)
 
@@ -833,194 +808,121 @@ Badge when all 12 are ticked: **Kotlin 101 done**
 
 Badge when all 10 are ticked: **Kotlin 201 done**
 
-## Ollama
+## Software design (patterns and architecture)
 
-Track folder: [tutorials/ollama/](../tutorials/ollama/). Ollama runs natively, never in Docker.
+Track folder: [tutorials/design/](../tutorials/design/). Patterns, SOLID, system architecture and diagrams are one track. The phases mix both topics, so tick in the order that suits you.
 
-### Ollama 101 Zero to Hero (8 lessons)
-
-**Phase 1: first steps**
-- [ ] [01 What a local LLM is](../tutorials/ollama/101-zero-to-hero/phase-1-first-steps/01-what-a-local-llm-is.md)
-- [ ] [02 Install and check Ollama on your OS](../tutorials/ollama/101-zero-to-hero/phase-1-first-steps/02-install-and-check.md)
-- [ ] [03 Pull and chat with a model in the terminal](../tutorials/ollama/101-zero-to-hero/phase-1-first-steps/03-pull-and-chat.md)
-- [ ] [04 Talking to the REST API with curl and PowerShell](../tutorials/ollama/101-zero-to-hero/phase-1-first-steps/04-rest-api.md)
-
-**Phase 2: building with Ollama**
-- [ ] [05 Python: a chat client with the standard library](../tutorials/ollama/101-zero-to-hero/phase-2-building-with-ollama/05-python-chat-client.md)
-- [ ] [06 Prompting basics: roles, examples and structured JSON](../tutorials/ollama/101-zero-to-hero/phase-2-building-with-ollama/06-prompting-basics.md)
-- [ ] [07 Embeddings and a tiny semantic search](../tutorials/ollama/101-zero-to-hero/phase-2-building-with-ollama/07-embeddings-search.md)
-- [ ] [08 Project: a command-line assistant with conversation memory](../tutorials/ollama/101-zero-to-hero/phase-2-building-with-ollama/08-conversation-assistant.md)
-
-Badge when all 8 are ticked: **Ollama 101 done**
-
-### Ollama 201 Hero to Super Hero (9 lessons)
-
-**Phase 1: customising**
-- [ ] [01 Modelfile in depth: parameters, system prompt and template](../tutorials/ollama/201-hero-to-super-hero/phase-1-customising/01-modelfile-in-depth.md)
-- [ ] [02 Choosing and comparing models: size, quantisation, context length](../tutorials/ollama/201-hero-to-super-hero/phase-1-customising/02-choosing-and-comparing-models.md)
-- [ ] [03 Structured output with JSON schema, and validating it anyway](../tutorials/ollama/201-hero-to-super-hero/phase-1-customising/03-structured-output-and-validation.md)
-
-**Phase 2: integrating**
-- [ ] [04 Calling Ollama from C#: HttpClient and streaming](../tutorials/ollama/201-hero-to-super-hero/phase-2-integrating/04-calling-ollama-from-csharp.md)
-- [ ] [05 Calling Ollama from TypeScript: fetch and streaming NDJSON](../tutorials/ollama/201-hero-to-super-hero/phase-2-integrating/05-calling-ollama-from-typescript.md)
-- [ ] [06 The OpenAI-compatible endpoint, and when to use it](../tutorials/ollama/201-hero-to-super-hero/phase-2-integrating/06-openai-compatible-endpoint.md)
-
-**Phase 3: embeddings**
-- [ ] [07 Embeddings in depth: similarity, normalisation and chunk size](../tutorials/ollama/201-hero-to-super-hero/phase-3-embeddings/07-embeddings-in-depth.md)
-- [ ] [08 Vector search with Postgres and pgvector](../tutorials/ollama/201-hero-to-super-hero/phase-3-embeddings/08-vector-search-with-pgvector.md)
-- [ ] [09 Project: a local semantic search CLI](../tutorials/ollama/201-hero-to-super-hero/phase-3-embeddings/09-project-semantic-search-cli.md)
-
-Badge when all 9 are ticked: **Ollama 201 done**
-
-### Ollama 301 Super Hero to Legendary (8 lessons)
-
-**Phase 1: RAG**
-- [ ] [01 RAG architecture: ingest, chunk, embed, retrieve, generate, and how each stage fails](../tutorials/ollama/301-super-hero-to-legendary/phase-1-rag/01-rag-architecture.md)
-- [ ] [02 Building the RAG pipeline with citations](../tutorials/ollama/301-super-hero-to-legendary/phase-1-rag/02-pipeline-with-citations.md)
-- [ ] [03 Evaluating RAG: golden questions, hit rate, MRR and answer checks](../tutorials/ollama/301-super-hero-to-legendary/phase-1-rag/03-evaluation.md)
-
-**Phase 2: agents and tools**
-- [ ] [04 Tool calling with Ollama: schemas, the loop, and safe tool design](../tutorials/ollama/301-super-hero-to-legendary/phase-2-agents-and-tools/04-tool-calling.md)
-- [ ] [05 Guardrails: prompt injection, output validation, privacy and logging policy](../tutorials/ollama/301-super-hero-to-legendary/phase-2-agents-and-tools/05-guardrails-and-privacy.md)
-
-**Phase 3: operating**
-- [ ] [06 Serving and scaling a local model service](../tutorials/ollama/301-super-hero-to-legendary/phase-3-operating/06-serving-and-scaling.md)
-- [ ] [07 Security and deployment: loopback, a reverse proxy with auth and rate limits](../tutorials/ollama/301-super-hero-to-legendary/phase-3-operating/07-security-and-deployment.md)
-- [ ] [08 Capstone: a RAG service over the Tasks and Teams docs](../tutorials/ollama/301-super-hero-to-legendary/phase-3-operating/08-capstone-rag-service.md)
-
-Badge when all 8 are ticked: **Ollama 301 done**
-
-## System architecture
-
-Track folder: [tutorials/architecture/](../tutorials/architecture/).
-
-### Architecture 101 Zero to Hero (10 lessons)
+### Design 101 Zero to Hero (19 lessons)
 
 **Phase 1: thinking in systems**
-- [ ] [01 What architecture is and why diagrams](../tutorials/architecture/101-zero-to-hero/phase-1-thinking-in-systems/01-what-architecture-is.md)
-- [ ] [02 Client, server and the request journey](../tutorials/architecture/101-zero-to-hero/phase-1-thinking-in-systems/02-client-server-request-journey.md)
-- [ ] [03 Layers and responsibilities](../tutorials/architecture/101-zero-to-hero/phase-1-thinking-in-systems/03-layers-and-responsibilities.md)
-- [ ] [04 Data and storage](../tutorials/architecture/101-zero-to-hero/phase-1-thinking-in-systems/04-data-and-storage.md)
+- [ ] [01 What architecture is and why diagrams](../tutorials/design/101-zero-to-hero/phase-1-thinking-in-systems/01-what-architecture-is.md)
+- [ ] [02 Client, server and the request journey](../tutorials/design/101-zero-to-hero/phase-1-thinking-in-systems/02-client-server-request-journey.md)
+- [ ] [03 Layers and responsibilities](../tutorials/design/101-zero-to-hero/phase-1-thinking-in-systems/03-layers-and-responsibilities.md)
+- [ ] [04 Data and storage](../tutorials/design/101-zero-to-hero/phase-1-thinking-in-systems/04-data-and-storage.md)
 
 **Phase 2: diagram toolkit**
-- [ ] [05 Mermaid in depth](../tutorials/architecture/101-zero-to-hero/phase-2-diagram-toolkit/05-mermaid-in-depth.md)
-- [ ] [06 The C4 model: context and containers](../tutorials/architecture/101-zero-to-hero/phase-2-diagram-toolkit/06-c4-context-and-containers.md)
-- [ ] [07 draw.io: editable diagrams](../tutorials/architecture/101-zero-to-hero/phase-2-diagram-toolkit/07-drawio-editable-diagrams.md)
+- [ ] [05 Mermaid in depth](../tutorials/design/101-zero-to-hero/phase-2-diagram-toolkit/05-mermaid-in-depth.md)
+- [ ] [06 The C4 model: context and containers](../tutorials/design/101-zero-to-hero/phase-2-diagram-toolkit/06-c4-context-and-containers.md)
+- [ ] [07 draw.io: editable diagrams](../tutorials/design/101-zero-to-hero/phase-2-diagram-toolkit/07-drawio-editable-diagrams.md)
 
-**Phase 3: documenting decisions**
-- [ ] [08 Architecture decision records](../tutorials/architecture/101-zero-to-hero/phase-3-documenting-decisions/08-architecture-decision-records.md)
-- [ ] [09 Quality attributes and trade-offs](../tutorials/architecture/101-zero-to-hero/phase-3-documenting-decisions/09-quality-attributes-and-trade-offs.md)
-- [ ] [10 Project: document a system end to end](../tutorials/architecture/101-zero-to-hero/phase-3-documenting-decisions/10-document-a-system.md)
+**Phase 3: SOLID**
+- [ ] [08 Why design matters](../tutorials/design/101-zero-to-hero/phase-3-solid/08-why-design-matters.md)
+- [ ] [09 Single Responsibility](../tutorials/design/101-zero-to-hero/phase-3-solid/09-single-responsibility.md)
+- [ ] [10 Open/Closed](../tutorials/design/101-zero-to-hero/phase-3-solid/10-open-closed.md)
+- [ ] [11 Liskov Substitution](../tutorials/design/101-zero-to-hero/phase-3-solid/11-liskov-substitution.md)
+- [ ] [12 Interface Segregation](../tutorials/design/101-zero-to-hero/phase-3-solid/12-interface-segregation.md)
+- [ ] [13 Dependency Inversion and injection by hand](../tutorials/design/101-zero-to-hero/phase-3-solid/13-dependency-inversion.md)
 
-Badge when all 10 are ticked: **Architecture 101 done**
+**Phase 4: everyday principles**
+- [ ] [14 DRY, KISS and YAGNI](../tutorials/design/101-zero-to-hero/phase-4-everyday-principles/14-dry-kiss-yagni.md)
+- [ ] [15 Composition over inheritance](../tutorials/design/101-zero-to-hero/phase-4-everyday-principles/15-composition-over-inheritance.md)
+- [ ] [16 Reading and drawing class diagrams, and a mixed review](../tutorials/design/101-zero-to-hero/phase-4-everyday-principles/16-class-diagrams-and-review.md)
 
-### Architecture 201 Hero to Super Hero (10 lessons)
+**Phase 5: documenting decisions**
+- [ ] [17 Architecture decision records](../tutorials/design/101-zero-to-hero/phase-5-documenting-decisions/17-architecture-decision-records.md)
+- [ ] [18 Quality attributes and trade-offs](../tutorials/design/101-zero-to-hero/phase-5-documenting-decisions/18-quality-attributes-and-trade-offs.md)
+- [ ] [19 Project: document a system end to end](../tutorials/design/101-zero-to-hero/phase-5-documenting-decisions/19-document-a-system.md)
 
-**Phase 1: diagram depth**
-- [ ] [01 Sequence diagrams for real flows](../tutorials/architecture/201-hero-to-super-hero/phase-1-diagram-depth/01-sequence-diagrams-real-flows.md)
-- [ ] [02 ER and data-flow diagrams](../tutorials/architecture/201-hero-to-super-hero/phase-1-diagram-depth/02-er-and-data-flow-diagrams.md)
-- [ ] [03 Deployment and network diagrams in draw.io](../tutorials/architecture/201-hero-to-super-hero/phase-1-diagram-depth/03-deployment-and-network-diagrams.md)
+Badge when all 19 are ticked: **Design 101 done**
 
-**Phase 2: design choices**
-- [ ] [04 REST, events or gRPC: when each](../tutorials/architecture/201-hero-to-super-hero/phase-2-design-choices/04-rest-events-grpc.md)
-- [ ] [05 Caching and CDNs](../tutorials/architecture/201-hero-to-super-hero/phase-2-design-choices/05-caching-and-cdns.md)
-- [ ] [06 Queues, streams and async work](../tutorials/architecture/201-hero-to-super-hero/phase-2-design-choices/06-queues-streams-async-work.md)
-- [ ] [07 Authentication and authorisation architecture](../tutorials/architecture/201-hero-to-super-hero/phase-2-design-choices/07-authn-authz-architecture.md)
+### Design 201 Hero to Super Hero (22 lessons)
 
-**Phase 3: documenting and reviewing**
-- [ ] [08 arc42 and architecture documentation as code](../tutorials/architecture/201-hero-to-super-hero/phase-3-documenting-and-reviewing/08-arc42-docs-as-code.md)
-- [ ] [09 Quality scenarios and risk analysis (ATAM-lite)](../tutorials/architecture/201-hero-to-super-hero/phase-3-documenting-and-reviewing/09-quality-scenarios-and-risks.md)
-- [ ] [10 Project: an architecture package for a system](../tutorials/architecture/201-hero-to-super-hero/phase-3-documenting-and-reviewing/10-project-architecture-package.md)
+**Phase 1: creational patterns**
+- [ ] [01 Factory Method and Abstract Factory](../tutorials/design/201-hero-to-super-hero/phase-1-creational/01-factory-method-and-abstract-factory.md)
+- [ ] [02 Builder and Prototype](../tutorials/design/201-hero-to-super-hero/phase-1-creational/02-builder-and-prototype.md)
+- [ ] [03 Singleton and why dependency injection is usually better](../tutorials/design/201-hero-to-super-hero/phase-1-creational/03-singleton-and-dependency-injection.md)
 
-Badge when all 10 are ticked: **Architecture 201 done**
+**Phase 2: structural patterns**
+- [ ] [04 Adapter and Facade](../tutorials/design/201-hero-to-super-hero/phase-2-structural/04-adapter-and-facade.md)
+- [ ] [05 Decorator and Proxy](../tutorials/design/201-hero-to-super-hero/phase-2-structural/05-decorator-and-proxy.md)
+- [ ] [06 Composite and Flyweight](../tutorials/design/201-hero-to-super-hero/phase-2-structural/06-composite-and-flyweight.md)
+- [ ] [07 Bridge](../tutorials/design/201-hero-to-super-hero/phase-2-structural/07-bridge.md)
 
-### Architecture 301 Super Hero to Legendary (9 lessons)
-
-**Phase 1: scale**
-- [ ] [01 Scaling from one server to millions](../tutorials/architecture/301-super-hero-to-legendary/phase-1-scale/01-scaling-to-millions.md)
-- [ ] [02 Consistency, availability and the CAP and PACELC trade-offs](../tutorials/architecture/301-super-hero-to-legendary/phase-1-scale/02-consistency-cap-pacelc.md)
-- [ ] [03 Event-driven architecture, outbox and saga at design level](../tutorials/architecture/301-super-hero-to-legendary/phase-1-scale/03-events-outbox-saga.md)
-
-**Phase 2: resilience and operations**
-- [ ] [04 Failure modes, timeouts, retries, bulkheads and graceful degradation](../tutorials/architecture/301-super-hero-to-legendary/phase-2-resilience-and-operations/04-failure-modes-resilience.md)
-- [ ] [05 Observability and SLOs: golden signals and error budgets](../tutorials/architecture/301-super-hero-to-legendary/phase-2-resilience-and-operations/05-observability-slos.md)
-- [ ] [06 Security architecture: zero trust, STRIDE, secrets and tenant isolation](../tutorials/architecture/301-super-hero-to-legendary/phase-2-resilience-and-operations/06-security-architecture.md)
-
-**Phase 3: evolution**
-- [ ] [07 Monolith, modular monolith and microservices: decision and migration](../tutorials/architecture/301-super-hero-to-legendary/phase-3-evolution/07-monolith-to-microservices.md)
-- [ ] [08 Cost, capacity and performance modelling](../tutorials/architecture/301-super-hero-to-legendary/phase-3-evolution/08-cost-capacity-performance.md)
-- [ ] [09 Capstone review: critique the platform and P07 designs](../tutorials/architecture/301-super-hero-to-legendary/phase-3-evolution/09-capstone-review.md)
-
-Badge when all 9 are ticked: **Architecture 301 done**
-
-## Design patterns and SOLID
-
-Track folder: [tutorials/patterns/](../tutorials/patterns/).
-
-### Patterns 101 Zero to Hero (9 lessons)
-
-**Phase 1: SOLID**
-- [ ] [01 Why design matters](../tutorials/patterns/101-zero-to-hero/phase-1-solid/01-why-design-matters.md)
-- [ ] [02 Single Responsibility](../tutorials/patterns/101-zero-to-hero/phase-1-solid/02-single-responsibility.md)
-- [ ] [03 Open/Closed](../tutorials/patterns/101-zero-to-hero/phase-1-solid/03-open-closed.md)
-- [ ] [04 Liskov Substitution](../tutorials/patterns/101-zero-to-hero/phase-1-solid/04-liskov-substitution.md)
-- [ ] [05 Interface Segregation](../tutorials/patterns/101-zero-to-hero/phase-1-solid/05-interface-segregation.md)
-- [ ] [06 Dependency Inversion and injection by hand](../tutorials/patterns/101-zero-to-hero/phase-1-solid/06-dependency-inversion.md)
-
-**Phase 2: everyday principles**
-- [ ] [07 DRY, KISS and YAGNI](../tutorials/patterns/101-zero-to-hero/phase-2-everyday-principles/07-dry-kiss-yagni.md)
-- [ ] [08 Composition over inheritance](../tutorials/patterns/101-zero-to-hero/phase-2-everyday-principles/08-composition-over-inheritance.md)
-- [ ] [09 Reading and drawing class diagrams, and a mixed review](../tutorials/patterns/101-zero-to-hero/phase-2-everyday-principles/09-class-diagrams-and-review.md)
-
-Badge when all 9 are ticked: **Patterns 101 done**
-
-### Patterns 201 Hero to Super Hero (12 lessons)
-
-**Phase 1: creational**
-- [ ] [01 Factory Method and Abstract Factory](../tutorials/patterns/201-hero-to-super-hero/phase-1-creational/01-factory-method-and-abstract-factory.md)
-- [ ] [02 Builder and Prototype](../tutorials/patterns/201-hero-to-super-hero/phase-1-creational/02-builder-and-prototype.md)
-- [ ] [03 Singleton and why dependency injection is usually better](../tutorials/patterns/201-hero-to-super-hero/phase-1-creational/03-singleton-and-dependency-injection.md)
-
-**Phase 2: structural**
-- [ ] [04 Adapter and Facade](../tutorials/patterns/201-hero-to-super-hero/phase-2-structural/04-adapter-and-facade.md)
-- [ ] [05 Decorator and Proxy](../tutorials/patterns/201-hero-to-super-hero/phase-2-structural/05-decorator-and-proxy.md)
-- [ ] [06 Composite and Flyweight](../tutorials/patterns/201-hero-to-super-hero/phase-2-structural/06-composite-and-flyweight.md)
-- [ ] [07 Bridge](../tutorials/patterns/201-hero-to-super-hero/phase-2-structural/07-bridge.md)
-
-**Phase 3: behavioral**
-- [ ] [08 Strategy and State](../tutorials/patterns/201-hero-to-super-hero/phase-3-behavioral/08-strategy-and-state.md)
-- [ ] [09 Observer and Mediator](../tutorials/patterns/201-hero-to-super-hero/phase-3-behavioral/09-observer-and-mediator.md)
-- [ ] [10 Command and Memento](../tutorials/patterns/201-hero-to-super-hero/phase-3-behavioral/10-command-and-memento.md)
-- [ ] [11 Iterator, Template Method, Visitor and Chain of Responsibility](../tutorials/patterns/201-hero-to-super-hero/phase-3-behavioral/11-iterator-template-method-visitor-chain.md)
+**Phase 3: behavioral patterns**
+- [ ] [08 Strategy and State](../tutorials/design/201-hero-to-super-hero/phase-3-behavioral/08-strategy-and-state.md)
+- [ ] [09 Observer and Mediator](../tutorials/design/201-hero-to-super-hero/phase-3-behavioral/09-observer-and-mediator.md)
+- [ ] [10 Command and Memento](../tutorials/design/201-hero-to-super-hero/phase-3-behavioral/10-command-and-memento.md)
+- [ ] [11 Iterator, Template Method, Visitor and Chain of Responsibility](../tutorials/design/201-hero-to-super-hero/phase-3-behavioral/11-iterator-template-method-visitor-chain.md)
 
 **Phase 4: choosing patterns**
-- [ ] [12 Choosing, combining and refactoring toward patterns](../tutorials/patterns/201-hero-to-super-hero/phase-4-choosing-patterns/12-choosing-combining-refactoring.md)
+- [ ] [12 Choosing, combining and refactoring toward patterns](../tutorials/design/201-hero-to-super-hero/phase-4-choosing-patterns/12-choosing-combining-refactoring.md)
 
-Badge when all 12 are ticked: **Patterns 201 done**
+**Phase 5: diagram depth**
+- [ ] [13 Sequence diagrams for real flows](../tutorials/design/201-hero-to-super-hero/phase-5-diagram-depth/13-sequence-diagrams-real-flows.md)
+- [ ] [14 ER and data-flow diagrams](../tutorials/design/201-hero-to-super-hero/phase-5-diagram-depth/14-er-and-data-flow-diagrams.md)
+- [ ] [15 Deployment and network diagrams in draw.io](../tutorials/design/201-hero-to-super-hero/phase-5-diagram-depth/15-deployment-and-network-diagrams.md)
 
-### Patterns 301 Super Hero to Legendary (10 lessons)
+**Phase 6: design choices**
+- [ ] [16 REST, events or gRPC: when each](../tutorials/design/201-hero-to-super-hero/phase-6-design-choices/16-rest-events-grpc.md)
+- [ ] [17 Caching and CDNs](../tutorials/design/201-hero-to-super-hero/phase-6-design-choices/17-caching-and-cdns.md)
+- [ ] [18 Queues, streams and async work](../tutorials/design/201-hero-to-super-hero/phase-6-design-choices/18-queues-streams-async-work.md)
+- [ ] [19 Authentication and authorisation architecture](../tutorials/design/201-hero-to-super-hero/phase-6-design-choices/19-authn-authz-architecture.md)
+
+**Phase 7: documenting and reviewing**
+- [ ] [20 arc42 and architecture documentation as code](../tutorials/design/201-hero-to-super-hero/phase-7-documenting-and-reviewing/20-arc42-docs-as-code.md)
+- [ ] [21 Quality scenarios and risk analysis (ATAM-lite)](../tutorials/design/201-hero-to-super-hero/phase-7-documenting-and-reviewing/21-quality-scenarios-and-risks.md)
+- [ ] [22 Project: an architecture package for a system](../tutorials/design/201-hero-to-super-hero/phase-7-documenting-and-reviewing/22-project-architecture-package.md)
+
+Badge when all 22 are ticked: **Design 201 done**
+
+### Design 301 Super Hero to Legendary (19 lessons)
 
 **Phase 1: application patterns**
-- [ ] [01 Dependency injection containers and composition roots](../tutorials/patterns/301-super-hero-to-legendary/phase-1-application-patterns/01-di-containers-and-composition-roots.md)
-- [ ] [02 Repository and Unit of Work (and when an ORM already is one)](../tutorials/patterns/301-super-hero-to-legendary/phase-1-application-patterns/02-repository-and-unit-of-work.md)
-- [ ] [03 Specification and Query Object](../tutorials/patterns/301-super-hero-to-legendary/phase-1-application-patterns/03-specification-and-query-object.md)
-- [ ] [04 CQRS and the mediator in practice](../tutorials/patterns/301-super-hero-to-legendary/phase-1-application-patterns/04-cqrs-and-the-mediator.md)
-- [ ] [05 Domain events, outbox and saga (orchestration vs choreography)](../tutorials/patterns/301-super-hero-to-legendary/phase-1-application-patterns/05-domain-events-outbox-and-saga.md)
+- [ ] [01 Dependency injection containers and composition roots](../tutorials/design/301-super-hero-to-legendary/phase-1-application-patterns/01-di-containers-and-composition-roots.md)
+- [ ] [02 Repository and Unit of Work (and when an ORM already is one)](../tutorials/design/301-super-hero-to-legendary/phase-1-application-patterns/02-repository-and-unit-of-work.md)
+- [ ] [03 Specification and Query Object](../tutorials/design/301-super-hero-to-legendary/phase-1-application-patterns/03-specification-and-query-object.md)
+- [ ] [04 CQRS and the mediator in practice](../tutorials/design/301-super-hero-to-legendary/phase-1-application-patterns/04-cqrs-and-the-mediator.md)
+- [ ] [05 Domain events, outbox and saga (orchestration vs choreography)](../tutorials/design/301-super-hero-to-legendary/phase-1-application-patterns/05-domain-events-outbox-and-saga.md)
 
 **Phase 2: smells and refactoring**
-- [ ] [06 Code smells catalog (bloaters, couplers, change preventers, dispensables)](../tutorials/patterns/301-super-hero-to-legendary/phase-2-smells-and-refactoring/06-code-smells-catalog.md)
-- [ ] [07 Refactoring moves with tests as a safety net](../tutorials/patterns/301-super-hero-to-legendary/phase-2-smells-and-refactoring/07-refactoring-moves-with-tests.md)
-- [ ] [08 Anti-patterns with before and after](../tutorials/patterns/301-super-hero-to-legendary/phase-2-smells-and-refactoring/08-anti-patterns-before-and-after.md)
+- [ ] [06 Code smells catalog (bloaters, couplers, change preventers, dispensables)](../tutorials/design/301-super-hero-to-legendary/phase-2-smells-and-refactoring/06-code-smells-catalog.md)
+- [ ] [07 Refactoring moves with tests as a safety net](../tutorials/design/301-super-hero-to-legendary/phase-2-smells-and-refactoring/07-refactoring-moves-with-tests.md)
+- [ ] [08 Anti-patterns with before and after](../tutorials/design/301-super-hero-to-legendary/phase-2-smells-and-refactoring/08-anti-patterns-before-and-after.md)
 
 **Phase 3: judgement**
-- [ ] [09 Choosing patterns: a decision framework and one realistic service](../tutorials/patterns/301-super-hero-to-legendary/phase-3-judgement/09-choosing-patterns-in-one-service.md)
-- [ ] [10 Architecture-level patterns and a design review](../tutorials/patterns/301-super-hero-to-legendary/phase-3-judgement/10-architecture-level-patterns-and-design-review.md)
+- [ ] [09 Choosing patterns: a decision framework and one realistic service](../tutorials/design/301-super-hero-to-legendary/phase-3-judgement/09-choosing-patterns-in-one-service.md)
+- [ ] [10 Architecture-level patterns and a design review](../tutorials/design/301-super-hero-to-legendary/phase-3-judgement/10-architecture-level-patterns-and-design-review.md)
 
-Badge when all 10 are ticked: **Patterns 301 done**
+**Phase 4: scale**
+- [ ] [11 Scaling from one server to millions](../tutorials/design/301-super-hero-to-legendary/phase-4-scale/11-scaling-to-millions.md)
+- [ ] [12 Consistency, availability and the CAP and PACELC trade-offs](../tutorials/design/301-super-hero-to-legendary/phase-4-scale/12-consistency-cap-pacelc.md)
+- [ ] [13 Event-driven architecture, outbox and saga at design level](../tutorials/design/301-super-hero-to-legendary/phase-4-scale/13-events-outbox-saga.md)
+
+**Phase 5: resilience and operations**
+- [ ] [14 Failure modes, timeouts, retries, bulkheads and graceful degradation](../tutorials/design/301-super-hero-to-legendary/phase-5-resilience-and-operations/14-failure-modes-resilience.md)
+- [ ] [15 Observability and SLOs: golden signals and error budgets](../tutorials/design/301-super-hero-to-legendary/phase-5-resilience-and-operations/15-observability-slos.md)
+- [ ] [16 Security architecture: zero trust, STRIDE, secrets and tenant isolation](../tutorials/design/301-super-hero-to-legendary/phase-5-resilience-and-operations/16-security-architecture.md)
+
+**Phase 6: evolution**
+- [ ] [17 Monolith, modular monolith and microservices: decision and migration](../tutorials/design/301-super-hero-to-legendary/phase-6-evolution/17-monolith-to-microservices.md)
+- [ ] [18 Cost, capacity and performance modelling](../tutorials/design/301-super-hero-to-legendary/phase-6-evolution/18-cost-capacity-performance.md)
+- [ ] [19 Capstone review: critique the platform and P07 designs](../tutorials/design/301-super-hero-to-legendary/phase-6-evolution/19-capstone-review.md)
+
+Badge when all 19 are ticked: **Design 301 done**
 
 ## Authentik
 
-Identity with Authentik is a one-lesson track plus a [guide](../tutorials/authentik/GUIDE.md) and a capstone:
+Identity with Authentik is a one-lesson track plus a [guide](../tutorials/authentik/GUIDE.md):
 
 ### Authentik 101 Zero to Hero
 
@@ -1030,41 +932,9 @@ Identity with Authentik is a one-lesson track plus a [guide](../tutorials/authen
 
 Badge when every Authentik 101 lesson in its folder is ticked: **Authentik 101 done**
 
-## Supabase
-
-The Supabase track has 101 and 201 only (no 301 by decision). Lessons are drafts (not run).
-
-### Supabase 101 Zero to Hero
-
-- [ ] [01 What is Supabase, and your first project](../tutorials/supabase/101-zero-to-hero/phase-1-first-project/01-what-is-supabase-and-your-first-project.md)
-- [ ] [02 Tables and the SQL editor](../tutorials/supabase/101-zero-to-hero/phase-1-first-project/02-tables-and-the-sql-editor.md)
-- [ ] [03 Querying with the Data API](../tutorials/supabase/101-zero-to-hero/phase-1-first-project/03-querying-with-the-data-api.md)
-- [ ] [04 Auth: sign up and sign in](../tutorials/supabase/101-zero-to-hero/phase-2-auth-and-security/04-auth-sign-up-and-sign-in.md)
-- [ ] [05 Row Level Security basics](../tutorials/supabase/101-zero-to-hero/phase-2-auth-and-security/05-row-level-security-basics.md)
-- [ ] [06 Storage buckets and policies](../tutorials/supabase/101-zero-to-hero/phase-2-auth-and-security/06-storage-buckets-and-policies.md)
-- [ ] [07 Realtime basics](../tutorials/supabase/101-zero-to-hero/phase-3-realtime-and-app/07-realtime-basics.md)
-- [ ] [08 Project: a task app](../tutorials/supabase/101-zero-to-hero/phase-3-realtime-and-app/08-project-a-task-app.md)
-
-Badge when all are ticked: **Supabase 101 done**
-
-### Supabase 201 Hero to Super Hero
-
-- [ ] [01 Local development with the CLI](../tutorials/supabase/201-hero-to-super-hero/phase-1-local-development-and-migrations/01-local-development-with-the-cli.md)
-- [ ] [02 Migrations and environments](../tutorials/supabase/201-hero-to-super-hero/phase-1-local-development-and-migrations/02-migrations-and-environments.md)
-- [ ] [03 Database functions, triggers and RPC](../tutorials/supabase/201-hero-to-super-hero/phase-1-local-development-and-migrations/03-database-functions-triggers-and-rpc.md)
-- [ ] [04 RLS design patterns and performance](../tutorials/supabase/201-hero-to-super-hero/phase-2-rls-and-auth/04-rls-design-patterns-and-performance.md)
-- [ ] [05 Testing RLS with pgTAP](../tutorials/supabase/201-hero-to-super-hero/phase-2-rls-and-auth/05-testing-rls-with-pgtap.md)
-- [ ] [06 Auth deep dive: JWT claims and hooks](../tutorials/supabase/201-hero-to-super-hero/phase-2-rls-and-auth/06-auth-deep-dive-jwt-claims-and-hooks.md)
-- [ ] [07 Edge Functions](../tutorials/supabase/201-hero-to-super-hero/phase-3-functions-realtime-and-ship/07-edge-functions.md)
-- [ ] [08 Realtime: Presence and Broadcast](../tutorials/supabase/201-hero-to-super-hero/phase-3-functions-realtime-and-ship/08-realtime-presence-and-broadcast.md)
-- [ ] [09 Security and performance checklist](../tutorials/supabase/201-hero-to-super-hero/phase-3-functions-realtime-and-ship/09-security-and-performance-checklist.md)
-- [ ] [10 Project: multi-tenant task board](../tutorials/supabase/201-hero-to-super-hero/phase-3-functions-realtime-and-ship/10-project-multi-tenant-task-board.md)
-
-Badge when all are ticked: **Supabase 201 done**
-
 ## Tracks not written yet
 
-The Flutter, Kotlin and C 301 levels are still to come. Client-framework unit-test lessons are deliberately not written. Check [CONTEXT.md](../CONTEXT.md) for the live state.
+The Flutter and C 301 levels are still to come (a Kotlin 301 is not planned). Client-framework unit-test lessons are deliberately not written. Check [CONTEXT.md](../CONTEXT.md) for the live state.
 
 ## Capstones
 
@@ -1087,19 +957,6 @@ Overview: [capstones/platform/README.md](../capstones/platform/README.md), desig
 - [ ] [Chapter 04 The conformance script](../capstones/platform/tutorials/phase-4-conformance/04-conformance-script.md)
 
 Badge when all 8 are ticked: **Platform capstone done**
-
-### Platform-Authentik (the Authentik twin of the identity chapter)
-
-Overview: [capstones/platform-authentik/README.md](../capstones/platform-authentik/README.md), design: [TDD](../capstones/platform-authentik/TDD.md).
-
-- [ ] [Chapter 01 The Authentik stack](../capstones/platform-authentik/tutorials/phase-1-stack/01-authentik-stack.md)
-- [ ] [Chapter 02 Blueprint as code](../capstones/platform-authentik/tutorials/phase-2-blueprint/02-blueprint-as-code.md)
-- [ ] [Chapter 03 Backend switch and conformance](../capstones/platform-authentik/tutorials/phase-3-backend-switch/03-backend-switch.md)
-- [ ] [Chapter 04 Web clients switch](../capstones/platform-authentik/tutorials/phase-4-web-switch/04-web-clients-switch.md)
-- [ ] [Chapter 05 Mobile and desktop switch](../capstones/platform-authentik/tutorials/phase-5-mobile-desktop/05-mobile-desktop-switch.md)
-- [ ] [Chapter 06 Hardening and migration](../capstones/platform-authentik/tutorials/phase-6-production/06-hardening-and-migration.md)
-
-Badge when all 6 are ticked: **Platform-Authentik capstone done**
 
 ### Backend: Python (FastAPI)
 
@@ -1186,18 +1043,6 @@ Overview: [capstones/mobile-flutter/README.md](../capstones/mobile-flutter/READM
 - [ ] [05 Build, run and ship](../capstones/mobile-flutter/tutorials/phase-5-ship/05-build-run-ship.md)
 
 Badge when all 5 are ticked: **Mobile Flutter capstone done**
-
-### Mobile client: Kotlin and Jetpack Compose
-
-Overview: [capstones/mobile-kotlin/README.md](../capstones/mobile-kotlin/README.md), design: [TDD](../capstones/mobile-kotlin/TDD.md).
-
-- [ ] [01 Setup](../capstones/mobile-kotlin/tutorials/phase-1-setup/01-setup.md)
-- [ ] [02 Auth](../capstones/mobile-kotlin/tutorials/phase-2-auth/02-auth.md)
-- [ ] [03 Screens](../capstones/mobile-kotlin/tutorials/phase-3-screens/03-screens.md)
-- [ ] [04 Offline](../capstones/mobile-kotlin/tutorials/phase-4-offline/04-offline.md)
-- [ ] [05 Build, run and ship](../capstones/mobile-kotlin/tutorials/phase-5-ship/05-build-run-ship.md)
-
-Badge when all 5 are ticked: **Mobile Kotlin capstone done**
 
 ### Desktop client: C (SDL3, Nuklear, libcurl)
 
@@ -1310,23 +1155,15 @@ Databases 201 done
 Databases 301 done
 Angular 101 done
 Angular 201 done
-Angular 301 done
 React 101 done
 React 201 done
-React 301 done
 Flutter 101 done
 Flutter 201 done
 Kotlin 101 done
 Kotlin 201 done
-Ollama 101 done
-Ollama 201 done
-Ollama 301 done
-Architecture 101 done
-Architecture 201 done
-Architecture 301 done
-Patterns 101 done
-Patterns 201 done
-Patterns 301 done
+Design 101 done
+Design 201 done
+Design 301 done
 Authentik 101 done
 ```
 

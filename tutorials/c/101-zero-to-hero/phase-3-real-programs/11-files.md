@@ -8,14 +8,13 @@ title: "Files"
 time: 50 min
 prerequisites: [101.1.02, 101.2.06, 101.2.07]
 versions: { c_standard: "C17", gcc: "any recent version (11 or newer)" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, gcc 16.2.0, CMake 4.3.1
 source: source/c/101-zero-to-hero/phase-3-real-programs/11-files/
 assets: []
 ---
 
 # 11. Files
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -37,16 +36,30 @@ A program that writes a small shopping list to `shopping.txt`, appends a line, r
 ## Before you start
 - Finish lessons 02, 06 and 07 (input, strings, pointers).
 - Time: 50 minutes.
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
-  course repository https://github.com/Uee03/Code101 under `source/c/101-zero-to-hero/phase-3-real-programs/11-files/` (on that page choose **Code, Download ZIP**, or run
-  `git clone https://github.com/Uee03/Code101.git`).
-- [How every lesson works](../../README.md#how-every-lesson-works) and [build and run](../../README.md#build-and-run) have the commands.
-- Working folder: `lesson11`. Recovery: PowerShell `Set-Location "$HOME/code101/c/lesson11"`; macOS/Linux `cd "$HOME/code101/c/lesson11"`.
+- Tools: the C compiler from [lesson 01, Step 2](../phase-1-foundations/01-hello-c.md#step-2-install-a-c-compiler-and-cmake). Check: `gcc --version` prints a version line (Microsoft route: `cl` in Developer PowerShell for VS prints a banner). Type all commands in Windows PowerShell (Windows route A), Developer PowerShell for VS (route B), or Terminal (macOS/Linux).
+- Working folder: `lesson11` in `$HOME/code101/c`, created in Step 1.
+- Source pack (optional): `source/c/101-zero-to-hero/phase-3-real-programs/11-files/`; see [Get the optional source](../../README.md#get-the-optional-source). Every file is shown in full in this lesson.
 
 ## Steps
 
 ### Step 1. Create the working folder
-Repeat the [working-folder steps](../../README.md#working-folder) with the folder name `lesson11`. Open only `lesson11` in your editor and open a terminal there. The program creates its file in the **current folder** of the terminal, so be in `lesson11` when you run it.
+Windows PowerShell (Developer PowerShell on route B):
+
+**File: terminal (not a saved file)**
+```powershell
+New-Item -ItemType Directory -Force -Path "$HOME/code101/c/lesson11" | Out-Null
+Set-Location "$HOME/code101/c/lesson11"
+```
+
+macOS/Linux:
+
+**File: terminal (not a saved file)**
+```bash
+mkdir -p "$HOME/code101/c/lesson11"
+cd "$HOME/code101/c/lesson11"
+```
+
+Nothing is printed. Check with `Get-Location` (PowerShell) or `pwd` (macOS/Linux): the path ends in `lesson11`. Open only `lesson11` in your editor (**File > Open Folder**). To come back to this folder later, run the same `Set-Location` or `cd` line. The program creates its file in the **current folder** of the terminal, so be in `lesson11` when you run it.
 
 ### Step 2. The file tools
 `FILE *` is a pointer to a **file handle**, the connection between your program and a file. All come from `<stdio.h>`:
@@ -131,14 +144,23 @@ int main(void) {
 Save it. **Predict first:** how many lines does the file hold at the end, and what is the total cost?
 
 ## Run it
-Build in `lesson11` (gcc/clang; Microsoft `cl`: see the README table) and run `./app` (macOS/Linux) or `.\app` (Windows).
+Build in `lesson11`. gcc or clang (Windows route A in PowerShell, macOS, Linux):
 
 **File: terminal (not a saved file)**
 ```text
 gcc -std=c17 -Wall -Wextra -o app main.c
 ```
 
-Expected output (not yet run):
+Microsoft route B (Developer PowerShell for VS):
+
+**File: terminal (not a saved file)**
+```text
+cl /nologo /std:c17 /W4 /D_CRT_SECURE_NO_WARNINGS /Fe:app.exe main.c
+```
+
+Run with `./app` (macOS/Linux) or `.\app` (Windows PowerShell).
+
+Expected output (typical):
 
 ```text
 milk: 2 x 1.20
@@ -149,7 +171,7 @@ Total: 7.30
 Could not open does-not-exist.txt (as expected)
 ```
 
-Open the new file `shopping.txt` in your editor: it holds the three lines exactly as written. Run the program again: the file is rewritten from scratch (mode `"w"` empties it) and the output is identical.
+Open the new file `shopping.txt` in your editor (it is in `lesson11`; in VS Code it appears in the Explorer list): it holds the three lines exactly as written. Run the program again: the file is rewritten from scratch (mode `"w"` empties it) and the output is identical.
 
 ## How it works
 1. The first `fopen(path, "w")` creates `shopping.txt`; two `fprintf` calls write two lines; `fclose` ends the writing.
@@ -161,7 +183,7 @@ Open the new file `shopping.txt` in your editor: it holds the three lines exactl
 7. A second way to read numbers is `fscanf(file, "%d", &value)`, which works like `scanf` on a file and returns 1 each time it reads a number and something else at the end. The exercise uses it.
 
 ## Try it
-**Guided.** In `try11` (see [exercise folders](../../README.md#exercise-folders)) the program writes `scores.txt` for you. Read the numbers back with `fscanf` and print the highest.
+**Guided.** In `try11`, a new folder next to `lesson11` (see [exercise folders](../../README.md#exercise-folders); create it with the commands of Step 1 using `try11`), the program writes `scores.txt` for you. Read the numbers back with `fscanf` and print the highest. Build and run with the two commands of **Run it** (use `main.c` and `app`) from inside `try11`.
 
 **File: `main.c` (starter)**
 ```c

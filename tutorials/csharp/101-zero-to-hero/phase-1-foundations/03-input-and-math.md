@@ -22,23 +22,36 @@ A waiter asks for the bill and how many people are sharing before reaching for a
 A tip calculator with a bill split and an experiment showing that parsing can fail. This beginner calculator uses double for arithmetic practice; lesson 12 uses decimal for stored money.
 
 ## Before you start
-- Complete lessons 01 through 02; use the .NET SDK and editor installed in lesson 01.
-- Tools: SDK **11.0.100** (or later 11.0.1xx patch), **net11.0**, and the editor from [lesson 01](01-hello-csharp.md). Windows execution verified; macOS/Linux routes are documentation-based.
-- Time: 35-40 min, including typing, running and the exercise.
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
-  course repository https://github.com/Uee03/Code101 under `source/csharp/101-zero-to-hero/phase-1-foundations/03-input-and-math/` (on that page choose **Code, Download ZIP**, or run
-  `git clone https://github.com/Uee03/Code101.git`).
-- Type the Steps in your own folder; the optional repository is only for comparison. Keep exercises separate.
+- Prerequisite: lessons 01 and 02 ([lesson 01](01-hello-csharp.md) installs everything and creates `~/code101/csharp/lesson01`, whose `global.json` and `Lesson.csproj` you copy below).
+- Tools: .NET SDK **11.0.100** (or a later 11.0.1xx patch) and VS Code, from lesson 01. Check: run `dotnet --version`; it prints `11.0.100` or a later `11.0.1xx`. Windows execution was verified; macOS and Linux follow the official documentation.
+- Time: 35-40 min, including typing, running and the exercise. Work folder: `~/code101/csharp/lesson03` (created in Step 1).
+- Optional comparison copy: `csharp/101-zero-to-hero/phase-1-foundations/03-input-and-math/` in `packs/csharp.zip`, or `source/csharp/101-zero-to-hero/phase-1-foundations/03-input-and-math/` in https://github.com/Uee03/Code101. Type the Steps in your own folder.
 
 ## Steps
-### Step 1. Make your lesson folder
-Repeat [lesson 01, Step 5](01-hello-csharp.md#step-5-make-your-lesson-folder), changing **only** `lesson01` to `lesson03` in both folder commands for your OS. Run them from any terminal folder. Expected result: no printed text; current folder is `~/code101/csharp/lesson03`. For the per-user Linux install, repeat lesson 01's two export lines in each new terminal.
+### Step 1. Make your lesson folder and copy the project files
+Run one of these from any folder. They create `~/code101/csharp/lesson03` and copy the two project files from lesson 01 (`global.json` pins the SDK, `Lesson.csproj` holds the build settings; both are explained in lesson 01, Steps 6-8).
 
-### Step 2. Open the folder and copy the SDK pin
-In VS Code choose **File > Open Folder** and open `~/code101/csharp/lesson03`. Trust only your own folder. In your file manager open your `~/code101/csharp/lesson01`, select **only** `global.json` and `Lesson.csproj`, and copy (Ctrl+C on Windows/Linux, Command+C on macOS). Open `lesson03` beside it and paste (Ctrl+V / Command+V). Do not copy Program.cs, bin or obj.
+**Folder: any (Windows PowerShell)**
+```powershell
+New-Item -ItemType Directory -Force "$HOME/code101/csharp/lesson03" | Out-Null
+Set-Location "$HOME/code101/csharp/lesson03"
+Copy-Item "$HOME/code101/csharp/lesson01/global.json", "$HOME/code101/csharp/lesson01/Lesson.csproj" .
+Get-ChildItem
+```
+**Folder: any (macOS/Linux Bash)**
+```bash
+mkdir -p "$HOME/code101/csharp/lesson03"
+cd "$HOME/code101/csharp/lesson03"
+cp "$HOME/code101/csharp/lesson01/global.json" "$HOME/code101/csharp/lesson01/Lesson.csproj" .
+ls
+```
+You see exactly two files: `global.json` and `Lesson.csproj`. If the copy reports that a file does not exist, finish lesson 01 first. Do not copy `Program.cs`, `bin` or `obj`.
+
+### Step 2. Open the folder in VS Code
+Choose **File > Open Folder**, select `~/code101/csharp/lesson03` and click **Select Folder** / **Open**. If VS Code asks whether you trust the authors, trust this folder you created yourself. **Terminal > New Terminal** opens a terminal that starts in this folder.
 
 ### Step 3. Keep the identical project settings
-Both copied files are **identical** to lesson 01, Steps 6-8: no SDK, target-framework or other setting changes. No `dotnet new` command is needed. The differences in this lesson are its folder name (`lesson03`) and the C# files shown below. Save edits with Ctrl+S / Command+S; a dot on the tab means unsaved changes.
+The two copied files are identical to lesson 01: no SDK, target-framework or other setting changes, and no `dotnet new` command. Only the folder name (`lesson03`) and the C# files below differ. Save every file with Ctrl+S (Windows/Linux) or Command+S (macOS); a dot on the tab means unsaved changes.
 
 ### Step 4. Plan the instructions
 We read people, bill and tip percent on separate lines. Enter 2, 80 and 15 with Enter after each. Later enter no at the optional coupon prompt.
@@ -77,7 +90,7 @@ Console.WriteLine($"Coupon parsed: {parsed}; value: {coupon}");
 ```
 
 ## Run it
-Use the external terminal from Step 1, or VS Code **Terminal > New Terminal**. Check the current folder is `~/code101/csharp/lesson03` (or `source/csharp/101-zero-to-hero/phase-1-foundations/03-input-and-math/code` inside the optional repository copy). If you are lost, recover with Set-Location on Windows or cd on macOS/Linux:
+Use any terminal (open a new one if you closed it) or VS Code **Terminal > New Terminal**. Check the current folder is `~/code101/csharp/lesson03` (or `source/csharp/101-zero-to-hero/phase-1-foundations/03-input-and-math/code` inside the optional repository copy). If you are lost, recover with Set-Location on Windows or cd on macOS/Linux:
 
 **Folder: `any folder` (terminal)**
 ```powershell
@@ -131,9 +144,23 @@ Coupon parsed: False; value: 0
 ## Try it
 Build a simpler bill splitter: read a bill, read a positive whole-number people count, then print Share with F2. Use 90 and 3. Leave the two reads in place. A zero people count is outside this exercise: it prints `Share: Infinity`, not a useful share or an exception. Lesson 04 gives you the decisions needed to reject it.
 
-1. With the optional repository: open `source/csharp/101-zero-to-hero/phase-1-foundations/03-input-and-math/exercise`. In your file manager **copy the `starter` folder into `~/code101/csharp` and rename the copy `exercise03`**. Do not copy starter *into* an existing exercise03 folder; preserve any previous exercise elsewhere first. Do not open solution yet.
-2. Without the repository: repeat [lesson 01, Step 5](01-hello-csharp.md#step-5-make-your-lesson-folder), replacing `lesson01` with `exercise03` in both OS-specific commands. Copy **only** `global.json` and `Lesson.csproj` from your lesson01 folder into exercise03; they are identical. Create the starter C# files shown below there.
-3. In VS Code choose **File > Open Folder**, open `~/code101/csharp/exercise03`, and save the files. Make changes only in this exercise folder, not in the main lesson folder.
+1. Create the exercise folder and copy the two project files into it (prints only the final listing: `global.json` and `Lesson.csproj`).
+
+**Folder: any (Windows PowerShell)**
+```powershell
+New-Item -ItemType Directory -Force "$HOME/code101/csharp/exercise03" | Out-Null
+Set-Location "$HOME/code101/csharp/exercise03"
+Copy-Item "$HOME/code101/csharp/lesson01/global.json", "$HOME/code101/csharp/lesson01/Lesson.csproj" .
+Get-ChildItem
+```
+**Folder: any (macOS/Linux Bash)**
+```bash
+mkdir -p "$HOME/code101/csharp/exercise03"
+cd "$HOME/code101/csharp/exercise03"
+cp "$HOME/code101/csharp/lesson01/global.json" "$HOME/code101/csharp/lesson01/Lesson.csproj" .
+ls
+```
+2. In VS Code choose **File > Open Folder**, select `~/code101/csharp/exercise03`, create the file shown below and save it. Work only in this folder, not in `lesson03`. (The same starter is in the optional comparison copy under `exercise/starter/`.)
 
 **File: `~/code101/csharp/exercise03/Program.cs` (starter)**
 ```csharp
@@ -148,7 +175,7 @@ int people = int.Parse(Console.ReadLine() ?? "");
 Console.WriteLine("Share: TODO");
 ```
 
-4. In your terminal first enter the exercise folder: PowerShell `Set-Location "$HOME/code101/csharp/exercise03"`; macOS/Linux `cd "$HOME/code101/csharp/exercise03"`. Then run (all operating systems):
+3. In the terminal enter the exercise folder: PowerShell `Set-Location "$HOME/code101/csharp/exercise03"`; macOS/Linux `cd "$HOME/code101/csharp/exercise03"`. Then run (all operating systems):
 
 **Folder: `~/code101/csharp/exercise03` (terminal)**
 ```powershell

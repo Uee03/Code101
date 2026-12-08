@@ -6,7 +6,7 @@ phase_name: observability-and-operations
 lesson: 07
 title: "Observability, contract tests, conformance and operating it"
 time: 120 min
-prerequisites: [capstone-backend-microservices-06, csharp-301-08, csharp-301-09, architecture-301-05, architecture-301-07, docker-301-07]
+prerequisites: [capstone-backend-microservices-06, csharp-301-08, csharp-301-09, design-301-15, design-301-17, docker-301-07]
 versions: { dotnet_sdk: "11.0.100", opentelemetry: "1.21.0", otel_collector: "0.166.0", jaeger: "2.23.0", prometheus: "3.16.0", xunit: "2.9.3" }
 verified: not yet run
 source: capstones/backend-microservices/source/phase-7-observability-and-operations/07-observability-and-operations/
@@ -40,17 +40,12 @@ A monolith that misbehaves has one log and one stack trace. Four processes, a br
 - Two scripts: `scripts/observe.py` (ask Jaeger and Prometheus) and `scripts/footprint.py` (measure the stack on your machine).
 - A runbook and a measurement plan.
 
-```mermaid
-flowchart LR
-    GW["gateway"] -->|"OTLP gRPC :4317"| C["otel-collector"]
-    TE["teams-service"] -->|OTLP| C
-    TA["tasks-service"] -->|OTLP| C
-    NO["notifications-service"] -->|OTLP| C
-    C -->|"traces, OTLP"| J["Jaeger<br/>UI 127.0.0.1:16686"]
-    C -->|"metrics, scraped on :8889"| P["Prometheus<br/>UI 127.0.0.1:9090"]
-    S["scripts/observe.py"] -.-> J
-    S -.-> P
-```
+**Diagram 7: telemetry flow.** Open [../../diagrams/07-telemetry-flow.drawio](../../diagrams/07-telemetry-flow.drawio) (VS Code extension "Draw.io Integration", id `hediet.vscode-drawio`, or drag the file onto https://app.diagrams.net).
+
+How to read it:
+- Left: the four processes (`gateway`, `teams-service`, `tasks-service`, `notifications-service`). Each arrow labelled "OTLP" is an export to `otel-collector` on port 4317, inside the Compose network.
+- Middle: the collector (dashed yellow: it exists only with the profile `observability`). It sends traces to `jaeger` (UI on `127.0.0.1:16686`) and offers metrics on port 8889, which `prometheus` (UI on `127.0.0.1:9090`) scrapes.
+- Right: `scripts/observe.py` (grey dashed, on your computer) asks Jaeger and Prometheus questions through their HTTP APIs.
 
 What each signal answers:
 
@@ -64,11 +59,11 @@ What each signal answers:
 Conformance: expected `18 passed, 0 failed` (not yet run), with the telemetry switched on.
 
 ## Before you start
-- Chapter 6 finished (or unzip `backend-microservices-phase-7-observability-and-operations.zip`); Docker; Python 3.10+; the .NET SDK 11 (for the contract tests, which run on your machine and not in a container). Host ports 8000, 8180, 5432, 15672, 16686 and 9090 free.
-- Time: 120 minutes; break after Step 5.
-- Source pack (optional): every file that changes in this chapter is shown in full, so you can follow without it. The finished code, the exercise starter and the solution are in the
-  course repository https://github.com/Uee03/Code101 under `capstones/backend-microservices/source/phase-7-observability-and-operations/07-observability-and-operations/` (on that page choose **Code, Download ZIP**, or run
-  `git clone https://github.com/Uee03/Code101.git`).
+- **Chapter 6 finished** in the folder `microservices` (or start here from `phase-6-saga-and-resilience/06-saga-and-resilience/code` in the clone `code101/Code101/capstones/backend-microservices/source/` or in `packs/backend-microservices.zip`; copy it to `code101/microservices` first).
+- **Tools** (README, [section 2](../../README.md#2-what-to-install)): Docker Desktop running (`docker version`), Python 3.10 or newer (`python --version`; `python3` on macOS and Linux) for the scripts, and the **.NET SDK 11.0.100 or newer 11.0.x** (`dotnet --version`) for the contract tests, which run on your machine and not in a container. Host ports 8000, 8180, 5432, 15672, 16686 and 9090 free.
+- **Folder:** every command runs in `microservices`.
+- **Time:** 120 minutes; break after Step 5.
+- **Files:** every file that changes in this chapter is shown in full. The finished code, the exercise starter and the solution are in `code101/Code101/capstones/backend-microservices/source/phase-7-observability-and-operations/07-observability-and-operations/`.
 - Unchanged from chapter 6 (keep): the gateway, all of `src/` except `src/Kit/Observability/Telemetry.cs`, `db/`, `contract/`, `keycloak/`, `requests/`, `Dockerfile`, `.dockerignore` (it already excludes `tests/`, `contracts/` and `observability/` from the image build), `Directory.*`, `global.json`, and the scripts `call.py`, `conformance.py`, `mq.py`, `saga.py`.
 
 New terms (see the [glossary](../../GLOSSARY.md)): **trace and span**, **trace context (`traceparent`)**, **OTLP**, **collector**, **metric (counter, gauge, histogram)**, **cardinality**, **consumer-driven contract**, **tolerant reader**, **runbook**, **eventual consistency window**.
@@ -385,6 +380,12 @@ receivers:
 processors:
   # Groups telemetry into batches before sending: fewer, larger requests.
   batch: {}
+  # The Prometheus exporter no longer turns resource attributes into labels, so copy service.name into a label here.
+  transform/service_name:
+    metric_statements:
+      - context: datapoint
+        statements:
+          - set(attributes["service_name"], resource.attributes["service.name"])
 
 exporters:
   # Jaeger 2 accepts OTLP itself. Inside the private Compose network the connection is plain text (no TLS).
@@ -392,11 +393,9 @@ exporters:
     endpoint: jaeger:4317
     tls:
       insecure: true
-  # Prometheus pulls from this port. The resource attributes (service.name, ...) become labels such as service_name.
+  # Prometheus pulls from this port. The label service_name comes from the transform processor above.
   prometheus:
     endpoint: 0.0.0.0:8889
-    resource_to_telemetry_conversion:
-      enabled: true
 
 service:
   pipelines:
@@ -406,7 +405,7 @@ service:
       exporters: [otlp/jaeger]
     metrics:
       receivers: [otlp]
-      processors: [batch]
+      processors: [transform/service_name, batch]
       exporters: [prometheus]
 ```
 
@@ -428,6 +427,8 @@ The traces need no code change: `Kit` has registered the ASP.NET Core, `HttpClie
 
 **File: `src/Kit/Observability/Telemetry.cs`** (changed: one line, `.AddMeter("Polly")`)
 ```csharp
+using Npgsql;
+using OpenTelemetry;
 using OpenTelemetry.Metrics;
 using OpenTelemetry.Resources;
 using OpenTelemetry.Trace;
@@ -436,7 +437,7 @@ namespace Code101.Kit;
 
 public static class Telemetry
 {
-    // Traces, metrics and logs through OpenTelemetry. Nothing leaves the process until OTEL_EXPORTER_OTLP_ENDPOINT is set
+    // Traces and metrics through OpenTelemetry (logs stay as JSON on standard output). Nothing leaves the process until OTEL_EXPORTER_OTLP_ENDPOINT is set
     // (chapter 7 sets it for the observability profile), so this is safe to switch on from the first chapter.
     public static WebApplicationBuilder AddKitTelemetry(this WebApplicationBuilder builder, string serviceName)
     {
@@ -929,6 +930,7 @@ metric  runs an instant query against Prometheus and prints every series; exit 1
 JAEGER_URL (default http://127.0.0.1:16686) and PROMETHEUS_URL (default http://127.0.0.1:9090) change the addresses.
 """
 import argparse
+import datetime
 import json
 import os
 import sys
@@ -938,7 +940,7 @@ import urllib.request
 
 JAEGER = os.environ.get("JAEGER_URL", "http://127.0.0.1:16686").rstrip("/")
 PROMETHEUS = os.environ.get("PROMETHEUS_URL", "http://127.0.0.1:9090").rstrip("/")
-HIDDEN_LABELS = {"__name__", "job", "instance", "otel_scope_name", "otel_scope_version"}
+HIDDEN_LABELS = {"__name__", "job", "instance", "exported_job", "exported_instance", "otel_scope_name", "otel_scope_version"}
 
 
 def get_json(url):
@@ -949,25 +951,60 @@ def get_json(url):
         sys.exit(f"Cannot reach {url}: {err}")
 
 
-def trace(args):
-    query = urllib.parse.urlencode({"service": args.service, "lookback": args.lookback, "limit": 50})
-    traces = get_json(f"{JAEGER}/api/traces?{query}").get("data") or []
-    best = None
-    for item in traces:
-        spans = item["spans"]
-        if args.operation and not any(args.operation in span["operationName"] for span in spans):
+def search_traces(service, lookback):
+    """Jaeger 2 answers /api/v3/traces with OTLP JSON: one or more objects holding resourceSpans. Returns {traceId: [(service, name, start)]}."""
+    now = datetime.datetime.now(datetime.timezone.utc)
+    minutes = int(lookback[:-1]) * {"m": 1, "h": 60, "d": 1440}[lookback[-1]]
+    query = urllib.parse.urlencode({
+        "query.service_name": service,
+        "query.start_time_min": (now - datetime.timedelta(minutes=minutes)).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "query.start_time_max": (now + datetime.timedelta(minutes=5)).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "query.num_traces": 50,
+    })
+    url = f"{JAEGER}/api/v3/traces?{query}"
+    try:
+        with urllib.request.urlopen(url, timeout=15) as response:
+            text = response.read().decode("utf-8")
+    except urllib.error.HTTPError as err:
+        if err.code == 404:  # no trace matches yet
+            return {}
+        sys.exit(f"Cannot reach {url}: {err}")
+    except (urllib.error.URLError, OSError) as err:
+        sys.exit(f"Cannot reach {url}: {err}")
+
+    decoder = json.JSONDecoder()
+    traces = {}
+    position = 0
+    while position < len(text):
+        if text[position].isspace():
+            position += 1
             continue
-        services = {item["processes"][span["processID"]]["serviceName"] for span in spans}
-        if best is None or len(services) > len(best[1]):
-            best = (item, services)
+        chunk, position = decoder.raw_decode(text, position)
+        for resource_spans in chunk.get("result", {}).get("resourceSpans", []):
+            attributes = {a["key"]: a["value"].get("stringValue", "") for a in resource_spans["resource"]["attributes"]}
+            name = attributes.get("service.name", "unknown")
+            for scope_spans in resource_spans["scopeSpans"]:
+                for span in scope_spans["spans"]:
+                    traces.setdefault(span["traceId"], []).append((name, span["name"], int(span["startTimeUnixNano"])))
+    return traces
+
+
+def trace(args):
+    best = None
+    for trace_id, spans in search_traces(args.service, args.lookback).items():
+        if args.operation and not any(args.operation in operation for _, operation, _ in spans):
+            continue
+        services = {name for name, _, _ in spans}
+        if best is None or len(services) > len(best[2]):
+            best = (trace_id, spans, services)
     if best is None:
         print(f"No trace of {args.service} with an operation containing '{args.operation}' was found.")
         return 1
 
-    item, services = best
-    print(f"trace {item['traceID']}: {len(item['spans'])} spans in {len(services)} services")
-    for span in sorted(item["spans"], key=lambda s: s["startTime"]):
-        print(f"  {item['processes'][span['processID']]['serviceName']:<22} {span['operationName']}")
+    trace_id, spans, services = best
+    print(f"trace {trace_id}: {len(spans)} spans in {len(services)} services")
+    for name, operation, _ in sorted(spans, key=lambda s: s[2]):
+        print(f"  {name:<22} {operation}")
     print("services: " + ", ".join(sorted(services)))
     missing = [name for name in args.expect.split(",") if name and name not in services]
     if missing:
@@ -1082,13 +1119,15 @@ if __name__ == "__main__":
 ```
 
 ### Step 7. Start it with observability and look
-Folder `microservices`. Turn the profile on in `.env` and start (the images are rebuilt because `Telemetry.cs` changed):
+Folder `microservices`. Start from an empty stack so the data matches this lesson (`down -v` deletes the data of the earlier chapters), then turn the profile on in `.env` (change `COMPOSE_PROFILES=` to `COMPOSE_PROFILES=observability` and `OTEL_EXPORTER_OTLP_ENDPOINT=` to `OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4317`; in an editor, or with the command for your system below) and start (the images are rebuilt because `Telemetry.cs` changed):
 ```powershell
+docker compose -p code101-ms down -v --remove-orphans
 Copy-Item .env.example .env -Force
 (Get-Content .env) -replace '^COMPOSE_PROFILES=$', 'COMPOSE_PROFILES=observability' -replace '^OTEL_EXPORTER_OTLP_ENDPOINT=$', 'OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4317' | Set-Content .env
 docker compose -p code101-ms up -d --build --wait
 docker compose -p code101-ms ps --format "table {{.Name}}\t{{.Status}}"
 ```
+On macOS and Linux the second and third lines are `cp .env.example .env` and `sed -i.bak -e 's|^COMPOSE_PROFILES=$|COMPOSE_PROFILES=observability|' -e 's|^OTEL_EXPORTER_OTLP_ENDPOINT=$|OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4317|' .env`; the other lines are the same. Check: after `up`, the `ps` command lists ten services, including `otel-collector`, `jaeger` and `prometheus`.
 Expected (not yet run): the four processes, the three platform containers (`db`, `keycloak`, `rabbitmq`) and the three new ones (`otel-collector`, `jaeger`, `prometheus`) are running; no container other than `gateway`, `keycloak`, `db`, `rabbitmq`, `jaeger` and `prometheus` shows a host port, and all of those are `127.0.0.1`.
 
 Now make traffic: the saga from chapter 6 touches every service and both message directions.
@@ -1117,7 +1156,7 @@ trace 7b0f3a9e6c5d4b2f8e1a0c9d7b6a5f43: 21 spans in 4 services
   ...
 services: gateway, notifications-service, tasks-service, teams-service
 ```
-**That is the answer to prediction (a):** one trace, four services, and it does **not** end when the `204` is sent. The messages carry the W3C `traceparent` as a header; the relay and the consumer host start their spans from it, so everything the request caused later, in other processes, stays in the same trace. Open `http://127.0.0.1:16686`, choose the service `gateway`, find the `DELETE` and open it: the timeline shows the two seconds of the saga as gaps between the spans. The gaps are the relay's poll interval (500 ms) and the queue. In the span of the `DELETE` the tag `correlation.id` has the value you can grep in the logs of every service (`docker compose -p code101-ms logs --no-log-prefix | Select-String <id>`).
+**That is the answer to prediction (a):** one trace, four services, and it does **not** end when the `204` is sent. The messages carry the W3C `traceparent` as a header; the relay and the consumer host start their spans from it, so everything the request caused later, in other processes, stays in the same trace. Open `http://127.0.0.1:16686`, choose the service `gateway`, find the `DELETE` and open it: the timeline shows the two seconds of the saga as gaps between the spans. The gaps are the relay's poll interval (500 ms) and the queue. In the span of the `DELETE` the tag `correlation.id` has the value you can grep in the logs of every service (`docker compose -p code101-ms logs --no-log-prefix | Select-String <id>`; macOS and Linux: `docker compose -p code101-ms logs --no-log-prefix | grep <id>`).
 
 **(b) The metrics.** Prometheus has them after ten seconds (export) plus ten seconds (scrape):
 ```powershell
@@ -1189,9 +1228,9 @@ Routine duties: **backup** each database on its own (`docker compose -p code101-
 
 **Measurement plan.** The course quotes no memory or CPU figure of its own, because any number from someone else's machine is a guess on yours. The two documented figures are the Keycloak sizing guide (about 1250 MB of RAM per pod as a production starting point, 70 percent of a container's memory limit given to the heap) and the RabbitMQ memory alarm (it triggers at about 60 percent of the detected RAM; it is a throttle point, not a footprint). Everything else you measure:
 
-1. Start only the base stack (no profile): `docker compose -p code101-ms up -d --build --wait`. Wait two minutes. Run `python scripts/footprint.py --requests 20`. It prints one line per container and then one line like `20 x GET /v1/teams through the gateway (ms): min <a>, median <b>, p95 <c>, max <d>` (the values are yours). Copy the table.
+1. Start only the base stack (no profile): first `docker compose -p code101-ms down -v --remove-orphans` (while `.env` still has the profile on, so the three observability containers are removed too), then reset `.env` so the two observability lines are empty again (Windows `Copy-Item .env.example .env -Force`; macOS and Linux `cp .env.example .env`), then `docker compose -p code101-ms up -d --build --wait`. Wait two minutes. Run `python scripts/footprint.py --requests 20`. It prints one line per container and then one line like `20 x GET /v1/teams through the gateway (ms): min <a>, median <b>, p95 <c>, max <d>` (the values are yours). Copy the table.
 2. Turn the profile on (Step 7), wait two minutes, run it again. The difference is the cost of observability.
-3. Start the monolith of the sibling capstone ([backend-monolith](../../../backend-monolith/README.md)) instead, with the same data, wait two minutes, and run `docker stats --no-stream`. Compare the **sum** of the containers of each variant, and the latency of the same `GET /v1/teams`.
+3. Stop this stack (`docker compose -p code101-ms down -v --remove-orphans`; the two stacks use the same ports 8000, 8180 and 5432), then start the monolith of the sibling capstone ([backend-monolith](../../../backend-monolith/README.md)) by its README, with the same data, wait two minutes, and run `docker stats --no-stream`. Compare the **sum** of the containers of each variant, and the latency of the same `GET /v1/teams`.
 4. Write the numbers into a table like the one below and add one sentence per row: what surprised you. Repeat after a minute of load (a loop of `call.py` at about one call per second).
 
 | Variant | Containers | Total memory | Idle CPU | Median latency of `GET /v1/teams` | Surprise |
@@ -1201,6 +1240,8 @@ Routine duties: **backup** each database on its own (`docker compose -p code101-
 | Modular monolith | | | | | |
 
 What you will find (a prediction to test, not a figure): the microservice variant has more processes, more connections to the database and one more hop per request, so for this small system it will cost more memory and more latency than the monolith. That is the price of independent deployment and failure isolation; whether it is worth it depends on the people and the load, not on the laptop.
+
+**Clean up** (the capstone ends here; folder `microservices`). Remove containers, network and volumes: `docker compose -p code101-ms down -v --remove-orphans`. Remove the images: `docker image rm code101/ms-gateway:1.0 code101/ms-teams-service:1.0 code101/ms-tasks-service:1.0 code101/ms-notifications-service:1.0`. Delete the file `.env` (Windows `Remove-Item .env`; macOS and Linux `rm .env`). Check: `docker ps -a` lists no container whose name starts with `code101-ms`.
 
 ## How it works
 1. **Trace propagation across a broker.** HTTP carries the `traceparent` header and the instrumentation of `HttpClient` and ASP.NET Core read and write it for you. A message needs help: the outbox row stores the `traceparent` of the request that wrote it, the publisher puts it into a message header, and the consumer host reads it back and starts its `process` span as a child. The span of the relay (`publish`) and the span of the consumer are siblings under the request, which is why the trace shows both. Without that discipline every consumer starts a new, unrelated trace and the saga is invisible.
@@ -1212,8 +1253,8 @@ What you will find (a prediction to test, not a figure): the microservice varian
 7. **When not to use microservices, once more, with what you now know.** You have to run four processes, a broker, three databases, a gateway, a collector and two backends, and you needed this chapter just to *see* what is going on. Choose this design when teams must deploy independently, parts must scale or fail separately, or different parts have different security or data rules. Do **not** choose it for a team that can sit around one table, for a system whose load fits one machine, or because it is fashionable. A modular monolith with the same module boundaries ([backend-monolith](../../../backend-monolith/README.md)) gives you most of the structure for a fraction of the operation, and it is the right place to start; you can cut along its seams later, which is exactly the path of the C# 301 lesson "From modular monolith to microservices".
 
 ## Try it
-Starter: `exercise/starter/tests/ContractTests/EvolutionTests.cs`; solution: `exercise/solution/`.
-1. **Guided.** In Jaeger, find the trace of the `DELETE` of Step 7 and answer in writing: which span is the longest, which gap between two spans is the longest, and which setting in the code or the configuration controls that gap? (Hint: the relay polls every `Outbox__PollMilliseconds`.) Change that setting to `100` in `docker-compose.yml` for teams-service, restart, repeat the saga, and report what changed in the total time and what it cost (more queries on the database every second).
+Starter: `exercise/starter/tests/ContractTests/EvolutionTests.cs`; solution: `exercise/solution/tests/ContractTests/EvolutionTests.cs`. The starter is a new file: copy it into your project (folder `microservices`). Windows (PowerShell): `Copy-Item ..\Code101\capstones\backend-microservices\source\phase-7-observability-and-operations\07-observability-and-operations\exercise\starter\tests\ContractTests\EvolutionTests.cs tests\ContractTests\EvolutionTests.cs`. macOS and Linux: the same with `cp` and forward slashes.
+1. **Guided.** In Jaeger, find the trace of the `DELETE` of Step 7 and answer in writing: which span is the longest, which gap between two spans is the longest, and which setting in the code or the configuration controls that gap? (Hint: the relay polls every `Outbox__PollMilliseconds`.) Change that setting to `100`: in `docker-compose.yml`, under `environment:` of `teams-service`, add the line `Outbox__PollMilliseconds: "100"` (same indentation as `Rabbit__ClientName`), run `docker compose -p code101-ms up -d --wait teams-service`, repeat the saga, and report what changed in the total time and what it cost (more queries on the database every second). Remove the line when you are done.
 2. **Change.** Complete the two tests in `EvolutionTests.cs`: a producer **adds** an optional field (the consumer must not break), and a producer **renames** a field (the contract must report exactly one problem naming the field). Run `dotnet test`.
 3. **Stretch (design).** (a) Write three alert rules in words with a threshold and a duration for the metrics you saw (outbox backlog, saga compensations, breaker opened), and say who is woken up for each. (b) ADR-15 left the unfiltered `GET /v1/audit-log` answered by teams-service only. Design the **audit service** that would fix it: which events it consumes, what it stores, and which of the 18 checks would become eventually consistent (hint: `audit log`), and what you would do about it.
 
@@ -1277,7 +1318,7 @@ Rung 3 (no code). (a) *Outbox backlog*: `outbox_pending` above 0 for 1 minute pa
 ## Common mistakes
 | Symptom or error text | Cause | Fix |
 |---|---|---|
-| `Cannot reach http://127.0.0.1:16686/api/traces?...` (typical) | The profile is not on: the Jaeger container does not exist | Set `COMPOSE_PROFILES=observability` in `.env` and run `up -d` again |
+| `Cannot reach http://127.0.0.1:16686/api/v3/traces?...` (typical) | The profile is not on: the Jaeger container does not exist | Set `COMPOSE_PROFILES=observability` in `.env` and run `up -d` again |
 | Jaeger shows no services, or only `gateway` | `OTEL_EXPORTER_OTLP_ENDPOINT` is empty in `.env`, or the containers were not recreated after the change | Set it, run `docker compose -p code101-ms up -d`, and make a request |
 | Prometheus target `otel-collector:8889` is `DOWN` | The collector failed to start (a mistake in `otel-collector.yaml`) | `docker compose -p code101-ms logs otel-collector` |
 | `observe.py metric ...` prints `No series yet` | Metrics are exported every 10 s and scraped every 10 s; or the name is wrong (dots are underscores, counters end in `_total`) | Wait half a minute; look at `http://127.0.0.1:9090/graph` for the real names |
@@ -1291,7 +1332,7 @@ Rung 3 (no code). (a) *Outbox backlog*: `outbox_pending` above 0 for 1 minute pa
 Instrument for the questions you will have at 3 a.m.: *is it draining, where is it slow, why did it fail.* Propagate trace context through **every** hop, including messages; keep metric labels small; make the failure of your telemetry harmless to the request. Protect every boundary between services with a **contract test owned by the consumer**, and keep a runbook next to the code. Source: OpenTelemetry documentation, "Context propagation" <https://opentelemetry.io/docs/concepts/context-propagation/> and the .NET getting-started guide <https://opentelemetry.io/docs/languages/dotnet/>; the OpenTelemetry Collector configuration reference <https://opentelemetry.io/docs/collector/configuration/>; Jaeger documentation <https://www.jaegertracing.io/docs/>; Prometheus documentation, "Instrumentation" and "Querying" <https://prometheus.io/docs/introduction/overview/>; Microservices.io, "Consumer-driven contract test" <https://microservices.io/patterns/testing/service-integration-contract-test.html>.
 
 ## Going further
-- The C# 301 lesson "Observability with OpenTelemetry" and the architecture 301 lesson on SLOs build the same ideas for a single service and give the vocabulary for alerts on error budgets. The Docker 301 lesson "Observability for containers" covers the container side (limits, restarts).
+- The C# 301 lesson "Observability with OpenTelemetry" and the design 301 lesson on SLOs build the same ideas for a single service and give the vocabulary for alerts on error budgets. The Docker 301 lesson "Observability for containers" covers the container side (limits, restarts).
 - Add Grafana on top of Prometheus and Jaeger when someone must *share* a dashboard; it was left out here on purpose (ADR-12).
 - Replace the home-made contract files by a standard (Pact, or JSON Schema files plus a registry) when you have more than a handful of contracts; the *idea* (the consumer states what it reads, the producer's build checks it) stays.
 
@@ -1302,4 +1343,4 @@ Instrument for the questions you will have at 3 a.m.: *is it draining, where is 
 - You explained why the 18 conformance checks pass, you have a runbook for five failures, and a plan to measure the real cost of the design on your own machine.
 
 ## Next lesson
-This was the last chapter. Next: read the [README](../../README.md) of this capstone for the decision guide *monolith or microservices*, then try the practice capstone [P07 event-driven order processing](../../../_practice/P07-event-driven-order-processing/TDD.md), which asks you to design the same mechanisms for a different domain.
+This was the last chapter. Next: read the [README](../../README.md) of this capstone for the decision guide *monolith or microservices*, then try the practice capstone [P07 event-driven order processing](../../../_practice/P07-event-driven-order-processing/TDD.md), a complete design document (12 weeks) in which you build the same mechanisms for a different domain, with its own events, tables and numbers.

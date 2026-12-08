@@ -1,6 +1,7 @@
 .env
 supabase/.env
 supabase/functions/.env
+.env.production
 supabase/signing_keys.json
 supabase/.branches
 supabase/.temp

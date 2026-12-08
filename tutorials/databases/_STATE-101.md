@@ -34,6 +34,6 @@ Docker cleanup: all author projects, code101-verify-* projects, named volumes an
 
 Cross-track dependency resolved: tutorials/docker/101-zero-to-hero/phase-1-containers/01-what-is-a-container.md now exists, so all 12 prerequisite links resolve. The Docker track was authored by its owner and was not edited by this task.
 
-Packs built successfully: 3 phase ZIPs and databases-101-all.zip in dist/packs. All are below 25 MB; archive inventory contains no generated .env, dump files or temporary author helpers.
+Packs are now ONE zip per project: `packs/databases.zip` (all levels), built with `python scripts\build_packs.py databases`. The earlier per-phase and `-all` zips (databases-101-phase-1-first-queries and so on) were removed on 2026-12-08. No .env, dump or runtime artifact is shipped.
 
 101 text fixes (no code changed, nothing run): optional source-pack sentence (repo + Download ZIP/git clone) and a make-your-own-folder Step 1 replace the unzip wording; author smoke blocks removed; time bullets added (01 about 45, 12 about 75 in two sittings with a marked break); Common mistakes gained wrong-folder, forgotten-.env, Docker-not-running and busy-port rows (typical message marked where not captured); Try it texts no longer give the answer away.

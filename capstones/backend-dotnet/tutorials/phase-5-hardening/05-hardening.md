@@ -22,8 +22,17 @@ A bank branch has a front door that locks, a guard who counts how many people en
 A rate limiter with the `RateLimit-Limit`, `RateLimit-Remaining` and `RateLimit-Reset` headers and a 429 answer with `Retry-After`; security headers on every response; request-size, header and timeout limits; CORS for the two local web clients and the `AllowedHosts` rule; one JSON log line per request with the user id and trace id but never a token or a body; warnings for refused tokens, 403s and 429s. Then the walk-through table. The conformance script prints **18 passed, 0 failed**: the last check, `me`, needed the rate-limit headers.
 
 ## Before you start
-- Chapter 04 done or its pack unzipped. Docker running; Python 3.10+; .NET SDK 11.0.100 or newer 11.0.x (only for the exercise build and the dependency check at the end of "Run it"); host ports 5432, 8180 and 8000 free.
-- Source pack: unzip `backend-dotnet-phase-5-hardening.zip` and open `05-hardening/code`.
+- Chapter 04 done (your folder `tasksteams-api`) or its pack unzipped. If the stack of chapter 04 is still running, leave it: this chapter uses the same project name `backend`, and `docker compose up --build` replaces the API container with the new image.
+- Tools (full install table with every OS: [README](../../README.md#what-to-install)):
+
+| Tool | Version | Install | Check (expected output) |
+|------|---------|---------|-------------------------|
+| Docker Desktop with Compose v2, Linux containers, **running** | Docker 29.9.3, Compose 5.7.0 or newer | see chapter 04 | `docker compose version` prints `Docker Compose version v5.7.0` (or newer); `docker info --format "{{.OSType}}"` prints `linux` |
+| Python | 3.10 or newer | see chapter 02 | `python --version` prints `Python 3.10.0` or higher (macOS and Linux: `python3`) |
+| .NET SDK | 11.0.100 or any later 11.0 SDK; used only for the exercise build and the dependency check at the end of "Run it" | see chapter 01 | `dotnet --version` prints `11.0.100` (or a later `11.0.x`) |
+
+- Host ports 5432, 8180 and 8000 free (or used by the `backend` stack of chapter 04). To find what uses a port: Windows `Get-NetTCPConnection -LocalPort 8000 -State Listen`; macOS and Linux `lsof -i :8000`.
+- Source pack (optional): unzip `packs/backend-dotnet.zip` as the [README](../../README.md#get-the-code) says (`<unzipped>` below is the folder you unzipped into) and open `<unzipped>/backend-dotnet/phase-5-hardening/05-hardening/code`.
 
 New terms (see the [glossary](../../GLOSSARY.md)): **fixed-window rate limit**, **security header**, **CORS**.
 
@@ -649,7 +658,7 @@ PASS  audit log (task create and update are in the audit trail)
 PASS  cleanup (team deleted, then 404)
 18 passed, 0 failed
 ```
-All 18 checks pass: this backend is conformant with the platform contract. The conformance script is checked by the lab on every run; the other outputs below come from a real run, and the lab checks their key lines (status lines and headers); ids, dates, trace ids and the `RateLimit-Remaining` numbers differ on your machine. Now look at what you added.
+All 18 checks pass: this backend is conformant with the platform contract. The other outputs below come from a real run; ids, dates, trace ids and the `RateLimit-Remaining` numbers differ on your machine. Now look at what you added.
 
 **Health first.** The route is still public and still reports the database:
 ```powershell
@@ -894,7 +903,7 @@ Untagged: code101/tasksteams-backend-dotnet:1.0
 ## Try it
 Add a `Permissions-Policy` header that switches off browser features this API never uses. The starter is `SecurityHeadersMiddleware.cs` with a TODO comment; the solution adds one line.
 
-1. Replace your `Security/SecurityHeadersMiddleware.cs` with the starter and follow the TODO.
+1. Get the starter file. Either copy `exercise/starter/src/TasksApi/Security/SecurityHeadersMiddleware.cs` from the pack folder `<unzipped>/backend-dotnet/phase-5-hardening/05-hardening/` over `src/TasksApi/Security/SecurityHeadersMiddleware.cs` in your solution folder, or replace the content of your file with the starter shown below. Then follow the TODO.
 2. Check that it compiles: in `src/TasksApi` run `dotnet build --nologo`. Expected output:
    ```text
      Determining projects to restore...

@@ -15,14 +15,13 @@ Source pack for lessons 01 to 04 of **C# 101 (Zero to Hero)**. The optional orig
 | code/ | The finished project from Steps. Type it yourself first; use this to compare. |
 | exercise/starter/ | Starting project with TODO markers. |
 | exercise/solution/ | Complete answer project; try before you look. |
-| verify.json | Maintainer smoke check; runs the example once and the solution once in clean folders. |
 
 ## How to run any program
 1. Install .NET SDK 11.0.100 (or a later 11.0.1xx servicing patch) and an editor using lesson 01. The SDK includes the runtime. These projects target net11.0; global.json pins the SDK feature band with latestPatch roll-forward. Official support decision checked 2026-11-23: https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core . Keep servicing updates installed.
-2. Windows: right-click the zip, Extract All, Extract. macOS: double-click the zip. Linux: use Extract Here in the file manager, or unzip the zip in its download folder. The extracted root has the zip's name without .zip. In the all-phases zip, first open the matching phase folder under csharp-101.
-3. Open a terminal in a lesson's code folder (the folder containing Lesson.csproj). On Windows use PowerShell; on macOS/Linux use Terminal. Paths with spaces need quotes. The same dotnet command works on each OS. Per-user Linux installs may require the two export lines from lesson 01 in each new terminal.
+2. Windows: right-click `packs/csharp.zip`, Extract All, Extract. macOS: double-click the zip. Linux: use Extract Here in the file manager, or unzip it in its download folder. The extracted root is `csharp`; this pack is the folder `csharp/101-zero-to-hero/phase-1-foundations/` inside it (or the same folder in the repository).
+3. Open a terminal in a lesson's code folder (the folder containing Lesson.csproj). On Windows use PowerShell; on macOS/Linux use Terminal. Paths with spaces need quotes. The same dotnet command works on each OS.
 4. Run dotnet run --project . --nologo. For interactive examples type answers and press Enter after each. Follow the lesson's Run it section for exact small input and captured output.
-5. For an exercise, copy the `starter` folder into your own `~/code101/csharp`, then rename the copy `exerciseNN` (use the lesson number). Do not put starter inside a pre-created exerciseNN folder. Open the renamed folder. Edit Program.cs and run the same command there. Do not mix exercise and main files: all .cs files beneath one project are compiled together. Save before running. Never copy bin or obj.
+5. For an exercise, create a new folder `~/code101/csharp/exerciseNN` (use the lesson number), copy every file from the lesson's `exercise/starter/` folder into it (including `global.json` and `Lesson.csproj`), open that folder, edit the C# files and run the same command there. All .cs files beneath one project are compiled together, so do not mix exercise and main files. Save before running. Never copy bin or obj.
 
 ## Exact starting folders
 Choose **one** example, not all three. Commands work in PowerShell and Bash.
@@ -33,9 +32,9 @@ cd 01-hello-csharp/code
 dotnet run --project . --nologo
 ```
 
-**Folder: all-in-one archive root `csharp-101` (contains `csharp-101-phase-1-foundations`)**
+**Folder: extracted `packs/csharp.zip` root (the folder `csharp`)**
 ```text
-cd csharp-101-phase-1-foundations/01-hello-csharp/code
+cd 101-zero-to-hero/phase-1-foundations/01-hello-csharp/code
 dotnet run --project . --nologo
 ```
 
@@ -50,10 +49,6 @@ See that lesson's Run it section for input and exact output. The project files a
 Lesson 01: 100-120 minutes; lessons 02-04: 35-40 minutes each. No sign-in or HTTPS certificate is needed. The first-run banner is captured in lesson 01.
 
 ## Needs
-.NET SDK 11.0.100 / net11.0; no package references, test frameworks, databases or servers. Main and solution outputs were captured on Windows 11 with SDK 11.0.100. macOS/Linux installation routes are documentation-based, not claimed locally tested. Source files use UTF-8 without BOM. bin/ and obj/ are build output excluded from packs; programs create their own practice CSV files where applicable.
-
-Verification scope: smoke only, no dotnet test or xUnit. Lesson 12's tiny plain assertion method runs during normal startup, not in a test runner.
+.NET SDK 11.0.100 / net11.0; no package references, test frameworks, databases or servers. Windows 11 with SDK 11.0.100 produced the captured outputs; the macOS and Linux install routes follow the official documentation. Source files use UTF-8 without BOM. bin/ and obj/ are build output excluded from packs; programs create their own practice CSV files where applicable.
 
 Next: Phase 2, Building blocks (loops, methods, collections and files).
-
-Verified 2026-11-23 on Windows 11, SDK 11.0.100: **4/4 lessons PASS** in this phase; both main and solution smoke steps. Full track: **12 passed, 0 failed, 0 unverified**.

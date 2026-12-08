@@ -9,7 +9,7 @@
 | Chapters 01 to 06 (lesson, `code`, exercise starter and solution, `verify.json`) | written (not run) |
 | `PACK-README.md` for 6 phases | written |
 | README, GLOSSARY, VERSIONS, CONTRACT-NOTES, _BRIEF, _STATE | written |
-| Zips in `packs/` | **not built** (`python scripts/build_packs.py backend-monolith` is for the maintainer) |
+| Project zip `packs/backend-monolith.zip` | built (one zip per project; rebuild with `python scripts/build_packs.py backend-monolith`) |
 | Links check (`scripts/check_links.py`) | not run |
 
 ## First-run checklist (in this order; stop after two failed fixes per item and record it)

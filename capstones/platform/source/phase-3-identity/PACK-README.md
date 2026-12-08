@@ -9,7 +9,7 @@ Keycloak 26.8.2 added to the Compose project, with the `tasksteams` realm import
 ## Prerequisites and extraction
 - Docker running in Linux-container mode; Python 3.10+.
 - Host ports **5432** and **8180** must be free. The first run downloads the Keycloak image (about 450 MB).
-- Extract the zip as in phase 1; open `03-keycloak-identity/code`.
+- Extract `packs/platform.zip` as in phase 1 (this pack is the folder `platform/phase-3-identity/` inside it); open `03-keycloak-identity/code`.
 
 ## Run
 **Terminal (PowerShell; folder: `03-keycloak-identity/code`)**
@@ -28,6 +28,3 @@ Passwords (`alice-local-fake`, `bob-local-fake`, `carol-local-fake`, `kcadmin_lo
 ```powershell
 docker compose -p platform down -v --remove-orphans
 ```
-
-## For maintainers
-`verify.json` starts a throwaway project with `--wait` (timeout 300 s, retried), runs `conformance.py --infra-only` with retries, runs the exercise solution and always runs `down -v --remove-orphans`. Files already shown in chapters 01 and 02 are in `skip_lesson_check`. The realm file (331 lines) and the script are shown completely in the lesson.

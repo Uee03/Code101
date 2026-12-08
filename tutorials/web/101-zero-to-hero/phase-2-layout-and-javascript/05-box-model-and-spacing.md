@@ -24,18 +24,18 @@ One centered, blue-bordered card with predictable outer width and comfortable sp
 ## Before you start
 - Time: 45 min.
 - Complete lessons 01 to 04. Keep the [Web glossary](../../GLOSSARY.md) nearby.
-- VS Code (an editor, an app for plain-text files) and a current Edge, Chrome or Firefox browser. Use the VS Code installed in lesson 01.
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
-  course repository https://github.com/Uee03/Code101 under `source/web/101-zero-to-hero/phase-2-layout-and-javascript/05-box-model-and-spacing/` (on that page choose **Code, Download ZIP**, or run
-  `git clone https://github.com/Uee03/Code101.git`).
-- Create your own lesson05 first and use code/ to compare. Exercises have separate starter/solution folders; do not edit another lesson by accident.
+- Tools: VS Code and a current Edge, Chrome or Firefox browser, installed in [lesson 01](../phase-1-html-and-css/01-first-html-page.md#what-to-install). No terminal is needed.
+- Folder: code101/lesson05 (Step 1).
+- Source (optional): `source/web/101-zero-to-hero/phase-2-layout-and-javascript/05-box-model-and-spacing/` in https://github.com/Uee03/Code101, only to compare with your own folder; every file is shown in full below.
 
 ## Steps
 
 ### Step 1. Make and open your own folder
-Open your user folder: **Windows**, press Win+E, click the address bar, type %USERPROFILE% and Enter; **macOS**, Finder > Go > Home; **Linux**, your file manager > Home. If **code101** already exists, open it. Otherwise, in an empty area use **right-click > New > Folder** on Windows, **File > New Folder** on macOS, or **New Folder** on Linux; name it **code101** and open it. Inside it, use the same folder-creation clicks and name the new folder **lesson05**. In VS Code choose **File > Open Folder**, select code101/lesson05, then **Select Folder** or **Open**. If asked **Do you trust the authors of the files in this folder?**, choose **Yes, I trust the authors** only for your own folder. Expected result: the left explorer's top folder is lesson05.
+1. Open your user folder and then the **code101** folder from [lesson 01 Step 5](../phase-1-html-and-css/01-first-html-page.md#step-5-make-and-open-your-own-folder) (Windows: Win+E, address bar, `%USERPROFILE%`; macOS: Finder > Go > Home; Linux: Home).
+2. Inside code101 create a new folder named **lesson05** (Windows: right-click > New > Folder; macOS: File > New Folder; Linux: New Folder).
+3. In VS Code choose **File > Open Folder**, select code101/lesson05, then **Select Folder** (macOS: **Open**). If asked **Do you trust the authors of the files in this folder?**, choose **Yes, I trust the authors**.
 
-Windows: enable **View > Show > File name extensions** (Windows 10: View > File name extensions). This prevents index.html.txt. In VS Code the **Explorer** is the left file panel. Hover beside its top folder name and click **New File** (the small page icon with a plus). Use the exact file name shown. First copy the complete listing from this lesson (not the surrounding backticks), click inside the new file and paste it, press **Ctrl+S** (macOS **Command+S**). A dot on an editor tab means unsaved; save until it disappears. A **folder** groups files; a **file** stores saved text.
+Expected result: the Explorer's top folder is lesson05. Create every file as in lesson 01 Step 5: **New File** icon beside the top folder name, the exact file name, paste the full listing, **Ctrl+S** (macOS **Command+S**) until the tab's dot disappears.
 
 ### Step 2. Write index.html
 Create index.html directly in the lesson folder. Paste the full file and save. title names the tab; body supplies the page content.
@@ -88,7 +88,7 @@ The **viewport** is the browser area showing the page, excluding its toolbars. *
 You can also open DevTools with **F12** (some laptops: **Fn+F12**; macOS: **Command+Option+I**). For exact viewport widths in Edge/Chrome, click **Toggle device toolbar** (the phone/tablet icon near the top-left of DevTools), select **Responsive** in the device dropdown, then type a width in the **width** box, such as **1000**. In Firefox click **Responsive Design Mode** (phone/tablet icon at the top-right of DevTools); choose **Responsive** and enter the width. Press Enter. This changes the page's available CSS-pixel width, not your monitor size. Click the same icon to leave device mode, then close DevTools with its X.
 
 ## Run it
-Save all files. In your file manager open code101/lesson05, right-click index.html > Open with > Edge, Chrome or Firefox (macOS: Open With). Double-click works if HTML is associated with a browser. VS Code's text view is not the page preview. A local address starts file:///. After every edit save, then reload **Ctrl+R** (macOS **Command+R**).
+Save all files. In your file manager open code101/lesson05 and right-click index.html > Open with > Edge, Chrome or Firefox (macOS: Open With); the address starts with file:///. After every edit, save in VS Code and reload the tab with **Ctrl+R** (macOS **Command+R**).
 
 **Expected browser result:** The tab reads Box model. On a wide viewport the card is 320 CSS pixels wide including its blue border, centered horizontally, 24px below the top. Its pale-blue interior contains A comfortable card and Space helps readers focus.
 
@@ -183,8 +183,6 @@ body { font-family: Arial, sans-serif; margin: 0; color: #172554; }
 h1 { margin-top: 0; font-size: 1.5rem; }
 p { margin-bottom: 0; }
 ```
-
-Only the requested changes are made; unchanged surrounding code is included so you need not infer it. 
 
 Expected browser change: The outside width stays 320px; the content is 252px wide, with 32px padding and a 2px border on each side.
 

@@ -8,14 +8,13 @@ title: "Project: expense tracker"
 time: 90 min
 prerequisites: [101.2.06, 101.2.07, 101.3.09, 101.3.11]
 versions: { cmake: "3.28 or newer", cxx: "C++20" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, MSVC 19.52, CMake 4.3.1 (run by the maintainer)
 source: source/cpp/101-zero-to-hero/phase-3-real-programs/12-expense-tracker/
 assets: []
 ---
 
 # 12. Project: expense tracker
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -41,17 +40,36 @@ A console expense tracker. You type commands such as `add 12.50 lunch`, `list`, 
 ## Before you start
 - Recommended: lessons 06 to 11. Compiler and CMake from lesson 01.
 - Time: 90 minutes in **two sittings**. The break is after Step 4: by then the library part (`expense_book.hpp` and `expense_book.cpp`) is written, and nothing can be run yet.
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
-  course repository https://github.com/Uee03/Code101 under `source/cpp/101-zero-to-hero/phase-3-real-programs/12-expense-tracker/` (on that page choose **Code, Download ZIP**, or run
-  `git clone https://github.com/Uee03/Code101.git`).
-- [How every lesson works](../../README.md#how-every-lesson-works) explains folders, saving, building and running.
+- Tools: [lesson 01 Step 2](../phase-1-foundations/01-hello-cpp.md#step-2-install-a-compiler-and-cmake) installs them. Check before you start: `cmake --version` prints 3.28 or higher.
+- Folder you work in: `$HOME/code101/cpp/lesson12` (Step 1 creates it).
+- Source (optional): every file is shown in full, so no download is needed. The finished code, starter and solution are in `source/cpp/101-zero-to-hero/phase-3-real-programs/12-expense-tracker/` of the downloaded repository ([Get the optional source](../../README.md#get-the-optional-source)).
+- [How every lesson works](../../README.md#how-every-lesson-works) explains saving, building and running.
 
 ## Steps
 
 ### Step 1. Create a separate working folder
-Repeat the [working-folder steps](../../README.md#working-folder) with these exact differences: folder `lesson12`, full path `$HOME/code101/cpp/lesson12`. Open only `lesson12` in VS Code, then **Terminal > New Terminal**.
+In any terminal run the commands for your system (the same as lesson 01 Step 5; only the folder name differs).
 
-To recover: PowerShell `Set-Location "$HOME/code101/cpp/lesson12"`; macOS/Linux `cd "$HOME/code101/cpp/lesson12"`.
+**Windows PowerShell:**
+
+**File: terminal (not a saved file)**
+```powershell
+New-Item -ItemType Directory -Force -Path "$HOME/code101/cpp/lesson12" | Out-Null
+Set-Location "$HOME/code101/cpp/lesson12"
+Get-Location
+```
+
+**macOS and Linux:**
+
+**File: terminal (not a saved file)**
+```bash
+mkdir -p "$HOME/code101/cpp/lesson12"
+cd "$HOME/code101/cpp/lesson12"
+pwd
+```
+Expected result: one line, a path ending in `lesson12`. Open only that folder in VS Code (type `code .`, or choose **File > Open Folder** and select `lesson12`), then **Terminal > New Terminal**; the new terminal starts in `lesson12`.
+
+To recover if you are in the wrong folder: PowerShell `Set-Location "$HOME/code101/cpp/lesson12"`; macOS/Linux `cd "$HOME/code101/cpp/lesson12"`.
 
 ### Step 2. Write the build recipe
 `CMakeLists.txt` is the lesson 01 file with two differences: the program is called `tracker`, and `add_executable` lists **two** source files, `main.cpp` and `expense_book.cpp`. Every `.cpp` file that is part of the program must be listed.
@@ -308,7 +326,7 @@ In `lesson12`:
 cmake -S . -B build
 cmake --build build
 ```
-(MSYS2 users add `-G Ninja` to the first command.) Run it from `lesson12`: Windows PowerShell `.\build\out\tracker.exe`; macOS/Linux `./build/out/tracker`. At each `> ` prompt type one of the commands above and press Enter. The program output only (without your typing) is:
+Configure ends with `-- Build files have been written to: ...`; build ends with no line containing `error` (otherwise see the Common mistakes table in lesson 01). MSYS2 users add `-G Ninja` to the first command. Run it from `lesson12`: Windows PowerShell `.\build\out\tracker.exe`; macOS/Linux `./build/out/tracker`. At each `> ` prompt type one line and press Enter, in this order: `add 12.50 lunch`, `add 3.20 tea with milk`, `list`, `total`, `quit`. The program output only (without your typing) is:
 
 **File: terminal output (program output only, not a saved file)**
 ```text
@@ -351,7 +369,31 @@ Try a few mistakes on purpose: `add abc` prints `Amount must be a number from 0.
 9. **Limits (kept simple on purpose).** Labels must not be empty and should not contain line breaks; if you edit `expenses.txt` by hand and break the format, the program refuses to load it and prints the reason. Delete or fix the file to continue. Amounts are limited to 1000000. There is no command to delete an expense yet: that is the stretch exercise.
 
 ## Try it
-**Rung 1, guided.** Add a `count` command that prints how many expenses there are. All four files stay the same except `main.cpp`, where the starter has a TODO comment inside the `save` branch. To get the starter, copy `exercise/starter` and rename it `try12` next to `lesson12` (see [Exercise folders](../../README.md#exercise-folders)). Without the source, copy your finished `lesson12` folder, rename the copy `try12`, delete its `build` and `expenses.txt`, and add the two comment lines shown below. The region in the starter looks like this:
+**Rung 1, guided.** Add a `count` command that prints how many expenses there are. All four files stay the same except `main.cpp`, where the starter has a TODO comment inside the `save` branch.
+
+*With the source:* copy `exercise/starter` and rename the copy `try12` next to `lesson12` (see [Exercise folders](../../README.md#exercise-folders)).
+
+*Without the source:* copy your finished `lesson12` folder to `try12` and delete the copy's `build` folder and `expenses.txt`.
+
+**Windows PowerShell:**
+
+**File: terminal (not a saved file)**
+```powershell
+Copy-Item -Recurse "$HOME/code101/cpp/lesson12" "$HOME/code101/cpp/try12"
+Remove-Item -Recurse -Force "$HOME/code101/cpp/try12/build" -ErrorAction SilentlyContinue
+Remove-Item -Force "$HOME/code101/cpp/try12/expenses.txt" -ErrorAction SilentlyContinue
+Set-Location "$HOME/code101/cpp/try12"
+```
+
+**macOS and Linux:**
+
+**File: terminal (not a saved file)**
+```bash
+cp -R "$HOME/code101/cpp/lesson12" "$HOME/code101/cpp/try12"
+rm -rf "$HOME/code101/cpp/try12/build" "$HOME/code101/cpp/try12/expenses.txt"
+cd "$HOME/code101/cpp/try12"
+```
+Open `try12` alone in VS Code (`code .`), open `main.cpp`, find the line `std::cout << "Saved to " << data_file << '\n';` and insert the two comment lines shown below directly after it. The region of the starter looks like this:
 
 **File: `main.cpp (starter, the save branch)`**
 ```cpp

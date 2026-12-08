@@ -23,8 +23,8 @@ The [glossary](https://github.com/Uee03/Code101/blob/main/tutorials/python/GLOSS
 ## How to run any program
 
 1. Install Python 3.12 or newer (lesson 01), and finish Phase 1 (lessons 01 to 04).
-2. Unzip this pack: Windows, right-click `python-101-phase-2-building-blocks.zip`, choose **Extract All**, then **Extract**;
-   macOS, double-click it; Linux, open a terminal in the zip's folder and run `unzip python-101-phase-2-building-blocks.zip`.
+2. Unzip the project zip `packs/python.zip` (this pack is the folder `python/101-zero-to-hero/phase-2-building-blocks/` inside it, or the same folder in the repository): Windows, right-click it, choose **Extract All**, then **Extract**;
+   macOS, double-click it; Linux, open a terminal in the zip's folder and run `unzip python.zip`.
 3. In the extracted pack, open a terminal **inside** the lesson's `code` folder (type `cd` followed by the folder path).
 4. Run `python <file>.py` (macOS and Linux: `python3 <file>.py`). Use the filenames below, without the angle brackets.
 
@@ -69,5 +69,3 @@ Lesson 08 takes two sittings: stop after the text-note run in Step 3, before add
 Optional Going further notes explain the unchanged path and encoding recipe.
 
 Next: Phase 3, Real programs (errors, modules and packages, classes, and a CSV expense tracker).
-
-Updated 2026-11-23: beginner walk-through clarifications, honest timings, exact starter-copy instructions and glossary link.

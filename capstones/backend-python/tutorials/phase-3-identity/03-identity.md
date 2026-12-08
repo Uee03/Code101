@@ -23,24 +23,19 @@ Real validation of the bearer token in `app/tokens.py`: the signing algorithm mu
 
 Conformance state at the end of this chapter: **17 passed, 1 failed**, the same `me` failure as in chapter 02 (rate-limit headers, chapter 05). Validation adds no new passing check; it removes a hole the script cannot see.
 
-```mermaid
-flowchart TD
-    T["Authorization: Bearer token"] --> H{"header alg is RS256?"}
-    H -- no --> X["401 invalid_token"]
-    H -- yes --> K["key for kid from cached JWKS"]
-    K -->|"Keycloak unreachable, no cached key"| U["503 Retry-After"]
-    K --> S{"signature, iss, aud, exp, nbf, required claims"}
-    S -- fails --> X
-    S -- ok --> P["Principal: sub, roles, scopes"]
-    P --> Q{"scopes of the route present?"}
-    Q -- no --> F["403"]
-    Q -- yes --> OK["route runs; role and team checks follow"]
-```
+**Diagram 8: checks on a bearer token.** Open [diagrams/08-token-checks.drawio](../../diagrams/08-token-checks.drawio) (VS Code extension "Draw.io Integration", id `hediet.vscode-drawio`, or drag the file onto https://app.diagrams.net).
+
+How to read it:
+- Follow the top row from left to right: the token arrives, its header must say `RS256`, the key for its `kid` comes from the cached JWKS, then signature, `iss`, `aud`, `exp`, `nbf` and the required claims are checked, the `Principal` is built, and the scopes of the route must be present.
+- Yellow diamonds are yes/no decisions; green boxes continue; red boxes end the request: 401 `invalid_token` (wrong algorithm or any failed check), 503 with `Retry-After` (no cached key and Keycloak unreachable), 403 (a scope of the route is missing).
+- After the last box the route runs, and the role and team checks of chapter 02 follow.
 
 ## Before you start
-- Chapter 02 done, or unzip `backend-python-phase-3-identity.zip` and open `03-identity/code`. Files unchanged from chapters 01 and 02 are not repeated (the pack holds the whole project).
-- Docker running; the stack of chapter 02 may still run (`docker compose ps`), otherwise `docker compose up -d --wait` in the project folder (with `.env` from `.env.example`).
-- Chapter 03 of the platform capstone (the realm, the claims in a token). The token of alice carries `iss` `http://localhost:8180/realms/tasksteams`, `aud` `tasks-api`, `sub` her user id, `realm_access.roles`, and a space separated `scope`.
+- **Chapter 02 done** (your `tasksteams-api` folder with the environment active), or start from the finished chapter 02 project: unzip `packs/backend-python.zip` as shown in the [README, "Get the code"](../../README.md#get-the-code) and open `backend-python/phase-3-identity/03-identity/code` (it already holds this chapter's result). Files unchanged from chapters 01 and 02 are not repeated.
+- **Tools:** Python 3.12 or newer, Docker Desktop with Compose, `curl`; install and check commands are in the [README, "What to install"](../../README.md#what-to-install).
+- **Stack running:** in the project folder `docker compose ps` shows `db` and `keycloak` as `healthy`. If it prints only a header line, run `docker compose up -d --wait` first (needs the `.env` of chapter 02, created from `.env.example`). Ports 5432 and 8180 must be free.
+- **Terminal:** in the project folder `tasksteams-api`, virtual environment active (`(.venv)` in the prompt).
+- **Read first (optional):** platform capstone chapter 03 (the realm, the claims in a token). The token of alice carries `iss` `http://localhost:8180/realms/tasksteams`, `aud` `tasks-api`, `sub` her user id, `realm_access.roles`, and a space separated `scope`.
 
 ## Steps
 ### Step 1. Add PyJWT
@@ -78,6 +73,8 @@ dependencies = [
 ```text
 (.venv) tasksteams-api> python -m pip install -r requirements.txt
 ```
+
+Expected result: the last line starts with `Successfully installed` and names PyJWT 2.15.1 and cryptography 50.0.2 among the new packages (the other names in the list can differ).
 
 ### Step 2. See the hole (with the chapter 02 code)
 Create `scripts/forge_token.py`. It writes a token whose claims say "alice, admin, all scopes" and signs it with a **random key that Keycloak has never seen**:
@@ -117,7 +114,13 @@ if __name__ == "__main__":
     main()
 ```
 
-Start the **chapter 02** API (`python -m uvicorn app.main:app --port 8000`, as before) and send the forged token with the helper of chapter 02. In PowerShell save the token in a variable first; in bash use `$(...)`:
+Start the **chapter 02** API in a terminal in the project folder (environment active) and leave it open:
+
+```text
+(.venv) tasksteams-api> python -m uvicorn app.main:app --port 8000
+```
+
+In a **second** terminal in the same folder (environment active) send the forged token with the helper of chapter 02. In PowerShell save the token in a variable first; in bash use `$(...)`:
 
 ```powershell
 # Windows PowerShell
@@ -207,6 +210,20 @@ TOKEN_LEEWAY_SECONDS=30
 ```
 
 `TOKEN_ISSUER` must equal the `iss` claim of the tokens **character for character**; Keycloak builds it from its configured hostname (`http://localhost:8180/realms/tasksteams`), no matter which address you used to reach it. `JWKS_URL` is where the keys are fetched from: on your computer `127.0.0.1:8180`, inside Compose (chapter 04) `keycloak:8080`. The issuer and the key address are therefore two separate settings.
+
+The application reads `.env`, not `.env.example`, so copy the new version over your `.env` (it only adds the four token lines; the other values are the ones you already have):
+
+```powershell
+# Windows PowerShell
+Copy-Item .env.example .env -Force
+```
+
+```bash
+# macOS and Linux
+cp .env.example .env
+```
+
+If you skip this, the next start fails with a long `pydantic_core._pydantic_core.ValidationError` that names `token_issuer` and `jwks_url` as `Field required`.
 
 ### Step 4. The token verifier
 Create `app/tokens.py`:
@@ -566,7 +583,7 @@ sys.exit(1 if failures else 0)
 ```
 
 ## Run it
-Stack up (`docker compose up -d --wait`) and the API started as before:
+Make sure the stack is running (`docker compose ps` shows `db` and `keycloak` as `healthy`; otherwise `docker compose up -d --wait`). In the project folder, with the environment active, start the API (leave this terminal open; use a second terminal in the same folder for the commands below):
 
 ```text
 (.venv) tasksteams-api> python -m uvicorn app.main:app --port 8000
@@ -578,6 +595,12 @@ Stack up (`docker compose up -d --wait`) and the API started as before:
 # Windows PowerShell
 $FORGED = python scripts/forge_token.py
 python scripts/call.py GET /v1/audit-log --token $FORGED
+```
+
+```bash
+# macOS and Linux
+FORGED=$(python3 scripts/forge_token.py)
+python3 scripts/call.py GET "/v1/audit-log?limit=1" --token "$FORGED"
 ```
 
 ```text
@@ -663,7 +686,7 @@ PASS  cleanup (team deleted, then 404)
 
 Still 17 and 1: the signature checks protect you from attackers; the conformance script only sends honest tokens.
 
-**5. Break it on purpose.** Start the API with the wrong issuer (`127.0.0.1` instead of `localhost`). In PowerShell `$env:TOKEN_ISSUER = "http://127.0.0.1:8180/realms/tasksteams"`; in bash `export TOKEN_ISSUER=http://127.0.0.1:8180/realms/tasksteams`; then start Uvicorn again. Every token is now refused, and **the log says why** while the client is told nothing:
+**5. Break it on purpose.** Stop the API with Ctrl+C, then start it with the wrong issuer (`127.0.0.1` instead of `localhost`) in the same terminal and folder. In PowerShell run `$env:TOKEN_ISSUER = "http://127.0.0.1:8180/realms/tasksteams"` and then `python -m uvicorn app.main:app --port 8000`; in bash run `export TOKEN_ISSUER=http://127.0.0.1:8180/realms/tasksteams` and then `python3 -m uvicorn app.main:app --port 8000`. In the second terminal send `python scripts/call.py GET /v1/me --user alice`. Every token is now refused, and **the log says why** while the client is told nothing:
 
 ```text
 HTTP/1.1 401 Unauthorized
@@ -681,7 +704,7 @@ x-trace-id: 391ddc1018484d4a9b614131374b1443
 {"time": "2026-11-23T08:37:12.087+00:00", "level": "WARNING", "logger": "tasksteams.auth", "message": "token rejected", "traceId": "391ddc1018484d4a9b614131374b1443", "event": "token_rejected", "reason": "InvalidIssuerError: Invalid issuer"}
 ```
 
-Remove the variable (`Remove-Item Env:TOKEN_ISSUER` or `unset TOKEN_ISSUER`). Now point `JWKS_URL` at a closed port, for example `http://127.0.0.1:9/jwks`, and restart: the API cannot get a key, so it answers **503**:
+Remove the variable (`Remove-Item Env:TOKEN_ISSUER` in PowerShell, `unset TOKEN_ISSUER` in bash), stop the API with Ctrl+C and start it again. Now point `JWKS_URL` at a closed port: PowerShell `$env:JWKS_URL = "http://127.0.0.1:9/jwks"`, bash `export JWKS_URL=http://127.0.0.1:9/jwks`; start Uvicorn again and repeat `python scripts/call.py GET /v1/me --user alice`. The API cannot get a key, so it answers **503**:
 
 ```text
 HTTP/1.1 503 Service Unavailable
@@ -699,7 +722,12 @@ x-trace-id: 20025d363e204109a0d161157097fd9f
 {"time": "2026-11-23T08:37:16.125+00:00", "level": "ERROR", "logger": "tasksteams.auth", "message": "signing keys unavailable: Fail to fetch data from the url, err: \"<urlopen error [WinError 10061] No connection could be made because the target machine actively refused it>\"", "traceId": "20025d363e204109a0d161157097fd9f"}
 ```
 
-Remove that variable too and stop the API with Ctrl+C.
+Remove that variable too (`Remove-Item Env:JWKS_URL` or `unset JWKS_URL`) and stop the API with Ctrl+C. Leave Docker running for chapter 04, or stop it with `docker compose down -v --remove-orphans`.
+
+### Check it works
+- The forged token gives `401` (it gave `200` before this chapter).
+- `python scripts/token_rules.py` ends with `all rules hold`.
+- `python scripts/conformance.py` ends with `17 passed, 1 failed`; the failing line is `me` (rate-limit headers, chapter 05).
 
 ## How it works
 The three questions every protected request answers, in order:
@@ -755,7 +783,7 @@ Authentik can replace Keycloak as the identity provider. The code does not chang
 | Scopes | `scope` claim | `scope` claim from the requested scopes; define scope mappings for `tasks:read`, `tasks:write`, `tasks:admin` |
 
 ## Try it
-Exercise: **read claims like the API.** Copy `exercise/starter/claims.py` into a folder of your own and finish three functions: `audiences` (the `aud` claim may be a string or a list; always return a list), `scopes` (one space separated string into a set), and `allowed` (the audience is listed and the scope is granted). Run `python claims.py`: only token `b` may write.
+Exercise: **read claims like the API.** Create a folder of your own (for example `code101/exercises`), and in it a file `claims.py` with the starter listing below (the same file is in the unzipped pack at `backend-python/phase-3-identity/03-identity/exercise/starter/claims.py`). Finish three functions: `audiences` (the `aud` claim may be a string or a list; always return a list), `scopes` (one space separated string into a set), and `allowed` (the audience is listed and the scope is granted). In that folder run `python claims.py` (macOS and Linux: `python3 claims.py`): only token `b` may write.
 
 **File: `exercise/starter/claims.py`**
 ```python

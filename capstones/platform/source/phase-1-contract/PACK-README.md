@@ -8,7 +8,7 @@ The OpenAPI 3.1 contract for the Tasks and Teams API and a checker that proves i
 
 ## Prerequisites and extraction
 - Python 3.10 or newer (author run: 3.15.2). No Docker in this phase.
-- Windows: right-click the zip, **Extract All**. macOS: double-click. Linux: `unzip platform-phase-1-contract.zip`. Open `01-openapi-contract/code`; keep the `exercise` folder beside it.
+- Windows: right-click `packs/platform.zip`, **Extract All**. macOS: double-click. Linux: `unzip platform.zip`. This pack is the folder `platform/phase-1-contract/` inside it (or the same folder in the repository). Open `01-openapi-contract/code`; keep the `exercise` folder beside it.
 - Read the [capstone README](../../README.md) and the [TDD](../../TDD.md) first.
 
 ## Run
@@ -23,6 +23,3 @@ On macOS and Linux use `python3 -m venv .venv`, `source .venv/bin/activate`, `pi
 
 ## Exercise
 `exercise/starter/count_by_tag.py` counts operations per tag; the solution is next to it. Run it with `python count_by_tag.py ../code/openapi.yaml` from the folder that holds the script, while the virtual environment is active.
-
-## For maintainers
-`verify.json` installs the two packages into a throwaway `.deps` folder inside a temporary copy (no change to your Python), runs the checker once and runs the exercise solution. `code/openapi.yaml` is listed in `skip_lesson_check` because the lesson shows its important parts, not all 1,200 lines. No Docker, no art. Every later phase pack contains the same `openapi.yaml`.

@@ -1,6 +1,6 @@
 # React 101, Phase 3: Data and polish
 
-Source pack for lessons 09 to 12. **Status: written, not yet run.** The code was prepared by reading the code and the official documentation; no install, build or browser check has been executed yet (see `tutorials/react/_STATE-101.md`). If something behaves differently from the lesson, trust what you see and report it.
+Source pack for lessons 09 to 12. If something behaves differently from the lesson, trust what you see and report it.
 
 | Folder | Lesson | You build |
 |---|---|---|
@@ -15,7 +15,7 @@ Source pack for lessons 09 to 12. **Status: written, not yet run.** The code was
 | `code/` | The finished project (no `package-lock.json`, no `node_modules`). Lessons 09 to 11 continue `react-app`; lesson 12 is a separate project. |
 | `exercise/starter/` | **Overlay files** for the Try it exercise. |
 | `exercise/solution/` | The same files, completed. |
-| `verify.json` | How a maintainer would check the lesson later. |
+| `verify.json` | The install, build and probe steps used to check the lesson. You do not need it. |
 
 Lesson 09 adds `@tanstack/react-query` 5.108.3 to `package.json`. Lessons 10 and 12 use three CC0 icons from the course art folder (`plus`, `x`, `check-circle`) in `public/icons/ui/` with their licence file.
 
@@ -32,9 +32,6 @@ Phase 2 finished. Node 26.13.1, npm 11.20.0, React 19.3.1, Vite 8.3.8, TypeScrip
 npm install
 npm run dev
 ```
-Open `http://localhost:5173/`.
-
-## Verification boundary
-Nothing has been executed. Accessibility checks in the lessons (keyboard walk, zoom, dark mode) are manual and must be done by a human.
+Open `http://localhost:5173/`. Stop the server with Ctrl+C.
 
 Next: level 201, `source/react/201-hero-to-super-hero/`.

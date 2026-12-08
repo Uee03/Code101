@@ -4,19 +4,19 @@
 |-------|-------|
 | Id | backend-supabase |
 | Level | 201 |
-| Status | **Written, not run** (user rule of 2026-12-01: nothing was executed, built or installed). Every behaviour below was derived from the official documentation and from reading the code; the first-run checklist is in [_STATE.md](_STATE.md) |
+| Status | **Written, not yet run end to end.** Every behaviour below was derived from the official documentation and from reading the code; the human checks per chapter are in section 10 |
 | Depends on | platform (contract, schema, seed, conformance script). Optional: Keycloak from the platform capstone (token mode `oidc`) |
-| Recommended before | the Supabase tutorials [101](../../tutorials/supabase/101-zero-to-hero/phase-1-first-project/01-what-is-supabase-and-your-first-project.md) and [201](../../tutorials/supabase/201-hero-to-super-hero/phase-1-local-development-and-migrations/01-local-development-with-the-cli.md) (advice, not a gate) |
+| Recommended before | the official Supabase docs on [getting started](https://supabase.com/docs/guides/getting-started) and [local development](https://supabase.com/docs/guides/local-development/cli/getting-started) (advice, not a gate) |
 | Stack | Supabase CLI 3.5.0, local stack with Postgres 17, Supabase Auth with an ES256 signing key, Edge Runtime with Deno 2, Hono 4.13.23 (JSR), jose 6.2.19, postgres.js 3.4.10, Caddy 2.11.9, Python 3.10+ (scripts), Docker. All read on 2026-12-01, see [VERSIONS.md](VERSIONS.md) |
 | Estimated learner time | 6 chapters, about 10.5 hours (90 + 120 + 120 + 120 + 90 + 90 minutes) |
-| Last updated | 2026-12-01 |
+| Last updated | 2026-12-08 |
 
 ## 1. Purpose and learning goals
 `backend-supabase` implements the whole [platform contract](../platform/TDD.md) on **Supabase**: the same Postgres schema and stored functions, **row level security** on every table, **Supabase Auth** (or Keycloak and Authentik tokens), and **one Edge Function** (Hono on Deno) that serves the 27 operations with the contract's paths, `ETag` and `If-Match`, cursor pagination, idempotency keys and RFC 9457 problem details. It is the fifth interchangeable backend: every web, mobile and desktop client capstone works with it unchanged, and it passes the platform conformance script (`18 passed, 0 failed`).
 
 Skills gained:
 1. Create a Supabase project as code: `config.toml`, numbered migrations, a seed file, pgTAP tests.
-2. Adopt an existing schema as migration 0001 and extend it only with additive migrations.
+2. Adopt an existing schema as migration 0100 and extend it only with additive migrations.
 3. Design row level security for two doors into one database (the Data API and your own API) and test it.
 4. Issue and verify tokens: asymmetric signing keys, the custom access token hook, JWKS verification with `jose`.
 5. Serve a REST contract from an Edge Function with Hono: middleware, problem details, validation, keyset pagination, optimistic concurrency, idempotency.
@@ -26,8 +26,8 @@ Skills gained:
 
 ## 2. Scope
 **In scope:** the Supabase project in `source/phase-5-production/06-production-hardening/code`, six chapters with an exercise and a `verify.json` each, the token modes `supabase` and `oidc`, the conformance wrapper `conformance_supabase.py`, client configuration presets, a hosted-deployment checklist.
-**Out of scope:** changing the platform, backend or client capstones (gaps go to [CONTRACT-NOTES.md](CONTRACT-NOTES.md)), a Supabase-native sign-in screen in the clients (they keep their Keycloak or Authentik PKCE sign-in), Realtime, Storage, Supabase Vault, client unit tests, self-hosting Supabase, running anything during authoring.
-**Assumptions:** Docker (Linux containers) and Python 3.10+; the Supabase CLI 3.x; Deno only for the two small TypeScript exercises. The learner knows the contract (platform chapter 01) and ideally the Supabase 101 and 201 lessons.
+**Out of scope:** changing the platform, backend or client capstones (gaps go to [CONTRACT-NOTES.md](CONTRACT-NOTES.md)), a Supabase-native sign-in screen in the clients (they keep their Keycloak PKCE sign-in), Realtime, Storage, Supabase Vault, client unit tests, self-hosting Supabase.
+**Assumptions:** Docker (Linux containers) and Python 3.10+; the Supabase CLI 3.5.0 (install steps in the [README](README.md#what-to-install)); Deno 2 only for the two small TypeScript exercises. The learner knows the contract (platform chapter 01) and ideally the basics of Supabase from its official docs.
 **Constraints:** the API must be reachable at `http://localhost:8000` with the contract's paths; ports 54321, 54322, 54323 (Supabase) and 8000 (proxy) do not clash with 8180 (Keycloak), 9000 (Authentik) or 5432 (platform Postgres); the service role and secret keys never reach a client; every password in the repository is fake and local.
 
 ## 3. Requirements
@@ -55,57 +55,30 @@ Platform ids (`P R-xx`) are from the [platform TDD](../platform/TDD.md). Tags: `
 | S-18 | CORS allows only `http://localhost:4200` and `http://localhost:5173` (production: the real origins), at the proxy and in the function; security headers; bodies over 1 MiB give 413 | platform section 7 | Must | [build] | chapter 05 preflight runs | 3, 5 |
 | S-19 | The platform conformance prints `18 passed, 0 failed` in mode `supabase` (`conformance_supabase.py`, the 14 API checks unchanged) and in mode `oidc` (`conformance.py` with `POSTGRES_PORT=54322`) | P R-22 | Must | [manual] | the last line of each run | 5 |
 | S-20 | Secrets: only `.env.example` files are committed; the service role and secret keys are used by one script only and never by a client or the function; `signing_keys.json` is git-ignored | platform section 7 | Must | [review] | `git ls-files`; `prod_check.py` | 2, 6 |
-| S-21 | The Angular, React, Flutter, Kotlin, C and C++ clients work with this backend by configuration only (their defaults already point at port 8000 and Keycloak) | P section 9 | Should | [manual] | `check_clients.py` prints `12 passed, 0 failed`; a sign-in on each client you own | 5 |
+| S-21 | The Angular, React, Flutter, C and C++ clients work with this backend by configuration only (their defaults already point at port 8000 and Keycloak) | P section 9 | Should | [manual] | `check_clients.py` prints `12 passed, 0 failed`; a sign-in on each client you own | 5 |
 | S-22 | A hosted project is possible: `db push`, `functions deploy`, `secrets set`, JWT signing keys, `tasks_app` password, backups and limits are explained and checked by `prod_check.py` | P section 11 | Must | [review] | chapter 06 checklist | 6 |
 | S-23 | pgTAP tests cover the schema, the RLS matrix and the hardening migration | P R-24 | Should | [build] | `supabase test db` prints `Result: PASS` | 1, 2, 6 |
-| S-24 | Each chapter has the draft notice, `verified: not yet run`, a phase pack, a `verify.json` and a lesson whose text contains every line of `code/` (files shown in earlier chapters or copied from the platform are listed in `skip_lesson_check`) | P R-24 | Must | [review] | `python scripts/verify_labs.py --static capstones/backend-supabase` (to run later) | 1 to 6 |
+| S-24 | Each chapter shows every file of its `code/` folder in full, or names the earlier chapter or the platform capstone that shows it; each phase pack holds the whole project as it is at the end of that phase | P R-24 | Must | [review] | read the chapter; unzip the phase pack and compare | 1 to 6 |
 | S-25 | Logs are one JSON line per request with a trace id and the user id; never a token, body, query string or password | platform section 11 | Should | [review] | chapter 06 log excerpt | 3, 6 |
 | S-26 | Expired idempotency keys and old rate-limit counters are purged by `pg_cron` where available | P R-13 | Should | [build] | `select * from cron.job` | 6 |
 
 | Non-functional requirement | Target |
 |----------------------------|--------|
-| First `supabase start` | not measured (images are downloaded); the stack needs several containers and about 2 GB of memory for Docker. Measure and record it in `_STATE.md` |
-| Request latency | platform target p95 under 200 ms on the seed data; one request makes 2 or 3 database round trips (rate limit, `ensure_user`, the statement). **Measure** with the 25 requests of the platform plan and write the numbers down; none are claimed here |
+| First `supabase start` | not measured (images are downloaded); the stack needs several containers; the README recommends at least 4 GB of memory for Docker. Measure it on your machine |
+| Request latency | platform target p95 under 200 ms on the seed data; one request makes 2 or 3 database round trips (rate limit, `ensure_user`, the statement). **Measure** with the 25 timed requests of chapter 06 and write the numbers down; none are claimed here |
 | Edge Function limits (hosted) | 256 MB memory, 2 s CPU time per worker, 150 s request idle timeout, 20 MB bundle (read 2026-12-01) |
 | Token lifetime | 300 seconds (`jwt_expiry`), refresh rotation on |
 | Portability | Windows, macOS, Linux with Docker; scripts avoid shell syntax; PowerShell and bash forms are given where they differ |
 
 ## 4. Architecture
-```mermaid
-flowchart LR
-    subgraph Clients
-        WEB["Angular 4200<br/>React 5173"]
-        MOB["Flutter, Kotlin"]
-        DSK["C and C++ desktop"]
-        CURL["curl, conformance scripts"]
-    end
-    subgraph Host["Your machine, all ports on 127.0.0.1"]
-        PX["Caddy proxy<br/>:8000<br/>CORS allow-list, path prefix"]
-        KC["Keycloak :8180<br/>mode oidc only"]
-        subgraph SB["Supabase local stack (CLI)"]
-            GW["API gateway :54321"]
-            EF["Edge Runtime<br/>function api<br/>Hono on Deno"]
-            AU["Auth<br/>ES256 keys<br/>token hook"]
-            RS["PostgREST<br/>Data API, read only"]
-            DB[("Postgres 17 :54322<br/>baseline schema, RLS<br/>stored functions")]
-        end
-    end
-    WEB -->|"bearer token"| PX
-    MOB -->|"bearer token"| PX
-    DSK -->|"bearer token"| PX
-    CURL -->|"bearer token"| PX
-    PX -->|"/functions/v1/api/..."| GW
-    GW --> EF
-    EF -->|"SQL as tasks_app"| DB
-    EF -.->|"JWKS, mode supabase"| AU
-    EF -.->|"JWKS, mode oidc"| KC
-    AU -->|"hook reads app_roles"| DB
-    GW --> RS
-    RS -->|"authenticated, RLS"| DB
-    WEB -.->|"PKCE sign-in"| KC
-    CURL -.->|"password grant"| AU
-```
-The two doors into the database: the Edge Function (the contract, all writes, connects as `tasks_app`) and PostgREST (read-only, as `authenticated`, filtered by RLS). Both end in the same tables and the same rules.
+**Diagram 1: containers and ports.** Open [diagrams/01-containers-and-ports.drawio](diagrams/01-containers-and-ports.drawio) (VS Code extension "Draw.io Integration", id `hediet.vscode-drawio`, or drag the file onto https://app.diagrams.net).
+
+How to read it:
+- Dashed boxes are things outside the stack: the clients (Angular 4200, React 5173, Flutter, C and C++ desktop, curl, the conformance scripts) and Keycloak (8180, only in token mode `oidc`).
+- Every client sends a bearer token to the **Caddy proxy** on `127.0.0.1:8000`; the proxy prefixes `/functions/v1/api` and forwards to the **API gateway** (54321) of the Supabase local stack.
+- The gateway routes `/functions/v1` to the **Edge Runtime** (function `api`, Hono on Deno), `/auth/v1` to **Auth** (ES256 key, token hook) and `/rest/v1` to **PostgREST** (the Data API, read only).
+- Blue: request path. Yellow: identity and Data API. Green cylinder: **Postgres 17** on 54322. Solid arrows are requests and SQL, dashed arrows are public-key (JWKS) sources: injected `SUPABASE_JWKS` locally in mode `supabase`, a fetch from Keycloak in mode `oidc`.
+- Two doors lead to the database: the Edge Function (the contract, all writes, connects as `tasks_app`) and PostgREST (read only, as `authenticated`, filtered by RLS). Both end in the same tables and the same rules.
 
 One request through the function:
 
@@ -136,13 +109,21 @@ sequenceDiagram
 | `proxy/Caddyfile` + `docker-compose.yml` | The contract's base URL `http://localhost:8000` and the CORS allow-list in front of the gateway (local only) |
 | `scripts/*.py` | Fixture users, signing key, mode switch, token inspector, conformance wrapper, client check, production check |
 
+**Diagram 2: components of the function.** Open [diagrams/02-function-components.drawio](diagrams/02-function-components.drawio) (same viewer as diagram 1).
+
+How to read it:
+- The big box is the folder `supabase/functions/api`. Blue boxes form the request pipeline: `index.ts` creates the Hono app with `basePath('/api')`, registers the four middleware of `middleware.ts` (`trace`, `cors`, `authenticate`, `rateLimit`), mounts the six route files and sets `onError` to `errors.ts`.
+- Yellow boxes are shared helpers: `auth.ts` verifies the bearer token and builds the `Principal`; `access.ts` decides team access and admin rights; `http.ts` validates input, builds keyset pages and reads `If-Match`; `idempotency.ts` replays stored answers; `problem.ts` builds RFC 9457 problems.
+- The green box `db.ts` is the only code that talks SQL: `run` for a statement, `withTx` for one transaction per request that sets `app.current_user_id`, `toApiError` for the SQLSTATE to problem mapping. `access.ts` and `idempotency.ts` also call `db.ts` (not drawn, to keep the picture readable).
+- Outside the box: the public keys (JWKS) that `auth.ts` fetches, and Postgres 17 reached as the role `tasks_app`. `config.ts` (environment settings) is read by most files and is not drawn.
+
 ### Decisions (ADR style)
 | Id | Decision | Alternatives | Why, and what it costs |
 |----|----------|--------------|------------------------|
 | ADR-1 | **One Edge Function with Hono** serves the contract | PostgREST alone; one function per operation; Postgres functions behind `rpc` | PostgREST cannot produce the contract: its paths are `/rest/v1/<table>`, its errors are not problem details, its ETags are not versions, its pagination is offset or filter based, and it cannot add `Location`, `Idempotent-Replayed` or `RateLimit-*`. Splitting 27 operations into many functions multiplies cold starts and duplicates middleware ([routing guide](https://supabase.com/docs/guides/functions/routing) recommends one function with a framework). Cost: you own the HTTP layer and a 2 s CPU limit per worker |
 | ADR-2 | The function talks SQL to Postgres **as `tasks_app`** with postgres.js | supabase-js with the caller's JWT (RLS does everything); supabase-js with the secret key | The platform's stored functions take the actor and a version and raise `TS404` to `TS422`; the audit trigger reads `app.current_user_id`. PostgREST `rpc` would expose them to users who could then name any actor. The secret key bypasses RLS, so it would make RLS meaningless. Cost: the function repeats the membership rules that RLS also expresses (ADR-8) |
 | ADR-3 | The contract's base URL is `http://localhost:8000`, served by a **Caddy proxy** that prefixes `/functions/v1/api` | Clients use `http://127.0.0.1:54321/functions/v1/api` directly; a Deno reverse proxy | Clients and the conformance script need `/health` and `/v1/...` under one base. Caddy is one 30-line file in Compose, adds the CORS allow-list that the local gateway would overwrite with `*`, and needs no code. Hosted: the base URL is `https://<ref>.supabase.co/functions/v1/api` (a base URL with a path prefix) or a custom domain. Cost: one more container locally; clients must accept a path in the base URL for the hosted form |
-| ADR-4 | **Two token modes** in one function: `supabase` (Supabase Auth issues) and `oidc` (Keycloak or Authentik issues) | Supabase Auth only; Supabase third-party auth only | The clients sign in with PKCE against Keycloak or Authentik, and Supabase Auth cannot be that provider for them. Supabase's third-party auth would let the Data API trust Keycloak tokens, but it needs an **https** issuer, is hosted only (the CLI has no custom OIDC option) and is not needed because the function verifies tokens itself. So mode `oidc` keeps every client unchanged; mode `supabase` gives a self-contained stack for curl, the conformance script and a Supabase-native client you build yourself. Cost: two code paths, both small (`auth.ts`) |
+| ADR-4 | **Two token modes** in one function: `supabase` (Supabase Auth issues) and `oidc` (Keycloak or Authentik issues) | Supabase Auth only; Supabase third-party auth only | The clients sign in with PKCE against Keycloak, and Supabase Auth cannot be that provider for them. Supabase's third-party auth would let the Data API trust Keycloak tokens, but it needs an **https** issuer, is hosted only (the CLI has no custom OIDC option) and is not needed because the function verifies tokens itself. So mode `oidc` keeps every client unchanged; mode `supabase` gives a self-contained stack for curl, the conformance script and a Supabase-native client you build yourself. Cost: two code paths, both small (`auth.ts`) |
 | ADR-5 | In mode `supabase` the **hook** adds `roles` and a `scope` string derived from the role | Read roles from `app_metadata`; no scopes | Supabase Auth has no scopes for first-party sessions. The hook is the documented way to add claims. The scope is derived from the role, so "scope and role" is weaker than in Keycloak, where the client picks scopes. Documented in the threat table |
 | ADR-6 | Verify with **`jose` and a JWKS** (`SUPABASE_JWKS` injected locally, `JWKS_URL` in production) | `supabase.auth.getClaims()`; the legacy JWT secret; asking Auth on every request | [JWT docs](https://supabase.com/docs/guides/auth/jwts) recommend a JWT library with the JWKS endpoint and warn against shared secrets. `jose` lets the function check `iss`, `aud` and the algorithm list exactly as the contract wants. Needs an asymmetric signing key, so `config.toml` points at `signing_keys.json` (generated by a script, never committed). The CLI's default local keys are HS256 (legacy), which a JWKS cannot verify |
 | ADR-7 | The platform `schema.sql` is **migration 0100, unchanged**; everything else is additive | Rewrite the schema in Supabase style (RLS first, `auth.users` foreign keys) | Same tables, same stored functions, same `TS*` codes as the four other backends; a change in the platform stays a platform change. Cost: the baseline creates `tasks_app` with a fake password (production: `ALTER ROLE`), and installs `pg_trgm` in `public` (migration 0500 moves it) |
@@ -156,7 +137,16 @@ sequenceDiagram
 | ADR-15 | `config.toml` (TOML) is shipped | `config.jsonc`, the CLI 3 default | TOML allows comments, the lessons annotate every line. `supabase config convert --to toml` is the official switch; do not keep both files |
 
 ## 5. Domain and data model
-The tables, constraints, triggers and stored functions are the platform's ([platform TDD section 5](../platform/TDD.md)); migration 0100 is its `schema.sql` byte for byte (line endings may differ). Additions:
+The tables, constraints, triggers and stored functions are the platform's ([platform TDD section 5](../platform/TDD.md)); migration 0100 is its `schema.sql` byte for byte (line endings may differ).
+
+**Diagram 3: data model.** Open [diagrams/03-data-model.drawio](diagrams/03-data-model.drawio) (same viewer as diagram 1).
+
+How to read it:
+- One box per table with its key columns. Blue: the platform tables of migration 0100 (`users`, `teams`, `team_members`, `projects`, `tasks`, `comments`). Yellow: `rate_limits` (migration 0200) and `app_roles` (migration 0400). Grey: `audit_log` and `idempotency_keys`, which have no foreign keys.
+- Each line is a foreign key from the many side to the one side, labelled with the column: a `team_members` row points to one team and one user, a project to one team, a task to one project (and to users through `assignee_id` and `created_by`), a comment to one task and one author. `teams.created_by`, `projects.created_by` and `tasks.created_by` also point to `users` (written in the boxes, not drawn).
+- `app_roles.user_id` equals `users.id` but has no foreign key on purpose, like the platform's `users` table has none to `auth.users`. `audit_log` is filled by triggers; `rate_limits` is `UNLOGGED`.
+
+Additions of this capstone:
 
 | Migration | Adds |
 |-----------|------|
@@ -197,6 +187,14 @@ SQLSTATE to problem: `TS404` 404, `TS409` 409, `TS412` 412, `TS422` 422, `23505`
 
 ## 7. Identity and security design
 ### 7.1 Token modes
+**Diagram 4: token modes.** Open [diagrams/04-token-modes.drawio](diagrams/04-token-modes.drawio) (same viewer as diagram 1).
+
+How to read it:
+- Blue is mode `supabase`: curl, scripts or your own `supabase-js` client sign in at Supabase Auth with a password grant; Auth asks the table `app_roles` (through the token hook) for the user's role and signs an ES256 token with audience `authenticated`.
+- Yellow is mode `oidc`: the Angular, React, Flutter, C and C++ clients sign in at Keycloak (or Authentik) with PKCE and get an RS256 token with audience `tasks-api`.
+- Both token kinds go to the Edge Function as bearer tokens. `auth.ts` gets the public keys (dashed arrows: the injected key set or a fetch from the issuer of the configured mode), checks issuer, audience, expiry and the algorithm list, and produces one `Principal` (`sub`, roles, scopes).
+
+The sequence of both modes:
 ```mermaid
 sequenceDiagram
     autonumber
@@ -271,7 +269,8 @@ Roles and scopes are as in the platform: `admin`, `member`; `tasks:read`, `tasks
 ## 8. Project structure
 ```text
 capstones/backend-supabase/
-  README.md  TDD.md  GLOSSARY.md  VERSIONS.md  CONTRACT-NOTES.md  _BRIEF.md  _STATE.md
+  README.md  TDD.md  GLOSSARY.md  VERSIONS.md  CONTRACT-NOTES.md
+  diagrams/NN-name.drawio                                 five draw.io diagrams
   tutorials/phase-N-slug/NN-slug.md                       six chapters
   source/phase-N-slug/PACK-README.md
   source/phase-N-slug/NN-slug/{code, exercise/{starter,solution}, verify.json}
@@ -301,21 +300,19 @@ Each phase pack holds the whole project at that point. The platform files that t
 | `BASE_URL`, `POSTGRES_PORT`, `SMOKE_*_PASSWORD` | `http://127.0.0.1:8000`, `54322`, fake | conformance |
 
 ## 9. Delivery plan (phases)
-| Phase | Title | Chapter | Time | Requirement ids | Exit check (to run later) | Pack |
-|-------|-------|---------|------|-----------------|---------------------------|------|
-| 1 | Project and schema | 01 The project, the baseline migration and the seed | 90 min | S-01, S-02, S-03, S-05, S-23 | `supabase test db` | `backend-supabase-phase-1-project-and-schema.zip` |
-| 2 | Auth and RLS | 02 Auth, the token hook and row level security | 120 min | S-03, S-04, S-06, S-07, S-20, S-23 | `inspect_token.py --user bob` | `backend-supabase-phase-2-auth-and-rls.zip` |
-| 3 | API | 03 The API core: Hono, tokens, problems, teams | 120 min | S-08 to S-11, S-14 to S-18, S-25 | `curl` health, 401, 405 | `backend-supabase-phase-3-api.zip` |
-| 3 | API | 04 The API resources: projects, tasks, comments, audit | 120 min | S-08, S-10, S-12, S-13, S-15 | curl runs of the chapter | (same pack) |
-| 4 | Conformance and clients | 05 Conformance in two token modes and the client switch | 90 min | S-18, S-19, S-21 | `18 passed, 0 failed` | `backend-supabase-phase-4-conformance-and-clients.zip` |
-| 5 | Production | 06 Production hardening: secrets, hosting, limits, backups | 90 min | S-17, S-20, S-22, S-23, S-26 | `prod_check.py`, `18 passed` again | `backend-supabase-phase-5-production.zip` |
+Everything is in one zip, `packs/backend-supabase.zip`; unzip it once and open the phase folder (see the [README](README.md#get-the-code)).
 
-Zips are built into the repository's `packs/` folder by `python scripts/build_packs.py backend-supabase` (not run yet).
+| Phase | Title | Chapter | Time | Requirement ids | Exit check | Pack folder (in the zip) |
+|-------|-------|---------|------|-----------------|---------------------------|------|
+| 1 | Project and schema | 01 The project, the baseline migration and the seed | 90 min | S-01, S-02, S-03, S-05, S-23 | `supabase test db` | `backend-supabase/phase-1-project-and-schema/` |
+| 2 | Auth and RLS | 02 Auth, the token hook and row level security | 120 min | S-03, S-04, S-06, S-07, S-20, S-23 | `inspect_token.py --user bob` | `backend-supabase/phase-2-auth-and-rls/` |
+| 3 | API | 03 The API core: Hono, tokens, problems, teams | 120 min | S-08 to S-11, S-14 to S-18, S-25 | `curl` health, 401, 405 | `backend-supabase/phase-3-api/` |
+| 3 | API | 04 The API resources: projects, tasks, comments, audit | 120 min | S-08, S-10, S-12, S-13, S-15 | curl runs of the chapter | (same folder) |
+| 4 | Conformance and clients | 05 Conformance in two token modes and the client switch | 90 min | S-18, S-19, S-21 | `18 passed, 0 failed` | `backend-supabase/phase-4-conformance-and-clients/` |
+| 5 | Production | 06 Production hardening: secrets, hosting, limits, backups | 90 min | S-17, S-20, S-22, S-23, S-26 | `prod_check.py`, `18 passed` again | `backend-supabase/phase-5-production/` |
 
 ## 10. Verification plan
-Nothing was run while writing (user rule of 2026-12-01). **Before sharing**, in this order, on a machine with Docker and the CLI: `python scripts/verify_labs.py --static capstones/backend-supabase`, `python scripts/verify_labs.py capstones/backend-supabase` (each `verify.json` starts a stack, checks, and runs `supabase stop --no-backup`; they share the lock `supabase`), then `python scripts/build_packs.py backend-supabase`.
-
-What a human checks, per chapter (the full list with expected lines is in [_STATE.md](_STATE.md)):
+What a human checks, per chapter (the commands and expected lines are in the chapters; the whole-project run is in the [README](README.md#check-it-works)). The code has not been run end to end yet: the first person who runs a chapter should note any line that differs.
 
 | Chapter | Human check | Tag |
 |---------|-------------|-----|
@@ -328,6 +325,15 @@ What a human checks, per chapter (the full list with expected lines is in [_STAT
 | all | read the SQL and the TypeScript once for injection, missing checks and secrets | [review] |
 
 ## 11. Deployment and operations
+**Diagram 5: hosted deployment.** Open [diagrams/05-hosted-deployment.drawio](diagrams/05-hosted-deployment.drawio) (same viewer as diagram 1).
+
+How to read it:
+- Your computer (dashed) runs the Supabase CLI 3.5.0: `db push --remote` applies the migrations, `secrets set` stores the function settings, `functions deploy api` uploads the function.
+- The grey box is the hosted project; `[ref]` stands for your project reference (`<ref>` in the text). Clients call the https gateway `https://<ref>.supabase.co/functions/v1/api`, which runs the Edge Function `api` (`verify_jwt = false`, the function verifies tokens itself).
+- The function reads its secrets at run time and reaches Postgres as `tasks_app` through the transaction pooler (port 6543) with `TASKS_APP_DATABASE_URL`; it fetches public keys from Supabase Auth (`JWKS_URL`) or, in mode `oidc`, from your own https Keycloak or Authentik (dashed).
+
+Local ports:
+
 | Host port | Used by | Notes |
 |-----------|---------|-------|
 | 8000 | Caddy proxy (`127.0.0.1` only) | the contract's base URL |
@@ -342,10 +348,10 @@ Commands: `supabase start`, `supabase status`, `supabase stop`, `supabase stop -
 ## 12. Risks, open questions, decisions
 | Risk or question | Impact | Mitigation / decision |
 |------------------|--------|-----------------------|
-| Nothing was run | Typos, wrong key names, wrong output | Every chapter has the draft notice; `_STATE.md` lists the first-run checks in order |
-| CLI 3.5.0 is a rewrite (TypeScript); config keys and defaults changed (for example `auto_expose_new_tables`, `jwt_issuer`, `config.jsonc`) | `config.toml` keys may be warned about | Keys were copied from the CLI's own template at `develop` on 2026-12-01; check the first `supabase start` output |
+| The code has not been run end to end yet | Typos, wrong key names, wrong output | Every chapter has the draft notice; the first run of each chapter is the check (section 10) |
+| CLI 3.5.0 is a rewrite (TypeScript); config keys and defaults changed (for example `auto_expose_new_tables`, `jwt_issuer`, `config.jsonc`) | `config.toml` keys may be warned about | Every key was compared with the CLI 3.5.0 template (tag `v3.5.0`); `supabase config validate` (chapter 01) reports any key it does not accept |
 | Local default signing keys are HS256 | Tokens cannot be verified with a JWKS | `signing_keys_path` plus `make_signing_key.py` (chapter 02); mode `supabase` fails loudly without it (`check_keys`) |
-| `SUPABASE_JWKS` or `SUPABASE_DB_URL` not present locally in the form assumed | The function cannot start | Fallbacks: `JWKS_URL`, `TASKS_APP_DATABASE_URL`; chapter 03 shows how to print the variable names (names only) |
+| `SUPABASE_JWKS` or `SUPABASE_DB_URL` not present locally in the form assumed | The function cannot start | The secrets and development-environment guides list both as default variables; locally the database host is `supabase_db_<project>`, which postgres.js cannot resolve, so `config.ts` replaces it with `db`. Fallbacks: `JWKS_URL`, `TASKS_APP_DATABASE_URL`. If the function logs `missing environment variable`, the message names the variable |
 | Token hook URI form and hook signature | Tokens without `roles` and `scope` | `inspect_token.py` fails on the claim check; docs example uses the same signature |
 | `host.docker.internal` from the proxy and the function (Docker Desktop yes; Linux needs host-gateway and ports published on all interfaces) | 502 from the proxy; no Keycloak keys | `extra_hosts: host-gateway`; Linux notes in chapters 03 and 05 |
 | Local gateway CORS `*` | Browser sees two allow-origin headers | The proxy strips the gateway's headers (ADR-12) |
@@ -356,7 +362,7 @@ Commands: `supabase start`, `supabase status`, `supabase stop`, `supabase stop -
 | Open: Authentik discovery host (`host.docker.internal:9000`) and `iss` with the trailing slash | Mode `oidc` with Authentik fails | The `.env.oidc.example` comment shows the values; verify in chapter 05 |
 
 ## 13. References
-- Supabase CLI getting started, config reference and releases: https://supabase.com/docs/guides/local-development/cli/getting-started, https://supabase.com/docs/guides/local-development/cli/config, https://github.com/supabase/cli/releases (v3.5.0, 2026-12-01); CLI source `develop`: `apps/cli/src/shared/init/testdata/templates/config.toml`, `apps/cli/src/commands/start/templates/kong.yml.ts`, `apps/cli/src/commands/gen/signing-key/signing-key.handler.ts`
+- Supabase CLI getting started, config reference and releases: https://supabase.com/docs/guides/local-development/cli/getting-started, https://supabase.com/docs/guides/local-development/cli/config, https://github.com/supabase/cli/releases (v3.5.0, 2026-12-01); CLI source at tag `v3.5.0`: `apps/cli/src/shared/init/testdata/templates/config.toml`, `apps/cli/src/commands/start/templates/kong.yml.ts`, `apps/cli/src/commands/gen/signing-key/signing-key.handler.ts`; config file formats https://supabase.com/docs/guides/local-development/cli/config-formats
 - Edge Functions: routing https://supabase.com/docs/guides/functions/routing, securing https://supabase.com/docs/guides/functions/auth, authorization headers https://supabase.com/docs/guides/functions/auth-headers, secrets and default variables https://supabase.com/docs/guides/functions/secrets, Postgres https://supabase.com/docs/guides/functions/connect-to-postgres, limits https://supabase.com/docs/guides/functions/limits
 - Auth: JWTs https://supabase.com/docs/guides/auth/jwts, signing keys https://supabase.com/docs/guides/auth/signing-keys, custom access token hook https://supabase.com/docs/guides/auth/auth-hooks/custom-access-token-hook, third-party auth https://supabase.com/docs/guides/auth/third-party/overview and https://supabase.com/docs/guides/auth/third-party/custom-oidc; admin `POST /admin/users` (GoTrue source `internal/api/admin.go`, field `id`)
 - Backups: https://supabase.com/docs/guides/platform/backups

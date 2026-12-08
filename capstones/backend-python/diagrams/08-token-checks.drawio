@@ -1,0 +1,73 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="token-checks" name="Checks on a bearer token">
+    <mxGraphModel dx="1000" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1340" pageHeight="520" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="t" value="Authorization:&lt;br&gt;Bearer token" style="rounded=1;dashed=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="h" value="header alg&lt;br&gt;is RS256?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="220" y="30" width="140" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="k" value="key for kid from&lt;br&gt;cached JWKS" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="400" y="40" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="s" value="signature, iss, aud,&lt;br&gt;exp, nbf, claims valid?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="580" y="30" width="160" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="p" value="Principal:&lt;br&gt;sub, roles, scopes" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="780" y="40" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="q" value="route scopes&lt;br&gt;present?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="960" y="30" width="140" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="ok" value="route runs;&lt;br&gt;role and team checks follow" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="1140" y="40" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="x" value="401 invalid_token" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1">
+          <mxGeometry x="580" y="240" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="u" value="503 with Retry-After" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1">
+          <mxGeometry x="400" y="360" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="f" value="403 Forbidden" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1">
+          <mxGeometry x="960" y="240" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="legend" value="Yellow diamonds are decisions, green boxes continue, red boxes end the request. The rate limit (429) is counted just before the scope check; the scope check needs the verified token." style="text;whiteSpace=wrap;html=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="40" y="450" width="1000" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="e1" value="header" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="t" target="h" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" value="yes" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="h" target="k" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" value="no" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="h" target="x" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e4" value="key found" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="k" target="s" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e5" value="Keycloak unreachable" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="k" target="u" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e6" value="yes" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="s" target="p" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e7" value="no" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="s" target="x" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e8" value="scopes" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="p" target="q" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e9" value="yes" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="q" target="ok" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e10" value="no" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="q" target="f" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

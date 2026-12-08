@@ -8,14 +8,13 @@ title: "Row-level security in depth: policies, performance rules and testing"
 time: 105 min
 prerequisites: [301.2.05, 201.4.11]
 versions: { postgres_image: "17-alpine", postgresql: "17", compose: "5.7.0", docker: "29.9.3" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Docker 29.9.3 (run by the maintainer)
 source: source/databases/301-super-hero-to-legendary/phase-3-security-and-multitenancy/06-row-level-security-in-depth/
 assets: []
 ---
 
 # 06. Row-level security in depth: policies, performance rules and testing
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 - Write `USING` and `WITH CHECK` policies per command, and predict which rows each command can see, change or create.
@@ -36,27 +35,32 @@ Row-level security (RLS) moves a tenant or ownership filter from every query in 
 A `documents` table shared by two tenants, a restricted role that is not the owner, one policy per command, and a table-driven policy test script whose results you can derive by hand. A second script lets you compare plans for two ways of writing the policy.
 
 ## Before you start
-- **Prerequisites:** [Databases 301 lesson 05, connection pooling](../phase-2-concurrency-and-integrity/05-connection-pooling.md); [Databases 201 lesson 11, roles, RLS, backup and pooling](../../201-hero-to-super-hero/phase-4-operations-and-security/11-roles-rls-backup-and-pooling.md).
-- Finished lessons 04 and 05 and 201 lesson 11. No host PostgreSQL needed.
-- Docker with Compose and `postgres:17-alpine`; same Compose file as lessons 02 to 05.
-- Time: 105 minutes. Two sittings: break after Step 4.
-- Source pack (optional): every file is shown here. Finished code, starter and solution: https://github.com/Uee03/Code101 under `source/databases/301-super-hero-to-legendary/phase-3-security-and-multitenancy/06-row-level-security-in-depth/` (**Code, Download ZIP**, or `git clone https://github.com/Uee03/Code101.git`). Generated phase pack: `databases-301-phase-3-security-and-multitenancy.zip`.
-- **One database lab at a time:** stop other labs before using `127.0.0.1:5432`.
-- Disposable local credentials only. Nothing here has been run; results are derived by hand. The role `tenant_app` is created with `NOLOGIN` and used through `SET LOCAL ROLE`: this simulates policy behaviour, it is **not** a test of password authentication.
+- **Prerequisite lessons:** [Databases 301 lesson 05, connection pooling](../phase-2-concurrency-and-integrity/05-connection-pooling.md) (and lessons 01 to 04 of this level) and [Databases 201 lesson 11, roles, RLS, backup and pooling](../../201-hero-to-super-hero/phase-4-operations-and-security/11-roles-rls-backup-and-pooling.md). No host PostgreSQL needed.
+- **Tools** (installed once; steps in [301 lesson 01, Before you start](../phase-1-performance/01-query-tuning-method.md#before-you-start)): Docker Engine 29.9.3 (`docker --version` prints `Docker version 29.9.3, build ...`), Docker Compose v5.7.0 (`docker compose version` prints `Docker Compose version v5.7.0`), image `postgres:17-alpine` (Step 5 prints `postgres (PostgreSQL) 17.x`). Newer Docker releases work. Row-level security is built into PostgreSQL 17: no extension. `pgTAP`, named in How it works, is optional and not used.
+- **Folder:** `$HOME/code101/databases-301-phase-3-security-and-multitenancy/06-row-level-security-in-depth/code` (created in Step 1).
+- **Time:** 105 minutes. Two sittings: break after Step 4.
+- **Source pack (optional):** every file is shown here. Finished code, starter and solution: https://github.com/Uee03/Code101 under `source/databases/301-super-hero-to-legendary/phase-3-security-and-multitenancy/06-row-level-security-in-depth/` (**Code, Download ZIP**) and `packs/databases.zip` under `databases/301-super-hero-to-legendary/phase-3-security-and-multitenancy/`.
+- **One database lab at a time:** finish or clean up other labs before using `127.0.0.1:5432` (port conflict: [101 lesson 01, Step 5](../../101-zero-to-hero/phase-1-first-queries/01-what-a-database-is.md#step-5-start-and-inspect-postgresql)). Credentials are disposable local examples. The role `tenant_app` is created with `NOLOGIN` and used through `SET LOCAL ROLE`: this simulates policy behaviour, it is **not** a test of password authentication.
 
 ## Steps
 ### Step 1. Prepare the workspace
-Follow [lesson 04, Step 1](../phase-2-concurrency-and-integrity/04-transactions-isolation-and-locking.md#step-1-prepare-the-workspace) (genuinely identical) with the phase folder `databases-301-phase-3-security-and-multitenancy` and lesson folder `06-row-level-security-in-depth`. To get back:
+Same steps as [lesson 04, Step 1](../phase-2-concurrency-and-integrity/04-transactions-isolation-and-locking.md#step-1-prepare-the-workspace); only the folder names differ. Run:
 
-**Terminal (PowerShell; folder: this lesson `code/`)**
+**Terminal (PowerShell; folder: any)**
 ```powershell
-Set-Location "$HOME\code101\databases-301-phase-3-security-and-multitenancy\06-row-level-security-in-depth\code"
+$lesson = "$HOME\code101\databases-301-phase-3-security-and-multitenancy\06-row-level-security-in-depth"
+New-Item -ItemType Directory -Force "$lesson\code", "$lesson\exercise\starter", "$lesson\exercise\solution" | Out-Null
+Set-Location "$lesson\code"
 ```
 
-**Terminal (macOS/Linux; folder: this lesson `code/`)**
+**Terminal (macOS/Linux; folder: any)**
 ```bash
-cd "$HOME/code101/databases-301-phase-3-security-and-multitenancy/06-row-level-security-in-depth/code"
+lesson="$HOME/code101/databases-301-phase-3-security-and-multitenancy/06-row-level-security-in-depth"
+mkdir -p "$lesson/code" "$lesson/exercise/starter" "$lesson/exercise/solution"
+cd "$lesson/code"
 ```
+
+Expected output: nothing printed. To return to the `code` folder later, run the `Set-Location` (or `cd`) line again with the same path. Save every file below as UTF-8 without BOM.
 
 ### Step 2. Save the complete Compose configuration
 **File: `code/docker-compose.yml`**
@@ -86,7 +90,7 @@ volumes:
   pg_data:
 ```
 
-Identical to [lesson 02, Step 2](../phase-1-performance/02-statistics-vacuum-and-bloat.md#step-2-save-the-complete-compose-configuration); the line-by-line table is in [lesson 01, Step 2](../phase-1-performance/01-query-tuning-method.md#step-2-save-the-complete-compose-configuration). No Dockerfile; no art (`assets: []`).
+Identical to [lesson 02, Step 2](../phase-1-performance/02-statistics-vacuum-and-bloat.md#step-2-save-the-complete-compose-configuration); the line-by-line table is in [lesson 01, Step 2](../phase-1-performance/01-query-tuning-method.md#step-2-save-the-complete-compose-configuration). Change nothing in it.
 
 ### Step 3. Create the environment files
 **File: `code/.env.example`**
@@ -113,7 +117,7 @@ Copy-Item .env.example .env
 cp .env.example .env
 ```
 
-Expected output, not yet run: nothing printed.
+Expected output (typical): nothing printed.
 
 ### Step 4. Model the policies, then save the files
 New terms. A **policy** is a rule attached to a table and a command. `USING` is the condition on **existing** rows (what you may see, update or delete). `WITH CHECK` is the condition on **new or changed** rows (what you may write). **Permissive** policies (the default) combine with OR; **restrictive** policies (`AS RESTRICTIVE`) combine with AND on top. With RLS enabled and **no** policy for a command, the command sees and changes no rows (default deny). A **leakproof** function cannot reveal its arguments through errors or side channels, so the planner may run it before the policy filter. The **context** is the value the application passes to the database to say who is asking; here the setting `app.tenant_id`.
@@ -261,18 +265,27 @@ The script compares the same query under two spellings of the select policy: wra
 docker compose -p code101-db301-06 up -d --wait
 ```
 
-Expected output, not yet run: network, volume and `db` container created, then healthy; progress text varies.
+Expected output (typical): network, volume and `db` container created, then healthy; progress text varies.
 
 **Terminal (all OS; folder: this lesson `code/`)**
 ```powershell
 docker compose -p code101-db301-06 ps --format "{{.Service}} {{.State}} {{.Health}}"
 ```
 
-**Expected output, not yet run:**
+**Expected output (typical):**
 
 ```text
 db running healthy
 ```
+
+Check the server version:
+
+**Terminal (all OS; folder: this lesson `code/`)**
+```powershell
+docker compose -p code101-db301-06 exec -T db postgres --version
+```
+
+Expected output: `postgres (PostgreSQL) 17.x`.
 
 Optional IDE connection: as in [201 lesson 07, Step 6](../../201-hero-to-super-hero/phase-2-querying/07-indexes-and-explain.md), display name `Code101 DB301 06`.
 
@@ -284,7 +297,7 @@ Optional IDE connection: as in [201 lesson 07, Step 6](../../201-hero-to-super-h
 docker compose -p code101-db301-06 exec -T db psql -X -q -v ON_ERROR_STOP=1 -U learner -d code101 -f /scripts/lesson.sql
 ```
 
-**Expected output, not yet run (hand-derived):**
+**Expected output (typical):**
 
 ```text
 superuser_sees
@@ -316,7 +329,7 @@ After Run it, from this code folder:
 docker compose -p code101-db301-06 exec -T db psql -X -q -v ON_ERROR_STOP=1 -U learner -d code101 -f /scripts/plans.sql
 ```
 
-Expected output, not yet run: two plans, whose text and numbers are not predicted. Look for: whether the policy condition appears as an index condition or as a filter; whether the value of `app.current_tenant()` is computed once (an `InitPlan` node) or may be evaluated repeatedly; where the `LIKE` condition runs relative to the policy condition (a function that is not leakproof is not allowed to run before the policy filter on rows the user cannot see, which can prevent an index from being used); buffer counts. On four rows both plans may be a sequential scan: repeat the comparison on a table with many tenants and many rows before concluding anything.
+Expected output (typical): two plans, whose text and numbers are not predicted. Look for: whether the policy condition appears as an index condition or as a filter; whether the value of `app.current_tenant()` is computed once (an `InitPlan` node) or may be evaluated repeatedly; where the `LIKE` condition runs relative to the policy condition (a function that is not leakproof is not allowed to run before the policy filter on rows the user cannot see, which can prevent an index from being used); buffer counts. On four rows both plans may be a sequential scan: repeat the comparison on a table with many tenants and many rows before concluding anything.
 
 ## How it works
 **Command semantics.** `SELECT` applies `USING`. `UPDATE` applies `USING` to find rows and `WITH CHECK` to the new version (if omitted, `USING` is also used as the check). `INSERT` applies `WITH CHECK`. `DELETE` applies `USING`. `INSERT ... ON CONFLICT DO UPDATE` and statements with `RETURNING` also need `SELECT` visibility, so a missing `SELECT` policy can make a valid insert fail. `COPY ... FROM` is not supported on a table with row-level security (use `INSERT`); `COPY ... TO` is treated like a `SELECT`.
@@ -329,7 +342,7 @@ Expected output, not yet run: two plans, whose text and numbers are not predicte
 5. **Specify `TO role`.** A policy without it applies to every role and adds work for roles that do not need it.
 6. **Measure with the real role** (`SET LOCAL ROLE`), not the superuser, or you measure a different query.
 
-**Testing policies.** Test as the restricted role, not as owner or superuser; test each command; test the **negative** cases (other tenant, no tenant, forged tenant, removing the policy should make a test fail); keep tests in version control and run them in continuous integration against a throwaway database; rerun after every migration that touches a policy, a column or a view. Extensions such as pgTAP formalise this; the table-driven script above is the same idea without a dependency. Inspect what is in force with `SELECT * FROM pg_policies WHERE schemaname = 'app';`.
+**Testing policies.** Test as the restricted role, not as owner or superuser; test each command; test the **negative** cases (other tenant, no tenant, forged tenant, removing the policy should make a test fail); keep tests in version control and run them in continuous integration against a throwaway database; rerun after every migration that touches a policy, a column or a view. Extensions such as pgTAP formalise this; the table-driven script above is the same idea without a dependency. (Optional, not used here: pgTAP 1.3.4 is not in the `postgres:17-alpine` image; install steps are in its README https://github.com/theory/pgtap, then `CREATE EXTENSION pgtap;`, and `SELECT extversion FROM pg_extension WHERE extname = 'pgtap';` is the check.) Inspect what is in force with `SELECT * FROM pg_policies WHERE schemaname = 'app';`.
 
 **Failure modes.** A view without `security_invoker`; a `SECURITY DEFINER` function owned by a superuser; an owner connection used by the application; `BYPASSRLS` granted "temporarily"; a policy forgotten on a new table; session-level context leaking through a pooler; a `NULL` context treated as "no filter"; error messages and constraint violations leaking existence; a role that can `SET` its own context and also run arbitrary SQL.
 
@@ -389,7 +402,7 @@ docker compose -p code101-db301-06 exec -T db psql -X -q -v ON_ERROR_STOP=1 -U l
 
 Target for the completed program, derived by hand. The untouched starter shows a failing row 1 (`pass` is `f`, actual `TODO`) and no row 2.
 
-**Expected output, not yet run:**
+**Expected output (typical):**
 
 ```text
 test_id|test|expected|actual|pass
@@ -445,7 +458,7 @@ docker compose -p code101-db301-06 stop
 docker compose -p code101-db301-06 down -v --remove-orphans
 ```
 
-Expected output, not yet run: variable stop and removal progress. `down -v` deletes this disposable project's data. The role `tenant_app` lives inside that project's database cluster and disappears with its volume.
+Expected output (typical): variable stop and removal progress. `down -v` deletes this disposable project's data. The role `tenant_app` lives inside that project's database cluster and disappears with its volume.
 
 ## Check yourself
 1. A tenant-1 session runs `UPDATE documents SET title = 'x' WHERE doc_id = 3`. Error or no error? <details><summary>Answer</summary>No error; zero rows are affected because the row is invisible to the session.</details>

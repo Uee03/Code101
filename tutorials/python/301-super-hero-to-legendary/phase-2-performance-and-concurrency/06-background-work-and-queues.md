@@ -8,14 +8,13 @@ title: "Background work and queues: outbox, retries and idempotent workers"
 time: "90 min"
 prerequisites: [301.1.03, 301.2.04, 201.3.09]
 versions: { python: "3.14 or newer", dependencies: "standard library only (sqlite3)" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Python 3.15.2
 source: source/python/301-super-hero-to-legendary/phase-2-performance-and-concurrency/06-background-work-and-queues/
 assets: []
 ---
 
 # 06. Background work and queues: outbox, retries and idempotent workers
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 - Explain the task-queue model (producer, broker, worker, acknowledgement) and the delivery guarantees each choice gives.
@@ -61,9 +60,10 @@ Everything runs in memory with `sqlite3` and a simulated clock, so the whole ret
 
 ## Before you start
 - **Prerequisites:** Python 301 lessons [03, API design at scale](../phase-1-architecture/03-api-design-at-scale.md) and [04, concurrency models](04-concurrency-models.md); [Python 201 lesson 09, SQLAlchemy and stored procedures](../../201-hero-to-super-hero/phase-3-apis-and-data/09-sqlalchemy-and-stored-procedures.md).
+- Tools: Python **3.14 or newer** and VS Code (install and check steps: [lesson 01, What to install](../phase-1-architecture/01-clean-and-hexagonal-architecture.md#what-to-install)). Check: Windows `py -3.14 --version`, macOS and Linux `python3.14 --version`; expected `Python 3.14.` followed by a patch number. Standard library only (`sqlite3` ships with Python): no package, no network, no `.venv`. Check SQLite: Windows `py -3.14 -c "import sqlite3; print(sqlite3.sqlite_version)"`, macOS and Linux `python3.14 -c "import sqlite3; print(sqlite3.sqlite_version)"`; expected a version number such as `3.x.y`.
 - Time: 90 min. Break after Step 5.
-- Python **3.14 or newer**, standard library only. Windows `py -3.14`, macOS and Linux `python3.14`.
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the course repository https://github.com/Uee03/Code101 under `source/python/301-super-hero-to-legendary/phase-2-performance-and-concurrency/06-background-work-and-queues/` (on that page choose **Code, Download ZIP**, or run `git clone https://github.com/Uee03/Code101.git`).
+- Folder: `~/code101/python301/lesson06` (Step 1 creates it).
+- Source pack (optional): `source/python/301-super-hero-to-legendary/phase-2-performance-and-concurrency/06-background-work-and-queues/` in the course repository https://github.com/Uee03/Code101 (on that page choose **Code, Download ZIP**). Every file is also shown in full below.
 - This lesson uses SQLite so you can run it anywhere. Production notes say what changes for PostgreSQL.
 
 ## Steps
@@ -81,7 +81,7 @@ mkdir -p ~/code101/python301/lesson06
 cd ~/code101/python301/lesson06
 code .
 ```
-Create the files below in this folder (flat). If lost: `cd ~/code101/python301/lesson06`.
+Create the files below in this folder (flat). Open the built-in terminal with **Terminal > New Terminal**; its prompt must end with `lesson06`. If lost: `cd ~/code101/python301/lesson06`.
 
 ### Step 2. The outbox: state change and message in one transaction
 **File: `outbox.py`**
@@ -294,7 +294,7 @@ py -3.14 main.py
 ```bash
 python3.14 main.py
 ```
-Expected output, not yet run:
+Expected output (typical):
 ```text
 outbox rows after complete: 1
 second complete refused: task 1 is missing or already done
@@ -405,7 +405,7 @@ py -3.14 -m unittest -v
 ```bash
 python3.14 -m unittest -v
 ```
-Expected output, not yet run: seven tests ending in `ok`, then `Ran 7 tests in <time>s` and `OK`.
+Expected output (typical): seven tests ending in `ok`, then `Ran 7 tests in <time>s` and `OK`.
 
 ## How it works
 ### The task-queue model
@@ -458,9 +458,9 @@ The worker calls the handler, then marks the message `done` in a **separate** st
 - [ ] Payloads contain identifiers, not secrets or personal data that must not sit in a table.
 
 ## Try it
-Starter: `exercise/starter/exercise.py`. Copy the `starter` folder itself and rename the copy `try06`, then work in `try06`.
+Starter: `exercise/starter/exercise.py`. Do the exercise in its own folder: create the folder `try06` inside `lesson06` (PowerShell: `New-Item -ItemType Directory -Path "$HOME/code101/python301/lesson06/try06" -Force | Out-Null`; macOS/Linux: `mkdir -p ~/code101/python301/lesson06/try06`), create `try06/exercise.py` with the starter file shown below and run it from `try06`. Task 2 edits the lesson's own `main.py` in `lesson06`.
 1. **Guided:** implement `process_once`. A message id already seen is skipped. Otherwise the effect runs, and **only after it succeeds** is the id added to `seen`.
-2. **Change:** in your copy of `worker.py`, pass `jitter=full_jitter` and rerun the demo a few times. Explain why the printed `t=` lines now sometimes differ. Then add a test that injects a fixed jitter function such as `lambda delay: delay / 2`.
+2. **Change:** in `lesson06/main.py` change the import line `from worker import run_once` to `from worker import full_jitter, run_once` and the call `run_once(connection, handler, now)` to `run_once(connection, handler, now, jitter=full_jitter)`, then run `main.py` a few times. Explain why the printed `t=` lines now sometimes differ (a retry can become due earlier than the fixed delay). Then add a test to `test_outbox.py` that injects a fixed jitter function such as `lambda delay: delay / 2`. Change `main.py` back afterwards.
 3. **Stretch (no single answer):** in `process_once`, what if the process crashes *after* the effect but *before* `seen.add`? Describe the two designs (record first, then act; or act, then record) and the failure each one risks. Which would you choose for sending money, and which for sending a newsletter?
 
 **File: `exercise/starter/exercise.py`**
@@ -491,7 +491,16 @@ if __name__ == "__main__":
         print("c failed, so it is not marked as seen:", "c" not in seen)
     print(log)
 ```
-Expected output once complete:
+**PowerShell - folder: `~/code101/python301/lesson06/try06`**
+```powershell
+py -3.14 exercise.py
+```
+
+**macOS/Linux - folder: `~/code101/python301/lesson06/try06`**
+```bash
+python3.14 exercise.py
+```
+Before you implement anything it stops at once with `NotImplementedError`. Expected output once complete:
 ```text
 a ran
 b ran

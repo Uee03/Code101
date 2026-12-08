@@ -8,14 +8,13 @@ title: "OAuth 2, OpenID Connect and Keycloak"
 time: 45 min
 prerequisites: [01-git-and-github, 02-http-and-rest, 03-reading-an-openapi-file]
 versions: { python: "3.10 or newer", keycloak: "26.8.2 (only for the optional Step 4)" }
-verified: not yet run
+verified: 2026-12-07 on Windows 11
 source: capstones/platform/source/phase-0-primers/04-oauth2-oidc-and-keycloak/
 assets: []
 ---
 
 # 04. OAuth 2, OpenID Connect and Keycloak
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -58,7 +57,7 @@ A 401 answers the first question ("I do not know who you are"); a 403 answers th
 | Role | Meaning | In the platform |
 |------|---------|-----------------|
 | Resource owner | The user whose data it is | alice, bob or carol |
-| Client | The app that wants access | `tasks-web` (Angular or React) and `tasks-mobile` (Flutter or Kotlin) |
+| Client | The app that wants access | `tasks-web` (Angular or React) and `tasks-mobile` (Flutter) |
 | Authorization server | Checks the user and issues tokens | **Keycloak**, realm `tasksteams`, port 8180 |
 | Resource server | The API that holds the data and checks tokens | the backend on port 8000 |
 
@@ -440,7 +439,7 @@ Bearer
 ```powershell
 docker compose -p platform down -v --remove-orphans
 ```
-On macOS and Linux use `cp .env.example .env`, and `curl -s -X POST http://127.0.0.1:8180/realms/tasksteams/protocol/openid-connect/token -d grant_type=password -d client_id=tasks-smoke -d username=bob -d password=bob-local-fake -d "scope=openid tasks:read tasks:write"`, then copy the value of `access_token` from the JSON into `python3 decode_token.py <value>`.
+On macOS and Linux use `cp .env.example .env`, and `curl -s -X POST http://127.0.0.1:8180/realms/tasksteams/protocol/openid-connect/token -d grant_type=password -d client_id=tasks-smoke -d username=bob -d password=bob-local-fake --data-urlencode "scope=openid tasks:read tasks:write"`, then copy the value of `access_token` from the JSON into `python3 decode_token.py <value>`.
 
 ## Run it
 You have run `decode_token.py` and `pkce_challenge.py`. To close the loop, answer from the output of Step 1: which of the platform's backend checks did the script show, and which one could it not show? It showed issuer, audience, expiry and scope. It could not show the **signature** check, because that needs the public key from Keycloak's JWKS: the backend capstones implement it.

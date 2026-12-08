@@ -1,7 +1,7 @@
 # Flutter glossary
 
 ## 101
-- **Flutter / Dart**: the UI toolkit and its language. **SDK**: bundle of tools. **widget**: one building block of the screen. **emulator**: pretend phone. **PATH**: folders searched for commands.
+- **Flutter / Dart**: the UI toolkit and its language. **SDK**: bundle of tools. **widget**: one building block of the screen. **emulator**: pretend phone. **PATH**: folders searched for commands. **terminal / command / current folder**: where you type commands. **Git**: tool Flutter uses to fetch itself. **Android SDK, command-line tools, licences**: the Android parts Flutter builds with, and the legal texts you accept with `flutter doctor --android-licenses`. **`flutter doctor`**: the installation checklist. **Gradle**: Android's build tool (slow on the first build). **USB debugging**: the phone setting that lets Flutter install apps. **VM acceleration**: the CPU feature the emulator needs.
 - **hot reload / hot restart**: update the running app with changed code (`r`), or restart it (`R`).
 - **variable, type, final, const, null safety, `String?`, `??`, `?.`**: Dart basics (lesson 02). **function, named and optional parameter**.
 - **List, Map, Set, class, constructor, enum, closure, Future, async, await, try/catch**: lesson 03.

@@ -8,14 +8,13 @@ title: "Configuration, slog logging and graceful shutdown"
 time: 50 min
 prerequisites: [go.201.1.03, go.201.2.05]
 versions: { go: "1.22.0 or newer" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Go 1.27.4 (run by the maintainer)
 source: source/go/201-hero-to-super-hero/phase-2-http-and-json/07-config-slog-shutdown/
 assets: []
 ---
 
 # 07. Configuration, slog logging and graceful shutdown
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -55,18 +54,30 @@ sequenceDiagram
 ```
 
 ## Before you start
-- Lesson 05 finished (lesson 06 is not required for the code). Go 1.22.0 or newer; `log/slog` needs 1.21. See the [level 201 guide](../README.md#how-every-201-lesson-works).
-- `curl` (`curl.exe` in PowerShell) and two terminals.
-- Time: 50 minutes.
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
-  course repository https://github.com/Uee03/Code101 under `source/go/201-hero-to-super-hero/phase-2-http-and-json/07-config-slog-shutdown/` (on that page choose **Code, Download ZIP**, or run
-  `git clone https://github.com/Uee03/Code101.git`).
-- No external packages.
+- Prerequisites: lesson 05 finished (lesson 06 is not required for the code). Time: 50 minutes.
+- Tool: **Go 1.22.0 or newer** (installed in [Go 101 lesson 01, Step 2](../../101-zero-to-hero/phase-1-foundations/01-hello-go.md#step-2-install-go-for-your-os)); check with `go version` (a line such as `go version go1.27.4 windows/amd64`). `log/slog` needs Go 1.21.
+- Tool: **curl** (check and install steps in [lesson 05, Before you start](05-net-http-server.md#before-you-start); `curl.exe` in PowerShell) and two terminals.
+- Folder: `$HOME/code101/go201/lesson07`, created in Step 1. Port `127.0.0.1:8080` must be free (see lesson 05, "Common mistakes"; stop the lesson-05 and lesson-06 servers first).
+- No external packages, no Docker. Source pack (optional): [level 201 guide, "Get the optional source"](../README.md#get-the-optional-source).
 
 ## Steps
 
 ### Step 1. Create the folder and the module
-As in [lesson 01, Step 1](../phase-1-core-skills/01-interfaces-and-embedding.md#step-1-create-the-folder-and-the-module), with folder `lesson07` and module `example.com/code101/go201/lesson07`. Expected output of `go mod init`:
+Same as [lesson 01, Step 1](../phase-1-core-skills/01-interfaces-and-embedding.md#step-1-create-the-folder-and-the-module); only the folder name (`lesson07`) and the module name change.
+
+PowerShell (Windows):
+```powershell
+New-Item -ItemType Directory -Force -Path "$HOME/code101/go201/lesson07" | Out-Null
+Set-Location "$HOME/code101/go201/lesson07"
+go mod init example.com/code101/go201/lesson07
+```
+macOS and Linux:
+```bash
+mkdir -p "$HOME/code101/go201/lesson07"
+cd "$HOME/code101/go201/lesson07"
+go mod init example.com/code101/go201/lesson07
+```
+Expected output of `go mod init`:
 ```text
 go: creating new go.mod: module example.com/code101/go201/lesson07
 ```
@@ -360,7 +371,7 @@ The server terminal now shows one structured record (the duration varies):
 ```text
 time=<time> level=INFO msg=request method=GET path=/healthz status=200 duration=<duration>
 ```
-**Graceful shutdown.** Start the slow request in the second terminal, and within three seconds press **Ctrl+C** in the server terminal:
+**Graceful shutdown.** Three seconds is short, so prepare both windows first. In the second terminal type the command below but do not press Enter yet; arrange the windows so you can click the server terminal right afterwards. Press Enter, switch to the server terminal at once, and press **Ctrl+C** there. If you were too slow, the slow request has already finished: repeat the step.
 ```text
 curl.exe -s http://127.0.0.1:8080/slow
 ```
@@ -501,7 +512,19 @@ go test ./...
 It should end with a line starting `ok`. The third test captures the logger's output in a `bytes.Buffer`, decodes it as JSON and checks the fields: a test of the *structure* of the log, not the text. (`slog.NewJSONHandler(&buf, nil)` uses the default options.)
 
 ## Try it
-Use the [exercise folders](../README.md#exercise-folders) steps; the folder is `try07`. The tests already exist.
+Work in a separate folder `try07` with its own module (conventions: [exercise folders](../README.md#exercise-folders)). The tests already exist.
+
+PowerShell (Windows):
+```powershell
+New-Item -ItemType Directory -Force -Path "$HOME/code101/go201/try07" | Out-Null
+Set-Location "$HOME/code101/go201/try07"
+```
+macOS and Linux:
+```bash
+mkdir -p "$HOME/code101/go201/try07"
+cd "$HOME/code101/go201/try07"
+```
+Create the three starter files below in it (`go.mod` is complete: do not run `go mod init`), or copy `exercise/starter` from the source download to `try07`.
 
 1. **Guided.** `Load` reads `PORT` (default 8080, from 1 to 65535) and `DEBUG` (default false, anything `strconv.ParseBool` accepts). Return an error that names the variable when a value is invalid.
 2. **Change.** `NewQuietLogger` returns a text logger without the `time` attribute, so its output is the same on every run. Look at the `ReplaceAttr` field of `slog.HandlerOptions`.

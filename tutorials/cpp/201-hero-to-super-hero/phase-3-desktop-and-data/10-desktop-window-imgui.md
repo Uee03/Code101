@@ -8,14 +8,13 @@ title: "A desktop window with Dear ImGui"
 time: 85 min
 prerequisites: [cpp-101, cpp-201-02, cpp-201-05, cpp-201-07]
 versions: { cmake: "3.28 or newer", cxx: "C++20", vcpkg-baseline: "9eec002df1cd109f8f104cd966a763daf9751489 (release 2026.10.16)", imgui: "1.92.9 (at the baseline)", sdl3: "3.4.18 (at the baseline)" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, MSVC 19.52, CMake 4.3.1
 source: source/cpp/201-hero-to-super-hero/phase-3-desktop-and-data/10-desktop-window-imgui/
 assets: []
 ---
 
 # 10. A desktop window with Dear ImGui
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -41,13 +40,23 @@ A restaurant kitchen can work in two ways. In one, the waiter takes your order o
 A to-do list window: type an item and press Enter (or click **Add**), tick items off, delete them, see "N of M done", and quit. The list lives in a plain class `TodoList` with its own rules; the window code only draws it.
 
 ## Before you start
-- Recommended: lessons 02, 05 and 07 (views, ownership, vcpkg). Tools as in lesson 07 (compiler, CMake 3.28+, Git, vcpkg). On **Linux** you also need a desktop session (X11 or Wayland) and the development packages that SDL3 builds against. On Ubuntu or Debian install them first (the names come from the vcpkg SDL3 port's own warning): `sudo apt install libx11-dev libxft-dev libxext-dev libwayland-dev libxkbcommon-dev libegl1-mesa-dev libibus-1.0-dev`. If the first configure still lists a missing package, install what it names. On **macOS** the Xcode command line tools are enough; **Windows** needs nothing extra.
+- Recommended: lessons 02, 05 and 07 (views, ownership, vcpkg).
+- Tools from [lesson 07](../phase-2-tools-and-quality/07-vcpkg-and-cmake-presets.md#before-you-start): compiler, CMake 3.28 or newer, Git, vcpkg and (Linux, macOS) Ninja. Quick check in a new terminal: `cmake --version`, `git --version`, and `echo $env:VCPKG_ROOT` (Windows PowerShell) or `echo "$VCPKG_ROOT"` (macOS/Linux) must print your vcpkg folder; otherwise follow lesson 07, Step 1.
+- New libraries in this lesson (vcpkg builds both from source; you install nothing by hand on Windows and macOS):
+
+| Library | Version | Why you need it | Install | Check | Expected output |
+|---|---|---|---|---|---|
+| SDL3 | 3.4.18 (chosen by the vcpkg baseline) | Opens the window, reads keyboard and mouse, creates the renderer | `sdl3` in `vcpkg.json` (Step 2). **Linux first:** `sudo apt install libx11-dev libxft-dev libxext-dev libwayland-dev libxkbcommon-dev libegl1-mesa-dev libibus-1.0-dev` (Ubuntu or Debian; the names come from the vcpkg SDL3 port's own warning). macOS: nothing extra (Xcode command line tools). Windows: nothing extra | The configure output lists `sdl3:<triplet>@3.4.18` (typical) | The line appears during the first configure, which takes 10 to 30 minutes |
+| Dear ImGui | 1.92.9 (chosen by the baseline), features `sdl3-binding` and `sdl3-renderer-binding` | The immediate-mode widgets and their SDL3 glue code | `imgui` with those two features in `vcpkg.json` (Step 2) | The configure output lists `imgui:<triplet>@1.92.9` (typical) | Same configure |
+| A desktop session | X11, Wayland, Windows or macOS desktop | The program opens a real window | Not available over SSH or in WSL without WSLg | Linux: `echo $XDG_SESSION_TYPE`; Windows and macOS: you are logged in at the desktop | Linux: `x11` or `wayland` (empty or `tty` means no desktop session) |
+
+  Qt is **not** installed or used in this course; the lesson only compares it with Dear ImGui (below). If the first configure still lists a missing Linux package, install what it names and configure again. Official pages: https://github.com/ocornut/imgui, https://wiki.libsdl.org/SDL3/FrontPage, https://doc.qt.io/qt-6/gettingstarted.html (comparison only).
 - Time: 85 minutes. The first configure compiles SDL3 and Dear ImGui and can take 10 to 30 minutes; do it while you read.
-- Versions: baseline `9eec002df1cd109f8f104cd966a763daf9751489` (vcpkg release 2026.10.16, same as the capstone). Read from the baseline commit's port files: `imgui` 1.92.9 (features `sdl3-binding` and `sdl3-renderer-binding` exist; headers are installed flat, so `#include <imgui_impl_sdl3.h>` works) and `sdl3` 3.4.18. The backend calls were compared with the `example_sdl3_sdlrenderer3` program of Dear ImGui 1.92.9 and, as everywhere in this draft, **not compiled**: if your compiler disagrees, trust its message.
+- Versions: baseline `9eec002df1cd109f8f104cd966a763daf9751489` (vcpkg release 2026.10.16, same as the capstone). Read from the baseline commit's port files: `imgui` 1.92.9 (features `sdl3-binding` and `sdl3-renderer-binding` exist; headers are installed flat, so `#include <imgui_impl_sdl3.h>` works) and `sdl3` 3.4.18. The backend calls follow the `example_sdl3_sdlrenderer3` program of Dear ImGui 1.92.9; if your compiler disagrees with a line, trust its message.
 - Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
   course repository https://github.com/Uee03/Code101 under `source/cpp/201-hero-to-super-hero/phase-3-desktop-and-data/10-desktop-window-imgui/` (on that page choose **Code, Download ZIP**, or run
   `git clone https://github.com/Uee03/Code101.git`).
-- `CMakePresets.json` is the same file as in [lesson 07](../phase-2-tools-and-quality/07-vcpkg-and-cmake-presets.md) (Step 5): copy it unchanged.
+- `CMakePresets.json` is the same file as in [lesson 07](../phase-2-tools-and-quality/07-vcpkg-and-cmake-presets.md#step-5-write-cmakepresetsjson) (Step 5); Step 1 below copies it unchanged.
 
 ## Steps
 
@@ -56,14 +65,16 @@ A to-do list window: type an item and press Enter (or click **Add**), tick items
 ```powershell
 New-Item -ItemType Directory -Force -Path "$HOME/code101/cpp201/lesson10/src/app" | Out-Null
 Set-Location "$HOME/code101/cpp201/lesson10"
+Copy-Item "$HOME/code101/cpp201/lesson07/CMakePresets.json" .
 ```
 
 **File: terminal (not a saved file), macOS/Linux**
 ```bash
 mkdir -p "$HOME/code101/cpp201/lesson10/src/app"
 cd "$HOME/code101/cpp201/lesson10"
+cp "$HOME/code101/cpp201/lesson07/CMakePresets.json" .
 ```
-Open only `lesson10` in VS Code. Copy `CMakePresets.json` from lesson 07 into it.
+What you see: no output. Check with `Get-ChildItem` (PowerShell) or `ls` (macOS/Linux): it lists `CMakePresets.json` and `src`. If you did not keep a `lesson07` folder (or you extended it in lesson 08, which also works), create `CMakePresets.json` from lesson 07 Step 5 instead. Open only `lesson10` in VS Code (**File > Open Folder**, choose `lesson10`, then **Terminal > New Terminal**). Create every file below in that folder (hover over a folder name in the Explorer and choose **New File**), paste its text and save it.
 
 ### Step 2. The manifest, the build recipe and `.gitignore`
 **File: `vcpkg.json`**
@@ -494,9 +505,9 @@ cmake --preset windows
 cmake --build --preset windows-debug
 .\build\windows\out\todo_desktop.exe
 ```
-(Linux: `./build/linux/out/todo_desktop`; macOS: `./build/macos/out/todo_desktop`.) The first configure builds SDL3 and Dear ImGui and is slow. On Windows a console window may open behind the app: that is normal for a program built as a console application.
+(Linux: `./build/linux/out/todo_desktop`; macOS: `./build/macos/out/todo_desktop`.) The first configure builds SDL3 and Dear ImGui and is slow; the build ends without a line containing `error`. On Windows a console window may open behind the app: that is normal for a program built as a console application. Stop the program by closing the window or pressing **Quit**.
 
-There is no text output to compare. What the code should do (described from reading it; not seen on a screen): a dark window titled "Todo list" fills the screen area; the first line says "Todo list"; below it a text field labelled "New item" with an **Add** button on the same line; below that, one row per item with a checkbox, the text and a small **Delete** button; at the bottom "0 of 0 done" and a **Quit** button. Typing `milk` and pressing Enter adds a row and clears the field; pressing **Add** with an empty field shows "Type some text first."; ticking a box changes the count; closing the window or pressing **Quit** ends the program with exit code 0.
+There is no text output to compare. What you should see: a dark window titled "Todo list" fills the screen area; the first line says "Todo list"; below it a text field labelled "New item" with an **Add** button on the same line; below that, one row per item with a checkbox, the text and a small **Delete** button; at the bottom "0 of 0 done" and a **Quit** button. Typing `milk` and pressing Enter adds a row and clears the field; pressing **Add** with an empty field shows "Type some text first."; ticking a box changes the count; closing the window or pressing **Quit** ends the program with exit code 0.
 
 ## How it works
 1. **The frame loop.** `run()` repeats: (1) *poll events* from the operating system (mouse, keyboard, close) and hand each to ImGui; (2) skip drawing while minimised; (3) `beginFrame`, `drawFrame`, `endFrame`. `endFrame` renders the widgets that `drawFrame` described and presents the picture. `SDL_SetRenderVSync(..., 1)` makes presenting wait for the screen's refresh, which paces the loop (about 60 frames per second on a 60 Hz screen) without burning a whole CPU core.
@@ -533,7 +544,25 @@ flowchart TD
 
 ## Try it
 
-**Rung 1, guided.** This exercise is an overlay: it changes one file, the model. Copy the finished `code` folder (or your own `lesson10`) and rename the copy `try10`; copy `exercise/starter/src/app/Todo.hpp` over `try10/src/app/Todo.hpp`. In the starter, `TodoList::add` has a TODO: refuse an item whose text is already on the list (exact match) with the reason `That item is already on the list.` The window already shows whatever reason `add` returns.
+**Rung 1, guided.** This exercise is an overlay: it changes one file, the model. Make your working copy `try10` of the finished project. **Windows PowerShell:**
+
+**File: terminal (not a saved file)**
+```powershell
+Set-Location "$HOME/code101/cpp201"
+Copy-Item -Recurse lesson10 try10
+Remove-Item -Recurse -Force try10/build, try10/vcpkg_installed -ErrorAction SilentlyContinue
+Set-Location try10
+```
+**macOS/Linux:**
+
+**File: terminal (not a saved file)**
+```bash
+cd "$HOME/code101/cpp201"
+cp -r lesson10 try10
+rm -rf try10/build try10/vcpkg_installed
+cd try10
+```
+(With the source pack you may copy `code` instead of `lesson10` and then copy `exercise/starter/src/app/Todo.hpp` over `try10/src/app/Todo.hpp`.) In `try10/src/app/Todo.hpp`, `TodoList::add` gets a TODO: refuse an item whose text is already on the list (exact match) with the reason `That item is already on the list.` The window already shows whatever reason `add` returns. In `try10/src/app/Todo.hpp` the starter below marks the place with a TODO: insert the new check between the "too long" check and the "list is full" check.
 
 **File: `try10/src/app/Todo.hpp (starter, the add function)`**
 ```cpp
@@ -555,7 +584,7 @@ flowchart TD
         return {};
     }
 ```
-Build and run. Expected behaviour after you finish (described, not seen): add `milk`; add `milk` again: the message under the field reads "That item is already on the list." and the list still has one row. Before your change the second `milk` is added.
+Build and run in `try10`. Expected behaviour after you finish: add `milk`; add `milk` again: the message under the field reads "That item is already on the list." and the list still has one row. Before your change the second `milk` is added.
 
 **Rung 2, change.** Add a "Clear done" button next to **Quit**: add `void clearDone()` to `TodoList` (use `std::erase_if`, lesson 03) and call it from `drawFrame` after the loop. Think about which of the two files holds which part.
 
@@ -610,7 +639,6 @@ The messages are typical; exact wording depends on your tools.
 | Garbage or a crash when an item contains `%` | User text passed to `ImGui::Text` as the format | Use `TextUnformatted`, or `Text("%s", text)` |
 | The text field does not accept more than 127 characters | The buffer has 128 bytes including the end marker | Expected; choose the size you need and keep a limit |
 | High-DPI display looks blurry, tiny or twice as large as expected | The scale is not applied, or applied twice | Keep `SDL_WINDOW_HIGH_PIXEL_DENSITY`, `displayScale()` and the `SDL_SetRenderScale` call as in `Platform.hpp` |
-| `cmake: command not found` | New terminal needed after installing CMake | Open a new terminal |
 
 ## Best practice
 Keep the program state and rules in classes that know nothing about the window, draw the UI as a function of that state, and never pass user text where a format string or markup is expected. Source: C++ Core Guidelines, R.1 "Manage resources automatically using resource handles and RAII" https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#r1-manage-resources-automatically-using-resource-handles-and-raii-resource-acquisition-is-initialization; and the Dear ImGui FAQ https://github.com/ocornut/imgui/blob/master/docs/FAQ.md

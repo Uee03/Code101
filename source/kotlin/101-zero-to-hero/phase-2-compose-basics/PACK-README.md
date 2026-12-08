@@ -3,8 +3,6 @@
 Source pack for lessons 05 to 08 of **Kotlin 101 (Zero to Hero)**: your first Android app, built with Jetpack Compose.
 The optional source is also available at https://github.com/Uee03/Code101 under `source/kotlin/101-zero-to-hero/phase-2-compose-basics/` (**Code > Download ZIP**, then extract the repository). Every file needed is shown in the lessons.
 
-**Status: written (not run).** Nothing in this pack has been built or run yet.
-
 | Folder | Lesson | You build / exercise |
 |---|---|---|
 | `05-first-compose-app` | Your first Compose app | greeting screen / subtitle composable |
@@ -23,13 +21,13 @@ The optional source is also available at https://github.com/Uee03/Code101 under 
 
 ## How to run any lesson
 
-1. Install Android Studio (lesson 01) and the Android 37 SDK platform (lesson 05, Step 7).
-2. **File > Open**, select a lesson's `code` folder, choose **Trust Project** and wait for the Gradle sync.
-3. Choose an emulator (lesson 05, Step 8) or a USB phone in the device list and press the green **Run** triangle. Composables with `@Preview` can also be seen in the **Split** editor without running the app.
+1. Install Android Studio, a JDK 17 or newer and the SDK pieces (lesson 01, Steps 2 to 5), and create an emulator or connect a phone (lesson 05, Step 8).
+2. **File > Open**, select **one** lesson's `code` folder, choose **Trust Project** and wait for the Gradle sync. If the Build window reports a missing Android 37 platform, install it as in lesson 05, Step 7.
+3. Choose the emulator or USB phone in the device drop-down and press the green **Run** triangle. Composables with `@Preview` can also be seen in the **Split** editor without running the app.
 
 ## Not in the pack
 
-`gradlew`, `gradlew.bat`, `gradle/wrapper/gradle-wrapper.jar` and `local.properties` are not shipped; Android Studio creates what it needs (`local.properties` with your SDK path, and the wrapper through the Gradle tool window **Tasks > build setup > wrapper**). Never commit `local.properties`.
+`gradlew`, `gradlew.bat`, `gradle/wrapper/gradle-wrapper.jar` and `local.properties` are not shipped. Studio writes `local.properties` (your SDK path; never commit it) on the first sync. To use `gradlew` in a terminal, generate the wrapper once as in lesson 05, Step 7 (Gradle tool window, **Tasks > build setup > wrapper**).
 
 The four icons in `app/src/main/res/drawable` are hand conversions of CC0 icons from `assets/art/icons` (`ui/plus`, `ui/check`, `files/trash`, `ui/list`); the licence file `LICENSE-ICONS-CC0.txt` is kept next to the project files.
 

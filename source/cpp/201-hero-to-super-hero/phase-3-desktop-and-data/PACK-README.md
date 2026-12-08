@@ -32,7 +32,7 @@ cmake --build --preset windows-debug
 Use `todo_desktop.exe` for lesson 10 and `pocket_notes.exe` for lesson 11 (`pocket_notes.exe --memory` runs without saving). Linux uses the presets `linux` and `linux-debug`, macOS `macos` and `macos-debug`; the programs are in `build/<preset>/out`. Lesson 11 tests: `ctest --preset windows`; sanitizer presets `linux-asan` and `macos-asan` need GCC or Clang (WSL on Windows).
 3. The first configure of lessons 10 and 11 builds SDL3 and Dear ImGui: 10 to 30 minutes. Lessons 10 and 11 open a window, so they need a desktop session.
 
-The vcpkg baseline is `9eec002df1cd109f8f104cd966a763daf9751489` (release 2026.10.16), shared with the desktop capstone. The program `pocket_notes` saves notes in `notes.db` inside the folder returned by `SDL_GetPrefPath("code101", "pocket-notes")`; delete that folder to remove them. The database file is not encrypted.
+The vcpkg baseline is `9eec002df1cd109f8f104cd966a763daf9751489` (release 2026.10.16), shared with the desktop capstone. The program `pocket_notes` saves notes in `notes.db` inside the folder returned by `SDL_GetPrefPath("code101", "pocket-notes")`: on Windows `%APPDATA%\code101\pocket-notes\`, on Linux `~/.local/share/code101/pocket-notes/`, on macOS `~/Library/Application Support/code101/pocket-notes/`. Delete that folder to remove the notes. The database file is not encrypted.
 
 For an overlay exercise: copy the finished `code` folder (without `build` and `vcpkg_installed`), rename the copy `try09`, `try10` or `try11`, and copy the exercise files over it as the exercise `README.md` says.
 
@@ -41,4 +41,3 @@ For an overlay exercise: copy the finished `code` folder (without `build` and `v
 A C++20 compiler, CMake 3.28 or newer, Git, vcpkg, Ninja on Linux/macOS, a desktop session for lessons 10 and 11, and network access for the first configure. No accounts, no art. Dear ImGui has no screen-reader support (lesson 10 explains the choice and the alternative, Qt).
 Complete Phases 1 and 2 first; terms continue in lesson order.
 Lesson text: `tutorials/cpp/201-hero-to-super-hero/phase-3-desktop-and-data/` in the repository.
-Status: written, not yet run.

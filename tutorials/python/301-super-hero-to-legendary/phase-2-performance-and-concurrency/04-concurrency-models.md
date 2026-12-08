@@ -8,14 +8,13 @@ title: "Concurrency models: GIL, threads, processes, asyncio and free-threaded b
 time: "85 min"
 prerequisites: [201.2.05, 301.1.03]
 versions: { python: "3.14 or newer (an optional free-threaded build)", dependencies: "standard library only" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Python 3.15.2
 source: source/python/301-super-hero-to-legendary/phase-2-performance-and-concurrency/04-concurrency-models/
 assets: []
 ---
 
 # 04. Concurrency models: GIL, threads, processes, asyncio and free-threaded builds
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 - Explain what the global interpreter lock (GIL) protects and what it does not, using a runnable race.
@@ -46,9 +45,15 @@ Five small scripts, no dependencies:
 ## Before you start
 - **Prerequisites:** [Python 301 lesson 03, API design at scale](../phase-1-architecture/03-api-design-at-scale.md) and [Python 201 lesson 05, async and asyncio](../../201-hero-to-super-hero/phase-2-concurrency-and-packaging/05-async-and-asyncio.md).
 - Time: 85 min including the measurements. Break after Step 5.
-- Python **3.14 or newer**, standard library only. Windows `py -3.14`, macOS and Linux `python3.14`. A machine with at least 2 cores gives the more interesting results.
-- Optional: a **free-threaded** build of the same version (`python3.14t`, on Windows `py -3.14t`) if your installer offers it. The official installers for macOS and Windows can install it; see the Python free-threading HOWTO linked at the end. Every step works without it.
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the course repository https://github.com/Uee03/Code101 under `source/python/301-super-hero-to-legendary/phase-2-performance-and-concurrency/04-concurrency-models/` (on that page choose **Code, Download ZIP**, or run `git clone https://github.com/Uee03/Code101.git`).
+- Tools: Python **3.14 or newer** and VS Code (install and check steps: [lesson 01, What to install](../phase-1-architecture/01-clean-and-hexagonal-architecture.md#what-to-install)). Check: Windows `py -3.14 --version`, macOS and Linux `python3.14 --version`; expected `Python 3.14.` followed by a patch number. Standard library only: no package, no network, no `.venv`.
+- Hardware: at least 2 CPU cores gives the more interesting results; `bench.py` prints your logical CPU count.
+- Folder: `~/code101/python301/lesson04` (Step 1 creates it).
+- Optional (every step works without it): a **free-threaded** build of the same version, used only to repeat Steps 3 and 5. Install it once:
+  - **Windows (PowerShell):** `py install 3.14t`. Check: `py -3.14t -VV`; expected: a line starting `Python 3.14.` that contains `free-threading build`.
+  - **macOS:** download the macOS installer for 3.14 from https://www.python.org/downloads/ , run it, and on the **Installation Type** screen choose **Customize**, tick the free-threaded option (named like **Free-threaded Python**), then **Install**. Check: `python3.14t -VV`; expected the same `free-threading build` text.
+  - **Linux:** distributions package it differently (the interpreter is usually named `python3.14t`); follow the community guide https://py-free-threading.github.io/installing-cpython/ and check with `python3.14t -VV`.
+  - Then run the lesson's scripts with `py -3.14t ...` (Windows) or `python3.14t ...` (macOS, Linux) instead of `py -3.14` / `python3.14`. The Python free-threading HOWTO is linked at the end of this lesson.
+- Source pack (optional): `source/python/301-super-hero-to-legendary/phase-2-performance-and-concurrency/04-concurrency-models/` in the course repository https://github.com/Uee03/Code101 (on that page choose **Code, Download ZIP**). Every file is also shown in full below.
 - Close heavy programs while measuring. Numbers from a busy laptop on battery are not comparable with numbers from an idle one.
 
 ## Steps
@@ -66,7 +71,7 @@ mkdir -p ~/code101/python301/lesson04
 cd ~/code101/python301/lesson04
 code .
 ```
-Create the files below in this folder (flat). If lost: `cd ~/code101/python301/lesson04`.
+Create the files below in this folder (flat). Open the built-in terminal with **Terminal > New Terminal**; its prompt must end with `lesson04`. If lost: `cd ~/code101/python301/lesson04`.
 
 ### Step 2. Two workloads that wait in different ways
 **File: `workloads.py`**
@@ -111,7 +116,7 @@ py -3.14 gil_check.py
 ```bash
 python3.14 gil_check.py
 ```
-Expected output on a standard build, not yet run (the version number is whatever you have installed):
+Expected output on a standard build (the version number is whatever you have installed):
 ```text
 python: 3.14.<patch>
 free-threaded build: False
@@ -166,13 +171,13 @@ py -3.14 race.py
 ```bash
 python3.14 race.py
 ```
-Expected output, not yet run:
+Expected output (typical):
 ```text
 expected: 400000
 with lock: 400000
 without lock never above expected: True
 ```
-The script prints the *property that always holds* (never above expected), not the lost-update count, because the count differs on every run and the whole point is that it is not reliable. Edit the last line to print `count(False)` and run it a few times to see the variation on your machine.
+The script prints the *property that always holds* (never above expected), not the lost-update count, because the count differs on every run and the whole point is that it is not reliable. To see the variation on your machine, change the last line of `race.py` to `    print("without lock:", count(False))` (keep the four leading spaces), save, and run the script three times; then change it back.
 
 ### Step 5. Measure threads and processes
 **File: `bench.py`**
@@ -240,7 +245,7 @@ py -3.14 bench.py io
 python3.14 bench.py cpu
 python3.14 bench.py io
 ```
-Expected output **shape**, not yet run. The numbers are yours to record; the shape is what to check:
+Expected output **shape**. The numbers are yours to record; the shape is what to check:
 ```text
 cpu workload, 4 jobs, <N> logical CPUs
 serial       <seconds> s
@@ -255,9 +260,9 @@ The last line is always `same results: True`; correctness does not depend on the
 | cpu | | | | | |
 | io | | | | | |
 
-What to expect to **see** (the pattern, not the values): on a standard build the `cpu` threads row is close to the serial row because only one thread runs bytecode at a time, while the processes row drops if you have several free cores; the `io` threads row is about a quarter of serial because sleeping threads do not hold the GIL. Process start-up and result pickling mean processes lose on tiny jobs: re-run `cpu` with `CPU_JOBS = [20_000] * 4` to find your own crossover.
+What to expect to **see** (the pattern, not the values): on a standard build the `cpu` threads row is close to the serial row because only one thread runs bytecode at a time, while the processes row drops if you have several free cores; the `io` threads row is about a quarter of serial because sleeping threads do not hold the GIL. Process start-up and result pickling mean processes lose on tiny jobs. To find your own crossover, in `bench.py` change the line `CPU_JOBS = [2_000_000] * 4` to `CPU_JOBS = [20_000] * 4`, save, run `bench.py cpu` again, then change the line back.
 
-Run the same two commands on a free-threaded interpreter if you have one (`py -3.14t bench.py cpu`). The question to answer from your own numbers: do the threads now beat serial for CPU-bound work?
+Optional, if you installed the free-threaded build (see "Before you start"): run the same two commands with it. **PowerShell** `py -3.14t bench.py cpu` and `py -3.14t bench.py io`; **macOS/Linux** `python3.14t bench.py cpu` and `python3.14t bench.py io`. The question to answer from your own numbers: do the threads now beat serial for CPU-bound work?
 
 **Stop here for a break if you like.**
 
@@ -321,7 +326,7 @@ py -3.14 loop_lag.py
 ```bash
 python3.14 loop_lag.py
 ```
-Expected output, not yet run:
+Expected output (typical):
 ```text
 blocking call in a coroutine: loop stalled for more than 0.2 s: True
 asyncio.to_thread: loop stalled for more than 0.2 s: False
@@ -377,7 +382,7 @@ py -3.14 -m unittest -v
 ```bash
 python3.14 -m unittest -v
 ```
-Expected output, not yet run: five tests ending in `ok`, then `Ran 5 tests in <time>s` and `OK`.
+Expected output (typical): five tests ending in `ok`, then `Ran 5 tests in <time>s` and `OK`.
 
 ## How it works
 ### What each model is
@@ -444,7 +449,7 @@ The *what does not change* column matters most: your data-race bugs, your blocki
 - [ ] A free-threaded trial, if any, ran the full test suite and a soak test, and recorded which packages re-enabled the GIL.
 
 ## Try it
-Starter: `exercise/starter/exercise.py`. Copy the `starter` folder itself and rename the copy `try04`, then work in `try04`.
+Starter: `exercise/starter/exercise.py`. Do the exercise in its own folder: create the folder `try04` inside `lesson04` (PowerShell: `New-Item -ItemType Directory -Path "$HOME/code101/python301/lesson04/try04" -Force | Out-Null`; macOS/Linux: `mkdir -p ~/code101/python301/lesson04/try04`), create `try04/exercise.py` with the starter file shown below and run it from `try04`.
 1. **Guided:** implement `parallel_map` so that `"io"` uses threads, `"cpu"` uses processes and anything else raises `ValueError`.
 2. **Change:** add a `max_workers` parameter with a default of `4` and make `parallel_map` refuse (raise `ValueError`) a non-positive value. Why is a default cap safer than `os.cpu_count()` inside a container?
 3. **Stretch (no single answer):** your service calls a blocking partner SDK (about 200 ms per call) from 50 concurrent requests. Compare `asyncio.to_thread` with the default executor, a dedicated `ThreadPoolExecutor(max_workers=16)` and an async rewrite of the SDK. For each, say what limits throughput and how you would observe that limit.
@@ -480,7 +485,16 @@ if __name__ == "__main__":
     except ValueError as error:
         print(error)
 ```
-Expected output once complete:
+**PowerShell - folder: `~/code101/python301/lesson04/try04`**
+```powershell
+py -3.14 exercise.py
+```
+
+**macOS/Linux - folder: `~/code101/python301/lesson04/try04`**
+```bash
+python3.14 exercise.py
+```
+Before you implement anything it stops at once with `NotImplementedError`. Expected output once complete:
 ```text
 cpu [1, 4, 9]
 io ['A', 'B']

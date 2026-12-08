@@ -8,14 +8,13 @@ title: "Error handling: problem+json, status messages and error boundaries"
 time: 75 min
 prerequisites: [react.201.2.04]
 versions: { node: "26.13.1", npm: "11.20.0", react: "19.3.1", vite: "8.3.8", typescript: "5.9.3", openapi-fetch: "0.17.0", tanstack-query: "5.108.3" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Node 26.13.1 (run by the maintainer)
 source: source/react/201-hero-to-super-hero/phase-2-http-and-auth/05-error-handling/
 assets: []
 ---
 
 # 05. Error handling: problem+json, status messages and error boundaries
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 - parse an `application/problem+json` response (RFC 9457) into one `ApiProblem` class;
@@ -34,18 +33,38 @@ Most of the time the user sees your error handling, not your happy path. "Someth
 Project `error-lab` (the typed client of lesson 04 plus): a parser (`problem.ts`), `unwrap`, a pure `describeError` function, a `ProblemPanel` component, a playground with **canned** server answers (200, 404, 409, 422, 429, 500 and a network failure) so you need no backend, and a class-based error boundary for rendering errors.
 
 ## Before you start
-- Time: 75 minutes. New folder `code101/error-lab`.
-- Unchanged from lesson 04: `contract/openapi.yaml` (copy it again, unchanged), `vite.config.ts`, the three `tsconfig` files, `.gitignore`, `src/config.ts`, `src/api/client.ts`, `src/api/types.ts` and `src/hooks/health.ts`.
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
-  course repository https://github.com/Uee03/Code101 under `source/react/201-hero-to-super-hero/phase-2-http-and-auth/05-error-handling/` (on that page choose **Code, Download ZIP**, or run
-  `git clone https://github.com/Uee03/Code101.git`).
+- Time: 75 minutes. Prerequisite: [lesson 04](04-typed-api-client.md). Tools: Node 26.13.1 and npm 11.20.0 (`node --version` prints `v26.13.1`, `npm --version` prints `11.20.0`; install steps in the table of [lesson 01](../phase-1-hooks-and-state/01-hooks-in-depth.md)), VS Code and a browser. No backend is needed: the canned answers replace it (the first status line at the top may say "You may be offline", which is correct without a backend).
+- Folder: `code101/error-lab` (you make it in Step 2).
+- Unchanged from lesson 04, copied in Step 2: `contract/openapi.yaml` (never edit it), `vite.config.ts`, the three `tsconfig` files, `.gitignore`, `src/config.ts`, `src/api/client.ts`, `src/api/types.ts` and `src/hooks/health.ts`.
+- Source pack (optional): `source/react/201-hero-to-super-hero/phase-2-http-and-auth/05-error-handling/` in https://github.com/Uee03/Code101 holds the finished code, the starter and the solution (**Code > Download ZIP**, or `git clone https://github.com/Uee03/Code101.git`). You can follow without it: every file is shown in full.
 
 ## Steps
 
 ### Step 1. What a problem document looks like
 RFC 9457 defines a JSON body with the content type `application/problem+json`. The platform's `Problem` schema uses: `type` (a stable address that names the problem), `title`, `status`, optional `detail`, `instance` (the request path), plus two extensions, `traceId` (find the server log line) and `code` (machine-readable, such as `last_lead`). A validation problem (422) adds `errors`, a list of `{ pointer, detail }` where `pointer` is a JSON Pointer such as `/name` into the request body. A throttled request (429) also carries a `Retry-After` header with the seconds to wait.
 
-### Step 2. package.json and index.html
+### Step 2. The folder, the unchanged files, package.json and index.html
+1. **Make the folder and copy the unchanged files from `typed-client`.** In any terminal:
+
+   **Windows PowerShell**
+   ```powershell
+   Set-Location "$HOME\code101"
+   New-Item -ItemType Directory -Force "error-lab\contract", "error-lab\src\api", "error-lab\src\components", "error-lab\src\hooks", "error-lab\src\shared" | Out-Null
+   foreach ($name in 'vite.config.ts', 'tsconfig.json', 'tsconfig.app.json', 'tsconfig.node.json', '.gitignore', 'contract\openapi.yaml') { Copy-Item "typed-client\$name" "error-lab\$name" }
+   foreach ($name in 'config.ts', 'api\client.ts', 'api\types.ts', 'hooks\health.ts') { Copy-Item "typed-client\src\$name" "error-lab\src\$name" }
+   Set-Location error-lab
+   ```
+   **macOS and Linux**
+   ```bash
+   cd "$HOME/code101"
+   mkdir -p error-lab/contract error-lab/src/api error-lab/src/components error-lab/src/hooks error-lab/src/shared
+   for name in vite.config.ts tsconfig.json tsconfig.app.json tsconfig.node.json .gitignore contract/openapi.yaml; do cp "typed-client/$name" "error-lab/$name"; done
+   for name in config.ts api/client.ts api/types.ts hooks/health.ts; do cp "typed-client/src/$name" "error-lab/src/$name"; done
+   cd error-lab
+   ```
+   Check: `Get-Content contract\openapi.yaml -TotalCount 1` (macOS and Linux: `head -n 1 contract/openapi.yaml`) prints `openapi: 3.1.1`, and `Get-ChildItem src\api` (macOS and Linux: `ls src/api`) lists `client.ts` and `types.ts`. If you did not build `typed-client`, create these files from lesson 04 (the contract: lesson 04, Step 3).
+2. **Open `error-lab` in VS Code** (**File > Open Folder**, then **Terminal > New Terminal**; the prompt ends in `error-lab`) and create the two files below.
+
 Only the name and title change from lesson 04.
 
 **File: `package.json`**
@@ -96,7 +115,7 @@ Only the name and title change from lesson 04.
   </body>
 </html>
 ```
-Run `npm install` then `npm run api:gen` in the folder. Expected result: `node_modules`, `package-lock.json` and `src/api/schema.d.ts` appear.
+Run `npm install` then `npm run api:gen` in the terminal (prompt ends in `error-lab`). Expected result: `npm install` prints a summary line such as `added 80 packages` (the number differs); afterwards `node_modules`, `package-lock.json` and `src/api/schema.d.ts` appear.
 
 ### Step 3. One class for every API failure
 The class and the parser import nothing from React, so scripts (and, in the capstone, the smoke test) can reuse them.
@@ -332,7 +351,7 @@ export const scenarios: Scenario[] = [
 The type URLs and fields are modelled on the examples in the platform contract.
 
 ### Step 6. The error panel and the error boundary
-Create the folder `src/shared`.
+The folder `src/shared` exists from Step 2.
 
 **File: `src/shared/ProblemPanel.tsx`**
 ```tsx
@@ -602,12 +621,12 @@ select {
 ```
 
 ## Run it
-**Folder: `error-lab`**
+**Folder: `error-lab`** (the VS Code terminal)
 ```powershell
 npm run dev
 ```
-Open `http://localhost:5173/`. Expected, in order (no backend needed except the first line):
-1. The top status line: with no backend the panel "You may be offline" with a "Try again" button (the real `fetch` to port 8000 failed with a `TypeError`); with a backend, "API status: ok" (typical).
+Expected: a Vite banner with `Local:   http://localhost:5173/`. If it prints `Error: Port 5173 is already in use`, stop the older lab with **Ctrl+C** in its terminal. Open `http://localhost:5173/`. Expected, in order (no backend needed except the first line):
+1. The top status line: with no backend the panel "You may be offline" with a "Try again" button (the real `fetch` to port 8000 failed with a `TypeError`; `useHealth` has `retry: false`, so the panel shows at once); with a backend (lesson 04, Step 7), "API status: ok" (typical).
 2. Scenario "200 team found" then Run: "Calling..." then "Team found: Platform team".
 3. "404 not found": heading "Not found", the text "This item does not exist, or you may not see it.", "Support code: 4bf92f3577b34da6a3ce929d0e0e4736", no retry button.
 4. "409 last lead": heading "Conflict" and the server's sentence "A team must keep at least one lead." (the exercise improves this).
@@ -615,6 +634,7 @@ Open `http://localhost:5173/`. Expected, in order (no backend needed except the 
 6. "429 too many requests": "Too many requests", "Wait 7 seconds, then try again.", a "Try again" button.
 7. "500 server error": "The server had a problem" with a retry button. "Network failure": "You may be offline".
 8. Click "Break the render". Expected: the panel "Something went wrong on this screen" replaces only the crash demo's content; the rest of the page still works; the console shows `Rendering error:` with the message. "Try again" restores "No rendering error yet."
+9. Stop the server with **Ctrl+C** in its terminal.
 
 ## How it works
 ```mermaid
@@ -646,10 +666,10 @@ flowchart TD
 **Common misconception:** "an error boundary catches every error." It catches errors thrown during rendering, lifecycle methods and constructors of its children; not event handlers or async code.
 
 ## Try it
-Starter: `exercise/starter/src/api/describe.ts` (one TODO).
-1. **Guided.** Make the 409 case special-case `error.code === 'last_lead'` with the heading "This team needs a lead" and the message from the TODO. Expected: the scenario "409 last lead" now shows that heading and message; other 409 problems still show "Conflict".
-2. **Change.** In `canned.ts` add a `403 forbidden` scenario and check that the panel shows "You do not have access" and no retry button.
-3. **Stretch (optional).** The capstone retries only GET requests after a 429 and waits for `Retry-After` seconds. Write down why a retry of a POST needs an `Idempotency-Key` (lesson 10 and capstone chapter 4).
+Starter: the `src/api/describe.ts` you wrote in Step 4 is the starter (the pack's `exercise/starter/` holds the same file with a TODO comment).
+1. **Guided.** In `describe.ts`, make the `case 409:` branch special-case `error.code === 'last_lead'`: return the heading "This team needs a lead" and the message "Assign another lead before you remove or demote this one." (the solution below shows the exact lines); other 409 problems keep the "Conflict" result. Expected: the scenario "409 last lead" now shows that heading and message; other 409 problems still show "Conflict".
+2. **Change.** In `canned.ts` add a `403 forbidden` scenario (copy the `404` entry, change `id` to `'403'`, `label` to `'403 forbidden'`, the status to 403, the `title` to `'Forbidden'` and the `detail` to `'You may not do this.'`) and check that the panel shows "You do not have access" and no retry button.
+3. **Stretch (optional).** The capstone retries only GET requests after a 429 and waits for `Retry-After` seconds. Write down in two sentences why a retry of a POST needs an `Idempotency-Key` (lesson 10 and capstone chapter 4).
 
 <details><summary>Solution</summary>
 

@@ -8,14 +8,13 @@ title: "Accessibility and adaptive layout"
 time: "60-80 min"
 prerequisites: ["flutter-101-10"]
 versions: { flutter: "3.50.1", dart: "3.14.0", material_ui: "1.11.1" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Flutter 3.50.1
 source: source/flutter/101-zero-to-hero/phase-3-data-and-polish/11-accessibility-and-adaptive-layout/
 assets: [ui/plus, files/trash, ui/list]
 ---
 
 # 11. Accessibility and adaptive layout
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 - Give controls spoken labels and tooltips so a screen reader can describe them.
@@ -34,7 +33,7 @@ Your app will be used by people who cannot see the screen well or at all (they u
 The persistent shopping list from lesson 10 improved in four ways: spoken labels, a delete button that does not depend on a swipe, a status that is also written as text, and a layout that stacks fields under large text and shows form and list side by side on wide screens.
 
 ## Before you start
-- Lesson 10 finished; continue in `shopping_list`.
+- Lesson 10 finished; continue in `shopping_list` (folder `~/code101/flutter101/shopping_list`, open in your editor). All terminal commands of this lesson run in that folder.
 - Time: 60-80 minutes. Five ideas: semantics, tooltips, target size, text scale, `LayoutBuilder`.
 - Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
   course repository https://github.com/Uee03/Code101 under `source/flutter/101-zero-to-hero/phase-3-data-and-polish/11-accessibility-and-adaptive-layout/` (on that page choose **Code, Download ZIP**, or run
@@ -43,7 +42,7 @@ The persistent shopping list from lesson 10 improved in four ways: spoken labels
 
 ## Steps
 ### Step 1. Replace `lib/main.dart`
-Compared with lesson 10: the form and the list moved into helper methods `_buildForm` and `_buildList`; `build` uses `LayoutBuilder`; list rows got `semanticLabel`, a delete `IconButton` with a tooltip, and a "Bought." status in the text.
+Open `lib/main.dart`, select everything, delete it, type this file and save. Compared with lesson 10: the form and the list moved into helper methods `_buildForm` and `_buildList`; `build` uses `LayoutBuilder`; list rows got `semanticLabel`, a delete `IconButton` with a tooltip, and a "Bought." status in the text.
 
 **File: `lib/main.dart`**
 ```dart
@@ -353,14 +352,14 @@ class _ShoppingListScreenState extends State<ShoppingListScreen> {
 ```
 
 ### Step 2. Turn on the tools and test
-Run the app (`flutter run`) and test on the phone or emulator:
+Run the app (`flutter run` in the `shopping_list` folder; the emulator or phone must be running) and test on the phone or emulator. Menu names differ between phone makers and Android versions; if a name does not exist, type the word into the Settings search field.
 
 1. **Large text:** Settings > Display > Font size (or Accessibility > Font size), choose the largest. Return to the app. Nothing should be cut off, and the form should stack its fields.
 2. **Screen reader:** Settings > Accessibility > TalkBack, switch it on. Touch the list rows and buttons: TalkBack should speak "Bought Milk, checkbox" and "Delete Milk, button". Switch TalkBack off again afterwards (the settings screen shows how; touching twice quickly activates).
 3. **Rotation:** turn the emulator sideways (rotate button in the emulator toolbar). A wide enough screen shows the form on the left and the list on the right.
 
 ## Run it
-Check the project before you run it (the lab check runs the same commands):
+Check the project before you run it:
 
 **File: `terminal (folder shopping_list)`**
 ```text
@@ -369,7 +368,7 @@ flutter analyze --no-pub
 flutter build apk --debug --no-pub
 ```
 
-Expected output (typical; not yet run; timings and paths differ on your machine):
+Expected output (typical; timings and paths differ on your machine):
 ```text
 Resolving dependencies...
 Got dependencies!
@@ -384,7 +383,7 @@ Running Gradle task 'assembleDebug'...
 ```text
 flutter run
 ```
-Expected behaviour (described from the code, not yet seen): on a normal phone in portrait the screen looks like lesson 10, with a small trash button at the end of each row. A bought item reads "Bought. Quantity: 2" and is struck through. At the largest font size the three input widgets are stacked in a column. In landscape on a screen at least 720 logical pixels wide the form sits in a 360-wide left panel, a thin vertical line and the list takes the rest.
+Expected behaviour: on a normal phone in portrait the screen looks like lesson 10, with a small trash button at the end of each row. A bought item reads "Bought. Quantity: 2" and is struck through. At the largest font size the three input widgets are stacked in a column. In landscape on a screen at least 720 logical pixels wide the form sits in a 360-wide left panel, a thin vertical line and the list takes the rest.
 
 ## How it works
 **Semantics.** Flutter builds a second tree beside the widgets: the **semantics tree**, which accessibility services read. Most Material widgets fill it automatically (a button says "button", a text field has its label). You add information where the widget alone says too little: `Checkbox(semanticLabel: 'Bought Milk')` tells which item the box belongs to; a spinner gets `semanticsLabel: 'Loading your list'` so it is not just "progress".
@@ -406,7 +405,25 @@ Expected behaviour (described from the code, not yet seen): on a normal phone in
 Common misconception: "Accessibility is only for blind users." Large text, contrast, target size and not relying on colour or gestures help many people, including everyone in bright sunlight with one hand.
 
 ## Try it
-Make a project `try11` as in lesson 05 and replace `lib/main.dart` with the starter:
+Make a project `try11` next to `shopping_list`:
+
+**File: `terminal (any folder, Windows PowerShell)`**
+```powershell
+Set-Location "$HOME\code101\flutter101"
+flutter create --platforms=android try11
+Set-Location try11
+Remove-Item -Recurse -Force test
+```
+
+**File: `terminal (any folder, macOS or Linux)`**
+```bash
+cd ~/code101/flutter101
+flutter create --platforms=android try11
+cd try11
+rm -rf test
+```
+
+Replace `pubspec.yaml` with the file from lesson 05 Step 2 but with `name: try11` on the first line, run `flutter pub get` in the `try11` folder, and replace `lib/main.dart` with the starter:
 
 **File: `exercise/starter/lib/main.dart`**
 ```dart
@@ -618,7 +635,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
 Add labels and tooltips while you build each widget, and test with the largest font and a screen reader before you call a screen done. Source: [Flutter: Accessibility](https://docs.flutter.dev/ui/accessibility) and [Adaptive and responsive design](https://docs.flutter.dev/ui/adaptive-responsive)
 
 ## Going further
-- [Accessibility testing and design](https://docs.flutter.dev/ui/accessibility) and the [Material target size guidance](https://m3.material.io/foundations/designing/structure).
 - Level 201 lesson 09 repeats this with an accessibility checklist for the capstone.
 
 ## Summary

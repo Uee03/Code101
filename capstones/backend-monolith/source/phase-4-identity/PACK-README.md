@@ -1,6 +1,6 @@
 # Backend modular monolith, phase 4: Identity and authorization
 
-Keycloak sign-in with JWT bearer tokens (issuer, audience and the `realm_access.roles` claim exactly as the other backends), authorization policies, team scoping with the single 404/403 rule, user provisioning, rate limits, security headers and CORS. `Auth:Mode` defaults to `Jwt`. Status: **written (not run)**. Predicted conformance (not run): `16 passed, 2 failed` (the 403 and audit checks need phase 5).
+Keycloak sign-in with JWT bearer tokens (issuer, audience and the `realm_access.roles` claim exactly as the other backends), authorization policies, team scoping with the single 404/403 rule, user provisioning, rate limits, security headers and CORS. `Auth:Mode` defaults to `Jwt`. Conformance: `16 passed, 2 failed` (the 403 and audit checks need phase 5).
 
 | Folder | Chapter | Outcome |
 |--------|---------|---------|
@@ -8,7 +8,7 @@ Keycloak sign-in with JWT bearer tokens (issuer, audience and the `realm_access.
 
 ## Prerequisites and extraction
 - .NET SDK 11.0.100 or newer, Docker and Python 3.10+.
-- Extract `backend-monolith-phase-4-identity.zip` and open `04-identity-and-authorization/code`.
+- Extract `packs/backend-monolith.zip` (this pack is the folder `backend-monolith/phase-4-identity/` inside it) and open `04-identity-and-authorization/code`.
 - Host ports 5432, 8180 and 8000 must be free.
 
 ## Run
@@ -28,6 +28,3 @@ Keycloak here is a local development server with the sample realm and fake passw
 ```powershell
 docker compose -p monolith down -v --remove-orphans
 ```
-
-## For maintainers
-`verify.json` runs under the `tasksteams` lock with a temporary Compose project; cleanup is `docker compose -p {project} down -v --remove-orphans`. Not yet run.

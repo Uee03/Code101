@@ -8,14 +8,13 @@ title: "STL algorithms and ranges"
 time: 60 min
 prerequisites: [cpp-101, cpp-201-01, cpp-201-02]
 versions: { cmake: "3.28 or newer", cxx: "C++20" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, MSVC 19.52, CMake 4.3.1
 source: source/cpp/201-hero-to-super-hero/phase-1-modern-language/03-algorithms-and-ranges/
 assets: []
 ---
 
 # 03. STL algorithms and ranges
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -39,12 +38,13 @@ A cook who needs the ripest tomato does not write a nested loop with a temporary
 A leaderboard. It finds the best player, counts the weak ones, sorts by score, lists the strong players with a view pipeline, and removes the weak ones.
 
 ## Before you start
-- Recommended: lessons 01 and 02 and C++ 101 lessons 06 and 07. A C++20 compiler (GCC 11+, Clang 16+ with libc++ 16+ or libstdc++ 11+, Visual Studio 2022). Older libc++ versions (including some Apple Clang releases) lack parts of the ranges library; if `<ranges>` or `std::ranges::sort` is missing, update the compiler or use GCC or Visual Studio.
+- Recommended: lessons 01 and 02 and C++ 101 lessons 06 and 07.
+- Tools: as in [lesson 01](01-optional-variant-bindings.md#before-you-start), with one extra requirement: a standard library that has the C++20 ranges library (GCC 11+ with libstdc++, Clang 16+ with libc++ 16+, Visual Studio 2022 or 2026). Check: `g++ --version` (Linux, major 11 or higher), `clang++ --version` (macOS; if the build says `<ranges>` or `std::ranges::sort` is missing, run `brew install gcc` and configure with `cmake -S . -B build -DCMAKE_CXX_COMPILER="$(ls "$(brew --prefix)"/bin/g++-* | head -n 1)"`, or use Linux or Windows), Windows as in lesson 01.
 - Time: 60 minutes.
 - Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
   course repository https://github.com/Uee03/Code101 under `source/cpp/201-hero-to-super-hero/phase-1-modern-language/03-algorithms-and-ranges/` (on that page choose **Code, Download ZIP**, or run
   `git clone https://github.com/Uee03/Code101.git`).
-- Folder, build and run steps are the ones from [lesson 01](01-optional-variant-bindings.md) with the folder `lesson03` and the program `players`.
+- Folder `lesson03`, program name `players`; the steps are the ones of lesson 01 with these names.
 
 ## Steps
 
@@ -60,9 +60,11 @@ Set-Location "$HOME/code101/cpp201/lesson03"
 mkdir -p "$HOME/code101/cpp201/lesson03"
 cd "$HOME/code101/cpp201/lesson03"
 ```
-Open only this folder in VS Code.
+Open only this folder in VS Code (**File > Open Folder**, choose `lesson03`, then **Terminal > New Terminal**).
 
 ### Step 2. Write the build recipe
+Create `CMakeLists.txt` in `lesson03`, paste the text and save it. It is the file of lesson 01 Step 2 with the program name `players`.
+
 **File: `CMakeLists.txt`**
 ```cmake
 cmake_minimum_required(VERSION 3.28)
@@ -83,6 +85,8 @@ endif()
 ```
 
 ### Step 3. Write the program
+Create `main.cpp` in `lesson03`, type it whole and save it.
+
 **File: `main.cpp`**
 ```cpp
 #include <algorithm>
@@ -141,9 +145,11 @@ In `lesson03`:
 cmake -S . -B build
 cmake --build build
 ```
+What you see: configure ends with `-- Build files have been written to: ` and your folder; the build ends without a line containing `error`. With the MSYS2 compiler add `-G Ninja` to the first command.
+
 Run: Windows PowerShell `.\build\out\players.exe`; macOS/Linux `./build/out/players`.
 
-Expected output (derived by reading the code, not yet run):
+Expected output (typical):
 
 **File: terminal output (program output only, not a saved file)**
 ```text
@@ -308,7 +314,6 @@ The messages are typical; exact wording depends on your compiler.
 | `*result` does not compile after calling a `std::ranges` algorithm on a function result; the error mentions `std::ranges::dangling` | The algorithm was given a temporary container, so it refuses to return an iterator into it | Store the container in a variable first |
 | The vector still has the same size after `std::ranges::remove_if` (only if you try it) | Algorithms cannot change a container's size | Use `std::erase_if` |
 | Strange values or a crash while iterating a view (only if you change the vector inside the loop) | The vector was changed (push_back, erase) during the loop | Change the vector before or after the loop, never during |
-| `cmake: command not found` | New terminal needed after installing CMake | Open a new terminal |
 
 ## Best practice
 Prefer a named standard algorithm to a hand-written loop when one expresses your intent, and prefer the `std::ranges` forms in new code. Source: C++ Core Guidelines, ES.1 "Prefer the standard library to other libraries and to 'handcrafted code'" https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#es1-prefer-the-standard-library-to-other-libraries-and-to-handcrafted-code and cppreference "Ranges library" https://en.cppreference.com/w/cpp/ranges

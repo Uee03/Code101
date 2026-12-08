@@ -1,0 +1,55 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="context" name="System context">
+    <mxGraphModel dx="1000" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1000" pageHeight="600" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="researcher" value="Researcher&lt;br&gt;(Ines, Tomas)" style="rounded=1;dashed=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="volunteer" value="IT volunteer&lt;br&gt;(Ada)" style="rounded=1;dashed=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="280" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="system" value="Fieldnotes Library&lt;br&gt;fieldnotes.exe" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="400" y="160" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="sources" value="Source folders&lt;br&gt;(memory card, archive drive)" style="rounded=1;dashed=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="760" y="40" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="shell" value="Windows shell&lt;br&gt;(default apps)" style="rounded=1;dashed=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="760" y="160" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="backup" value="Backup file&lt;br&gt;*.flbk" style="rounded=1;dashed=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="760" y="280" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="installer" value="Installer&lt;br&gt;fieldnotes-setup-1.0.0.exe" style="rounded=1;dashed=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="220" y="400" width="180" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="legend" value="Legend: blue = the system you build; dashed = person or thing outside it. No network." style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="560" y="410" width="360" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="e1" value="uses window" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="researcher" target="system" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" value="backs up, restores" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="volunteer" target="system" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" value="runs" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="volunteer" target="installer" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e4" value="installs" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="installer" target="system" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e5" value="reads files" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="system" target="sources" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e6" value="opens files" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="system" target="shell" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e7" value="writes, reads" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="system" target="backup" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

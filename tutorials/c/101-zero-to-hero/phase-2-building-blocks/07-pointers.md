@@ -8,14 +8,13 @@ title: "Pointers"
 time: 50 min
 prerequisites: [101.2.05, 101.2.06]
 versions: { c_standard: "C17", gcc: "any recent version (11 or newer)" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, gcc 16.2.0, CMake 4.3.1
 source: source/c/101-zero-to-hero/phase-2-building-blocks/07-pointers/
 assets: []
 ---
 
 # 07. Pointers
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -37,16 +36,30 @@ A program that reads and writes a variable through a pointer, swaps two numbers 
 ## Before you start
 - Finish lessons 05 and 06 (functions and arrays).
 - Time: 50 minutes. This is the idea that feels hardest; take it slowly and run the program twice.
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
-  course repository https://github.com/Uee03/Code101 under `source/c/101-zero-to-hero/phase-2-building-blocks/07-pointers/` (on that page choose **Code, Download ZIP**, or run
-  `git clone https://github.com/Uee03/Code101.git`).
-- [How every lesson works](../../README.md#how-every-lesson-works) and [build and run](../../README.md#build-and-run) have the commands.
-- Working folder: `lesson07`. Recovery: PowerShell `Set-Location "$HOME/code101/c/lesson07"`; macOS/Linux `cd "$HOME/code101/c/lesson07"`.
+- Tools: the C compiler from [lesson 01, Step 2](../phase-1-foundations/01-hello-c.md#step-2-install-a-c-compiler-and-cmake). Check: `gcc --version` prints a version line (Microsoft route: `cl` in Developer PowerShell for VS prints a banner). Type all commands in Windows PowerShell (Windows route A), Developer PowerShell for VS (route B), or Terminal (macOS/Linux).
+- Working folder: `lesson07` in `$HOME/code101/c`, created in Step 1.
+- Source pack (optional): `source/c/101-zero-to-hero/phase-2-building-blocks/07-pointers/`; see [Get the optional source](../../README.md#get-the-optional-source). Every file is shown in full in this lesson.
 
 ## Steps
 
 ### Step 1. Create the working folder
-Repeat the [working-folder steps](../../README.md#working-folder) with the folder name `lesson07`. Open only `lesson07` in your editor and open a terminal there.
+Windows PowerShell (Developer PowerShell on route B):
+
+**File: terminal (not a saved file)**
+```powershell
+New-Item -ItemType Directory -Force -Path "$HOME/code101/c/lesson07" | Out-Null
+Set-Location "$HOME/code101/c/lesson07"
+```
+
+macOS/Linux:
+
+**File: terminal (not a saved file)**
+```bash
+mkdir -p "$HOME/code101/c/lesson07"
+cd "$HOME/code101/c/lesson07"
+```
+
+Nothing is printed. Check with `Get-Location` (PowerShell) or `pwd` (macOS/Linux): the path ends in `lesson07`. Open only `lesson07` in your editor (**File > Open Folder**). To come back to this folder later, run the same `Set-Location` or `cd` line.
 
 ### Step 2. The three symbols
 Every variable lives at an **address** in memory. There are three things to learn:
@@ -127,9 +140,23 @@ int total(const int *values, int count) {
 Save it. **Predict first:** what do `x` and `y` print after `swap(&x, &y)`?
 
 ## Run it
-Build (`gcc -std=c17 -Wall -Wextra -o app main.c`; Microsoft `cl`: see the README table) and run `./app` (macOS/Linux) or `.\app` (Windows).
+Build in `lesson07`. gcc or clang (Windows route A in PowerShell, macOS, Linux):
 
-Expected output (not yet run):
+**File: terminal (not a saved file)**
+```text
+gcc -std=c17 -Wall -Wextra -o app main.c
+```
+
+Microsoft route B (Developer PowerShell for VS):
+
+**File: terminal (not a saved file)**
+```text
+cl /nologo /std:c17 /W4 /D_CRT_SECURE_NO_WARNINGS /Fe:app.exe main.c
+```
+
+Run with `./app` (macOS/Linux) or `.\app` (Windows PowerShell).
+
+Expected output (typical):
 
 ```text
 score is 10
@@ -143,7 +170,7 @@ second value: 2
 nothing points nowhere
 ```
 
-To see a real address, add `printf("address: %p\n", (void *)&score);` after the first `printf` and run again. The value differs on every computer and often on every run, so no exact output is promised.
+To see a real address, in `main.c` insert the line `    printf("address: %p\n", (void *)&score);` directly after the line `    printf("score is %d\n", score);`, save, build and run again. The value differs on every computer and often on every run, so no exact output is promised. Remove the line afterwards so your file matches the lesson again.
 
 ## How it works
 1. `int *p = &score;` stores the address of `score` in `p`. `*p` reads the 10 stored there; `*p = 20;` writes 20 into `score` itself.
@@ -153,7 +180,7 @@ To see a real address, add `printf("address: %p\n", (void *)&score);` after the 
 5. `int *nothing = NULL;` is safe; `*nothing` would not be. Misconception: a pointer is not the data itself, only its address, and a pointer that was never set holds garbage. Set pointers to an address or `NULL` straight away.
 
 ## Try it
-**Guided.** Two functions in `try07` (see [exercise folders](../../README.md#exercise-folders)): `double_it` doubles the number its pointer points to, and `min_max` stores the smallest and largest of an array through two output pointers. The compiler may warn about unused parameters until you use them.
+**Guided.** Two functions in `try07`, a new folder next to `lesson07` (see [exercise folders](../../README.md#exercise-folders)); create it with the commands of Step 1 using `try07`. `double_it` doubles the number its pointer points to, and `min_max` stores the smallest and largest of an array through two output pointers. Build and run with the two commands of **Run it** (no typing needed). The compiler may warn about unused parameters until you use them.
 
 **File: `main.c` (starter)**
 ```c

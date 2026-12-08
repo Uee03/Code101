@@ -1,6 +1,6 @@
 # Web Foundations 201, Phase 4: Quality and ship
 
-Source pack for lessons 10 to 12. **Status: written, not yet run.** The code was prepared by reading the code and the official documentation; no build, test run, server or Docker command has been executed yet (see `tutorials/web/_STATE-201.md`). If something behaves differently from the lesson, trust what you see and report it.
+Source pack for lessons 10 to 12.
 
 | Folder | Lesson | You build |
 |---|---|---|
@@ -18,13 +18,13 @@ Source pack for lessons 10 to 12. **Status: written, not yet run.** The code was
 **How the exercise overlay works.** Copy `code/` (without `node_modules` and `dist`) to a new folder such as `lesson10-try`, run `npm install` there, then copy the files from `exercise/starter/` over the copy, keeping the same relative paths. Lesson 12's solution overlay also replaces `src/storage.ts`.
 
 ## Where to get the optional files
-Every file and starter is shown in the lesson, so the pack is optional. Visit https://github.com/Uee03/Code101 and choose **Code > Download ZIP**, then open `source/web/201-hero-to-super-hero/phase-4-quality-and-ship/`. Or run `git clone https://github.com/Uee03/Code101.git`. Prebuilt archives, if supplied, are `web-201-phase-4-quality-and-ship.zip` and `web-201-all.zip`.
+Every file and starter is shown in the lesson, so the pack is optional. Visit https://github.com/Uee03/Code101 and choose **Code > Download ZIP**, then open `source/web/201-hero-to-super-hero/phase-4-quality-and-ship/`. Or run `git clone https://github.com/Uee03/Code101.git`. The prebuilt project zip is `packs/web.zip`; this pack is the folder `web/201-hero-to-super-hero/phase-4-quality-and-ship/` inside it.
 
 ## Needs
-- Node 22.12 or newer (course target 26.13.1), npm 11.20.0, a current browser (Chrome or Edge for the Lighthouse panel in lesson 11).
-- Pinned versions: TypeScript 7.0.2, Vite 8.3.8, `@types/node` 26.6.6; lesson 12 also Vitest 5.1.1 and jsdom 31.0.1.
-- **Docker** (Docker Desktop on Windows and macOS, Docker Engine on Linux) for the last three steps of lesson 12 only. Images used: `node:26.13.1-alpine` and `nginxinc/nginx-unprivileged:1.30-alpine`. Everything before those steps works without Docker.
-- Windows PowerShell: if `npm.ps1` is blocked use `npm.cmd`; use `curl.exe` instead of `curl`.
+- Node 26.13.1 (any Node 22.12 or newer works) and npm 11.20.0 from Web 101 lesson 01 (section "What to install"); a current browser (Chrome or Edge for the Lighthouse panel in lesson 11).
+- Pinned versions, installed by `npm install` (never globally): TypeScript 7.0.2, Vite 8.3.8, `@types/node` 26.6.6; lesson 12 also Vitest 5.1.1 and jsdom 31.0.1.
+- **Docker** (Docker Desktop 4.99.0 with Docker 29.9.3 on Windows and macOS, Docker Engine on Linux; install steps in Docker 101 lesson 01) for the last three steps of lesson 12 only. Check: `docker --version` prints `Docker version 29.9.3, build 5457199`. Images used: `node:26.13.1-alpine` and `nginxinc/nginx-unprivileged:1.30-alpine`. Everything before those steps works without Docker.
+- Windows PowerShell: if `npm.ps1` is blocked use `npm.cmd` and `npx.cmd`; use `curl.exe` instead of `curl`.
 
 ## How to run
 **Lessons 10 and 11** (Vite projects), in the lesson folder:
@@ -44,10 +44,7 @@ npm run build
 docker build -t task-board:1.0 .
 docker run --rm -d --name task-board -p 8080:8080 task-board:1.0
 ```
-Then open `http://localhost:8080/`. Stop with `docker stop task-board`.
-
-## Verification boundary
-`verify.json` files describe how each lesson would be checked, including (lesson 12) the tests and a container probe on port 18512; none has been run. Test counts (21 tests in 4 files; 25 in 5 with the exercise solution) were counted by reading the test files. Browser, Lighthouse and Docker output in the lessons is described as typical output or derived from the configuration.
+Then open `http://localhost:8080/`. Clean up: `docker stop task-board` then `docker rmi task-board:1.0`.
 
 ## Time planning
 Lesson 10 takes about 70 minutes, lesson 11 about 65 minutes, and project lesson 12 about 150 minutes in two sittings.

@@ -68,7 +68,7 @@
     {
       "name": "bob sees only his teams and gets 404 for a team he is not in",
       "cwd": "code",
-      "cmd": "curl -s -o /dev/null -w \"%{http_code}\" -H \"X-Dev-User: bob\" http://127.0.0.1:8000/v1/teams/00000000-0000-4000-8000-0000000000aa",
+      "cmd": "curl -s -o NUL -w \"%{http_code}\" -H \"X-Dev-User: bob\" http://127.0.0.1:8000/v1/teams/00000000-0000-4000-8000-0000000000aa",
       "expect_stdout": "404"
     },
     {

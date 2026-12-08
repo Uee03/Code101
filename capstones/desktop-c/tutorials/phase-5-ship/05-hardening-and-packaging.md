@@ -33,23 +33,21 @@ A program that works is not yet a program you can ship. Shipping means: it ends 
 ## What you will build
 Four small additions, and two new build presets. (1) `log.c`: a logger with redaction, used by `http.c` to print one line per request when `TASKS_LOG=1`. (2) `main.c`: cJSON allocates through the counted functions, and a debug build prints `allocations outstanding: N` at exit and fails the run when N is not zero. (3) `CMakeLists.txt` and `CMakePresets.json`: hardening flags, an `asan` preset and a `release` preset. (4) install rules, a third-party notices file and a CPack zip. Requirements D-23 to D-27.
 
-```mermaid
-flowchart TD
-    A["Debug build<br/>counted allocator + cJSON hooks"] --> B["allocations outstanding: 0 ?"]
-    C["asan preset<br/>AddressSanitizer + UBSan + LeakSanitizer"] --> D["no report ?"]
-    E["release preset<br/>stack protector, FORTIFY, PIE, RELRO,<br/>/GS /guard:cf /sdl"] --> F["cmake --install"]
-    F --> G["cpack zip<br/>exe + libraries + notices + client file"]
-    B --> H["ready to ship?"]
-    D --> H
-    G --> H
-    H --> I["still needed: signing, update channel,<br/>HTTPS issuer, OS secure storage"]
-```
+**Diagram 1: From debug build to zip.** Open [../../diagrams/07-ship-pipeline.drawio](../../diagrams/07-ship-pipeline.drawio) (VS Code extension "Draw.io Integration", id `hediet.vscode-drawio`, or drag the file onto https://app.diagrams.net).
+
+How to read it:
+- Three paths run left to right. Debug build: run it and check the last line `allocations outstanding: 0`. `asan` preset: run it and check that no sanitizer report names a file in `src/`. `release` preset: build with the hardening flags, `cmake --install`, then `cpack` makes the zip with the executable, libraries, notices and the Keycloak client file.
+- The yellow diamonds are checks you read; all three results meet in "ready to ship?".
+- The dashed box lists what this capstone does not do (signing, an update channel, an HTTPS issuer, operating-system secure storage); the section "Production notes" below covers it.
 
 ## Before you start
-- **Chapters 01 to 04 done.**
+- **Chapters 01 to 04 done**, with the platform and the Python backend running (chapter 02, Before you start) and the Keycloak client imported (chapter 03, Step 2) for the manual checks in "Run it".
 - **Replaced files:** `CMakeLists.txt`, `CMakePresets.json`, `.gitignore`, `src/main.c`, `src/http.c`. **New files:** `src/log.h`, `src/log.c`, `packaging/THIRD-PARTY-NOTICES.md`. Everything else is unchanged from chapter 04: `vcpkg.json`, `keycloak/tasks-desktop-client.json`, `src/util.*`, `src/config.*`, `src/nk_api.h`, `src/nk_impl.c`, `src/http.h`, `src/model.*`, `src/api.*`, `src/pkce.*`, `src/loopback.*`, `src/auth.*`, `src/jobs.*`, `src/store.*`, `src/ui.*`, `src/ui_work.c`.
-- **Time:** about 120 minutes. The sanitizer run is easiest on Linux; Windows has AddressSanitizer in recent Visual Studio versions (no leak detection there, which is why the counted allocator exists).
+- **Time:** about 120 minutes.
 - Finished code: `capstones/desktop-c/source/phase-5-ship/05-hardening-and-packaging/code`.
+- **Tools:** the ones from chapter 01 (C compiler, CMake 3.21 or newer, vcpkg with `VCPKG_ROOT` set). Check in the terminal you will use. Windows PowerShell: `cmake --version; echo $env:VCPKG_ROOT`. macOS and Linux: `cmake --version; echo $VCPKG_ROOT`. Expected: `cmake version 3.21.0` or higher (Windows: 4.2.0 or higher, see chapter 01, Before you start, step 2), then the path of your vcpkg folder.
+- **Only for the `asan` preset (Run it, step 4):** Linux needs gcc or clang from `build-essential`; on Debian and Ubuntu the sanitizer runtime comes with gcc (if the link step reports a missing `libasan`, install the package your distribution names for it). Windows needs the Visual Studio component **C++ AddressSanitizer**: open **Visual Studio Installer**, **Modify** on Build Tools, tab **Individual components**, tick **C++ AddressSanitizer** (typical label), then **Modify**. macOS: Apple clang includes AddressSanitizer (not run on macOS here).
+- **Only for the package (Run it, step 5):** CPack's ZIP generator needs nothing extra; the `.zip` is made by CMake itself.
 
 ## Steps
 ### Step 1. `src/log.h`
@@ -815,7 +813,7 @@ is public configuration for a public OAuth client.
 ```
 
 ### Step 7. Build the debug app and read the report
-**Command (from `app/`):**
+**Command (from `app/`, with `VCPKG_ROOT` set):**
 ```powershell
 cmake --preset default
 cmake --build --preset default
@@ -823,25 +821,40 @@ cmake --build --preset default
 Expected result (typical): the build succeeds; if your compiler warns about `-Wformat` in `ts_logf` calls, check that every format string is a literal.
 
 ## Run it
-1. **The leak report.** Run `.\build\default\Debug\tasksteams.exe` (Linux/macOS: `./build/default/tasksteams`), sign in, open a project, click a task, close the window with its button. Predict first: what does the last line of the terminal say? <details><summary>Answer</summary>`allocations outstanding: 0` when every owned block was released. A different number means a leak (positive) or a double free (negative): the exit code is then 2.</details>
-2. **The log.** Start again with logging on. Windows PowerShell: `$env:TASKS_LOG = "1"` before the program; Linux: `TASKS_LOG=1 ./build/default/tasksteams`. Sign in and open a project. Typical lines on stderr, each with a millisecond stamp: `GET /realms/tasksteams/.well-known/openid-configuration -> 200`, `POST /realms/tasksteams/protocol/openid-connect/token -> 200`, `GET /v1/me -> 200`, `GET /v1/teams -> 200`. No query, no header, no body, no token appears. Search the whole output for `eyJ`: it must not be there.
-3. **Static searches** (PowerShell from `app/`; the first two must print nothing, the third one line):
+1. **The leak report.** Start the platform and the Python backend if they are not running (chapter 02, Before you start) and make sure the Keycloak client is imported (chapter 03, Step 2). Run `.\build\default\Debug\tasksteams.exe` (macOS and Linux: `./build/default/tasksteams`), sign in as `carol`, open a project, click a task, close the window with its button. Predict first: what does the last line of the terminal say? <details><summary>Answer</summary>`allocations outstanding: 0` when every owned block was released. A different number means a leak (positive) or a double free (negative): the exit code is then 2.</details> Check the exit code: Windows PowerShell `echo $LASTEXITCODE`, macOS and Linux `echo $?`. Expected: `0`.
+2. **The log.** Start again with logging on and keep stderr in a file. Windows PowerShell: `$env:TASKS_LOG = "1"` then `cmd /c ".\build\default\Debug\tasksteams.exe 2> run.log"` (the `cmd /c` form writes the raw text; the PowerShell 5.1 operator `2>` would wrap each line in an error record and save the file as UTF-16). macOS and Linux: `TASKS_LOG=1 ./build/default/tasksteams 2> run.log`. Sign in, open a project, close the window. Open `run.log`: typical lines, each with a millisecond stamp, are `GET /realms/tasksteams/.well-known/openid-configuration -> 200`, `POST /realms/tasksteams/protocol/openid-connect/token -> 200`, `GET /v1/me -> 200`, `GET /v1/teams -> 200`. No query, no header, no body, no token appears. Search for the start of a JWT. Windows PowerShell: `Select-String -Path run.log -Pattern 'eyJ'`; macOS and Linux: `grep -c eyJ run.log`. Expected: nothing printed (Windows) or `0` (Unix). Then delete `run.log` and (Windows) `Remove-Item Env:TASKS_LOG`.
+3. **Static searches** (from `app/`; the first two must print nothing, the third one line). Windows PowerShell:
 ```powershell
 Select-String -Path src\*.c,src\*.h -Pattern '\b(strcpy|strcat|sprintf|gets|strncpy)\s*\('
 Get-ChildItem src -Include *.c,*.h -Recurse | Where-Object Name -ne 'util.c' | Select-String -Pattern '\b(malloc|calloc|realloc|free)\s*\('
 Select-String -Path src\*.c,src\*.h -Pattern 'tasks:read'
 ```
-The third prints the line of `config.h` that defines `TS_SCOPES`: the scope list exists once (D-13). Linux: the same searches with `grep -nE` and `grep -rnE`.
-4. **The sanitizer build (Linux, gcc or clang).** `cmake --preset asan`, `cmake --build --preset asan`, `./build/asan/tasksteams`. Do the same clicks and quit. Expected (typical): no AddressSanitizer or UBSan report from `src/`. LeakSanitizer may print leaks whose stacks end inside the graphics driver or the system libraries; read the stack, only frames in `src/` are ours. Windows (Visual Studio 2022 or later): the same preset enables `/fsanitize=address`; leak detection is not available there, which is why step 1 exists.
-5. **The release build and the package.**
+macOS and Linux:
+```bash
+grep -nE '\b(strcpy|strcat|sprintf|gets|strncpy)[[:space:]]*\(' src/*.c src/*.h
+grep -nE '\b(malloc|calloc|realloc|free)[[:space:]]*\(' src/*.c src/*.h | grep -v '^src/util.c'
+grep -n 'tasks:read' src/*.c src/*.h
+```
+The third prints the line of `config.h` that defines `TS_SCOPES`: the scope list exists once (D-13).
+4. **The sanitizer build.** From `app/`: `cmake --preset asan`, `cmake --build --preset asan`, then start `./build/asan/tasksteams` (Windows: `.\build\asan\Debug\tasksteams.exe`; needs the AddressSanitizer component from Before you start; if Windows reports a missing `clang_rt.asan_dynamic-x86_64.dll`, start the program from **Developer PowerShell for VS**). Do the same clicks as in step 1 and quit. Expected (typical): no AddressSanitizer or UBSan report from `src/`. LeakSanitizer (Linux) may print leaks whose stacks end inside the graphics driver or the system libraries; read the stack, only frames in `src/` are ours. Leak detection is not available with MSVC's AddressSanitizer, which is why step 1 exists.
+5. **The release build and the package.** From `app/`. Windows PowerShell:
 ```powershell
 cmake --preset release
 cmake --build --preset release
 cmake --install build\release --config Release --prefix dist\tasksteams
 cpack --config build\release\CPackConfig.cmake -C Release -B dist
 ```
-Typical result: `dist\tasksteams\` contains the executable, the DLLs on Windows, `keycloak\tasks-desktop-client.json` and `THIRD-PARTY-NOTICES.md`; `dist\` also holds a zip named like `tasksteams-0.1.0-win64.zip` (the exact name comes from CPack and your platform). The release build has no `NDEBUG`-only report line: the leak report exists in debug builds only. On Linux and macOS use `cmake --install build/release --prefix dist/tasksteams` and `cpack --config build/release/CPackConfig.cmake -B dist`.
+macOS and Linux:
+```bash
+cmake --preset release
+cmake --build --preset release
+cmake --install build/release --prefix dist/tasksteams
+cpack --config build/release/CPackConfig.cmake -B dist
+```
+Typical result: `dist\tasksteams\` contains the executable, the DLLs on Windows, `keycloak\tasks-desktop-client.json` and `THIRD-PARTY-NOTICES.md`; `dist\` also holds a zip named like `tasksteams-0.1.0-win64.zip` (the exact name comes from CPack and your platform). List the zip: Windows PowerShell `Expand-Archive dist\tasksteams-0.1.0-win64.zip -DestinationPath dist\check; Get-ChildItem dist\check -Recurse`; macOS and Linux `unzip -l dist/*.zip`. It must show only those files and no `.pdb`, `.env` or build folder. The release build has no `NDEBUG`-only report line: the leak report exists in debug builds only.
 6. **Redaction by hand.** For `ts_log_redact("POST /token Authorization: Bearer abc123 code=xyz&state=s1")` the code gives `POST /token Authorization: Bearer [redacted] code=[redacted]&state=s1` (derived from the marker list: the value after `Bearer ` ends at the space, the value after `code=` ends at `&`).
+
+**Check it works.** (1) exit code 0 and `allocations outstanding: 0`; (2) `run.log` has request lines and no `eyJ`; (3) the first two searches print nothing; (4) the `asan` run prints no report from `src/`; (5) the zip lists the executable, the libraries, the client file and the notices only.
 
 ## How it works
 1. **Two nets for leaks.** The counted allocator (chapter 01) plus the cJSON hooks catch leaks of *our* blocks on every platform and print a number. AddressSanitizer with LeakSanitizer catches *any* leak, use after free, double free and buffer overflow, and prints a stack, but it needs a supported toolchain and slows the program. Use both: the number is a cheap tripwire, the sanitizer is the microscope.
@@ -874,7 +887,7 @@ Typical result: `dist\tasksteams\` contains the executable, the DLLs on Windows,
 | Hostile or huge answers | 4 MiB cap, bounded copies, type-checked JSON, no redirects |
 
 ## Try it
-1. **Guided.** `exercise/starter/exercise.c` has the same ownership bugs this chapter warns about, in a program small enough to read in one go: a leak when an allocation fails half way, a pointer that two owners will free, and a replace that forgets the old value. Find them with the counter and fix them. Compile: `gcc -std=c17 -Wall -Wextra -g -o exercise exercise.c`. Also try `-fsanitize=address` on the starter (Linux or macOS) to see the double free reported with a stack.
+1. **Guided.** `exercise/starter/exercise.c` has the same ownership bugs this chapter warns about, in a program small enough to read in one go: a leak when an allocation fails half way, a pointer that two owners will free, and a replace that forgets the old value. Find them with the counter and fix them. Compile and run in the folder with the file. macOS and Linux: `cc -std=c17 -Wall -Wextra -g -o exercise exercise.c` then `./exercise`; also try `-fsanitize=address` on the starter to see the double free reported with a stack. Windows (Developer PowerShell for VS): `cl /W4 /std:c17 /Zi exercise.c` then `.\exercise.exe`; with the AddressSanitizer component installed, `cl /W4 /std:c17 /fsanitize=address /Zi exercise.c` reports the double free.
 2. **Change.** Add a request counter to `log_request`'s output (`#12 GET /v1/me -> 200`). Which variable do you need, which thread writes it, and does it need to be atomic? <details><summary>Answer</summary>A counter in `http.c`; only the worker thread calls `ts_http_send`, so a plain variable is safe today, but `SDL_AtomicInt` costs nothing and survives a future second worker.</details>
 3. **Stretch.** Write a 10-line fuzz harness for the JSON parser: `int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size) { ts_task t; if (ts_parse_task((const char *)data, size, &t)) ts_task_free(&t); return 0; }`, build it with `clang -fsanitize=fuzzer,address` together with `model.c`, `util.c` and the libraries, run it for five minutes, and write down what it found. Decide what the project would need to run it in CI.
 

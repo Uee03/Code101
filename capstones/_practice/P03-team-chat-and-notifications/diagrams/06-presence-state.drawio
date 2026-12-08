@@ -1,0 +1,40 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="p03-presence-state" name="06 Presence state">
+    <mxGraphModel dx="1000" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="900" pageHeight="440" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="s_off" value="offline&lt;br&gt;default, no row or state offline" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="40" y="140" width="180" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="s_on" value="online&lt;br&gt;idle_seconds under 300" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="400" y="40" width="180" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="s_away" value="away&lt;br&gt;idle_seconds 300 or more" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="400" y="240" width="180" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="legend" value="Legend: the heartbeat frame arrives right after hello and then every 10 s. The reaper runs on every instance every 5 s and moves a user to offline when last_heartbeat_at is older than 30 s (silent 30 s), so the row flips within 35 s and connected clients see it within 36 s. Every move publishes one presence event." style="text;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="340" width="600" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="e1" value="heartbeat, active" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="s_off" target="s_on" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" value="heartbeat, idle" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="s_off" target="s_away" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" value="heartbeat, idle" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="s_on" target="s_away" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e4" value="heartbeat, active" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="s_away" target="s_on" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e5" value="silent 30 s" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="s_on" target="s_off" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e6" value="silent 30 s" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="s_away" target="s_off" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

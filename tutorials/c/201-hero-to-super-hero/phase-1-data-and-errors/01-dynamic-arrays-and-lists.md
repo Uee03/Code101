@@ -8,14 +8,13 @@ title: "Dynamic arrays and linked lists"
 time: "55-70 min"
 prerequisites: ["c-101-07", "c-101-08", "c-101-10"]
 versions: { c_standard: "C17", gcc: "11 or newer (or clang, or MSVC 2019 16.8+)" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, gcc 16.2.0, CMake 4.3.1
 source: source/c/201-hero-to-super-hero/phase-1-data-and-errors/01-dynamic-arrays-and-lists/
 assets: []
 ---
 
 # 01. Dynamic arrays and linked lists
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -48,7 +47,8 @@ flowchart LR
 ```
 
 ## Before you start
-- C 101 finished through lesson 10 (pointers, structs, headers, `malloc`/`realloc`/`free`). A C17 compiler as in C 101 lesson 01: gcc or clang (Windows: MSYS2), or Microsoft `cl`.
+- Knowledge: C 101 finished through lesson 10 (pointers, structs, headers, `malloc`/`realloc`/`free`).
+- Tools (nothing new to install): a C17 compiler from [C 101 lesson 01, Step 2](../../101-zero-to-hero/phase-1-foundations/01-hello-c.md#step-2-install-a-c-compiler-and-cmake): gcc 11 or newer, or clang (any recent), or Microsoft `cl` (Visual Studio 2019 16.8 or newer). Check, in the terminal you use for the lessons (Windows route A: Windows PowerShell; route B: Developer PowerShell for VS 2022): `gcc --version` (macOS: `clang --version`; route B: `cl`). Expected first line: `gcc (...) 14.2.0` or any version 11 or newer (MSYS2 starts it with `gcc.exe`), `Apple clang version ...`, or `Microsoft (R) C/C++ Optimizing Compiler Version 19...`. If the command is not found, repeat that step before you continue.
 - Time: 55 to 70 minutes for a first read, typing and the exercise.
 - Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
   course repository https://github.com/Uee03/Code101 under `source/c/201-hero-to-super-hero/phase-1-data-and-errors/01-dynamic-arrays-and-lists/` (on that page choose **Code, Download ZIP**, or run
@@ -358,7 +358,7 @@ cl /nologo /std:c17 /W4 /D_CRT_SECURE_NO_WARNINGS /Fe:app.exe main.c ivec.c ilis
 ```
 No output means the build worked (`cl` also prints the names of the files it compiles). Run: macOS/Linux `./app`, Windows PowerShell `.\app`.
 
-Expected output (derived by reading the code, not yet run):
+Expected output (typical):
 ```text
 vec  (len 6, cap 8): 10 20 30 40 50 60
 list (len 6): 60 50 40 30 20 10
@@ -391,7 +391,7 @@ The list never has spare room. Each push allocates exactly one node, and `len` c
 > Default to the array. Keep the list for the cases in the last paragraph above. Keeping `index` numbers instead of pointers into an array avoids the "pointer invalidated by growth" bug.
 
 ## Try it
-Copy the starter (see below) into a folder `try01` next to `lesson01`. Open only `try01`.
+**Set up the exercise.** Create the folder `try01` next to `lesson01`, and in it the file `exercise.c` with the starter code below (the same file is in the repository at `source/c/201-hero-to-super-hero/phase-1-data-and-errors/01-dynamic-arrays-and-lists/exercise/starter/exercise.c`). Windows PowerShell: `New-Item -ItemType Directory -Force -Path "$HOME/code101/c201/try01" | Out-Null; Set-Location "$HOME/code101/c201/try01"`. macOS/Linux: `mkdir -p "$HOME/code101/c201/try01"; cd "$HOME/code101/c201/try01"`. Open only `try01` in your editor and save the file with Ctrl+S (Cmd+S on macOS).
 
 **Rung 1, guided.** The starter has a working list but `remove_all` is a stub that returns 0. Implement it so that it removes **every** node equal to `target` and returns how many it removed. Use the `Node **link` technique from Step 5, and do not advance `link` after you unlink a node (the next node now sits in the same link). Expected output: the list `2 3 2 2 1` becomes `3 1`, and the program prints `removed 3`.
 
@@ -459,7 +459,7 @@ int main(void) {
     return EXIT_SUCCESS;
 }
 ```
-Build: `gcc -std=c17 -Wall -Wextra -Wpedantic -o exercise exercise.c`. Before the TODO is done it prints `removed 0` and the unchanged list.
+Build in `try01`: `gcc -std=c17 -Wall -Wextra -Wpedantic -o exercise exercise.c` (Microsoft: `cl /nologo /std:c17 /W4 /D_CRT_SECURE_NO_WARNINGS /Fe:exercise.exe exercise.c`); run `./exercise` (Windows PowerShell: `.\exercise`). Before the TODO is done it prints `list: 2 3 2 2 1`, `removed 0` and `list: 2 3 2 2 1`.
 
 **Rung 2, change.** In the finished program add `int ivec_insert(IntVec *vec, size_t index, int value)` that inserts at `index` (allowed range: 0 up to and including `len`), growing first when full and using `memmove` to open a gap. Call it in `main.c` right after the `ivec_remove` call (the array is then `10 30 40 50 60`) to insert 25 at index 2 and print the array again. Expected output of that extra `print_vec`: `vec  (len 6, cap 8): 10 30 25 40 50 60`. Predict `len` and `cap` before you run.
 
@@ -487,7 +487,7 @@ static size_t remove_all(Node **head, int target) {
     return removed;
 }
 ```
-Expected output (not yet run):
+Expected output (typical):
 ```text
 list: 2 3 2 2 1
 removed 3

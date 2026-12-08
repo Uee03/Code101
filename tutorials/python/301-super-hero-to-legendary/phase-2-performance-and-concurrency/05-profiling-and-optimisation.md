@@ -8,14 +8,13 @@ title: "Profiling and optimisation: measure first, cache second"
 time: "90 min"
 prerequisites: [301.2.04, 201.1.03]
 versions: { python: "3.14 or newer", redis-py: "8.2.0", redis-server: "8.8 (Docker image)", dependencies: "standard library, plus redis only for the optional Redis step" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Python 3.15.2
 source: source/python/301-super-hero-to-legendary/phase-2-performance-and-concurrency/05-profiling-and-optimisation/
 assets: []
 ---
 
 # 05. Profiling and optimisation: measure first, cache second
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 - Follow a measure, profile, change one thing, re-measure loop and keep a test that proves behaviour did not change.
@@ -39,18 +38,30 @@ A deliberately slow function (`customers_slow`, a list membership test inside a 
 
 ## Before you start
 - **Prerequisites:** [Python 301 lesson 04, concurrency models](04-concurrency-models.md) and [Python 201 lesson 03, iterators and generators](../../201-hero-to-super-hero/phase-1-core-skills/03-iterators-and-generators.md).
+- Tools: Python **3.14 or newer** and VS Code (install and check steps: [lesson 01, What to install](../phase-1-architecture/01-clean-and-hexagonal-architecture.md#what-to-install)). Check: Windows `py -3.14 --version`, macOS and Linux `python3.14 --version`; expected `Python 3.14.` followed by a patch number. Steps 2 to 5 and 7 use the standard library only.
 - Time: 90 min. Break after Step 7. The Redis part (Steps 9 to 11) is optional and needs Docker.
-- Python **3.14 or newer**; Windows `py -3.14`, macOS and Linux `python3.14`. Steps 2 to 9 use the standard library only.
-- Optional: Docker with Compose v2 for the Redis step, and `pip install py-spy==0.4.4` in a virtual environment for the sampling profiler.
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the course repository https://github.com/Uee03/Code101 under `source/python/301-super-hero-to-legendary/phase-2-performance-and-concurrency/05-profiling-and-optimisation/` (on that page choose **Code, Download ZIP**, or run `git clone https://github.com/Uee03/Code101.git`).
+- Folder: `~/code101/python301/lesson05` (Step 1 creates it, with a `.venv` inside).
+- Source pack (optional): `source/python/301-super-hero-to-legendary/phase-2-performance-and-concurrency/05-profiling-and-optimisation/` in the course repository https://github.com/Uee03/Code101 (on that page choose **Code, Download ZIP**). Every file is also shown in full below.
 - Rule for the whole lesson: **every timing in your notes comes from your machine**. This lesson never states a speed-up; it shows how to get yours.
 
+### What to install
+Python comes from lesson 01. This lesson adds two optional tools and one optional package:
+
+| Tool | Version | Why you need it | Install command (folder: `~/code101/python301/lesson05`) | Check command | Expected output |
+|---|---|---|---|---|---|
+| py-spy | 0.4.4 | Sampling profiler (Step 6) | Windows: `& .\.venv\Scripts\python.exe -m pip install py-spy==0.4.4`<br>macOS, Linux: `.venv/bin/python -m pip install py-spy==0.4.4` | Windows: `& .\.venv\Scripts\py-spy.exe --version`<br>macOS, Linux: `.venv/bin/py-spy --version` | `py-spy 0.4.4` |
+| Docker (Docker Desktop on Windows and macOS, Docker Engine on Linux) | Engine 29.x, Compose v5.x (Desktop 4.x). Any newer release works if `docker compose` works | Runs Redis in a throw-away container (Steps 9 to 11 only; it is also used in lessons 07 and 09) | Windows (PowerShell): `winget install -e --id Docker.DockerDesktop`<br>macOS (Terminal): `brew install --cask docker-desktop`<br>Linux: follow https://docs.docker.com/engine/install/ | `docker --version`, then `docker compose version`, then `docker info` | `Docker version 29.` and a number; `Docker Compose version v5.` and a number; `docker info` prints a `Server:` section without an error |
+| `redis` (Python client) | 8.2.0 | Talks to Redis (Step 10) | Step 10 installs it from `requirements.txt` | `.venv/bin/python -m pip show redis` (Windows: `& .\.venv\Scripts\python.exe -m pip show redis`) | A line `Version: 8.2.0` |
+
+Docker Desktop on Windows needs WSL 2 and a restart after the first install; start Docker Desktop and wait until its window says the engine is running before the `docker info` check. Official downloads: Docker Desktop https://www.docker.com/products/docker-desktop/ , Docker Engine https://docs.docker.com/engine/install/ . The Redis image `redis:8.8-alpine` (Step 9) is pulled by Docker on first use; it needs no install step. Host port 6390 must be free for Step 10: Windows `Get-NetTCPConnection -LocalPort 6390 -State Listen -ErrorAction SilentlyContinue`, macOS and Linux `lsof -i :6390` (no output means free).
+
 ## Steps
-### Step 1. Create the workspace
+### Step 1. Create the workspace and the environment
 **PowerShell - folder: anywhere**
 ```powershell
 New-Item -ItemType Directory -Path "$HOME/code101/python301/lesson05" -Force | Out-Null
 Set-Location "$HOME/code101/python301/lesson05"
+py -3.14 -m venv .venv
 code .
 ```
 
@@ -58,9 +69,10 @@ code .
 ```bash
 mkdir -p ~/code101/python301/lesson05
 cd ~/code101/python301/lesson05
+python3.14 -m venv .venv
 code .
 ```
-Create the files below in this folder (flat). If lost: `cd ~/code101/python301/lesson05`.
+`.venv` is a private copy of Python for this lesson (it is used by Steps 6 and 10 only; every other step runs with the system interpreter). Check it: **PowerShell** `& .\.venv\Scripts\python.exe --version`, **macOS/Linux** `.venv/bin/python --version`; expected `Python 3.14.` followed by a patch number. Create the files below in this folder (flat). Open the built-in terminal with **Terminal > New Terminal**; its prompt must end with `lesson05`. If lost: `cd ~/code101/python301/lesson05`.
 
 ### Step 2. The code under test, in two versions
 **File: `report.py`**
@@ -118,7 +130,7 @@ py -3.14 profile_report.py
 ```bash
 python3.14 profile_report.py
 ```
-Expected output **shape**, not yet run (counts and times are yours):
+Expected output **shape** (counts and times are yours):
 ```text
          <N> function calls in <seconds> seconds
 
@@ -173,7 +185,7 @@ py -3.14 compare.py
 ```bash
 python3.14 compare.py
 ```
-Expected output shape, not yet run:
+Expected output shape (the numbers are yours):
 ```text
 same result: True
 slow median: <number> ms
@@ -222,29 +234,40 @@ py -3.14 memory_peak.py
 ```bash
 python3.14 memory_peak.py
 ```
-Expected output shape, not yet run:
-```text
-list comprehension peak: <bytes> bytes
+Expected output shape (the byte counts are yours):: <bytes> bytes
 generator peak: <bytes> bytes
 generator peak is smaller: True
 ```
 The last line is the expected result; the byte counts are yours. For whole-process memory (including C extensions) and allocation call trees use the `memray` tool: `memray run -o out.bin script.py`, then `memray flamegraph out.bin`.
 
 ### Step 6. Profile a running process with a sampler
-A **sampling profiler** looks at the program's call stack many times per second instead of hooking every call. It adds little overhead and can attach to a process that is already running, which is why it is the tool for production.
+A **sampling profiler** looks at the program's call stack many times per second instead of hooking every call. It adds little overhead and can attach to a process that is already running, which is why it is the tool for production. py-spy 0.4.4 lists CPython 3.3 to 3.15 as supported. Install it into the lesson's `.venv` and check it (the install commands are in "What to install"):
 
-**PowerShell - folder: `~/code101/python301/lesson05`** (in a virtual environment where you ran `pip install py-spy==0.4.4`)
+**PowerShell - folder: `~/code101/python301/lesson05`**
 ```powershell
-py-spy record -o profile.svg -- python compare.py
+& .\.venv\Scripts\python.exe -m pip install py-spy==0.4.4
+& .\.venv\Scripts\py-spy.exe --version
 ```
 
 **macOS/Linux - folder: `~/code101/python301/lesson05`**
 ```bash
-py-spy record -o profile.svg -- python3.14 compare.py
+.venv/bin/python -m pip install py-spy==0.4.4
+.venv/bin/py-spy --version
 ```
-Expected result, not yet run: py-spy runs the script, prints a short status message and writes `profile.svg`, a flame graph you open in a browser. Wide boxes are where time was spent. To look at a process that is already running: `py-spy top --pid <PID>` shows a live table and `py-spy dump --pid <PID>` prints each thread's current stack once.
+Expected: pip ends with `Successfully installed py-spy-0.4.4` and the check prints `py-spy 0.4.4`. Now record a flame graph of `compare.py`:
 
-Platform notes: on Linux, attaching to a process needs ptrace permission (inside a container you may need an explicit capability, and you must not grant it casually in production). On macOS, py-spy usually needs `sudo`. Check the supported Python versions in the project's README before relying on it for a new release. On Python 3.15 the standard library has its own sampling profiler in the `profiling.sampling` module; read https://docs.python.org/3/library/profiling.html for its commands if your interpreter has it.
+**PowerShell - folder: `~/code101/python301/lesson05`**
+```powershell
+& .\.venv\Scripts\py-spy.exe record -o profile.svg -- .\.venv\Scripts\python.exe compare.py
+```
+
+**macOS/Linux - folder: `~/code101/python301/lesson05`**
+```bash
+.venv/bin/py-spy record -o profile.svg -- .venv/bin/python compare.py
+```
+Expected result (typical): py-spy runs the script, prints a short status message and writes `profile.svg` into `lesson05`; open that file in a web browser to see the flame graph. Wide boxes are where time was spent. On macOS py-spy usually needs administrator rights: put `sudo` in front of the command. To look at a process that is already running: `py-spy top --pid <PID>` shows a live table and `py-spy dump --pid <PID>` prints each thread's current stack once (use the same `.venv` path as above; `<PID>` is the process id from Task Manager, `Get-Process` or `ps`).
+
+Platform notes: on Linux, attaching to a process needs ptrace permission (inside a container you may need an explicit capability, and you must not grant it casually in production). On Python 3.15 the standard library has its own sampling profiler in the `profiling.sampling` module; read https://docs.python.org/3/library/profiling.html for its commands if your interpreter has it.
 
 ### Step 7. `lru_cache`, a TTL cache and the tests
 **File: `cache.py`**
@@ -338,7 +361,7 @@ py -3.14 cache.py
 ```bash
 python3.14 cache.py
 ```
-Expected output, not yet run:
+Expected output (typical):
 ```text
 CacheInfo(hits=2, misses=2, maxsize=128, currsize=2)
 underlying calls: 2
@@ -416,7 +439,7 @@ py -3.14 -m unittest -v
 ```bash
 python3.14 -m unittest -v
 ```
-Expected output, not yet run: six tests ending in `ok`, then `Ran 6 tests in <time>s` and `OK`. Note the first test class: **an optimisation without an equivalence test is a rewrite with unknown risk.**
+Expected output (typical): six tests ending in `ok`, then `Ran 6 tests in <time>s` and `OK`. Note the first test class: **an optimisation without an equivalence test is a rewrite with unknown risk.**
 
 **Stop here for a break if you like.**
 
@@ -522,9 +545,16 @@ if __name__ == "__main__":
 The key contains a random UUID so reruns never find an old entry.
 
 ### Step 10. Start Redis and run the demo
+First make sure Docker is running (start Docker Desktop on Windows and macOS and wait for its engine-running state):
+
+**PowerShell or bash - folder: `~/code101/python301/lesson05`**
+```text
+docker info
+```
+Expected: a `Server:` section. If you see `failed to connect to the docker API` or `Cannot connect to the Docker daemon` (typical messages), Docker is not running yet. Then install the client package into the `.venv` from Step 1, start Redis and run the demo:
+
 **PowerShell - folder: `~/code101/python301/lesson05`**
 ```powershell
-py -3.14 -m venv .venv
 & .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 docker compose up -d --wait
 docker compose ps
@@ -533,13 +563,12 @@ docker compose ps
 
 **macOS/Linux - folder: `~/code101/python301/lesson05`**
 ```bash
-python3.14 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
 docker compose up -d --wait
 docker compose ps
 .venv/bin/python redis_demo.py
 ```
-Expected result, not yet run: `docker compose ps` lists one service `redis` with status `Up ... (healthy)` and the port mapping `127.0.0.1:6390->6379/tcp`. The demo prints:
+Expected result (typical): pip ends with `Successfully installed redis-8.2.0` (and possibly other packages); the first `docker compose up` pulls the `redis:8.8-alpine` image, which takes a while; `docker compose ps` lists one service `redis` with status `Up ... (healthy)` and the port mapping `127.0.0.1:6390->6379/tcp`. The demo prints:
 ```text
 first call loaded: True
 second call loaded: False
@@ -598,7 +627,7 @@ Expected: the container and its network are removed. `-v` also removes volumes (
 - [ ] A load test with a cold cache has been run.
 
 ## Try it
-Starter: `exercise/starter/exercise.py`. Copy the `starter` folder itself and rename the copy `try05`, then work in `try05`.
+Starter: `exercise/starter/exercise.py`. Do the exercise in its own folder: create the folder `try05` inside `lesson05` (PowerShell: `New-Item -ItemType Directory -Path "$HOME/code101/python301/lesson05/try05" -Force | Out-Null`; macOS/Linux: `mkdir -p ~/code101/python301/lesson05/try05`), create `try05/exercise.py` with the starter file shown below and run it from `try05`.
 1. **Guided:** implement `top_words_fast` with `collections.Counter` so it returns exactly what `top_words_slow` returns, including the alphabetical order of ties.
 2. **Change:** write a `benchmark.py` that builds a list of 200,000 random-looking words (use a fixed seed so runs are comparable), times both functions with the median-of-5 helper from Step 4 and prints the ratio. Record your result.
 3. **Stretch (no single answer):** `top_words_fast` is called with the same large input on every request. Design the cache: what is the key, what is the TTL, who invalidates it, and what happens on a stampede? Write the four answers down before you write any code.
@@ -627,7 +656,16 @@ if __name__ == "__main__":
     print(fast)
     print("same result:", slow == fast)
 ```
-Expected output once complete:
+**PowerShell - folder: `~/code101/python301/lesson05/try05`**
+```powershell
+py -3.14 exercise.py
+```
+
+**macOS/Linux - folder: `~/code101/python301/lesson05/try05`**
+```bash
+python3.14 exercise.py
+```
+Before you implement anything it stops at once with `NotImplementedError`. Expected output once complete:
 ```text
 [('be', 3), ('to', 3), ('is', 1)]
 same result: True
@@ -661,6 +699,8 @@ def top_words_fast(words: list[str], n: int) -> list[tuple[str, int]]:
 | `ModuleNotFoundError: No module named 'redis'` | The demo ran with the system Python instead of the `.venv` interpreter | Use `.venv/bin/python` or `.\.venv\Scripts\python.exe` |
 | `redis.exceptions.ConnectionError ...` printed as a traceback (typical message) | Code that calls the client directly, without the `RedisStore` wrapper, while Redis is down | Go through `RedisStore`, which logs and falls back |
 | `Bind for 127.0.0.1:6390 failed: port is already allocated` (typical message) | Another container or program uses host port 6390 | Change the left-hand port in `compose.yml` and `REDIS_URL` |
+| `failed to connect to the docker API` or `Cannot connect to the Docker daemon` (typical messages) | Docker Desktop (or the Docker service on Linux) is not running | Start it, wait until `docker info` prints a `Server:` section, run the command again |
+| `py-spy` is not recognised (symptom) | You typed `py-spy` instead of the path inside `.venv` | Use `.\.venv\Scripts\py-spy.exe` (Windows) or `.venv/bin/py-spy` (macOS, Linux) |
 | Timings change a lot between runs | Background load, power saving, a short benchmark | Close other programs, increase `repeats`, keep the median |
 | `py-spy: error ... Permission denied` (typical message) | Not allowed to read another process's memory | Follow py-spy's permission notes for your OS; do not weaken production security to get a flame graph |
 | `TypeError: unhashable type: 'list'` | A list was passed to an `lru_cache` function | Pass a tuple or another hashable value |

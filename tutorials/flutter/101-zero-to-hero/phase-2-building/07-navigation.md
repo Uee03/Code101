@@ -8,14 +8,13 @@ title: "Navigation"
 time: "60-75 min"
 prerequisites: ["flutter-101-06"]
 versions: { flutter: "3.50.1", dart: "3.14.0", material_ui: "1.11.1" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Flutter 3.50.1
 source: source/flutter/101-zero-to-hero/phase-2-building/07-navigation/
 assets: []
 ---
 
 # 07. Navigation
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 - Open a second screen with `Navigator.push` and go back with `Navigator.pop`.
@@ -34,16 +33,16 @@ A phone app is like a pile of cards on a table: opening a screen puts a new card
 The shopping list from lesson 06, extended: tapping an item opens a detail screen where you change the quantity and add a note; **Save** returns the changed item to the list and **Cancel** changes nothing.
 
 ## Before you start
-- Lesson 06 finished. Continue in the same `shopping_list` project.
+- Lesson 06 finished. Continue in the same `shopping_list` project (folder `~/code101/flutter101/shopping_list`, open in your editor). All terminal commands of this lesson run in that folder.
 - Time: 60-75 minutes. Four ideas: the `Navigator` stack, constructor data, returning a result, `async` after a screen closes.
 - Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
   course repository https://github.com/Uee03/Code101 under `source/flutter/101-zero-to-hero/phase-2-building/07-navigation/` (on that page choose **Code, Download ZIP**, or run
   `git clone https://github.com/Uee03/Code101.git`).
-- `pubspec.yaml` is unchanged from lesson 06 and not repeated.
+- `pubspec.yaml` is unchanged from lesson 06 and not repeated: do not edit it.
 
 ## Steps
 ### Step 1. Change the model: add a note
-Replace `lib/shopping_item.dart`. The only difference from lesson 06: a new `note` field and `copyWith` parameter.
+Open `lib/shopping_item.dart`, select everything, delete it, type this file and save. The only difference from lesson 06: a new `note` field and `copyWith` parameter.
 
 **File: `lib/shopping_item.dart`**
 ```dart
@@ -80,7 +79,7 @@ class ShoppingItem {
 ```
 
 ### Step 2. Create the detail screen
-Create `lib/item_detail_screen.dart`.
+In the `lib` folder create a new file `lib/item_detail_screen.dart`, type this file and save.
 
 **File: `lib/item_detail_screen.dart`**
 ```dart
@@ -187,7 +186,7 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
 ```
 
 ### Step 3. Open it from the list
-Replace `lib/main.dart`. Compared with lesson 06: a new import, the methods `_openDetail` and `_subtitle`, and a `ListTile` (with a `Checkbox` on its left and an `onTap`) instead of the `CheckboxListTile`.
+Open `lib/main.dart`, select everything, delete it, type this file and save. Compared with lesson 06: a new import, the methods `_openDetail` and `_subtitle`, and a `ListTile` (with a `Checkbox` on its left and an `onTap`) instead of the `CheckboxListTile`.
 
 **File: `lib/main.dart`**
 ```dart
@@ -394,7 +393,7 @@ class _ShoppingListScreenState extends State<ShoppingListScreen> {
 ```
 
 ## Run it
-Check the project before you run it (the lab check runs the same commands):
+Check the project before you run it:
 
 **File: `terminal (folder shopping_list)`**
 ```text
@@ -403,7 +402,7 @@ flutter analyze --no-pub
 flutter build apk --debug --no-pub
 ```
 
-Expected output (typical; not yet run; timings and paths differ on your machine):
+Expected output (typical; timings and paths differ on your machine):
 ```text
 Resolving dependencies...
 Got dependencies!
@@ -414,11 +413,13 @@ Running Gradle task 'assembleDebug'...
 ✓ Built build\app\outputs\flutter-apk\app-debug.apk
 ```
 
+Start the emulator (or connect the phone); if `flutter run` asks you to choose a device, type its number.
+
 **File: `terminal (folder shopping_list)`**
 ```text
 flutter run
 ```
-Expected behaviour (described from the code, not yet seen): add "Tea" with quantity 2. Tap the row (not the checkbox). A new screen titled "Tea" slides in, showing Quantity with `-`, `2` and `+` buttons and a Note field. Tap `+` twice and type "green". **Save** closes the screen and the row now reads "Quantity: 4 - green". Tapping a row, changing the number and pressing **Cancel** (or the Back arrow) leaves the row unchanged.
+Expected behaviour: add "Tea" with quantity 2. Tap the row (not the checkbox). A new screen titled "Tea" slides in, showing Quantity with `-`, `2` and `+` buttons and a Note field. Tap `+` twice and type "green". **Save** closes the screen and the row now reads "Quantity: 4 - green". Tapping a row, changing the number and pressing **Cancel** (or the Back arrow) leaves the row unchanged.
 
 ## How it works
 **The back stack.** `Navigator` keeps a stack of screens ("routes"). `push` puts a new route on top; `pop` removes the top one and shows the one below. The Android Back button and the back arrow in the `AppBar` call `pop` for you.
@@ -438,7 +439,25 @@ Expected behaviour (described from the code, not yet seen): add "Tea" with quant
 Common misconception: "I should change the list inside the second screen." The second screen only hands back a value; the first screen owns the list and decides what to do with it.
 
 ## Try it
-Make a project `try07` as before (lesson 06 `pubspec.yaml` with `name: try07`) and use this starter for `lib/main.dart`:
+Make a project `try07` next to `shopping_list`:
+
+**File: `terminal (any folder, Windows PowerShell)`**
+```powershell
+Set-Location "$HOME\code101\flutter101"
+flutter create --platforms=android try07
+Set-Location try07
+Remove-Item -Recurse -Force test
+```
+
+**File: `terminal (any folder, macOS or Linux)`**
+```bash
+cd ~/code101/flutter101
+flutter create --platforms=android try07
+cd try07
+rm -rf test
+```
+
+Replace `pubspec.yaml` with the file from lesson 06 Step 2 but with `name: try07` on the first line, run `flutter pub get` in the `try07` folder, and replace `lib/main.dart` with this starter (no other file is needed):
 
 **File: `exercise/starter/lib/main.dart`**
 ```dart

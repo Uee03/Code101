@@ -37,8 +37,10 @@ flowchart LR
 ```
 
 ## Before you start
-- Chapter 04 done, or unzip `backend-python-phase-5-hardening.zip` and open `05-hardening/code`. Files unchanged from earlier chapters (including the `Dockerfile` and `.dockerignore` of chapter 04) are not repeated.
-- Docker running; host ports 5432, 8180 and 8000 free.
+- **Chapter 04 done** (your `tasksteams-api` folder), or start from the finished project: unzip `packs/backend-python.zip` as shown in the [README, "Get the code"](../../README.md#get-the-code) and open `backend-python/phase-5-hardening/05-hardening/code` (it holds this chapter's result; the container names in the commands below then start with `code-` instead of `tasksteams-api-`). Files unchanged from earlier chapters (including the `Dockerfile` and `.dockerignore` of chapter 04) are not repeated.
+- **Tools:** Docker Desktop with Compose, running (`docker info --format "{{.ServerVersion}} | {{.OSType}}"` prints a line such as `29.9.3 | linux`), Python 3.12 or newer, and `curl` (`curl.exe` on Windows). Install and check commands: [README, "What to install"](../../README.md#what-to-install).
+- **Ports:** host ports 5432, 8180 and 8000 must be free, or be used by the stack of chapter 04 in this same project folder (this chapter rebuilds it).
+- **Terminal:** in the project folder `tasksteams-api`. No virtual environment is needed (every script here uses only the standard library).
 
 ## Steps
 ### Step 1. New settings
@@ -122,6 +124,18 @@ RATE_LIMIT_WINDOW_SECONDS=60
 MAX_BODY_BYTES=1048576
 CORS_ORIGINS=http://localhost:4200,http://localhost:5173
 ENABLE_HSTS=false
+```
+
+Every new value is a default of `app/config.py`, so nothing has to change. Copy the new version over your `.env` so the file matches (the other values stay as they were):
+
+```powershell
+# Windows PowerShell
+Copy-Item .env.example .env -Force
+```
+
+```bash
+# macOS and Linux
+cp .env.example .env
 ```
 
 ### Step 2. The rate limiter
@@ -1042,7 +1056,7 @@ x-trace-id: b79a1f0d96b74f319fb72ef717826e34
 {"type":"https://code101.example/problems/payload-too-large","title":"Payload too large","status":413,"detail":"The request body may not be larger than 1048576 bytes.","instance":"/v1/teams","traceId":"b79a1f0d96b74f319fb72ef717826e34"}
 ```
 
-Delete `big.json` afterwards.
+Delete `big.json` afterwards (Windows PowerShell `Remove-Item big.json`; macOS and Linux `rm big.json`).
 
 **8. The container is locked down**
 
@@ -1107,7 +1121,23 @@ tasksteams-api> docker compose exec -T db psql -U tasks_admin -d tasksteams -tAc
 3 users, 8 tasks, 34 audit rows
 ```
 
-The numbers match. Remove the practice database and the dump (`docker compose exec -T db dropdb -U tasks_admin restore_check`, delete `backup.sql`; it holds all your data), then clean up the whole stack with `docker compose down -v --remove-orphans --rmi local`.
+The two lines must be identical. Your numbers can differ from the ones shown (they depend on what you created earlier), but the restored database and `tasksteams` must show the same three counts.
+
+### Check it works
+- `python scripts/conformance.py` ends with `18 passed, 0 failed`.
+- The `/v1/me` answer carries `ratelimit-limit`, `ratelimit-remaining` and `ratelimit-reset`, and the security headers; `/docs` answers `404`.
+- 35 anonymous calls end with `429` status lines; the 1.2 MB body gives `413`; `touch /srv/test.txt` in the container fails with `Read-only file system`.
+- The restored database shows the same three counts as `tasksteams`.
+
+### Clean up
+Remove the practice database and the dump, then the whole stack, the database volume and the image built here:
+
+```text
+tasksteams-api> docker compose exec -T db dropdb -U tasks_admin restore_check
+tasksteams-api> docker compose down -v --remove-orphans --rmi local
+```
+
+Delete `backup.sql` in the project folder (it holds all your data): Windows PowerShell `Remove-Item backup.sql`; macOS and Linux `rm backup.sql`. Delete `big.json` the same way if you still have it.
 
 ## The OWASP API Security Top 10, walked through
 | Risk (2023) | Where this code answers it | How you saw it work |
@@ -1141,7 +1171,7 @@ Why this, not that:
 | Logs on stdout in JSON | Log files with rotation | The platform collects the stream; the app needs no write access |
 
 ## Try it
-Exercise: **the arithmetic of the limiter.** Copy `exercise/starter/window.py` into a folder of your own and finish `decision`: when the window has passed start a new one, count this request, and return whether it is allowed, how many requests remain and how many seconds are left (rounded **up**, at least 1). Run `python window.py`; compare with the four lines below.
+Exercise: **the arithmetic of the limiter.** Create a folder of your own (for example `code101/exercises`), and in it a file `window.py` with the starter listing below (the same file is in the unzipped pack at `backend-python/phase-5-hardening/05-hardening/exercise/starter/window.py`). Finish `decision`: when the window has passed start a new one, count this request, and return whether it is allowed, how many requests remain and how many seconds are left (rounded **up**, at least 1). In that folder run `python window.py` (macOS and Linux: `python3 window.py`); compare with the four lines below.
 
 **File: `exercise/starter/window.py`**
 ```python
@@ -1246,4 +1276,4 @@ Rounding the reset **up** means a client that waits exactly `Retry-After` second
 Defend in layers (edge, door, rooms), log refusals without secrets, run with the fewest privileges you can, and test your restore. Source: OWASP API Security Top 10 2023 https://owasp.org/API-Security/editions/2023/en/0x11-t10/ and Docker documentation, Docker security https://docs.docker.com/engine/security/
 
 ## Next lesson
-You have a reference backend that passes all 18 conformance checks. Next: the web clients (`web-angular`, `web-react`) and the mobile clients (`mobile-flutter`, `mobile-kotlin`) that run against it, and the other backends (`backend-dotnet`, `backend-go`, `backend-rust`) that must pass the same script. Compare how each language solves the problems of chapters 02 and 03.
+You have a reference backend that passes all 18 conformance checks. Next: the web clients (`web-angular`, `web-react`) and the mobile client (`mobile-flutter`) that run against it, and the other backends (`backend-dotnet`, `backend-go`, `backend-rust`) that must pass the same script. Compare how each language solves the problems of chapters 02 and 03.

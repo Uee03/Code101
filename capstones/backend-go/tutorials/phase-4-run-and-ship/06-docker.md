@@ -27,12 +27,14 @@ A moving company does not ship the workshop with the furniture. A Go program com
 Conformance after this chapter (real run through Docker): **17 passed, 1 failed**, the same single failure as chapter 05 (`RateLimit` headers, chapter 07).
 
 ## Before you start
-- Chapter 05 done, or unzip `backend-go-phase-4-run-and-ship.zip` and open `06-docker/code`.
-- Docker running in Linux-container mode; ports 5432, 8000 and 8180 free (stop `go run` servers and other stacks).
-- **Image tags.** The Go image is `golang:1.27.4-alpine3.24`. On 2026-11-23 Docker Hub has the tags `1.27`, `1.27.4` and `1.27.4-alpine3.24`, so the version this project builds with exists; if you read this later, pick the newest `1.x.y-alpine3.z` tag and keep `go.mod` in step. The runtime image is `gcr.io/distroless/static-debian13:nonroot`; the tag `nonroot` exists on that image. A tag moves over time: for a release pin the image **digest** (`image@sha256:...`) and update it on purpose.
+- **Folder.** Chapter 05 done: you work in your project folder `tasksteams-go`. If you start here instead, unzip `packs/backend-go.zip` (README, "Get the code") and use `backend-go/phase-4-run-and-ship/06-docker/code` as the project folder.
+- **Tools:** Docker Desktop (Linux containers; Engine 29.9.3, Compose v5.7.0): `docker compose version` prints `Docker Compose version v5.7.0` and `docker info` prints a report without an `ERROR` line (start Docker Desktop first). curl 8.x (Windows PowerShell: `curl.exe`). Python 3.10 or newer for `scripts/conformance.py` (`python --version`; macOS and Linux: `python3`). Go is needed only for the exercise: the image builds the program inside Docker. Install commands: [README, "What to install"](../../README.md#what-to-install).
+- **Ports.** Host ports 5432, 8000 and 8180 must be free. Stop a `go run` API server from chapter 05 (Ctrl+C) and any older stack (`docker compose -p tasksteams down -v --remove-orphans`).
+- **Image tags.** The build uses `golang:1.27.4-alpine3.24` and the runtime image `gcr.io/distroless/static-debian13:nonroot`; Docker downloads both on the first build. Tags move over time: for a release pin the image **digest** (`image@sha256:...`) and update it on purpose. If `golang:1.27.4-alpine3.24` ever disappears from Docker Hub, pick the newest `1.x.y-alpine3.z` tag and keep `go.mod` in step.
 
 ## Steps
 ### Step 1. The Dockerfile
+**Where:** create these new files in the project folder `tasksteams-go`, next to `go.mod` (the Dockerfile, `.dockerignore` and `docker-compose.override.yml` are new in this chapter).
 **File: `Dockerfile`**
 ```dockerfile
 # Stage 1: build a static binary. This stage is thrown away; only the file it produces is copied on.
@@ -256,11 +258,12 @@ func newLogger(cfg config.Config) *slog.Logger {
 `main` checks `os.Args` first: `api healthcheck` loads the same configuration, asks `http://127.0.0.1:<port>/health` with a 3-second timeout and exits `0` (healthy) or `1`. The port comes from `LISTEN_ADDR`, so it follows the configuration; `net.SplitHostPort` and `net.JoinHostPort` handle the `:8000`, `0.0.0.0:8000` and `[::]:8000` shapes (the exercise below).
 
 ### Step 5. Build and start everything
+**Where:** the project folder `tasksteams-go`.
 ```bash
 cp .env.example .env
 docker compose -p tasksteams up -d --build --wait
 ```
-(PowerShell: `Copy-Item .env.example .env`.) `--build` builds the image, `--wait` returns when every service with a health check is healthy; the first run downloads the base images and Keycloak takes up to a minute. Expected (the last lines):
+(PowerShell: `Copy-Item .env.example .env`; skip the copy if `.env` exists.) `--build` builds the image, `--wait` returns when every service with a health check is healthy; the first run downloads the base images and Keycloak takes up to a minute. Expected (the last lines):
 ```text
  Container tasksteams-db-1 Started
  Container tasksteams-db-1 Waiting
@@ -277,7 +280,7 @@ docker compose -p tasksteams up -d --build --wait
  Container tasksteams-keycloak-1 Healthy
  Container tasksteams-api-1 Healthy
 ```
-Look at the stack:
+Look at the stack. Compose prints more columns (`NAME`, `IMAGE`, `COMMAND`, `CREATED`); the output below shows the three that matter (the times differ):
 ```bash
 docker compose -p tasksteams ps
 docker image ls tasksteams-api
@@ -362,6 +365,14 @@ docker compose -p tasksteams logs api --no-log-prefix
  Container tasksteams-api-1 Stopped
 {"time":"2026-11-23T08:43:33.598628999Z","level":"INFO","msg":"shutting down","reason":"signal received"}
 {"time":"2026-11-23T08:43:33.598796537Z","level":"INFO","msg":"stopped"}
+```
+
+6. Clean up. `--rmi local` also deletes the image built for this project:
+```bash
+docker compose -p tasksteams down -v --remove-orphans --rmi local
+```
+Expected (the order differs):
+```text
  Container tasksteams-keycloak-1 Removing
  Container tasksteams-keycloak-1 Removed
  Volume tasksteams_pg_data Removing
@@ -371,32 +382,15 @@ docker compose -p tasksteams logs api --no-log-prefix
  Image tasksteams-api:latest Removed
  Network tasksteams-net Removed
 ```
-
-6. Clean up. `--rmi local` also deletes the image built for this project:
-```bash
-docker compose -p tasksteams down -v --remove-orphans --rmi local
-```
-Compose prints `Removing` and `Removed` for the containers, the volume `tasksteams_pg_data`, the image `tasksteams-api` and the network. Check `docker ps -a`, `docker volume ls` and `docker network ls`: nothing of the project is left.
+The same `Removing` and `Removed` lines appear for the containers `tasksteams-db-1` and `tasksteams-api-1`. Check `docker ps -a`, `docker volume ls` and `docker network ls`: nothing of the project is left.
 
 ## How it works
-```mermaid
-flowchart LR
-    subgraph host["Your machine (127.0.0.1)"]
-        P8000["port 8000"]
-        P8180["port 8180"]
-        P5432["port 5432"]
-    end
-    subgraph net["Docker network tasksteams-net"]
-        API["api: distroless, nonroot, static binary"]
-        KC["keycloak: 8080"]
-        DB[("db: 5432")]
-    end
-    P8000 --> API
-    P8180 --> KC
-    P5432 --> DB
-    API -->|"JWKS over http://keycloak:8080"| KC
-    API -->|"SQL as tasks_app, host db"| DB
-```
+**Diagram 2: deployment.** Open [diagrams/02-deployment.drawio](../../diagrams/02-deployment.drawio) (VS Code extension "Draw.io Integration", id `hediet.vscode-drawio`, or drag the file onto https://app.diagrams.net).
+
+How to read it:
+- The dashed box is your computer (`curl`, a browser, `scripts/conformance.py`), talking only to `127.0.0.1`.
+- The grey swimlane is the Docker network `tasksteams-net`. Blue `api` is built from your `Dockerfile` and added by `docker-compose.override.yml` (distroless, non-root, listens on `0.0.0.0:8000`); green `keycloak` (port 8080 inside) and `db` (port 5432) come from `docker-compose.yml`; the yellow cylinder is the volume `pg_data`.
+- Arrows from your computer are the published ports `8000`, `8180` (to Keycloak's `8080`) and `5432`. Inside the network the API downloads keys over `http://keycloak:8080` ("JWKS") and sends SQL to `db` ("SQL").
 - **Layers and cache.** Each `Dockerfile` instruction is a layer; Docker reuses a layer when its inputs are unchanged. Dependencies change rarely, code changes often, so dependencies come first.
 - **Why a static binary matters for the runtime image.** `distroless/static` has no C library. A binary built with cgo would fail at start with a "not found" error that is really a missing loader.
 - **Least privilege at the image level.** Non-root user, no shell, no package manager, read-only capable (chapter 07 turns that on), one small file.
@@ -406,7 +400,7 @@ flowchart LR
 New terms: **image**, **layer**, **multi-stage build**, **build context**, **static binary**, **non-root user**, **distroless**, **healthcheck**, **Compose override**. See the [glossary](../../GLOSSARY.md).
 
 ## Try it
-**Exercise.** Implement `healthURL(listenAddr)`: return `http://127.0.0.1:<port>/health` for any `host:port` address and `""` when there is no port.
+**Exercise.** Implement `healthURL(listenAddr)`: return `http://127.0.0.1:<port>/health` for any `host:port` address and `""` when there is no port. Create a new folder `exercise` next to (not inside) `tasksteams-go`, save the starter below as `main.go` in it, run `go mod init exercise` and then `go run .` (the pack has the same files in `exercise/starter`). Before your change every line ends with `-> ""`.
 
 **File: `exercise/starter/main.go`**
 ```go
@@ -478,7 +472,7 @@ func main() {
 ## Common mistakes
 | Symptom or error text | Cause | Fix |
 |---|---|---|
-| `level=warning msg="The \"POSTGRES_DB\" variable is not set. Defaulting to a blank string."` | There is no `.env` next to the Compose file | `cp .env.example .env` |
+| `level=warning msg="The \"POSTGRES_DB\" variable is not set. Defaulting to a blank string."` | There is no `.env` next to the Compose file | PowerShell `Copy-Item .env.example .env`; macOS and Linux `cp .env.example .env` |
 | `ERROR: failed to build: failed to solve: failed to compute cache key: failed to calculate checksum of ref ...: "/go.sum": not found` | `go.sum` is listed in `.dockerignore`, so `COPY go.mod go.sum ./` finds nothing | Remove it from `.dockerignore` |
 | `docker: Error response from daemon: ports are not available: exposing port TCP 127.0.0.1:8000 -> 127.0.0.1:0: listen tcp4 127.0.0.1:8000: bind: Only one usage of each socket address (protocol/network address/port) is normally permitted.` | A program (a `go run` server, another stack) already uses port 8000 | Stop it, or change the left side of `ports` |
 | `OCI runtime exec failed: exec failed: unable to start container process: exec: "sh": executable file not found in $PATH` | `exec ... sh` in a distroless container | By design; use `docker compose exec api /app/api healthcheck`, or a debug image |

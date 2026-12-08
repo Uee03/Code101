@@ -1,6 +1,6 @@
 # Desktop C glossary
 
-Terms used by the five chapters. All chapters are written (not run).
+Terms used by the five chapters.
 
 | Term | Meaning |
 |---|---|

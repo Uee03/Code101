@@ -1,6 +1,6 @@
 # Databases glossary
 
-Plain-language definitions introduced in Databases 101. PostgreSQL runs only in Docker.
+Plain-language definitions for the whole Databases track. The "First lesson" column gives the lesson where a term is introduced: two digits are Databases 101 lessons, `201.NN` and `301.NN` are lessons of those levels. PostgreSQL runs only in Docker.
 
 | Term | Meaning | First lesson |
 |---|---|---|
@@ -25,6 +25,9 @@ Plain-language definitions introduced in Databases 101. PostgreSQL runs only in 
 | environment variable | A named setting supplied to a program. | 01 |
 | literal | A value written directly in a query. | 01 |
 | result column alias | An output heading assigned using AS. | 01 |
+| Docker Desktop | The Windows and macOS application that runs the Docker engine (on Windows through WSL 2). | 01 |
+| WSL 2 | Windows Subsystem for Linux version 2: the lightweight Linux virtual machine Docker Desktop uses on Windows. | 01 |
+| loopback address | The address `127.0.0.1` (name `localhost`), which always means the computer you are using; a port published only there cannot be reached from other computers. | 01 |
 | connection | A communication channel between client and server. | 02 |
 | connection string | Connection settings expressed in one string. | 02 |
 | driver | A client library that communicates with a database server. | 02 |
@@ -117,6 +120,7 @@ Lesson numbers below refer to level 201, not the existing 101 entries.
 |---|---|---|
 | functional dependency | A rule that each value of one set of columns determines one value of another set. | 201.01 |
 | candidate key | A minimal set of columns that uniquely identifies a row. | 201.01 |
+| superkey | Any set of columns that uniquely identifies a row, not necessarily a minimal one. | 201.01 |
 | business key | An identifier meaningful to the domain, such as a product SKU. | 201.01 |
 | surrogate key | An identifier without business meaning, such as a generated identity. | 201.01 |
 | update anomaly | A contradiction risk caused by storing one logical fact in several places. | 201.01 |
@@ -184,7 +188,6 @@ Lesson numbers below refer to level 201, not the existing 101 entries.
 | connection pool | A bounded reusable set of database connections shared across application work. | 201.11 |
 | transaction pooling | A pooling mode in which a server connection can be reassigned after each transaction. | 201.11 |
 | logical backup | An export of database definitions/data, distinct from continuous physical recovery. | 201.11 |
-| superkey | Any set of columns that uniquely identifies a row, not necessarily a minimal one. | 201.01 |
 
 Terms introduced in Databases 301 (Super Hero to Legendary):
 
@@ -200,7 +203,7 @@ Terms introduced in Databases 301 (Super Hero to Legendary):
 | bloat | Table or index space occupied by dead or unused row versions. | 301.02 |
 | vacuum / autovacuum | The job that reclaims dead tuples, updates visibility information and freezes old transaction IDs; autovacuum runs it in the background. | 301.02 |
 | extended statistics | Multi-column planner statistics created with `CREATE STATISTICS` (dependencies, ndistinct, mcv). | 301.02 |
-| functional dependency | A relationship where one column's value determines another's, which breaks the planner's independence assumption. | 301.02 |
+| functional dependency (statistics) | A relationship where one column's value determines another's, which breaks the planner's independence assumption. | 301.02 |
 | xmin horizon | The oldest snapshot still in use; vacuum cannot remove row versions newer than it. | 301.02 |
 | HOT update | A heap-only tuple update that avoids index changes when the new version fits on the same page. | 301.02 |
 | partition key | The column or expression that decides which partition holds a row. | 301.03 |
@@ -247,3 +250,6 @@ Terms introduced in Databases 301 (Super Hero to Legendary):
 | type affinity | SQLite's rule by which a declared column type influences, but does not enforce, the type of stored values. | 301.10 |
 | catalog | The system tables in which a database describes itself, such as `pg_class` and `pg_settings`. | 301.10 |
 | readiness review | A structured check of a system against operational criteria before it takes real traffic, ending in a decision. | 301.10 |
+| SET ROLE | A command that makes the session act with another role's privileges until RESET ROLE; SET LOCAL ROLE lasts only until the transaction ends. | 201.11 |
+| template0 | The pristine PostgreSQL template database, used with createdb --template=template0 to get an empty target for pg_restore. | 201.11 |
+| DISCARD ALL | A command that resets session state (including SET ROLE and settings) so a connection can return to a pool clean. | 201.11 |

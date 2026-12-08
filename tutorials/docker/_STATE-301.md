@@ -35,6 +35,6 @@ Updated: 2026-11-23. Status: **written (not run)**. Nine lessons, three phases. 
 Completed on 2026-11-23, repository root:
 
     python scripts\verify_labs.py --static docker/301     9 static-checked (not run), 0 failed
-    python scripts\build_packs.py docker-301              3 phase zips + docker-301-all.zip built in dist\packs
+    python scripts\build_packs.py docker                  rebuilds the project zip packs\docker.zip (one zip per project since 2026-12-08)
 
-`verify_labs.py` filters are path substrings, so `docker/301` is the static filter; `build_packs.py` filters on zip names, so `docker-301` is the pack filter. No commits were made.
+`verify_labs.py` filters are path substrings, so `docker/301` is the static filter; `build_packs.py` filters on project zip names, so `docker` is the pack filter. No commits were made.

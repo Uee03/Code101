@@ -2,7 +2,7 @@
   "requires": [
     "java"
   ],
-  "note": "Android Studio creates gradlew, gradlew.bat and gradle-wrapper.jar for learners. Before a maintainer run, copy those three files from capstones/mobile-kotlin/source/phase-1-setup/01-setup/code into code/ (the wrapper jar is not shipped).",
+  "note": "Android Studio creates gradlew, gradlew.bat and gradle-wrapper.jar for learners. Before a maintainer run, copy those three files from scripts/gradle-wrapper into code/ (verify_labs.py does this for you) (the wrapper jar is not shipped).",
   "steps": [
     {
       "name": "overlay exercise solution",

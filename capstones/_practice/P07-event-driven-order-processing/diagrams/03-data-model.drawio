@@ -1,0 +1,139 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="p07-data-model" name="Write-side data model">
+    <mxGraphModel dx="1000" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1300" pageHeight="760" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="ordersdb" value="orders database (role orders_app)" style="swimlane;startSize=30;fillColor=#f5f5f5;strokeColor=#666666;html=1;" vertex="1" parent="1">
+          <mxGeometry x="20" y="20" width="700" height="360" as="geometry"/>
+        </mxCell>
+        <mxCell id="price_list" value="price_list" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="ordersdb">
+          <mxGeometry x="20" y="50" width="200" height="81" as="geometry"/>
+        </mxCell>
+        <mxCell id="price_list_t" value="sku (PK)&#xa;name&#xa;unit_price_cents" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;" vertex="1" parent="price_list">
+          <mxGeometry y="26" width="200" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="order_line" value="order_line" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="ordersdb">
+          <mxGeometry x="250" y="50" width="200" height="98" as="geometry"/>
+        </mxCell>
+        <mxCell id="order_line_t" value="order_id (PK, FK)&#xa;line_no (PK)&#xa;sku (FK, UQ with order_id)&#xa;quantity" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;" vertex="1" parent="order_line">
+          <mxGeometry y="26" width="200" height="72" as="geometry"/>
+        </mxCell>
+        <mxCell id="customer_order" value="customer_order" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="ordersdb">
+          <mxGeometry x="480" y="50" width="200" height="132" as="geometry"/>
+        </mxCell>
+        <mxCell id="customer_order_t" value="id (PK)&#xa;customer_id&#xa;status&#xa;order_version&#xa;total_cents&#xa;saga_deadline_at" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;" vertex="1" parent="customer_order">
+          <mxGeometry y="26" width="200" height="106" as="geometry"/>
+        </mxCell>
+        <mxCell id="idempotency_record" value="idempotency_record" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="ordersdb">
+          <mxGeometry x="250" y="230" width="200" height="98" as="geometry"/>
+        </mxCell>
+        <mxCell id="idempotency_record_t" value="customer_id (PK)&#xa;idempotency_key (PK)&#xa;request_hash&#xa;order_id (FK)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;" vertex="1" parent="idempotency_record">
+          <mxGeometry y="26" width="200" height="72" as="geometry"/>
+        </mxCell>
+        <mxCell id="order_status_history" value="order_status_history" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="ordersdb">
+          <mxGeometry x="480" y="230" width="200" height="115" as="geometry"/>
+        </mxCell>
+        <mxCell id="order_status_history_t" value="id (PK)&#xa;order_id (FK)&#xa;order_version (UQ with order_id)&#xa;to_status&#xa;caused_by_event_id" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;" vertex="1" parent="order_status_history">
+          <mxGeometry y="26" width="200" height="89" as="geometry"/>
+        </mxCell>
+        <mxCell id="inventorydb" value="inventory database (role inventory_app)" style="swimlane;startSize=30;fillColor=#f5f5f5;strokeColor=#666666;html=1;" vertex="1" parent="1">
+          <mxGeometry x="760" y="20" width="470" height="290" as="geometry"/>
+        </mxCell>
+        <mxCell id="stock_item" value="stock_item" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="inventorydb">
+          <mxGeometry x="20" y="50" width="200" height="81" as="geometry"/>
+        </mxCell>
+        <mxCell id="stock_item_t" value="sku (PK)&#xa;on_hand&#xa;reserved" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;" vertex="1" parent="stock_item">
+          <mxGeometry y="26" width="200" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="reservation_line" value="reservation_line" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="inventorydb">
+          <mxGeometry x="20" y="170" width="200" height="81" as="geometry"/>
+        </mxCell>
+        <mxCell id="reservation_line_t" value="order_id (PK, FK)&#xa;sku (PK, FK)&#xa;quantity" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;" vertex="1" parent="reservation_line">
+          <mxGeometry y="26" width="200" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="reservation" value="reservation" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="inventorydb">
+          <mxGeometry x="250" y="170" width="200" height="81" as="geometry"/>
+        </mxCell>
+        <mxCell id="reservation_t" value="order_id (PK)&#xa;status&#xa;cancel_answered" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;" vertex="1" parent="reservation">
+          <mxGeometry y="26" width="200" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="paymentsdb" value="payments database (role payments_app)" style="swimlane;startSize=30;fillColor=#f5f5f5;strokeColor=#666666;html=1;" vertex="1" parent="1">
+          <mxGeometry x="20" y="420" width="700" height="210" as="geometry"/>
+        </mxCell>
+        <mxCell id="refund" value="refund" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="paymentsdb">
+          <mxGeometry x="20" y="50" width="200" height="98" as="geometry"/>
+        </mxCell>
+        <mxCell id="refund_t" value="id (PK)&#xa;payment_id (FK, UQ)&#xa;amount_cents&#xa;status" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;" vertex="1" parent="refund">
+          <mxGeometry y="26" width="200" height="72" as="geometry"/>
+        </mxCell>
+        <mxCell id="payment" value="payment" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="paymentsdb">
+          <mxGeometry x="250" y="50" width="200" height="115" as="geometry"/>
+        </mxCell>
+        <mxCell id="payment_t" value="id (PK)&#xa;order_id (UQ)&#xa;status&#xa;amount_cents&#xa;cancel_requested" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;" vertex="1" parent="payment">
+          <mxGeometry y="26" width="200" height="89" as="geometry"/>
+        </mxCell>
+        <mxCell id="provider_call" value="provider_call" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="paymentsdb">
+          <mxGeometry x="480" y="50" width="200" height="115" as="geometry"/>
+        </mxCell>
+        <mxCell id="provider_call_t" value="id (PK)&#xa;payment_id (FK)&#xa;kind&#xa;attempt&#xa;outcome" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;" vertex="1" parent="provider_call">
+          <mxGeometry y="26" width="200" height="89" as="geometry"/>
+        </mxCell>
+        <mxCell id="fulfilmentdb" value="fulfilment database (role fulfilment_app)" style="swimlane;startSize=30;fillColor=#f5f5f5;strokeColor=#666666;html=1;" vertex="1" parent="1">
+          <mxGeometry x="760" y="350" width="470" height="330" as="geometry"/>
+        </mxCell>
+        <mxCell id="shipment_line" value="shipment_line" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="fulfilmentdb">
+          <mxGeometry x="20" y="50" width="200" height="81" as="geometry"/>
+        </mxCell>
+        <mxCell id="shipment_line_t" value="shipment_id (PK, FK)&#xa;sku (PK)&#xa;quantity" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;" vertex="1" parent="shipment_line">
+          <mxGeometry y="26" width="200" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="shipment" value="shipment" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="fulfilmentdb">
+          <mxGeometry x="250" y="50" width="200" height="115" as="geometry"/>
+        </mxCell>
+        <mxCell id="shipment_t" value="id (PK)&#xa;order_id (UQ)&#xa;status&#xa;confirmed_at&#xa;cancel_requested" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;" vertex="1" parent="shipment">
+          <mxGeometry y="26" width="200" height="89" as="geometry"/>
+        </mxCell>
+        <mxCell id="courier_call" value="courier_call" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="fulfilmentdb">
+          <mxGeometry x="250" y="210" width="200" height="98" as="geometry"/>
+        </mxCell>
+        <mxCell id="courier_call_t" value="id (PK)&#xa;shipment_id (FK)&#xa;kind&#xa;outcome" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;" vertex="1" parent="courier_call">
+          <mxGeometry y="26" width="200" height="72" as="geometry"/>
+        </mxCell>
+        <mxCell id="boxes" value="inbox_message and outbox_message: one pair in every database that uses the broker (section 6.1)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="20" y="660" width="400" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="r1" value="N:1 restrict" style="edgeStyle=entityRelationEdgeStyle;rounded=1;html=1;startArrow=ERmany;endArrow=ERone;startFill=0;endFill=0;" edge="1" source="order_line" target="price_list" parent="ordersdb">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="r2" value="N:1 cascade" style="edgeStyle=entityRelationEdgeStyle;rounded=1;html=1;startArrow=ERmany;endArrow=ERone;startFill=0;endFill=0;" edge="1" source="order_line" target="customer_order" parent="ordersdb">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="r3" value="N:1 cascade" style="edgeStyle=entityRelationEdgeStyle;rounded=1;html=1;startArrow=ERmany;endArrow=ERone;startFill=0;endFill=0;" edge="1" source="idempotency_record" target="customer_order" parent="ordersdb">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="r4" value="N:1 cascade" style="edgeStyle=entityRelationEdgeStyle;rounded=1;html=1;startArrow=ERmany;endArrow=ERone;startFill=0;endFill=0;" edge="1" source="order_status_history" target="customer_order" parent="ordersdb">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="r5" value="N:1 restrict" style="edgeStyle=entityRelationEdgeStyle;rounded=1;html=1;startArrow=ERmany;endArrow=ERone;startFill=0;endFill=0;" edge="1" source="reservation_line" target="stock_item" parent="inventorydb">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="r6" value="N:1 cascade" style="edgeStyle=entityRelationEdgeStyle;rounded=1;html=1;startArrow=ERmany;endArrow=ERone;startFill=0;endFill=0;" edge="1" source="reservation_line" target="reservation" parent="inventorydb">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="r7" value="1:1 restrict" style="edgeStyle=entityRelationEdgeStyle;rounded=1;html=1;startArrow=ERmany;endArrow=ERone;startFill=0;endFill=0;" edge="1" source="refund" target="payment" parent="paymentsdb">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="r8" value="N:1 restrict" style="edgeStyle=entityRelationEdgeStyle;rounded=1;html=1;startArrow=ERmany;endArrow=ERone;startFill=0;endFill=0;" edge="1" source="provider_call" target="payment" parent="paymentsdb">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="r9" value="N:1 cascade" style="edgeStyle=entityRelationEdgeStyle;rounded=1;html=1;startArrow=ERmany;endArrow=ERone;startFill=0;endFill=0;" edge="1" source="shipment_line" target="shipment" parent="fulfilmentdb">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="r10" value="N:1 restrict" style="edgeStyle=entityRelationEdgeStyle;rounded=1;html=1;startArrow=ERmany;endArrow=ERone;startFill=0;endFill=0;" edge="1" source="courier_call" target="shipment" parent="fulfilmentdb">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -8,14 +8,13 @@ title: Observability for containers - logs, metrics and traces with Prometheus, 
 time: 110 min
 prerequisites: ["docker 301 lessons 01 to 06", "docker 201 lessons 05, 07", "docker 101 lesson 07"]
 versions: { docker: "29.9.3 (inherited authoring baseline, not re-checked)", compose: "5.7.0 (inherited)", prometheus: "v3.16.0", grafana: "12.4.15", otel_collector: "0.165.0", otel_python_sdk: "1.45.2", python_image: "3.13-slim" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Docker 29.9.3
 source: source/docker/301-super-hero-to-legendary/phase-3-operations/07-observability-for-containers/
 assets: []
 ---
 
 # 07. Observability for containers - logs, metrics and traces with Prometheus, Grafana and an OpenTelemetry collector
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 - Explain what logs, metrics and traces each answer and why you need all three.
@@ -34,16 +33,34 @@ Containers are short-lived and numerous. When one fails you cannot log in and lo
 ## What you will build
 A Compose project with four services: `api` (a small Python service that writes JSON logs, exposes Prometheus metrics at `/metrics` and sends traces over OTLP), `otel-collector` (receives traces and prints them), `prometheus` (scrapes metrics, evaluates two alert rules) and `grafana` (a provisioned data source and dashboard). You will generate traffic, read the numbers by hand, find one request in the logs and in the collector's trace output by its trace id, and see an alert become pending.
 
+**Diagram 1: the observability stack.** Open [diagrams/301-07-observability-stack.drawio](../../diagrams/301-07-observability-stack.drawio) (VS Code extension "Draw.io Integration", id `hediet.vscode-drawio`, or drag the file onto https://app.diagrams.net).
+
+How to read it:
+- The big grey box is the Compose project; its four services reach each other by service name. The dashed box on the left is you, outside the project.
+- You reach three services through loopback ports: `curl :8090` to `api`, browser `:9090` to `prometheus` and browser `:3000` to `grafana`. `otel-collector` has no host port.
+- Inside: `api` sends spans to `otel-collector` (`OTLP spans :4318`); `prometheus` pulls `/metrics` from `api` (`scrapes /metrics`); `grafana` asks `prometheus` questions in PromQL.
+- The two cylinders are the named volumes `prometheus-data` and `grafana-data`; dashed arrows show who writes to them.
+
 ## Before you start
 - **Prerequisites:** Docker 301 lessons [01, threat model for containers](../phase-1-secure-supply-chain/01-threat-model-for-containers.md) to [06, Helm, Kustomize and rollouts](../phase-2-registries-and-orchestration/06-helm-kustomize-and-rollouts.md); Docker 201 lessons [05, Compose profiles](../../201-hero-to-super-hero/phase-2-compose-in-depth/05-profiles-overrides-extensions.md) and [07, networking and limits](../../201-hero-to-super-hero/phase-2-compose-in-depth/07-networking-and-limits.md); [Docker 101 lesson 07, healthchecks and cleanup](../../101-zero-to-hero/phase-2-compose/07-healthchecks-and-cleanup.md).
-- Docker running; Compose; a browser; `curl` (Windows: `curl.exe`). No Python on the host.
+- **Tools for this lesson** (nothing to install except Docker; everything else runs as a container image, pulled by Steps 7 and 8; no Python on the host):
+
+| Tool | Version | Why | Check (new terminal) | Expected output |
+|---|---|---|---|---|
+| Docker Engine / Docker Desktop with Compose | 29.9.3 and Compose v5.7.0 (newer 29.x / v5.x work) | Builds and runs the four services | `docker --version` then `docker compose version` | `Docker version 29.9.3, build ...` then `Docker Compose version v5.7.0` (or newer) |
+| Docker images | `prom/prometheus:v3.16.0`, `grafana/grafana:12.4.15`, `otel/opentelemetry-collector:0.165.0`, `python:3.13-slim` | Metrics store, dashboards, trace collector, the API's base | none | Pulled by Step 7 and Step 8 |
+| Python packages (inside the API image only) | `opentelemetry-sdk` and `opentelemetry-exporter-otlp-proto-http` 1.45.2 | Tracing in the API | none | Installed by the image build in Step 8 |
+| curl | any recent | Sends requests and reads `/metrics` | Windows: `curl.exe --version`; macOS/Linux: `curl --version` | A first line starting with `curl ` |
+| A web browser | any current | Prometheus and Grafana UIs | none | none |
+
+- Docker running (Docker Desktop shows the engine as running; on Linux `sudo systemctl status docker` says `active (running)`); about a few GB of free disk for the images.
 - Time: 110 minutes. Two sittings: stop after Step 9 (stack running and checked) and do the dashboard and alert steps later.
 - Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
   course repository https://github.com/Uee03/Code101 under `source/docker/301-super-hero-to-legendary/phase-3-operations/07-observability-for-containers/` (on that page choose **Code, Download ZIP**, or run
   `git clone https://github.com/Uee03/Code101.git`).
-- Ports on loopback only: 8090 (api), 9090 (Prometheus), 3000 (Grafana). Stop other labs that use them. Nothing is published on 0.0.0.0.
-- Images and versions were looked up on 2026-11-23 (tags and package versions only, nothing pulled or installed): `prom/prometheus:v3.16.0`, `grafana/grafana:12.4.15`, `otel/opentelemetry-collector:0.165.0`, and the Python packages `opentelemetry-sdk` and `opentelemetry-exporter-otlp-proto-http` at `1.45.2`. Tools in this ecosystem change configuration formats between releases: if a service refuses to start, read its log and the project's documentation for your version before you debug anything else.
-- The Grafana password in `.env.example` is a public demonstration value. Choose your own in `.env`.
+- Ports on loopback only: 8090 (api), 9090 (Prometheus), 3000 (Grafana). Nothing is published on 0.0.0.0. If one is in use, Compose fails with `port is already allocated`; find the owner with `netstat -ano | findstr :3000` (Windows, last column is the process id) or `lsof -i :3000` (macOS/Linux), stop that program or the other lab, and run `docker compose up -d` again.
+- These images and package versions are pinned in the files below. Tools in this ecosystem change configuration formats between releases: if a service refuses to start, read its log (`docker compose logs <service>`) and the project's documentation for your version before you debug anything else.
+- The Grafana password in `.env.example` is a public demonstration value; Step 3 shows how to copy the file to `.env` and where to choose your own.
 
 ## What each signal is for
 | Signal | Question | Cost | Weakness |
@@ -322,11 +339,24 @@ Line by line:
 ```text
 GRAFANA_ADMIN_PASSWORD=change-me-demo-only
 ```
+- `GRAFANA_ADMIN_PASSWORD` is the only key. Compose substitutes it into `GF_SECURITY_ADMIN_PASSWORD` above. It is the password of the Grafana user `admin`.
+
 **File: `.gitignore`**
 ```text
 .env
 ```
-Create your real settings file by copying the example (Windows PowerShell: `Copy-Item .env.example .env`; macOS/Linux: `cp .env.example .env`). The `.gitignore` line keeps `.env` out of Git; commit only `.env.example`.
+Create your real settings file by copying the example, then open `.env` and replace `change-me-demo-only` with a password of your choice (any text without spaces; this lab is reachable only from your own computer, so the demo value also works). Keep `.env.example` unchanged.
+
+**Terminal (PowerShell; folder: `code`)**
+```powershell
+Copy-Item .env.example .env
+```
+
+**Terminal (macOS/Linux; folder: `code`)**
+```bash
+cp .env.example .env
+```
+Expected result: no output, and a file `.env` next to `docker-compose.yml` (check with `Get-ChildItem .env` on Windows or `ls -a` on macOS/Linux). If Step 8 later stops with `Set GRAFANA_ADMIN_PASSWORD in .env`, the copy did not happen in this folder. The `.gitignore` line keeps `.env` out of Git; commit only `.env.example`.
 
 ### Step 4. Prometheus configuration and alert rules
 **File: `prometheus/prometheus.yml`**
@@ -480,7 +510,7 @@ providers:
 - Top level: a fixed `uid` and `title`, `refresh` every 10 seconds, a default time range of the last 15 minutes. `schemaVersion` is the dashboard format version; Grafana upgrades older formats when it loads them.
 - Each panel has an `id`, a `type`, a `title`, the data source by its fixed `uid`, a `gridPos` (height `h`, width `w` on a 24-column grid, and position `x`, `y`) and one or more `targets`, each a PromQL expression.
 - Panel 1 shows requests per second per path. Panel 2 shows the 95th-percentile latency: `rate(..._bucket[1m])` per bucket, summed across paths while keeping the `le` (less-or-equal) label, then `histogram_quantile(0.95, ...)` estimates the value below which 95 percent of requests fall. Panel 3 shows the share of requests that fail with 5xx as a percentage (`percentunit` shows 0 to 1 as 0 to 100 percent).
-- I wrote this dashboard by hand to keep it readable. Dashboards usually start as exports from the UI; if Grafana rejects a field in your version, export a dashboard from the UI and compare.
+- This dashboard is hand-written to stay readable. Dashboards usually start as exports from the UI; if Grafana rejects a field in your version, export a dashboard from the UI and compare.
 
 **Why a histogram, not an average:** an average latency of 100 ms can hide a tail where 5 percent of requests take two seconds. The histogram counts requests in latency buckets, so you can compute any percentile later and **aggregate across many containers** (you can add bucket counts together; you cannot meaningfully average averages or add percentiles). The price is that percentile accuracy depends on the bucket boundaries you chose: choose them around your latency target.
 
@@ -492,7 +522,7 @@ Validate before running: it catches typos in seconds. Use the same images as the
 docker run --rm --entrypoint promtool -v "${PWD}/prometheus:/etc/prometheus:ro" prom/prometheus:v3.16.0 check config /etc/prometheus/prometheus.yml
 docker run --rm -v "${PWD}/otel/collector-config.yaml:/etc/otelcol/config.yaml:ro" otel/opentelemetry-collector:0.165.0 validate --config=/etc/otelcol/config.yaml
 ```
-macOS/Linux: replace `${PWD}` with `"$PWD"`. Expected output of the first command (typical wording of `promtool`; not yet run):
+macOS/Linux: replace `${PWD}` with `"$PWD"`. Expected output of the first command (typical wording of `promtool`):
 ```text
 Checking /etc/prometheus/prometheus.yml
   SUCCESS: 1 rule files found
@@ -509,7 +539,7 @@ The collector's `validate` command prints nothing on success and exits with code
 docker compose up -d --build
 docker compose ps
 ```
-Expected result (not yet run): four services in the `ps` table, each `running` (or `Up`). The first run builds the API image and pulls the three others, which takes a few minutes. If `grafana` is missing, read `docker compose logs grafana`; a missing `.env` stops Compose with the message `Set GRAFANA_ADMIN_PASSWORD in .env`.
+Expected result (typical): four services in the `ps` table, each `running` (or `Up`). The first run builds the API image and pulls the three others, which takes a few minutes. If `grafana` is missing, read `docker compose logs grafana`; a missing `.env` stops Compose with the message `Set GRAFANA_ADMIN_PASSWORD in .env`.
 
 ### Step 9. Produce data and read it by hand
 Send one request, then read the metrics text.
@@ -519,7 +549,7 @@ Send one request, then read the metrics text.
 curl.exe -s http://127.0.0.1:8090/
 curl.exe -s http://127.0.0.1:8090/metrics
 ```
-macOS/Linux: `curl` instead of `curl.exe`. Expected output of the first command (derived from the code; not yet run):
+macOS/Linux: `curl` instead of `curl.exe`. Expected output of the first command (typical):
 ```text
 {"message": "ok"}
 ```
@@ -544,7 +574,7 @@ for i in $(seq 1 20); do curl -s -o /dev/null http://127.0.0.1:8090/; curl -s -o
 ```powershell
 curl.exe -s http://127.0.0.1:8090/metrics | Select-String "app_requests_total"
 ```
-macOS/Linux: `curl -s http://127.0.0.1:8090/metrics | grep app_requests_total`. Expected output (derived from the code; not yet run):
+macOS/Linux: `curl -s http://127.0.0.1:8090/metrics | grep app_requests_total`. Expected output (typical):
 ```text
 # HELP app_requests_total Requests handled, by path and status.
 # TYPE app_requests_total counter
@@ -559,7 +589,7 @@ app_requests_total{path="/slow",status="200"} 20
 ```bash
 docker compose logs api
 ```
-Expected output (not yet run; the `time` and `duration_ms` values and trace ids differ; the key order is fixed by the code): one JSON object per request, for example:
+Expected output (typical; the `time` and `duration_ms` values and trace ids differ; the key order is fixed by the code): one JSON object per request, for example:
 ```text
 {"time": "<date>T<time>", "level": "INFO", "message": "request", "path": "/", "status": 200, "duration_ms": <number>, "trace_id": "<32 hexadecimal characters>"}
 ```
@@ -569,7 +599,7 @@ Expected output (not yet run; the `time` and `duration_ms` values and trace ids 
 ```bash
 docker compose logs otel-collector
 ```
-Expected result (not yet run): detailed span records. In the `debug` exporter's detailed format each span lists its trace id, name (`GET /fail`) and attributes (including `http.status_code`). Search the output for the trace id you copied; the exact layout depends on the collector version. **That is the point:** one id ties together the log line, the span and (in a real backend) the whole request path. In a multi-service system the id travels between services in a request header (the W3C `traceparent` header) so that each service's spans join the same trace; this demo has one service, so there is nothing to propagate.
+Expected result (typical): detailed span records. In the `debug` exporter's detailed format each span lists its trace id, name (`GET /fail`) and attributes (including `http.status_code`). Search the output for the trace id you copied; the exact layout depends on the collector version. **That is the point:** one id ties together the log line, the span and (in a real backend) the whole request path. In a multi-service system the id travels between services in a request header (the W3C `traceparent` header) so that each service's spans join the same trace; this demo has one service, so there is nothing to propagate.
 
 ### Step 11. Prometheus and Grafana
 Open the Prometheus UI at `http://127.0.0.1:9090`. In **Status > Targets** both jobs should show `UP` after the first scrape (within about 15 seconds). On the **Graph** page run these queries (each is an expression you can type):
@@ -578,7 +608,7 @@ up
 sum by (path) (rate(app_requests_total[1m]))
 histogram_quantile(0.95, sum by (le) (rate(app_request_duration_seconds_bucket[1m])))
 ```
-Expected result (not yet run): `up` returns 1 for both jobs; the rate query shows one series per path (values near zero if the loop finished more than a minute ago, because `rate` looks at a window); the third returns a single latency number. If a query returns nothing, check the range: `rate` over `[1m]` needs at least two scrapes inside the window.
+Expected result (typical): `up` returns 1 for both jobs; the rate query shows one series per path (values near zero if the loop finished more than a minute ago, because `rate` looks at a window); the third returns a single latency number. If a query returns nothing, check the range: `rate` over `[1m]` needs at least two scrapes inside the window.
 
 Open Grafana at `http://127.0.0.1:3000`, log in as `admin` with the password from your `.env`, and open **Dashboards > Code101 > Code101 API overview**. Run the traffic loop again and watch the panels update; the 5xx stat shows the failing share (about one third while the loop runs, because one request in three goes to `/fail`).
 
@@ -587,10 +617,10 @@ Now the alert. With the loop's 33 percent failures the `ApiHighErrorRatio` expre
 ### Step 12. Clean up
 **Terminal (any OS; folder: `code`)**
 ```bash
-docker compose down -v
+docker compose down -v --remove-orphans
 docker image rm code101/observability-api:1.0.0
 ```
-`down -v` removes the containers, the network **and the two volumes**, deleting stored metrics and Grafana state. The lab images from Docker Hub remain in your image cache; remove them if you need the space.
+`down -v --remove-orphans` removes the containers, the network **and the two volumes**, deleting stored metrics and Grafana state. The lab images from Docker Hub remain in your image cache; remove them if you need the space with `docker image rm prom/prometheus:v3.16.0 grafana/grafana:12.4.15 otel/opentelemetry-collector:0.165.0`.
 
 ## How it works
 Follow one request through all three signals. The request reaches `do_GET`. A **span** starts, the handler runs, the span ends and is queued for export; the batch processor sends it to the collector, which prints it. In the same call the **metrics** are updated in memory, and Prometheus copies them every 15 seconds. Finally a **log** line is written with the trace id. Three different pipelines, three different storage costs and retention, one shared identifier.
@@ -641,7 +671,17 @@ Misconceptions to correct. First, "metrics, logs and traces are three tools for 
 - [ ] The observability stack itself is monitored.
 
 ## Try it
-Work in a folder `exercise` next to `code`. Copy the starter rule file there.
+Create a folder `exercise` **inside** `code` and save the starter rule file there (or copy `exercise/starter/slow-alert.yml` from the source pack). The stack from Step 8 must be running for part 2.
+
+**Terminal (PowerShell; folder: `code`)**
+```powershell
+New-Item -ItemType Directory -Force exercise | Out-Null
+```
+
+**Terminal (macOS/Linux; folder: `code`)**
+```bash
+mkdir -p exercise
+```
 
 **File: `exercise/slow-alert.yml` (starter)**
 ```yaml
@@ -658,8 +698,14 @@ groups:
         annotations:
           summary: "p95 latency is above 500 ms"
 ```
-1. **Guided:** replace the `expr`. Check the file with `promtool` (the expected result is `SUCCESS: 1 rules found`): run `docker run --rm --entrypoint promtool -v "${PWD}/exercise:/rules:ro" prom/prometheus:v3.16.0 check rules /rules/slow-alert.yml` from `code` (macOS/Linux: `"$PWD"`), adjusting the folder to where you saved the file.
-2. **Change:** to load the rule into the running stack, copy the file into `code/prometheus/` as `slow-alert.yml`, add `- /etc/prometheus/slow-alert.yml` to `rule_files` in `prometheus.yml`, and restart Prometheus with `docker compose restart prometheus`. **Predict:** with only the `/slow` and `/` requests of your loop (0.3 seconds each), will this alert fire? (No: p95 stays below 0.5 seconds. Change `/slow` in `app.py` to sleep 0.8 seconds, rebuild and see it become pending.)
+1. **Guided:** replace the `expr`. Check the file with `promtool` (the expected result is `SUCCESS: 1 rules found`) from the `code` folder:
+
+**Terminal (PowerShell; folder: `code`)**
+```powershell
+docker run --rm --entrypoint promtool -v "${PWD}/exercise:/rules:ro" prom/prometheus:v3.16.0 check rules /rules/slow-alert.yml
+```
+macOS/Linux: the same command with `"$PWD"` instead of `${PWD}`.
+2. **Change:** to load the rule into the running stack, copy the file into `code/prometheus/` as `slow-alert.yml`, add the line `  - /etc/prometheus/slow-alert.yml` under `rule_files:` in `prometheus/prometheus.yml` (below `  - /etc/prometheus/alerts.yml`), and restart Prometheus with `docker compose restart prometheus`. **Predict:** with only the `/slow` and `/` requests of your loop (0.3 seconds each), will this alert fire? (No: p95 stays below 0.5 seconds. Change `/slow` in `app/app.py` to sleep 0.8 seconds, run `docker compose up -d --build api` and see it become pending.)
 3. **Stretch (no single answer):** write an objective for the API in one sentence ("99 percent of `/` requests succeed within 300 ms over 30 days") and decide which of the three signals measures it, which alert would page on it, and what error budget that leaves per month. Explain why you would not page on a single failed request.
 
 <details><summary>Solution</summary>

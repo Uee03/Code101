@@ -3,7 +3,7 @@
 INSERT INTO tasks.projects (id, team_id, key, name, description, created_by) VALUES
     ('9a000000-0000-4000-8000-000000000001', '7ea00000-0000-4000-8000-000000000001', 'PLAT', 'Platform Launch', 'Get the first release out.', 'a11ce000-0000-4000-8000-000000000001'),
     ('9a000000-0000-4000-8000-000000000002', '7ea00000-0000-4000-8000-000000000001', 'DOCS', 'Documentation', 'Guides and API reference.', 'a11ce000-0000-4000-8000-000000000001'),
-    ('9a000000-0000-4000-8000-000000000003', '7ea00000-0000-4000-8000-000000000002', 'MOB', 'Mobile App', 'The Flutter and Kotlin clients.', 'ca401000-0000-4000-8000-000000000003')
+    ('9a000000-0000-4000-8000-000000000003', '7ea00000-0000-4000-8000-000000000002', 'MOB', 'Mobile App', 'The Flutter client.', 'ca401000-0000-4000-8000-000000000003')
 ON CONFLICT DO NOTHING;
 
 INSERT INTO tasks.tasks (id, project_id, title, description, status, priority, assignee_id, due_date, created_by) VALUES

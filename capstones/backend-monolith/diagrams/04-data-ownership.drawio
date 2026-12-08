@@ -1,0 +1,91 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="data-ownership" name="Data ownership">
+    <mxGraphModel dx="1000" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1100" pageHeight="800" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="teams" value="schema teams (owner: Teams)" style="swimlane;startSize=30;fillColor=#f5f5f5;strokeColor=#666666;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="220" height="280" as="geometry"/>
+        </mxCell>
+        <mxCell id="t_teams" value="teams" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="teams">
+          <mxGeometry x="30" y="45" width="160" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="t_members" value="team_members" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="teams">
+          <mxGeometry x="30" y="105" width="160" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="t_outbox" value="outbox_messages" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="teams">
+          <mxGeometry x="30" y="165" width="160" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="t_idem" value="idempotency_keys" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="teams">
+          <mxGeometry x="30" y="225" width="160" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="tasks" value="schema tasks (owner: Tasks)" style="swimlane;startSize=30;fillColor=#f5f5f5;strokeColor=#666666;html=1;" vertex="1" parent="1">
+          <mxGeometry x="440" y="40" width="220" height="400" as="geometry"/>
+        </mxCell>
+        <mxCell id="k_projects" value="projects" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="tasks">
+          <mxGeometry x="30" y="45" width="160" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="k_tasks" value="tasks" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="tasks">
+          <mxGeometry x="30" y="105" width="160" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="k_comments" value="comments" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="tasks">
+          <mxGeometry x="30" y="165" width="160" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="k_outbox" value="outbox_messages" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="tasks">
+          <mxGeometry x="30" y="225" width="160" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="k_idem" value="idempotency_keys" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="tasks">
+          <mxGeometry x="30" y="285" width="160" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="k_inbox" value="processed_messages" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="tasks">
+          <mxGeometry x="30" y="345" width="160" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="notif" value="schema notifications (owner: Notifications)" style="swimlane;startSize=30;fillColor=#f5f5f5;strokeColor=#666666;html=1;" vertex="1" parent="1">
+          <mxGeometry x="240" y="530" width="260" height="220" as="geometry"/>
+        </mxCell>
+        <mxCell id="n_notifications" value="notifications" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="notif">
+          <mxGeometry x="50" y="45" width="160" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="n_audit" value="audit_log (insert and select only)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="notif">
+          <mxGeometry x="50" y="105" width="160" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="n_inbox" value="processed_messages" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="notif">
+          <mxGeometry x="50" y="165" width="160" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="identity" value="schema identity (owner: Identity)" style="swimlane;startSize=30;fillColor=#f5f5f5;strokeColor=#666666;html=1;" vertex="1" parent="1">
+          <mxGeometry x="760" y="40" width="220" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell id="i_users" value="users" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="identity">
+          <mxGeometry x="30" y="45" width="160" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="migrations" value="schema migrations (admin role only)" style="swimlane;startSize=30;fillColor=#f5f5f5;strokeColor=#666666;html=1;" vertex="1" parent="1">
+          <mxGeometry x="760" y="200" width="220" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell id="m_history" value="history" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="migrations">
+          <mxGeometry x="30" y="45" width="160" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="legend" value="Blue: domain table. Yellow: outbox, inbox or idempotency table. Solid arrow: foreign key with cascade (same schema only). Dashed arrow: event delivered in-process, never a join. No foreign key crosses a schema." style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="560" y="560" width="420" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="f1" value="FK cascade" style="edgeStyle=entityRelationEdgeStyle;rounded=1;html=1;" edge="1" source="t_members" target="t_teams" parent="teams">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="f2" value="FK cascade" style="edgeStyle=entityRelationEdgeStyle;rounded=1;html=1;" edge="1" source="k_tasks" target="k_projects" parent="tasks">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="f3" value="FK cascade" style="edgeStyle=entityRelationEdgeStyle;rounded=1;html=1;" edge="1" source="k_comments" target="k_tasks" parent="tasks">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="v1" value="TeamDeleted" style="edgeStyle=orthogonalEdgeStyle;rounded=1;dashed=1;html=1;" edge="1" source="t_outbox" target="k_inbox" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="v2" value="EntityChanged" style="edgeStyle=orthogonalEdgeStyle;rounded=1;dashed=1;html=1;" edge="1" source="t_outbox" target="n_inbox" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="v3" value="task events" style="edgeStyle=orthogonalEdgeStyle;rounded=1;dashed=1;html=1;" edge="1" source="k_outbox" target="n_inbox" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

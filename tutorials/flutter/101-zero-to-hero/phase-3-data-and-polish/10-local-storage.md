@@ -8,14 +8,13 @@ title: "Local storage with shared_preferences"
 time: "60-80 min"
 prerequisites: ["flutter-101-08", "flutter-101-09"]
 versions: { flutter: "3.50.1", dart: "3.14.0", material_ui: "1.11.1", shared_preferences: "2.5.6" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Flutter 3.50.1
 source: source/flutter/101-zero-to-hero/phase-3-data-and-polish/10-local-storage/
 assets: [ui/plus, files/trash, ui/list]
 ---
 
 # 10. Local storage with shared_preferences
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 - Explain why variables in memory vanish when an app closes.
@@ -34,7 +33,7 @@ A whiteboard is erased at night; a notebook is not. Variables are the whiteboard
 The shopping list from lesson 08 that remembers its items: close the app completely, open it again, and everything is still there.
 
 ## Before you start
-- Lessons 08 and 09 finished; continue in the `shopping_list` project.
+- Lessons 08 and 09 finished; continue in the `shopping_list` project (folder `~/code101/flutter101/shopping_list`, open in your editor). All terminal commands of this lesson run in that folder.
 - Time: 60-80 minutes. Four ideas: persistence, key/value storage, JSON round trip, loading on start.
 - Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
   course repository https://github.com/Uee03/Code101 under `source/flutter/101-zero-to-hero/phase-3-data-and-polish/10-local-storage/` (on that page choose **Code, Download ZIP**, or run
@@ -44,7 +43,7 @@ The shopping list from lesson 08 that remembers its items: close the app complet
 
 ## Steps
 ### Step 1. Add the package
-Replace `pubspec.yaml`. Compared with lesson 08 it adds `shared_preferences`. Then run `flutter pub get`.
+Open `pubspec.yaml`, select everything, delete it, type this file and save. Compared with lesson 08 it adds `shared_preferences`.
 
 **File: `pubspec.yaml`**
 ```yaml
@@ -74,14 +73,21 @@ flutter:
     - assets/icons/list.svg
 ```
 
-Expected output of `flutter pub get` (typical; not yet run):
+Then, in the terminal in the `shopping_list` folder:
+
+**File: `terminal (folder shopping_list)`**
+```text
+flutter pub get
+```
+
+Expected output of `flutter pub get` (typical):
 ```text
 Resolving dependencies...
 Got dependencies!
 ```
 
 ### Step 2. Teach the model to turn into JSON and back
-Replace `lib/shopping_item.dart`. New compared with lesson 07: `fromJson` and `toJson`. `toJson` returns a map the JSON encoder understands; `fromJson` tolerates missing optional fields with `?? default`.
+Open `lib/shopping_item.dart`, select everything, delete it, type this file and save. New compared with lesson 07: `fromJson` and `toJson`. `toJson` returns a map the JSON encoder understands; `fromJson` tolerates missing optional fields with `?? default`.
 
 **File: `lib/shopping_item.dart`**
 ```dart
@@ -138,7 +144,7 @@ class ShoppingItem {
 ```
 
 ### Step 3. Create the store
-A **store** class hides how data is saved, so the screen only says `load` and `save`. Create `lib/item_store.dart`.
+A **store** class hides how data is saved, so the screen only says `load` and `save`. In the `lib` folder create a new file `lib/item_store.dart`, type this file and save.
 
 **File: `lib/item_store.dart`**
 ```dart
@@ -182,7 +188,7 @@ class ItemStore {
 ```
 
 ### Step 4. Use the store in the screen
-Replace `lib/main.dart`. Compared with lesson 08: the imports `dart:async` and `item_store.dart`, the `_store`, `_loaded` and `_load()`/`_save()` code, a `_save()` call after every change, and a spinner until the data is loaded.
+Open `lib/main.dart`, select everything, delete it, type this file and save. Compared with lesson 08: the imports `dart:async` and `item_store.dart`, the `_store`, `_loaded` and `_load()`/`_save()` code, a `_save()` call after every change, and a spinner until the data is loaded.
 
 **File: `lib/main.dart`**
 ```dart
@@ -446,7 +452,7 @@ class _ShoppingListScreenState extends State<ShoppingListScreen> {
 ```
 
 ## Run it
-Check the project before you run it (the lab check runs the same commands):
+Check the project before you run it:
 
 **File: `terminal (folder shopping_list)`**
 ```text
@@ -454,7 +460,7 @@ flutter analyze --no-pub
 flutter build apk --debug --no-pub
 ```
 
-Expected output (typical; not yet run; timings and paths differ on your machine):
+Expected output (typical; timings and paths differ on your machine):
 ```text
 Analyzing shopping_list...
 No issues found! (ran in 2.1s)
@@ -463,11 +469,13 @@ Running Gradle task 'assembleDebug'...
 ✓ Built build\app\outputs\flutter-apk\app-debug.apk
 ```
 
+Start the emulator (or connect the phone); if `flutter run` asks you to choose a device, type its number.
+
 **File: `terminal (folder shopping_list)`**
 ```text
 flutter run
 ```
-Expected behaviour (described from the code, not yet seen): add "Milk" and "Bread" and tick Milk. Stop the app with `q` in the terminal, press **Run** again (or `flutter run`). Both items are back, and Milk is still ticked. If you instead press `R` (hot restart) the data also stays, because it is on the phone, not in the running program.
+Expected behaviour: add "Milk" and "Bread" and tick Milk. Stop the app with `q` in the terminal, then run `flutter run` again. Both items are back, and Milk is still ticked. If you instead press `R` (hot restart) the data also stays, because it is on the phone, not in the running program.
 
 To start from empty again, open the app's info on the phone (long press the icon, **App info > Storage > Clear storage**) or uninstall it.
 
@@ -487,7 +495,25 @@ To start from empty again, open the app's info on the phone (long press the icon
 Common misconception: "Saving is automatic." Nothing is saved until your code writes it; you chose to write after every change.
 
 ## Try it
-Make a project `try10` as in lesson 05 (this lesson's `pubspec.yaml`, `name: try10`, and remove the `assets:` lines) and replace `lib/main.dart` with the starter, a visit counter.
+Make a project `try10` next to `shopping_list` for a visit counter:
+
+**File: `terminal (any folder, Windows PowerShell)`**
+```powershell
+Set-Location "$HOME\code101\flutter101"
+flutter create --platforms=android try10
+Set-Location try10
+Remove-Item -Recurse -Force test
+```
+
+**File: `terminal (any folder, macOS or Linux)`**
+```bash
+cd ~/code101/flutter101
+flutter create --platforms=android try10
+cd try10
+rm -rf test
+```
+
+Replace `pubspec.yaml` with the file from Step 1 but with `name: try10` on the first line and without the line `flutter_svg: 2.5.0` and without the three `assets:` lines (the `assets:` line and the three `- assets/icons/...` lines under it). Run `flutter pub get` in the `try10` folder, then replace `lib/main.dart` with the starter:
 
 **File: `exercise/starter/lib/main.dart`**
 ```dart

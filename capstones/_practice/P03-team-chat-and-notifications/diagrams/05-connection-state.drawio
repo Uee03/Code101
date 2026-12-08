@@ -1,0 +1,85 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="p03-connection-state" name="05 Connection state">
+    <mxGraphModel dx="1000" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1000" pageHeight="560" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="s_out" value="SignedOut" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="s_ticket" value="GettingTicket&lt;br&gt;POST /live/tickets" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="260" y="40" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="s_conn" value="Connecting&lt;br&gt;GET /live handshake" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="480" y="40" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="s_resume" value="Resuming&lt;br&gt;subscribe with after_seq" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="700" y="40" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="s_refresh" value="RefreshingToken&lt;br&gt;silent renew" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="40" y="220" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="s_backoff" value="Backoff&lt;br&gt;wait by cause (section 11.6)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1">
+          <mxGeometry x="320" y="220" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="s_stopped" value="Stopped&lt;br&gt;status Offline, no retries" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="700" y="400" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="s_live" value="Live&lt;br&gt;all channels subscribed" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="700" y="220" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="        legend" value="Legend: blue = connecting steps; green = steady state; red = waiting; yellow = identity step; grey = no connection attempts. Each arrow label is the event that triggers the move." style="text;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+                  <mxGeometry x="40" y="400" width="560" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="e1" value="signed in" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="s_out" target="s_ticket" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" value="ticket 201" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="s_ticket" target="s_conn" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" value="hello frame" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="s_conn" target="s_resume" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e4" value="subscribed frames" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="s_resume" target="s_live" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e5" value="close 4001" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="s_live" target="s_refresh" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e6" value="new token" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="s_refresh" target="s_ticket" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e7" value="refresh fails" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="s_refresh" target="s_out" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e8" value="connection lost" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="s_live" target="s_backoff" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e9" value="wait over" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="s_backoff" target="s_ticket" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e10" value="429 or error" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="s_ticket" target="s_backoff" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e12" value="ticket 401" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="s_ticket" target="s_refresh" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e11" value="handshake refused" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="s_conn" target="s_backoff" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e13" value="connection lost" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="s_resume" target="s_backoff" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e14" value="Disconnect clicked" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="s_live" target="s_stopped" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e15" value="Connect clicked" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="s_stopped" target="s_ticket" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e16" value="third 4006 close" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="s_backoff" target="s_stopped" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

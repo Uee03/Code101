@@ -8,14 +8,13 @@ title: "OIDC login with PKCE and protected routes"
 time: 90 min
 prerequisites: [react.201.2.05]
 versions: { node: "26.13.1", npm: "11.20.0", react: "19.3.1", vite: "8.3.8", typescript: "5.9.3", react-router: "8.5.2", react-oidc-context: "3.3.1", oidc-client-ts: "3.5.0", tanstack-query: "5.108.3" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Node 26.13.1 (run by the maintainer)
 source: source/react/201-hero-to-super-hero/phase-2-http-and-auth/06-oidc-login-and-protected-routes/
 assets: []
 ---
 
 # 06. OIDC login with PKCE and protected routes
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 - explain the authorization code flow with PKCE and why a browser app is a **public client**;
@@ -34,13 +33,13 @@ Signing in is the part where a mistake costs the most. A token in the wrong plac
 Project `auth-lab`: a Login page, a Callback page, a `RequireAuth` guard, a typed client that sends `Authorization: Bearer ...` to the API only, a Home page that shows `getMe` (name, roles, scopes, teams) and a Sign out button.
 
 ## Before you start
-- Time: 90 minutes. New folder `code101/auth-lab`. Do the manual run only after the platform stack (Keycloak on **8180**) and one backend (**8000**) run; follow the capstone's [Start here](../../../../capstones/web-react/README.md).
+- Time: 90 minutes. Prerequisite: [lesson 05](05-error-handling.md). Tools: Node 26.13.1 and npm 11.20.0 (`node --version` prints `v26.13.1`, `npm --version` prints `11.20.0`; install steps in the table of [lesson 01](../phase-1-hooks-and-state/01-hooks-in-depth.md)), VS Code and a browser.
+- Folder: `code101/auth-lab` (you make it in Step 3).
+- For the **manual sign-in run** you also need Docker Desktop and the platform backend (Keycloak on **8180**, API on **8000**): install and start them with [lesson 04, Step 7](04-typed-api-client.md#step-7-start-a-backend-optional). You can type and build the project without them.
 - Local fixture accounts (fake, local only): `alice` / `alice-local-fake` (admin), `bob` / `bob-local-fake`, `carol` / `carol-local-fake`.
 - Use `http://localhost:5173` in the browser, never `127.0.0.1`: the issuer URL and the registered redirect addresses must match exactly.
-- Unchanged: `contract/openapi.yaml`, `vite.config.ts`, the three `tsconfig` files, `.gitignore`, `src/api/types.ts`, `src/api/problem.ts`, `src/api/unwrap.ts`, `src/api/describe.ts`, `src/shared/ProblemPanel.tsx` and `src/shared/AppErrorBoundary.tsx` (from [lesson 05](05-error-handling.md)).
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
-  course repository https://github.com/Uee03/Code101 under `source/react/201-hero-to-super-hero/phase-2-http-and-auth/06-oidc-login-and-protected-routes/` (on that page choose **Code, Download ZIP**, or run
-  `git clone https://github.com/Uee03/Code101.git`).
+- Unchanged from lesson 05, copied in Step 3: `contract/openapi.yaml`, `vite.config.ts`, the three `tsconfig` files, `.gitignore`, `src/api/types.ts`, `src/api/problem.ts`, `src/api/unwrap.ts`, `src/api/describe.ts`, `src/shared/ProblemPanel.tsx` and `src/shared/AppErrorBoundary.tsx`.
+- Source pack (optional): `source/react/201-hero-to-super-hero/phase-2-http-and-auth/06-oidc-login-and-protected-routes/` in https://github.com/Uee03/Code101 holds the finished code, the starter and the solution (**Code > Download ZIP**, or `git clone https://github.com/Uee03/Code101.git`). You can follow without it: every file is shown in full.
 
 ## Steps
 
@@ -73,7 +72,28 @@ sequenceDiagram
 
 The transient PKCE data (verifier, state) must survive the redirect to Keycloak, so it uses `sessionStorage`; the **user store** (the tokens) uses memory. After a reload the memory is empty; the app remembers only a non-secret flag `ts.hint` in `localStorage` and then asks Keycloak for a code with `prompt: 'none'`, which succeeds without typing when the Keycloak session (30 minutes idle) is still alive.
 
-### Step 3. package.json, index.html, .env.example
+### Step 3. The folder, the unchanged files, package.json, index.html, .env.example
+1. **Make the folder and copy the unchanged files from `error-lab`.** In any terminal:
+
+   **Windows PowerShell**
+   ```powershell
+   Set-Location "$HOME\code101"
+   New-Item -ItemType Directory -Force "auth-lab\contract", "auth-lab\src\api", "auth-lab\src\auth", "auth-lab\src\hooks", "auth-lab\src\pages", "auth-lab\src\shared" | Out-Null
+   foreach ($name in 'vite.config.ts', 'tsconfig.json', 'tsconfig.app.json', 'tsconfig.node.json', '.gitignore', 'contract\openapi.yaml') { Copy-Item "error-lab\$name" "auth-lab\$name" }
+   foreach ($name in 'api\types.ts', 'api\problem.ts', 'api\unwrap.ts', 'api\describe.ts', 'shared\ProblemPanel.tsx', 'shared\AppErrorBoundary.tsx') { Copy-Item "error-lab\src\$name" "auth-lab\src\$name" }
+   Set-Location auth-lab
+   ```
+   **macOS and Linux**
+   ```bash
+   cd "$HOME/code101"
+   mkdir -p auth-lab/contract auth-lab/src/api auth-lab/src/auth auth-lab/src/hooks auth-lab/src/pages auth-lab/src/shared
+   for name in vite.config.ts tsconfig.json tsconfig.app.json tsconfig.node.json .gitignore contract/openapi.yaml; do cp "error-lab/$name" "auth-lab/$name"; done
+   for name in api/types.ts api/problem.ts api/unwrap.ts api/describe.ts shared/ProblemPanel.tsx shared/AppErrorBoundary.tsx; do cp "error-lab/src/$name" "auth-lab/src/$name"; done
+   cd auth-lab
+   ```
+   Check: `Get-ChildItem src\api, src\shared` (macOS and Linux: `ls src/api src/shared`) lists the six copied files. If you did not build `error-lab`, create them from lesson 05 (the contract: lesson 04, Step 3).
+2. **Open `auth-lab` in VS Code** (**File > Open Folder**, then **Terminal > New Terminal**; the prompt ends in `auth-lab`) and create the files below.
+
 New packages: `react-router`, `react-oidc-context`, `oidc-client-ts`.
 
 **File: `package.json`**
@@ -134,7 +154,15 @@ VITE_API_BASE_URL=http://localhost:8000
 VITE_OIDC_AUTHORITY=http://localhost:8180/realms/tasksteams
 VITE_OIDC_CLIENT_ID=tasks-web
 ```
-Copy it to `.env` only if you must change a value (`.env` is git-ignored); the code has the same defaults. None of these is secret: the client is public. Run `npm install` and `npm run api:gen`.
+What each key is (none is secret: the client is public, and `VITE_` values are copied into the browser bundle):
+
+| Key | Meaning | Change it? |
+|---|---|---|
+| `VITE_API_BASE_URL` | Address of the backend API | Only if your backend is not on port 8000 |
+| `VITE_OIDC_AUTHORITY` | The Keycloak realm URL; must equal the token issuer character for character | No, for the labs |
+| `VITE_OIDC_CLIENT_ID` | The public client `tasks-web` of the realm | No |
+
+You do **not** need a `.env` file: `src/config.ts` has the same defaults. Create one only when you must change a value: `Copy-Item .env.example .env` (macOS and Linux: `cp .env.example .env`), edit `.env`, then restart `npm run dev` (Vite reads it at start). `.env` is git-ignored; never commit it. In the terminal (prompt ends in `auth-lab`) run `npm install`, then `npm run api:gen`. Expected result: a summary line such as `added 95 packages` (the number differs); `node_modules`, `package-lock.json` and `src/api/schema.d.ts` appear.
 
 ### Step 4. Configuration and the safe return path
 **File: `src/config.ts`**
@@ -650,11 +678,13 @@ button {
 ```
 
 ## Run it
-**Folder: `auth-lab`**
+**Folder: `auth-lab`** (the VS Code terminal)
 ```powershell
 npm run dev
 ```
-Manual run (needs Keycloak and a backend); expected, in order. This is a description of the code's behaviour, not a recording:
+Expected: a Vite banner with `Local:   http://localhost:5173/`. If it prints `Error: Port 5173 is already in use`, stop the older lab with **Ctrl+C** in its terminal.
+
+Manual run (needs Keycloak and a backend). First check that both answer. Windows PowerShell: `(Invoke-WebRequest http://localhost:8180/realms/tasksteams/.well-known/openid-configuration -UseBasicParsing).StatusCode` and `(Invoke-WebRequest http://localhost:8000/health -UseBasicParsing).StatusCode`; macOS and Linux: `curl -s -o /dev/null -w "%{http_code}\n" http://localhost:8180/realms/tasksteams/.well-known/openid-configuration` and the same with `http://localhost:8000/health`. Expected: `200` twice. If a command fails, start the backend with [lesson 04, Step 7](04-typed-api-client.md#step-7-start-a-backend-optional). Then do this; expected, in order. This is a description of the code's behaviour, not a recording:
 1. Open `http://localhost:5173/`. You are not signed in, so `RequireAuth` redirects to `/login?returnUrl=%2F`, which shows the Login page with a **Sign in** button.
 2. Click **Sign in**. The browser leaves for `http://localhost:8180/realms/tasksteams/...`. In DevTools, Network, the authorize request contains `code_challenge=...&code_challenge_method=S256` and `client_id=tasks-web`.
 3. Type `alice` and `alice-local-fake`. Keycloak redirects to `http://localhost:5173/auth/callback?code=...&state=...`; after a moment the address becomes `/` (the `code` and `state` are gone from the bar and from history) and the Home page shows "Hello, ..." with roles including `admin`.
@@ -662,6 +692,7 @@ Manual run (needs Keycloak and a backend); expected, in order. This is a descrip
 5. Reload the page. Expected: a brief "Signing you in", then Home again, without typing (the quiet sign-in found the Keycloak session).
 6. Click **Sign out**. Expected: Keycloak's session ends, you land on `/login`; opening `/` now redirects to `/login` again.
 7. Sign in as `bob`. Expected: Home shows bob's roles and teams only.
+8. Stop the server with **Ctrl+C**. Leave the backend running for lesson 10, or remove it with the `down -v --remove-orphans` command of lesson 04, Step 7, item 6.
 
 ## How it works
 - `AuthProvider` (from `react-oidc-context`) creates React state around the `UserManager` and, on a page that has `?code=...&state=...`, finishes the exchange automatically, then calls `onSigninCallback`. `useAuth()` exposes `isAuthenticated`, `isLoading`, `error`, `signinRedirect`.
@@ -682,8 +713,8 @@ Manual run (needs Keycloak and a backend); expected, in order. This is a descrip
 **Common misconception:** "a JWT in the browser is safe because it is signed." Signing protects it from being *changed*, not from being *read or stolen*. Treat access tokens as passwords with a short life.
 
 ## Try it
-Starter: `exercise/starter/src/pages/Home.tsx` (one TODO).
-1. **Guided.** Show the line "You can open the audit log." only for users whose `roles` include `admin` (alice yes, bob no). Expected: alice sees the line, bob does not.
+Starter: the `src/pages/Home.tsx` you wrote in Step 9 is the starter (the pack's `exercise/starter/` holds the same file with a TODO comment).
+1. **Guided.** In `Home.tsx`, show the line "You can open the audit log." only for users whose `roles` include `admin`: insert `{me.data.roles.includes('admin') && <p>You can open the audit log.</p>}` after the `Scopes:` paragraph (the solution below shows the full file). Expected: alice sees the line, bob does not.
 2. **Change.** Explain in one sentence why hiding that line is not a security control, and what protects the audit log in reality.
 3. **Stretch (optional).** Write down what would break if `automaticSilentRenew` were `true` **and** the 401 handler also called `renew()` without the single-flight gate.
 

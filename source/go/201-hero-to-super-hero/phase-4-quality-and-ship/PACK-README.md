@@ -18,7 +18,7 @@ Source pack for lesson 10 of **Go 201 (Hero to Super Hero)**. Every file is also
 ## How to run
 
 1. Install Go 1.22.0 or newer, `curl` (in Windows PowerShell type `curl.exe`) and, for the container steps, Docker with Compose v2 (engine running).
-2. Unzip the pack and open a terminal in `10-testing-and-notes-api/code`. There are no dependencies and no `go.sum`.
+2. Unzip `packs/go.zip` (this pack is the folder `go/201-hero-to-super-hero/phase-4-quality-and-ship/` inside it, or the same folder in the repository) and open a terminal in `10-testing-and-notes-api/code`. There are no dependencies and no `go.sum`.
 3. On the host:
    ```text
    go vet ./...
@@ -28,7 +28,7 @@ Source pack for lesson 10 of **Go 201 (Hero to Super Hero)**. Every file is also
 4. In a container (port 8080 free):
    ```text
    docker compose up -d --build --wait
-   docker compose down --rmi local
+   docker compose down -v --remove-orphans --rmi local
    ```
 5. For the exercise, copy `exercise/starter` to a folder named `try10`, open it and run `go test ./...`.
 
@@ -38,4 +38,4 @@ Go 1.22.0 or newer; Docker with Compose v2 for the container part. The first ima
 
 ## Status
 
-Written by reading the code and the official documentation; **not yet run**. The lesson says so at the top. This is the last pack of level 201; the capstone [`capstones/backend-go`](https://github.com/Uee03/Code101/tree/main/capstones/backend-go) shows the full production version.
+The code in this pack was run on Windows 11 with Go 1.27.4 (2026-12-06; the date is in the lesson's front matter). This is the last pack of level 201; the capstone [`capstones/backend-go`](https://github.com/Uee03/Code101/tree/main/capstones/backend-go) shows the full production version.

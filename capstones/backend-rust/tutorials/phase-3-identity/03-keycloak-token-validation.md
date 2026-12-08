@@ -22,8 +22,10 @@ At passport control the officer does not just read the name on the passport; the
 `src/jwks.rs`, an `Authenticator` that validates Keycloak access tokens with the `jsonwebtoken` crate and a cached JWKS (the issuer's public keys), and the one-line change in `AuthUser` that uses it. Afterwards the forged token of chapter 02 gets a 401, bob (a member) is refused on admin routes even though his token carries the admin *scope*, and the conformance script still passes **17 of 18** checks (the `RateLimit-*` headers are chapter 05).
 
 ## Before you start
-- Chapter 02 done (or its pack unzipped). This chapter's pack is `backend-rust-phase-3-identity.zip`, folder `03-keycloak-token-validation/code`, the whole project at the end of the chapter.
-- Docker running, host ports 5432, 8000 and 8180 free.
+- Chapter 02 done (or its pack unzipped). This chapter's pack is `backend-rust/phase-3-identity/` in `packs/backend-rust.zip`, folder `03-keycloak-token-validation/code`, the whole project at the end of the chapter. If you work from the pack, copy `.env.example` to `.env` in that folder first (**Windows PowerShell** `Copy-Item .env.example .env`, macOS and Linux `cp .env.example .env`).
+- Tools: Rust 1.100.0 or newer, Docker, Python 3.10 or newer (README, ["What to install"](../../README.md#what-to-install)). Check: `cargo --version`, `docker info` (prints a `Server:` section).
+- Host ports 5432, 8000 and 8180 are free; no other backend or `cargo run` is running.
+- Work in the folder `tasks-api` (or the pack folder). Every command below runs there unless it says otherwise. macOS and Linux: type `python3` where the text says `python`.
 - Unchanged from chapters 01 and 02, so not repeated here: `src/app.rs`, `error.rs`, `extract.rs`, `http.rs`, `models.rs`, `validation.rs`, everything in `src/handlers/` and `src/store/`, `docker-compose.yml`, `.gitignore`, `rustfmt.toml`, `db/`, `keycloak/` and `scripts/`.
 
 The platform realm `tasksteams` (Keycloak 26.8.2) signs access tokens with **RS256**: an RSA private key that only Keycloak holds. Everybody can fetch the matching public keys from a URL (the *JWKS*, JSON Web Key Set) and check a signature, but nobody can make one.
@@ -132,7 +134,7 @@ TOKEN_AUDIENCE=tasks-api
 JWKS_URL=http://127.0.0.1:8180/realms/tasksteams/protocol/openid-connect/certs
 RUST_LOG=info
 ```
-`TOKEN_ISSUER` must equal the `iss` claim **character for character**, so it says `localhost`. `JWKS_URL` is where the program downloads keys; on your machine `127.0.0.1` works too. Keep these two apart: in Docker (chapter 04) they differ. Copy the file again (`Copy-Item .env.example .env -Force` or `cp .env.example .env`).
+`TOKEN_ISSUER` must equal the `iss` claim **character for character**, so it says `localhost`. `JWKS_URL` is where the program downloads keys; on your machine `127.0.0.1` works too. Keep these two apart: in Docker (chapter 04) they differ. Replace the content of `.env.example` with the block above, then copy it over your `.env` (**Windows PowerShell** `Copy-Item .env.example .env -Force`; macOS and Linux `cp .env.example .env`).
 
 **File: `src/config.rs`**
 ```rust
@@ -534,7 +536,13 @@ $bob = python scripts/api.py --as bob --token
 $tampered = python -c "import base64,json,sys;t=sys.argv[1].split('.');p=json.loads(base64.urlsafe_b64decode(t[1]+'==='));p['realm_access']['roles']=['admin'];t[1]=base64.urlsafe_b64encode(json.dumps(p).encode()).rstrip(b'=').decode();print('.'.join(t))" $bob
 python scripts/api.py GET /v1/audit-log -H "Authorization: Bearer $tampered"
 ```
-The answer is the same 401. With `RUST_LOG=info,tasks_api=debug` the log of the server names the reason, which the client never sees:
+**Terminal 2, macOS or Linux**
+```text
+bob=$(python3 scripts/api.py --as bob --token)
+tampered=$(python3 -c "import base64,json,sys;t=sys.argv[1].split('.');p=json.loads(base64.urlsafe_b64decode(t[1]+'==='));p['realm_access']['roles']=['admin'];t[1]=base64.urlsafe_b64encode(json.dumps(p).encode()).rstrip(b'=').decode();print('.'.join(t))" "$bob")
+python3 scripts/api.py GET /v1/audit-log -H "Authorization: Bearer $tampered"
+```
+The answer is the same 401. To see the reason, stop `cargo run` (Ctrl+C in Terminal 1) and start it again with the debug level (Windows PowerShell: `$env:RUST_LOG = "info,tasks_api=debug"; cargo run`; macOS and Linux: `RUST_LOG=info,tasks_api=debug cargo run`), then repeat the call. The log of the server names the reason, which the client never sees (in PowerShell run `Remove-Item Env:RUST_LOG` afterwards):
 ```text
 {"timestamp":"2026-11-23T08:44:59.975293Z","level":"DEBUG","fields":{"message":"access token rejected","reason":"InvalidSignature"},"target":"tasks_api::jwks","span":{"method":"GET","path":"/v1/audit-log","request_id":"64e83c9b-0d36-443b-b19a-6f13e9b542f5","name":"request"},"spans":[{"method":"GET","path":"/v1/audit-log","request_id":"64e83c9b-0d36-443b-b19a-6f13e9b542f5","name":"request"}]}
 ```
@@ -596,9 +604,13 @@ x-request-id: 0afb843d-e3f3-442a-8c64-a5536a86353d
 Effective permission = scope **and** role. (In this realm the smoke client always receives all three scopes, so a scope refusal cannot be shown with a smoke token; the web and mobile clients get `tasks:admin` only when they ask for it, which is where the check matters.) **Non-members and members.** Alice creates a team led by carol; bob gets a 404 for it, but a 403 when he tries to change a team he belongs to:
 ```text
 python scripts/api.py --as alice POST /v1/teams name="Secret Team" leadUserId=ca401000-0000-4000-8000-000000000003
-python scripts/api.py --as bob GET /v1/teams/ID_FROM_THE_ANSWER
-python scripts/api.py --as bob PATCH /v1/teams/7ea00000-0000-4000-8000-000000000001 --if-match 1 description=hacked
 ```
+The answer is `HTTP 201` with a JSON body; copy the value of its `"id"` field (a UUID). Use it instead of `TEAM_ID` in the second command (running the first command twice gives 409, because team names are unique: use another name then). The third command changes the seeded Platform Team, of which bob is a plain member:
+```text
+python scripts/api.py --as bob GET /v1/teams/TEAM_ID
+python scripts/api.py --as bob --if-match 1 PATCH /v1/teams/7ea00000-0000-4000-8000-000000000001 description=hacked
+```
+Expected: `HTTP 404` for the first of the two, `HTTP 403` for the second:
 ```text
 HTTP 404
 content-type: application/problem+json
@@ -679,7 +691,7 @@ sequenceDiagram
 - **New terms:** **JWT** and **JWS** (a signed token), **JWKS** (the issuer's public keys), **kid** (key id), **audience**, **issuer**, **leeway**, **key rotation**, **scope** versus **role**.
 
 ## Try it
-Starter: `exercise/starter` (a tiny Cargo project, no dependencies). Two functions model the rules of this chapter: `audience_ok` (the `aud` claim is one string or a list) and `may_read_audit_log` (scope **and** role). Make `cargo run` print `true true false false true`, one per line.
+Starter: a tiny Cargo project without dependencies. Create it in your work folder (next to `tasks-api`) with `cargo new audience-check`, replace `src/main.rs` and `Cargo.toml` with the two files below (or copy the pack folder `backend-rust/phase-3-identity/03-keycloak-token-validation/exercise/starter`) and run `cargo run` inside it. Two functions model the rules of this chapter: `audience_ok` (the `aud` claim is one string or a list) and `may_read_audit_log` (scope **and** role). Make `cargo run` print `true`, `true`, `false`, `false`, `true`, one per line.
 
 **File: `exercise/starter/src/main.rs`**
 ```rust
@@ -707,7 +719,13 @@ fn main() {
     println!("{}", may_read_audit_log(&["tasks:read", "tasks:admin"], &["admin"]));
 }
 ```
-The starter folder also holds a `Cargo.toml` (`name = "audience-check"`, `edition = "2024"`).
+The `Cargo.toml` of the exercise (the solution folder has the same file):
+```toml
+[package]
+name = "audience-check"
+version = "0.1.0"
+edition = "2024"
+```
 
 <details><summary>Solution</summary>
 
@@ -764,7 +782,7 @@ true
 | `HTTP 401` for good tokens and, with `RUST_LOG=info,tasks_api=debug`, ``"message":"access token rejected","reason":"InvalidIssuer"`` | `TOKEN_ISSUER` is `http://127.0.0.1:8180/...` but the tokens say `http://localhost:8180/...`: the issuer is compared as text | Copy the `iss` value of a real token (step 1) into `TOKEN_ISSUER` |
 | `HTTP 401` for good tokens and ``"reason":"InvalidAudience"`` | `TOKEN_AUDIENCE` is not the `aud` of the token (here `other-api`) | Use `tasks-api`, or add the audience mapper to your Keycloak client |
 
-The three rows are real runs of this chapter's program with the setting changed (log lines shortened). To reproduce one, start the API with the variable set, for example in PowerShell `$env:TOKEN_AUDIENCE = "other-api"; cargo run`, and call `/v1/me` as alice. Two more failures to know, not shown here because they need waiting or a changed `Cargo.toml`: a token older than five minutes plus the 30 seconds of leeway is rejected as expired (ask for a new one), and `jsonwebtoken` 12 needs exactly one crypto feature (`rust_crypto` or `aws_lc_rs`) in `Cargo.toml`, otherwise decoding panics with a message that says so.
+The three rows are real runs of this chapter's program with the setting changed (log lines shortened). To reproduce one, stop `cargo run` (Ctrl+C), start the API with the variable set, and call `/v1/me` as alice. Windows PowerShell: `$env:TOKEN_AUDIENCE = "other-api"; cargo run` (afterwards `Remove-Item Env:TOKEN_AUDIENCE`); macOS and Linux: `TOKEN_AUDIENCE=other-api cargo run`; the log level for the reason lines is `RUST_LOG=info,tasks_api=debug` set the same way. Two more failures to know, not shown here because they need waiting or a changed `Cargo.toml`: a token older than five minutes plus the 30 seconds of leeway is rejected as expired (ask for a new one), and `jsonwebtoken` 12 needs exactly one crypto feature (`rust_crypto` or `aws_lc_rs`) in `Cargo.toml`, otherwise decoding panics with a message that says so.
 
 ## Best practice
 Validate every token on every request: pinned algorithm, issuer, audience, expiry and signature, from keys that you fetch from the issuer and cache with a refetch limit. Never decode a token without verifying it, never accept the algorithm from the token, and never log the token. Source: RFC 8725 JSON Web Token Best Current Practices https://www.rfc-editor.org/info/rfc8725

@@ -8,14 +8,13 @@ title: "Authentication middleware: JWT validation basics"
 time: 55 min
 prerequisites: [go.201.2.05, go.201.2.06]
 versions: { go: "1.22.0 or newer", "golang-jwt/jwt": "v5.3.1" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Go 1.27.4 (run by the maintainer)
 source: source/go/201-hero-to-super-hero/phase-3-data-and-security/09-auth-middleware-jwt/
 assets: []
 ---
 
 # 09. Authentication middleware: JWT validation basics
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -56,12 +55,16 @@ sequenceDiagram
 ```
 
 ## Before you start
-- Lessons 05 to 07 finished. Go 1.22.0 or newer and internet access for `go mod tidy`. See the [level 201 guide](../README.md#how-every-201-lesson-works).
-- `curl` (`curl.exe` in PowerShell) and two terminals.
-- Time: 55 minutes.
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
-  course repository https://github.com/Uee03/Code101 under `source/go/201-hero-to-super-hero/phase-3-data-and-security/09-auth-middleware-jwt/` (on that page choose **Code, Download ZIP**, or run
-  `git clone https://github.com/Uee03/Code101.git`).
+- Prerequisites: lessons 05 to 07 finished (phases 1 and 2). Time: 55 minutes.
+- Tools and libraries:
+
+| Tool | Version this lesson uses | Why | Install | Check, and expected output |
+|---|---|---|---|---|
+| Go | 1.22.0 or newer | builds and runs the program | [Go 101 lesson 01, Step 2](../../101-zero-to-hero/phase-1-foundations/01-hello-go.md#step-2-install-go-for-your-os) | `go version` prints a line such as `go version go1.27.4 windows/amd64` |
+| curl | any recent version | calls the server | [lesson 05, Before you start](../phase-2-http-and-json/05-net-http-server.md#before-you-start) (`curl.exe` in PowerShell) | `curl.exe --version` (Windows PowerShell) or `curl --version` prints a line starting `curl ` |
+| `github.com/golang-jwt/jwt/v5` | v5.3.1 | creates and verifies the tokens | downloaded by `go mod tidy` in Step 6 (internet access needed) | `go list -m github.com/golang-jwt/jwt/v5` prints `github.com/golang-jwt/jwt/v5 v5.3.1` after Step 6 |
+
+- Two terminals during "Run it". Folder: `$HOME/code101/go201/lesson09`, created in Step 1. Port `127.0.0.1:8080` must be free (lesson 05, "Common mistakes"). No Docker. Source pack (optional): [level 201 guide, "Get the optional source"](../README.md#get-the-optional-source).
 - The secret in this lesson is for local practice only. Real secrets come from a secret store and are never committed.
 
 ## What a JWT is
@@ -85,10 +88,20 @@ flowchart LR
 
 ## Steps
 
-### Step 1. Create the folder, the module and the package folder
-As in [lesson 01, Step 1](../phase-1-core-skills/01-interfaces-and-embedding.md#step-1-create-the-folder-and-the-module), with folder `lesson09`. Do not run `go mod init`; you write `go.mod` yourself so the library version is pinned. Inside `lesson09` create a folder `auth`.
+### Step 1. Create the folders and `go.mod`
+Same as [lesson 01, Step 1](../phase-1-core-skills/01-interfaces-and-embedding.md#step-1-create-the-folder-and-the-module) but **without `go mod init`**: you write `go.mod` yourself so the library version is pinned. Also create the `auth` folder.
 
-**File: `go.mod`** (create it in `lesson09`)
+PowerShell (Windows):
+```powershell
+New-Item -ItemType Directory -Force -Path "$HOME/code101/go201/lesson09/auth" | Out-Null
+Set-Location "$HOME/code101/go201/lesson09"
+```
+macOS and Linux:
+```bash
+mkdir -p "$HOME/code101/go201/lesson09/auth"
+cd "$HOME/code101/go201/lesson09"
+```
+Create `go.mod` in `lesson09` (not in `auth`):
 
 **File: `go.mod`**
 ```text
@@ -541,7 +554,11 @@ In `lesson09`:
 ```text
 go mod tidy
 ```
-This downloads the JWT library and creates `go.sum`.
+Expected output (typical; module names vary):
+```text
+go: downloading github.com/golang-jwt/jwt/v5 v5.3.1
+```
+This downloads the JWT library and creates `go.sum`. Check the pinned version with `go list -m github.com/golang-jwt/jwt/v5`, which prints `github.com/golang-jwt/jwt/v5 v5.3.1`.
 
 ### Step 7. Predict, then run
 Predict: the status of `/me` without a token; of `/admin` with a token that has no roles; of `/me` with a token whose last three characters were changed.
@@ -565,7 +582,18 @@ go run .
 ```text
 <date> <time> listening on http://127.0.0.1:8080
 ```
-In a **second terminal**, in `lesson09`, set `AUTH_SECRET` to the same value (an environment variable belongs to one terminal). PowerShell uses `curl.exe`; macOS and Linux use `curl`.
+In a **second terminal**, open the folder and set `AUTH_SECRET` to the same value (an environment variable belongs to one terminal; `go run . mint` needs it too). PowerShell uses `curl.exe`; macOS and Linux use `curl`.
+
+PowerShell (Windows):
+```powershell
+Set-Location "$HOME/code101/go201/lesson09"
+$env:AUTH_SECRET = "local-development-secret-do-not-use-in-production"
+```
+macOS and Linux:
+```bash
+cd "$HOME/code101/go201/lesson09"
+export AUTH_SECRET="local-development-secret-do-not-use-in-production"
+```
 
 An open route and a protected one without a token:
 ```text
@@ -676,7 +704,19 @@ Stop the server with **Ctrl+C**.
 | Sessions | Server-side session | JWT, when you have one web app and one server | A plain session cookie is simpler and revocable; JWTs shine across services |
 
 ## Try it
-Add to your lesson folder instead of starting a new program. Copy the `lesson09` folder to a new folder `try09` beside it (copy the folder and rename the copy). Add the two files from `exercise/starter/auth/` into `try09/auth/`. They add two more role middlewares; the test file already describes the behaviour.
+Add to your lesson folder instead of starting a new program. Copy the `lesson09` folder (including `go.sum`) to a new folder `try09` beside it, not inside it.
+
+PowerShell (Windows):
+```powershell
+Copy-Item -Recurse -Force "$HOME/code101/go201/lesson09" "$HOME/code101/go201/try09"
+Set-Location "$HOME/code101/go201/try09"
+```
+macOS and Linux:
+```bash
+cp -R "$HOME/code101/go201/lesson09" "$HOME/code101/go201/try09"
+cd "$HOME/code101/go201/try09"
+```
+Create the two starter files below in `try09/auth/` (next to `token.go`); from the source download, copy `exercise/starter/auth/*` there. They add two more role middlewares; the test file already describes the behaviour.
 
 1. **Guided.** Implement `RequireAnyRole(roles ...string)`: allow the request when the caller has at least one of the roles. Without claims in the context answer 401; with claims but no matching role, 403.
 2. **Change.** Implement `RequireSelfOrRole(role string)`: allow when the token's subject equals the route's `{id}` path value, or when the caller has the role.
@@ -794,7 +834,7 @@ func TestRequireSelfOrRole(t *testing.T) {
 }
 ```
 
-Run in `try09`, with `go mod tidy` first if you did not copy `go.sum`:
+Run in `try09` (the copy brought `go.sum` with it; if `go test` says `missing go.sum entry`, run `go mod tidy` first):
 ```text
 go test ./...
 ```

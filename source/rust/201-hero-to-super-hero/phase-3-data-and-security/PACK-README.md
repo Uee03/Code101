@@ -3,7 +3,7 @@
 **Written (not run).** Lesson code, feature tests, HTTP paths, SQL and container behavior have not been executed. Expected results are reasoned draft targets, not captures. Static checking checks only text/source/output parity and JSON parsing.
 
 ## Prerequisites and extraction
-Finish Rust 101 and earlier Rust 201 phases. Use Rust/Cargo 1.100.0, edition 2024, and your Rust 101 editor. Windows: right-click the ZIP, Extract All. macOS: double-click. Linux: use the file manager Extract action. Open this phase folder after extraction. Every lesson has code, exercise/starter, exercise/solution and verify.json. Each package stands alone: no root Cargo workspace or earlier phase files are needed.
+Finish Rust 101 and earlier Rust 201 phases. Use Rust/Cargo 1.100.0, edition 2024, and your Rust 101 editor. Windows: right-click `packs/rust.zip`, Extract All. macOS: double-click. Linux: use the file manager Extract action. This pack is the folder `rust/201-hero-to-super-hero/phase-3-data-and-security/` inside it (or the same folder in the repository); open it after extraction. Every lesson has code, exercise/starter, exercise/solution and verify.json. Each package stands alone: no root Cargo workspace or earlier phase files are needed.
 
 Source downloads are optional: the matching lessons show every source, manifest, starter, solution and configuration in full. Read them under `tutorials/rust/201-hero-to-super-hero/phase-3-data-and-security/` in https://github.com/Uee03/Code101 (Code, Download ZIP, or git clone). The Rust backend capstone at https://github.com/Uee03/Code101/tree/main/capstones/backend-rust owns full data/Keycloak/deployment integration.
 

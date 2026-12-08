@@ -8,14 +8,13 @@ title: "Project: Pocket Notes"
 time: 120 min
 prerequisites: [cpp-201-03, cpp-201-05, cpp-201-06, cpp-201-07, cpp-201-08, cpp-201-09, cpp-201-10]
 versions: { cmake: "3.28 or newer", cxx: "C++20", vcpkg-baseline: "9eec002df1cd109f8f104cd966a763daf9751489 (release 2026.10.16)", imgui: "1.92.9 (at the baseline)", sdl3: "3.4.18 (at the baseline)", sqlite3: "3.53.4 (at the baseline)", catch2: "3.16.0 (at the baseline)" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, MSVC 19.52, CMake 4.3.1
 source: source/cpp/201-hero-to-super-hero/phase-3-desktop-and-data/11-project-pocket-notes/
 assets: []
 ---
 
 # 11. Project: Pocket Notes
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -38,31 +37,17 @@ A building needs foundations, walls and a roof, and each can be inspected on its
 ## What you will build
 **Pocket Notes**: a desktop app that keeps notes in a SQLite file in your user folder. You add notes (title and body), pin and delete them, and search them live. A library `notes_core` (store, validation, filter) is covered by 14 Catch2 test cases (18 after the exercise); the executable `pocket_notes` is the window. Two sittings: the **break is after Step 5**, when the core and its tests are written (nothing is built yet, because CMake needs every source file of every target).
 
-```mermaid
-flowchart TD
-    subgraph UI["pocket_notes (executable)"]
-        MAIN["main.cpp: open the store, start the app"]
-        APP["NotesApp: frame loop and widgets"]
-        PLAT["platform::SdlRuntime, Window, ImGuiLayer"]
-    end
-    subgraph CORE["notes_core (static library, tested)"]
-        FILTER["NoteFilter: containsIgnoreCase, visibleNotes"]
-        STORE["NoteStore: add, addAll, list, setPinned, remove"]
-        VAL["Validation: validateNote"]
-        SQL["Database, Statement, Transaction"]
-    end
-    FILE[("notes.db in the user folder")]
-    MAIN --> APP --> PLAT
-    APP --> FILTER
-    APP --> STORE
-    STORE --> VAL
-    STORE --> SQL --> FILE
-    TESTS["notes_tests (Catch2)"] --> CORE
-```
-The arrows are the rule: the app may use the core; the core never includes anything from the app.
+**Diagram 1: the layers of Pocket Notes.** Open [201-11-pocket-notes-layers.drawio](../../diagrams/201-11-pocket-notes-layers.drawio) (VS Code extension "Draw.io Integration", id `hediet.vscode-drawio`, or drag the file onto https://app.diagrams.net).
+
+How to read it:
+- The two large containers are the two CMake targets: `pocket_notes` (blue, the executable: `main.cpp`, `NotesApp`, the `platform` classes of `Platform.hpp`) and `notes_core` (green, the static library: `NoteFilter`, `Validation`, `NoteStore`, and the SQLite wrappers `Database`, `Statement`, `Transaction`). Grey boxes are outside the program: the database file `notes.db` and the test program `notes_tests`.
+- An arrow means "may use": `main` starts `NotesApp`; `NotesApp` draws with `platform`, filters with `NoteFilter` and reads and writes through `NoteStore`; `NoteStore` validates and uses the SQLite wrappers, which read and write the file; `notes_tests` links the whole core.
+- The rule: the executable may use the core; the core never includes anything from the executable.
 
 ## Before you start
-- Recommended: lessons 01 to 10 (this project uses almost everything). vcpkg and a compiler as in lessons 07 and 10; on Linux the X11/Wayland development packages for SDL3 (lesson 10).
+- Recommended: lessons 01 to 10 (this project uses almost everything).
+- Tools: nothing new. You need what lessons 07, 08 and 10 installed: compiler, CMake 3.28 or newer, Git, vcpkg, (Linux, macOS) Ninja, on Linux the SDL3 development packages, and for Part C the sanitizer setup (Linux, macOS or WSL). Quick check in a new terminal: `cmake --version`, `git --version`, and `echo $env:VCPKG_ROOT` (Windows PowerShell) or `echo "$VCPKG_ROOT"` (macOS/Linux) must print your vcpkg folder; if something fails, see [lesson 07, Step 1](../phase-2-tools-and-quality/07-vcpkg-and-cmake-presets.md#step-1-check-your-tools-then-install-vcpkg-once), [lesson 08](../phase-2-tools-and-quality/08-unit-tests-and-sanitizers.md#before-you-start) and [lesson 10](10-desktop-window-imgui.md#before-you-start).
+- Libraries built by vcpkg during the first configure (nothing to install by hand): SDL3 3.4.18, Dear ImGui 1.92.9, SQLite 3.53.4, `tl-expected` 1.3.1 and Catch2 3.16.0. Look for these names in the configure output.
 - Time: 120 minutes in **two sittings**, break after Step 5. The first configure builds SDL3, Dear ImGui, SQLite and Catch2: 10 to 30 minutes, so start it early.
 - Versions: baseline `9eec002df1cd109f8f104cd966a763daf9751489` (vcpkg release 2026.10.16, same as the capstone and lessons 07 to 10). Read from the baseline commit's port files: imgui 1.92.9, sdl3 3.4.18, sqlite3 3.53.4, catch2 3.16.0; vcpkg prints the versions it really installs.
 - Source pack (optional): every new or changed file is shown in full in this lesson. Seven files are copied unchanged from earlier lessons (Step 1 lists them), and the pack contains all of them. The finished code, the exercise starter and the solution are in the
@@ -76,14 +61,22 @@ The arrows are the rule: the app may use the core; the core never includes anyth
 ```powershell
 New-Item -ItemType Directory -Force -Path "$HOME/code101/cpp201/lesson11/src/app", "$HOME/code101/cpp201/lesson11/src/core", "$HOME/code101/cpp201/lesson11/src/db", "$HOME/code101/cpp201/lesson11/src/notes", "$HOME/code101/cpp201/lesson11/tests" | Out-Null
 Set-Location "$HOME/code101/cpp201/lesson11"
+Copy-Item "$HOME/code101/cpp201/lesson09/src/core/Result.hpp" src/core/
+Copy-Item "$HOME/code101/cpp201/lesson09/src/db/Sqlite.hpp", "$HOME/code101/cpp201/lesson09/src/db/Sqlite.cpp" src/db/
+Copy-Item "$HOME/code101/cpp201/lesson09/src/notes/Validation.hpp", "$HOME/code101/cpp201/lesson09/src/notes/NoteStore.hpp", "$HOME/code101/cpp201/lesson09/src/notes/NoteStore.cpp" src/notes/
+Copy-Item "$HOME/code101/cpp201/lesson10/src/app/Platform.hpp" src/app/
 ```
 
 **File: terminal (not a saved file), macOS/Linux**
 ```bash
 mkdir -p "$HOME/code101/cpp201/lesson11"/{src/app,src/core,src/db,src/notes,tests}
 cd "$HOME/code101/cpp201/lesson11"
+cp "$HOME/code101/cpp201/lesson09/src/core/Result.hpp" src/core/
+cp "$HOME/code101/cpp201/lesson09/src/db/Sqlite.hpp" "$HOME/code101/cpp201/lesson09/src/db/Sqlite.cpp" src/db/
+cp "$HOME/code101/cpp201/lesson09/src/notes/Validation.hpp" "$HOME/code101/cpp201/lesson09/src/notes/NoteStore.hpp" "$HOME/code101/cpp201/lesson09/src/notes/NoteStore.cpp" src/notes/
+cp "$HOME/code101/cpp201/lesson10/src/app/Platform.hpp" src/app/
 ```
-Open only `lesson11` in VS Code. Copy these files **unchanged** from your earlier lessons (they are genuinely identical; the lessons show them line by line):
+What you see: no output. Check with `Get-ChildItem -Recurse src` (PowerShell) or `find src -type f` (macOS/Linux): seven files in `src`. Open only `lesson11` in VS Code (**File > Open Folder**, choose `lesson11`, then **Terminal > New Terminal**). Create every other file below in that folder (hover over a folder name in the Explorer and choose **New File**), paste its text and save it. The seven files are these (they are genuinely identical; the lessons show them line by line):
 
 | Copy this file | From |
 |---|---|
@@ -93,7 +86,7 @@ Open only `lesson11` in VS Code. Copy these files **unchanged** from your earlie
 | `src/notes/NoteStore.hpp` and `src/notes/NoteStore.cpp` | lesson 09, Step 6 |
 | `src/app/Platform.hpp` | [lesson 10, Step 3](10-desktop-window-imgui.md) |
 
-If you are reading without having done those lessons, open them and type the files from there first; nothing else in this project works without them.
+If you did not keep the folders `lesson09` and `lesson10`, open those lessons and type the files from there first; nothing else in this project works without them.
 
 ### Step 2. The manifest, the build recipe, the presets and `.gitignore`
 **File: `vcpkg.json`**
@@ -711,7 +704,7 @@ int main(int argc, char** argv) {
 ## Run it
 
 ### Part A. The whole build and the tests
-Windows PowerShell shown (Linux `linux`, macOS `macos`):
+Windows PowerShell shown (Linux `linux`, macOS `macos`), in `lesson11`:
 
 **File: terminal (not a saved file)**
 ```text
@@ -719,7 +712,7 @@ cmake --preset windows
 cmake --build --preset windows-debug
 ctest --preset windows
 ```
-Expected `ctest` tail (typical, derived from the code: 4 + 7 + 3 test cases):
+What you see: the configure output lists `sdl3`, `imgui`, `sqlite3`, `tl-expected` and `catch2` and ends with `-- Generating done`; the build ends without a line containing `error`. Expected `ctest` tail (typical; 4 + 7 + 3 test cases):
 
 **File: terminal output (typical, not exact)**
 ```text
@@ -732,16 +725,28 @@ Expected `ctest` tail (typical, derived from the code: 4 + 7 + 3 test cases):
 ```text
 .\build\windows\out\pocket_notes.exe --memory
 ```
-(Linux `./build/linux/out/pocket_notes --memory`; macOS `./build/macos/out/pocket_notes --memory`.) Without `--memory` the notes are saved in the user folder given by `SDL_GetPrefPath`, in the file `notes.db`. What the code should do (described from reading it, not seen on a screen): a window "Pocket Notes" with a **Title** field, a multi-line **Body** field and an **Add note** button; below it a **Search** field; then "0 of 0 notes shown". Adding a note with title `Shopping` and body `milk` shows "Note added." and one entry: a **Pinned** checkbox, the title, a **Delete** button, and the body wrapped below. Clicking **Add note** with an empty title shows "title must not be empty". Typing `mil` into **Search** keeps the entry (it matches the body, ignoring case); typing `zzz` shows "0 of 1 notes shown". Ticking **Pinned** moves the note to the top; **Delete** removes it.
+(Linux `./build/linux/out/pocket_notes --memory`; macOS `./build/macos/out/pocket_notes --memory`.) Without `--memory` the notes are saved in the user folder given by `SDL_GetPrefPath`, in the file `notes.db`. What you should see: a window "Pocket Notes" with a **Title** field, a multi-line **Body** field and an **Add note** button; below it a **Search** field; then "0 of 0 notes shown". Adding a note with title `Shopping` and body `milk` shows "Note added." and one entry: a **Pinned** checkbox, the title, a **Delete** button, and the body wrapped below. Clicking **Add note** with an empty title shows "title must not be empty". Typing `mil` into **Search** keeps the entry (it matches the body, ignoring case); typing `zzz` shows "0 of 1 notes shown". Ticking **Pinned** moves the note to the top; **Delete** removes it.
 
 ### Part C. The sanitizers (Linux, macOS, or WSL on Windows)
+On Windows, use the Ubuntu of [lesson 08, Part B](../phase-2-tools-and-quality/08-unit-tests-and-sanitizers.md#part-b-the-sanitizers-linux-macos-or-wsl-on-windows) (WSL, build tools and vcpkg installed there). SDL3 needs the Linux packages of lesson 10 in Ubuntu too, because the whole project is configured: `sudo apt install libx11-dev libxft-dev libxext-dev libwayland-dev libxkbcommon-dev libegl1-mesa-dev libibus-1.0-dev`. Copy this project into Ubuntu and go into it:
+
+**File: terminal (Ubuntu, not a saved file)**
+```bash
+WINHOME="$(wslpath "$(powershell.exe -NoProfile -Command 'Write-Output $HOME' | tr -d '\r')")"
+mkdir -p ~/lesson11
+cp -r "$WINHOME/code101/cpp201/lesson11/." ~/lesson11/
+rm -rf ~/lesson11/build ~/lesson11/vcpkg_installed
+cd ~/lesson11
+```
+Then run the commands below (macOS: replace `linux-asan` by `macos-asan`):
+
 **File: terminal (not a saved file)**
 ```text
 cmake --preset linux-asan
 cmake --build --preset linux-asan
 ctest --preset linux-asan
 ```
-The tests should pass with no sanitizer report. Running the app under the sanitizers works too; reports that point into system or graphics libraries are not yours, so look for stack frames inside `src/`.
+The tests should pass: the `ctest` tail reads `100% tests passed, 0 tests failed out of 14` with no sanitizer report. Running the app under the sanitizers works too (it needs a desktop session); reports that point into system or graphics libraries are not yours, so look for stack frames inside `src/`.
 
 ## How it works
 1. **Layers and the dependency rule.** `main` → `NotesApp` → `NoteStore` → `Database`. Each layer calls only downward. `notes_core` has no SDL or ImGui include; you can check this by reading its sources. That is why `notes_tests` builds and runs on a machine without a screen.
@@ -769,7 +774,25 @@ The tests should pass with no sanitizer report. Running the app under the saniti
 
 ## Try it
 
-**Rung 1, guided (test first).** The exercise is an overlay: one new test file and one changed header. Copy the finished project folder (without `build` and `vcpkg_installed`) and rename the copy `try11`. Add the test file below as `try11/tests/test_validation_control.cpp`, configure again, build, and run `ctest`. **Two of its four tests fail**: that is the starting point ("red"). Then change `validateNote` in `src/notes/Validation.hpp` so that a title containing a control character (any byte below 0x20 or the byte 0x7F) is refused with `ErrorKind::Invalid`, until everything passes. Why this rule? A title with a line break or a NUL byte can break layouts, logs and exports. (The body may keep line breaks.)
+**Rung 1, guided (test first).** The exercise is an overlay: one new test file and one changed header. Make your working copy `try11` of the finished project (without the build output). **Windows PowerShell:**
+
+**File: terminal (not a saved file)**
+```powershell
+Set-Location "$HOME/code101/cpp201"
+Copy-Item -Recurse lesson11 try11
+Remove-Item -Recurse -Force try11/build, try11/vcpkg_installed -ErrorAction SilentlyContinue
+Set-Location try11
+```
+**macOS/Linux:**
+
+**File: terminal (not a saved file)**
+```bash
+cd "$HOME/code101/cpp201"
+cp -r lesson11 try11
+rm -rf try11/build try11/vcpkg_installed
+cd try11
+```
+Add the test file below as `try11/tests/test_validation_control.cpp`, configure again, build, and run `ctest`. **Two of its four tests fail**: that is the starting point ("red"). Then change `validateNote` in `src/notes/Validation.hpp` so that a title containing a control character (any byte below 0x20 or the byte 0x7F) is refused with `ErrorKind::Invalid`, until everything passes. Why this rule? A title with a line break or a NUL byte can break layouts, logs and exports. (The body may keep line breaks.)
 
 **File: `try11/tests/test_validation_control.cpp (starter)`**
 ```cpp
@@ -892,7 +915,7 @@ Separate the code that decides (rules, storage) from the code that shows (window
 ## Going further
 - The full capstone with an authenticated HTTP client, worker threads and packaging: [desktop-cpp](../../../../capstones/desktop-cpp/README.md) (chapters 04 and 05 are the natural next step).
 - Packaging with CPack: https://cmake.org/cmake/help/latest/module/CPack.html
-- Level 301 (planned): concurrency and the memory model, coroutines, performance, plugin and ABI design, clang-tidy with the Core Guidelines.
+- Level 301 (concurrency and the memory model, coroutines, performance, plugin and ABI design, clang-tidy with the Core Guidelines): [C++ 301 lesson 01](../../301-super-hero-to-legendary/phase-1-advanced-language/01-compile-time-programming.md).
 
 ## Summary
 - You assembled Pocket Notes from a tested core library, a SQLite store and a Dear ImGui front end.
@@ -902,4 +925,4 @@ Separate the code that decides (rules, storage) from the code that shows (window
 - You finished C++ 201: modern language features, tools and quality, and a desktop application with data.
 
 ## Next lesson
-You have finished C++ 201. The C++ 301 level (templates and concepts in depth, concurrency and the memory model, coroutines, performance, ABI and plugins, clang-tidy, packaging) is planned and not yet written. Meanwhile, work through the [desktop-cpp capstone](../../../../capstones/desktop-cpp/README.md): it adds HTTP, sign-in with PKCE and worker threads to the same ideas.
+You have finished C++ 201. Continue with [C++ 301, lesson 01: compile-time programming](../../301-super-hero-to-legendary/phase-1-advanced-language/01-compile-time-programming.md), or work through the [desktop-cpp capstone](../../../../capstones/desktop-cpp/README.md): it adds HTTP, sign-in with PKCE and worker threads to the same ideas.

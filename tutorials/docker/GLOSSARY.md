@@ -10,6 +10,8 @@
 | WSL2 | Windows Subsystem for Linux version 2, a Linux environment in a lightweight virtual machine | 01 |
 | Kernel | The operating system core that manages hardware and processes | 01 |
 | Virtual machine | Software that supplies a separate operating system | 01 |
+| Virtualization | A processor feature, switched on in the firmware (BIOS/UEFI), that lets one computer run virtual machines; Docker Desktop and WSL 2 need it | 01 |
+| Docker Desktop | The Docker app for Windows and macOS: engine, `docker` command, Compose and a settings window | 01 |
 | Registry | An online store of images, such as Docker Hub | 02 |
 | Tag | The label after an image colon, such as 17-alpine | 02 |
 | Host | The computer running Docker | 02 |
@@ -36,6 +38,7 @@
 | API | Application programming interface, here web addresses returning JSON | 08 |
 | JSON | A text format for exchanging named values, lists and objects | 06 |
 | IDE | Integrated development environment: an editor with programming/database tools | 08 |
+| psql | Postgres's own text client; run inside the db container to look at stored rows | 08 |
 | HTTP | Hypertext Transfer Protocol: browser requests and server responses | 03 |
 | Request / response | A client's question and a server's answer | 03 |
 | Header | Response metadata such as Content-Type, sent before the body | 03 |
@@ -50,8 +53,6 @@
 | Build cache | Reusable results of unchanged image-build instructions | 03 |
 | Label | Named Docker metadata for identifying resources; not a secret | 03 |
 | PATH | The list of folders searched for terminal commands | 01 |
-| SSL / TLS | Secure Sockets Layer / Transport Layer Security: protocols for encrypted connections; modern systems use TLS | 08 |
-| URL | Uniform Resource Locator: an address identifying a web or database connection destination | 08 |
 | IP address | Internet Protocol address: a numerical network destination | 06 |
 
 ## Docker 301 terms (lesson numbers refer to level 301)
@@ -215,3 +216,7 @@
 | Logical backup | A dump that describes the data (pg_dump) and can be loaded into another version | 201-10 |
 | Major version | A release whose data format changes, such as Postgres 16 to 17; minor updates keep the format | 201-10 |
 | Dangling | An image or volume that nothing references any more | 201-10 |
+| Docker Scout | Docker's image analysis tool (`docker scout`) that lists known vulnerabilities in an image | 201-04 |
+| Trivy | An open-source vulnerability scanner that can scan a saved image tarball | 201-04 |
+| `_FILE` convention | An environment variable such as `DB_PASSWORD_FILE` that holds the path of a file containing the value, instead of the value itself | 201-06 |
+| Dependabot | A GitHub service that opens pull requests when a dependency, action or base image has a newer version | 201-09 |

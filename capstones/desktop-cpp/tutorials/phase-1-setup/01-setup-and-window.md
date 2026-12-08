@@ -30,13 +30,36 @@ Before you build, write down: (1) which folder will hold the executable, (2) wha
 
 ## Before you start
 - Read the [design](../../TDD.md) sections 1 to 4 (about 15 minutes).
-- Tools: a C++20 compiler (Windows: Visual Studio 2022 or newer Build Tools with "Desktop development with C++"; macOS: `xcode-select --install`; Linux: GCC 12+ or Clang 15+), CMake 3.28 or newer, Git, and vcpkg (Step 1). Lesson `cpp/101` 01 shows the compiler and CMake setup.
-- Extract `desktop-cpp-phase-1-setup.zip` and open the folder `01-setup-and-window/code`. Every pack is the whole project at that point, not a patch.
-- All commands run from that `code` folder. The Windows commands are PowerShell. Do not type the prompt.
+- **Install the tools** from the capstone README, section [What to install](../../README.md#what-to-install): a C++20 compiler, CMake 3.28 or newer, Git, and on macOS and Linux also Ninja and pkg-config (Linux: the SDL3 development packages too). vcpkg is installed in Step 1 below. Check each tool in a **new** terminal before you go on:
+
+  | Tool | Check | You should see |
+  |---|---|---|
+  | C++ compiler, Windows | `& "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationVersion` | a version number; empty output means the "Desktop development with C++" workload is missing |
+  | C++ compiler, macOS | `clang --version` | `Apple clang version 15` or higher |
+  | C++ compiler, Linux | `g++ --version` | version 12 or higher |
+  | CMake | `cmake --version` | `cmake version 3.28` or higher |
+  | Git | `git --version` | `git version 2.` and more |
+  | Ninja (macOS and Linux) | `ninja --version` | a `1.` version |
+
+- **The project folder.** This lesson shows every file, so you type them yourself in one empty folder. Create it and go into it. Every command in this chapter runs from this folder, called "the `code` folder" below. The Windows commands are PowerShell. Do not type the prompt.
+
+  **Windows (PowerShell):**
+  ```powershell
+  New-Item -ItemType Directory -Force C:\code101\my-tasks-desktop | Out-Null
+  Set-Location C:\code101\my-tasks-desktop
+  New-Item -ItemType Directory -Force src\app | Out-Null
+  ```
+  **macOS and Linux (bash or zsh):**
+  ```bash
+  mkdir -p ~/code101/my-tasks-desktop/src/app
+  cd ~/code101/my-tasks-desktop
+  ```
+  To create a file: open any plain-text editor (Notepad, TextEdit in plain-text mode, VS Code, nano), paste the content shown, and save it under the exact path of the heading, as UTF-8. In Windows Notepad choose **Save as type: All files** so that no `.txt` is added to the name. Keep the short path: deep folders can hit the Windows path-length limit during the library builds.
+- **Or start from the finished chapter.** Unzip `packs/desktop-cpp.zip` as described in the README, section [Get the code](../../README.md#get-the-code), and use `desktop-cpp/phase-1-setup/01-setup-and-window/code` as the `code` folder. It already holds every file of this chapter: read the steps, then go to "Run it".
 
 ## Steps
 ### Step 1. Install vcpkg once
-vcpkg is a package manager for C and C++ libraries. In *manifest mode* the project lists its libraries in `vcpkg.json` and vcpkg builds exactly those, inside the project's build folder.
+vcpkg is a package manager for C and C++ libraries. In *manifest mode* the project lists its libraries in `vcpkg.json` and vcpkg builds exactly those, inside the project's build folder. Run these commands from any folder: vcpkg itself goes to a `vcpkg` folder in your home folder, outside the project. If you already did "Install vcpkg" in the capstone README, do not clone again (`git clone` stops with "destination path ... already exists"): skip the commands and do only the checks below.
 
 **Command (Windows, PowerShell):**
 ```powershell
@@ -44,13 +67,27 @@ git clone https://github.com/microsoft/vcpkg.git "$HOME\vcpkg"
 & "$HOME\vcpkg\bootstrap-vcpkg.bat" -disableMetrics
 [Environment]::SetEnvironmentVariable('VCPKG_ROOT', "$HOME\vcpkg", 'User')
 ```
-**Command (macOS and Linux):**
+**Command (macOS, zsh):**
 ```bash
 git clone https://github.com/microsoft/vcpkg.git "$HOME/vcpkg"
 "$HOME/vcpkg/bootstrap-vcpkg.sh" -disableMetrics
-echo 'export VCPKG_ROOT="$HOME/vcpkg"' >> ~/.profile
+echo 'export VCPKG_ROOT="$HOME/vcpkg"' >> ~/.zshrc
 ```
-Close and reopen the terminal so that `VCPKG_ROOT` is set. Check with `echo $env:VCPKG_ROOT` (PowerShell) or `echo $VCPKG_ROOT`. The bootstrap script downloads `vcpkg.exe`; on success it ends with the tool's version line (seen on 2026-12-01: `vcpkg package management program version 2026-09-26-51bf87ca6e9bf3e622d84ff323bd202ab1ca0c0b`), and `vcpkg version` prints the same. Use a clone that has the full history, not a shallow one: the `builtin-baseline` in Step 3 is a commit id that must exist in your clone (`git clone --filter=blob:none` also works; it keeps the history and downloads file contents on demand). On Windows a normal PowerShell is enough, because CMake finds Visual Studio by itself; you do not need the "Developer" prompt. On Linux you also need a few system packages (typically `build-essential`, `cmake`, `ninja-build`, `pkg-config`, `curl`, `zip`, `unzip`, `tar`); the first SDL3 build prints the extra development packages for X11 or Wayland that it misses, so install what it lists (not run on this OS).
+**Command (Linux, bash):**
+```bash
+git clone https://github.com/microsoft/vcpkg.git "$HOME/vcpkg"
+"$HOME/vcpkg/bootstrap-vcpkg.sh" -disableMetrics
+echo 'export VCPKG_ROOT="$HOME/vcpkg"' >> ~/.bashrc
+```
+Close the terminal and open a new one, so that `VCPKG_ROOT` is set. **Check 1:** `echo $env:VCPKG_ROOT` (PowerShell) or `echo $VCPKG_ROOT` prints your vcpkg folder. **Check 2:** run vcpkg by its full path, because only `VCPKG_ROOT` is set, not `PATH`: `& "$env:VCPKG_ROOT\vcpkg.exe" version` (PowerShell) or `"$VCPKG_ROOT/vcpkg" version`. The bootstrap script downloads `vcpkg.exe` and ends with the tool's version line; both commands print a line like `vcpkg package management program version 2026-09-26-51bf87ca6e9bf3e622d84ff323bd202ab1ca0c0b` (seen on 2026-12-01; yours may carry a later date). Use a clone that has the full history, not a shallow one: the `builtin-baseline` in Step 3 is a commit id that must exist in your clone (`git clone --filter=blob:none` also works; it keeps the history and downloads file contents on demand). On Windows a normal PowerShell is enough, because CMake finds Visual Studio by itself; you do not need the "Developer" prompt.
+
+**Linux only: system packages.** vcpkg builds SDL3, OpenSSL and the other libraries from source and needs these packages first (Ubuntu 24.04 or newer; the SDL3 ones come from the vcpkg SDL3 port's own warning, the others from its OpenSSL port and from vcpkg's prerequisites). Run once:
+```bash
+sudo apt update
+sudo apt install -y build-essential cmake ninja-build pkg-config curl zip unzip tar perl linux-libc-dev \
+  libx11-dev libxft-dev libxext-dev libwayland-dev libxkbcommon-dev libegl1-mesa-dev libibus-1.0-dev
+```
+If the first configure still lists a missing package, install what it names and configure again. The Linux commands in this lesson were not run on this operating system.
 
 ### Step 2. Create `CMakeLists.txt`
 This file describes the build. Create it in the `code` folder.
@@ -462,7 +499,7 @@ What you should see (Windows 11, 2026-12-01; the Linux and macOS commands were n
 ## Try it
 Make the theme selectable. The exercise changes one file, `src/app/Theme.hpp`, and keeps the function signature, so the rest of the app does not change.
 
-Where: the `code` folder. Copy the starter over your file, then edit it.
+Where: the `code` folder. Copy the starter over your file, then edit it. The commands assume that the pack's `exercise` folder sits next to your `code` folder, as it does when you work inside the unzipped pack. If you typed the project in your own folder, replace `..\exercise` (macOS and Linux `../exercise`) with the full path of the pack's `exercise` folder, for example `C:\code101\desktop-cpp\phase-1-setup\01-setup-and-window\exercise`.
 
 **Command (Windows, PowerShell):**
 ```powershell
@@ -563,11 +600,15 @@ Both exercise folders also hold a short README that says they are overlays on `s
 ## Common mistakes
 | Symptom (message seen) | Cause | Fix |
 |---|---|---|
-| `CMake Error ... Could not find toolchain file: "/scripts/buildsystems/vcpkg.cmake"` | the variable is not set in this terminal, so `$env{VCPKG_ROOT}` is empty | set it (Step 1) and open a new terminal |
+| `CMake Error ... Could not find toolchain file: "/scripts/buildsystems/vcpkg.cmake"` | the variable is not set in this terminal, so `$env{VCPKG_ROOT}` is empty | set it (Step 1) and open a new terminal; check with `echo $env:VCPKG_ROOT` |
+| `cmake : The term 'cmake' is not recognized` (PowerShell) or `cmake: command not found` | CMake is not installed, or the terminal was opened before the install | install it (README, "What to install"), open a **new** terminal, run `cmake --version` |
+| `CMake Error: CMake was unable to find a build program corresponding to "Ninja Multi-Config"` (macOS, Linux) | Ninja is not installed | `brew install ninja` or `sudo apt install -y ninja-build` |
+| `No CMAKE_CXX_COMPILER could be found` or CMake finds no Visual Studio (Windows) | the "Desktop development with C++" workload is missing | run the winget command of the README again, or open the Visual Studio Installer, choose **Modify** and tick **Desktop development with C++** |
 | `error: while checking out baseline from commit '...', failed to 'git show' versions/baseline.json. This may be fixed by fetching commits with 'git fetch'.` | the commit is not in your vcpkg clone (shallow clone, or a typo in `builtin-baseline`) | `git -C $HOME/vcpkg fetch --unshallow` or clone again; compare the id with Step 3 |
 | Configure fails inside the SDL3 port on Linux (not run on this OS) | system development packages missing | install the packages the vcpkg log lists, then configure again |
 | `fatal error C1083: Cannot open include file: 'imgui_impl_sdl3.h': No such file or directory` (from `Platform.hpp`) | the `imgui` entry in `vcpkg.json` lost its `features` array, so the backend headers were not installed | restore the `features` array of Step 3 and configure again |
 | The window opens and closes at once | an exception was thrown: read the `fatal:` log line | the message names the SDL call that failed |
+| `fatal: SDL_Init failed: No available video device` (Linux) | no desktop session, for example over SSH or in a container | start the program from a terminal inside a graphical X11 or Wayland session |
 
 ## Best practice
 - C++ Core Guidelines R.1 (manage resources with RAII), R.11 (no explicit `new` and `delete`), R.20 (ownership is a smart pointer), E.2 and E.6 (constructors throw; clean up what was built before the throw), ES.23 (prefer `{}` initialisation), F.4 (`constexpr` where possible). Read them at https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines.

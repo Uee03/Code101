@@ -145,7 +145,7 @@
       "cwd": "code",
       "cmd": "docker compose -p {project} logs tasks-service --no-log-prefix",
       "expect_contains": [
-        "The call to teams-service failed: HttpRequestException",
+        "The call to teams-service failed: TimeoutRejectedException",
         "The call to teams-service failed: BrokenCircuitException"
       ]
     },

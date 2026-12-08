@@ -4,11 +4,11 @@
 |-------|-------|
 | Id | desktop-cpp |
 | Level | 201 |
-| Status | Draft (design and source written 2026-11-23; nothing built or run) |
+| Status | Built. Chapters 01 and 05 ran on Windows 11 (2026-12-01); chapters 02 to 04 build, but their backend, browser sign-in and screen checks have not been run; Linux and macOS have not been run |
 | Depends on | platform (contract, Keycloak realm, plus the extra client in `keycloak/tasks-desktop-client.json`) and one backend: backend-python, backend-dotnet, backend-go or backend-rust (the desktop client uses only the contract, so all four work) |
-| Stack | C++20 (MSVC from Visual Studio 2022 or newer, GCC 12+, Clang 15+), CMake 3.28+, vcpkg manifest mode (registry baseline `9eec002df1cd109f8f104cd966a763daf9751489`, the 2026.10.16 release), SDL3, Dear ImGui (SDL3 renderer backend), cpr (libcurl), nlohmann-json, spdlog, tl-expected, OpenSSL (hash and random only), cpp-httplib (loopback listener only), Catch2 3. Exact port versions are those of the baseline; the lessons name none that was not read from the vcpkg port files on 2026-11-23 |
+| Stack | C++20 (MSVC from Visual Studio 2022 or newer, GCC 12+, Clang 15+), CMake 3.28+, vcpkg manifest mode (registry baseline `9eec002df1cd109f8f104cd966a763daf9751489`, the 2026.10.16 release), SDL3 3.4.18, Dear ImGui 1.92.9 (SDL3 renderer backend), cpr 1.14.2 (libcurl), nlohmann-json 3.12.0, spdlog 1.17.0, tl-expected 1.3.1, OpenSSL (hash and random only), cpp-httplib 0.59.0 (loopback listener only), Catch2 3.16.0. The versions are those the baseline selects; where each was read is in [VERSIONS](VERSIONS.md) |
 | Estimated learner time | 5 chapters, about 8.5 hours (60 + 90 + 120 + 150 + 90 minutes), plus a long first `vcpkg install` |
-| Last updated | 2026-11-23 |
+| Last updated | 2026-12-08 |
 
 ## 1. Purpose and learning goals
 The app is the native desktop client of "Tasks and Teams": a person signs in with the system browser, browses teams and projects, and works a task list (create, edit, delete) with optimistic concurrency. It is the C++ sibling of the web and mobile clients and uses only the [platform contract](../platform/TDD.md); this document repeats none of it.
@@ -25,8 +25,8 @@ Skills gained:
 
 ## 2. Scope
 **In scope:** one desktop executable for Windows, macOS and Linux; sign in and out; teams and projects lists; task list with filters, sort and cursor paging; create, edit and delete tasks; conflict handling; problem details display; clean shutdown; unit tests; a release ZIP; five chapters and phase packs.
-**Out of scope:** offline cache and outbox (the mobile capstones teach them), comments, team and member administration, the audit log, attachments, auto update, code signing and notarisation (named in chapter 05, not taught), screen-reader support (Dear ImGui has none; stated honestly in D-25), Authentik (appendix only in the backends), Qt and other GUI toolkits.
-**Assumptions:** the platform runs (`docker compose -p platform up -d --wait`), one backend listens on `http://localhost:8000`, Keycloak on `http://localhost:8180`, the learner has finished C++ 101 (see the readiness checklist) and has a C++20 toolchain, CMake, Git and vcpkg.
+**Out of scope:** offline cache and outbox (the mobile capstone teaches them), comments, team and member administration, the audit log, attachments, auto update, code signing and notarisation (named in chapter 05, not taught), screen-reader support (Dear ImGui has none; stated honestly in D-25), Authentik (appendix only in the backends), Qt and other GUI toolkits.
+**Assumptions:** the platform runs (`docker compose -p platform up -d --wait`, see the [README](README.md#run-it)), one backend listens on `http://localhost:8000`, Keycloak on `http://localhost:8180`, the learner has finished C++ 101 (readiness list in section 14) and has installed the tools of the [README](README.md#what-to-install) (C++20 compiler, CMake, Git, vcpkg, Python, Docker).
 **Constraints:** Docker is temporary and only the platform and a backend use it; the app is never run in Docker. The realm file of the platform has no client for desktop apps (section 12), so this capstone ships a partial-import file and does not edit the platform.
 
 ## 3. Requirements
@@ -60,7 +60,7 @@ Skills gained:
 | D-24 | `cpack --preset ship-<os>` produces a ZIP with the executable and the Keycloak client file from a static release build without tests (licence notices of the dependencies are a stretch goal, named in chapter 05) | Should | `[build]` ZIP exists | 5 |
 | D-25 | Keyboard navigation is enabled, text scales with the display, status and errors are words and never colour alone; the lesson states that screen readers cannot read an ImGui window | Should | `[manual]` Tab and Enter operate the forms | 1, 4 |
 | D-26 | spdlog writes a rotating log file in the user's preferences folder; request lines hold method, path and status only | Should | `[manual]` log lines readable, no token | 5 |
-| D-27 | Every chapter has a complete snapshot pack, a `verify.json` and a lesson that matches the files | Must | `[review]` `python scripts/verify_labs.py --static capstones/desktop-cpp` (not run in this block) | 1 to 5 |
+| D-27 | Every chapter has a complete snapshot pack and a lesson whose files match the pack | Must | `[review]` each file a chapter shows in full is identical to the file in its pack folder; unchanged files are named with the chapter that shows them | 1 to 5 |
 
 | Non-functional requirement | Target |
 |----------------------------|--------|
@@ -72,35 +72,21 @@ Skills gained:
 | Maintainability | layers depend inwards (section 8); pure logic is header-only or in `tasks_core` and tested without a window |
 
 ## 4. Architecture
-```mermaid
-flowchart LR
-    USER(["Person at a desktop"])
-    subgraph APP["tasks_desktop process"]
-        UI["ui::Screens<br/>Dear ImGui, UI thread"]
-        CTRL["Controller<br/>commands, AppState"]
-        QUEUE["UiQueue<br/>closures to the UI thread"]
-        WORK["Worker<br/>std::jthread pool"]
-        API["ApiClient<br/>typed calls"]
-        SESS["Session<br/>tokens, refresh, sign-in"]
-        OIDC["OidcClient<br/>discovery, token, logout"]
-        LOOP["LoopbackServer<br/>127.0.0.1, one request"]
-        HTTP["Transport / CprTransport<br/>libcurl via cpr"]
-    end
-    BROWSER["System browser"]
-    KC["Keycloak<br/>realm tasksteams, 8180"]
-    BE["Backend<br/>8000"]
-    USER --> UI --> CTRL
-    CTRL -->|"submit job"| WORK
-    WORK --> API --> HTTP
-    WORK --> SESS --> OIDC --> HTTP
-    SESS --> LOOP
-    API -->|"bearer from"| SESS
-    WORK -->|"post result"| QUEUE -->|"drain per frame"| CTRL
-    SESS -->|"opens URL"| BROWSER --> KC
-    BROWSER -->|"redirect with code"| LOOP
-    HTTP --> BE
-    HTTP --> KC
-```
+**Diagram 1: System context and ports.** Open [diagrams/01-system-context.drawio](diagrams/01-system-context.drawio) (VS Code extension "Draw.io Integration", id `hediet.vscode-drawio`, or drag the file onto https://app.diagrams.net).
+
+How to read it:
+- One process, `tasks_desktop`, runs on the user's computer next to the system browser. Everything else is the Docker Compose project of the platform and one backend: Keycloak on `127.0.0.1:8180`, the backend API on `127.0.0.1:8000`, PostgreSQL on `127.0.0.1:5432`. The app never talks to PostgreSQL.
+- The sign-in path is app, then browser (the app opens the URL), then Keycloak (login page), then back to the app's `LoopbackServer` on `127.0.0.1` and an OS-chosen port (redirect with the code), then the app (hands over the code). Section 7 has the same path as a sequence.
+- The app calls Keycloak for tokens (token, refresh, logout) and the backend for data (bearer token, JSON). The backend validates tokens with Keycloak's JWKS keys.
+- Colours: blue is code of this capstone, green is Docker services, dashed is outside the project.
+
+**Diagram 2: Components and layers.** Open [diagrams/02-components.drawio](diagrams/02-components.drawio) (same viewers).
+
+How to read it:
+- Two containers match the two CMake targets: the executable `tasks_desktop` (`src/app`, `src/ui`, `src/main.cpp`, runs on the UI thread) and the static library `tasks_core` (everything else, no window and no Dear ImGui, so the tests link it).
+- The layers read top to bottom: `ui`, then `app`, then `state`, `api` and `auth`, then `net`, then `core`. A box may use only boxes below it or beside it; `core` has no dependency inside the project.
+- Job flow: `Screens` call `Controller` commands; the `Controller` changes `AppState` and submits a job to the `Worker`; the worker calls `ApiClient` or `Session`, which send through `Transport`; the result goes into the `UiQueue`, and the `Controller` drains the queue once per frame (`pump()`). Only the UI thread touches `AppState`.
+- Colours: yellow is coordination and state, green is protocol logic, red is network I/O, purple is shared value types, dashed is third-party libraries.
 
 | Component | Responsibility |
 |-----------|----------------|
@@ -140,7 +126,17 @@ The server entities are in the platform TDD. The client keeps them as plain stru
 | `PagedList<T>` | `phase` (Idle, Loading, Ready, Failed), `items`, `nextCursor`, `error`, `generation` | `begin()` increments `generation`; `finish(id, result)` applies the answer only when `id == generation` |
 | `AppState` | `auth`, `me`, `notice`, three lists, selected ids, status filter flags, search text, sort index, `form`, `conflict`, `pendingDelete` | Mutated only on the UI thread |
 | `TaskForm` | fixed text buffers, selected status and priority, `original` task, `baseVersion`, `idempotencyKey`, `errors` | `makePatch()` compares with `original` and returns only changed fields |
-| `Session` tokens | access `Secret`, refresh `Secret`, expiry (steady clock) | guarded by a mutex; replaced as a whole on refresh |
+| `Session` tokens | access `Secret`, refresh `Secret`, expiry (steady clock) | guarded by `stateMutex_`; refresh is serialised by `refreshMutex_`; replaced as a whole on refresh |
+
+**Diagram 3: Client state model.** Open [diagrams/03-state-model.drawio](diagrams/03-state-model.drawio) (same viewers).
+
+How to read it:
+- Each box is a class with its fields above the line and its functions below. A filled diamond means "contains": `AppState` contains three `PagedList` objects (`teams`, `projects`, `tasks`), one `TaskForm` and at most one `Conflict`.
+- `PagedList<T>` carries the `generation` counter: `begin(reset)` increments it and returns the request id, `finish(id, result)` applies an answer only when the id is still the newest and returns `false` when it drops a stale answer.
+- `TaskForm` keeps the `original` task and `baseVersion`; `makePatch()` compares the buffers with `original` and returns only changed fields.
+- `Session` is separate from `AppState`: the `Controller` owns both, but `Session` is shared with worker threads, so it guards its tokens with `stateMutex_` and makes refreshing single-flight with `refreshMutex_`.
+
+The next sequence shows how a filter change moves through these objects.
 
 ```mermaid
 sequenceDiagram
@@ -231,7 +227,8 @@ OWASP mapping (desktop focus, OWASP ASVS and the API Top 10 client side):
 ## 8. Project structure
 ```text
 capstones/desktop-cpp/
-  README.md  TDD.md  VERSIONS.md  GLOSSARY.md  _BRIEF.md  _STATE.md
+  README.md  TDD.md  VERSIONS.md  GLOSSARY.md
+  diagrams/{01-system-context, 02-components, 03-state-model}.drawio
   tutorials/phase-N-slug/NN-slug.md                    five chapters
   source/phase-N-slug/PACK-README.md
   source/phase-N-slug/NN-slug/{code, exercise/{starter,solution}, verify.json}
@@ -248,7 +245,7 @@ capstones/desktop-cpp/
     src/core/{Result.hpp, Util.hpp, Config.hpp, ProblemText.hpp, Validation.hpp, Concurrency.hpp}
     tests/{CMakeLists.txt, test_pkce.cpp, test_api.cpp, test_state.cpp, test_config.cpp}
 ```
-Layering: `ui -> app (Controller) -> {state, api, auth} -> net -> core`; `core` depends on nothing in the project; only `app/Platform.hpp` and `app/App.cpp` include SDL; only `ui/Screens.cpp` includes ImGui widgets besides `Platform.hpp`. CMake targets: `tasks_warnings` (interface), `tasks_core` (static library with everything except `app`, `ui`, `main`), `tasks_desktop` (executable), `tasks_tests` (chapter 05). Naming: namespace `tt`, types `PascalCase`, functions and variables `camelCase`, members with a trailing underscore, files named after their main type. Every chapter pack holds the whole project at that point; the lesson shows every file that is new or changed in the chapter in full and lists unchanged files with the chapter where they were shown.
+Layering: `ui -> app (Controller) -> {state, api, auth} -> net -> core`; `core` depends on nothing in the project; only `app/Platform.hpp` and `main.cpp` (for the preferences folder) include SDL directly, and `App.cpp` uses SDL through `Platform.hpp`; Dear ImGui is included only by `app/Platform.hpp`, `app/Theme.hpp` and `ui/Screens.cpp`. CMake targets: `tasks_warnings` (interface), `tasks_core` (static library with everything except `app`, `ui`, `main`), `tasks_desktop` (executable), `tasks_tests` (chapter 05). Naming: namespace `tt`, types `PascalCase`, functions and variables `camelCase`, members with a trailing underscore, files named after their main type. Every chapter pack holds the whole project at that point; the lesson shows every file that is new or changed in the chapter in full and lists unchanged files with the chapter where they were shown.
 
 | Setting | Default | Used by |
 |---------|---------|---------|
@@ -257,33 +254,44 @@ Layering: `ui -> app (Controller) -> {state, api, auth} -> net -> core`; `core` 
 | `SPDLOG_LEVEL` | `info` | spdlog (for example `debug`) |
 
 ## 9. Delivery plan (phases)
-| Phase | Title | Chapter | Requirement ids | Exit check | Source pack |
+Everything is in one zip, `packs/desktop-cpp.zip`; unzip it once and open the phase folder.
+
+| Phase | Title | Chapter | Requirement ids | Exit check | Pack folder (in the zip) |
 |-------|-------|---------|-----------------|-----------|-------------|
-| 1 | Setup and window | 01 | D-01, D-02, D-03, D-25 (part) | `cmake --preset <os>`, `cmake --build --preset <os>-debug`, window opens and closes | `desktop-cpp-phase-1-setup.zip` |
-| 2 | HTTP and JSON client | 02 | D-04, D-05, D-06 | build; probe buttons show `/health` and a 401 problem | `desktop-cpp-phase-2-http.zip` |
-| 3 | Auth with PKCE | 03 | D-07 to D-11, D-19 (part), D-20 (part) | build; sign in as carol, name appears; sign out | `desktop-cpp-phase-3-auth.zip` |
-| 4 | Screens, threading and state | 04 | D-12 to D-20, D-25 | build; seed data visible; create, edit, conflict, delete | `desktop-cpp-phase-4-screens.zip` |
-| 5 | Hardening and packaging | 05 | D-21 to D-24, D-26, D-27 | `ctest --preset <os>` green; `cpack --preset ship-<os>` ZIP | `desktop-cpp-phase-5-ship.zip` |
+| 1 | Setup and window | 01 | D-01, D-02, D-03, D-25 (part) | `cmake --preset <os>`, `cmake --build --preset <os>-debug`, window opens and closes | `desktop-cpp/phase-1-setup/` |
+| 2 | HTTP and JSON client | 02 | D-04, D-05, D-06 | build; probe buttons show `/health` and a 401 problem | `desktop-cpp/phase-2-http/` |
+| 3 | Auth with PKCE | 03 | D-07 to D-11, D-19 (part), D-20 (part) | build; sign in as carol, name appears; sign out | `desktop-cpp/phase-3-auth/` |
+| 4 | Screens, threading and state | 04 | D-12 to D-20, D-25 | build; seed data visible; create, edit, conflict, delete | `desktop-cpp/phase-4-screens/` |
+| 5 | Hardening and packaging | 05 | D-21 to D-24, D-26, D-27 | `ctest --preset <os>` green; `cpack --preset ship-<os>` ZIP | `desktop-cpp/phase-5-ship/` |
 
 ## 10. Verification plan
-Written but not run in this block (the user's writing-only rule). A later authorised run, per phase, from the pack's `code` folder: configure and build with the presets (the first run compiles all dependencies); phase 5 adds `ctest --preset <os>` and `cpack --preset ship-<os>`. `verify.json` covers only build, test and package steps; sign-in and the screens need a browser, a display and the platform, so they are `[manual]`. **Manual run (author once, learner always):** start the platform and one backend (`docker compose -p platform up -d --wait`, then the backend's run command), import `keycloak/tasks-desktop-client.json` (Admin console, realm settings, Action, Partial import), start `tasks_desktop`, sign in as carol (password in the platform TDD, fake), open Mobile Team, create, edit, double click Save, edit the same task in a second copy to force a 412, delete, close the window during a request. Clean up: close the app, `docker compose -p platform down -v --remove-orphans`. **Conformance:** the app is conformant when it uses only operations of `openapi.yaml` and works against every backend that reports `18 passed, 0 failed`.
+**Automated per chapter (`[build]`), from the chapter's `code` folder:** `cmake --preset <os>`, `cmake --build --preset <os>-debug`; chapter 05 adds `ctest --preset <os>` (expect `100% tests passed, 0 tests failed out of 20`), then `cmake --preset ship-<os>`, `cmake --build --preset ship-<os>` and `cpack --preset ship-<os>` (a ZIP appears in `build/ship-<os>`). The first configure compiles all dependencies. Sign-in and the screens need a browser, a display and the platform, so they are `[manual]`.
+
+**Manual run (author once, learner always):**
+1. Start the platform and the Python backend (README "Run it", step 1) and check `python scripts/conformance.py` prints `18 passed, 0 failed`.
+2. Import `keycloak/tasks-desktop-client.json` (Admin console, realm `tasksteams`, Realm settings, Action, Partial import) and check that the client `tasks-desktop` is listed.
+3. Start `tasks_desktop` and sign in as `carol` (password `carol-local-fake`).
+4. Open Mobile Team and the project Mobile App; create a task and double-click Save (one task appears); edit it; edit the same task in a second copy of the app to force a 412 and use both conflict buttons; enter `2026-13-45` as due date (a 422 message appears next to the field); delete a task; stop the backend and press Reload (the banner appears and the window stays responsive); close the window during a request (the process ends within 10 s).
+5. Search `tasks.log` for `Bearer ` and `eyJ` (no match).
+6. Clean up: close the app, then `docker compose -p platform down -v --remove-orphans --rmi local` in the backend folder.
+
+**Conformance:** the app is conformant when it uses only operations of `openapi.yaml` and works against every backend that reports `18 passed, 0 failed`.
 
 ## 11. Deployment and operations
-There is no server component. Outputs: `build/<preset>/out/tasks_desktop[.exe]` for development (the folder `out` comes from `CMAKE_RUNTIME_OUTPUT_DIRECTORY`; Debug and Release builds of one preset overwrite each other) and `tasks-desktop-0.1.0-<System>.zip` in `build/ship-<os>` from CPack. Logs: `tasks.log` in the SDL preferences folder (`SDL_GetPrefPath("code101", "tasks-desktop")`), rotated at 1 MiB, three files. Health: the banner shows problems in words with their trace ids. Release hygiene: nothing secret is built in; the ZIP holds the executable and `keycloak/tasks-desktop-client.json`; third-party licence notices are a stretch goal. Code signing (Authenticode on Windows, Developer ID plus notarisation on macOS) and Linux packaging (AppImage, Flatpak) are named in chapter 05 and not taught.
+There is no server component. Outputs: `build/<preset>/out/tasks_desktop[.exe]` for development (the folder `out` comes from `CMAKE_RUNTIME_OUTPUT_DIRECTORY`; Debug and Release builds of one preset overwrite each other) and `tasks-desktop-0.1.0-<System>.zip` in `build/ship-<os>` from CPack. Logs: `tasks.log` in the SDL preferences folder (`SDL_GetPrefPath("code101", "tasks-desktop")`): Windows `%APPDATA%\code101\tasks-desktop\`, macOS `~/Library/Application Support/code101/tasks-desktop/`, Linux `~/.local/share/code101/tasks-desktop/`; rotated at 1 MiB, three files. Health: the banner shows problems in words with their trace ids. Release hygiene: nothing secret is built in; the ZIP holds the executable and `keycloak/tasks-desktop-client.json`; third-party licence notices are a stretch goal (each port's licence is in `vcpkg_installed/<triplet>/share/<port>/copyright`). Code signing (Authenticode on Windows, Developer ID plus notarisation on macOS) and Linux packaging (AppImage, Flatpak) are named in chapter 05 and not taught.
 
 ## 12. Risks, open questions, decisions
 | Risk or question | Impact | Mitigation / decision |
 |------------------|--------|-----------------------|
-| The realm has no desktop client (`tasks-web` and `tasks-mobile` do not allow a loopback redirect) | Sign-in is refused with an invalid redirect URI | This capstone ships `keycloak/tasks-desktop-client.json` for the Admin console's Partial import. **Platform backlog item for v1.1:** add the same client to `realm-tasksteams.json`. The platform files are not edited here |
-| Keycloak accepting any port for `http://127.0.0.1/callback` was read in Keycloak's securing-apps guide and secondary sources, not run | Sign-in could fail with "Invalid parameter: redirect_uri" | Check in the manual run; fallback in chapter 03: register a fixed port and set it in `LoopbackServer` |
-| First `vcpkg install` compiles SDL3, curl, OpenSSL, Catch2 and more | A long wait on the first configure | Say so; binary caching (`VCPKG_BINARY_SOURCES`) is a going-further note |
-| cpr, SDL3 and Dear ImGui APIs were read from upstream headers and docs, not compiled | A call may differ in the baseline's version | Chapters name the header each call comes from; the learner's compiler message wins |
+| The realm has no desktop client (`tasks-web` and `tasks-mobile` do not allow a loopback redirect) | Sign-in is refused with an invalid redirect URI | This capstone ships `keycloak/tasks-desktop-client.json` for the Admin console's Partial import (repeat it after every `docker compose down`). **Platform backlog item for v1.1:** add the same client to `realm-tasksteams.json`. The platform files are not edited here |
+| Keycloak accepting any port for `http://127.0.0.1/callback` is confirmed by reading `RedirectUtils.java` of Keycloak 26.8.2 (an `http` loopback redirect is retried with port 80) and by the securing-apps guide, not yet by a run | Sign-in could fail with "Invalid parameter: redirect_uri" | Check in the manual run (section 10, step 3). If it fails, register the exact redirect `http://127.0.0.1:<port>/callback` of your run in the client's **Valid redirect URIs** to find out whether the port rule is the cause |
+| First `vcpkg install` compiles SDL3, curl, OpenSSL, Catch2 and more | The first configure takes about 3 minutes (chapter 01 libraries) to about 18 minutes (the full set, OpenSSL about 10) on the Windows reference machine | Say so in every chapter; vcpkg's binary cache makes later runs take seconds; sharing a cache (`VCPKG_BINARY_SOURCES`) is a stretch goal |
+| Linux and macOS builds were not run | A system package or API may differ | The README lists the Linux packages from the vcpkg SDL3 and OpenSSL ports; the learner's compiler message wins |
 | Dear ImGui has no accessibility tree | Screen-reader users cannot use the app | Stated in D-25; the web and mobile capstones are the accessible clients |
 | `localhost` may resolve to `::1` first on some systems | The backend is bound to IPv4 only | libcurl falls back to IPv4; the loopback listener uses the IP literal `127.0.0.1` as RFC 8252 advises |
 | No tokens on disk | The user signs in after every start | Deliberate; production note in section 4 |
 | Contract v1.1 decisions (platform 12.1) | Behaviour the OpenAPI file does not state | Consumed, not patched: 413 and 503 problems are shown by `title`, task-only `If-None-Match` (not used), case-insensitive headers, replayed responses are compared as JSON (not needed here) |
-| The cpp track has only level 101 | Learners meet templates, lambdas, `std::optional`, `std::jthread` here first | Each chapter has "New C++ in this chapter" boxes and the readiness list names the missing topics |
-| Open: binary caching and CI | Build time | Stretch goal |
+| Learners meet templates, lambdas, `std::optional`, `std::jthread` here first or in C++ 201 and 301 | Extra study time | Each chapter has a "New C++ in this chapter" box; section 14 names the C++ 201 and 301 lessons that teach each topic |
 
 ## 13. References
 - C++ Core Guidelines: https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines (rule ids are cited in each chapter's Best practice)
@@ -311,11 +319,11 @@ Tick what you can do without looking it up. If a line is unclear, read the lesso
 | RAII | `cpp/101` lesson 09 Classes and RAII | write a constructor and destructor that release a resource |
 | Smart pointers | `cpp/101` lesson 10 | use `std::unique_ptr` and `std::make_unique`, no `new` or `delete` |
 | Errors | `cpp/101` lesson 11 Files and errors | `try` and `catch`, `std::runtime_error` |
-| Project shape | `cpp/101` lesson 12 | split a program into header and source files |
+| Project shape | `cpp/101` lesson 12 Expense tracker | split a program into header and source files |
 | Git | platform primer 01 Git and GitHub | clone, commit, branch, never commit secrets |
 | HTTP | platform primer 02 HTTP and REST | read a status code, a header and a JSON body |
 | OpenAPI | platform primer 03 Reading an OpenAPI file | follow a `$ref` to a schema |
 | OAuth | platform primer 04 OAuth 2, OIDC and Keycloak | explain code flow with PKCE |
 | Platform | platform chapters 01 and 04 (contract, conformance script) | start the platform and run `python scripts/conformance.py --infra-only` |
 | Backend | one backend capstone (for example backend-python chapters 1 to 4) or its finished run command | run a backend on port 8000 |
-| Not yet taught anywhere in Code101 (checked 2026-11-23: `tutorials/cpp` holds only 101-zero-to-hero) | none | templates, lambdas, `std::optional`, move semantics, `std::function`, `std::thread` and `std::mutex`. Each is introduced in a "New C++ in this chapter" box when first used; budget extra time if these are new |
+| Beyond C++ 101 (taught in `cpp/201` and `cpp/301`) | `cpp/201` lessons 01 Optional, variant and structured bindings, 02 Views, 04 Templates and concepts, 05 Move semantics and smart pointers, 06 Errors, exceptions and expected, 07 vcpkg and CMake presets, 08 Unit tests and sanitizers, 10 Desktop window with Dear ImGui; `cpp/301` lesson 04 Threads and synchronisation | use `std::optional`, templates, `std::expected`-style errors, a vcpkg manifest with presets, Catch2, and know what a `std::thread` and a `std::mutex` are. Each topic is also introduced in a "New C++ in this chapter" box when first used; budget extra time if these are new |

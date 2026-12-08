@@ -34,27 +34,19 @@ This is where the program becomes useful, and where the hardest C bugs live: lis
 ## What you will build
 After sign-in the window shows three columns: **Teams and projects** on the left, **Tasks** in the middle (status filter, New task, Reload, a "Load more" button), and the **Task** form on the right (title, description, priority, status, due date, Save, Close, Mark as done, Delete, and the conflict view). Errors appear in a bar under the header, with field errors from 422 answers. Requirements D-15 to D-22, D-28, D-29.
 
-```mermaid
-flowchart LR
-    subgraph L["Left column"]
-        T["Teams list<br/>click = select team"] --> P["Projects list<br/>click = select project"]
-    end
-    subgraph M["Middle column"]
-        F["Status filter, New task, Reload"] --> R["Task rows<br/>click = open in the form"] --> LM["Load more<br/>next cursor, untouched"]
-    end
-    subgraph Rt["Right column"]
-        FM["Form: title, description,<br/>priority, status, due date"] --> B["Save, Mark as done,<br/>Delete, Close"] --> C["Conflict view<br/>Keep mine / Take theirs"]
-    end
-    P -->|"OP_TASKS"| R
-    R -->|"form_edit"| FM
-    B -->|"OP_TASK_CREATE, UPDATE,<br/>COMPLETE, DELETE"| R
-```
+**Diagram 1: Screen layout.** Open [../../diagrams/05-screen-layout.drawio](../../diagrams/05-screen-layout.drawio) (VS Code extension "Draw.io Integration", id `hediet.vscode-drawio`, or drag the file onto https://app.diagrams.net).
+
+How to read it:
+- Three grey columns left to right: **Teams and projects**, **Tasks**, **Task form**. Blue = navigation, yellow = task list parts, green = form parts, red = the conflict view.
+- Arrows are the user actions that move data: selecting a project starts `OP_TASKS` (loads the task rows); clicking a row calls `form_edit` (copies the task into the form); the form buttons start `OP_TASK_UPDATE` and the other task operations, which change the rows.
+- "Load more" sends the server's `next_cursor` unchanged; the conflict view appears first in the form after a 412.
 
 ## Before you start
-- **Chapters 01 to 03 done**, with the platform running, one backend on 8000 and the Keycloak client imported.
+- **Chapters 01 to 03 done**, with the platform and the Python backend running (chapter 02, Before you start) and the Keycloak client imported (chapter 03, Step 2). Check: `python scripts/conformance.py` in the backend folder prints `18 passed, 0 failed`, and a sign-in as `carol` worked in chapter 03.
 - **Replaced files:** `CMakeLists.txt`, `src/store.h`, `src/store.c`, `src/ui.h`, `src/ui.c`. **New file:** `src/ui_work.c`. Everything else is unchanged from chapter 03: `vcpkg.json`, `CMakePresets.json`, `.gitignore`, `keycloak/tasks-desktop-client.json`, `src/util.*`, `src/config.*`, `src/nk_api.h`, `src/nk_impl.c`, `src/main.c`, `src/http.*`, `src/model.*`, `src/api.*`, `src/pkce.*`, `src/loopback.*`, `src/auth.*`, `src/jobs.*`.
 - **Time:** about 180 minutes in two sittings (break after Step 5).
 - Finished code: `capstones/desktop-c/source/phase-4-screens/04-screens-and-state/code`.
+- **Tools:** nothing new to install (C compiler, CMake 3.21 or newer, vcpkg with `VCPKG_ROOT` set, chapter 01). Check in the terminal you will use. Windows PowerShell: `cmake --version; echo $env:VCPKG_ROOT`. macOS and Linux: `cmake --version; echo $VCPKG_ROOT`. Expected: `cmake version 3.21.0` or higher (Windows: 4.2.0 or higher, see chapter 01, Before you start, step 2), then the path of your vcpkg folder.
 
 ## Steps
 ### Step 1. `CMakeLists.txt`
@@ -1205,24 +1197,39 @@ void ts_ui_workspace(struct nk_context *nk, ts_store *st, float body_h) {
 ```
 
 ### Step 6. Build and run
-**Command (from `app/`):**
+**Command (from `app/`, with `VCPKG_ROOT` set):**
 ```powershell
 cmake --preset default
 cmake --build --preset default
 ```
-Expected result (typical): the build ends without errors; there should be no warning in `src/`. If your compiler warns about a `const` qualifier at `nk_combo`, check that the item arrays in `ui_work.c` are `static const char *NAME[]`, not `const char *const`.
+Expected result (typical): the build ends without errors; there should be no warning in `src/`. If your compiler warns about a `const` qualifier at `nk_combo`, check that the item arrays in `ui_work.c` are `static const char *NAME[]`, not `const char *const`. Start the program: Windows `.\build\default\Debug\tasksteams.exe`, macOS and Linux `./build/default/tasksteams`.
 
 ## Run it
-Start the platform and a backend, run the app and sign in as `carol`. Predict first: which teams do you see, and which one can you open? <details><summary>Answer</summary>Per the platform seed carol leads the Mobile Team; typically only that team is listed for carol (alice, the admin, sees both). Opening a team lists its projects (for the seed, MOB in Mobile Team).</details>
+Run the app and sign in as `carol` (password `carol-local-fake`). Predict first: which teams do you see? <details><summary>Answer</summary>Both: **Platform Team** (carol is a member) and **Mobile Team** (she leads it), as the platform seed says. Opening a team lists its projects: `PLAT Platform Launch` and `DOCS Documentation` in Platform Team, `MOB Mobile App` in Mobile Team.</details>
 
-1. Click your team, then a project. The middle column fills with at most 25 tasks. If more exist, **Load more** appears; click it once and the next page is appended (typical; the seed has few tasks, so you may need to create more to see it).
-2. Choose a status in the filter combo: the list reloads with only that status.
+1. Click **Mobile Team**, then `MOB  Mobile App`. The middle column fills with the tasks of the project (the seed has two: `Sign in with PKCE` and `Cache tasks offline`). The list holds at most 25 tasks; only if more exist does **Load more** appear (to see it, create 26 tasks).
+2. Choose a status in the filter combo (for example `todo`): the list reloads with only that status.
 3. Click **New task**, type a title, **Save**: the task appears at the top of the list and the form closes. Click **Save** twice quickly on a second new task: only one task appears (the second request replays the first through the `Idempotency-Key`).
-4. Click a task, change only its title, **Save**. In the platform's or the backend's logs the `PATCH` body contains only `title` (typical; the app does not print bodies).
-5. **Conflict.** Open a task, then change the same task from another client (for example the platform's conformance helper or `curl` with a valid token and the old `If-Match`; the backend capstones show how), then **Save** in the app: the message bar says someone else changed the item, and the form shows the conflict view with *mine* and *theirs*. **Keep mine** saves again with the new version; **Take theirs** replaces the form and the list row with the server's task.
+4. Click a task, change only its title, **Save**. The list row shows the new title and the form header's version number goes up by one. (Seeing that the `PATCH` body contains only `title` needs the backend's request log or a proxy: `docker compose logs api` in the backend folder shows the request line, not the body.)
+5. **Conflict.** Make the server version change behind the app's back, then save in the app:
+   1. In the app click the task `Sign in with PKCE` and read the form header, `Edit task (version N)`. Remember N.
+   2. In `app/` create the file `conflict.json` with this content (a JSON Merge Patch that changes only the title):
+
+      **File: `conflict.json`**
+      ```json
+      { "title": "Changed from the command line" }
+      ```
+   3. Open a second terminal in the backend folder (`capstones/backend-python/source/phase-5-hardening/05-hardening/code`) and send the patch as carol with `If-Match` N (replace N). Windows PowerShell:
+      ```powershell
+      python scripts/call.py PATCH /v1/tasks/7a500000-0000-4000-8000-000000000007 --user carol --body "$HOME\code101\desktop-c\app\conflict.json" --if-match N
+      ```
+      macOS and Linux: `python3 scripts/call.py PATCH /v1/tasks/7a500000-0000-4000-8000-000000000007 --user carol --body "$HOME/code101/desktop-c/app/conflict.json" --if-match N`. Expected: the first output line is the HTTP status `200` (typical form of the script's output) and the JSON shows `"version"` N+1 and the new title.
+   4. Back in the app, change the title of the same open task to something else and press **Save**: the message bar says someone else changed the item, and the form shows the conflict view with *mine* and *theirs*. **Keep mine** saves again with the new version; **Take theirs** replaces the form and the list row with the server's task.
 6. Empty the title and press **Save**: the bar shows "Some fields are not valid." and `Field /title: Use 1 to 200 characters.` without any request.
-7. As `bob` (a member, not a lead) open a task and press **Delete** twice: the second click sends the request; typically the answer is 403 and the bar says "You are not allowed to do that. (HTTP 403)".
-8. Click two projects quickly: the tasks of the project you clicked last are shown, even if the first answer arrives later.
+7. As `bob` (a member, not a lead): sign out, sign in again as `bob` with the password `bob-local-fake`, open Mobile Team, a project and a task, and press **Delete** (it asks `Really delete`), then press it again: the second click sends the request; typically the answer is 403 and the bar says "You are not allowed to do that. (HTTP 403)".
+8. Click two projects quickly (for example `PLAT Platform Launch`, then `DOCS Documentation` in Platform Team): the tasks of the project you clicked last are shown, even if the first answer arrives later.
+
+**Check it works.** Steps 1, 3, 4 and 5 show the expected results; closing the window ends with the line `allocations outstanding: 0` only from chapter 05 on, so here check just that the prompt returns with exit code 0 (Windows `echo $LASTEXITCODE`, macOS and Linux `echo $?`). Delete `conflict.json` when you are done.
 
 ## How it works
 1. **One `ts_op` per request, with moves.** The op holds every input and every output. `op_run` fills outputs on the worker; `op_done` *moves* what it keeps into the store and zeroes the op's copy (`move_page`, `st->form.theirs = op->task; memset(&op->task, 0, ...)`, `put_task`); `op_release` frees what is left. Because `ts_page_free` and `ts_task_free` on a zeroed value do nothing, "move then zero" is safe to repeat. This is the whole memory discipline of the chapter.
@@ -1238,7 +1245,7 @@ Start the platform and a backend, run the app and sign in as `carol`. Predict fi
 
 ## Try it
 The exercise is standard-library only.
-1. **Guided.** `exercise/starter/exercise.c`: write `parse_etag_version`, the function that turns the API's `"3"` into the number 3 and rejects everything else. Compile: `gcc -std=c17 -Wall -Wextra -o exercise exercise.c`.
+1. **Guided.** `exercise/starter/exercise.c`: write `parse_etag_version`, the function that turns the API's `"3"` into the number 3 and rejects everything else. Compile and run in the folder with the file. macOS and Linux: `cc -std=c17 -Wall -Wextra -o exercise exercise.c` then `./exercise`. Windows (Developer PowerShell for VS): `cl /W4 /std:c17 exercise.c` then `.\exercise.exe`.
 2. **Change.** Make the "Mark as done" button disabled-looking when the task is already `done`: where do you read the status, and which two files change? <details><summary>Answer</summary>`f->draft.status` (or `f->original.status`) in `ui_work.c`; draw a label instead of the button. No store change is needed.</details>
 3. **Stretch.** The list shows only `title`, `status` and `priority`. Add the due date column and decide what an empty due date should look like so that the column never shows the text "(null)".
 
@@ -1320,7 +1327,7 @@ The digit loop before `strtol` is deliberate: `strtol` accepts leading spaces an
 4. A second device changes a task title; you press Save on an old copy of the form. Which header makes the server refuse, and what status do you see? <details><summary>Answer</summary>`If-Match` with the old version; 412 Precondition Failed.</details>
 
 ## What was really run
-On 2026-12-01 the finished app of chapter 05 (same `store`, `ui` and `ui_work`) was driven with real mouse and keyboard events against Keycloak and the Python backend as `alice`: **Platform Team** listed Mobile Team and Platform Team, the **Platform Launch** project showed its 5 tasks, a task opened in the form, changing only the title and **Save** sent one `PATCH` that came back `200` and changed only the title and the version (checked through the API). A second client changed another task first; **Save** then answered `412`, the log showed `PATCH ... -> 412` followed by `GET /v1/tasks/<id> -> 200`, the problem panel said `Someone else changed this item. Review their version before saving. (HTTP 412)` with `Detail: The task changed since you read it (current version 6).` and the form showed `Conflict: someone saved version 10 first.` with `Title, mine` and `Title, theirs`. **Fixes made after this run:** `%zu` is not supported by Nuklear's own printf (see Common mistakes), the conflict panel is now the first thing in the form (it used to be below the fields, out of sight), and the tasks toolbar and columns got more room. **Not run:** Keep mine / Take theirs clicks, create with a double click on Save, the empty-title validation, complete, delete, the `bob` 403, Load more, the status filter, and the exercise. Note that the form does not call `GET /v1/tasks/{id}` when it opens (it uses the list item); that call happens only after a 412.
+On 2026-12-01 the finished app of chapter 05 (same `store`, `ui` and `ui_work`) was driven with real mouse and keyboard events against Keycloak and the Python backend as `alice`: **Platform Team** listed Mobile Team and Platform Team, the **Platform Launch** project showed its 5 tasks, a task opened in the form, changing only the title and **Save** sent one `PATCH` that came back `200` and changed only the title and the version (checked through the API). A second client changed another task first; **Save** then answered `412`, the log showed `PATCH ... -> 412` followed by `GET /v1/tasks/<id> -> 200`, the problem panel said `Someone else changed this item. Review their version before saving. (HTTP 412)` with `Detail: The task changed since you read it (current version 6).` and the form showed `Conflict: someone saved version 10 first.` with `Title, mine` and `Title, theirs`. **Not run:** Keep mine / Take theirs clicks, create with a double click on Save, the empty-title validation, complete, delete, the `bob` 403, Load more, the status filter, and the exercise. Note that the form does not call `GET /v1/tasks/{id}` when it opens (it uses the list item); that call happens only after a 412.
 
 ## Common mistakes
 | Symptom or error text | Cause | Fix |

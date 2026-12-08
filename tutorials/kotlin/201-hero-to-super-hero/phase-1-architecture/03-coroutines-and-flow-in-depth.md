@@ -8,14 +8,13 @@ title: Coroutines and Flow in depth
 time: 75-90 min
 prerequisites: [201-01, 201-02]
 versions: { kotlinx-coroutines: "1.11.0", lifecycle: "2.11.1", hilt: "2.60.1", kotlin: "2.4.21" }
-verified: not yet run
+verified: 2026-12-07 on Windows 11, Gradle 9.6.0, JDK 25
 source: source/kotlin/201-hero-to-super-hero/phase-1-architecture/03-coroutines-and-flow-in-depth/
 assets: []
 ---
 
 # 03. Coroutines and Flow in depth
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 - explain structured concurrency, cancellation and why `CancellationException` must not be swallowed;
@@ -28,14 +27,17 @@ assets: []
 2. Why is `@Singleton` needed on the repository binding? <details><summary>Answer</summary>All ViewModels must share one instance of the data.</details>
 
 ## Why it matters
-A pot on the stove does not need you to stand next to it: you do other work and react when it boils. A **Flow** is such a pot: it keeps announcing new values. In lesson 01 each screen asked once and got a list; in an offline-first app (capstone M-18) the screen *observes* a source and a separate action *refreshes* it. Getting concurrency right (cancel old work, keep the UI responsive, do not lose events) is what separates a demo from an app.
+A pot on the stove does not need you to stand next to it: you do other work and react when it boils. A **Flow** is such a pot: it keeps announcing new values. In lesson 01 each screen asked once and got a list; in an offline-first app the screen *observes* a source and a separate action *refreshes* it. Getting concurrency right (cancel old work, keep the UI responsive, do not lose events) is what separates a demo from an app.
 
 ## What you will build
 Tasks Mini with: a debounced team search, repository reads as `Flow`s, a `refresh` that may fail while cached data stays visible, a snackbar for one-off events, and an injected IO dispatcher. The fake repository fails **once** when you open the Platform Team's projects, so you can see the error state and Retry.
 
 ## Before you start
-- The project from lesson 02. Time: about 75 to 90 minutes.
-- Source pack (optional): every file is shown in full in this lesson. The finished code, starter and solution are in https://github.com/Uee03/Code101 under `source/kotlin/201-hero-to-super-hero/phase-1-architecture/03-coroutines-and-flow-in-depth/` (**Code, Download ZIP**, or `git clone https://github.com/Uee03/Code101.git`).
+- Prerequisite lessons: 201-01 and 201-02 (the app runs with Hilt).
+- No new tools: JDK, Android Studio, SDK platform and emulator are those of [lesson 01, "What to install"](01-mvvm-and-clean-layers.md#what-to-install).
+- Folder you work in: `code101/tasks-mini` (open it with **File > Open** if it is not open). You edit the lesson 02 files in place; every file below is shown in full, so open it, select all (**Ctrl+A**; macOS **Cmd+A**), paste and save. Create a new file with right-click on its folder > **New > File** and type the file name.
+- Time: about 75 to 90 minutes.
+- Source pack (optional): `source/kotlin/201-hero-to-super-hero/phase-1-architecture/03-coroutines-and-flow-in-depth/` in https://github.com/Uee03/Code101 (**Code, Download ZIP**).
 
 Files that stay **exactly as in lesson 02**: all Gradle files, `.gitignore`, the manifest, `Theme.kt`, `Models.kt`, `Routes.kt`, `TasksApplication.kt`, `MainActivity.kt`, `RepositoryModule.kt`, `ProjectsScreen.kt`. Changed or new files are shown below.
 
@@ -96,7 +98,7 @@ interface TasksRepository {
     suspend fun addTask(projectId: String, title: String)
 }
 ```
-Reads are plain functions that return a `Flow` (no `suspend`: they only describe a stream). Writes and refreshes are `suspend`: they do work and may fail. This split ("observe" and "refresh") is the shape of the capstone's repository.
+Reads are plain functions that return a `Flow` (no `suspend`: they only describe a stream). Writes and refreshes are `suspend`: they do work and may fail. This split ("observe" and "refresh") is the shape of the repositories you build in lessons 05 and 07.
 
 ### Step 3. Inject the dispatcher
 A **dispatcher** decides which threads run a coroutine. `Dispatchers.IO` is meant for blocking input and output. Hard-coding it inside a class makes the class hard to control; injecting it keeps the choice in one place.
@@ -836,12 +838,15 @@ fun AppGraph() {
 Predict before you run: open **Platform Team**, then **Projects**. What do you see first, and what happens when you press **Retry**? Type "mob" in the Teams search: what appears, and after how long?
 
 ## Run it
-Expected result (described, not yet seen): Teams show a spinner, then both teams. Typing "mob" shows only "Mobile Team" about 0.3 s after you stop typing. Opening Platform Team's projects shows the error text and **Retry** (the fake fails once); Retry shows "API gateway". In the Mobile Team's project, adding a task shows a "Task added" snackbar.
+1. Press the green **Run** triangle (the emulator is chosen in the device drop-down next to **app**; if a **Sync Now** banner shows, press it first). Expected: the **Teams** screen shows a spinner, then both teams.
+2. Tap the search field, type `mob` and stop. Expected: after about 0.3 s only **Mobile Team** remains. Clear the field: both teams return at once.
+3. Clear the field, tap **Platform Team**. Expected: the **Projects** screen shows the error text and **Retry** (the fake fails once). Press **Retry**: "API gateway" appears.
+4. Go back, open **Mobile Team** > **Tasks app**, type a title and press **Add**. Expected: a "Task added" snackbar and the new task in the list.
 
 ### Optional: check the build from a terminal
-Android Studio creates the Gradle wrapper with the project. To build the debug app without running it, open a terminal in the project root. Windows: `gradlew.bat assembleDebug --console=plain`; macOS and Linux: `./gradlew assembleDebug --console=plain`.
+In the Studio Terminal (project root): Windows (PowerShell) `.\gradlew.bat assembleDebug --console=plain`; macOS and Linux `./gradlew assembleDebug --console=plain`.
 
-Expected output (typical; not yet run), the end of it:
+Expected output (typical), the end of it:
 ```text
 > Task :app:assembleDebug
 
@@ -875,9 +880,9 @@ The time and the number of tasks differ on your machine; the last lines must say
 |---|---|---|
 | `Channel` + `receiveAsFlow` | `SharedFlow` with no replay | A SharedFlow without a collector drops events; a Channel buffers them |
 | Events as a stream | a `message: String?` field in state plus "message shown" call | The field needs a manual reset and loses the guarantee of showing once |
-| `refresh` separate from observe | one `suspend fun teams(): List<Team>` | Screens keep showing data while a refresh runs or fails (capstone M-18) |
+| `refresh` separate from observe | one `suspend fun teams(): List<Team>` | Screens keep showing data while a refresh runs or fails (a must for offline-first) |
 
-**Where this reappears.** `SyncScheduler` in the capstone combines flows exactly like `TeamsViewModel` (`combine(online, status, outboxSize)`); lesson 08 builds it.
+**Where to go next.** The sync scheduler of lesson 08 combines flows exactly like `TeamsViewModel` (`combine(online, status, outboxSize)`).
 
 ## Try it
 1. **Guided:** the starter `OpenCount.kt` has an extension on `Flow<List<TaskItem>>` that does not do its job yet. Fill the TODO.
@@ -893,8 +898,13 @@ import kotlinx.coroutines.flow.Flow
 // and let the flow emit only when that number really changes
 fun Flow<List<TaskItem>>.toOpenCount(): Flow<Int> = this as Flow<Int>
 ```
-Expected: a flow of lists with open counts 2, 2, 1 emits 2 and then 1.
-2. **Change:** expose `val openCount: StateFlow<Int>` in `TasksViewModel` with `repository.tasks(projectId).toOpenCount().stateIn(...)`, and show it with `R.string.open_count` above the list.
+Expected: the project builds (**Build > Make Project** ends with **BUILD SUCCESSFUL**); the app behaves as before. A flow of lists with open counts 2, 2, 1 emits 2 and then 1.
+2. **Change:** show the open count above the task list. Make these four edits, then run the app:
+   - `TasksViewModel.kt`: after the line `val events: Flow<TasksEvent> = eventChannel.receiveAsFlow()` insert
+     `val openCount: StateFlow<Int> = repository.tasks(projectId).toOpenCount().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0)` (`toOpenCount` is in the same package, so it needs no import).
+   - `TasksScreen.kt`: in the parameter list add `openCount: Int,` as a new line after `state: UiState<List<TaskItem>>,`; between the closing `}` of the `Row(...)` and the line `UiStateContent(` insert `Text(text = stringResource(R.string.open_count, openCount))`.
+   - `AppGraph.kt`: in `composable<TasksRoute> { ... }` add `val openCount by viewModel.openCount.collectAsStateWithLifecycle()` after the line that declares `state`, and add `openCount = openCount,` as a new line after `state = state,` in the `TasksScreen(` call.
+   - Expected on the **Tasks** screen of "Tasks app": the line **2 open** above the list; after adding a task **3 open**.
 3. **Stretch (optional):** replace `refreshed`/`failed` by one `MutableStateFlow` of a small `RefreshState` enum. What gets simpler?
 
 <details><summary>Solution</summary>
@@ -934,12 +944,12 @@ Expose `StateFlow` from ViewModels, keep one-off events in a `Channel`, collect 
 
 ## Going further
 - Coroutines and Flow on Android: https://developer.android.com/kotlin/flow
-- Capstone chapters 03 and 04 use these patterns for the cache and the outbox.
+- Lessons 07 and 08 use these patterns for the cache and the outbox.
 
 ## Summary
 - You explained structured concurrency and cooperative cancellation.
 - You built an observe-plus-refresh repository and an offline-first screen state.
 - You used `combine`, `debounce`, `flatMapLatest` and `stateIn`, and delivered one-off events through a `Channel`.
 
-## Next lesson (not written yet)
-04. A generated API client with Retrofit/OkHttp (status: planned).
+## Next lesson
+04. A generated API client with Retrofit and OkHttp: generate typed Retrofit interfaces from the platform contract and call `/health`.

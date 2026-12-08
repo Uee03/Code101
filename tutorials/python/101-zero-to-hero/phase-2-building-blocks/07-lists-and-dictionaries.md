@@ -23,15 +23,10 @@ A tiny inventory: an ordered shopping list, stock counts looked up by name, and 
 
 ## Before you start
 - Time: 35 minutes, including typing and the exercise.
-- Finish lesson 06; use Python 3.12 or newer and VS Code from lesson 01.
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
-  course repository https://github.com/Uee03/Code101 under `source/python/101-zero-to-hero/phase-2-building-blocks/07-lists-and-dictionaries/` (on that page choose **Code, Download ZIP**, or run
-  `git clone https://github.com/Uee03/Code101.git`).
-- In this lesson Windows commands use PowerShell 5.1-compatible syntax. macOS/Linux commands use `python3`.
-
-If using a ZIP, extract it first: Windows, right-click the ZIP, **Extract All**, then **Extract**; macOS, double-click it;
-Linux, open it in your archive manager and choose **Extract**. In the repository ZIP, open `Code101-main`, then the
-`source` path listed above. You can also type every file below without downloading anything.
+- Prerequisite: lesson 06 done.
+- Tools (installed in [lesson 01](../phase-1-foundations/01-hello-python.md#what-to-install)): Python 3.12 or newer and VS Code. Check: `python --version` (macOS and Linux: `python3 --version`) prints `Python 3.12.0` or higher.
+- Work in: `~/code101/lesson07` (Step 1 creates it). Windows commands use PowerShell (5.1 or 7); macOS and Linux commands use `python3`.
+- Source pack (optional): finished code, exercise starter and solution are in https://github.com/Uee03/Code101 under `source/python/101-zero-to-hero/phase-2-building-blocks/07-lists-and-dictionaries/`; download and unzip steps are in [lesson 01](../phase-1-foundations/01-hello-python.md#before-you-start). You can also type every file below without downloading anything.
 
 ## Steps
 
@@ -137,7 +132,7 @@ Rice count: 0
 Lists answer "what is at this position?" Dictionaries answer "what belongs to this label?" Choose based on the question,
 not on which punctuation is shorter. A later assignment to the same dictionary key replaces its value.
 
-New terms (also in the [course glossary](https://github.com/Uee03/Code101/blob/main/tutorials/python/GLOSSARY.md)): **collection**, **list**, **index**, **dictionary**, **key-value pair**, **method**, **membership**, **insertion order**.
+New terms (also in the [course glossary](../../GLOSSARY.md)): **collection**, **list**, **index**, **dictionary**, **key-value pair**, **method**, **membership**, **insertion order**.
 
 ## Try it
 **Shopping cart.** Add each listed item's price to `total`. `cart` contains bread twice; charge for both entries.

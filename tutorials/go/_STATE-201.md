@@ -24,7 +24,7 @@ Minimum Go 1.22.0 in supplied modules. 10 lessons, four phases. Status `written 
 - `python scripts/verify_labs.py --static source/go/201-hero-to-super-hero`: 10 static-checked, 0 failed. Every non-blank line of every `code/` file (except `go.mod`, listed in `skip_lesson_check`) and every `expect_stdout` appear in the lesson text; the lesson text is generated from the source files, not retyped.
 - Draft notice verbatim under each H1; front matter `verified: not yet run`.
 - Manual audit (reading, no compiler): unused imports in every `.go` file, relative links and anchors in the lessons, UTF-8 without BOM, LF line endings.
-- Pack build: `python scripts/build_packs.py go-201` (zips only, nothing executed).
+- Pack build: `python scripts/build_packs.py go` (zips only, nothing executed; one project zip `packs/go.zip`).
 
 ## What the first real run must check (open risks)
 
@@ -50,4 +50,4 @@ Derived, not observed. Run `python scripts/verify_labs.py source/go/201-hero-to-
 
 ## Packs
 
-Command: `python scripts/build_packs.py go-201`. Outputs go to `dist/packs/` (git-ignored): `go-201-phase-1-core-skills.zip`, `go-201-phase-2-http-and-json.zip`, `go-201-phase-3-data-and-security.zip`, `go-201-phase-4-quality-and-ship.zip`, `go-201-all.zip`.
+Command: `python scripts/build_packs.py go`. It writes the one project zip `packs/go.zip`, which holds the 201 packs `go/201-hero-to-super-hero/phase-1-core-skills`, `phase-2-http-and-json`, `phase-3-data-and-security` and `phase-4-quality-and-ship`; the earlier per-phase and `-all` zips were removed on 2026-12-08.

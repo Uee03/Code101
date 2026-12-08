@@ -8,14 +8,13 @@ title: "Roles, row-level security, backups and pooling"
 time: 90 min
 prerequisites: [201.3.10]
 versions: { postgres_image: "17-alpine", postgresql: "17", compose: "5.7.0", docker: "29.9.3" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Docker 29.9.3 (run by the maintainer)
 source: source/databases/201-hero-to-super-hero/phase-4-operations-and-security/11-roles-rls-backup-and-pooling/
 assets: []
 ---
 
 # 11. Roles, row-level security, backups and pooling
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 - Separate administrative ownership from least-privilege runtime grants.
@@ -37,16 +36,26 @@ A permission group and two non-login test identities, row-scoped task access, ne
 
 ## Before you start
 - Finished [Databases 101](../../101-zero-to-hero/phase-3-designing/12-library-project.md): Docker PostgreSQL, psql/IDE connections, joins, transactions and basic indexes. No host PostgreSQL or psql install is needed.
-- Docker in Linux-container mode with Compose, a text editor, and the same `postgres:17-alpine` image as 101. Docker/Compose versions above are the inherited authoring baseline, not a new runtime check. The tag pins major version/flavour, not a patch digest.
+- Tools: nothing new to install on your computer. Docker, Compose and the PostgreSQL image `postgres:17-alpine` are the same as in Databases 101 ([lesson 01, "What to install"](../../101-zero-to-hero/phase-1-first-queries/01-what-a-database-is.md#what-to-install)); a text editor is the only other tool. The backup tools `pg_dump`, `pg_restore`, `createdb` and `dropdb` are PostgreSQL 17 client programs that already exist inside that image; you run them with `docker compose exec`, and Step 5 checks their version. The lessons use Docker 29.9.3 and Compose 5.7.0 (newer releases work). On Linux put `sudo` before every `docker` command in this lesson.
 - Time: 90 minutes including reading, typing and exercise. Two sittings are reasonable: save the feature files before Step 5, then return for the run and exercise.
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the course repository https://github.com/Uee03/Code101 under `source/databases/201-hero-to-super-hero/phase-4-operations-and-security/11-roles-rls-backup-and-pooling/` (on that page choose **Code, Download ZIP**, or run `git clone https://github.com/Uee03/Code101.git`). Generated phase pack: `databases-201-phase-4-operations-and-security.zip`.
+- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the course repository https://github.com/Uee03/Code101 under `source/databases/201-hero-to-super-hero/phase-4-operations-and-security/11-roles-rls-backup-and-pooling/` (on that page choose **Code, Download ZIP**, or run `git clone https://github.com/Uee03/Code101.git`). The same folder is in `packs/databases.zip` at `databases/201-hero-to-super-hero/phase-4-operations-and-security/`.
 - **One database lab at a time:** stop the previous 101/201 or capstone lab before using 127.0.0.1:5432. Do not stop unrelated services. These lessons are independent; do not carry a schema forward.
 - All reset scripts/passwords are disposable local examples. Never aim them at work data. `learner` is the official image's initial administrative user, not an application login design.
-- SQL, Docker, negative cases and IDE steps have not been run for this lesson. Result rows are derived by hand; variable tool output is described, not invented.
+
+**Check your tools before Step 1.** Open a terminal in any folder (Docker Desktop must be running on Windows and macOS) and run:
+
+**Terminal (PowerShell or shell; folder: any)**
+```powershell
+docker --version
+docker compose version
+docker info --format "{{.ServerVersion}} | {{.OSType}}"
+```
+
+Expected output: `Docker version 29.9.3, build ...`, `Docker Compose version v5.7.0` and `29.9.3 | linux` (your numbers may be higher; the last word must be `linux`). If the third command cannot connect to the Docker daemon, start Docker Desktop and wait for **Engine running**; if a command is not found, install Docker with the 101 lesson linked above.
 
 ## Steps
 ### Step 1. Prepare the lesson workspace
-1. In your home folder create `code101` with your file manager. Obtain the source folder from the repository link above, or extract the phase ZIP: Windows **right-click > Extract All**; macOS double-click; Linux use your archive manager's **Extract Here**. Move `databases-201-phase-4-operations-and-security` into `code101`. Keep `11-roles-rls-backup-and-pooling/code` and its sibling `exercise` together.
+1. In your home folder create `code101` with your file manager. Obtain the source folder from the repository link above, or extract `packs/databases.zip`: Windows **right-click > Extract All**; macOS double-click; Linux use your archive manager's **Extract Here**. Move the phase folder `databases/201-hero-to-super-hero/phase-4-operations-and-security` into `code101` and rename it `databases-201-phase-4-operations-and-security`. Keep `11-roles-rls-backup-and-pooling/code` and its sibling `exercise` together.
 2. Without a pack, create the same `databases-201-phase-4-operations-and-security/11-roles-rls-backup-and-pooling/code` structure and sibling `exercise/starter` and `exercise/solution` folders using **New Folder**. You will create every file shown below. Leave the finished solution unopened until you try the exercise.
 3. Open a terminal (Windows: type `powershell` in File Explorer's address bar in the code folder; macOS/Linux: open Terminal). Do not type a prompt's `>` or `$`. The text before the prompt shows your current directory. Recover to this exact folder if needed:
 
@@ -60,7 +69,7 @@ Set-Location "$HOME\code101\databases-201-phase-4-operations-and-security\11-rol
 cd "$HOME/code101/databases-201-phase-4-operations-and-security/11-roles-rls-backup-and-pooling/code"
 ```
 
-Expected result, not yet run: the prompt is in this lesson code folder; Set-Location/cd normally print no text. Using the repository directly is also fine: open its matching source code folder and use the same subsequent relative commands.
+Expected result (typical): the prompt is in this lesson code folder; Set-Location/cd normally print no text. Using the repository directly is also fine: open its matching source code folder and use the same subsequent relative commands.
 
 4. Open that folder in your editor. For each file caption choose **File > New File > Save As** at the shown path relative to the lesson root (`code/` is where your terminal is). If supplied, open and compare instead of creating duplicates. Create displayed subfolders first. Save as UTF-8 without BOM; use LF for shell files. On Windows enable **View > Show > File name extensions** so `.sql.txt` cannot hide. Save with Ctrl+S (Cmd+S on macOS); an editor-tab dot often means unsaved changes.
 
@@ -132,7 +141,7 @@ Copy-Item .env.example .env
 cp .env.example .env
 ```
 
-Expected output, not yet run: a successful copy prints no text. The complete generated local file is:
+Expected output (typical): a successful copy prints no text. The complete generated local file is:
 
 **File: `code/.env`** (local copy, not shipped)
 ```dotenv
@@ -266,14 +275,14 @@ From this code folder use project `code101-db201-11` consistently. `-p` isolates
 docker compose -p code101-db201-11 up -d --wait
 ```
 
-Expected output, not yet run: Compose creates the network, volume and db container, then reports healthy readiness. Progress order, IDs and timings vary; no startup transcript is claimed.
+Expected output: Compose creates the network, volume and `db` container, then reports the container healthy. The line order and IDs vary. If port 5432 is already taken, see Common mistakes.
 
 **Terminal (all OS; folder: this lesson `code/`)**
 ```powershell
 docker compose -p code101-db201-11 ps --format "{{.Service}} {{.State}} {{.Health}}"
 ```
 
-**Expected output, not yet run:**
+**Expected output (typical):**
 
 ```text
 db running healthy
@@ -284,28 +293,33 @@ db running healthy
 docker compose -p code101-db201-11 logs --no-log-prefix --tail 10 db
 ```
 
-Expected output, not yet run: timestamped PostgreSQL log lines indicating readiness to accept connections. Exact timestamps/process IDs are unpredictable. Read real logs if startup fails.
+Expected output: timestamped PostgreSQL log lines, the last ones saying the database system is ready to accept connections. Timestamps and process IDs differ on your machine. If startup failed, the log names the reason.
 
-### Step 6. Connect using the existing 101 IDE pattern (optional)
-The psql command below is sufficient. Repeat [101 lesson 02's IDE steps](../../101-zero-to-hero/phase-1-first-queries/02-connect-with-a-tool.md) with these fields; the differences are this lesson workspace and display name. No server install or Azure sign-in is needed for local access.
+Confirm the server and the backup tools used later in this lesson:
+
+**Terminal (all OS; folder: this lesson `code/`)**
+```powershell
+docker compose -p code101-db201-11 exec -T db postgres --version
+docker compose -p code101-db201-11 exec -T db pg_dump --version
+docker compose -p code101-db201-11 exec -T db pg_restore --version
+```
+
+Expected output: `postgres (PostgreSQL) 17.x`, `pg_dump (PostgreSQL) 17.x` and `pg_restore (PostgreSQL) 17.x` (any 17 patch release).
+
+### Step 6. Connect from an IDE (optional)
+The psql commands in this lesson are enough; skip this step if you do not use an IDE. To connect an IDE, follow [Databases 101 lesson 02, Step 6](../../101-zero-to-hero/phase-1-first-queries/02-connect-with-a-tool.md) (JetBrains and VS Code extension `ms-ossdata.vscode-pgsql`) with these field values:
 
 | Field | Value |
 |---|---|
-| Host / Server | `127.0.0.1` (IPv4 localhost) |
+| Host / Server | `127.0.0.1` |
 | Port | `5432` |
 | Database | `code101` |
 | User | `learner` |
-| Password | `learn_local_only` (local only) |
-| Authentication | Password / User & Password |
-| SSL mode | Disable, only for this loopback lab |
-| SSH tunnel | off |
+| Password | `learn_local_only` |
+| SSL mode | Disable (only for this loopback lab) |
 | Display name | `Code101 DB201 11` |
 
-- JetBrains: **Database / Database Explorer > + > Data Source > PostgreSQL**; enter General fields, **Download missing driver files** if offered, then **SSH/SSL** off for this local lab, **Test Connection > OK > New Query Console**. Run selected SQL with Ctrl+Enter (Cmd+Enter on macOS).
-- VS Code: Microsoft's **PostgreSQL** extension (`ms-ossdata.vscode-pgsql`), **PostgreSQL > Connections > + / Add New Connection > Parameters**; enter fields, **Advanced** port/SSL, then **Test Connection > Save & Connect > New Query**. Run selected SQL with Ctrl+Shift+E (Cmd+Shift+E on macOS). UI labels may vary; 101 links the vendor directions.
-- Visual Studio is not VS Code. Built-in SQL Server Object Explorer is not a PostgreSQL tool; Npgsql alone does not install a Server Explorer provider. Use the existing provider if available, or the terminal/IDE routes above.
-
-Run only selected queries after setup; do not casually reapply destructive setup. A socket connection inside db does not prove a host-network password works. Require TLS for remote production connections; disabling SSL is only for local practice.
+Run only selected server SQL in an IDE, never the backslash lines; run whole `.sql` files with psql. The test roles `db201_ava` and `db201_ben` have no login, so an IDE cannot connect as them; use `SET ROLE` as in `lesson.sql`. Require TLS for any remote production connection.
 
 ## Run it
 **Predict first:** Predict how many Ben rows Ava can select or update. Will a grant of INSERT let Ava create a row owned by Ben?
@@ -318,7 +332,7 @@ From this code folder run the entry file. `exec -T` runs the container client wi
 docker compose -p code101-db201-11 exec -T db psql -X -q -v ON_ERROR_STOP=1 -U learner -d code101 -f /scripts/lesson.sql
 ```
 
-**Expected output, not yet run:**
+**Expected output (typical):**
 
 ```text
 title|owner_name
@@ -334,7 +348,7 @@ Restock|db201_ben
 
 Ava sees Pack and Ship. The Ben filter matches zero visible rows, so the attempted update changes none. The wrong-owner insert fails WITH CHECK, and DELETE fails because no DELETE privilege was granted. Ben still sees Restock.
 
-These are hand-derived unaligned result tables, not captured output. Missing-schema/dependency notices may appear on stderr; they are not data rows. An unexpected error means stop and inspect the first failing file/statement before continuing.
+On the first run psql may also print `NOTICE:  schema "app" does not exist, skipping` on stderr: it is a notice, not a data row. If an error appears instead, fix the first failing statement before continuing (see Common mistakes; a rerun fails because the roles already exist).
 
 ## How it works
 The administrator owns schema and table. The writer group gets schema USAGE, table SELECT/INSERT and only title UPDATE; sequence USAGE allows generated IDs. There is deliberately no DELETE, ownership transfer, schema CREATE, superuser or BYPASSRLS grant. An UPDATE needs SELECT rights for the rows/columns it reads too. Revoking PUBLIC privileges avoids relying on broad defaults, but grants for future objects must still be reviewed: grants on existing tables do not automatically apply to newly created ones.
@@ -363,7 +377,7 @@ Copy-Item ..\exercise\starter\exercise.sql .\exercise.sql
 cp ../exercise/starter/exercise.sql ./exercise.sql
 ```
 
-Expected output, not yet run: no text after a successful copy.
+Expected output (typical): no text after a successful copy.
 
 **File: `exercise/starter/exercise.sql`** (copy to `code/exercise.sql`)
 ```sql
@@ -388,7 +402,7 @@ docker compose -p code101-db201-11 exec -T db psql -X -q -v ON_ERROR_STOP=1 -U l
 
 Target after completing the TODOs:
 
-**Expected output, not yet run:**
+**Expected output (typical):**
 
 ```text
 title|owner_name
@@ -397,8 +411,15 @@ Restock safely|db201_ben
 
 The target is for the completed program, not the untouched starter, which deliberately may return no rows or an uncorrected value.
 
-4. **Change:** In the same disposable transaction, filter for Ava tasks while acting as Ben. Predict zero visible rows. Compare a hidden-row update with an explicit forbidden insert.
-5. **Stretch (optional):** Sketch a connection-pool identity lifecycle that never returns a connection with the previous request role active. Include failed requests and rollbacks.
+4. **Change:** Check what Ben cannot do to Ava's rows. In your working `code/exercise.sql` add the three statements below after the final `SELECT` and before `ROLLBACK;`, save, and run it with the step 3 command. Expected output: the target table, then `ava_rows_visible_to_ben` with `0`, then psql stops with an error like `psql:/scripts/exercise.sql:NN: ERROR:  new row violates row-level security policy for table "tasks"` (`NN` is your line number). The `UPDATE` silently changes zero rows because Ava's rows are invisible to Ben, while the explicit insert for another owner fails WITH CHECK. Because psql stops at the error, the transaction is never committed.
+
+```sql
+SELECT COUNT(*) AS ava_rows_visible_to_ben FROM app.tasks WHERE owner_name = 'db201_ava';
+UPDATE app.tasks SET title = 'stolen' WHERE owner_name = 'db201_ava';
+INSERT INTO app.tasks (owner_name, title) VALUES ('db201_ava', 'forbidden');
+```
+
+5. **Stretch (optional):** Sketch a connection-pool identity lifecycle that never returns a connection with the previous request role active, including failed requests and rollbacks. The answer is in the solution section.
 
 <details><summary>Solution (open after trying)</summary>
 
@@ -427,12 +448,14 @@ Copy-Item ..\exercise\solution\exercise.sql .\exercise.sql
 cp ../exercise/solution/exercise.sql ./exercise.sql
 ```
 
+Stretch answer: for every request, check a connection out of the pool, run `BEGIN`, then `SET LOCAL ROLE <that request's role>` (SET LOCAL ends automatically at COMMIT or ROLLBACK), do the work, and finish with `COMMIT`, or `ROLLBACK` if any statement failed. Before the connection goes back to the pool run `RESET ROLE; DISCARD ALL;` (or let the pool do it), and discard the connection instead of reusing it if that cleanup fails. Never let the application send a bare `SET ROLE` outside a transaction, and never share one administrative connection across requests.
+
 </details>
 
 **Break point:** finish the exercise first; return for the backup/restore sitting before cleanup.
 
 ### Back up, copy and restore into a different database
-Do this after Run it and the exercise; the exercise rolls back, so the seed still has three rows. Keep this lesson running. Close IDE connections to any previous code101_restored database. All commands below run in this lesson code folder and are identical on PowerShell, macOS and Linux.
+Do this after Run it and the exercise; the exercise rolls back, so the seed still has three rows. Keep this lesson running. If you restored before, close IDE connections to `code101_restored`. All commands below run in this lesson `code/` folder and are identical on PowerShell, macOS and Linux.
 
 1. Create a custom-format archive **inside the container**. -Fc chooses an archive for pg_restore; -f writes directly, without PowerShell binary redirection.
 
@@ -440,7 +463,13 @@ Do this after Run it and the exercise; the exercise rolls back, so the seed stil
 ```powershell
 docker compose -p code101-db201-11 exec -T db pg_dump -U learner -d code101 -Fc -f /tmp/code101.dump
 ```
-Expected output, not yet run: success is normally silent; warnings appear on stderr. Do not assume a zero-byte/missing archive is a backup.
+Expected output: no output on success; warnings, if any, appear on stderr. Check that the archive exists and is not empty:
+
+**Terminal (all OS; folder: this lesson `code/`)**
+```powershell
+docker compose -p code101-db201-11 exec -T db ls -l /tmp/code101.dump
+```
+Expected output: one line ending in `/tmp/code101.dump` with a size above zero (a few tens of KB).
 
 2. Copy the archive out of the container, then copy that saved file back under a different name. The read-only /scripts mount is not a backup destination.
 
@@ -449,7 +478,7 @@ Expected output, not yet run: success is normally silent; warnings appear on std
 docker compose -p code101-db201-11 cp db:/tmp/code101.dump ./code101.dump
 docker compose -p code101-db201-11 cp ./code101.dump db:/tmp/roundtrip.dump
 ```
-Expected output, not yet run: Compose copy progress, with machine-dependent file size. The host now has code101.dump. This round trip tests the saved file, not just the original container copy. Keep real backups encrypted and access-controlled; .gitignore is not security.
+Expected output: Compose copy progress lines (file sizes differ). The host folder `code/` now contains `code101.dump`; the second command puts a copy of that saved file back into the container, so the restore below tests the saved file, not just the original container copy. Keep real backups encrypted and access-controlled; .gitignore is not security.
 
 3. Create an empty, separately named target using template0. Restore only your own trusted dump. Restoring a dump can execute SQL chosen by its source owner. Do not use --clean against the source database.
 
@@ -458,7 +487,7 @@ Expected output, not yet run: Compose copy progress, with machine-dependent file
 docker compose -p code101-db201-11 exec -T db createdb -U learner --template=template0 code101_restored
 docker compose -p code101-db201-11 exec -T db pg_restore --exit-on-error --no-owner -U learner -d code101_restored /tmp/roundtrip.dump
 ```
-Expected output, not yet run: normal success is silent; any error stops restoration. On a repeat drill, drop **only the disposable target** first with `docker compose -p code101-db201-11 exec -T db dropdb -U learner code101_restored`, then repeat these two commands. Never substitute code101 there.
+Expected output: no output on success; any error stops the restore (`--exit-on-error`). On a repeat drill, drop **only the disposable target** first with `docker compose -p code101-db201-11 exec -T db dropdb -U learner code101_restored`, then repeat these two commands. Never substitute code101 there.
 
 4. Check total rows as the administrator and row filtering as Ava in the restored database. Use the script below without its setup: re-creating roles would be wrong.
 
@@ -466,7 +495,7 @@ Expected output, not yet run: normal success is silent; any error stops restorat
 ```powershell
 docker compose -p code101-db201-11 exec -T db psql -X -q -v ON_ERROR_STOP=1 -U learner -d code101_restored -f /scripts/restore_check.sql
 ```
-Expected output, not yet run (derived from the unchanged seed and restored policy):
+Expected output:
 
 ```text
 total_rows
@@ -480,7 +509,19 @@ Ship|db201_ava
 This logical archive is not continuous point-in-time recovery. Production recovery needs defined recovery objectives, protected off-machine copies and regular isolated restore drills including application behavior, permissions and dependencies.
 
 ### Stop and clean up before the next lab
-Close IDE connections first. These commands apply only to this named disposable project.
+Close IDE connections first. These commands apply only to this named disposable project. First delete the dump file you copied to your computer (it is the only data this lab leaves outside Docker):
+
+**Terminal (PowerShell; folder: this lesson `code/`)**
+```powershell
+Remove-Item .\code101.dump
+```
+
+**Terminal (macOS/Linux; folder: this lesson `code/`)**
+```bash
+rm ./code101.dump
+```
+
+Expected output: no output; the file is gone. Then stop and remove the lab:
 
 **Terminal (all OS; folder: this lesson `code/`)**
 ```powershell
@@ -488,7 +529,7 @@ docker compose -p code101-db201-11 stop
 docker compose -p code101-db201-11 ps -a --format "{{.Service}} {{.State}}"
 ```
 
-Expected output, not yet run: variable stop progress, then:
+Expected output (typical): variable stop progress, then:
 
 ```text
 db exited
@@ -499,14 +540,14 @@ db exited
 docker compose -p code101-db201-11 down -v --remove-orphans
 ```
 
-Expected output, not yet run: Compose removes this project container/network and saved volume; exact progress text varies. **-v destroys saved database data**, including the restored target in lesson 11. It does not erase other projects or the host dump file. Never use it on valuable data.
+Expected output: Compose removes this project's container, network and volume; the progress text varies. **-v destroys the saved database data**, including the restored `code101_restored` database and the archives inside the container. It does not touch other projects. Never use it on valuable data.
 
 **Terminal (all OS; folder: this lesson `code/`)**
 ```powershell
 docker compose -p code101-db201-11 ps -a --format "{{.Service}} {{.State}}"
 ```
 
-Expected output, not yet run: no service rows; port 5432 is no longer held by this project.
+Expected output (typical): no service rows; port 5432 is no longer held by this project.
 
 ## Check yourself
 1. Should the runtime role own the protected table?
@@ -528,15 +569,16 @@ Try without looking back; these connect this phase to earlier work.
   <details><summary>Answer</summary>Its constraints/indexes, reviewed runtime grants, RLS enablement/policies where required, and backup/restore considerations.</details>
 
 ## Common mistakes
-No new error transcript has been captured. These are symptoms; wording marked typical message is illustrative, not observed output.
+Real messages are quoted; "(typical message)" means the wording varies by version.
 
 | Symptom | Cause | Fix |
 |---|---|---|
-| Compose cannot find its configuration (typical message) | Terminal is in the wrong folder | Recover to code using Step 1; keep code/exercise siblings. |
+| `no configuration file provided: not found` | Terminal is in the wrong folder | Run the Step 1 `Set-Location`/`cd` command; keep `code` and `exercise` as siblings. |
 | Old behavior persists | Unsaved file, hidden .sql.txt extension or wrong project | Save, check filename extensions and use the exact -p name in every command. |
-| Startup cannot claim 5432 (typical message) | Another lab owns the host port | Stop the previous lab from its own code folder; never kill unrelated processes. |
+| `Bind for 127.0.0.1:5432 failed: port is already allocated` (typical message) | Another lab owns the host port | Run `docker ps --filter publish=5432`, then stop that lab with `down -v --remove-orphans` from its own code folder. For a non-Docker owner see [101 lesson 01, Step 5](../../101-zero-to-hero/phase-1-first-queries/01-what-a-database-is.md). Never kill unrelated processes. |
 | The administrator sees every row despite the policy | learner is a superuser/table owner | Test with SET ROLE to a non-owner here, and actual restricted login sessions before deployment. |
-| A rerun reports a role already exists (typical message) | Role creation is first-run only and cluster-wide | Reset this disposable volume, not shared production roles. |
+| A rerun reports a role already exists (typical message: `role "db201_writers" already exists`) | Role creation is first-run only and cluster-wide | Reset this disposable volume with the cleanup commands and start again; never drop shared production roles. |
+| `database "code101_restored" already exists` | A previous restore drill left the target | Run the `dropdb ... code101_restored` command from the restore step, then repeat the two restore commands. |
 | Restore fails on a role reference (typical message) | The target cluster has no matching roles | Provision required identities and review grants before restoring; pg_dump alone does not include them. |
 | An IDE rejects a backslash line (typical message) | psql meta-commands were sent as SQL | Use psql for whole scripts; select only server SQL in an IDE. |
 
@@ -544,7 +586,7 @@ No new error transcript has been captured. These are symptoms; wording marked ty
 Test both permitted and denied operations using the real privilege boundary, and treat restore drills as part of backup design. Source: [PostgreSQL 17: row security](https://www.postgresql.org/docs/17/ddl-rowsecurity.html).
 
 ## Going further
-Official PostgreSQL **17** references checked for this draft:
+Official PostgreSQL **17** references:
 - [PostgreSQL 17: row security](https://www.postgresql.org/docs/17/ddl-rowsecurity.html)
 - [CREATE POLICY](https://www.postgresql.org/docs/17/sql-createpolicy.html)
 - [CREATE ROLE](https://www.postgresql.org/docs/17/sql-createrole.html)
@@ -558,7 +600,6 @@ Official PostgreSQL **17** references checked for this draft:
 - You worked through how to test RLS reads and writes as non-owner roles.
 - You worked through how to back up and restore a database, checking both data and row access.
 - You worked through how to explain why a bounded connection pool must not leak session identity.
-- The code and derived output remain written but not run; the draft notice is intentional.
 
 ## Next lesson
-Level 201 is complete. Continue with the [Platform database chapter](../../../../capstones/platform/tutorials/phase-2-data/02-database-and-procedures.md), comparing its task/team contracts with your routine, migration and access choices. No unwritten lesson 12 is assumed.
+Level 201 is complete. Continue with [Databases 301, lesson 01: the query tuning method](../../301-super-hero-to-legendary/phase-1-performance/01-query-tuning-method.md), or compare your routine, migration and access choices with the [Platform database chapter](../../../../capstones/platform/tutorials/phase-2-data/02-database-and-procedures.md).

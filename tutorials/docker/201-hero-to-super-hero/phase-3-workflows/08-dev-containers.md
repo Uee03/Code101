@@ -8,14 +8,13 @@ title: Dev containers and bind-mount dev loops
 time: 40 min
 prerequisites: [201.2.05, 201.1.03]
 versions: { docker: "29.9.3", compose: "5.7.0", devcontainers-python-image: "3.13-bookworm" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Docker 29.9.3
 source: source/docker/201-hero-to-super-hero/phase-3-workflows/08-dev-containers/
 assets: []
 ---
 
 # 08. Dev containers and bind-mount dev loops
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -54,10 +53,18 @@ flowchart LR
 ## Before you start
 - **Prerequisites:** Docker 201 lessons [03, non-root users and hardening](../phase-1-better-images/03-non-root-and-hardening.md) and [05, Compose profiles, overrides and extension fields](../phase-2-compose-in-depth/05-profiles-overrides-extensions.md).
 - Lessons 01 to 07 done. Docker 29.9.3 and Compose v5.7.0 running. Time: 40 minutes (the first dev-container build downloads a large base image).
-- **VS Code** with the **Dev Containers** extension (id `ms-vscode-remote.remote-containers`) is needed for Steps 7 and 8. Without VS Code, you can still do every other step; the Docker-only test command in Step 6 gives you the same environment.
-- Windows: PowerShell 5.1, `curl.exe`. macOS/Linux: `curl`. Ubuntu Engine: prefix Docker commands with `sudo`. Host port 8080 free.
+- **VS Code** with the **Dev Containers** extension is needed for Step 6 only (install steps are in the table below). Without VS Code, you can still do every other step; the Docker-only test command in Step 5 gives you the same environment.
+- Windows: PowerShell 5.1, `curl.exe`. macOS/Linux: `curl`. Ubuntu Engine: prefix Docker commands with `sudo`. Host port 8080 free (check: Windows PowerShell `Get-NetTCPConnection -LocalPort 8080 -State Listen`, macOS/Linux `lsof -i :8080`; no output means free; a leftover container of yours: `docker ps`, then `docker stop <name>`).
 - Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the course repository https://github.com/Uee03/Code101 under `source/docker/201-hero-to-super-hero/phase-3-workflows/08-dev-containers/` (on that page choose **Code, Download ZIP**, or run `git clone https://github.com/Uee03/Code101.git`).
-- Image tags used: `python:3.13-slim` and `mcr.microsoft.com/devcontainers/python:3.13-bookworm` (Microsoft's Python dev image with a non-root user named `vscode`).
+- **New tools and images this lesson uses.** VS Code and its extension are needed only for Step 6; every other step runs without them.
+
+| Tool or image | Version | Why | Install or pull | Check and expected output |
+|---|---|---|---|---|
+| Visual Studio Code | 1.149 or newer (1.149.0 at the time of writing) | The editor that opens a folder inside a container | Windows PowerShell: `winget install -e --id Microsoft.VisualStudioCode`. macOS: `brew install --cask visual-studio-code`. Ubuntu: `sudo snap install --classic code` (other ways: https://code.visualstudio.com/docs/setup/linux). Download page: https://code.visualstudio.com/download | Open a **new** terminal, run `code --version`: first line `1.149.0` or newer |
+| Dev Containers extension | any current release (id `ms-vscode-remote.remote-containers`) | Adds the command **Dev Containers: Reopen in Container** | `code --install-extension ms-vscode-remote.remote-containers` | `code --list-extensions` lists `ms-vscode-remote.remote-containers` (Windows PowerShell: `code --list-extensions \| Select-String remote-containers`; macOS/Linux: `code --list-extensions \| grep remote-containers`) |
+| `mcr.microsoft.com/devcontainers/python` | tag `3.13-bookworm` (Python 3.13, Debian 12, user `vscode`) | Base image of the dev container | `docker pull mcr.microsoft.com/devcontainers/python:3.13-bookworm` | `docker run --rm mcr.microsoft.com/devcontainers/python:3.13-bookworm python --version` prints `Python 3.13.<patch>` |
+| `python` | tag `3.13-slim` (from lesson 02) | The runtime image of the `web` service | `docker pull python:3.13-slim` | `docker run --rm python:3.13-slim python --version` prints `Python 3.13.<patch>` |
+| `pytest` | `8.3.4` (pinned in `requirements-dev.txt`; installed inside the dev image by Step 5) | Runs the two tests | built into the dev image | Step 5 prints `2 passed` |
 
 ## Steps
 
@@ -218,6 +225,9 @@ __pycache__/
 **File: `.devcontainer/Dockerfile`**
 ```dockerfile
 FROM mcr.microsoft.com/devcontainers/python:3.13-bookworm
+# The base image ships its own pytest in /usr/local/py-utils/bin, which comes first on PATH.
+# Put /usr/local/bin first so the pinned version installed below is the one that runs.
+ENV PATH=/usr/local/bin:${PATH}
 COPY requirements-dev.txt /tmp/requirements-dev.txt
 RUN pip install --no-cache-dir -r /tmp/requirements-dev.txt \
     && rm /tmp/requirements-dev.txt
@@ -226,8 +236,9 @@ RUN pip install --no-cache-dir -r /tmp/requirements-dev.txt \
 | Line | Explanation |
 |---|---|
 | 1 | Microsoft's Python 3.13 development image on Debian 12 (bookworm). It already contains Git, common tools and a non-root user named `vscode`. |
-| 2 | Copies the dev dependency list from the build context (the project root, see `context` below). |
-| 3-4 | Installs `pytest` system-wide in the image, then deletes the list. The backslash continues the command. |
+| 2-4 | The image already has a `pytest` of its own (installed with pipx) in a folder that comes first on `PATH`, so without this line `pytest` would be that newer copy, not the version you pin. `ENV PATH` puts `/usr/local/bin`, where `pip` installs, first. |
+| 5 | Copies the dev dependency list from the build context (the project root, see `context` below). |
+| 6-7 | Installs `pytest` system-wide in the image, then deletes the list. The backslash continues the command. |
 
 **File: `.devcontainer/devcontainer.json`**
 ```json
@@ -292,7 +303,7 @@ This builds the same dev image and runs the tests in it, so the result is the sa
 docker build -f .devcontainer/Dockerfile -t code101-devcontainer:201 .
 docker run --rm -v "${PWD}:/workspace" -w /workspace code101-devcontainer:201 pytest -q
 ```
-macOS/Linux: use `"$PWD:/workspace"` instead of `"${PWD}:/workspace"`. Expected output of the second command (the time varies; not yet run):
+macOS/Linux: use `"$PWD:/workspace"` instead of `"${PWD}:/workspace"`. Expected output of the second command (typical; the time varies):
 ```text
 ..                                                                       [100%]
 2 passed in 0.01s
@@ -300,7 +311,7 @@ macOS/Linux: use `"$PWD:/workspace"` instead of `"${PWD}:/workspace"`. Expected 
 `-v` bind-mounts your project at `/workspace`, `-w` sets the working folder, `pytest -q` runs quietly. The image runs as user `vscode`, so pytest may write a `.pytest_cache` folder into your project (ignored by `.gitignore`).
 
 ### Step 6. Open the folder in the dev container
-1. Install the **Dev Containers** extension in VS Code and start Docker.
+1. Install VS Code and the Dev Containers extension (see Before you start), then start Docker Desktop (Linux: the Docker service is already running).
 2. In VS Code choose **File > Open Folder** and select `lesson08`. If VS Code asks whether you trust the authors of the folder, choose **Yes, I trust the authors** for your own folder.
 3. Open the Command Palette (**F1** or `Ctrl+Shift+P`; macOS `Cmd+Shift+P`) and run **Dev Containers: Reopen in Container**.
 4. Wait for the first build; the bottom-left corner of the window then names the dev container.
@@ -312,7 +323,7 @@ whoami
 pytest -q
 python -m app.main
 ```
-Expected output (not yet run): `vscode`, then the pytest result `2 passed`, then the server runs silently. Press `Ctrl+C` to stop it. While it runs, VS Code forwards port 8000, so `curl http://127.0.0.1:8000/` on your computer shows `{"message": "Hello, dev loop!"}`.
+Expected output (typical): `vscode`, then the pytest result `2 passed`, then the server runs silently. Press `Ctrl+C` to stop it. While it runs, VS Code forwards port 8000, so `curl.exe http://127.0.0.1:8000/` (macOS/Linux: `curl`) in a terminal on your computer shows `{"message": "Hello, dev loop!"}`. To leave the container: **File > Close Remote Connection**.
 
 Other editors can use the open-source `devcontainer` command line tool with the same files (see the Dev Containers specification).
 
@@ -395,10 +406,24 @@ A **dev container** is an ordinary container, started by an editor, with your pr
 | Install tools on the host | A one-person throwaway project | "Works on my machine" drift |
 
 ## Try it
-Copy the starter file to `lesson08/practice-devcontainer.json` (or use it in a copy of the project as `.devcontainer/devcontainer.json`).
+Make a practice copy of the project and put the starter in it. Windows PowerShell, from any folder:
+
+**Commands: folder `any folder`**
+```powershell
+Copy-Item -Recurse "$HOME\code101\docker201\lesson08" "$HOME\code101\docker201\practice08"
+Set-Location "$HOME\code101\docker201\practice08"
+```
+macOS/Linux:
+
+**Commands: folder `any folder`**
+```bash
+cp -r ~/code101/docker201/lesson08 ~/code101/docker201/practice08
+cd ~/code101/docker201/practice08
+```
+Replace the content of `practice08/.devcontainer/devcontainer.json` with the starter shown below (also in the pack at `exercise/starter/devcontainer.json`). Success for the Guided rung: open `practice08` in VS Code, run **Dev Containers: Reopen in Container**, and `whoami` in its terminal prints `vscode`.
 
 1. **Guided:** complete the four `TODO` comments so the file matches the finished `devcontainer.json` (apart from the settings and `portsAttributes`).
-2. **Change:** add a **Dev Container Feature**, a reusable install recipe, for the GitHub command line tool, using the feature id `ghcr.io/devcontainers/features/github-cli:1`. Predict: which `devcontainer.json` key holds features, and is it a list or an object?
+2. **Change:** add a **Dev Container Feature**, a reusable install recipe, for the GitHub command line tool, using the feature id `ghcr.io/devcontainers/features/github-cli:1`. Predict: which `devcontainer.json` key holds features, and is it a list or an object? Then run **Dev Containers: Rebuild Container** and check `gh --version` in the container terminal (prints `gh version 2.<minor>.<patch> ...`).
 3. **Stretch (no single answer):** your project also needs a Postgres database during development. Decide whether to describe the dev container with `dockerComposeFile` (the dev container joins your Compose project) or keep the database in a separate `docker compose up`, and write down one advantage of your choice.
 
 **File: `exercise/starter/devcontainer.json`**
@@ -468,7 +493,6 @@ Describe the development environment as code (`devcontainer.json` and its Docker
 ## Going further
 - Dev Containers in VS Code: https://code.visualstudio.com/docs/devcontainers/containers
 - Compose `develop` reference: https://docs.docker.com/reference/compose-file/develop/
-- A multi-service development setup used in practice: the platform capstone (`capstones/platform`).
 
 ## Summary
 - You wrote a complete `devcontainer.json` and dev Dockerfile and explained every key.

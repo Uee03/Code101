@@ -29,11 +29,11 @@ In scope / out of scope / assumptions / constraints.
 Non-functional requirements (performance targets with numbers, availability, accessibility, i18n) in a second table.
 
 ## 4. Architecture
-Context diagram (C4 level 1) and container diagram (C4 level 2) as Mermaid, one paragraph per component, technology choices with
+Context diagram (C4 level 1) and container diagram (C4 level 2) as draw.io files in `diagrams/` (linked, with a text description), one paragraph per component, technology choices with
 "Why this, not that" for each major decision (ADR-style: decision, alternatives, consequences).
 
 ## 5. Domain and data model
-ER diagram (Mermaid), table of every entity with columns, types, constraints, indexes. Migration strategy. Seed data.
+ER diagram (draw.io, `diagrams/`), table of every entity with columns, types, constraints, indexes. Migration strategy. Seed data.
 
 ## 6. API design
 Table: method, path, auth/role, request DTO, response DTO, success status, error statuses. Error format (RFC 9457 problem details),

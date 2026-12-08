@@ -1,0 +1,91 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="p04-server-data-model" name="04 Server data model">
+    <mxGraphModel dx="1000" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1200" pageHeight="900" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="technician" value="&lt;b&gt;technician&lt;/b&gt;&lt;br&gt;PK id (= Keycloak sub)&lt;br&gt;display_name, active" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=6;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="220" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="site" value="&lt;b&gt;site&lt;/b&gt;&lt;br&gt;PK id&lt;br&gt;name (unique), address_line, city" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=6;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="300" y="40" width="220" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="device" value="&lt;b&gt;device&lt;/b&gt;&lt;br&gt;PK id (app UUID)&lt;br&gt;FK technician_id&lt;br&gt;revoked_at, revoked_by" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=6;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="560" y="40" width="220" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="syncmeta" value="&lt;b&gt;sync_meta&lt;/b&gt;&lt;br&gt;PK key (tombstone_floor)&lt;br&gt;value" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=6;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="820" y="40" width="220" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="tombstone" value="&lt;b&gt;job_tombstone&lt;/b&gt;&lt;br&gt;PK id&lt;br&gt;FK technician_id, FK job_id&lt;br&gt;seq, job_version" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=6;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="40" y="240" width="220" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="job" value="&lt;b&gt;job&lt;/b&gt;&lt;br&gt;PK id&lt;br&gt;FK site_id, FK assigned_to&lt;br&gt;status, version, change_seq" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=6;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1">
+          <mxGeometry x="300" y="240" width="220" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="processedop" value="&lt;b&gt;processed_op&lt;/b&gt;&lt;br&gt;PK op_id&lt;br&gt;FK device_id, FK job_id&lt;br&gt;status, response" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=6;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="560" y="240" width="220" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="conflict" value="&lt;b&gt;conflict_record&lt;/b&gt;&lt;br&gt;PK id, UNIQUE op_id&lt;br&gt;FK job_id, FK device_id, FK technician_id&lt;br&gt;field, status" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=6;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="820" y="240" width="220" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="checklist" value="&lt;b&gt;checklist_item&lt;/b&gt;&lt;br&gt;PK id&lt;br&gt;FK job_id, UNIQUE job_id + position&lt;br&gt;done, done_by" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=6;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="40" y="440" width="220" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="reading" value="&lt;b&gt;reading&lt;/b&gt;&lt;br&gt;PK id (device UUID)&lt;br&gt;FK job_id, FK created_by&lt;br&gt;kind, value" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=6;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="300" y="440" width="220" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="jobnote" value="&lt;b&gt;job_note&lt;/b&gt;&lt;br&gt;PK id (device UUID)&lt;br&gt;FK job_id, FK created_by&lt;br&gt;body" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=6;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="560" y="440" width="220" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="photo" value="&lt;b&gt;photo&lt;/b&gt;&lt;br&gt;PK id (device UUID)&lt;br&gt;FK job_id, FK created_by&lt;br&gt;status, sha256, received_bytes" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=6;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="820" y="440" width="220" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="jobevent" value="&lt;b&gt;job_event&lt;/b&gt;&lt;br&gt;PK id, UNIQUE job_id + version&lt;br&gt;FK job_id, op_id, actor_id&lt;br&gt;event_type, changed_fields" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=6;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="300" y="640" width="220" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="legend" value="Legend: red = aggregate root; green = work data created on the device; yellow = sync and audit tables; blue = reference data; grey = settings. Line ends: one or many." style="text;whiteSpace=wrap;html=1;align=left;" vertex="1" parent="1">
+          <mxGeometry x="560" y="660" width="480" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="e1" value="assigned" style="edgeStyle=entityRelationEdgeStyle;endArrow=ERmany;startArrow=ERone;html=1;" edge="1" source="technician" target="job" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" value="location of" style="edgeStyle=entityRelationEdgeStyle;endArrow=ERmany;startArrow=ERone;html=1;" edge="1" source="site" target="job" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" value="uses" style="edgeStyle=entityRelationEdgeStyle;endArrow=ERmany;startArrow=ERone;html=1;" edge="1" source="technician" target="device" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e4" value="sent by" style="edgeStyle=entityRelationEdgeStyle;endArrow=ERmany;startArrow=ERone;html=1;" edge="1" source="device" target="processedop" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e5" value="targets" style="edgeStyle=entityRelationEdgeStyle;endArrow=ERmany;startArrow=ERone;html=1;" edge="1" source="job" target="processedop" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e6" value="may have" style="edgeStyle=entityRelationEdgeStyle;endArrow=ERmany;startArrow=ERone;html=1;" edge="1" source="job" target="conflict" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e7" value="removed from" style="edgeStyle=entityRelationEdgeStyle;endArrow=ERmany;startArrow=ERone;html=1;" edge="1" source="job" target="tombstone" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e8" value="lost job" style="edgeStyle=entityRelationEdgeStyle;endArrow=ERmany;startArrow=ERone;html=1;" edge="1" source="technician" target="tombstone" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e9" value="contains" style="edgeStyle=entityRelationEdgeStyle;endArrow=ERmany;startArrow=ERone;html=1;" edge="1" source="job" target="checklist" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e10" value="records" style="edgeStyle=entityRelationEdgeStyle;endArrow=ERmany;startArrow=ERone;html=1;" edge="1" source="job" target="reading" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e11" value="has" style="edgeStyle=entityRelationEdgeStyle;endArrow=ERmany;startArrow=ERone;html=1;" edge="1" source="job" target="jobnote" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e12" value="documents" style="edgeStyle=entityRelationEdgeStyle;endArrow=ERmany;startArrow=ERone;html=1;" edge="1" source="job" target="photo" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e13" value="history" style="edgeStyle=entityRelationEdgeStyle;endArrow=ERmany;startArrow=ERone;html=1;" edge="1" source="job" target="jobevent" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

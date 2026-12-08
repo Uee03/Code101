@@ -17,7 +17,7 @@ Source pack for lessons 01 to 03 of **Web Foundations 301, Super Hero to Legenda
 | `verify.json` | Machine-checkable steps for a later verification run (not needed to follow the lesson). |
 
 ## Where to get the optional files
-Every file is shown in the lesson, so the pack is optional. Visit https://github.com/Uee03/Code101 and choose **Code > Download ZIP**, then open `Code101-main/source/web/301-super-hero-to-legendary/phase-1-type-level-typescript/` (the top folder name may differ), or run `git clone https://github.com/Uee03/Code101.git`. Prebuilt archives, if your instructor supplies them, are `web-301-phase-1-type-level-typescript.zip` and `web-301-all.zip`; the all archive contains the three phase folders.
+Every file is shown in the lesson, so the pack is optional. Visit https://github.com/Uee03/Code101 and choose **Code > Download ZIP**, then open `Code101-main/source/web/301-super-hero-to-legendary/phase-1-type-level-typescript/` (the top folder name may differ), or run `git clone https://github.com/Uee03/Code101.git`. The prebuilt project zip is `packs/web.zip`; this pack is the folder `web/301-super-hero-to-legendary/phase-1-type-level-typescript/` inside it.
 
 ## Needs
 - Node 26.13.1 and npm 11.20.0 (the versions the capstones pin).

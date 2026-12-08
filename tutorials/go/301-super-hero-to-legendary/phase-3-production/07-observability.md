@@ -8,14 +8,13 @@ title: "Observability: slog logs, Prometheus metrics and OpenTelemetry traces"
 time: 100 min
 prerequisites: [go-301.2.06, go-301.1.03, go-301.2.04]
 versions: { go: "1.26.0 or newer", "github.com/prometheus/client_golang": "v1.25.0", "go.opentelemetry.io/otel": "v1.47.0", "otelhttp": "v0.72.0", prometheus: "v3.16.0", docker: "Docker Engine with Compose v2" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Go 1.27.4 (run by the maintainer)
 source: source/go/301-super-hero-to-legendary/phase-3-production/07-observability/
 assets: []
 ---
 
 # 07. Observability: slog logs, Prometheus metrics and OpenTelemetry traces
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -40,18 +39,26 @@ A small service `l07` with:
 - OpenTelemetry traces printed to standard error (swap the exporter for production);
 - a `Dockerfile`, `compose.yaml` and `prometheus.yml` that run the service with a Prometheus server, plus tests.
 
-```mermaid
-flowchart LR
-    U[curl] -->|":8080"| API[app: /hello /chain /fail]
-    API -->|"JSON logs, stdout"| LOGS[(log collector)]
-    API -->|"spans, stderr here / OTLP in production"| TR[(trace backend)]
-    API -.->|":9100 /metrics, private"| ADM[admin server]
-    P[Prometheus :9090] -->|scrape every 15 s| ADM
-```
+**Diagram 1: the lesson service and Prometheus in Docker Compose.** Open [diagrams/301-07-observability-topology.drawio](../../diagrams/301-07-observability-topology.drawio) (VS Code extension "Draw.io Integration", id `hediet.vscode-drawio`, or drag the file onto https://app.diagrams.net).
+
+How to read it:
+- The left box is your computer: `curl.exe` (your terminal) calls the API, a browser opens the Prometheus page.
+- The middle box is the Compose network with two services: **app** (blue) runs two servers in one process, the **API server** on `:8080` (`/hello`, `/chain`, `/fail`) and the **Admin server** on `:9100` (`/metrics`, `/healthz`); **prometheus** (green) listens on `:9090`.
+- Solid arrows are network calls, labelled with the port or the action: Prometheus scrapes `/metrics` from the Admin server every 15 seconds. Dashed arrows leave the lesson: the app writes JSON logs to standard output and spans to standard error; in production a log collector and a trace backend would read them. Dashed boxes are outside the lesson.
+- Only `8080` and `9090` are published to your computer, on `127.0.0.1`; `9100` is reachable only inside the Compose network. If you run only the Go program (no Docker), the same two servers run in your terminal on `127.0.0.1:8080` and `127.0.0.1:9100`.
 
 ## Before you start
-- Lessons 03, 04 and 06. Go 1.26.0 or newer. `curl` (`curl.exe` on Windows). [Go 201 lesson 07](../../201-hero-to-super-hero/phase-2-http-and-json/07-config-slog-shutdown.md) introduced `log/slog`, configuration and graceful shutdown; this lesson adds trace correlation, metrics and traces on top.
-- Docker with Compose v2 for the last part (optional: everything before "Run with Docker Compose" works with only Go).
+- Lessons 03, 04 and 06. Go 1.26.0 or newer ([setup in lesson 01](../phase-1-concurrency-and-performance/01-concurrency-patterns.md#setup-for-the-whole-301-level)). [Go 201 lesson 07](../../201-hero-to-super-hero/phase-2-http-and-json/07-config-slog-shutdown.md) introduced `log/slog`, configuration and graceful shutdown; this lesson adds trace correlation, metrics and traces on top.
+- `curl`: macOS and Linux have it; on Windows 10 and 11 type `curl.exe` (plain `curl` in Windows PowerShell 5.1 is an alias of `Invoke-WebRequest`). Check: `curl.exe --version` (Windows) or `curl --version` prints a version line.
+- **Docker, only for the last part ("Run with Docker Compose").** Everything before that section needs only Go. If you skip Docker, nothing before it changes.
+
+  | Tool | Version | Why | Install | Check | What you see |
+  |---|---|---|---|---|---|
+  | Docker with Compose v2 | any current release (the author used Docker 29.9.3) | builds the app image and runs it with Prometheus | follow [Docker 101 lesson 01](../../../docker/101-zero-to-hero/phase-1-containers/01-what-is-a-container.md) (Windows: `winget install -e --id Docker.DockerDesktop`; macOS: `brew install --cask docker-desktop`; Linux: Docker Engine from https://docs.docker.com/engine/install/ with the `docker-compose-plugin` package), then **start Docker Desktop** and wait until it says it is running | `docker compose version` | a line starting `Docker Compose version v2` |
+  | Docker engine running | n/a | the commands below talk to it | start Docker Desktop (Windows, macOS); on Linux `sudo systemctl start docker` | `docker info` | many lines, with `Server Version:`; the message `failed to connect to the docker API` (typical) means the engine is not running |
+
+  Images pulled the first time (internet needed): `golang:1.27.4-alpine`, `gcr.io/distroless/static-debian13:nonroot`, `prom/prometheus:v3.16.0`.
+- Ports on `127.0.0.1` that must be free: **8080** (API), **9100** (admin) and, for Compose, **9090** (Prometheus). Check: Windows `netstat -ano | findstr ":8080 :9100 :9090"`, macOS and Linux `lsof -i :8080 -i :9100 -i :9090`; no output means free. Stop whatever uses them, or change the port as described in Common mistakes.
 - Time: 100 minutes; two sittings, break after Step 6.
 - Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
   course repository https://github.com/Uee03/Code101 under `source/go/301-super-hero-to-legendary/phase-3-production/07-observability/` (on that page choose **Code, Download ZIP**, or run
@@ -583,17 +590,19 @@ The tests check the three behaviours that quietly break in real projects: labels
 **Predict before you run.** You will send four requests: `/hello`, `/hello?lang=xx`, `/chain` and `/fail`. Predict the value of `app_http_requests_total` for `route="/hello"` with `code="200"`. (Hint: `/chain` calls `/hello` internally.)
 
 ## Run it
+In the `lesson07` folder (`$HOME/code101/go301/lesson07`), where `go.mod` lives:
+
 **File: terminal (not a saved file)**
 ```text
 go mod tidy
 go test ./...
 go run .
 ```
-Expected: `go test` ends with `ok` and the module path. `go run .` prints one JSON line on standard output (the time differs):
+What you see: `go mod tidy` prints nothing (downloads can take a minute) and creates `go.sum`; `go test` ends with `ok` and the module path. `go run .` prints one JSON line on standard output and then stays running (the time differs):
 ```text
 {"time":"...","level":"INFO","msg":"started","service":"go301-observability","http_addr":"127.0.0.1:8080","admin_addr":"127.0.0.1:9100","api_key":"[redacted]"}
 ```
-In a second terminal send the four requests (`curl` instead of `curl.exe` on macOS and Linux):
+Open a **second terminal** (in VS Code: **Terminal > New Terminal**), move to the lesson folder (`Set-Location "$HOME/code101/go301/lesson07"` on Windows, `cd ~/code101/go301/lesson07` on macOS and Linux) and send the four requests (`curl` instead of `curl.exe` on macOS and Linux):
 
 **File: terminal (not a saved file)**
 ```text
@@ -602,7 +611,7 @@ curl.exe -s -w "%{http_code}\n" "http://127.0.0.1:8080/hello?lang=xx"
 curl.exe -s -w "%{http_code}\n" http://127.0.0.1:8080/chain
 curl.exe -s -w "%{http_code}\n" http://127.0.0.1:8080/fail
 ```
-Expected output (derived by reading the code; not yet run):
+Expected output (typical):
 ```text
 Hello
 200
@@ -640,7 +649,7 @@ app_http_requests_total{code="500",method="GET",route="/fail"} 1
 **Traces.** On the server's standard error, one JSON object per finished span. Typical fields you should find (not exact): `Name` (`lookup-greeting`, `http.server`, and an HTTP client span for the `/chain` call), `SpanContext` with `TraceID` and `SpanID`, `Parent` with the parent's `SpanID`, `Attributes` (including `greeting.lang`), `Status` (for the `xx` request: code `Error` and the description `unsupported language`) and `Resource` with `service.name`. For the `/chain` request, find the three spans that share one `TraceID`: server span of `/chain`, client span, server span of `/hello` plus its `lookup-greeting` child. Spans are exported in batches, so they may appear a few seconds after the request, or when you stop the server with Ctrl+C (which flushes them).
 
 ## Run with Docker Compose
-Three more files. The Dockerfile builds a static binary in one stage and copies it into a minimal runtime image; lesson 09 explains every line of such a file in detail.
+Five more files, all created in the `lesson07` folder next to `go.mod` (not in a subfolder): `Dockerfile`, `.dockerignore`, `compose.yaml`, `prometheus.yml` and `.env.example`. The Dockerfile builds a static binary in one stage and copies it into a minimal runtime image; lesson 09 explains every line of such a file in detail.
 
 **File: `Dockerfile`**
 ```dockerfile
@@ -725,9 +734,9 @@ Every 15 seconds Prometheus fetches `http://app:9100/metrics`. `app` is the Comp
 # Allowed values: debug, info, warn, error
 LOG_LEVEL=info
 ```
-Copy it to `.env` (`Copy-Item .env.example .env` in PowerShell, `cp .env.example .env` in bash). `.env` is git-ignored in this repository, and there is no secret in it; real secrets come from a secret store (lesson 08).
+Copy it to `.env` in the lesson folder (`Copy-Item .env.example .env` in PowerShell, `cp .env.example .env` in bash). Compose reads `.env` automatically. `LOG_LEVEL` is the only key; change it only to `debug`, `info`, `warn` or `error` (the app falls back to `info` for anything else). `.env` is git-ignored in this repository, and there is no secret in it; real secrets come from a secret store (lesson 08).
 
-Start, check and stop (in the lesson folder, after `go mod tidy`):
+Before you start Compose, **stop the Go program** from the previous section (Ctrl+C in its terminal): Compose publishes port 8080 too. Then run, in the lesson folder and after `go mod tidy`:
 
 **File: terminal (not a saved file)**
 ```text
@@ -735,13 +744,15 @@ docker compose up --build -d
 docker compose ps
 docker compose logs app
 ```
-Expected: `docker compose ps` lists two services, `app` and `prometheus`, in state `running` (exact columns vary by Compose version). `logs app` shows the JSON `started` line. Send the four `curl` requests from above to `http://127.0.0.1:8080`, wait for one scrape interval (15 seconds), then open `http://127.0.0.1:9090` in a browser, type `app_http_requests_total` in the query box and press **Execute**. To see the 99th percentile latency per route, query `histogram_quantile(0.99, sum by (le, route) (rate(app_http_request_duration_seconds_bucket[5m])))`. Open **Status > Targets**: the `app` target should be `UP`. Clean up:
+What you see: the first command builds the image (the first time it downloads the Go and distroless images, which takes a few minutes) and ends with lines saying the containers are `Started`. `docker compose ps` lists two services, `app` and `prometheus`, in state `running` (exact columns vary by Compose version). `logs app` shows the JSON `started` line. Typical failures: `Bind for 127.0.0.1:8080 failed: port is already allocated` means a program still uses 8080 (stop it); `failed to connect to the docker API` means Docker Desktop is not running (start it and wait).
+
+Send the four `curl` requests from above to `http://127.0.0.1:8080`, wait for one scrape interval (15 seconds), then open `http://127.0.0.1:9090` in a browser, type `app_http_requests_total` in the query box and press **Execute**. To see the 99th percentile latency per route, query `histogram_quantile(0.99, sum by (le, route) (rate(app_http_request_duration_seconds_bucket[5m])))`. Open **Status > Targets**: the `app` target should be `UP`. Clean up completely (containers, network, volumes, and the image this lesson built):
 
 **File: terminal (not a saved file)**
 ```text
-docker compose down
+docker compose down -v --remove-orphans --rmi local
 ```
-Expected: both containers and the Compose network are removed. (The images stay in the local cache.)
+What you see: lines saying the containers and the network were `Removed`, and the image built from the Dockerfile removed. The pulled `prom/prometheus:v3.16.0`, `golang` and `distroless` images stay in the local cache (remove them with `docker image rm prom/prometheus:v3.16.0` and so on if you need the disk space). Check: `docker compose ps` lists no services.
 
 ## How it works
 - **Three signals, three questions.** *Metrics* answer "is something wrong, and how bad?" (cheap, aggregated, good for alerts). *Logs* answer "what exactly happened?" (detailed, expensive at volume). *Traces* answer "where did the time go across services?" (per-request, sampled). They link through shared identifiers: the `route` label on metrics, the `trace_id` on logs and spans.
@@ -795,9 +806,26 @@ Expected: both containers and the Compose network are removed. (The images stay 
 - [ ] The telemetry pipeline has its own monitoring.
 
 ## Try it
-Copy `exercise/starter` next to your lesson folder and rename the copy `try07` (it has `go.mod` and `main.go`, no dependencies).
+Work in a new folder next to the lesson folder. It has no dependency, so no `go mod tidy` is needed.
 
-**File: `exercise/starter/main.go`**
+**File: terminal (not a saved file)**
+```powershell
+New-Item -ItemType Directory -Force "$HOME/code101/go301/try07" | Out-Null
+Set-Location "$HOME/code101/go301/try07"
+```
+```bash
+mkdir -p ~/code101/go301/try07
+cd ~/code101/go301/try07
+```
+Create `go.mod` and `main.go` in `try07` (the pack's `exercise/starter` holds the same files).
+
+**File: `try07/go.mod`**
+```text
+module example.com/code101/go301/l07/try
+
+go 1.26.0
+```
+**File: `try07/main.go`**
 ```go
 package main
 
@@ -856,7 +884,7 @@ func (Token) LogValue() slog.Value { return slog.StringValue("[redacted]") }
 | Symptom or error text | Cause | Fix |
 |---|---|---|
 | `go: updates to go.mod needed; to update it: go mod tidy` (typical message) | dependencies not tidied | `go mod tidy` |
-| `bind: address already in use` (typical message) | port 8080 or 9100 is taken | set `HTTP_ADDR` and `ADMIN_ADDR` to free ports (also change `BASE_URL`) |
+| `bind: address already in use` (typical message) | port 8080 or 9100 is taken | find the program (`netstat -ano \| findstr :8080` on Windows, `lsof -i :8080` on macOS and Linux) and stop it, or set `HTTP_ADDR` and `ADMIN_ADDR` to free ports (PowerShell `$env:HTTP_ADDR = "127.0.0.1:8081"`; bash `HTTP_ADDR=127.0.0.1:8081 go run .`) and also set `BASE_URL` to the same address |
 | `/chain` answers `502` with `upstream unavailable` | `BASE_URL` does not match where the API listens | make `BASE_URL` match `HTTP_ADDR` |
 | `/metrics` on port 8080 returns `404` (typical) | metrics are on the admin port 9100 | use `http://127.0.0.1:9100/metrics` |
 | Docker build fails at `COPY go.mod go.sum` (typical message: file not found) | `go.sum` does not exist yet | run `go mod tidy` first |

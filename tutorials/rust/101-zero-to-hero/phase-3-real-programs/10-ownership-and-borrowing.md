@@ -22,33 +22,30 @@ A library book has one keeper responsible for returning it. Giving it to another
 A library-book demonstration that moves a String, makes an independent copy, lends it for reading and then lends it for editing.
 
 ## Before you start
-- Finish lesson 09; Rust and a plain-text editor are installed using [lesson 01](../phase-1-foundations/01-hello-rust.md).
+- Prerequisite: finish lesson 09. Rust 1.100.0 stable with Cargo (edition 2024) and VS Code are installed once, in [lesson 01](../phase-1-foundations/01-hello-rust.md) Steps 2 to 5; no libraries are needed.
+- Check, in any terminal and folder: `cargo --version` prints a line starting `cargo 1.100.0` (a newer stable release is fine). If the command is not found, close and reopen the terminal, then repeat lesson 01 Steps 3 and 4.
+- Work in `$HOME/code101/lesson10`, created in Step 1. `$HOME` is your user folder. Use PowerShell on Windows, Terminal on macOS/Linux. Opening a project in VS Code, replacing a file's content and saving are explained in lesson 01 Step 5.
 - Time: 35 min.
-- Author environment: Windows 11, rustc 1.100.0 stable MSVC, Cargo 1.100.0, default edition 2024. No additional libraries to install.
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
-  course repository https://github.com/Uee03/Code101 under `source/rust/101-zero-to-hero/phase-3-real-programs/10-ownership-and-borrowing/` (on that page choose **Code, Download ZIP**, or run
-  `git clone https://github.com/Uee03/Code101.git`).
-- If using the repository ZIP: Windows, right-click it and choose **Extract All**; macOS, double-click it; Linux, use your file manager's **Extract** action. Open the extracted `Code101-main` folder, then the source path above. This is optional; the typed exercise route below needs no download.
-- Editor paths: `$HOME` is terminal syntax. In a Windows Notepad Open/Save dialog, use `%USERPROFILE%\code101\lesson10` for the project folder (and the `src` subfolder for main.rs). In macOS dialogs press Cmd+Shift+G and enter `~/code101/lesson10`; on Linux browse to that folder under Home. The exercise folder adds `-exercise` to its name.
-- Type commands in the terminal, not inside main.rs. `$HOME` means your user home folder. Forward slashes in these paths work in PowerShell too. Use Ctrl+S after every editor change; an unsaved tab dot means Cargo will still read the older file.
+- Optional source: `source/rust/101-zero-to-hero/phase-3-real-programs/10-ownership-and-borrowing/` in https://github.com/Uee03/Code101 (download steps are in lesson 01). Every file is also shown in this lesson.
 
 A value's **owner** is responsible for its storage. A **move** transfers that responsibility; a **clone** makes an independent duplicate. A **reference** is borrowed access without ownership. A **shared borrow**, `&`, allows reading; an **exclusive borrow**, `&mut`, allows editing. The compiler calls shared borrows **immutable** and exclusive borrows **mutable**.
 
 ## Steps
 ### Step 1. Create your project folder
-Repeat lesson 01 Step 4's project-creation procedure. Only the folder (`lesson10`) and package name (`ownership_and_borrowing`) change. The parent `$HOME/code101` already exists. In that parent folder, run these identical commands on Windows, macOS or Linux:
+Repeat lesson 01 Step 6's project-creation procedure. Only the folder (`lesson10`) and package name (`ownership_and_borrowing`) change. The parent `$HOME/code101` already exists. In any terminal, run these identical commands on Windows, macOS or Linux (they create the project and open it in VS Code):
 
 **File: `terminal in $HOME/code101 (all platforms)`**
 ```powershell
 cd "$HOME/code101"
 cargo new --vcs none --name ownership_and_borrowing lesson10
 cd lesson10
+code .
 ```
 
-Cargo reports project creation; the prompt should end in `lesson10`. If it already exists, keep your work and use `cd "$HOME/code101/lesson10"` instead of creating it again.
+Cargo reports project creation; the prompt should end in `lesson10` and VS Code shows `Cargo.toml` and `src` in its Explorer panel. If the folder already exists, keep your work: run `cd "$HOME/code101/lesson10"` and `code .` instead of creating it again.
 
 ### Step 2. Inspect the complete Cargo.toml
-In your editor open `$HOME/code101/lesson10/Cargo.toml`. Leave it exactly as shown. **TOML** is the configuration format Cargo reads. This is the locally generated manifest, including the default edition, not a guessed configuration.
+In VS Code click `Cargo.toml` in the Explorer panel (`$HOME/code101/lesson10/Cargo.toml`). Compare it with the file below and leave it unchanged. **TOML** is the configuration format Cargo reads. This is the manifest Cargo generated, including the default edition.
 
 **File: `lesson10/Cargo.toml`**
 ```toml
@@ -60,7 +57,7 @@ edition = "2024"
 [dependencies]
 ```
 
-The settings mean exactly the same as in lesson 01 Step 5. Only `name` changes to `ownership_and_borrowing`; version 0.1.0, edition 2024 and the empty dependencies section stay unchanged.
+The settings mean exactly the same as in lesson 01 Step 7. Only `name` changes to `ownership_and_borrowing`; version 0.1.0, edition 2024 and the empty dependencies section stay unchanged.
 
 ### Step 3. Write and save the complete program
 This is about who may use a value, not about physical libraries. Do not add a print of book after it moves to reader; the Common mistakes section deliberately tries that and captures the error.
@@ -133,7 +130,7 @@ As in lesson 01, `target/` is generated build output, not a file to edit or copy
 7. An ampersand at a call site requests a borrow; an ampersand in a parameter type describes the kind of reference accepted. These are the same loans you used with read_line and vector loops earlier.
 
 ## Try it
-The stamp and show helpers are complete, but main does not call them. Add calls that stamp Garden guide and display the stamped original without moving it. Choose the appropriate reference for each call. The cloned backup must stay unchanged; the output below is the goal.
+The stamp and show helpers are complete, but main does not call them. Add calls that stamp Garden guide and display the stamped original without moving it. `stamp` edits its argument, so it needs an exclusive loan (`&mut book`); `show` only reads, so it needs a shared loan (`&book`). Call `stamp` first, then `show`, in place of the two TODO comment lines. The cloned backup must stay unchanged; the output below is the goal.
 
 ### 1. Create a separate exercise project
 No download is needed. From `$HOME/code101`, create a new project with the commands below (identical on Windows, macOS and Linux). If `lesson10-exercise` already exists, keep your edits and only change into that folder.
@@ -145,12 +142,12 @@ cargo new --vcs none --name ownership_and_borrowing lesson10-exercise
 cd lesson10-exercise
 ```
 
-Cargo reports creation of the exercise project. Open its generated Cargo.toml and src/main.rs, then use the complete starter files in the next section. Cargo.lock is generated on the first run; it is shown for reference, not for typing.
+Cargo reports creation of the exercise project. Open it in VS Code: run `code .` in this terminal (or choose **File > Open Folder** and pick `lesson10-exercise`). Step 2 gives the file contents.
 
 **Optional copy route instead:** in the downloaded/cloned repository, open `source/rust/101-zero-to-hero/phase-3-real-programs/10-ownership-and-borrowing/exercise`. Copy the `starter` folder into your existing `$HOME/code101` folder and rename the copied folder `lesson10-exercise`. Do not create the destination first or put starter *inside* it. Use this route only if that destination does not already exist. Then run `cd "$HOME/code101/lesson10-exercise"`.
 
 ### 2. Open the full starter files
-The starter files are shown below. The manifest is identical to the lesson project. Save the shown src/main.rs (and any data file) in this exercise folder; do not hand-edit Cargo.lock. Work on the TODO goals before opening the solution.
+`cargo new` already created a Cargo.toml identical to the manifest below, so leave it unchanged. Replace the content of `src/main.rs` with the starter file shown last in this step (click it in the Explorer panel, Ctrl+A, paste, Ctrl+S). Cargo.lock appears on the first run; it is shown for reference only, never type it. Work on the TODO comment before opening the solution.
 
 **File: `lesson10-exercise/Cargo.toml (starter)`**
 ```toml

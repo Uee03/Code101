@@ -8,14 +8,13 @@ title: "Concepts, type traits and CRTP"
 time: 80 min
 prerequisites: [cpp-201-04, cpp-301-01]
 versions: { cmake: "3.28 or newer", cxx: "C++20", compilers: "Visual Studio 2022 or newer, GCC 11+, Clang 14+" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, MSVC 19.52, CMake 4.3.1 (run by the maintainer)
 source: source/cpp/301-super-hero-to-legendary/phase-1-advanced-language/02-concepts-traits-and-crtp/
 assets: []
 ---
 
 # 02. Concepts, type traits and CRTP
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -39,11 +38,18 @@ A socket wrench set fits many bolts because every socket has the same square dri
 A program `constraints` with five parts, one per section of the source: a `Sensor` concept with an `average_reading` function; a trait `in_param_t<T>` that picks "by value" or "by const reference"; the old `void_t` detector next to a concept; a CRTP `Describable` base next to the concept that replaces it; and a CRTP `InstanceCounter` that concepts cannot replace. It prints fifteen lines.
 
 ## Before you start
-- Recommended: lesson 01 and C++ 201 lessons 04 and 05. A C++20 compiler (Visual Studio 2022 or newer, GCC 11+, Clang 14+) and CMake 3.28 or newer. Only the Windows toolchain is known to work with this course's other projects; Linux and macOS commands are shown and marked "not run on this OS".
-- Time: 80 minutes.
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
-  course repository https://github.com/Uee03/Code101 under `source/cpp/301-super-hero-to-legendary/phase-1-advanced-language/02-concepts-traits-and-crtp/` (on that page choose **Code, Download ZIP**, or run
-  `git clone https://github.com/Uee03/Code101.git`).
+- **Folder:** `$HOME/code101/cpp301/lesson02` (Step 1 creates it).
+- **Lessons first (recommended):** lesson 01 and C++ 201 lessons 04 and 05.
+- **Time:** 80 minutes.
+- **Tools.** Nothing new to install: the compiler and CMake of [lesson 01](01-compile-time-programming.md#before-you-start) (installed in [C++ 101 lesson 01, Step 2](../../101-zero-to-hero/phase-1-foundations/01-hello-cpp.md#step-2-install-a-compiler-and-cmake)). Check them:
+
+| Tool | Version this lesson uses | Check (any folder) | Expected result |
+|---|---|---|---|
+| C++20 compiler (concepts, `requires`) | Course machine: MSVC 19.52. Minimum: Visual Studio 2022, GCC 11, Clang 14 | Windows: **Developer PowerShell for VS**, then `cl`; Linux: `g++ --version`; macOS: `clang++ --version` | Windows: `Microsoft (R) C/C++ Optimizing Compiler Version 19.xx` (typical); Linux: GCC major version 11 or higher |
+| CMake | Course machine: 4.3.1. Minimum: 3.28 | `cmake --version` | `cmake version 3.28.x` or higher |
+
+  Linux and macOS commands are shown and marked "not run on this OS". Build-time reports named in "Measurements to take" are compiler options; nothing is installed for them.
+- **Source pack (optional):** every file is shown in full in this lesson. The finished code, the exercise starter and the solution are in the course repository https://github.com/Uee03/Code101 under `source/cpp/301-super-hero-to-legendary/phase-1-advanced-language/02-concepts-traits-and-crtp/` (on that page choose **Code, Download ZIP**, or run `git clone https://github.com/Uee03/Code101.git`).
 
 ## Steps
 
@@ -59,9 +65,10 @@ Set-Location "$HOME/code101/cpp301/lesson02"
 mkdir -p "$HOME/code101/cpp301/lesson02"
 cd "$HOME/code101/cpp301/lesson02"
 ```
-Open only this folder in VS Code.
+Open only this folder in VS Code (**File > Open Folder...**). What you see: no output; `Get-Location` (PowerShell) or `pwd` prints a path ending in `cpp301/lesson02`.
 
 ### Step 2. Write the build recipe
+Create a file `CMakeLists.txt` in this folder, paste the content below and save it.
 **File: `CMakeLists.txt`**
 ```cmake
 cmake_minimum_required(VERSION 3.28)
@@ -83,6 +90,7 @@ endif()
 The same recipe as lesson 01 with the name `constraints`.
 
 ### Step 3. Write the program
+Create a file `main.cpp` in the same folder and type the whole file.
 **Predict before you run:** `Cell<std::string>::get()` returns `in_param_t<std::string>`. Is that a copy or a reference? And after the inner block closes, how many `Widget` objects are alive?
 
 **File: `main.cpp`**
@@ -269,6 +277,8 @@ int main() {
 Save the file.
 
 ## Run it
+Run these commands in the lesson folder (Step 1).
+
 **File: terminal (not a saved file), Windows PowerShell, in `$HOME/code101/cpp301/lesson02`**
 ```powershell
 cmake -S . -B build
@@ -281,7 +291,7 @@ cmake -S . -B build
 cmake --build build
 ./build/out/constraints
 ```
-Expected output, derived from the code (not yet run):
+What you see: the configure step ends with `-- Build files have been written to: ...`, the build with a line such as `constraints.vcxproj -> ...\build\out\constraints.exe` (typical). If the build stops, the compiler names the line and the failed requirement: see "Common mistakes". Expected output (typical):
 ```text
 ramp average: 2.5
 fixed average: 21.5
@@ -347,7 +357,20 @@ The ramp reads 1, 2, 3, 4 (sum 10, divided by 4 gives 2.5). The three `static_as
 - Run-time effect of by-value versus by-reference parameters: a benchmark per lesson 06, never an assumption.
 
 ## Try it
-Copy the `starter` folder from `exercise` and rename the copy `try02` next to `lesson02` (the try folder must directly contain `CMakeLists.txt`), or type the two files below into a new folder `try02`.
+All three rungs use a second folder, `try02`, next to `lesson02`. Create it and save the two files of Rung 1 in it (type them from this page; the same files are in the course repository under `exercise/starter/`).
+
+**File: terminal (not a saved file), Windows PowerShell**
+```powershell
+New-Item -ItemType Directory -Force -Path "$HOME/code101/cpp301/try02" | Out-Null
+Set-Location "$HOME/code101/cpp301/try02"
+```
+
+**File: terminal (not a saved file), macOS/Linux**
+```bash
+mkdir -p "$HOME/code101/cpp301/try02"
+cd "$HOME/code101/cpp301/try02"
+```
+The folder must directly contain `CMakeLists.txt`.
 
 ### Rung 1. Guided practice
 Write the `Resettable` concept (a type with a member `reset()` returning `void`) and constrain `reset_all` with it.
@@ -414,9 +437,18 @@ The untouched starter prints `values after reset: 555`. Target output:
 ```text
 values after reset: 000
 ```
+Build and run in `try02` (first with the untouched starter, then after you finish the three TODOs and save):
+
+**File: terminal (not a saved file), Windows PowerShell, in `$HOME/code101/cpp301/try02`**
+```powershell
+cmake -S . -B build
+cmake --build build
+.\build\out\resettable.exe
+```
+**macOS/Linux** (not run on this OS): the same two `cmake` lines, then `./build/out/resettable`. If a `static_assert` you enabled fails, the build stops with `static assertion failed` and the line of the assertion.
 
 ### Rung 2. Change the behaviour
-In the finished `lesson02` program add a third type `Drone` with a `label()` that returns `"drone"`. Call `describe(drone)`. Then try `drone.describe()` and explain the compiler error. Which of the two designs needed no change to existing code when `Drone` was added, and what would you have to write for the CRTP route?
+In the finished `lesson02` program (edit `$HOME/code101/cpp301/lesson02/main.cpp`, then run `cmake --build build` and the program as in "Run it") add a third type `Drone` with a `label()` that returns `"drone"`. Call `describe(drone)`. Then try `drone.describe()` and explain the compiler error. Which of the two designs needed no change to existing code when `Drone` was added, and what would you have to write for the CRTP route?
 
 ### Rung 3. Stretch (optional)
 `InstanceCounter` is not thread-safe: two threads that create `Widget` objects race on `alive_`. Write down two ways to fix it (a different type for `alive_`, or a different design) and the cost of each. Lesson 05 gives you the tools.

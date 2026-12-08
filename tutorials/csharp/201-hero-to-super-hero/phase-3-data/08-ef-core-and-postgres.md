@@ -8,14 +8,13 @@ title: "EF Core and PostgreSQL"
 time: "80-90 min (two sittings, break after Step 8)"
 prerequisites: [201.1.03, 201.1.04, 201.2.07]
 versions: { dotnet_sdk: "11.0.100 (latestPatch in 11.0.1xx)", target_framework: "net11.0", EFCore: "11.0.0", Npgsql.EntityFrameworkCore.PostgreSQL: "11.0.0", dotnet-ef: "11.0.0", postgres: "17-alpine" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, .NET SDK 11.0.100
 source: source/csharp/201-hero-to-super-hero/phase-3-data/08-ef-core-and-postgres/
 assets: []
 ---
 
 # 08. EF Core and PostgreSQL
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -50,8 +49,17 @@ flowchart LR
 
 ## Before you start
 - **Prerequisites:** C# 201 lessons [03, LINQ](../phase-1-core-skills/03-linq.md), [04, async/await and Task](../phase-1-core-skills/04-async-await-and-task.md) and [07, dependency injection and options](../phase-2-web-apis/07-dependency-injection-and-options.md).
-- Tools: .NET SDK **11.0.100** and the editor; **Docker** with Compose v2 (Docker Desktop on Windows and macOS, Docker Engine on Linux). Check in a terminal: `docker --version` and `docker compose version`; both must print a version. If Docker Desktop is installed but the commands fail, start Docker Desktop and wait until it says it is running.
-- The database listens on host port **5433** (not the usual 5432) so it does not clash with a PostgreSQL you may already run.
+- Tools from earlier lessons: .NET SDK **11.0.100** (or a later 11.0.1xx patch; `dotnet --version`) and VS Code. New in this lesson (lessons 09 and 11 reuse this table):
+
+| New tool or package | Version | Why | Install | Check and expected output |
+|---|---|---|---|---|
+| Docker Desktop (Windows, macOS) or Docker Engine (Linux), with Compose v2 | Desktop 4.99.0 or any newer 4.x; Engine 29.9.3 or any newer 29.x | runs PostgreSQL in a disposable container | Windows: `winget install -e --id Docker.DockerDesktop`; macOS: `brew install --cask docker-desktop`; Linux: follow https://docs.docker.com/engine/install/ for your distribution. Full steps (WSL 2, virtualization): [Docker 101 lesson 01](../../../docker/101-zero-to-hero/phase-1-containers/01-what-is-a-container.md). Download page: https://www.docker.com/products/docker-desktop/ | `docker --version` prints `Docker version 29.x...`; `docker compose version` prints `Docker Compose version v2...` or newer; `docker info --format "{{.ServerVersion}}"` prints a version number (if it prints an error about the daemon, start Docker Desktop and wait until it says the engine is running) |
+| Docker image `postgres:17-alpine` | 17 (Alpine) | the database server | none by hand: `docker compose up -d` pulls it (a few hundred MB, once) | `docker compose ps` shows `postgres:17-alpine` (Step 4) |
+| NuGet packages `Npgsql.EntityFrameworkCore.PostgreSQL` and `Microsoft.EntityFrameworkCore.Design` | 11.0.0 both | EF Core provider for PostgreSQL; design-time support for `dotnet ef` | none by hand: `dotnet restore` reads them from `NotesDb.csproj` (Step 6) | `dotnet list package` in `lesson08` lists both at `11.0.0` |
+| Local tool `dotnet-ef` | 11.0.0 | creates migrations | Step 5: `dotnet tool install dotnet-ef --version 11.0.0` | `dotnet ef --version` prints `Entity Framework Core .NET Command-line Tools` and `11.0.0` |
+
+- The database listens on host port **5433** (not the usual 5432) so it does not clash with a PostgreSQL you may already run. Check that 5433 is free: Windows `netstat -ano | findstr :5433`, macOS/Linux `lsof -i :5433`; no output means free.
+- No `psql` install is needed: the lesson runs it inside the container (`docker compose exec`).
 - Time: 80-90 min including the exercise. Two sittings: stop after Step 8 (the database keeps its data in a Docker volume).
 - Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
   course repository https://github.com/Uee03/Code101 under `source/csharp/201-hero-to-super-hero/phase-3-data/08-ef-core-and-postgres/` (on that page choose **Code, Download ZIP**, or run
@@ -59,16 +67,16 @@ flowchart LR
 
 ## Steps
 ### Step 1. Folder, SDK pin and ignore file
-**Folder: any folder (terminal)**
+**Windows (PowerShell), any folder**
 ```powershell
 New-Item -ItemType Directory -Force "$HOME/code101/csharp201/lesson08" | Out-Null
 Set-Location "$HOME/code101/csharp201/lesson08"
 ```
-**Folder: any folder (terminal)**
+**macOS and Linux (bash or zsh), any folder**
 ```bash
 mkdir -p ~/code101/csharp201/lesson08 && cd ~/code101/csharp201/lesson08
 ```
-Open the folder in your editor. Create `global.json` (identical to [lesson 05, Step 1](../phase-2-web-apis/05-first-aspnet-core-api.md#step-1-make-the-lesson-folder-and-the-sdk-pin)) and `.gitignore`. The ignore file keeps the password file and build output out of Git; the leading dot means the file is hidden in some file managers (see Common mistakes).
+Expected result: no printed text. Open the folder in VS Code (`code .`). Create `global.json` (identical to [lesson 05, Step 1](../phase-2-web-apis/05-first-aspnet-core-api.md#step-1-make-the-lesson-folder-and-the-sdk-pin)) and `.gitignore`. The ignore file keeps the password file and build output out of Git; the leading dot means the file is hidden in some file managers (see Common mistakes).
 
 **File: `global.json`**
 ```json
@@ -104,17 +112,17 @@ POSTGRES_PORT=5433
 | `POSTGRES_PASSWORD` | that user's password | same; use a long random value for anything real |
 | `POSTGRES_PORT` | port on **your** computer that forwards to the container | pick another free port if 5433 is taken |
 
-Now copy it to `.env`:
+Now copy it to `.env`. Keep the values unchanged for this lesson (the connection string in Step 8 uses them); change them only if you also change that string.
 
-**Folder: `~/code101/csharp201/lesson08` (terminal)**
+**Windows (PowerShell), folder `lesson08`**
 ```powershell
 Copy-Item .env.example .env
 ```
-**Folder: `~/code101/csharp201/lesson08` (terminal)**
+**macOS and Linux, folder `lesson08`**
 ```bash
 cp .env.example .env
 ```
-Expected result: no printed text; `.env` now exists.
+Expected result: no printed text; `.env` now exists (check: `Get-ChildItem -Force` or `ls -a` lists it).
 
 ### Step 3. The Compose file
 **File: `docker-compose.yml`**
@@ -151,12 +159,14 @@ volumes:
 | `volumes: pg_data:` (last two lines) | declares the named volume | |
 
 ### Step 4. Start the database and check it
-**Folder: `~/code101/csharp201/lesson08` (terminal)**
-```powershell
+Docker Desktop must be running (Windows, macOS): wait until it shows the engine as running.
+
+**Folder: `lesson08`, Windows PowerShell, macOS or Linux (same commands)**
+```text
 docker compose up -d
 docker compose ps
 ```
-`up -d` starts the container in the background (**d**etached) and downloads the image the first time (a few hundred MB). Typical output of `ps` (names and times differ):
+`up -d` starts the container in the background (**d**etached) and downloads the image the first time (a few hundred MB). Typical output of `ps` (names and times differ; the name starts with the folder name `lesson08`):
 ```text
 NAME           IMAGE                COMMAND                  SERVICE   CREATED          STATUS                    PORTS
 lesson08-db-1  postgres:17-alpine   "docker-entrypoint.s…"   db        30 seconds ago   Up 29 seconds (healthy)   127.0.0.1:5433->5432/tcp
@@ -166,12 +176,13 @@ Wait until `STATUS` says `(healthy)` (repeat `docker compose ps`). To read the s
 ### Step 5. Install the EF Core command-line tool, locally
 `dotnet ef` creates migrations. Install it as a **local tool**: it is recorded in a manifest inside this folder, so it does not change your whole machine and every teammate gets the same version.
 
-**Folder: `~/code101/csharp201/lesson08` (terminal)**
-```powershell
+**Folder: `lesson08`, Windows PowerShell, macOS or Linux (same commands)**
+```text
 dotnet new tool-manifest
 dotnet tool install dotnet-ef --version 11.0.0
+dotnet ef --version
 ```
-Expected result: the first command reports that a file was created; the second reports the tool was installed. Check that the file exists and looks like this:
+Expected result: the first command reports that the template "Dotnet local tool manifest file" was created successfully; the second reports that tool `dotnet-ef` (version `11.0.0`) was successfully installed and added to the manifest; the third prints `Entity Framework Core .NET Command-line Tools` and `11.0.0` (typical output). The file `.config/dotnet-tools.json` now exists and looks like this:
 
 **File: `.config/dotnet-tools.json`**
 ```json
@@ -386,18 +397,18 @@ await using (var bulk = new NotesContext())
 ### Step 8. Tell the app where the database is, then create the migration
 The connection string uses the same values as `.env`. Set it in the terminal you will run the program in (each new terminal needs it again):
 
-**Folder: `~/code101/csharp201/lesson08` (terminal)**
+**Windows (PowerShell), folder `lesson08`**
 ```powershell
 $env:NOTES_CONNECTION = "Host=localhost;Port=5433;Database=notes;Username=notes_app;Password=notes_local_only"
 ```
-**Folder: `~/code101/csharp201/lesson08` (terminal)**
+**macOS and Linux (bash or zsh), folder `lesson08`**
 ```bash
 export NOTES_CONNECTION="Host=localhost;Port=5433;Database=notes;Username=notes_app;Password=notes_local_only"
 ```
-Now ask EF Core to compare your classes with "no database yet" and write the difference as code. First restore the packages: `dotnet ef` builds the project **without** restoring it, so on a new project it stops with `NETSDK1004: Assets file ... project.assets.json not found` until you have run a restore once.
+Check: `echo $env:NOTES_CONNECTION` (PowerShell) or `echo "$NOTES_CONNECTION"` (bash, zsh) prints the string. Now ask EF Core to compare your classes with "no database yet" and write the difference as code. First restore the packages: `dotnet ef` builds the project **without** restoring it, so on a new project it stops with `NETSDK1004: Assets file ... project.assets.json not found` until you have run a restore once.
 
-**Folder: `~/code101/csharp201/lesson08` (terminal)**
-```powershell
+**Folder: `lesson08`, Windows PowerShell, macOS or Linux (same commands; `NOTES_CONNECTION` must be set in this terminal)**
+```text
 dotnet restore
 dotnet ef migrations add InitialCreate
 ```
@@ -410,11 +421,11 @@ Done. To undo this action, use 'ef migrations remove'
 A new folder `Migrations` appears with three files: `<timestamp>_InitialCreate.cs` (the `Up` method creates the tables, `Down` removes them), `<timestamp>_InitialCreate.Designer.cs` and `NotesContextModelSnapshot.cs` (EF Core's memory of the model so the *next* migration knows what changed). Open `<timestamp>_InitialCreate.cs` and read `Up`: you should recognise `CreateTable` calls for notebooks, tags, notes and a join table, a unique index on the names and a foreign key with cascade delete. **Commit migration files to source control; they are code.**
 
 ## Run it
-**Folder: `~/code101/csharp201/lesson08` (terminal)**
-```powershell
+**Folder: `lesson08`, Windows PowerShell, macOS or Linux (same command; `NOTES_CONNECTION` set, database healthy)**
+```text
 dotnet run --project . --nologo
 ```
-Expected output (not yet run; derived from the code and the seed data):
+Expected output:
 ```text
 Seeded: 2 notebooks, 4 notes, 3 tags
 Home: Buy milk
@@ -428,13 +439,21 @@ Marked done by one UPDATE: 3
 ```
 To look at the tables in the database itself:
 
-**Folder: `~/code101/csharp201/lesson08` (terminal)**
-```powershell
+**Folder: `lesson08`, Windows PowerShell, macOS or Linux (same command)**
+```text
 docker compose exec db psql -U notes_app -d notes -c "\dt"
 ```
 Typical output: a list that includes the tables `Notebooks`, `Notes`, `Tags`, the join table `NoteTag` and `__EFMigrationsHistory` (the table EF Core uses to remember which migrations ran).
 
-When you are done for the day: `docker compose stop` pauses the database; `docker compose down` removes the container but **keeps** the data volume; `docker compose down -v` also deletes the data (use it to start again from nothing; then run the program again, it re-applies the migration).
+### Clean up
+When you are done for the day: `docker compose stop` pauses the database and keeps the data. When you are finished with the lesson, remove everything it created (container, volume with the data, network):
+
+**Folder: `lesson08`, any system**
+```text
+docker compose down -v --remove-orphans
+docker compose ps
+```
+Expected result: the first command prints lines like `Container lesson08-db-1  Removed` and `Volume lesson08_pg_data  Removed`; `ps` then lists no containers. `docker compose down` (without `-v`) removes the container but **keeps** the data volume. After `down -v` the next run of the program re-creates the schema from the migration. The image `postgres:17-alpine` stays on disk as a cache.
 
 ## How it works
 1. **Code first, then migrations.** You wrote classes; `dotnet ef migrations add` diffed the model against the snapshot and generated the SQL-building code. `Database.MigrateAsync()` applies pending migrations and records them in `__EFMigrationsHistory`. A migration is a versioned, reviewable change to the schema, like a commit.
@@ -462,8 +481,8 @@ When you are done for the day: `docker compose stop` pauses the database; `docke
 ## Try it
 Add a `Priority` number to notes. This is the real workflow for every schema change: change the model, add a migration, update the database.
 
-1. **Guided.** Work in your `lesson08` folder (a copy would get its own, empty database, because Docker names the volume after the folder; the exercise is a normal change to a project you keep). Make sure the database is up (`docker compose ps`, or `docker compose up -d`) and `NOTES_CONNECTION` is set. In `Models.cs` add an `int Priority` property to `Note`. Then run `dotnet ef migrations add AddPriority`. Open the new migration: it contains `AddColumn`.
-2. **Change.** In `Program.cs`, give "Write report" `Priority = 2` and "Email Ada" `Priority = 1` in the seed data, and at the end print how many notes have a priority above 0 in the form `Notes with a priority: N` (use `AsNoTracking` and `CountAsync`). Predict `N` before you run.
+1. **Guided.** Work in your `lesson08` folder (a copy would get its own, empty database, because Docker names the volume after the folder; the exercise is a normal change to a project you keep). In a terminal in `lesson08` make sure the database is up (`docker compose ps` shows `healthy`; otherwise `docker compose up -d`) and that `NOTES_CONNECTION` is set (Step 8). In `Models.cs` add an `int Priority` property to `Note`, directly after the `Done` property. Save, then run `dotnet ef migrations add AddPriority` (it needs `NOTES_CONNECTION` too). A second migration file with `AddPriority` in its name appears in `Migrations`; open it: `Up` contains `AddColumn`.
+2. **Change.** In `Program.cs`, give "Write report" `Priority = 2` and "Email Ada" `Priority = 1` in the seed data (the `Notes = [...]` list of the `Work` notebook), and add the new block of the solution at the very end of the file. It prints how many notes have a priority above 0 in the form `Notes with a priority: N` (use `AsNoTracking` and `CountAsync`). Predict `N` before you run `dotnet run --project . --nologo`.
 3. **Stretch (no single answer).** Make `Priority` required to be between 1 and 5 when set. Where does that rule belong: the entity, a validator from lesson 06, a database `CHECK` constraint, or all three? Write one sentence per layer on what each one protects against.
 
 The starter shows the places to edit in your own `Models.cs` and `Program.cs` (the other files do not change). The repository's `exercise/starter` folder contains these two files complete.
@@ -502,7 +521,7 @@ await using (var report = new NotesContext())
     Console.WriteLine($"Notes with a priority: {withPriority}");
 }
 ```
-Commands: `dotnet ef migrations add AddPriority`, then `dotnet run --project . --nologo`. Expected output (not yet run); only the last line is new:
+Commands (folder `lesson08`, `NOTES_CONNECTION` set): `dotnet ef migrations add AddPriority`, then `dotnet run --project . --nologo`. Expected output; only the last line is new:
 ```text
 Seeded: 2 notebooks, 4 notes, 3 tags
 Home: Buy milk

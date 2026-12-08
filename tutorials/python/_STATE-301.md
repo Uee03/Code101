@@ -19,7 +19,7 @@ Runtime verification is **UNVERIFIED** for all nine lessons. Static text parity 
 ## Static evidence (authoring session, 2026-11-23)
 
 - `python scripts\verify_labs.py --static python/301`: 9 static-checked (not run), 0 failed. This confirms only that every non-blank line of every checked file in `code/` and every `expect_stdout` or `expect_contains` text appears in the lesson, and that each `verify.json` parses.
-- `python scripts\build_packs.py python-301`: archives the three phases and the level zip into `dist/packs/` (ignored by git).
+- `python scripts\build_packs.py python`: archives all phases of every level into the one project zip `packs/python.zip`.
 - No code, tests, type checks, package installs, builds, servers, containers or the Collector were run.
 
 ## Things to check when the labs are first run (author uncertainty)

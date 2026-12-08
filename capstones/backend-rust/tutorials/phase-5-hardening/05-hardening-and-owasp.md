@@ -26,8 +26,10 @@ A shop with a good lock on the door can still be robbed: a crowd can block the e
 At the end: `18 passed, 0 failed`.
 
 ## Before you start
-- Chapter 04 done (or its pack unzipped). This chapter's pack is `backend-rust-phase-5-hardening.zip`, folder `05-hardening-and-owasp/code`: the finished project.
-- Docker running, host ports 5432, 8000 and 8180 free.
+- Chapter 04 done (or its pack unzipped). This chapter's pack is `backend-rust/phase-5-hardening/` in `packs/backend-rust.zip`, folder `05-hardening-and-owasp/code`: the finished project. If you work from the pack, copy `.env.example` to `.env` in that folder first (**Windows PowerShell** `Copy-Item .env.example .env`, macOS and Linux `cp .env.example .env`).
+- Tools: Docker with Compose v2 and Python 3.10 or newer (README, ["What to install"](../../README.md#what-to-install)). Check: `docker compose version`, `docker info` (prints a `Server:` section).
+- Host ports 5432, 8000 and 8180 are free; no other backend, no `cargo run` and no earlier Compose stack is running (`docker compose -p backend down -v --remove-orphans` stops one).
+- Work in the folder `tasks-api` (or the pack folder). Every command below runs there unless it says otherwise. macOS and Linux: type `python3` where the text says `python`.
 - Unchanged from earlier chapters, so not repeated here: `Dockerfile`, `.dockerignore`, `.gitignore`, `rustfmt.toml`, `docker-compose.yml`, `db/`, `keycloak/`, `scripts/`, and in `src/`: `error.rs`, `extract.rs`, `http.rs`, `jwks.rs`, `models.rs`, `validation.rs`, `handlers/` and `store/`.
 
 ## Steps
@@ -95,7 +97,7 @@ RATE_LIMIT_ANON=30
 RATE_LIMIT_WINDOW_SECS=60
 RUST_LOG=info
 ```
-Four new settings: `CORS_ORIGINS` (a comma-separated list: Angular on port 4200 and React/Vite on 5173), and the three rate-limit numbers: calls per window for a signed-in user, calls per window for an anonymous address, and the window length in seconds. Copy the file again to `.env`.
+Four new settings: `CORS_ORIGINS` (a comma-separated list: Angular on port 4200 and React/Vite on 5173), and the three rate-limit numbers: calls per window for a signed-in user, calls per window for an anonymous address, and the window length in seconds. Replace the content of `.env.example` with the block above, then copy it over your `.env` (**Windows PowerShell** `Copy-Item .env.example .env -Force`; macOS and Linux `cp .env.example .env`).
 
 **File: `src/config.rs`**
 ```rust
@@ -687,15 +689,15 @@ x-request-id: 91a84b04-7204-4165-b8e3-b100c368d7ac
   ... (the rest of the profile)
 }
 ```
-An error answer has them too, and an anonymous caller gets the stricter limit of 30 (`ratelimit-limit: 30`; the run below uses 3 for the 429 demo):
+An error answer has them too. An anonymous caller gets the stricter limit of 30 (the numbers `ratelimit-remaining` and `ratelimit-reset` count down: your values are lower than these if you waited between calls):
 ```text
 python scripts/api.py GET /v1/me
 ```
 ```text
 HTTP 401
 www-authenticate: Bearer realm="tasksteams"
-ratelimit-limit: 3
-ratelimit-remaining: 2
+ratelimit-limit: 30
+ratelimit-remaining: 29
 ratelimit-reset: 60
 content-type: application/problem+json
 referrer-policy: no-referrer
@@ -741,7 +743,7 @@ access-control-max-age: 600
 x-request-id: 7d71639c-c9be-4791-aeb2-78346b98451a
 allow: GET,HEAD,PATCH,DELETE
 ```
-**The body limit.** A body of 1.1 MB (generated on the fly and piped in with `--raw @-`) is refused before it is read:
+**The body limit.** A body of 1.1 MB (generated on the fly and piped in with `--raw @-`) is refused before it is read (`ratelimit-remaining` is 98 when this is your second call as alice within the same minute, and `ratelimit-reset` is the number of seconds left in the window, so yours is lower):
 
 **Terminal, Windows PowerShell**
 ```text
@@ -754,7 +756,7 @@ python3 -c "print('x' * 1100000)" | python3 scripts/api.py --as alice --raw @- P
 ```text
 HTTP 413
 ratelimit-limit: 100
-ratelimit-remaining: 97
+ratelimit-remaining: 98
 ratelimit-reset: 59
 content-type: application/problem+json
 referrer-policy: no-referrer
@@ -793,6 +795,10 @@ for i in 1 2 3 4 5; do python3 scripts/api.py GET /health | grep -E "^HTTP|^rate
 ```text
 HTTP 200
 ratelimit-limit: 3
+ratelimit-remaining: 2
+ratelimit-reset: 60
+HTTP 200
+ratelimit-limit: 3
 ratelimit-remaining: 1
 ratelimit-reset: 59
 HTTP 200
@@ -800,22 +806,17 @@ ratelimit-limit: 3
 ratelimit-remaining: 0
 ratelimit-reset: 59
 HTTP 429
-retry-after: 58
+retry-after: 59
 ratelimit-limit: 3
 ratelimit-remaining: 0
-ratelimit-reset: 58
+ratelimit-reset: 59
 HTTP 429
-retry-after: 58
+retry-after: 59
 ratelimit-limit: 3
 ratelimit-remaining: 0
-ratelimit-reset: 58
-HTTP 429
-retry-after: 58
-ratelimit-limit: 3
-ratelimit-remaining: 0
-ratelimit-reset: 58
+ratelimit-reset: 59
 ```
-(The first of the five calls found `remaining: 1` because a call of the 401 example above already used one of the three in this window.) The 429 body is a problem document:
+Calls 1 to 3 use the budget of 3, calls 4 and 5 are refused. The numbers after `retry-after` and `ratelimit-reset` are the seconds left in the 60 second window; in your run they may be one or two lower. The 429 body is a problem document (run `python scripts/api.py GET /health` once more within the minute to see it):
 ```text
 {
   "type": "https://code101.example/problems/rate-limited",
@@ -826,9 +827,31 @@ ratelimit-reset: 58
   "traceId": "263131b6-bb36-4d2c-9649-f979b1d9e432"
 }
 ```
-A signed-in user has a separate budget: `python scripts/api.py --as alice GET /v1/me` still answers 200 with `ratelimit-limit: 100`. Unset the variable afterwards (`Remove-Item Env:RATE_LIMIT_ANON`, or `unset RATE_LIMIT_ANON`).
+A signed-in user has a separate budget: `python scripts/api.py --as alice GET /v1/me` still answers 200 with `ratelimit-limit: 100`.
 
-**The log.** After a successful call, a call by bob to the admin route, and a call without a token, `docker compose -p backend logs api --no-log-prefix` shows one line per request (the `spans` list at the end of each line repeats `span` and is cut here; the lines are real):
+**Back to the default limits.** Remove the variable, then recreate the API container (this also empties the in-memory counters):
+
+**Terminal, Windows PowerShell**
+```text
+Remove-Item Env:RATE_LIMIT_ANON
+docker compose -p backend down
+docker compose -p backend up -d --wait
+```
+**Terminal, macOS or Linux**
+```text
+unset RATE_LIMIT_ANON
+docker compose -p backend down
+docker compose -p backend up -d --wait
+```
+Expected: the three lines `Container backend-db-1 Healthy`, `Container backend-keycloak-1 Healthy` and `Container backend-api-1 Healthy`.
+
+**The log.** Make three calls: a successful one, one by bob to the admin route, and one without a token.
+```text
+python scripts/api.py --as alice GET /v1/me
+python scripts/api.py --as bob GET /v1/audit-log
+python scripts/api.py GET /v1/me
+```
+Expected statuses: `HTTP 200`, `HTTP 403`, `HTTP 401`. Then read the log. The Docker health check also calls `/health` every 5 seconds and each call is logged, so keep only the lines of `/v1/` (Windows PowerShell: `docker compose -p backend logs api --no-log-prefix | Select-String "/v1/"`; macOS and Linux: `docker compose -p backend logs api --no-log-prefix | grep "/v1/"`). You see one line per request (the `spans` list at the end of each line repeats `span` and is cut here; the lines are real):
 ```text
 {"timestamp":"2026-11-23T09:31:53.587523Z","level":"INFO","fields":{"message":"request finished","status":200,"latency_ms":"27"},"target":"tasks_api::app","span":{"method":"GET","path":"/v1/me","request_id":"f2175857-baf6-4318-88e5-e12b45f6dccd","user_id":"a11ce000-0000-4000-8000-000000000001","name":"request"},"spans":[...]}
 {"timestamp":"2026-11-23T09:31:53.792416Z","level":"WARN","fields":{"message":"request denied","status":403,"latency_ms":"0"},"target":"tasks_api::app","span":{"method":"GET","path":"/v1/audit-log","request_id":"2a0948bc-f6d6-470d-b0df-f6c99be6768b","user_id":"b0b00000-0000-4000-8000-000000000002","name":"request"},"spans":[...]}
@@ -836,7 +859,7 @@ A signed-in user has a separate budget: `python scripts/api.py --as alice GET /v
 ```
 The 403 names the user (`b0b00000-...`, bob) and the route; the 401 has no `user_id` because nobody was identified. There is no token, no query string and no body in any line.
 
-**All 18 checks.** Restart with the default limits (`down`, unset the variable, `up --wait`) and run the script:
+**All 18 checks.** The stack runs with the default limits again; run the script:
 ```text
 python scripts/conformance.py
 ```
@@ -870,7 +893,7 @@ docker image rm code101/tasks-api-rust:local
 ## How it works
 - **Defence in layers.** No single control is trusted: the token is checked (chapter 03), the scope, the role and the team are checked, the database enforces its own constraints and the `tasks_app` role cannot change the schema, the container is non-root with a read-only file system, the port is on loopback. A flaw in one layer meets the next.
 - **Security events.** `request denied` lines (401, 403, 429) with the request id, the path and, when known, the `user_id` let an operator see an attack (many 401s from one address) without any secret in the log. What is **never** logged: tokens, passwords, request or response bodies, query strings.
-- **Production checklist.** (1) A TLS-terminating reverse proxy in front, which also adds `Strict-Transport-Security`; (2) `https` issuer and database over TLS (`reqwest` feature `rustls`, SQLx feature `tls-rustls`); (3) secrets from a secret store, not from a file in the repository; (4) a shared rate limiter if you run more than one replica; (5) backups of the database (from the platform capstone: `docker compose exec -T db pg_dump -U tasks_admin tasksteams > backup.sql`; restore into an empty database with `psql`); (6) image scanning and a rebuild when the base image gets security fixes; (7) log shipping and alerts on bursts of 401 and 429.
+- **Production checklist.** (1) A TLS-terminating reverse proxy in front, which also adds `Strict-Transport-Security`; (2) `https` issuer and database over TLS (`reqwest` feature `rustls`, SQLx feature `tls-rustls`); (3) secrets from a secret store, not from a file in the repository; (4) a shared rate limiter if you run more than one replica; (5) backups of the database (from the platform capstone: `docker compose -p backend exec -T db pg_dump -U tasks_admin -f /tmp/backup.sql tasksteams`, then `docker compose -p backend cp db:/tmp/backup.sql backup.sql`; restore into an empty database with `psql`; no shell redirection `>`, because Windows PowerShell 5.1 would write the file as UTF-16); (6) image scanning and a rebuild when the base image gets security fixes; (7) log shipping and alerts on bursts of 401 and 429.
 
 ### The OWASP API Security Top 10 (2023) against this code
 | Risk | What could go wrong here | Where this code answers it |
@@ -887,7 +910,7 @@ docker image rm code101/tasks-api-rust:local
 | API10 Unsafe consumption of APIs | Trusting what another service returns | Keys and claims are accepted only from the configured issuer, parsed into typed structs (anything else is a rejection), and database rows are typed and guarded by `CHECK` constraints |
 
 ## Try it
-Starter: `exercise/starter` (a tiny Cargo project, no dependencies). The limiter of this chapter reads the clock with `Instant::now()`, which makes it hard to try. Write `Limiter::check` with the time passed in as `now` (seconds): a call after the window ended starts a new window, a refused call does not count, and every key has its own window. `cargo run` must print the lines shown in the solution.
+Starter: a tiny Cargo project without dependencies. Create it in your work folder (next to `tasks-api`) with `cargo new fixed-window`, replace `src/main.rs` and `Cargo.toml` with the two files below (or copy the pack folder `backend-rust/phase-5-hardening/05-hardening-and-owasp/exercise/starter`) and run `cargo run` inside it. The limiter of this chapter reads the clock with `Instant::now()`, which makes it hard to try. Write `Limiter::check` with the time passed in as `now` (seconds): a call after the window ended starts a new window, a refused call does not count, and every key has its own window. `cargo run` must print the lines shown in the solution.
 
 **File: `exercise/starter/src/main.rs`**
 ```rust
@@ -921,7 +944,13 @@ fn main() {
     println!("other key: {:?}", limiter.check("ip:10.0.0.2", 3));
 }
 ```
-The starter folder also holds a `Cargo.toml` (`name = "fixed-window"`, `edition = "2024"`).
+The `Cargo.toml` of the exercise (the solution folder has the same file):
+```toml
+[package]
+name = "fixed-window"
+version = "0.1.0"
+edition = "2024"
+```
 
 <details><summary>Solution</summary>
 
@@ -992,10 +1021,10 @@ other key: (true, 2)
 | Every request answers `HTTP 500` with `"detail": "An unexpected error occurred."`; the log has ``"message":"error answered by the framework","status":"500 Internal Server Error","text":"Missing request extension: Extension of type `axum::extract::connect_info::ConnectInfo<core::net::socket_addr::SocketAddr>` was not found. Perhaps you forgot to add it? See `axum::Extension`."`` | `main.rs` serves `app::router(state)` directly; the limiter's `ConnectInfo` extractor needs `into_make_service_with_connect_info::<SocketAddr>()` | Use the service built with `into_make_service_with_connect_info`, as in step 5 |
 | The browser console says it blocked the request because there is no `Access-Control-Allow-Origin` header, and the preflight answer (see above) lacks that header | The page's origin is not in `CORS_ORIGINS` (here `http://evil.example`; for your own app maybe `http://127.0.0.1:4200` instead of `http://localhost:4200`: they are different origins) | Add the exact origin, scheme and port included, to `CORS_ORIGINS` and restart |
 | `HTTP 429` during normal development | You (or a script, or a browser tab that polls) used the 30 anonymous or 100 user calls of the window | Wait for `Retry-After` seconds, or raise `RATE_LIMIT_ANON` and `RATE_LIMIT_USER` in `.env` |
-| `docker compose up` ignores `RATE_LIMIT_ANON=3` that you set in `.env` after starting | Compose reads the variables when it creates the container | `docker compose -p backend up -d --wait --force-recreate` |
+| `HTTP 429` after only 3 anonymous calls although `.env` says `RATE_LIMIT_ANON=30` | The demonstration above left `RATE_LIMIT_ANON=3` in your shell, and a variable of the shell wins over `.env` when Compose starts the stack | Windows PowerShell `Remove-Item Env:RATE_LIMIT_ANON`, macOS and Linux `unset RATE_LIMIT_ANON`, then `docker compose -p backend up -d --wait --force-recreate` |
 | `Error: "RATE_LIMIT_ANON is not a number: three"` at start-up | The setting is not a whole number | Write digits only |
 
-The first row and the CORS row are real output of this chapter's program; the 429 row is the demonstration above. The last row follows from `Config::number` and was not run.
+The first row and the CORS row are real output of this chapter's program; the 429 rows come from the demonstration above. The last row follows from `Config::number` and was not run.
 
 ## Best practice
 Treat limits as part of the contract: every size, count and time has a number, that number is configurable, and exceeding it has a defined, logged answer. Source: OWASP API Security Top 10 2023, API4 Unrestricted Resource Consumption https://owasp.org/API-Security/editions/2023/en/0xa4-unrestricted-resource-consumption/

@@ -8,14 +8,13 @@ title: "Threads, stop tokens and synchronisation"
 time: 90 min
 prerequisites: [cpp-201-05, cpp-301-03]
 versions: { cmake: "3.28 or newer", cxx: "C++20", compilers: "Visual Studio 2022 or newer, GCC 11+, Clang 17+ with libc++ -fexperimental-library or libstdc++ 11+" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, MSVC 19.52, CMake 4.3.1 (run by the maintainer)
 source: source/cpp/301-super-hero-to-legendary/phase-2-concurrency-and-performance/04-threads-and-synchronisation/
 assets: []
 ---
 
 # 04. Threads, stop tokens and synchronisation
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -39,11 +38,18 @@ A restaurant kitchen has a pass: a counter where cooks put finished plates and w
 A program `workers` with three small experiments: a pipeline of one producer and three worker threads that square the numbers 1 to 20 through a queue of capacity 4; a thread that is blocked on an empty queue and is woken by a stop request; and two threads that transfer money between two accounts in opposite directions without deadlock. The output has three lines.
 
 ## Before you start
-- Recommended: lessons 01 to 03. A C++20 compiler with `<stop_token>` and `std::jthread`: Visual Studio 2019 16.9 or newer, GCC 10 or newer, Clang 17 or newer with libc++ (where they are still marked experimental and need `-fexperimental-library` in some versions) or with libstdc++ 11 or newer. On macOS check your Apple Clang version against the cppreference C++20 table; if it lacks `std::jthread`, use GCC from a package manager. CMake 3.28 or newer. Only the Windows toolchain is known to work with this course's other projects; Linux and macOS commands are shown and marked "not run on this OS".
-- Time: 90 minutes.
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
-  course repository https://github.com/Uee03/Code101 under `source/cpp/301-super-hero-to-legendary/phase-2-concurrency-and-performance/04-threads-and-synchronisation/` (on that page choose **Code, Download ZIP**, or run
-  `git clone https://github.com/Uee03/Code101.git`).
+- **Folder:** `$HOME/code101/cpp301/lesson04` (Step 1 creates it).
+- **Lessons first (recommended):** lessons 01 to 03.
+- **Time:** 90 minutes.
+- **Tools.** Nothing new to install in the Steps: the compiler and CMake of [lesson 01](../phase-1-advanced-language/01-compile-time-programming.md#before-you-start) (installed in [C++ 101 lesson 01, Step 2](../../101-zero-to-hero/phase-1-foundations/01-hello-cpp.md#step-2-install-a-compiler-and-cmake)). Check them:
+
+| Tool | Version this lesson uses | Check (any folder) | Expected result |
+|---|---|---|---|
+| C++20 compiler with `<stop_token>` and `std::jthread` | Course machine: MSVC 19.52. Minimum: Visual Studio 2019 16.9 (2022 or newer recommended), GCC 10, Clang 17 with libc++ (still marked experimental there: some versions need `-fexperimental-library`) or Clang with libstdc++ 11 or newer. macOS: compare `clang++ --version` with the cppreference C++20 compiler support table; if Apple Clang lacks `std::jthread`, install GCC with `brew install gcc` and build with it | Windows: **Developer PowerShell for VS**, then `cl`; Linux: `g++ --version`; macOS: `clang++ --version` | Windows: `Microsoft (R) C/C++ Optimizing Compiler Version 19.xx` (typical); Linux: GCC major version 11 or higher |
+| CMake | Course machine: 4.3.1. Minimum: 3.28 | `cmake --version` | `cmake version 3.28.x` or higher |
+
+  The profilers named in "Measurements to take" are optional and not used in the Steps; their install and check commands are in the table there. Linux and macOS commands are shown and marked "not run on this OS".
+- **Source pack (optional):** every file is shown in full in this lesson. The finished code, the exercise starter and the solution are in the course repository https://github.com/Uee03/Code101 under `source/cpp/301-super-hero-to-legendary/phase-2-concurrency-and-performance/04-threads-and-synchronisation/` (on that page choose **Code, Download ZIP**, or run `git clone https://github.com/Uee03/Code101.git`).
 
 ## Steps
 
@@ -59,9 +65,10 @@ Set-Location "$HOME/code101/cpp301/lesson04"
 mkdir -p "$HOME/code101/cpp301/lesson04"
 cd "$HOME/code101/cpp301/lesson04"
 ```
-Open only this folder in VS Code.
+Open only this folder in VS Code (**File > Open Folder...**). What you see: no output; `Get-Location` (PowerShell) or `pwd` prints a path ending in `cpp301/lesson04`.
 
 ### Step 2. Write the build recipe
+Create a file `CMakeLists.txt` in this folder, paste the content below and save it.
 **File: `CMakeLists.txt`**
 ```cmake
 cmake_minimum_required(VERSION 3.28)
@@ -86,6 +93,8 @@ endif()
 New compared with earlier lessons: `find_package(Threads REQUIRED)` finds the system's thread library and `Threads::Threads` links it. On Windows and on current Linux systems it adds nothing, on older Linux systems it adds `-pthread`; writing it always keeps the recipe portable.
 
 ### Step 3. Write the program
+Create a file `main.cpp` in the same folder and type the content below.
+
 **Predict before you run:** three workers share the numbers 1 to 20 in an unknown order, so which thread squares which number is not predictable. What *is* predictable about the first line, and why?
 
 **File: `main.cpp`**
@@ -226,6 +235,8 @@ int main() {
 ```
 
 ## Run it
+Run these commands in the lesson folder (Step 1).
+
 **File: terminal (not a saved file), Windows PowerShell, in `$HOME/code101/cpp301/lesson04`**
 ```powershell
 cmake -S . -B build
@@ -238,7 +249,7 @@ cmake -S . -B build
 cmake --build build
 ./build/out/workers
 ```
-Expected output, derived by reading the code (not yet run):
+What you see: during configure, a line `Found Threads: TRUE` (typical), then the build line `workers.vcxproj -> ...\build\out\workers.exe`. If the program does not finish within a few seconds, press **Ctrl+C** and see "Common mistakes". Expected output of the program (typical):
 ```text
 processed 20 items, sum of squares 2870
 waiter woke up empty-handed: true
@@ -303,11 +314,33 @@ flowchart LR
 - **Scaling:** run the pipeline with 1, 2, 4, 8 workers and your real per-item work, and record items per second. Stop adding threads where the curve flattens or falls.
 - **Queue capacity:** try capacities 1, 4, 64, 1024 and look at throughput and at peak memory; the best value is usually small.
 - **Wait time:** time spent blocked in `push` and `pop` tells you which side is the bottleneck.
-- **Contention:** an OS profiler: Visual Studio's CPU Usage and Windows Performance Recorder/Analyzer (wait analysis) on Windows, `perf` on Linux, Instruments "System Trace" on macOS.
+- **Contention:** an OS profiler (optional, not used in the Steps). Install and check once:
+
+  | Profiler | Version | Install | Check | Where to start it |
+  |---|---|---|---|---|
+  | Visual Studio Performance Profiler (Windows) | the version of your Visual Studio (Community edition is free; the Build Tools alone do not include the profiler window) | Installer from https://visualstudio.microsoft.com/downloads/ with the workload **Desktop development with C++** | Open Visual Studio, menu **Debug > Performance Profiler** | Choose **CPU Usage**, start with your program built in Release |
+  | Windows Performance Recorder `wpr` and Windows Performance Analyzer (Windows) | `wpr` ships with Windows; WPA is part of the Windows ADK (https://learn.microsoft.com/en-us/windows-hardware/test/wpt/windows-performance-analyzer) and is also offered in the Microsoft Store as "Windows Performance Analyzer" | Install WPA from the Store page or the ADK installer (WPA only) | PowerShell: `wpr -help` prints the usage text | `wpr -start CPU` ... `wpr -stop trace.etl` in an **administrator** PowerShell, then open `trace.etl` in WPA |
+  | `perf` (Linux) | the version that matches your kernel; record it with the result | Ubuntu: `sudo apt install linux-tools-generic` (also `linux-tools-$(uname -r)` when apt asks for it); not available in a stock WSL 2 kernel | `perf --version` prints `perf version ...` | `perf stat ./build/out/workers`, `perf record -g ./build/out/workers`, `perf report` |
+  | Instruments (macOS) | the version of your Xcode | Install Xcode from the Mac App Store | Xcode menu **Xcode > Open Developer Tool > Instruments** opens it | Template **System Trace** |
+
+  Not run by the author on any system. A profiler needs symbols: build Release with debug information (`/Zi` and linker `/DEBUG` for MSVC, `-g` for GCC and Clang).
 - **Correctness:** run the program under ThreadSanitizer on Linux or macOS (lesson 05). MSVC has no ThreadSanitizer.
 
 ## Try it
-Copy the `starter` folder from `exercise` and rename the copy `try04` next to `lesson04` (the folder must directly contain `CMakeLists.txt`), or type the two files below into a new folder `try04`.
+All three rungs use a second folder, `try04`, next to `lesson04`. Create it and save the two files of Rung 1 in it (type them from this page; the same files are in the course repository under `exercise/starter/`).
+
+**File: terminal (not a saved file), Windows PowerShell**
+```powershell
+New-Item -ItemType Directory -Force -Path "$HOME/code101/cpp301/try04" | Out-Null
+Set-Location "$HOME/code101/cpp301/try04"
+```
+
+**File: terminal (not a saved file), macOS/Linux**
+```bash
+mkdir -p "$HOME/code101/cpp301/try04"
+cd "$HOME/code101/cpp301/try04"
+```
+The folder must directly contain `CMakeLists.txt`.
 
 ### Rung 1. Guided practice
 Finish `parallel_sum`: each thread sums its own part of the vector into its own slot of `partial`, and the function returns the total. No mutex is needed. Why?
@@ -376,9 +409,18 @@ The untouched starter prints `0` in both lines. Target output:
 sum of 1..100 with 4 threads: 5050
 sum of nothing with 3 threads: 0
 ```
+Build and run in `try04` (first with the untouched starter, then after you fill the TODOs and save):
+
+**File: terminal (not a saved file), Windows PowerShell, in `$HOME/code101/cpp301/try04`**
+```powershell
+cmake -S . -B build
+cmake --build build
+.\build\out\parallel_sum.exe
+```
+**macOS/Linux** (not run on this OS): the same two `cmake` lines, then `./build/out/parallel_sum`.
 
 ### Rung 2. Change the behaviour
-Make `parallel_sum` return `std::optional<long>`: if any chunk contains a negative number, the function returns an empty optional, and the other workers stop early (share one `std::stop_source`; each worker checks `stop_requested()` in its loop). Which memory is written by more than one thread in your design, and how did you protect it?
+Make `parallel_sum` in `try04/main.cpp` return `std::optional<long>` (add `#include <optional>`, change the two `main` lines to print the result with `.value_or(-1)`, rebuild with `cmake --build build` and run again): if any chunk contains a negative number, the function returns an empty optional, and the other workers stop early (share one `std::stop_source`; each worker checks `stop_requested()` in its loop). Which memory is written by more than one thread in your design, and how did you protect it?
 
 ### Rung 3. Stretch (optional)
 Write a one-page design note for a thumbnail service: images arrive in bursts, resizing takes tens of milliseconds, memory is limited. Decide the queue capacity policy (block, drop oldest, reject), the number of workers, and the shutdown behaviour (drain or discard). List the three measurements you would take first.

@@ -1,0 +1,61 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="trust-boundaries" name="Trust boundaries">
+    <mxGraphModel dx="1000" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="880" pageHeight="420" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="internet" value="Zone: public internet (untrusted)" style="swimlane;startSize=30;fillColor=#f8cecc;strokeColor=#b85450;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="180" height="300" as="geometry"/>
+        </mxCell>
+        <mxCell id="br" value="Browser or mobile app" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#b85450;" vertex="1" parent="internet">
+          <mxGeometry x="20" y="100" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="edge" value="Zone: edge (proposal)" style="swimlane;startSize=30;dashed=1;fillColor=#fff2cc;strokeColor=#d6b656;html=1;" vertex="1" parent="1">
+          <mxGeometry x="240" y="40" width="180" height="300" as="geometry"/>
+        </mxCell>
+        <mxCell id="gw" value="Gateway&lt;br&gt;(TLS, rate limits)" style="rounded=1;dashed=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#d6b656;" vertex="1" parent="edge">
+          <mxGeometry x="20" y="200" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="internal" value="Zone: internal network" style="swimlane;startSize=30;fillColor=#dae8fc;strokeColor=#6c8ebf;html=1;" vertex="1" parent="1">
+          <mxGeometry x="440" y="40" width="180" height="300" as="geometry"/>
+        </mxCell>
+        <mxCell id="kc" value="Keycloak" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#6c8ebf;" vertex="1" parent="internal">
+          <mxGeometry x="20" y="100" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="api" value="Backend API" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#6c8ebf;" vertex="1" parent="internal">
+          <mxGeometry x="20" y="200" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="data" value="Zone: data" style="swimlane;startSize=30;fillColor=#d5e8d4;strokeColor=#82b366;html=1;" vertex="1" parent="1">
+          <mxGeometry x="640" y="40" width="180" height="300" as="geometry"/>
+        </mxCell>
+        <mxCell id="sec" value="Secret store&lt;br&gt;(proposal)" style="rounded=1;dashed=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="data">
+          <mxGeometry x="20" y="100" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="db" value="PostgreSQL" style="shape=cylinder3;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#82b366;" vertex="1" parent="data">
+          <mxGeometry x="40" y="195" width="100" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="legend" value="Each titled box is a zone of equal trust. Every arrow crosses or touches a boundary and needs authentication, authorisation and logging. Dashed outline and yellow fill: proposal, not in the platform." style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="40" y="360" width="780" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="e1" value="HTTPS, token" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="br" target="gw" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" value="HTTPS sign-in" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="br" target="kc" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" value="private network" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="gw" target="api" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e4" value="TLS, DB role" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="api" target="db" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e5" value="reads secrets" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="api" target="sec" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e6" value="signing keys" style="edgeStyle=orthogonalEdgeStyle;rounded=1;dashed=1;html=1;" edge="1" source="api" target="kc" parent="internal">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

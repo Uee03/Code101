@@ -9,7 +9,7 @@ A multi-stage `Dockerfile` that builds a static binary and runs it as a non-root
 ## Prerequisites and extraction
 - Docker (Linux containers); host ports 5432, 8000 and 8180 free (stop any `go run` server). Python 3.10+ for the conformance script. Go is only needed for the exercise.
 - Image tags used: `golang:1.27.4-alpine3.24` (exists on Docker Hub, checked 2026-11-23) and `gcr.io/distroless/static-debian13:nonroot`.
-- Extract the zip and open `06-docker/code`.
+- Extract `packs/backend-go.zip` (this pack is the folder `backend-go/phase-4-run-and-ship/` inside it) and open `06-docker/code`.
 
 ## Run
 **Terminal (folder `06-docker/code`)**
@@ -25,6 +25,3 @@ docker compose -p tasksteams down -v --remove-orphans --rmi local
 
 ## Exercise
 `exercise/starter`: write `healthURL`, which turns a `LISTEN_ADDR` value into the URL the container healthcheck calls.
-
-## For maintainers
-`verify.json` builds and starts the whole stack under a throwaway project, checks that the container runs as `nonroot`, runs `api healthcheck` inside it and runs the conformance script once; `cleanup` always runs `docker compose -p {project} down -v --remove-orphans --rmi local`, which also removes the built image. It takes the exclusive lock `tasksteams`. `Dockerfile`, `.dockerignore` and `docker-compose.override.yml` are new in this chapter and shown in full in the lesson.

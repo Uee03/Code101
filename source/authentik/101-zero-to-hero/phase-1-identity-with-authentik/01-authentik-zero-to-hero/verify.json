@@ -3,6 +3,7 @@
     "docker"
   ],
   "exclusive": "authentik",
+  "ports": [9000],
   "steps": [
     {
       "name": "engine",

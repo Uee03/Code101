@@ -8,14 +8,13 @@ title: "Skeleton and module layout with architecture tests"
 time: 90 min
 prerequisites: [capstone-platform-04, capstone-backend-dotnet-01]
 versions: { dotnet_sdk: "11.0.100", dotnet_runtime: "11.0.0", fastendpoints: "9.0.0", netarchtest_rules: "1.3.2", xunit: "2.9.3" }
-verified: not yet run
+verified: 2026-12-07 on Windows 11
 source: capstones/backend-monolith/source/phase-1-skeleton/01-skeleton-and-modules/
 assets: []
 ---
 
 # 01. Skeleton and module layout with architecture tests
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -36,51 +35,41 @@ Think of an office building with four departments. In a *layered* building (cont
 ## What you will build
 A solution with ten projects that compiles into one deployable process and does one visible thing: `GET /health` answers `{"status":"ok","version":"1.0.0"}`, and any unknown route answers an RFC 9457 problem document. The value is in the shape:
 
-```mermaid
-flowchart LR
-    SK["SharedKernel<br/>event vocabulary"]
-    BB["BuildingBlocks<br/>problems and helpers"]
-    IC["Identity.Contracts"] --> SK
-    TC["Teams.Contracts"] --> SK
-    KC["Tasks.Contracts"] --> SK
-    II["Identity"] --> IC
-    TI["Teams"] --> TC
-    TI --> IC
-    KI["Tasks"] --> KC
-    KI --> TC
-    KI --> IC
-    NI["Notifications"] --> KC
-    NI --> IC
-    II --> BB
-    TI --> BB
-    KI --> BB
-    NI --> BB
-    BB --> SK
-    HOST["Host"] --> II
-    HOST --> TI
-    HOST --> KI
-    HOST --> NI
-```
+**Diagram 3: Module dependencies.** Open [diagrams/03-module-dependencies.drawio](../../diagrams/03-module-dependencies.drawio) (VS Code extension "Draw.io Integration", id `hediet.vscode-drawio`, or drag the file onto https://app.diagrams.net). This is the shape you build; the text carries the whole meaning.
+
+How to read it:
+- Ten projects. Blue boxes: the four module implementations `Teams`, `Tasks`, `Identity`, `Notifications`. Yellow: `Teams.Contracts`, `Tasks.Contracts`, `Identity.Contracts`. Green: `BuildingBlocks` (problems and helpers) and `SharedKernel` (event vocabulary). Grey: `Host`.
+- A solid arrow is a project reference, the only way one project may use another. Implementations point to contracts (their own and other modules'), never to another implementation. Contracts point only to `SharedKernel`. `BuildingBlocks` points only to `SharedKernel`. `Host` points to every implementation and to `BuildingBlocks`.
+- Dashed arrows are events (chapter 5): they are data on the wire, not references.
 
 Plus one test project with seven architecture tests. Nothing here talks to a database yet; chapters 2 to 6 fill the modules.
 
 ## Before you start
-- .NET SDK 11.0.100 or newer 11.0.x (`dotnet --version`). A code editor (Visual Studio Code with the C# extension, or Visual Studio, or Rider). A terminal.
-- Time: about 90 minutes: 20 minutes of reading and 70 of typing and running. Two sittings are fine; the break point is after Step 6.
-- This chapter does not need Docker. Chapters 2 to 6 do (ports 5432, 8180, 8000 must be free).
-- Recommended reading, not required: [C# 301 clean architecture and vertical slices](../../../../tutorials/csharp/301-super-hero-to-legendary/phase-1-architecture/01-clean-architecture-and-vertical-slices.md) and [C# 301 modular monolith to microservices](../../../../tutorials/csharp/301-super-hero-to-legendary/phase-4-production/09-modular-monolith-to-microservices.md).
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the course repository https://github.com/Uee03/Code101 under `capstones/backend-monolith/source/phase-1-skeleton/01-skeleton-and-modules/` (on that page choose **Code, Download ZIP**, or run `git clone https://github.com/Uee03/Code101.git`).
+- **Previous work:** none. This is the first chapter; nothing else has to be built before it.
+- **Where you work:** a new empty folder named `monolith` (Step 1 creates it). Every command in this chapter runs inside it unless a step names another folder. Shell: PowerShell on Windows; macOS and Linux use Terminal and the same commands (only `curl.exe` becomes `curl`).
+- **Tools** (how to install them: [README, section 1 "What to install"](../../README.md#1-what-to-install)). Check both in a terminal before you start:
+
+  | Tool | Check | Expected output |
+  |------|-------|-----------------|
+  | .NET SDK 11.0.100 or newer 11.0.x | `dotnet --version` | a number that starts with `11.0` |
+  | A text editor (for example Visual Studio Code) | open the `monolith` folder in it | the folder tree shows the files you create |
+
+  This chapter needs no Docker and no Python. Chapters 2 to 6 need Docker (ports 5432, 8180 and 8000 free).
+- **Time:** about 90 minutes: 20 minutes of reading and 70 of typing and running. Two sittings are fine; the break point is after Step 6.
+- **Source pack (optional):** every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the course repository https://github.com/Uee03/Code101 under `capstones/backend-monolith/source/phase-1-skeleton/01-skeleton-and-modules/` (run `git clone https://github.com/Uee03/Code101.git`, or on the repository page choose **Code, Download ZIP**).
+- **Recommended reading, not required:** [C# 301 clean architecture and vertical slices](../../../../tutorials/csharp/301-super-hero-to-legendary/phase-1-architecture/01-clean-architecture-and-vertical-slices.md) and [C# 301 modular monolith to microservices](../../../../tutorials/csharp/301-super-hero-to-legendary/phase-4-production/09-modular-monolith-to-microservices.md).
 
 New terms (see the [glossary](../../GLOSSARY.md)): **module**, **contract assembly**, **published language**, **architecture test**, **central package management**, **composition root**.
 
 ## Steps
 ### Step 1. Create the folder and pin the SDK
-Open a terminal. Create a folder `monolith`, go into it and create the files below. The text before the `>` or `$` in your prompt is the current folder; if you get lost, run `cd` to the `monolith` folder again.
+Open a terminal in the folder where you keep your projects (for example `C:\code`, or `~/code` on macOS and Linux). Create the folder `monolith`, go into it, and create the files below inside it (each **File:** heading gives the path relative to `monolith`). If you get lost, run `cd` to the `monolith` folder again.
 
 ```powershell
 mkdir monolith
 cd monolith
 ```
+Expected: no output on macOS and Linux; Windows PowerShell prints a small table headed `Directory:` for `mkdir`. The prompt now ends with `monolith`. Create the file `global.json` in `monolith` with this content:
 
 **File: `global.json`**
 ```json
@@ -92,6 +81,16 @@ cd monolith
 }
 ```
 `global.json` tells the `dotnet` command which SDK to use in this folder. `latestFeature` allows a newer 11.0.x feature band, so the pin does not break on the next patch.
+
+Create every folder this chapter needs now, so no later step has to say "create the folder". Run this in `monolith` (Windows PowerShell):
+```powershell
+New-Item -ItemType Directory -Force src/SharedKernel, src/BuildingBlocks/Problems, src/Identity.Contracts, src/Teams.Contracts, src/Tasks.Contracts, src/Identity, src/Teams, src/Tasks, src/Notifications, src/Host/Endpoints, src/Host/Problems, tests/ArchitectureTests | Out-Null
+```
+macOS and Linux:
+```bash
+mkdir -p src/SharedKernel src/BuildingBlocks/Problems src/Identity.Contracts src/Teams.Contracts src/Tasks.Contracts src/Identity src/Teams src/Tasks src/Notifications src/Host/Endpoints src/Host/Problems tests/ArchitectureTests
+```
+Expected: no output. Check with `Get-ChildItem src` (macOS and Linux: `ls src`): it lists `BuildingBlocks`, `Host`, `Identity`, `Identity.Contracts`, `Notifications`, `SharedKernel`, `Tasks`, `Tasks.Contracts`, `Teams` and `Teams.Contracts`.
 
 ### Step 2. Settings every project shares
 **File: `Directory.Build.props`**
@@ -181,7 +180,7 @@ obj/
 Build output and the local `.env` never go into Git.
 
 ### Step 3. The shared kernel: the event vocabulary and nothing else
-Create the folder `src/SharedKernel`. A project with no dependencies:
+The folder `src/SharedKernel` (created in Step 1) holds a project with no dependencies:
 
 **File: `src/SharedKernel/TasksTeams.SharedKernel.csproj`**
 ```xml
@@ -234,7 +233,7 @@ public sealed record EntityChanged(string EntityType, Guid EntityId, string Acti
 `EntityChanged` is a **published language**: a vocabulary every module may speak because it lives in the one project nobody owns. It says "something of this type changed, by this actor, with these details". The `Create` helper turns any object into a JSON element so a publisher can write `new { name = "x" }`. The ADR table in the [TDD](../../TDD.md) explains why audit is an event (ADR-07 and ADR-12).
 
 ### Step 4. BuildingBlocks: technical helpers with no domain knowledge
-Create `src/BuildingBlocks/Problems`. This project holds code every module needs but that knows nothing about teams or tasks. In this chapter it holds the RFC 9457 problem details; later chapters add paging, ETags, the outbox and the migrator.
+The folder `src/BuildingBlocks/Problems` (created in Step 1) belongs to a project that holds code every module needs but that knows nothing about teams or tasks. In this chapter it holds the RFC 9457 problem details; later chapters add paging, ETags, the outbox and the migrator.
 
 **File: `src/BuildingBlocks/TasksTeams.BuildingBlocks.csproj`**
 ```xml
@@ -950,7 +949,7 @@ app.Run();
 Read it top to bottom. The `using` lines name only **module entry namespaces** (`TasksTeams.Identity` and so on), never `TasksTeams.Teams.Data`. `AddIdentityModule().AddTeamsModule()...` chains because each method returns the `IServiceCollection`. `AddFastEndpoints` is told which assemblies hold endpoints: FastEndpoints searches by reflection, and a module assembly that nobody points at would silently contribute zero endpoints (a classic mistake in modular monoliths). The request pipeline is short today: exception handler, status-code pages (so an unknown route is a problem document), FastEndpoints. `UnmappedMemberHandling.Disallow` makes an unknown JSON field an error (OWASP API3).
 
 ### Step 8. The architecture tests
-Create `tests/ArchitectureTests`. A test project is a normal project that references the code it checks.
+The folder `tests/ArchitectureTests` (created in Step 1) holds a test project: a normal project that references the code it checks.
 
 **File: `tests/ArchitectureTests/TasksTeams.ArchitectureTests.csproj`**
 ```xml
@@ -968,6 +967,10 @@ Create `tests/ArchitectureTests`. A test project is a normal project that refere
   </ItemGroup>
 
   <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\..\src\SharedKernel\TasksTeams.SharedKernel.csproj" />
     <ProjectReference Include="..\..\src\Identity.Contracts\TasksTeams.Identity.Contracts.csproj" />
     <ProjectReference Include="..\..\src\Identity\TasksTeams.Identity.csproj" />
@@ -981,7 +984,7 @@ Create `tests/ArchitectureTests`. A test project is a normal project that refere
 
 </Project>
 ```
-xUnit is the test framework; `NetArchTest.Rules` reads the compiled assemblies and answers questions such as "does any type in this assembly depend on that namespace?".
+xUnit is the test framework; `NetArchTest.Rules` reads the compiled assemblies and answers questions such as "does any type in this assembly depend on that namespace?". The `<Using Include="Xunit" />` item adds `using Xunit;` to every file in the project, so `[Fact]` resolves without a using line (xUnit 2 does not add it by itself).
 
 **File: `tests/ArchitectureTests/ModuleBoundaryTests.cs`**
 ```csharp
@@ -1157,22 +1160,33 @@ The seven tests, in plain words:
 A subtle point about the first test: the compiler records a reference in the compiled file **only if the code uses it**. An unused project reference leaves no trace, so the test checks "nothing outside the allow-list is used", which is the question that matters.
 
 ## Run it
-From the `monolith` folder:
-```powershell
-dotnet build
-dotnet test
-dotnet run --project src/Host
-```
-The first build downloads the NuGet packages and takes a while. `dotnet test` runs the seven architecture tests. In a second terminal, while the Host runs:
-```powershell
-curl http://127.0.0.1:8000/health
-curl -i http://127.0.0.1:8000/v1/nothing
-```
-Stop the Host with Ctrl+C.
+Folder: `monolith`. Shell: PowerShell (macOS and Linux: Terminal).
+
+1. Build the solution (the first build downloads the NuGet packages, so it takes a while):
+   ```powershell
+   dotnet build
+   ```
+   Expected: the last lines are `    0 Warning(s)` and `    0 Error(s)`.
+2. Run the architecture tests:
+   ```powershell
+   dotnet test
+   ```
+   Expected: a summary line `Passed!  - Failed: 0, Passed: 7, Skipped: 0, Total: 7`.
+3. Start the Host. It keeps running and uses this terminal, so leave it open:
+   ```powershell
+   dotnet run --project src/Host
+   ```
+   Expected (typical): log lines that include `Now listening on: http://127.0.0.1:8000`.
+4. Open a **second** terminal, go to the `monolith` folder (`cd monolith`, with the path you used in Step 1) and call the Host. On Windows PowerShell type `curl.exe` (plain `curl` is a PowerShell alias of another command); on macOS and Linux `curl` works:
+   ```powershell
+   curl.exe http://127.0.0.1:8000/health
+   curl.exe -i http://127.0.0.1:8000/v1/nothing
+   ```
+5. Stop the Host with Ctrl+C in the first terminal.
 
 **Predict before you run.** (1) What will `GET /health` print? (2) What status line, content type and `title` will the second request show? (3) If you add `<ProjectReference Include="..\Tasks\TasksTeams.Tasks.csproj" />` to `TasksTeams.Teams.csproj` and use a Tasks type in Teams, which test fails and with which message?
 
-Expected output, not yet run (derived from the code):
+Expected output (typical):
 ```text
 {"status":"ok","version":"1.0.0"}
 ```
@@ -1183,7 +1197,7 @@ Content-Type: application/problem+json
 ```
 with a body whose members are `type` (ending `/not-found`), `title` `Not found`, `status` 404, `instance` `/v1/nothing` and a `traceId`. `dotnet test` should end with a summary line that says `Passed!` and a total of 7 tests.
 
-Expected output (typical; not yet run), the tail of `dotnet build`, then of `dotnet test`, then the body of the unknown route:
+Expected output (typical), the tail of `dotnet build`, then of `dotnet test`, then the body of the unknown route:
 ```text
     0 Warning(s)
     0 Error(s)
@@ -1280,12 +1294,12 @@ The predicates (`That`, `And`) choose the types; `Should().BeSealed()` states th
 | `dotnet test` finds 0 tests | The test project is not in the solution, or you ran the command in the wrong folder | Run it in the `monolith` folder; check that `tests/ArchitectureTests` is listed in `TasksTeams.slnx` |
 
 ## Best practice
-Make the boundary executable: a rule that is only in a document will be broken within a year, a rule that fails the build will not. Source: Architecture 301 and C# 301 lessons linked above; NetArchTest documentation https://github.com/BenMorris/NetArchTest.
+Make the boundary executable: a rule that is only in a document will be broken within a year, a rule that fails the build will not. Source: Design 301 and C# 301 lessons linked above; NetArchTest documentation https://github.com/BenMorris/NetArchTest.
 
 ## Going further
 - Read the TDD sections 4 and 5 (ADR-01 to ADR-03) and compare with your answer to the stretch exercise.
 - The single-project version of the same product is [backend-dotnet](../../../backend-dotnet/README.md); open its `Security/TeamAccess.cs` and notice what it reads (the `teams` tables directly). Chapter 2 replaces that with a contract call.
-- When the microservices capstone ([backend-microservices](../../../backend-microservices/README.md)) is available, compare its solution layout with this one: the contracts projects are what become service APIs.
+- Compare this solution layout with [backend-microservices](../../../backend-microservices/README.md): the contracts projects are what become service APIs.
 
 ## Summary
 - You explained why folders are not boundaries and built ten projects where a reference is the only way to use another project.

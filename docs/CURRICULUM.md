@@ -10,13 +10,13 @@ The outline below is the **plan**. What is written today:
 
 | Item | Status |
 |------|--------|
-| 101 + 201 + 301 | Python, C#, Web, Go, Rust, Databases, Docker, Ollama, Architecture, Design Patterns: written. Angular and React: written (301 included). |
+| 101 + 201 + 301 | Python, C#, Web, Go, Rust, Databases, Docker and Software Design (patterns and architecture, one track): written. Angular and React: 101 and 201 written; their 301 topics are in the general Web 301 (16 lessons, Angular and React parts), since 2026-12-07. |
 | C | 101 and 201 written. **301 later.** |
 | C++ | 101, 201 and 301 written (301 not run). |
-| Flutter, Kotlin | 101 and 201 written. **301 later.** |
+| Flutter, Kotlin | 101 and 201 written. Flutter 301 later; **Kotlin 301 is not planned.** Kotlin has no capstone (the mobile capstone is Flutter). |
 | Authentik | One overall zero-to-hero lesson (a one-lesson track), written instead of a full 101/201/301. |
-| Supabase | **101 and 201 written** (not run); no 301 planned (Databases 301 and Docker 301 cover scaling and operating Postgres). |
-| Capstones | Written: platform, platform-authentik, 4 backends, 2 web clients, 2 mobile clients, 2 desktop clients, 10 practice designs. Also written (not run, 2026-12-01): `backend-supabase`, `backend-monolith` and `backend-microservices`. No further capstones are planned right now. |
+| Supabase | **Tutorial track deleted 2026-12-08 (user decision: the official Supabase docs are enough).** Only the `backend-supabase` capstone remains. |
+| Capstones | Written: platform, 4 backends, 2 web clients, 1 mobile client, 2 desktop clients, 10 practice designs. Also written (not run, 2026-12-01): `backend-supabase`, `backend-monolith` and `backend-microservices`. No further capstones are planned right now. |
 | Unit-test lessons for Angular, React, Flutter and Kotlin | **Deliberately not written** (AI assistants generate these easily). Testing is taught for the languages and backends. |
 
 Every level 1 starts with "what is a computer, a program, a terminal" for non-technical learners and
@@ -57,14 +57,14 @@ uses analogies from other fields (cooking, accounting, biology, music, construct
 ### Web Foundations (HTML, CSS, TypeScript)
 - **101:** HTML semantics + forms + accessibility, CSS box model/selectors/flex/grid/responsive, JavaScript essentials, TypeScript basics (types, interfaces, generics intro), DOM, fetch, a static site project.
 - **201:** advanced CSS (custom properties, container queries, animations, architecture/BEM), TS advanced types, modules/bundlers (Vite), testing (Vitest), a11y audits, web performance, state patterns.
-- **301:** TS type-level programming, design systems/tokens, monorepos, performance budgets, security (CSP, XSS), browser internals, build/CI, micro-frontends, API client generation from OpenAPI.
+- **301:** TS type-level programming, design systems/tokens, monorepos, performance budgets, security (CSP, XSS), browser internals, build/CI, micro-frontends, API client generation from OpenAPI. One general level (16 lessons) that also holds the Angular and React depth (feature slices, zoneless and React Compiler, SSR and Server Components, accessibility, observability, micro-frontends, upgrades) in lessons with an Angular part and a React part.
 
 ## Frameworks
 
 ### Angular and React (parallel lessons, same app)
 - **101:** tooling, components/JSX or templates, props/inputs, events, state, lists/forms, routing, calling an API, styling.
 - **201:** Angular: standalone components, **Signals**, RxJS, DI, forms, HTTP interceptors, guards, lazy routes, PrimeNG. React: hooks, context, data fetching (TanStack Query), forms, router, state (Zustand/Redux Toolkit). Both (no unit-test lessons, by decision): auth with Keycloak (PKCE), generated API client, full-stack capstones C1/C2/C4/C5/C9.
-- **301:** architecture at scale (feature slices, Nx), performance (change detection/zoneless, memoization/Server Components), SSR/hydration, accessibility, micro-frontends, design systems, observability, upgrade strategy, security.
+- **301:** no framework-only level; the framework depth is in [Web 301](../tutorials/web/301-super-hero-to-legendary) (see above).
 
 ### Flutter
 - **101:** Dart, widgets, layout, state basics, navigation, forms, HTTP, local storage.
@@ -74,9 +74,9 @@ uses analogies from other fields (cooking, accounting, biology, music, construct
 ### Kotlin + Jetpack Compose
 - **101:** Kotlin syntax, null safety, classes, collections/lambdas, Android Studio, Compose basics (layouts, state, lists, navigation).
 - **201:** MVVM + clean architecture, coroutines/Flow, Hilt, Room, Retrofit/Ktor client, WorkManager, auth (OIDC), Supabase client (testing lessons not planned).
-- **301:** Compose internals + recomposition performance, modularization, KMP intro, baseline profiles, security (Android best practices), CI/CD + Play release, accessibility.
+- **301:** not planned. There is no Kotlin capstone either; the mobile capstone is Flutter.
 
-## Data, platform, architecture
+## Data, platform, design
 
 ### Databases (PostgreSQL first)
 - **101:** relational model, SQL (SELECT/JOIN/GROUP), DDL, keys, normalization, CRUD, transactions intro.
@@ -89,18 +89,15 @@ uses analogies from other fields (cooking, accounting, biology, music, construct
 ### Docker
 - **101:** images/containers, Dockerfile, volumes, networks, Compose. **201:** multi-stage builds, healthchecks, secrets, dev containers, Compose profiles, CI builds. **301:** image security/scanning, orchestration concepts (Swarm/Kubernetes intro), registries, observability, hardening.
 
-### Ollama
-- **101:** install, pull/run models, prompting, REST API. **201:** Modelfile, embeddings, structured output, app integration (Python, C#, TS), GPU/AMD notes (existing skill). **301:** RAG with pgvector, evaluation, tool use, serving/scaling, privacy/guardrails.
-
-### System Architecture (diagrams)
-- **101:** what architecture is, client/server, layers, UML basics, Mermaid, C4 level 1 to 2. **201:** draw.io, sequence/ER/deployment diagrams, REST vs events, caching, queues, ADRs. **301:** scaling from zero to millions, CAP/consistency, microservices vs monolith trade-offs, resilience, observability, security architecture, documentation as code.
+### Software Design: patterns and architecture (one track, 19 / 22 / 19 lessons)
+Patterns and system architecture were two tracks until 2026-12-07; they are now one track, `design`, with seven phases at 201 and six at 301.
+- **101:** what architecture is, client/server, layers, data, Mermaid, C4 level 1 to 2, draw.io; SOLID with tiny examples, DRY/KISS/YAGNI, composition vs inheritance, UML class basics; ADRs, quality attributes and trade-offs.
+- **201:** all **creational** (Factory Method, Abstract Factory, Builder, Prototype, Singleton), **structural** (Adapter, Bridge, Composite, Decorator, Facade, Flyweight, Proxy), **behavioral** (Chain of Responsibility, Command, Iterator, Mediator, Memento, Observer, State, Strategy, Template Method, Visitor), each with Python and C# examples; sequence/ER/deployment diagrams, REST vs events vs gRPC, caching, queues, authn/authz architecture, arc42.
+- **301:** patterns in the wild (DI containers, repositories, unit of work, CQRS, specification, domain events and sagas), anti-patterns/code smells + refactoring, pattern selection trade-offs; scaling from zero to millions, CAP/consistency, resilience, observability and SLOs, security architecture, monolith vs microservices, cost and capacity, documentation as code.
 
 ## Cross-cutting
 
-### Design Patterns + SOLID
-- **101:** SOLID with tiny examples, DRY/KISS/YAGNI, composition vs inheritance, UML class basics.
-- **201:** all **creational** (Factory Method, Abstract Factory, Builder, Prototype, Singleton), **structural** (Adapter, Bridge, Composite, Decorator, Facade, Flyweight, Proxy), **behavioral** (Chain of Responsibility, Command, Iterator, Mediator, Memento, Observer, State, Strategy, Template Method, Visitor). Each pattern: problem, structure diagram, C# + Python + TypeScript examples.
-- **301:** patterns in the wild (DI containers, repositories, unit of work, CQRS, specification), anti-patterns/code smells + refactoring, pattern selection trade-offs, enterprise patterns, pattern combinations.
+Design (patterns, SOLID and architecture) is described above; it is referenced from every 201 and 301 track.
 
 ## Taught inside capstones (no separate tracks)
 
@@ -124,9 +121,10 @@ Security, identity and API craft are chapters of the full-stack capstones (phase
 | FastAPI + Uvicorn | Python 201, capstones C1 to C3 |
 | ASP.NET + FastEndpoints | C# 201, capstones C4 to C6 |
 | Entity Framework, stored procs | C# 201, Databases 201, Python 201 (SQLAlchemy), capstone phase 2 |
-| Frontend frameworks | Angular, React, Flutter, Compose, Web Foundations |
-| Authentication, Keycloak, Authentik | capstone phase 3 (all capstones), phase 6 for production |
-| Design patterns, SOLID | Design Patterns track, referenced from every 201/301 |
-| Microservices, monoliths | Architecture 301 (written); capstones `backend-monolith` and `backend-microservices` (written, not run) |
+| Frontend frameworks | Angular, React, Flutter, Kotlin + Compose, Web Foundations |
+| Authentication, Keycloak | capstone phase 3 (all capstones), phase 6 for production |
+| Authentik | the standalone Authentik 101 lesson and guide (`tutorials/authentik`) |
+| Design patterns, SOLID | Design track, referenced from every 201/301 |
+| Microservices, monoliths | Design 301 lesson 17 (written); capstones `backend-monolith` and `backend-microservices` (written, not run) |
 | Full stack (frontend + backend + DB + Docker) | The platform, backend and client capstones (written); plus `backend-supabase`, `backend-monolith` and `backend-microservices` (written, not run) |
 | C/C++ desktop | C and C++ 101 and 201 (written), 301 later; the desktop-c and desktop-cpp capstones |

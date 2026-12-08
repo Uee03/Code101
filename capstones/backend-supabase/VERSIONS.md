@@ -1,12 +1,12 @@
 # Versions: Backend Supabase
 
-Sources read on **2026-12-01**. Nothing was installed or run to obtain these values (user rule of the day).
+Sources read on **2026-12-01**; the CLI release, the config template at tag `v3.5.0` and the Caddy image tag were re-checked on **2026-12-08**. Install commands for every tool are in the [README](README.md#what-to-install).
 
 | Item | Version or value | Source |
 |------|------------------|--------|
-| Supabase CLI | 3.5.0 (published 2026-12-01 17:05 UTC) | https://github.com/supabase/cli/releases/latest (GitHub API `releases/latest`, tag `v3.5.0`) |
-| CLI configuration keys | copied from the template `apps/cli/src/shared/init/testdata/templates/config.toml` on the branch `develop` (not the tag `v3.5.0`; compare after the first `supabase start`) and from the config reference | https://github.com/supabase/cli (branch `develop`), https://supabase.com/docs/guides/local-development/cli/config |
-| CLI facts used | default local keys are HS256 (`local-jwt.ts`); `auth.signing_keys_path` switches to ES256 or RS256; `gen signing-key` prints a key (ES256 default); `status -o env` prints `API_URL`, `DB_URL`, `PUBLISHABLE_KEY`, `SECRET_KEY`, `JWT_SECRET`, `ANON_KEY`, `SERVICE_ROLE_KEY`; the local gateway adds a CORS plugin to functions (`kong.yml.ts`); `db`/`link` flags use `--remote` | files under `apps/cli/src` on `develop` |
+| Supabase CLI | 3.5.0 (published 2026-12-01 17:05 UTC) | https://github.com/supabase/cli/releases/latest (GitHub API `releases/latest`, tag `v3.5.0`); the Scoop bucket https://github.com/supabase/scoop-bucket also lists 3.5.0 |
+| CLI configuration keys | every key of `config.toml` exists in the template `apps/cli/src/shared/init/testdata/templates/config.toml` at the tag `v3.5.0`; `supabase init` creates `config.jsonc` since CLI 3.4.0, `supabase config convert --to toml` switches, `supabase config validate` needs CLI 3.2.0 | https://github.com/supabase/cli (tag `v3.5.0`), https://supabase.com/docs/guides/local-development/cli/config, https://supabase.com/docs/guides/local-development/cli/config-formats |
+| CLI facts used | default local keys are HS256 (`local-jwt.ts`); `auth.signing_keys_path` switches to ES256 or RS256; `gen signing-key` prints a key (ES256 default); `status -o env` prints `API_URL`, `REST_URL`, `GRAPHQL_URL`, `FUNCTIONS_URL`, `DB_URL`, `STUDIO_URL`, `MCP_URL`, `PUBLISHABLE_KEY`, `SECRET_KEY`, `JWT_SECRET`, `ANON_KEY`, `SERVICE_ROLE_KEY` (`status-values.ts`; groups of switched-off services are not shown by `status`); the local gateway adds a CORS plugin to functions (`kong.yml.ts`); `db`/`link` flags use `--remote` | files under `apps/cli/src` at the tag `v3.5.0` |
 | Local database | PostgreSQL 17 (`[db] major_version = 17`; the template default is 17) | the same template |
 | Local ports | API 54321, database 54322, shadow database 54320, Studio 54323 (Mailpit 54324, analytics 54327, pooler 54329 not used) | the template and https://supabase.com/docs/guides/local-development/cli/getting-started |
 | Edge Runtime | Deno 2 (`[edge_runtime] deno_version = 2`), policy `per_worker` | the template |
@@ -17,7 +17,7 @@ Sources read on **2026-12-01**. Nothing was installed or run to obtain these val
 | postgres.js | 3.4.10 pinned (`npm:postgres@3.4.10`); 4.2.0 was published 2026-11-29 and is **not** used | https://registry.npmjs.org/postgres |
 | `@supabase/supabase-js` | 2.120.0 (not used by the function; named for client authors) | https://registry.npmjs.org/@supabase/supabase-js/latest |
 | Deno CLI | 2.9.8 (only for the two exercises; the Edge Runtime brings its own Deno 2) | https://github.com/denoland/deno/releases |
-| Caddy | 2.11.9 (`caddy:2.11.9-alpine`; the tag pattern is the usual Docker Hub one but was **not** looked up) | https://github.com/caddyserver/caddy/releases (published 2026-11-05) |
+| Caddy | 2.11.9 (`caddy:2.11.9-alpine`; the tag exists on Docker Hub, checked 2026-12-08) | https://github.com/caddyserver/caddy/releases (published 2026-11-05) |
 | Supabase Auth (GoTrue) | release 2.199.0 on GitHub; the admin `POST /admin/users` accepts `id`, `password`, `email_confirm`, `user_metadata`, `app_metadata` | https://github.com/supabase/auth (`internal/api/admin.go`) |
 | JWT, signing keys, JWKS | JWKS at `/auth/v1/.well-known/jwks.json`, cached by the platform edge for 10 minutes; use a JWT library; wait at least 20 minutes before revoking a key | https://supabase.com/docs/guides/auth/jwts, https://supabase.com/docs/guides/auth/signing-keys |
 | Custom access token hook | signature `event jsonb returns jsonb`; grant to `supabase_auth_admin`, revoke from `authenticated`, `anon`, `public` | https://supabase.com/docs/guides/auth/auth-hooks/custom-access-token-hook |

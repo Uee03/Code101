@@ -8,14 +8,13 @@ title: "Loops"
 time: 40 min
 prerequisites: [101.1.02, 101.1.03]
 versions: { c_standard: "C17", gcc: "any recent version (11 or newer)" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, gcc 16.2.0, CMake 4.3.1
 source: source/c/101-zero-to-hero/phase-1-foundations/04-loops/
 assets: []
 ---
 
 # 04. Loops
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -37,16 +36,30 @@ A program that asks how many numbers to add (1 to 10), then adds 1, 2, 3 and so 
 ## Before you start
 - Finish lessons 02 and 03 (variables, `scanf`, `if`).
 - Time: 40 minutes.
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
-  course repository https://github.com/Uee03/Code101 under `source/c/101-zero-to-hero/phase-1-foundations/04-loops/` (on that page choose **Code, Download ZIP**, or run
-  `git clone https://github.com/Uee03/Code101.git`).
-- [How every lesson works](../../README.md#how-every-lesson-works) and [build and run](../../README.md#build-and-run) have the commands.
-- Working folder: `lesson04`. Recovery: PowerShell `Set-Location "$HOME/code101/c/lesson04"`; macOS/Linux `cd "$HOME/code101/c/lesson04"`.
+- Tools: the C compiler from [lesson 01, Step 2](01-hello-c.md#step-2-install-a-c-compiler-and-cmake). Check: `gcc --version` prints a version line (Microsoft route: `cl` in Developer PowerShell for VS prints a banner). Type all commands in Windows PowerShell (Windows route A), Developer PowerShell for VS (route B), or Terminal (macOS/Linux).
+- Working folder: `lesson04` in `$HOME/code101/c`, created in Step 1.
+- Source pack (optional): `source/c/101-zero-to-hero/phase-1-foundations/04-loops/`; see [Get the optional source](../../README.md#get-the-optional-source). Every file is shown in full in this lesson.
 
 ## Steps
 
 ### Step 1. Create the working folder
-Repeat the [working-folder steps](../../README.md#working-folder) with the folder name `lesson04`. Open only `lesson04` in your editor and open a terminal there.
+Windows PowerShell (Developer PowerShell on route B):
+
+**File: terminal (not a saved file)**
+```powershell
+New-Item -ItemType Directory -Force -Path "$HOME/code101/c/lesson04" | Out-Null
+Set-Location "$HOME/code101/c/lesson04"
+```
+
+macOS/Linux:
+
+**File: terminal (not a saved file)**
+```bash
+mkdir -p "$HOME/code101/c/lesson04"
+cd "$HOME/code101/c/lesson04"
+```
+
+Nothing is printed. Check with `Get-Location` (PowerShell) or `pwd` (macOS/Linux): the path ends in `lesson04`. Open only `lesson04` in your editor (**File > Open Folder**). To come back to this folder later, run the same `Set-Location` or `cd` line.
 
 ### Step 2. The three loops
 - `while (condition) { ... }` checks the condition **before** each round. If it is false at the start, the body never runs.
@@ -113,9 +126,23 @@ int main(void) {
 Save it. **Predict first:** with the input `5`, what is the last "sum is" line, and how many digits does the sum have?
 
 ## Run it
-Build (`gcc -std=c17 -Wall -Wextra -o app main.c`; Microsoft `cl`: see the README table) and run `./app` (macOS/Linux) or `.\app` (Windows). Type `5` and press Enter.
+Build in `lesson04`. gcc or clang (Windows route A in PowerShell, macOS, Linux):
 
-Expected output (not yet run; the `5` you typed also appears in the terminal):
+**File: terminal (not a saved file)**
+```text
+gcc -std=c17 -Wall -Wextra -o app main.c
+```
+
+Microsoft route B (Developer PowerShell for VS):
+
+**File: terminal (not a saved file)**
+```text
+cl /nologo /std:c17 /W4 /D_CRT_SECURE_NO_WARNINGS /Fe:app.exe main.c
+```
+
+Run with `./app` (macOS/Linux) or `.\app` (Windows PowerShell). Type `5` and press Enter.
+
+Expected output (typical; the `5` you typed also appears in the terminal):
 
 ```text
 How many numbers to add (1 to 10)?
@@ -148,7 +175,7 @@ First multiple of 3: 3
 6. Misconception: `for (int i = 1; i < count; i++)` runs `count - 1` times, not `count`. Use `<=` when you want to include the end.
 
 ## Try it
-**Guided.** A **multiplication table** in `try04` (see [exercise folders](../../README.md#exercise-folders)).
+**Guided.** A **multiplication table** in `try04`, a new folder next to `lesson04` (see [exercise folders](../../README.md#exercise-folders)); create it with the commands of Step 1 using `try04`.
 
 **File: `main.c` (starter)**
 ```c
@@ -166,7 +193,7 @@ int main(void) {
 }
 ```
 
-Build and run in `try04`. With the input `3` the output should be:
+Build and run in `try04` with the two commands of **Run it** (they use `main.c` and `app`). With the input `3` the output should be:
 
 ```text
 Table for which number (1 to 12)?

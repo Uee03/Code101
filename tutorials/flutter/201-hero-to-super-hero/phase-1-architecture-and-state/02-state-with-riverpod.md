@@ -8,14 +8,13 @@ title: "State with Riverpod"
 time: "70-90 min"
 prerequisites: ["flutter-201-01"]
 versions: { flutter: "3.50.1", dart: "3.14.0", material_ui: "1.11.1", flutter_riverpod: "3.5.0" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Flutter 3.50.1
 source: source/flutter/201-hero-to-super-hero/phase-1-architecture-and-state/02-state-with-riverpod/
 assets: []
 ---
 
 # 02. State with Riverpod
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 - Explain what a provider is and choose between `Provider`, `NotifierProvider` and `AsyncNotifierProvider`.
@@ -35,17 +34,17 @@ In lesson 01 the wiring was in one widget. With ten screens you would either pas
 The same Tasks screen as lesson 01, now driven by Riverpod. You will delete `_TasksAppState`, the manual `dispose` and the `ListenableBuilder`, and the repository, model, service and composer files will not change at all.
 
 ## Before you start
-- Lesson 01 finished: continue in the same `tasks_app` project.
-- Time: 70-90 minutes.
+- Prerequisite: lesson 01 finished. Continue in the same project folder: `$HOME\code101\flutter201\tasks_app` (Windows) or `~/code101/flutter201/tasks_app` (macOS, Linux). Open a terminal there (all commands below run in `tasks_app`).
+- Tools: Flutter 3.50.1 with Dart 3.14.0 (check: `flutter --version`, first line starts `Flutter 3.50.1`), an emulator or phone for `flutter run` (check: `flutter devices` lists it). Install steps: [Flutter 101 lesson 01](../../101-zero-to-hero/phase-1-first-app/01-install-and-first-app.md). New package in this lesson: `flutter_riverpod` 3.5.0 (Step 1 adds it).
 - Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
   course repository https://github.com/Uee03/Code101 under `source/flutter/201-hero-to-super-hero/phase-1-architecture-and-state/02-state-with-riverpod/` (on that page choose **Code, Download ZIP**, or run
   `git clone https://github.com/Uee03/Code101.git`).
-- Unchanged from lesson 01 and not repeated: `lib/core/result.dart`, `lib/data/models/task.dart`, `lib/data/services/task_dto.dart`, `lib/data/services/fake_task_service.dart`, `lib/data/repositories/task_repository.dart`, `lib/features/tasks/view/task_composer.dart`.
+- Keep these files from lesson 01 exactly as they are (do not open or change them): `lib/core/result.dart`, `lib/data/models/task.dart`, `lib/data/services/task_dto.dart`, `lib/data/services/fake_task_service.dart`, `lib/data/repositories/task_repository.dart`, `lib/features/tasks/view/task_composer.dart`.
 - Capstone link: Riverpod providers are the dependency container of [mobile-flutter chapter 03](../../../../capstones/mobile-flutter/tutorials/phase-3-screens/03-screens.md).
 
 ## Steps
 ### Step 1. Add the package
-Replace `pubspec.yaml` (the only change: `flutter_riverpod: 3.5.0`) and run `flutter pub get`.
+Open `pubspec.yaml` in `tasks_app`, replace its whole content with the file below (the only change from lesson 01 is the line `flutter_riverpod: 3.5.0`) and save.
 
 **File: `pubspec.yaml`**
 ```yaml
@@ -70,11 +69,18 @@ flutter:
   uses-material-design: false
 ```
 
-Expected output of `flutter pub get` (typical; not yet run):
+Then run, in `tasks_app`:
+
+**File: `terminal (folder tasks_app)`**
+```text
+flutter pub get
+```
+Expected output (typical):
 ```text
 Resolving dependencies...
 Got dependencies!
 ```
+(The project does not compile until Step 5 is done: the old view model and screen still use lesson 01's API. Ignore red marks in the editor until then.)
 
 ### Step 2. Create the providers
 A **provider** is a recipe for creating one object, declared once at the top level of a file. Providers are global *declarations*, but the objects they create live inside a `ProviderScope` and are created on first use, so there is no global mutable state to leak between runs. Create `lib/app/providers.dart`:
@@ -306,28 +312,35 @@ void main() {
 ```
 
 ## Run it
-Check the project before you run it (the lab check runs the same commands):
+1. Check the code. In `tasks_app`:
 
-**File: `terminal (folder tasks)`**
+**File: `terminal (folder tasks_app)`**
 ```text
 flutter analyze --no-pub
-flutter build apk --debug --no-pub
 ```
-
-Expected output (typical; not yet run; timings and paths differ on your machine):
+Expected output (typical; timings differ on your machine):
 ```text
 Analyzing tasks...
 No issues found! (ran in 2.1s)
-...
-Running Gradle task 'assembleDebug'...
+```
+2. Build an installable debug file once (needs no emulator; the first build after a change takes minutes):
+
+**File: `terminal (folder tasks_app)`**
+```text
+flutter build apk --debug --no-pub
+```
+Expected output ends with (typical; the path separator is `/` on macOS and Linux):
+```text
 ✓ Built build\app\outputs\flutter-apk\app-debug.apk
 ```
+3. Start the emulator or connect the phone (`flutter devices` must list it), then run the app. To stop it press `q` in the terminal.
 
 **File: `terminal (folder tasks_app)`**
 ```text
 flutter run
 ```
-Expected behaviour (described from the code, not yet seen): identical to lesson 01: a spinner, three tasks, adding and completing work. The difference is in the code, not on the screen. To see the error branch, temporarily make `FakeTaskService.listTasks` start with `throw Exception('offline');`, hot restart (`R`): the screen shows `Exception: offline` and a **Try again** button; remove the line and tap the button to see the list return.
+Expected behaviour: identical to lesson 01: a spinner, three tasks, adding and completing work. The difference is in the code, not on the screen.
+4. See the error branch. Open `lib/data/services/fake_task_service.dart`, and as the first line inside `listTasks` (right after `Future<List<TaskDto>> listTasks(String projectId) async {`) add `throw Exception('offline');`. Save, then press `R` (capital, hot restart) in the `flutter run` terminal. The screen shows `Exception: offline` and a **Try again** button. Delete the line you added, save, press `R`, and tap **Try again**: the list returns.
 
 ## How it works
 **Provider kinds you need.**
@@ -359,7 +372,31 @@ Expected behaviour (described from the code, not yet seen): identical to lesson 
 Common misconception: "Providers are global variables, so state is global." The *declaration* is global and immutable; the *state* lives in the `ProviderScope`, and tests or a second scope get their own copy.
 
 ## Try it
-Make a Flutter project `try02` (same `flutter create` command as lesson 01, with `flutter_riverpod` added to its `pubspec.yaml`, see the lesson's) and replace `lib/main.dart` with the starter:
+Set up a separate Flutter project `try02` once:
+1. Create it (outside `tasks_app`):
+
+**File: `terminal (Windows PowerShell)`**
+```powershell
+Set-Location "$HOME\code101\flutter201"
+flutter create --org com.code101 --project-name try02 --platforms=android try02
+Set-Location try02
+Remove-Item -Recurse -Force test
+```
+
+**File: `terminal (macOS or Linux)`**
+```bash
+cd ~/code101/flutter201
+flutter create --org com.code101 --project-name try02 --platforms=android try02
+cd try02
+rm -rf test
+```
+2. Open `pubspec.yaml` of `try02`. Find the block `dependencies:` that contains `flutter:` and `sdk: flutter`, and insert these two lines directly after `sdk: flutter` (same indentation as `flutter:`):
+```yaml
+  material_ui: 1.11.1
+  flutter_riverpod: 3.5.0
+```
+3. Run `flutter pub get` in `try02` (it ends with `Got dependencies!`).
+4. Replace `lib/main.dart` with the starter below, save, and run it with `flutter run` (emulator or phone running).
 
 **File: `exercise/starter/lib/main.dart`**
 ```dart
@@ -434,7 +471,7 @@ class CounterScreen extends ConsumerWidget {
 ```
 
 1. **Guided:** complete the three TODOs. The number grows with **Add one**, **Reset** sets 0, and the word `even` or `odd` follows the number. Which provider rebuilds when you tap?
-2. **Change:** in the real project, override the repository for development: wrap the app with `ProviderScope(overrides: [taskServiceProvider.overrideWithValue(FakeTaskService())], ...)` and explain what it changes (hint: nothing visible, but a different service could be put there).
+2. **Change:** in `tasks_app`, edit `lib/main.dart`: add `import 'app/providers.dart';` and `import 'data/services/fake_task_service.dart';`, and pass `overrides: [taskServiceProvider.overrideWithValue(FakeTaskService())],` as the first argument of `ProviderScope(`. Run the app: nothing visible changes. Explain why this is useful (answer: a different service, for example a test double, can be put there without touching any other file).
 3. **Stretch (optional):** add `.autoDispose` to `tasksViewModelProvider` and observe: leave the screen and return later. What do you lose and what do you gain?
 
 <details><summary>Solution</summary>
@@ -539,7 +576,6 @@ class CounterScreen extends ConsumerWidget {
 Watch providers in `build`, read them in callbacks, and keep commands in the notifier, not the widget. Source: [Riverpod documentation](https://riverpod.dev/docs/introduction/why_riverpod) and [flutter_riverpod 3.5.0](https://pub.dev/packages/flutter_riverpod/versions/3.5.0)
 
 ## Going further
-- Riverpod 3 also has experimental *mutations* for side effects and offline persistence; we do not use them because they are experimental.
 - Lesson 07 turns this notifier into a `StreamNotifier` that watches a local database.
 
 ## Summary

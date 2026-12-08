@@ -8,14 +8,13 @@ title: Saving data (DataStore, intro to Room)
 time: 75-90 min
 prerequisites: [09, 10]
 versions: { room: "2.8.5", datastore-preferences: "1.3.0", ksp: "2.3.14", kotlin: "2.4.21", lifecycle: "2.11.1" }
-verified: not yet run
+verified: 2026-12-07 on Windows 11, Gradle 9.6.0, JDK 25
 source: source/kotlin/101-zero-to-hero/phase-3-data-and-polish/11-saving-data/
 assets: []
 ---
 
 # 11. Saving data (DataStore, intro to Room)
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -36,11 +35,10 @@ A notebook keeps what you wrote after you close it; a whiteboard does not. Until
 Tasks are stored in a Room database and survive closing the app, and "Hide done tasks" is stored in DataStore. The screen shows what is in the database, whatever changes it.
 
 ## Before you start
-- The project from lesson 10.
+- Your `tasks-start` folder after lesson 10, open in Android Studio, with an emulator or phone ready. Keep editing the same folder. File rule: as in lesson 07 Step 1.
+- Tools and versions: unchanged, plus Room 2.8.5, DataStore 1.3.0 and KSP 2.3.14, which Step 1 adds (downloaded on sync).
 - Time: about 75 to 90 minutes.
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
-  course repository https://github.com/Uee03/Code101 under `source/kotlin/101-zero-to-hero/phase-3-data-and-polish/11-saving-data/` (on that page choose **Code, Download ZIP**, or run
-  `git clone https://github.com/Uee03/Code101.git`).
+- Source pack (optional): every file is shown in full in this lesson. The finished code, exercise starter and solution are in `source/kotlin/101-zero-to-hero/phase-3-data-and-polish/11-saving-data/` of https://github.com/Uee03/Code101 (**Code > Download ZIP**, or `packs/kotlin.zip`).
 
 Files that stay **exactly as in lesson 10**: `settings.gradle.kts`, `gradle.properties`, `gradle/wrapper/gradle-wrapper.properties`, `.gitignore`, `Theme.kt`, `model/Task.kt`, `AddTaskBar.kt`, `TaskCard.kt`, `DetailScreen.kt`, `MainActivity.kt`, `data/TodoDto.kt`, `data/TodoApi.kt`, `data/TodoClient.kt`, the four icons and the licence file. Everything else listed in the steps is new or changed.
 
@@ -114,7 +112,7 @@ plugins {
 
 android {
     namespace = "com.code101.taskstart"
-    compileSdk { version = release(37) }
+    compileSdk { version = release(37) { minorApiLevel = 2 } }
 
     defaultConfig {
         applicationId = "com.code101.taskstart"
@@ -660,23 +658,15 @@ fun TasksApp(viewModel: TasksViewModel = viewModel(factory = TasksViewModel.Fact
     }
 }
 ```
-Predict before you run: you add "Walk dog", toggle "Hide done tasks", and force-stop the app (**Settings > Apps > Tasks Start > Force stop**). What do you expect to see when you open it again?
+Predict before you run: you add "Walk dog", toggle "Hide done tasks", and force-stop the app. What do you expect to see when you open it again?
 
 ## Run it
-Run the app. Add two tasks, mark one done, switch on **Hide done tasks**, then force-stop the app and open it again.
+Sync Gradle, run the app. Add two tasks, mark one done, switch on **Hide done tasks**, then force-stop the app (on the emulator: **Settings > Apps > Tasks Start > Force stop**) and open it again from the launcher.
 
-Expected result (described, not yet seen): the first start shows the empty message. After adding tasks, they are still there after a force stop, the done one is hidden because the switch is still on, and "Load sample tasks" adds five more rows that also persist. You can look inside the database in Android Studio: **View > Tool Windows > App Inspection > Database Inspector**, choose your running app and its `tasks.db`, and open the `tasks` table.
+Expected result (derived from the code): the first start shows the empty message. After adding tasks, they are still there after a force stop, the done one is hidden because the switch is still on, and "Load sample tasks" adds five more rows that also persist. You can look inside the database in Android Studio: **View > Tool Windows > App Inspection > Database Inspector**, choose your running app and its `tasks.db`, and open the `tasks` table.
 
 ### Optional: check the build from a terminal
-Android Studio creates the Gradle wrapper with the project. To build the debug app without running it, open a terminal in the project root. Windows: `gradlew.bat assembleDebug --console=plain`; macOS and Linux: `./gradlew assembleDebug --console=plain`.
-
-Expected output (typical; not yet run), the end of it:
-```text
-> Task :app:assembleDebug
-
-BUILD SUCCESSFUL in 1m 12s
-```
-The time and the number of tasks differ on your machine; the last lines must say **BUILD SUCCESSFUL**.
+In the Studio Terminal in the project root: Windows (PowerShell) `.\gradlew.bat assembleDebug --console=plain`; macOS and Linux `./gradlew assembleDebug --console=plain`. Expected: it ends with `BUILD SUCCESSFUL`.
 
 ## How it works
 **Two stores, two jobs.** *Preferences DataStore* keeps key-value pairs (`hide_done` = true) and exposes them as a `Flow`; it is for small settings. *Room* is a layer over **SQLite**, the database built into Android, and is for lists of records.

@@ -17,58 +17,45 @@ assets: [ui/search, ui/filter, ui/plus, ui/x, ui/check-circle, ui/alert-triangle
 
 > **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
-> **Current delivery status: written (not run).** Per the updated no-execution instruction, the final verification run was stopped. Do not run builds, smoke scripts, Docker startup or servers as part of this authoring session. Commands below are deferred learner instructions. Previously captured output is historical evidence from before that instruction, not verification of this written delivery. Browser-only acceptance remains manual.
-
 ## Why it matters
 A shared notebook needs one authoritative set of pages, not a second handwritten copy in every room. TanStack Query owns the server notebook; component state owns open dialogs and drafts. The URL owns shareable filters, so Back means something useful.
 
 ## What you will build
 The same ten screens as web-angular: Login, Callback, Dashboard, Teams, Team detail, Projects, Tasks, Task detail, Audit log, Not found. Lists load opaque cursors, filters live in the address bar, and native forms use typed feature hooks. Fourteen CC0 icons are decorative companions to visible labels.
 
-Requirements: **W-13 to W-22, W-30**. Chapter numbering, phase names and screen names match the approved React/Angular plan. This is a long capstone workshop, not a 20-minute language lesson.
+Requirements: **W-13 to W-22, W-30**. Time: about 6 hours.
 
 ## Before you start
-- Finish Web 101 forms, CSS layout, TypeScript, modules and fetch. Read the platform contract and Keycloak chapters. Keep [TDD.md](../../TDD.md) beside you; platform TDD section 12.1 Decision is authoritative when v1 OpenAPI omits a runtime case.
-- Node 26.13.1, npm 11.20.0, Docker Desktop (Linux containers), Python for repository verification/locking. After installation close/reopen the terminal. Official references and pins: [REFERENCES.md](../../REFERENCES.md).
-- Download `web-react-phase-3-screens.zip`. Windows: right-click ? Extract All; macOS: double-click; Linux: `unzip web-react-phase-3-screens.zip`. Open `03-screens-and-state/code` inside the extracted phase folder. Each pack contains the **whole app**, not a patch. Do not copy node_modules or dist from another phase.
-- Open PowerShell in `code` (the prompt path must end in `03-screens-and-state\code`). Recover with `Set-Location 'F:\Projects\Uee03\Code101\capstones\web-react\source\phase-3-screens\03-screens-and-state\code'` in this repository. macOS/Linux: `cd /path/to/Code101/capstones/web-react/source/phase-3-screens/03-screens-and-state/code`. Substitute your clone location once, not the relative file names.
-- Save files before running (an editor tab dot means unsaved). All text is UTF-8 without BOM; PowerShell 5.1 Set-Content -Encoding utf8 adds a BOM, so use your editor.
-- Ports 5432, 8180, 8000 and 5173 must be free. Do not stop another agent's stack. Keycloak readiness timeout is **420 seconds**.
-- `backend/` is a **verbatim copy** of `capstones/backend-python/source/phase-5-hardening/05-hardening/code/`. Its Compose files start Postgres, Keycloak and Python API. This is a smoke fixture, not a second implementation. Use any other conformant backend on 8000 after stopping it.
+- **Finish first:** [chapter 02](../phase-2-auth/02-sign-in.md), Web 101 lessons 03, 04, 06 to 12 and the platform chapters 01 (contract) and 03 (Keycloak). Keep [TDD.md](../../TDD.md) open (section 3.1 lists the screens and the operations each one uses).
+- **Install** the tools below ([README, What to install](../../README.md#what-to-install) has the commands for Windows, macOS and Linux), close and reopen your terminal, then run each check:
+
+| Tool | Version | Check | Expected output |
+|---|---|---|---|
+| Node.js | 26.13.1 | `node --version` | `v26.13.1` |
+| npm | 11.20.0 | `npm --version` | `11.20.0` |
+| Docker Desktop (Linux containers) | Engine 29.9.3; any current release works | `docker info --format "{{.ServerVersion}}"` | a version such as `29.9.3` |
+| Docker Compose | v2 or newer | `docker compose version` | `Docker Compose version v` and a release number |
+
+- **Docker is running:** Docker Desktop shows "Engine running".
+- **Free host ports:** 5432, 8000, 8180 and 5173 ([README, Configure](../../README.md#configure) shows how to find and free a port).
+- **Where to work:** the `code` folder of this chapter (Step 1 gets it). Every command says which folder it runs in. Windows: open `code` in File Explorer, click the address bar, type `powershell`, press Enter.
+- **Editing files:** use an editor that saves UTF-8 without BOM (VS Code does) and save before you run anything. Do not create files with Windows PowerShell 5.1 `Set-Content -Encoding utf8`; it adds a BOM.
+- **`backend/`** is a verbatim copy of `capstones/backend-python/source/phase-5-hardening/05-hardening/code/`. Its Compose files start Postgres, Keycloak and the Python API (port 8000) for the labs. You never edit it; any other conformant backend on 8000 works once you stop this one.
 
 ## Steps
-### Step 1. Prepare the working copy and preserve the contract
-The extracted pack is the fastest route. A scratch author must create the same `code` directory and every file below. Do not start Vite until all files and the contract are present. Commands are PowerShell 5.1 compatible.
+### Step 1. Get the `code` folder
+Every command in this chapter runs in a folder named `code`. Choose one path.
 
-Continuing? New or changed files: `scripts/smoke.ts`, `src/core/connectivity.ts`, `src/core/toast.tsx`, `src/core/use-title-focus.ts`, `src/hooks/action.ts`, `src/hooks/audit.ts`, `src/hooks/comments.ts`, `src/hooks/keys.ts`, `src/hooks/projects.ts`, `src/hooks/tasks.ts`, `src/hooks/teams.ts`, `src/main.tsx`, `src/pages/Audit.tsx`, `src/pages/Callback.tsx`, `src/pages/Dashboard.tsx`, `src/pages/Login.tsx`, `src/pages/NotFound.tsx`, `src/pages/Projects.tsx`, `src/pages/TaskDetail.tsx`, `src/pages/Tasks.tsx`, `src/pages/TeamDetail.tsx`, `src/pages/Teams.tsx`, `src/router.tsx`, `src/shared/Banner.tsx`, `src/shared/ConfirmDialog.tsx`, `src/shared/Icon.tsx`, `src/shared/LoadMore.tsx`, `src/shared/Page.tsx`, `src/shared/WriteForm.tsx`, `src/styles.css`. To avoid missing context, **every authored file is shown in full**, including unchanged files; there are no omitted edit regions. Or start from this phase pack.
+**Path A (recommended): use the pack.** Follow [README, Get the code](../../README.md#get-the-code) and open `web-react/phase-3-screens/03-screens-and-state/code` (in a repository clone: `capstones/web-react/source/phase-3-screens/03-screens-and-state/code`). It already holds every file of Steps 2 to 60, `package-lock.json`, `contract/openapi.yaml`, `backend/` and `public/icons`. Read Steps 2 to 60 to learn what each file does, then continue with Step 61.
 
-For a scratch copy inside the repository, open a second terminal at the repository root and copy upstream bytes, never edit them:
+**Path B: update your own chapter 02 copy.**
+1. Copy your finished chapter 02 `code` folder to a new folder, for example `capstones/web-react/my-copy/03-screens-and-state/code`, and delete `node_modules` and `dist` from the copy. `contract/` and `backend/` are already inside it; do not edit them.
+2. Open PowerShell in the new `code` folder and create the folders below (macOS/Linux: the second block).
+3. Create or replace the files of Steps 2 to 59, then run Step 60 (icons). New or changed in this chapter: `scripts/smoke.ts`, `src/core/connectivity.ts`, `src/core/toast.tsx`, `src/core/use-title-focus.ts`, `src/hooks/action.ts`, `src/hooks/audit.ts`, `src/hooks/comments.ts`, `src/hooks/keys.ts`, `src/hooks/projects.ts`, `src/hooks/tasks.ts`, `src/hooks/teams.ts`, `src/main.tsx`, `src/pages/Audit.tsx`, `src/pages/Callback.tsx`, `src/pages/Dashboard.tsx`, `src/pages/Login.tsx`, `src/pages/NotFound.tsx`, `src/pages/Projects.tsx`, `src/pages/TaskDetail.tsx`, `src/pages/Tasks.tsx`, `src/pages/TeamDetail.tsx`, `src/pages/Teams.tsx`, `src/router.tsx`, `src/shared/Banner.tsx`, `src/shared/ConfirmDialog.tsx`, `src/shared/Icon.tsx`, `src/shared/LoadMore.tsx`, `src/shared/Page.tsx`, `src/shared/WriteForm.tsx`, `src/styles.css`. Every other file is shown in full as well and is identical to chapter 02, so you may skip it.
 
-**File: `terminal (repository root)`**
-```powershell
-$dest = 'capstones/web-react/source/phase-3-screens/03-screens-and-state/code'
-New-Item -ItemType Directory -Force "$dest/contract", "$dest/backend" | Out-Null
-Copy-Item 'capstones/platform/source/phase-4-conformance/04-conformance-script/code/openapi.yaml' "$dest/contract/openapi.yaml"
-Copy-Item 'capstones/backend-python/source/phase-5-hardening/05-hardening/code/*' "$dest/backend" -Recurse -Force
-Copy-Item 'capstones/backend-python/source/phase-5-hardening/05-hardening/code/.env.example' "$dest/backend/.env.example"
-Copy-Item 'capstones/backend-python/source/phase-5-hardening/05-hardening/code/.dockerignore' "$dest/backend/.dockerignore"
-```
+**Files you do not type:** `package-lock.json` (generated by npm), `src/api/schema.d.ts` (generated by `npm run api:gen`), `contract/openapi.yaml` (copy of the platform file; never edit it, recopy it instead), the application code, data and realm under `backend/` (copy of `backend-python`) and the CC0 icons (copied in Step 60). The Docker and Compose configuration of the backend is shown in full below.
 
-macOS/Linux, repository root:
-
-**File: `terminal (repository root)`**
-```bash
-dest='capstones/web-react/source/phase-3-screens/03-screens-and-state/code'
-mkdir -p "$dest/contract" "$dest/backend"
-cp capstones/platform/source/phase-4-conformance/04-conformance-script/code/openapi.yaml "$dest/contract/openapi.yaml"
-cp -R capstones/backend-python/source/phase-5-hardening/05-hardening/code/. "$dest/backend/"
-```
-
-Expected result: contract/openapi.yaml and the complete backend fixture exist. Return to your `code` terminal. Do not copy a running backend's .env, build products or caches. The supplied pack excludes them.
-
-**Disclosed text-check exclusions:** generated package-lock.json and src/api/schema.d.ts are in skip_lesson_check. The immutable upstream contract, upstream backend implementation/data/realm, and copied CC0 icon/licence files are also excluded **because they are copied, not authored here**; verify.json enumerates every path. Backend Docker/Compose/environment configurations are nevertheless shown in full below. Every authored app file, including smoke scripts, is shown. Regenerate types, never hand-edit them; recopy upstream bytes, never locally ?fix? the contract.
-
-Create these folders in code. Existing folders are harmless; Out-Null suppresses folder-table output.
+Create the folders used by this chapter in `code`. Existing folders do no harm; `Out-Null` hides the folder listing.
 
 **File: `terminal (code)`**
 ```powershell
@@ -235,7 +222,7 @@ export default defineConfig({
 Expected result: `vite.config.ts` is saved exactly as shown. See the configuration reading guide below.
 
 ### Step 7. Create or replace `.env.example`
-In code, create the file at this path, paste the complete contents and save. All three VITE_ values are public build-time settings, never secrets. Copy to .env only to override defaults. Restart Vite after editing .env; rebuild an image after changing build-time settings. localhost in the authority must match the token issuer exactly.
+In code, create the file at this path, paste the complete contents and save. All three VITE_ values are public build-time settings, never secrets. The labs need no `.env`; to override a value, in `code` run `Copy-Item .env.example .env` (macOS/Linux: `cp .env.example .env`), edit `.env` and restart `npm run dev` (Vite reads it at start); rebuild an image after changing build-time settings. `localhost` in the authority must match the token issuer exactly: change nothing unless the backend runs on another host or port.
 
 **File: `.env.example`**
 ```text
@@ -262,7 +249,7 @@ src/api/schema.d.ts
 Expected result: `.gitignore` is saved exactly as shown. See the configuration reading guide below.
 
 ### Step 9. Create or replace `index.html`
-In code, create the file at this path, paste the complete contents and save. lang supports assistive technology; UTF-8 preserves text; viewport enables phone-sized layouts. The root element is React?s only mount point. The external module entry is transformed into external hashed assets by Vite, compatible with the production CSP.
+In code, create the file at this path, paste the complete contents and save. lang supports assistive technology; UTF-8 preserves text; viewport enables phone-sized layouts. The root element is React's only mount point. The external module entry is transformed into external hashed assets by Vite, compatible with the production CSP.
 
 **File: `index.html`**
 ```html
@@ -959,7 +946,7 @@ export function useRemoveMember(teamId: string) {
 Expected result: `src/hooks/teams.ts` is saved exactly as shown. Imports resolve after generation/install; finish all files before running.
 
 ### Step 35. Create or replace `src/main.tsx`
-In code, create the file at this path, paste the complete contents and save. Create one QueryClient and one root. StrictMode deliberately repeats development lifecycle checks; callbacks and boot redirects must tolerate that. Providers make auth, server state and the toast setter available without passing them through every component. Clearing the cache on user change prevents another identity seeing a previous caller?s data.
+In code, create the file at this path, paste the complete contents and save. Create one QueryClient and one root. StrictMode deliberately repeats development lifecycle checks; callbacks and boot redirects must tolerate that. Providers make auth, server state and the toast setter available without passing them through every component. Clearing the cache on user change prevents another identity seeing a previous caller's data.
 
 **File: `src/main.tsx`**
 ```tsx
@@ -1157,7 +1144,7 @@ export function Component() {
 Expected result: `src/pages/Projects.tsx` is saved exactly as shown. Imports resolve after generation/install; finish all files before running.
 
 ### Step 42. Create or replace `src/pages/TaskDetail.tsx`
-In code, create the file at this path, paste the complete contents and save. Read the task before its project and team members; dependent queries are enabled only with real ids. Draft fields do not reset on background revalidation. Phase 4 keeps the draft?s baseline ETag, computes only changed fields, rolls back failures, and makes conflict choices explicit. Complete/reassign/delete and author/lead comment actions remain distinct writes.
+In code, create the file at this path, paste the complete contents and save. Read the task before its project and team members; dependent queries are enabled only with real ids. Draft fields do not reset on background revalidation. Phase 4 keeps the draft's baseline ETag, computes only changed fields, rolls back failures, and makes conflict choices explicit. Complete/reassign/delete and author/lead comment actions remain distinct writes.
 
 **File: `src/pages/TaskDetail.tsx`**
 ```tsx
@@ -1796,11 +1783,11 @@ PyJWT[crypto]==2.15.1
 Expected result: `backend/requirements.txt` is saved exactly as shown. See the configuration reading guide below.
 
 ### Step 60. Copy the CC0 icons and licence
-Run in the repository root. The front matter lists all art used; no outside icons or fonts are needed.
+Path A (the pack) already contains `public/icons`: skip this step. Path B: run it at the root of a repository clone, because the icons live in `assets/art/icons`. It copies the fourteen icons the app uses, plus their licence, into `public/icons` of your `code` folder. No outside icons or fonts are needed. Expected: no output; afterwards `public/icons/ui/search.svg` and `public/icons/LICENSE-ICONS-CC0.txt` exist.
 
 **File: `terminal (repository root)`**
 ```powershell
-$dest = 'capstones/web-react/source/phase-3-screens/03-screens-and-state/code/public/icons'
+$dest = 'capstones/web-react/my-copy/03-screens-and-state/code/public/icons'
 New-Item -ItemType Directory -Force $dest | Out-Null
 New-Item -ItemType Directory -Force "$dest/ui" | Out-Null
 Copy-Item 'assets/art/icons/ui/search.svg' "$dest/ui/search.svg"
@@ -1824,18 +1811,30 @@ Copy-Item 'assets/art/icons/time/calendar-days.svg' "$dest/time/calendar-days.sv
 Copy-Item assets/art/LICENSE-ICONS-CC0.txt "$dest/LICENSE-ICONS-CC0.txt"
 ```
 
-macOS/Linux: use mkdir -p for the same category folders and replace each Copy-Item source destination with cp source destination. These copies are genuinely identical apart from the fourteen concrete paths above. The pack already carries the files/licence. Expected result: icons appear beside text after build; CSS masks need no inline styles.
+macOS/Linux, repository root:
+
+**File: `terminal (repository root)`**
+```bash
+dest='capstones/web-react/my-copy/03-screens-and-state/code/public/icons'
+for f in ui/search ui/filter ui/plus ui/x ui/check-circle ui/alert-triangle ui/list ui/columns arrows/log-in arrows/log-out arrows/refresh-cw users/users cloud-network/cloud-off time/calendar-days; do
+  mkdir -p "$dest/$(dirname "$f")"
+  cp "assets/art/icons/$f.svg" "$dest/$f.svg"
+done
+cp assets/art/LICENSE-ICONS-CC0.txt "$dest/LICENSE-ICONS-CC0.txt"
+```
+
+The icons appear beside the text after the next build; CSS masks draw them, so no inline styles are needed.
 
 ### Configuration reading guide
 - `package.json`: `private` prevents accidental npm publication; `type: module` enables ESM; exact dependency strings and the lockfile make `npm ci` reproducible. `api:gen` owns generated declarations. The project TypeScript is 5.9.3 because this generator declares peer `^5.x`; Web 101's compiler version need not match.
 - Both compiler projects: `target`/`lib` select syntax and browser APIs; `module: ESNext` and `moduleResolution: Bundler` match Vite; `allowImportingTsExtensions`/`resolveJsonModule`/`isolatedModules`/`verbatimModuleSyntax` avoid ambiguous transforms; `noEmit` delegates output; `strict` and `noUncheckedIndexedAccess` keep errors visible; `skipLibCheck` avoids rechecking dependency declarations. `types` differs by runtime, `include` sets boundaries, `tsBuildInfoFile` stays in node_modules/.tmp rather than the pack.
 - Vite: `plugins` enables React; `host`, `port`, `strictPort` lock the registered development origin. Removing strictPort can silently break login by moving to 5174. There is no proxy to mask CORS.
 - Environment: change only the three VITE_ settings for the client. The fixture's POSTGRES_DB/USER/PASSWORD/PORT configure its database and healthcheck; KEYCLOAK_ADMIN/PASSWORD/PORT configure local Keycloak; TASKS_NETWORK is the shared tasksteams-net. TASKS_APP_PASSWORD is the restricted runtime role. DATABASE_URL, PUBLIC_BASE_URL, LOG_LEVEL and ENABLE_DOCS configure the API; TOKEN_ISSUER/AUDIENCE/JWKS_URL/LEEWAY verify bearer tokens; rate/body/CORS/HSTS settings are the backend's final-phase hardening. All fixture passwords are fake, local-only.
-- Backend Compose: `services` defines db/keycloak; image pins select Postgres 17 and Keycloak 26.8.2; environment substitutions come from `--env-file`; loopback `ports` prevent LAN exposure; volumes initialise schema/seed once and import the realm; healthcheck test/interval/timeout/retries/start_period let `up --wait` wait for readiness; the named network connects services; pg_data stores this lab only. The override builds the API from backend/, supplies container database/JWKS addresses, starts after a healthy DB, binds 8000, and applies restart/read_only/tmpfs/cap_drop/security_opt/pids_limit/mem_limit/cpus restrictions. The fixed network name is why we serialize runs.
+- Backend Compose: `services` defines db/keycloak; image pins select Postgres 17 and Keycloak 26.8.2; environment substitutions come from `--env-file`; loopback `ports` prevent LAN exposure; volumes initialise schema/seed once and import the realm; healthcheck test/interval/timeout/retries/start_period let `up --wait` wait for readiness; the named network connects services; pg_data stores this lab only. The override builds the API from backend/, supplies container database/JWKS addresses, starts after a healthy DB, binds 8000, and applies restart/read_only/tmpfs/cap_drop/security_opt/pids_limit/mem_limit/cpus restrictions. The fixed network name `tasksteams-net` is why only one such stack can run at a time.
 - Backend Dockerfile: build a venv from wheel-only pinned requirements in a builder, copy the venv and app into a fresh matching runtime, make uid/gid 10001, expose 8000 and run uvicorn without a server header. HEALTHCHECK reads /health. Environment disables bytecode and buffering; .dockerignore removes unrelated context. This backend is a verbatim fixture, not a second implementation taught here.
 
 ### Step 61. Install, generate and build
-All commands run in code. Prefer the shipped lockfile and npm ci for exact resolutions. A scratch author without a lockfile must first run `npm install --package-lock-only --ignore-scripts`. The real initial run printed `up to date, audited 70 packages in 5s` and `found 0 vulnerabilities`; timings/advisories change. This is the regeneration path for the large generated lockfile. Ship the lockfile, not node_modules.
+All commands run in `code`. With the pack (Path A) `package-lock.json` is already there. With Path B your chapter 02 copy already has it; if the dependency list in `package.json` changed, run `npm install --package-lock-only --ignore-scripts` first (it only rewrites `package-lock.json`). `npm ci` installs exactly what the lockfile lists; never ship `node_modules`. Expected from the four commands below: no line starting with `npm error`; the install ends with a line such as `added 70 packages in 5s` or `up to date` (count and time differ).
 
 **File: `terminal (code)`**
 ```powershell
@@ -1845,7 +1844,7 @@ node scripts/check-contract.mjs
 npm run build
 ```
 
-api:gen regenerates src/api/schema.d.ts; prebuild repeats generation so stale declarations cannot silently survive. Real captured generation/build output (duration and hashed filenames vary):
+`api:gen` writes `src/api/schema.d.ts`; `prebuild` repeats it so stale declarations cannot survive. Expected output of the build (durations and hashed file names differ):
 
 **File: `terminal output (build)`**
 ```text
@@ -1892,46 +1891,41 @@ dist/assets/index-RBUwMFym.js          331.61 kB │ gzip: 99.35 kB
 ✓ built in 309ms
 ```
 
+Expected output of `node scripts/check-contract.mjs`:
+
 **File: `terminal output (contract)`**
 ```text
 contract: SHA-256 matches platform; 27 operations
 ```
 
-The install emitted the real npm 11 notice `1 package has install scripts not yet covered by allowScripts:` for `esbuild@0.28.2`. Build and tsx smoke succeeded here. Review dependency scripts before approval; do not globally disable policy.
+npm 11 may print the notice `1 package has install scripts not yet covered by allowScripts:` for `esbuild@0.28.2`. It is a notice, not an error, and the build works; do not disable the policy globally.
 
-The entry bundle gzip column is below the 250 kB target; lazy screens are separate chunks. This is not a measured browser responsiveness guarantee.
+The entry bundle gzip column (the last `index-...js` line) is below the 250 kB target; the screens are separate lazy chunks.
 
 ## Run it
-Use one stack owner at a time. Repository verification takes the tasksteams lock itself. For **manual development**, first enter a lock-owning shell from repository root; keep all shared-port start/probe/stop commands in it:
+All commands run in `code`. Windows PowerShell is shown; the `docker` and `npm` commands are identical on macOS and Linux.
 
-**File: `terminal (repository root)`**
-```powershell
-python scripts/stack_lock.py tasksteams -- powershell -NoProfile
-```
-
-macOS/Linux: `python scripts/stack_lock.py tasksteams -- bash`. Exit that inner shell only after stopping Vite and cleanup. An extracted-pack learner not sharing this repository can omit the wrapper, but must still ensure free ports. Never leave the inner shell holding a lock after the lab.
-
-Inside the locked shell change to `capstones/web-react/source/phase-3-screens/03-screens-and-state/code` (or extracted code). --env-file uses fake local fixture settings without creating .env. Run:
+1. Start the temporary backend (Postgres, Keycloak, Python API), list its containers, run the smoke script and show the last 3 API log lines (they exist only after the smoke script has called the API). `--env-file backend/.env.example` supplies the fake local settings, so no `.env` file is created; `-p web-react-lab` names the Compose project; `--wait-timeout 420` lets Compose wait up to 7 minutes for the first start (images download).
 
 **File: `terminal (code)`**
 ```powershell
-docker compose --env-file backend/.env.example -f backend/docker-compose.yml -f backend/docker-compose.override.yml -p code101-react-author-3 up -d --build --wait --wait-timeout 420
-docker compose --env-file backend/.env.example -f backend/docker-compose.yml -f backend/docker-compose.override.yml -p code101-react-author-3 ps
-docker compose --env-file backend/.env.example -f backend/docker-compose.yml -f backend/docker-compose.override.yml -p code101-react-author-3 logs --tail 3 api
+docker compose --env-file backend/.env.example -f backend/docker-compose.yml -f backend/docker-compose.override.yml -p web-react-lab up -d --build --wait --wait-timeout 420
+docker compose --env-file backend/.env.example -f backend/docker-compose.yml -f backend/docker-compose.override.yml -p web-react-lab ps
 npm run smoke
+docker compose --env-file backend/.env.example -f backend/docker-compose.yml -f backend/docker-compose.override.yml -p web-react-lab logs --tail 3 api
 ```
 
-Real captured stack status (age/status durations differ):
+2. Expected container list (ages differ): three containers, all `healthy`.
 
 **File: `terminal output (stack status)`**
 ```text
-NAME                                IMAGE                              COMMAND                  SERVICE    CREATED          STATUS                    PORTS
-code101-react-author-3-api-1        code101-react-author-3-api         "uvicorn app.main:ap…"   api        30 seconds ago   Up 24 seconds (healthy)   127.0.0.1:8000->8000/tcp
-code101-react-author-3-db-1         postgres:17-alpine                 "docker-entrypoint.s…"   db         31 seconds ago   Up 29 seconds (healthy)   127.0.0.1:5432->5432/tcp
-code101-react-author-3-keycloak-1   quay.io/keycloak/keycloak:26.8.2   "/opt/keycloak/bin/k…"   keycloak   31 seconds ago   Up 29 seconds (healthy)   127.0.0.1:8180->8080/tcp
+NAME                        IMAGE                              COMMAND                  SERVICE    CREATED          STATUS                    PORTS
+web-react-lab-api-1         web-react-lab-api                  "uvicorn app.main:ap…"   api        30 seconds ago   Up 24 seconds (healthy)   127.0.0.1:8000->8000/tcp
+web-react-lab-db-1          postgres:17-alpine                 "docker-entrypoint.s…"   db         31 seconds ago   Up 29 seconds (healthy)   127.0.0.1:5432->5432/tcp
+web-react-lab-keycloak-1    quay.io/keycloak/keycloak:26.8.2   "/opt/keycloak/bin/k…"   keycloak   31 seconds ago   Up 29 seconds (healthy)   127.0.0.1:8180->8080/tcp
 ```
 
-Real API log excerpt (timestamps/trace ids differ; no tokens):
+3. Expected API log lines (timestamps and trace ids differ; no tokens): three `200` responses for `GET /v1/projects/<id>/tasks`, the smoke script paging through the task list. The container's own health check calls `/health` every 10 seconds, so an extra `/health` line may replace the oldest of the three.
 
 **File: `terminal output (API logs)`**
 ```text
@@ -1940,7 +1934,7 @@ api-1  | {"time": "2026-11-23T10:42:57.317+00:00", "level": "INFO", "logger": "t
 api-1  | {"time": "2026-11-23T10:42:57.325+00:00", "level": "INFO", "logger": "tasksteams.access", "message": "request", "traceId": "8aba4706288842fe9656f004c88c4382", "method": "GET", "path": "/v1/projects/9a000000-0000-4000-8000-000000000001/tasks", "status": 200, "durationMs": 5.6, "userId": "a11ce000-0000-4000-8000-000000000001"}
 ```
 
-Real single smoke journey:
+4. Expected smoke output (printed by `npm run smoke` in step 1, before the log lines):
 
 **File: `terminal output (smoke)`**
 ```text
@@ -1957,27 +1951,28 @@ PKCE: S256; login page: 200; user store: memory
 expiry event: fired without automaticSilentRenew
 ```
 
-The tasks-smoke password grant is fake-local-smoke-only, never browser code. A foreign-host transport stand-in checks bearer scoping without contacting that host. The 429 parser input is explicitly canned, not a claim that the backend budget was exhausted.
+The password grant of the `tasks-smoke` client is for this script only, never for browser code. The "foreign host" line uses a local stand-in transport to show that no bearer header goes to another host; no request leaves your computer.
 
-Keep the backend running for a browser walkthrough; in code run:
+5. Start the dev server in `code` and leave it running. Expected: a Vite line containing `Local:` and `http://localhost:5173/`.
 
 **File: `terminal (code)`**
 ```powershell
 npm run dev
 ```
 
-### Browser-only checklist (not automated)
-1. Keep the temporary backend stack up. In `code`, run `npm run dev`, then open **http://localhost:5173**, never 127.0.0.1. No browser check in this chapter has been claimed as passed by the author.
-2. Open `/admin/audit` directly in a fresh tab. Expect Login and a **Sign in** button. Click it: the address becomes localhost:8180, realm tasksteams, with Username or email and Password fields on the Keycloak page.
-3. Enter fake local account **alice / alice-local-fake**. Expect the **Callback** heading and **Signing you in** briefly, then **Audit log** after one silent step-up for tasks:admin. The address and Back history must contain no `code=` or `state=`. For normal sign-in from `/`, expect **Dashboard**, alice's display name, roles and scopes.
-4. Open DevTools ? Application/Storage. Tokens must be absent from localStorage and sessionStorage. localStorage may contain only the non-secret `ts.hint=1` flag from this app; sessionStorage may contain short-lived OIDC state during a redirect, never an OIDC user with access/refresh/id tokens. Do not copy tokens into screenshots or logs.
-5. Keep the tab open for **six minutes**, then navigate to another API screen. Expect it still works. In Network, one refresh-token exchange should occur near expiry; two concurrent API calls must not cause parallel refreshes. The Node timer demonstration is not proof of this browser behaviour.
-6. Reload a protected route. Memory is empty: expect one prompt=none round trip through the existing Keycloak SSO session, then the original route. Expired SSO should show Login with a readable login_required error, not a redirect loop.
-7. Use User menu ? **Sign out**. Expect Keycloak session termination and Login. Opening `/teams` again must require sign-in; in chapter 02 the route is introduced in chapter 03, so use `/` for the same guard check here.
-8. Sign in as **bob / bob-local-fake**, then type `/admin/audit`. Expect **You do not have access**, not an empty audit table and not a step-up loop. Roles/scopes are read from getMe; UI hiding never replaces server authorization.
-9. To inspect an error callback without disclosing a code, cancel sign-in or let SSO expire before prompt=none. Expect an error message and a Return to Login link, and no callback payload left in history.
+### Check it works
+- `node scripts/check-contract.mjs` printed `contract: SHA-256 matches platform; 27 operations`, and `npm run build` ended with `built in` and a time.
+- `npm run smoke` printed `teams: 2` and `tasks: 5; nextCursor: null` after the first three lines of the previous chapter, and ended with the two `PKCE` and `expiry event` lines.
+- The browser checks below behave as described.
 
-### Walk the matching screens manually
+### Browser checks
+Do these in order, with the backend from "Run it" up and `npm run dev` running. Open **http://localhost:5173**, never 127.0.0.1.
+1. Repeat the nine sign-in checks of [chapter 02, Browser checks](../phase-2-auth/02-sign-in.md#browser-checks) unchanged, with one difference: in check 7 the **Sign out** button now sits in the menu that opens when you click your display name in the header, and you can open `/teams` instead of `/` to confirm the guard.
+2. Walk the screens with the table in the next section.
+
+### Screen walk-through
+"Disposable" means a team, project or task you create for this check.
+
 | Screen | Route and expected visible result | Action to try |
 |---|---|---|
 | Login | `/login`: heading Login, Sign in button | Sign in as alice using Keycloak, not an app password form |
@@ -1991,87 +1986,65 @@ npm run dev
 | Audit log | `/admin/audit`: filter form and table | Filter entity, actor, from/to; check Load more, alice scope step-up, bob access panel |
 | Not found | `/anything-else`: neutral Not found and Home | Return home without leaking object visibility |
 
-A fresh database has two teams and five PLAT tasks; `getMe.teams` supplies memberships, while `listTeams` supplies visible team pages. Add a few items to a disposable team if you want to see pagination in the browser; smoke already walks small pages. For add-member practice, fake realm UUIDs are alice `a11ce000-0000-4000-8000-000000000001`, bob `b0b00000-0000-4000-8000-000000000002`, carol `ca401000-0000-4000-8000-000000000003`; verify them against the shipped backend/keycloak realm before entering them. UUID entry deliberately replaces a user-directory search screen; assignee choices come only from listMembers.
+A fresh database has two teams and five PLAT tasks; `getMe.teams` supplies memberships, while `listTeams` supplies visible team pages. Add a few items to a disposable team if you want to see pagination in the browser; the smoke script already walks small pages. For add-member practice the user ids are alice `a11ce000-0000-4000-8000-000000000001`, bob `b0b00000-0000-4000-8000-000000000002` and carol `ca401000-0000-4000-8000-000000000003`; these ids come from the seed data in `backend/keycloak/realm-tasksteams.json`, so check them there before you type them. Entering a user id replaces a user-directory search screen on purpose; assignee choices come only from `listMembers`.
 
 ### Always stop and remove the lab
-If Vite is running press **Ctrl+C** first. In the same locked code folder run these even if smoke failed:
+Press **Ctrl+C** in the terminal running `npm run dev`. Then, in `code`, run these even if a step failed:
 
 **File: `terminal (code)`**
 ```powershell
-docker compose --env-file backend/.env.example -f backend/docker-compose.yml -f backend/docker-compose.override.yml -p code101-react-author-3 down -v --remove-orphans
-docker image rm code101-react-author-3-api
+docker compose --env-file backend/.env.example -f backend/docker-compose.yml -f backend/docker-compose.override.yml -p web-react-lab down -v --remove-orphans
+docker image rm web-react-lab-api
 docker ps -a
 docker volume ls
 docker network ls
 ```
 
-Captured cleanup removes containers, lab volume/network and explicitly untags the built API image:
+Expected: `down` removes the three containers, the volume `web-react-lab_pg_data` and the network `tasksteams-net`; `image rm` untags the API image; the last three commands list nothing that belongs to `web-react-lab`. Shared base images such as `postgres:17-alpine` stay in Docker's cache. Typical output of the two cleanup commands (the order of lines and the `sha256` value differ):
 
 **File: `terminal output (stack cleanup)`**
 ```text
-Container code101-react-author-3-api-1 Stopping 
- Container code101-react-author-3-keycloak-1 Stopping 
- Container code101-react-author-3-api-1 Stopped 
- Container code101-react-author-3-api-1 Removing 
- Container code101-react-author-3-api-1 Removed 
- Container code101-react-author-3-db-1 Stopping 
- Container code101-react-author-3-db-1 Stopped 
- Container code101-react-author-3-db-1 Removing 
- Container code101-react-author-3-db-1 Removed 
- Container code101-react-author-3-keycloak-1 Stopped 
- Container code101-react-author-3-keycloak-1 Removing 
- Container code101-react-author-3-keycloak-1 Removed 
- Volume code101-react-author-3_pg_data Removing 
+Container web-react-lab-api-1 Stopping 
+ Container web-react-lab-keycloak-1 Stopping 
+ Container web-react-lab-api-1 Stopped 
+ Container web-react-lab-api-1 Removing 
+ Container web-react-lab-api-1 Removed 
+ Container web-react-lab-db-1 Stopping 
+ Container web-react-lab-db-1 Stopped 
+ Container web-react-lab-db-1 Removing 
+ Container web-react-lab-db-1 Removed 
+ Container web-react-lab-keycloak-1 Stopped 
+ Container web-react-lab-keycloak-1 Removing 
+ Container web-react-lab-keycloak-1 Removed 
+ Volume web-react-lab_pg_data Removing 
  Network tasksteams-net Removing 
- Volume code101-react-author-3_pg_data Removed 
+ Volume web-react-lab_pg_data Removed 
  Network tasksteams-net Removed
 ```
 
 **File: `terminal output (image cleanup)`**
 ```text
-Untagged: code101-react-author-3-api:latest
+Untagged: web-react-lab-api:latest
 Deleted: sha256:027e8d15a04fc77c8aa4e2b3e98aaa85e71beed1f29cf4379b4c1002b9d484af
-```
-
-Exit the inner shell to release the lock. Final docker ps -a, docker volume ls and docker network ls must show no resources belonging to this project. Do not delete another task?s resources. Shared base-image caches may remain.
-
-### Repository smoke verification
-From repository root, outside the manual lock shell:
-
-**File: `terminal (repository root)`**
-```powershell
-python scripts/verify_labs.py capstones/web-react/source/phase-3-screens/03-screens-and-state
-```
-
-The verifier installs once, builds once, starts the disposable fixture, runs one generated-client smoke, runs the small exercise solution, and always cleans up. Browser-only items are not a PASS claim.
-
-Historical repository verifier output, captured before the no-execution update; not the current delivery status:
-
-**File: `terminal output (repository verification)`**
-```text
-[PASS      ] capstones/web-react/source/phase-1-setup/01-create-app
-[PASS      ] capstones/web-react/source/phase-2-auth/02-sign-in
-[PASS      ] capstones/web-react/source/phase-3-screens/03-screens-and-state
-[PASS      ] capstones/web-react/source/phase-4-errors/04-errors-and-accessibility
-[PASS      ] capstones/web-react/source/phase-5-ship/05-build-run-ship
-
-5 passed, 0 failed, 0 unverified (missing tools)
 ```
 
 ## How it works
 The router chooses a lazy page, the page calls a feature hook, and the hook calls the typed client. Query caches pages and versioned objects; URLSearchParams chooses cache keys; FormData holds input until a deliberate submit. Lists flatten pages only for rendering. Mutations invalidate relevant server state and announce success without creating a second global store.
 
 ## Try it
-Copy exercise/starter to exercise/work so the answer does not overwrite the supplied solution. In PowerShell, lesson folder (parent of code):
+The exercise sits next to `code`: `exercise/starter` is what you get and `exercise/solution` is the answer. Work in a copy so the answer stays untouched. Prerequisite: `npm ci` has run in `code` (Step 61), because the runner uses the `tsx` installed there.
 
-**File: `terminal (lesson folder)`**
+1. Open PowerShell in the folder that contains both `code` and `exercise` (`03-screens-and-state`) and run the block below (macOS/Linux: `cp -R exercise/starter exercise/work`, `cd exercise/work`, then the same `node` command). Expected: the run fails with `Error: Stop pagination at null.` followed by a Node stack trace. The failure is intended.
+2. Open `exercise/work/answer.ts`, change `nextPage` so a `null` cursor becomes `undefined` (that tells TanStack Query there is no next page), save, and run the `node` command again. Expected: `exercise: cursor stops at null`.
+
+**File: `terminal (03-screens-and-state)`**
 ```powershell
 Copy-Item exercise/starter exercise/work -Recurse
 Set-Location exercise/work
 node ../../code/node_modules/tsx/dist/cli.mjs run.ts
 ```
 
-macOS/Linux: cp -R exercise/starter exercise/work, then cd exercise/work; the Node command is identical. Run npm ci in code first if installed packages were removed. The starter intentionally fails. Only a tiny supplied runner is used, not a test framework. Edit answer.ts using this chapter?s idea.
+The starter files are:
 
 **File: `exercise/starter/answer.ts`**
 ```typescript
@@ -2087,7 +2060,7 @@ console.log('exercise: cursor stops at null');
 
 <details><summary>Solution</summary>
 
-Replace answer.ts, save, rerun the same Node command.
+Replace the contents of `answer.ts` with the file below, save, and run the same `node` command again.
 
 **File: `exercise/solution/answer.ts`**
 ```typescript
@@ -2101,7 +2074,7 @@ if (nextPage(null) !== undefined) throw new Error('Stop pagination at null.');
 console.log('exercise: cursor stops at null');
 ```
 
-Real solution output:
+Expected output:
 
 **File: `terminal output (exercise)`**
 ```text
@@ -2121,12 +2094,14 @@ exercise: cursor stops at null
    <details><summary>Answer</summary>To avoid inviting actions the user cannot perform; hiding is usability, not a security boundary.</details>
 
 ## Common mistakes
-These strings are from real runs, not memory. The exercise error is deliberately triggered by the shipped starter.
+Reproducible messages:
 
-| Captured symptom/error | Cause | Fix |
+| Message | Cause | Fix |
 |---|---|---|
-| `Error: Stop pagination at null.` | The starter retains its intentional wrong value/function. | Apply the solution; do not weaken the runner. |
-| `without token: 401` | The real anonymous /v1/me call was refused intentionally. | Sign in through tasks-web; never paste the smoke password flow into React. |
+| `Error: Stop pagination at null.` | The starter keeps its intentional wrong value. | Apply the solution; do not weaken the runner. |
+| `without token: 401` | That line is expected: the smoke script calls `/v1/me` without a token on purpose. | Nothing to fix. In the browser, sign in through `tasks-web`; never copy the smoke password flow into React. |
+| `Error: Port 5173 is already in use` | `strictPort` refuses a busy port so you never sign in from an unregistered origin. | Stop the program that holds 5173 (README, Configure, Ports) and run `npm run dev` again. |
+| Browser console: `Access to fetch ... has been blocked by CORS policy` | The page was opened on `127.0.0.1` or on another port. | Open `http://localhost:5173`; only 4200 and 5173 are allowed origins. |
 
 ## Best practice
 Keep remote data in a cache and compute derived presentation during rendering, rather than maintaining duplicate copies with effects. Effects here synchronize actual browser APIs such as title/focus, timers and connectivity. Source: React, [You Might Not Need an Effect](https://react.dev/learn/you-might-not-need-an-effect) (Tier 1); React, [Build a React app from Scratch](https://react.dev/learn/build-a-react-app-from-scratch) (routing, data fetching, code splitting).

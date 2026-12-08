@@ -2,7 +2,21 @@
 
 Three levels on one language and one platform, **.NET 11**: 101 teaches C# from zero, 201 builds a tested ASP.NET Core API with a database, 301 covers architecture, performance, resilience and production. Pick the level that fits you; the order is your choice. Every lesson shows all files, so you can type everything yourself; the source is optional.
 
-> **Status: 101 was run, 201 and 301 were not.** The 12 lessons of 101 carry `verified: 2026-11-23 on Windows 11, .NET SDK 11.0.100` in their front matter. All 11 lessons of 201 and all 10 of 301 say `verified: not yet run`: they were written from the official documentation by reading the code and carry a draft notice. If your tool prints something different, trust your tool and report it. Details: [docs/VERIFIED.md](../../docs/VERIFIED.md).
+<!-- requirements-link -->
+**What to install:** every tool, SDK, package and Docker image this track needs is listed in [REQUIREMENTS.md](REQUIREMENTS.md).
+
+## Start here: what to install
+Lesson [101/01 Hello, C#](101-zero-to-hero/phase-1-foundations/01-hello-csharp.md) contains the complete install for Windows, macOS and Linux (download link, command, check command and expected output). Do it once; every later lesson reuses it.
+
+| Level | Install | Check | Step by step |
+|---|---|---|---|
+| 101 | .NET SDK 11.0.100 or a later 11.0.1xx patch, Visual Studio Code | `dotnet --version` prints `11.0.100` or a later `11.0.1xx` | [101 lesson 01, Steps 2 to 4](101-zero-to-hero/phase-1-foundations/01-hello-csharp.md) |
+| 201 | the 101 tools, plus Docker (needed from lesson 08, PostgreSQL runs in a container) | `docker --version` and `docker compose version` print a version | [Docker 101 lesson 01](../docker/101-zero-to-hero/phase-1-containers/01-what-is-a-container.md); each lesson's "Before you start" lists its packages |
+| 301 | the 201 tools | the 201 checks | each lesson's "Before you start" lists its packages and Docker images |
+
+<!-- verify-status:start -->
+> **Verification (generated from the verify record):** 101: 12 of 12 labs pass; 201: 11 of 11 labs pass; 301: 10 of 10 labs pass. Last run 2026-12-02, Windows 11. A lab counts as verified when its code ran in a clean folder and printed what the lesson shows. Live state: [VERIFY-STATUS](../../docs/VERIFY-STATUS.md).
+<!-- verify-status:end -->
 
 ## What you learn
 - **101:** install the .NET SDK, types, input, decisions, loops, methods, collections, files, errors, classes, null safety and records, and a console expense tracker.
@@ -66,19 +80,11 @@ Three levels on one language and one platform, **.NET 11**: 101 teaches C# from 
 The capstone that uses these skills in a full service is [capstones/backend-dotnet](../../capstones/backend-dotnet/README.md). Times are first-timer estimates from the lesson front matter; 301 times include your own measurements.
 
 ## Get the source (optional)
-Ready-made ZIPs are in the repository folder [`packs/`](../../packs/): one per phase, named `csharp-<level>-phase-<n>-<slug>.zip`, and one per level: `csharp-101-all.zip`, `csharp-201-all.zip`, `csharp-301-all.zip`. Or open https://github.com/Uee03/Code101, choose **Code > Download ZIP**, and use `source/csharp/<level-folder>/...`. Each lesson has `code/`, `exercise/starter/` and `exercise/solution/`. Type your own work in a fresh folder outside the download.
+The ready-made source is in ONE ZIP, [`packs/csharp.zip`](../../packs/csharp.zip): unzip it once (Windows: right-click, **Extract All**; macOS: double-click; Linux: **Extract Here**) and open `csharp/<level-folder>/<phase-folder>/<lesson>/`. Or open https://github.com/Uee03/Code101, choose **Code > Download ZIP**, and use `source/csharp/<level-folder>/...`. Each lesson has `code/`, `exercise/starter/` and `exercise/solution/`. Type your own work in a fresh folder outside the download.
 
 ## Toolchain note
 - **.NET SDK 11.0.100**, target framework `net11.0`, nullable checking and implicit usings on. 101 uses no packages.
 - 201 pins exact NuGet versions, for example FastEndpoints 9.0.0, FluentValidation 12.2.0, EF Core and Npgsql 11.0.0, Dapper 2.1.100 and xUnit v3 4.0.3, and uses the image `postgres:17-alpine` (Docker). 301 adds BenchmarkDotNet 0.15.8, Polly 8.9.1 and OpenTelemetry 1.21.0, with Docker images for Redis, the Collector, Jaeger and Prometheus.
 - These are teaching versions read on 2026-11-23, not a claim that they are the newest. Each lesson names its packages in "Before you start".
-- Install Docker with the [Docker 101 install lesson](../docker/101-zero-to-hero/phase-1-containers/01-what-is-a-container.md).
 
-## Tracking files
-| Level | Plan | State |
-|---|---|---|
-| 101 | [_BRIEF-101.md](_BRIEF-101.md) | [_STATE-101.md](_STATE-101.md) |
-| 201 | [_BRIEF-201.md](_BRIEF-201.md) | [_STATE-201.md](_STATE-201.md) |
-| 301 | [_BRIEF-301.md](_BRIEF-301.md) | [_STATE-301.md](_STATE-301.md) |
-
-Terms are defined in the [glossary](GLOSSARY.md). Earlier run notes: [_VERIFICATION.md](_VERIFICATION.md).
+Terms are defined in the [glossary](GLOSSARY.md).

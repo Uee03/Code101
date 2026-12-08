@@ -8,14 +8,13 @@ title: "Authentication middleware with Tower"
 time: "70-90 min"
 prerequisites: ["rust-201-07"]
 versions: { rust: "1.100.0 (target)", cargo: "1.100.0 (target)", edition: "2024" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Rust 1.100.0 (run by the maintainer)
 source: source/rust/201-hero-to-super-hero/phase-3-data-and-security/08-authentication-middleware-with-tower/
 assets: []
 ---
 
 # 08. Authentication middleware with Tower
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 - Compose an Axum authentication layer through Tower.
@@ -37,19 +36,30 @@ A public /health and protected /me route. The layer verifies a local HS256 JWT a
 
 ## Before you start
 - Audience: finished [Rust 101](../../101-zero-to-hero/phase-3-real-programs/12-expense-tracker.md), with 1-2 years of practice. Finish lesson 07 first.
-- Target Rust/Cargo 1.100.0, edition 2024. Reuse the Rust 101 installation and editor. No tools were installed for this draft. Exact direct crate versions/features are in the full manifest, checked in official documentation; this is not a claim they are the latest releases.
-- Time: 70-90 min. Allow extra time for the first future dependency download.
-- Python 3 is optional only for the future random-secret command. The primary self-check needs no server secret or external issuer.
+- Tools (installed once in [Rust 101 lesson 01](../../101-zero-to-hero/phase-1-foundations/01-hello-rust.md), Steps 2 to 5): Rust toolchain 1.100.0 stable (any newer stable works; edition 2024 needs 1.85 or newer) and Visual Studio Code with the `rust-lang.rust-analyzer` extension. Check in any terminal: `cargo --version` prints `cargo 1.100.0 (...)`. If the command is not found, redo Step 3 of that lesson; if the version is older than 1.85, run `rustup update stable`.
+- Crates (you run no install command; Cargo downloads them from crates.io the first time you build, so you need internet access then):
+
+  | Crate | Exact version | Why it is here | Check after the first build, in the project root |
+  |---|---|---|---|
+  | `jsonwebtoken` | 10.1.0, default features off, feature `rust_crypto` | verifies JWT signatures and claims; `rust_crypto` selects the pure-Rust crypto provider | `cargo tree --depth 1` lists `jsonwebtoken v10.1.0` |
+  | `axum` | 0.8.6 | router, `from_fn_with_state` middleware | lists `axum v0.8.6` |
+  | `tower` | 0.5.2, feature `util` | `ServiceBuilder` and `oneshot` | lists `tower v0.5.2` |
+  | `serde` | 1.0.228, feature `derive` | the `Claims` type | lists `serde v1.0.228` |
+  | `tokio` | 1.48.0, features `macros`, `rt-multi-thread`, `net` | async runtime and `TcpListener` | lists `tokio v1.48.0` |
+  | `anyhow` | 1.0.100 | `Result` and `ensure!` | lists `anyhow v1.0.100` |
+- Optional tools for the HTTP check at the end of Run it: `curl` (Windows 10/11 and macOS include it, on Windows call `curl.exe`; Debian/Ubuntu: `sudo apt install curl`; check `curl --version` or `curl.exe --version` prints a line starting `curl `) and Python 3, any 3.x, only to generate a random secret (install from https://www.python.org/downloads/, see [SETUP](../../../../docs/SETUP.md); check `python --version` on Windows or `python3 --version` on macOS/Linux prints `Python 3.`). The self-check and tests need neither.
+- Host port used by the optional server: `3108` on `127.0.0.1`.
+- Time: 70-90 min. The first build downloads and compiles all crates, which takes longer than later builds.
 - Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
   course repository https://github.com/Uee03/Code101 under `source/rust/201-hero-to-super-hero/phase-3-data-and-security/08-authentication-middleware-with-tower/` (on that page choose **Code, Download ZIP**, or run
   `git clone https://github.com/Uee03/Code101.git`).
 - Extract a ZIP: Windows right-click **Extract All**; macOS double-click; Linux use your file manager's **Extract** action. Open the source path above. If copying instead of typing, copy code directly into `$HOME/code101/rust201`, rename the copy lesson08, and do not nest it inside an already-created destination.
-- Save as UTF-8. On Windows enable **View, Show, File name extensions** so main.rs does not become main.rs.txt. Save every editor tab; a dot marks unsaved edits. Commands below are future learner instructions, not observed results.
-- No Cargo.lock is supplied: Cargo creates it on the first build. Keep/review the generated application lock. Exact direct pins alone do not lock transitive dependencies.
+- Save as UTF-8. On Windows enable **View, Show, File name extensions** so main.rs does not become main.rs.txt. Save every editor tab; a dot marks unsaved edits.
+- No Cargo.lock is supplied: Cargo creates it on the first build, and you keep it in version control for an application.
 
 ## Steps
 ### Step 1. Create your project folders
-Use the typed route below or the optional copy route, not both. Start in any terminal folder; these home-relative absolute paths recover from the wrong working directory. `$HOME` is your user home on all platforms.
+Use the typed route below or the optional copy route, not both. Run these in any terminal (PowerShell on Windows, a shell on macOS/Linux); the paths start at `$HOME`, your user home folder, so the current folder does not matter.
 
 **File: `terminal in any folder (Windows)`**
 ```powershell
@@ -63,7 +73,7 @@ mkdir -p "$HOME/code101/rust201/lesson08/src"
 cd "$HOME/code101/rust201/lesson08"
 ```
 
-Expected result: the prompt ends in lesson08; src and the listed subfolders exist. PowerShell may print directory tables, not program output. Do not overwrite existing work; choose a different local folder name if needed.
+Expected result: the prompt ends in `lesson08` and the folder `src` exists inside it. PowerShell may print a directory table; that is normal. If `lesson08` already holds your work, use another folder name instead of overwriting it.
 
 ### Step 2. Create the complete manifest
 In the project root create Cargo.toml in your editor.
@@ -84,11 +94,11 @@ tokio = { version = "=1.48.0", features = ["macros", "rt-multi-thread", "net"] }
 tower = { version = "=0.5.2", features = ["util"] }
 ```
 
-[package] names the package; 0.1.0 is its learning-project version and edition 2024 selects language rules. Cargo discovers src/lib.rs as the library and src/main.rs as the binary. [dependencies] lists external crates; an empty table uses std only. Exact = versions pin direct crates and features enable capabilities. No cargo add command is needed.
+`[package]` names the package; `0.1.0` is its learning-project version and edition 2024 selects the language rules. Cargo finds `src/lib.rs` as the library and `src/main.rs` as the binary. Under `[dependencies]`, the leading `=` pins exactly that version. `jsonwebtoken` has `default-features = false` plus `rust_crypto`, so exactly one crypto provider is selected and the build needs no C compiler for it. Serde `derive` generates the trait implementations for `Claims`; Tokio `macros`, `rt-multi-thread` and `net` give the runtime and `TcpListener`; Tower `util` gives `oneshot`. You change nothing here; Cargo downloads everything on the first build.
 
 **Predict before you run:** Predict /me without Authorization and with an unsigned or malformed token. Can merely decoding a payload establish identity?
 
-Tests below use assert_eq for exact values, assert for conditions and matches for enum patterns. #[cfg(test)] includes a child test module for tests only; #[test] marks a normal test; #[tokio::test] supplies an async runtime where used. These are taught, not executed here. Lesson 09 explains unit, documentation and integration boundaries.
+The tests in Step 3 use `assert_eq!` for exact values and `assert!` for conditions. `#[cfg(test)]` compiles the child module `tests` only for `cargo test`; `#[test]` marks a normal test and `#[tokio::test]` marks an async test and starts a Tokio runtime for it. Lesson 09 explains unit, documentation and integration tests.
 
 ### Step 3. Create `src/lib.rs`
 Create this exact file under $HOME/code101/rust201/lesson08; save the entire content, not a fragment.
@@ -298,23 +308,23 @@ Create this exact file under $HOME/code101/rust201/lesson08; save the entire con
 /target/ excludes generated Rust artifacts at the root; .env excludes local private configuration. Cargo.lock is not ignored by Git: Cargo creates it on first build, and applications should normally retain the reviewed generated lock.
 
 ## Run it
-Save every file. This command runs in the project root on Windows/macOS/Linux. It is for a future walk-through; no author runtime result is claimed.
+Save every file (Ctrl+S in each tab), then run this in the project root, the folder that holds `Cargo.toml`, on Windows, macOS and Linux. The first run downloads and compiles the crates, which can take a few minutes; `--quiet` hides Cargo's own progress lines.
 
 **File: `terminal in $HOME/code101/rust201/lesson08`**
 ```powershell
 cargo run --quiet -- --self-check
 ```
 
-Expected output, not yet run (derived from source; Cargo download/build messages omitted):
+Expected output (typical; Cargo download/build messages omitted):
 
 **File: `terminal standard output`**
 ```text
 missing bearer: 401
 ```
 
---self-check sends HTTP messages to a Router in memory, opens no socket and exits. This branch is also unrun in the draft; writing it is not runtime verification.
+`--self-check` sends an HTTP message to the Router in memory, opens no socket and exits.
 
-### Check the supplied feature tests later
+### Run the tests
 From this same project root, on all platforms:
 
 **File: `terminal in $HOME/code101/rust201/lesson08`**
@@ -322,51 +332,66 @@ From this same project root, on all platforms:
 cargo test
 ```
 
-Expected result, not yet run: the finished example's assertions pass. Harness paths, timings and test order are not assumed. No test suite was run while authoring.
+Expected result: Cargo runs the library tests, then the binary (no tests), then the doc-tests (none). The library block shows `running 2 tests`, both test names with `ok`, and `test result: ok. 2 passed; 0 failed`.
 
-### Optional HTTP walk-through
-The self-check rejects a missing header before any signature check. To exercise signature acceptance and negative claims later, use the included tests: they sign their own public test-only fixtures and need no issuer/network. Never use fixture keys in server configuration.
+### Optional HTTP check with curl
+The self-check rejects a missing header before any signature check. Signature acceptance and the negative claims are covered by the tests: they sign their own public test-only fixtures and need no issuer or network. Never use fixture keys in server configuration.
 
-For a real local server, set a private random secret in terminal A. The optional helper uses Python's official secrets.token_hex API to make 32 random bytes represented as hex, not the ordinary random module. Python 3 must be installed; use python3 on macOS/Linux. Windows:
+For a real local server, set a private random secret in terminal A. The helper uses Python's `secrets.token_hex` to make 32 random bytes written as 64 hex characters (not the ordinary `random` module). Use `python3` on macOS/Linux.
+
+1. Terminal A, in `$HOME/code101/rust201/lesson08`. Windows:
+
 **File: `terminal in $HOME/code101/rust201/lesson08 (Windows A)`**
 ```powershell
 $env:JWT_SECRET = python -c "import secrets; print(secrets.token_hex(32))"
 cargo run --quiet
 ```
+
+macOS/Linux:
+
 **File: `terminal in $HOME/code101/rust201/lesson08 (macOS/Linux A)`**
 ```bash
 export JWT_SECRET="$(python3 -c 'import secrets; print(secrets.token_hex(32))')"
 cargo run --quiet
 ```
 
-Expected output, not yet run (derived from source; build messages omitted):
+Expected output (build messages omitted):
 
 **File: `terminal standard output`**
 ```text
 listening on http://127.0.0.1:3108
 ```
-The assignment captures the secret rather than printing it into your terminal. .env.example is only a variable reference; no dotenv loader reads it. Generating in memory keeps the value out of the command text. A deployment needs a secrets manager and key lifecycle, not this teaching shell setup.
+The assignment captures the secret instead of printing it. `.env.example` is only a reference for the variable name; no dotenv loader reads it. A deployment needs a secrets manager and key lifecycle, not this teaching shell setup. If startup fails with `JWT_SECRET needs at least 32 bytes`, the variable is empty or short: the Python command did not run (check `python --version`), so install Python or set the variable to any private value of 32 or more characters. If it fails with an `Address already in use` or `os error 10048` message, port 3108 is busy: find it with `Get-NetTCPConnection -LocalPort 3108` (Windows PowerShell) or `lsof -i :3108` (macOS/Linux) and stop that program.
 
-In terminal B, same project root, check public access, missing bearer credentials and an invalid token. Windows:
+2. Terminal B, same project root. Check public access, missing bearer credentials and an invalid token. Windows:
+
 **File: `terminal in $HOME/code101/rust201/lesson08 (Windows B)`**
 ```powershell
 curl.exe -sS -i http://127.0.0.1:3108/health
 curl.exe -sS -i http://127.0.0.1:3108/me
 curl.exe -sS -i -H "Authorization: Bearer not-a-jwt" http://127.0.0.1:3108/me
 ```
+
+macOS/Linux:
+
 **File: `terminal in $HOME/code101/rust201/lesson08 (macOS/Linux B)`**
 ```bash
 curl -sS -i http://127.0.0.1:3108/health
 curl -sS -i http://127.0.0.1:3108/me
 curl -sS -i -H "Authorization: Bearer not-a-jwt" http://127.0.0.1:3108/me
 ```
-Expected results, not yet run: health is 200 with body ok. Both /me requests return 401 with body unauthorized and WWW-Authenticate: Bearer. No exact Date or transport headers are claimed. For the accepted path, the included layer_accepts_valid_token_and_rejects_missing_token test signs/submits a fixture in memory. This lesson exposes no token-issuing endpoint and never asks you to paste a bearer token into shell history.
 
-Stop A with Ctrl+C; no application shutdown line is printed. Remove JWT_SECRET afterward in A. Windows:
+3. Expected results in B: `/health` returns 200 with body `ok`. Both `/me` requests return 401 with body `unauthorized` and the header `WWW-Authenticate: Bearer`. The accepted path is covered by the test `layer_accepts_valid_token_and_rejects_missing_token`, which signs and submits a fixture in memory. This lesson exposes no token-issuing endpoint and never asks you to paste a bearer token into shell history.
+
+4. Stop A with Ctrl+C; no application shutdown line is printed. Remove `JWT_SECRET` afterward in A. Windows:
+
 **File: `terminal in $HOME/code101/rust201/lesson08 (Windows A)`**
 ```powershell
 Remove-Item Env:JWT_SECRET
 ```
+
+macOS/Linux:
+
 **File: `terminal in $HOME/code101/rust201/lesson08 (macOS/Linux A)`**
 ```bash
 unset JWT_SECRET
@@ -617,7 +642,7 @@ JWT_SECRET=
 .env
 ```
 
-Save the TODO changes, then use these commands in the exercise root (all platforms):
+Open `src/lib.rs` in the exercise root, replace the `// TODO: restrict the subject to reader using Validation.sub.` line in `Auth::new` with `validation.sub = Some("reader".into());`, save every file, then run these commands in the exercise root (all platforms):
 
 **File: `terminal in $HOME/code101/rust201/try08`**
 ```powershell
@@ -625,7 +650,7 @@ cargo run --quiet -- --self-check
 cargo test
 ```
 
-Expected output, not yet run (derived from source; Cargo download/build messages omitted):
+Expected output (typical; Cargo download/build messages omitted):
 
 **File: `terminal standard output`**
 ```text
@@ -856,7 +881,7 @@ JWT_SECRET=
    <details><summary>Answer</summary>No. Resource ownership and permission checks are separate.</details>
 
 ## Common mistakes
-These are symptoms and fixes, not fabricated compiler transcripts. Read your tool's actual diagnostic and file/line first.
+Read the compiler's own message and file/line first.
 
 | Symptom | Cause | Fix |
 |---|---|---|
@@ -870,10 +895,6 @@ These are symptoms and fixes, not fabricated compiler transcripts. Read your too
 Pin the accepted algorithm and validate token integrity and intended use before forwarding. Source: [jsonwebtoken Validation 10.1.0](https://docs.rs/jsonwebtoken/10.1.0/jsonwebtoken/struct.Validation.html); [jsonwebtoken crypto features](https://docs.rs/crate/jsonwebtoken/10.1.0/features); [Axum stateful middleware](https://docs.rs/axum/0.8.6/axum/middleware/fn.from_fn_with_state.html); [Tower services and layers](https://docs.rs/tower/0.5.2/tower/).
 
 ## Going further
-- [jsonwebtoken Validation 10.1.0](https://docs.rs/jsonwebtoken/10.1.0/jsonwebtoken/struct.Validation.html) (official; version checked where applicable).
-- [jsonwebtoken crypto features](https://docs.rs/crate/jsonwebtoken/10.1.0/features) (official; version checked where applicable).
-- [Axum stateful middleware](https://docs.rs/axum/0.8.6/axum/middleware/fn.from_fn_with_state.html) (official; version checked where applicable).
-- [Tower services and layers](https://docs.rs/tower/0.5.2/tower/) (official; version checked where applicable).
 - [Rust backend capstone](../../../../capstones/backend-rust/README.md): data, identity and API hardening rather than a duplicate capstone inside this level.
 
 ### Mixed phase review
@@ -887,7 +908,6 @@ Pin the accepted algorithm and validate token integrity and intended use before 
 - You practiced how to compose an Axum authentication layer through Tower.
 - You practiced how to validate a JWT signature and required issuer, audience and time claims.
 - You practiced how to separate validated identity from resource authorization.
-- You distinguished expected draft behavior from observed runtime evidence.
 
 ## Next lesson
 [09. Testing Rust code](../phase-4-quality-and-ship/09-testing-rust-code.md): organize the tests supplied with every feature.

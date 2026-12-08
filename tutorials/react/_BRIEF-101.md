@@ -12,4 +12,4 @@ Layout: `tutorials/react/101-zero-to-hero/phase-N-slug/NN-slug.md`, `source/reac
 | 2 building | 05 Forms and controlled inputs; 06 Effects and fetching data; 07 Routing with React Router; 08 Sharing state: lifting up and context |
 | 3 data-and-polish | 09 Calling an API with fetch (and TanStack Query); 10 Styling and accessibility; 11 Custom hooks; 12 Project: a task list app |
 
-Next levels: [React 201](_BRIEF-201.md), [React 301](_BRIEF-301.md).
+Next levels: [React 201](_BRIEF-201.md), then the React tracks of [Web 301](../web/_BRIEF-301.md).

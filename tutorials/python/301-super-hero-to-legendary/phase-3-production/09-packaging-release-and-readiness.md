@@ -8,14 +8,13 @@ title: "Packaging, release and a production readiness review"
 time: "110 min"
 prerequisites: [301.3.07, 301.3.08, 201.2.06, 201.4.11]
 versions: { python: "3.14 or newer", hatchling: "1.33.0", build: "1.6.1", cyclonedx-bom: "9.0.0", ruff: "0.17.6", mypy: "2.4.1", fastapi: "0.165.0", uvicorn: "0.54.0" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Python 3.15.2
 source: source/python/301-super-hero-to-legendary/phase-3-production/09-packaging-release-and-readiness/
 assets: []
 ---
 
 # 09. Packaging, release and a production readiness review
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 - Package a service as a versioned wheel with a single source of truth for the version, and build a non-root, multi-stage container image from it.
@@ -40,9 +39,8 @@ A small service `taskservice` with `/healthz`, `/readyz` and `/version`, package
 ```mermaid
 flowchart LR
     code["source + tag v1.4.0"] --> ci["CI: lint, types, tests,<br/>readiness check, audit"]
-    ci --> build["build once:<br/>wheel + sdist + SBOM"]
-    build --> img["container image<br/>taskservice:1.4.0"]
-    img --> stage["staging: smoke test"]
+    ci --> build["build once: wheel, sdist, SBOM,<br/>image taskservice:1.4.0"]
+    build --> stage["staging: smoke test"]
     stage --> prod["production:<br/>same image, promoted"]
     prod -. "problem" .-> back["roll back:<br/>previous image tag"]
 ```
@@ -50,9 +48,13 @@ flowchart LR
 ## Before you start
 - **Prerequisites:** Python 301 lessons [07, observability](07-observability.md) and [08, security hardening](08-security-hardening.md); Python 201 lessons [06, packaging with uv](../../201-hero-to-super-hero/phase-2-concurrency-and-packaging/06-packaging-with-uv.md) and [11, testing and the notes API](../../201-hero-to-super-hero/phase-4-quality/11-testing-and-notes-api.md).
 - Time: 110 min. Two sittings: break after Step 9 (the local build), then Steps 10 to 13 (container, CI, review).
-- Python **3.14 or newer**; Windows `py -3.14`, macOS and Linux `python3.14`. Docker with Compose v2 for Steps 10 and 11 only.
-- Free host port 8100.
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the course repository https://github.com/Uee03/Code101 under `source/python/301-super-hero-to-legendary/phase-3-production/09-packaging-release-and-readiness/` (on that page choose **Code, Download ZIP**, or run `git clone https://github.com/Uee03/Code101.git`).
+- Tools: Python **3.14 or newer** and VS Code (install and check steps: [lesson 01, What to install](../phase-1-architecture/01-clean-and-hexagonal-architecture.md#what-to-install)). Check: Windows `py -3.14 --version`, macOS and Linux `python3.14 --version`; expected `Python 3.14.` followed by a patch number.
+- Docker with Compose, for Step 10 only (install and check steps: [lesson 05, What to install](../phase-2-performance-and-concurrency/05-profiling-and-optimisation.md#what-to-install), the Docker row). Check: `docker compose version` then `docker info`; expected `Docker Compose version v5.` and a number (any newer release works), and a `Server:` section without an error. Start Docker Desktop first on Windows and macOS. Docker image (built by Step 10): `python:3.14-slim`.
+- `curl` for Step 10 (macOS and Linux ship it; Windows: type `curl.exe`). Check: `curl.exe --version` (Windows) or `curl --version`; expected a first line starting `curl `.
+- Python tools (all installed together by Step 7 into the lesson's `.venv`, network needed once), pinned in `pyproject.toml`: `hatchling==1.33.0` (build backend, downloaded by pip on demand), `build==1.6.1`, `cyclonedx-bom==9.0.0`, `ruff==0.17.6`, `mypy==2.4.1`, `pip-audit==2.10.1`, `httpx==0.28.1`, plus `fastapi` and `uvicorn` (ranges in `pyproject.toml`, exact pins in `requirements.txt`). Step 7 shows a check command for each.
+- Free host port 8100 for Step 10. Check before Step 10: Windows (PowerShell) `Get-NetTCPConnection -LocalPort 8100 -State Listen -ErrorAction SilentlyContinue`; macOS and Linux `lsof -i :8100`. No output means the port is free.
+- Folder: `~/code101/python301/lesson09` (Step 1 creates it, with a `.venv` inside).
+- Source pack (optional): `source/python/301-super-hero-to-legendary/phase-3-production/09-packaging-release-and-readiness/` in the course repository https://github.com/Uee03/Code101 (on that page choose **Code, Download ZIP**). Every file is also shown in full below.
 - Pins are a teaching snapshot. No lock file is shipped: generate one with your own tool (`uv lock` or `pip-compile --generate-hashes`) and commit it.
 
 ## Steps
@@ -74,7 +76,7 @@ cd ~/code101/python301/lesson09
 python3.14 -m venv .venv
 code .
 ```
-Paths in the file captions below are relative to `lesson09`. If lost: `cd ~/code101/python301/lesson09`. Hidden folders such as `.github` may not show in your file explorer by default; the editor's explorer shows them.
+Paths in the file captions below are relative to `lesson09`. Check the environment: **PowerShell** `& .\.venv\Scripts\python.exe --version`, **macOS/Linux** `.venv/bin/python --version`; expected `Python 3.14.` followed by a patch number. Open the built-in terminal with **Terminal > New Terminal**; its prompt must end with `lesson09`. If lost: `cd ~/code101/python301/lesson09`. Hidden folders such as `.github` may not show in your file explorer by default; the editor's explorer shows them.
 
 ### Step 2. The package metadata
 **File: `pyproject.toml`**
@@ -400,7 +402,28 @@ if __name__ == "__main__":
 ```
 `-e` installs in **editable** mode: the environment points at your `src` folder, so tests import the same package a wheel would provide while you can still edit it. The `.[dev]` part installs the project plus the `dev` extra. Pip downloads the build backend (Hatchling) into a temporary isolated environment to build the metadata.
 
-Expected result, not yet run: pip finishes with `Successfully installed` and a list that includes `taskservice-1.4.0`. The tests print ten lines ending in `ok`, then `Ran 10 tests in <time>s` and `OK`. (`test_readiness` also needs the next steps' files to exist: if `Dockerfile`, `.dockerignore` and the CI file are not created yet, `test_this_project_passes_its_own_checks` fails with a list of what is missing. That is the checker doing its job: create the files in Steps 8 and 11 and rerun.)
+Expected result (typical): pip finishes with `Successfully installed` and a list that includes `taskservice-1.4.0`. The tests print ten lines ending in `ok`, then `Ran 10 tests in <time>s` and `OK`. (`test_readiness` also needs the next steps' files to exist: if `Dockerfile`, `.dockerignore` and the CI file are not created yet, `test_this_project_passes_its_own_checks` fails with a list of what is missing. That is the checker doing its job: create the files in Steps 8 and 11 and rerun.)
+
+Check the tools that `.[dev]` installed (all from the same `.venv`):
+
+**PowerShell - folder: `~/code101/python301/lesson09`**
+```powershell
+& .\.venv\Scripts\python.exe -m build --version
+& .\.venv\Scripts\python.exe -m ruff --version
+& .\.venv\Scripts\python.exe -m mypy --version
+& .\.venv\Scripts\python.exe -m cyclonedx_py --version
+& .\.venv\Scripts\python.exe -m pip_audit --version
+```
+
+**macOS/Linux - folder: `~/code101/python301/lesson09`**
+```bash
+.venv/bin/python -m build --version
+.venv/bin/python -m ruff --version
+.venv/bin/python -m mypy --version
+.venv/bin/python -m cyclonedx_py --version
+.venv/bin/python -m pip_audit --version
+```
+Expected (typical; the exact layout differs per tool): each command prints one line containing the pinned version: `1.6.1`, `0.17.6`, `2.4.1`, `9.0.0` and `2.10.1` in that order.
 
 ### Step 8. The Dockerfile and the ignore file
 **File: `Dockerfile`**
@@ -467,7 +490,7 @@ The build context is everything sent to the Docker daemon. This file removes ver
 .venv/bin/python -m build
 .venv/bin/python -m cyclonedx_py environment --pyproject pyproject.toml --of JSON -o sbom.cdx.json
 ```
-Expected result, not yet run: `python -m build` ends with a line similar to `Successfully built taskservice-1.4.0.tar.gz and taskservice-1.4.0-py3-none-any.whl`, and the `dist` folder holds those two files. The second command writes `sbom.cdx.json`.
+Expected result (typical): `python -m build` ends with a line similar to `Successfully built taskservice-1.4.0.tar.gz and taskservice-1.4.0-py3-none-any.whl`, and the `dist` folder holds those two files. The second command writes `sbom.cdx.json`.
 
 - The **sdist** (`.tar.gz`) is the source distribution; the **wheel** (`.whl`) is the built, installable form. Deployments install the wheel.
 - An **SBOM** (software bill of materials) lists the components inside an artifact. CycloneDX is one standard format (SPDX is the other common one). `cyclonedx_py environment` inspects what is **actually installed** in the current environment, which is the most accurate source; `--pyproject` adds the project itself as the root component. Its value is **response speed**: when a new vulnerability is announced, you can search every SBOM you hold for the component instead of guessing which services contain it. It is an inventory, not a proof of safety, and it is only as complete as the environment it described (generate it from the environment you ship, not from your laptop).
@@ -475,6 +498,8 @@ Expected result, not yet run: `python -m build` ends with a line similar to `Suc
 **Stop here for a break if you like.**
 
 ### Step 10. Compose, run and probe the container
+Make sure Docker is running (`docker info` prints a `Server:` section) and host port 8100 is free (check in "Before you start"). Then create:
+
 **File: `compose.yml`**
 ```yaml
 name: code101-lesson09
@@ -508,7 +533,7 @@ services:
 ```text
 docker compose up -d --build --wait
 ```
-Expected result, not yet run: Docker builds both stages, starts the container and, because the image defines a `HEALTHCHECK`, `--wait` returns when the container is healthy. With a 30-second interval this can take about half a minute. Then:
+Expected result (typical): Docker builds both stages, starts the container and, because the image defines a `HEALTHCHECK`, `--wait` returns when the container is healthy. With a 30-second interval this can take about half a minute. Then:
 
 **PowerShell - folder: `~/code101/python301/lesson09`**
 ```powershell
@@ -527,7 +552,7 @@ curl -s http://127.0.0.1:8100/version
 docker compose exec api id -u
 docker inspect code101-lesson09-api-1 --format "read-only: {{.HostConfig.ReadonlyRootfs}}, cap-drop: {{.HostConfig.CapDrop}}"
 ```
-Expected output, not yet run:
+Expected output (typical):
 ```text
 {"status":"alive"}
 {"status":"ready"}
@@ -539,7 +564,7 @@ The numeric user `10001` proves the process is not root. Clean up when done:
 
 **PowerShell or bash - folder: `~/code101/python301/lesson09`**
 ```text
-docker compose down --remove-orphans --rmi all
+docker compose down -v --remove-orphans --rmi all
 ```
 Expected: the container, the network and the image `taskservice:1.4.0` are removed. (`--rmi local` would keep it, because the image has a custom name set by `image:`.) The `python:3.14-slim` base image stays in Docker's cache.
 
@@ -610,7 +635,7 @@ This is an **outline** in GitHub Actions syntax, not a finished pipeline (it doe
 ```bash
 .venv/bin/python readiness_check.py .
 ```
-Expected output, not yet run:
+Expected output (typical):
 ```text
 PASS  version is MAJOR.MINOR.PATCH
 PASS  CHANGELOG has an entry for this version
@@ -625,7 +650,7 @@ PASS  CI workflow exists
 ```
 
 ### Step 13. The capstone-style review: do it on a flawed candidate
-This is the exercise (see **Try it**). Read it now: it uses the checker you just ran.
+This is the exercise of the level. Scroll to **Try it** below and carry out its setup steps 1 to 3 and tasks 1 and 2 now; the guided task runs the checker you just ran in Step 12.
 
 ## How it works
 1. **Build once, promote the same artifact.** The wheel and image built from tag `v1.4.0` are the ones that go to staging and then production. Rebuilding for each environment means production runs something nobody tested.
@@ -674,7 +699,10 @@ Use it as a template, copy it into your repository, and give every line an owner
 | **Ownership** | One team owns the service, its dashboards and its dependencies' upgrades. | service catalogue entry |
 
 ## Try it
-This is the exercise of the whole level. Starter: `exercise/starter` (a flawed service folder `candidate` and a review template). Copy the `starter` folder itself and rename the copy `try09` **inside `lesson09`** so that `..\readiness_check.py` exists next to it, then work in `try09`.
+This is the exercise of the whole level. Starter: `exercise/starter` (a flawed service folder `candidate` and a review template). Set it up inside `lesson09`, so that `..\readiness_check.py` exists next to it:
+1. Create the folders (PowerShell: `New-Item -ItemType Directory -Path "$HOME/code101/python301/lesson09/try09/candidate/src/taskservice" -Force | Out-Null`; macOS/Linux: `mkdir -p ~/code101/python301/lesson09/try09/candidate/src/taskservice`).
+2. Create the six files shown under "The candidate files" below, at exactly these paths inside `try09`: `candidate/Dockerfile`, `candidate/requirements.txt`, `candidate/compose.yml`, `candidate/CHANGELOG.md`, `candidate/src/taskservice/__init__.py` and `REVIEW-TEMPLATE.md`. (Or copy the whole `exercise/starter` folder from the source pack to `lesson09/try09`.)
+3. Open a terminal in `~/code101/python301/lesson09/try09` and work through the tasks.
 
 1. **Guided:** run the checker against the candidate and read each failure.
    **PowerShell - folder: `~/code101/python301/lesson09/try09`**
@@ -685,7 +713,7 @@ This is the exercise of the whole level. Starter: `exercise/starter` (a flawed s
    ```bash
    ../.venv/bin/python ../readiness_check.py candidate
    ```
-   Expected output, not yet run (derived by reading the checker and the starter files):
+   Expected output (typical):
    ```text
    FAIL  version is MAJOR.MINOR.PATCH: set __version__ = "1.2.3" in src/taskservice/__init__.py
    FAIL  CHANGELOG has an entry for this version: add a '## [x.y.z]' heading to CHANGELOG.md

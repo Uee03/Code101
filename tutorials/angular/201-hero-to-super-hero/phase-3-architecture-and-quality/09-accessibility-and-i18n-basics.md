@@ -8,14 +8,13 @@ title: "Accessibility and i18n basics"
 time: 110 min
 prerequisites: [angular-201.3.07, angular-201.3.08, angular-101.3.10]
 versions: { node: "26.13.1", angular: "22.3.0", typescript: "6.0.3", rxjs: "7.8.2", ng-openapi-gen: "1.1.0" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Node 26.13.1
 source: source/angular/201-hero-to-super-hero/phase-3-architecture-and-quality/09-accessibility-and-i18n-basics/
 assets: []
 ---
 
 # 09. Accessibility and i18n basics
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -46,19 +45,20 @@ flowchart LR
 ```
 
 ## Before you start
-- Lessons 07 and 08 done (the project with the form, lazy routes and resolvers). Time: about 110 minutes (break after Step 3).
-- Source pack (optional): every file is shown in this lesson. The finished code, the exercise starter and the solution are in the
-  course repository https://github.com/Uee03/Code101 under `source/angular/201-hero-to-super-hero/phase-3-architecture-and-quality/09-accessibility-and-i18n-basics/` (**Code, Download ZIP**, or `git clone https://github.com/Uee03/Code101.git`).
-- Not repeated here because it did not change: `server/mock-api.mjs` (lesson 04) and `contract/openapi.yaml` (lesson 05: the mini copy of the platform contract; the full contract is `capstones/platform/source/phase-1-contract/01-openapi-contract/code/openapi.yaml`). The source pack contains both. Other unchanged files are listed at the end.
-- Optional tools: a screen reader (NVDA on Windows, VoiceOver on macOS) and the axe DevTools browser extension. Neither is required; the keyboard walk below needs nothing.
-- Two terminals: `npm run mock` and `npm start`.
+- **Prerequisites:** lessons 07 and 08 done (the `task-board` project with the form, lazy routes and resolvers). Time: about 110 minutes (break after Step 3).
+- **Tools and ports:** the same as in [lesson 07, Before you start](07-reactive-forms-and-validation.md#before-you-start): Node.js 26.13.1 (`node --version` prints `v26.13.1`), npm 11.x, a browser; mock API on port 8000, dev server on port 4200 (port-conflict commands are in lesson 07). This lesson adds one package, `@angular/localize` 22.3.0, which Step 1 installs. No Docker.
+- **Folder:** the project folder `code101/angular/task-board` (`$HOME\code101\angular\task-board` on Windows). A heading **File: `path`** means: create the file (or open it), replace its whole content with the block below, and save it. Stop `npm start` and `npm run mock` with Ctrl+C before Step 1.
+- **If you do not have the lesson 08 project:** copy the finished one from the course repository (clone it as in lesson 07, Before you start, step 3; rename an existing `task-board` first). Windows (PowerShell, in `$HOME\code101`): `Copy-Item -Recurse Code101\source\angular\201-hero-to-super-hero\phase-3-architecture-and-quality\08-lazy-routes-resolvers-and-performance\code angular\task-board`. macOS and Linux (in `~/code101`): `cp -R Code101/source/angular/201-hero-to-super-hero/phase-3-architecture-and-quality/08-lazy-routes-resolvers-and-performance/code angular/task-board`. Then in the project folder: `npm install --no-audit --no-fund`.
+- **Source pack (optional):** every file is shown in this lesson. The finished code, the exercise starter and the solution are in https://github.com/Uee03/Code101 under `source/angular/201-hero-to-super-hero/phase-3-architecture-and-quality/09-accessibility-and-i18n-basics/`.
+- Files this lesson does not change (`server/mock-api.mjs`, `contract/openapi.yaml`, and those listed at the end of the page) are already in your project.
+- **Optional tools** (the keyboard walk in Run it needs none): a screen reader (NVDA on Windows, https://www.nvaccess.org/download/; VoiceOver on macOS, built in, start it with Cmd+F5) and the axe DevTools browser extension (https://www.deque.com/axe/devtools/).
 
 ## Steps
 
 ### Step 1. i18n plumbing
 Angular's translation support lives in the package `@angular/localize`. The official way to add it is `ng add @angular/localize`; it makes three edits, which you make by hand here so you see them: a dependency, a polyfill and a TypeScript type.
 
-**File: `package.json`**
+**File: `package.json`** (replaces the whole file)
 ```json
 {
   "name": "task-board",
@@ -103,9 +103,13 @@ Angular's translation support lives in the package `@angular/localize`. The offi
 - `@angular/localize` 22.3.0 (same version as the other Angular packages).
 - `start:de` serves the German build; `extract-i18n` writes the source language file; `build:i18n` builds every locale. The `pre...` scripts regenerate the API client first, as in lesson 05.
 
-Run `npm install`.
+Install the new package. In the project folder (any OS):
+```text
+npm install --no-audit --no-fund
+```
+It ends with a line such as `added <number> packages` (typical; `@angular/localize` brings a few helper packages) and `node_modules/@angular/localize` now exists. Then create the folder for the translation files: Windows (PowerShell) `New-Item -ItemType Directory -Force src\locale | Out-Null`; macOS and Linux `mkdir -p src/locale`.
 
-**File: `angular.json`**
+**File: `angular.json`** (replaces the whole file)
 ```json
 {
   "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
@@ -233,7 +237,7 @@ What changed (everything else is as before):
 - build configuration `de`: `"localize": ["de"]` builds only German; serve configuration `de` points the dev server at it (`build:development,de`). The dev server can only serve **one** locale at a time.
 - target `extract-i18n` for `ng extract-i18n`.
 
-**File: `tsconfig.app.json`**
+**File: `tsconfig.app.json`** (replaces the whole file)
 ```json
 /* To learn more about Typescript configuration file: https://www.typescriptlang.org/docs/handbook/tsconfig-json.html. */
 /* To learn more about Angular compiler options: https://angular.dev/reference/configs/angular-compiler-options. */
@@ -254,7 +258,9 @@ What changed (everything else is as before):
 `"types": ["@angular/localize"]` makes `$localize` known to TypeScript.
 
 ### Step 2. The accessible shell
-**File: `src/app/core/announcer.ts`**
+Files in this step: `announcer.ts` and `title-focus.ts` are new; `app.config.ts`, `app.ts`, `app.html` and `styles.css` replace the files of lesson 08 (replace the whole content).
+
+**File: `src/app/core/announcer.ts`** (new)
 ```ts
 import { Injectable, signal } from '@angular/core';
 
@@ -274,7 +280,7 @@ export class Announcer {
 
 A **live region** is an element a screen reader watches: when its text changes, the new text is read out, **without moving focus**. This is how "The task was created." reaches someone who cannot see the list change. The rules: the region must **already exist** in the page before its text changes (inserting the element together with its text is unreliable); `aria-live="polite"` waits for the reader to finish, `assertive` interrupts and is for emergencies only; and a region only announces a *change*, hence the clear-then-set trick.
 
-**File: `src/app/core/title-focus.ts`**
+**File: `src/app/core/title-focus.ts`** (new)
 ```ts
 import { afterNextRender, inject, Injectable, Injector } from '@angular/core';
 import { Title } from '@angular/platform-browser';
@@ -312,7 +318,7 @@ In a classic website every click loads a new page: the screen reader reads the t
 **File: `src/app/app.config.ts`**
 ```ts
 import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
-import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/http';
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { PreloadAllModules, provideRouter, TitleStrategy, withComponentInputBinding, withPreloading } from '@angular/router';
 
 import { ApiConfiguration } from './api/api-configuration';
@@ -326,7 +332,7 @@ import { timingInterceptor } from './http/timing.interceptor';
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
-    provideHttpClient(withFetch(), withInterceptors([timingInterceptor, problemInterceptor, retryAfterInterceptor])),
+    provideHttpClient(withInterceptors([timingInterceptor, problemInterceptor, retryAfterInterceptor])),
     provideRouter(routes, withComponentInputBinding(), withPreloading(PreloadAllModules)),
     { provide: TitleStrategy, useClass: TitleFocus },
     { provide: ApiConfiguration, useValue: { rootUrl: environment.apiBaseUrl } }
@@ -479,9 +485,10 @@ button {
 - `prefers-reduced-motion` respects people who turn animations off in their system settings. This app has little motion; the rule is a safety net.
 - Buttons are at least 2.25 rem high (36 px), above the 24 px minimum target size of WCAG 2.5.8.
 
-**Take a break here.**
+**Take a break here.** The app should build and run at this point; Step 3 and Step 4 add the form summary and the `i18n` marks.
 
 ### Step 3. The accessible form
+Files in this step: `issues.ts` is new; `new-task.ts`, `new-task.html` and `new-task.css` replace the files of lesson 07 (replace the whole content).
 Lesson 07's form had inline messages. Now it also gets a **summary** at the top (WCAG 3.3.1 Error Identification, 3.3.3 Error Suggestion) and moves focus to it, so a keyboard or screen-reader user does not have to hunt for what went wrong.
 
 **File: `src/app/features/new-task/issues.ts`**
@@ -821,6 +828,8 @@ textarea {
 ```
 
 ### Step 4. Mark texts for translation
+Both files replace the files of lesson 08 (replace the whole content).
+
 **File: `src/app/features/tasks/tasks.html`**
 ```html
 <h1 i18n="@@tasks.heading">Tasks</h1>
@@ -923,7 +932,7 @@ Rules of thumb:
 - `i18n-aria-label` marks an attribute. Route `title`s use `$localize` because they are TypeScript. Routes without `$localize` (`Task`, `Not found`, `Unavailable`) stay English: translating **in slices** is normal; unmarked text never causes a warning.
 
 ### Step 5. The German file
-**File: `src/locale/messages.de.xlf`**
+**File: `src/locale/messages.de.xlf`** (new; save it as UTF-8, because it contains `ö`, `ä` and `ü`)
 ```xml
 <?xml version="1.0" encoding="UTF-8" ?>
 <xliff version="1.2" xmlns="urn:oasis:names:tc:xliff:document:1.2">
@@ -1076,7 +1085,10 @@ Rules of thumb:
 - Normally you do not write the file from scratch: `npm run extract-i18n` creates `src/locale/messages.xlf` from your templates; you copy it to `messages.de.xlf`, add `<target>` elements, and send it to a translator. When English texts change, extract again and merge by id. We wrote the file by hand so every line is visible.
 
 ## Run it
-Terminal 1: `npm run mock`. Terminal 2: `npm start`. Open http://localhost:4200/.
+1. **Terminal 1** (project folder): `npm run mock`. You see `Mock API on http://localhost:8000`.
+2. **Terminal 2** (project folder): `npm start`. After the build you see a line such as `Local: http://localhost:4200/` (typical). Leave it running.
+3. Open http://localhost:4200/. You land on `/tasks`.
+4. When you finish, stop both with Ctrl+C.
 
 **Predict:** you press Tab once on the freshly loaded page and then Enter. Where is the keyboard focus afterwards, and why does the address bar not change?
 
@@ -1085,9 +1097,9 @@ Expected behaviour (derived by reading the code; not yet seen in a browser or wi
 2. **Navigation.** Tab to **New task** and press Enter. The tab title changes to "New task | Task board", and focus lands on the heading "New task" (a ring around the `h1`). A screen reader reads the heading. Tab again: the first form field, **Title**.
 3. **Summary.** With an empty form, Tab to **Create task** and press Enter. A bordered box "Please fix these problems" appears above the form and takes focus; it lists "Title: Enter a title." as a button. The Title field has a thick red border and the same sentence below it. Press the button in the box: focus moves to the Title input.
 4. **Announcement.** Fill in a valid title and submit. Visually the list "Created in this session" grows. A screen reader says "The task was created." without focus moving.
-5. **German.** Stop `npm start`, run `npm run start:de`, open http://localhost:4200/. Navigation reads "Aufgaben", "Neue Aufgabe", "API-Explorer"; the list heading "Aufgaben"; the count "5 Aufgaben" (or "Eine Aufgabe"); "Aufgabe anlegen"; the new-task form is German including the summary sentences. The page source shows the German build with `<html lang="de">` (the CLI sets it per locale; check it in DevTools, Elements). Things that stay English on purpose: the brand "Task board", priority and status values, the problem box, the task detail page, the notices.
-6. **Build all locales.** `npm run build:i18n` builds `en-US` and `de`. Typical result: two sub-folders (one per locale) under `dist/task-board/browser/`, each with its own `index.html`. A message without a translation would print a warning such as `Missing translation for message "..."`; with the provided file there should be none.
-7. **Extract.** `npm run extract-i18n` writes `src/locale/messages.xlf`. Open it and compare the ids with `messages.de.xlf`. Do **not** copy it over the German file.
+5. **German.** Stop `npm start` (Ctrl+C in terminal 2), run `npm run start:de` there, open http://localhost:4200/. (The dev server serves one locale at a time, and `angular.json` changes need a restart.) Navigation reads "Aufgaben", "Neue Aufgabe", "API-Explorer"; the list heading "Aufgaben"; the count "5 Aufgaben" (or "Eine Aufgabe"); "Aufgabe anlegen"; the new-task form is German including the summary sentences. In DevTools, **Elements**, the `<html>` tag shows `lang="de"` (the CLI sets it per locale). Things that stay English on purpose: the brand "Task board", priority and status values, the problem box, the task detail page, the notices.
+6. **Build all locales.** Stop the dev server, then in the project folder run `npm run build:i18n`. Typical result: two sub-folders (one per locale) under `dist/task-board/browser/`, each with its own `index.html`. A message without a translation would print a warning such as `Missing translation for message "..."`; with the provided file there should be none.
+7. **Extract.** In the project folder run `npm run extract-i18n`. It writes `src/locale/messages.xlf`. Open it and compare the ids with `messages.de.xlf`. Do **not** copy it over the German file.
 
 ## How it works
 1. A keyboard user needs: a **logical focus order** (the DOM order), a **visible focus**, **no traps**, and a way to **bypass repeated blocks**. A screen-reader user also needs **names** (labels), **roles** (use native elements: `button`, `a`, `nav`, `main`), **states** (`aria-invalid`, `aria-current`) and **announcements** (live regions, focus on new content).
@@ -1105,9 +1117,37 @@ Expected behaviour (derived by reading the code; not yet seen in a browser or wi
 **Misconception:** "if an automated checker (axe, Lighthouse) shows no errors, the app is accessible." Automated tools find only a part of the problems (typically a minority of WCAG issues). The keyboard walk and a screen-reader pass are required, and so is real user feedback.
 
 ## Try it
-Starter file: `exercise/starter/src/app/shared/status-badge.ts`.
+Starter file: `exercise/starter/src/app/shared/status-badge.ts` in the repository. Create `src/app/shared/status-badge.ts` in your project with this content (the folder `src/app/shared/` exists from lesson 04):
+```ts
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { TaskStatus } from '../api/models';
+
+// A status must never be shown by colour alone: it needs a text label (WCAG 2.2, 1.4.1 Use of Color).
+@Component({
+  selector: 'app-status-badge',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `<span class="badge">TODO</span>`,
+  styles: `
+    .badge {
+      display: inline-block;
+      padding: 0 0.5rem;
+      border: 1px solid #4b5563;
+      border-radius: 0.75rem;
+    }
+  `
+})
+export class StatusBadge {
+  readonly status = input.required<TaskStatus>();
+
+  // TODO 1: add `protected readonly label = computed(...)` that returns a translated text for each status,
+  //         written as $localize`:@@status.todo:To do` and so on (ids status.todo, status.in_progress,
+  //         status.blocked, status.done, status.cancelled).
+  // TODO 2: add a symbol per status (for example a check mark for done) and show it in the template with
+  //         aria-hidden="true", followed by the label.
+}
+```
 1. **Guided:** finish `StatusBadge` (the TODOs): a computed `label` with `$localize` ids and a symbol that is `aria-hidden`, so the status is never colour alone. Predict what a screen reader reads for the "done" badge.
-2. **Change:** use `<app-status-badge [status]="task.status" />` in `tasks.html` instead of `{{ task.status }}` (add `StatusBadge` to the `imports` of `Tasks`), and add the German `trans-unit`s for the five `status.*` ids to `messages.de.xlf`. Run `npm run build:i18n`: which warnings disappear?
+2. **Change:** use `<app-status-badge [status]="task.status" />` in `tasks.html` instead of `{{ task.status }}` (add `StatusBadge` to the `imports` of `Tasks`, importing it from `'../../shared/status-badge'`), and add the German `trans-unit`s for the five `status.*` ids to `messages.de.xlf` (copy a `trans-unit` block, change `id`, `source` and `target`; for example `To do` becomes `Zu erledigen`). Run `npm run build:i18n`: which warnings disappear? (Compare the output before and after adding the units.)
 3. **Stretch (optional):** do a keyboard-only walk through **Tasks**, **Task detail** and **Explorer** and write down every problem you find. Fix one: for example "Mark as done" gives no feedback to a screen reader; call `Announcer.say(...)` after a successful update in `task-detail.ts`.
 
 <details><summary>Solution for rung 1</summary>

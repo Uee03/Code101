@@ -8,14 +8,13 @@ title: "Reading an OpenAPI file"
 time: 45 min
 prerequisites: [01-git-and-github, 02-http-and-rest]
 versions: { openapi: "3.1.1", python: "3.10 or newer", PyYAML: "6.0.4" }
-verified: not yet run
+verified: 2026-12-07 on Windows 11
 source: capstones/platform/source/phase-0-primers/03-reading-an-openapi-file/
 assets: []
 ---
 
 # 03. Reading an OpenAPI file
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -50,7 +49,7 @@ You will read an excerpt of the platform's real contract (about 160 lines, copie
 | Documentation viewers (Swagger UI, Scalar, Redoc) | Turn the file into a web page where each operation can be read and often tried. |
 | Validators | Check that the file itself is correct (lesson 01 of phase 1 runs one). |
 | Conformance tests | Send requests to a backend and compare the answers with the file (phase 4). |
-| Code generators | Write client code (types and one method per operation) for Angular, React, Flutter or Kotlin. |
+| Code generators | Write client code (types and one method per operation) for Angular, React or Flutter. |
 
 The platform is built **contract first**: the file was written before any backend, and every backend must match it.
 
@@ -388,7 +387,7 @@ Two operations, matching the two `get:` blocks you read.
 ## Run it
 Two optional ways to see the same file as a documentation page. The file contains only public example data.
 - **Swagger Editor.** Open https://editor.swagger.io, choose **File, Import file**, and pick `mini-openapi.yaml`. The right-hand side shows `Platform` and `Tasks` groups with `GET /health` and `GET /v1/tasks/{taskId}`; each one expands to the parameters and responses you read. Swagger UI, Scalar and Redoc are other viewers for the same format; they show the same information in different styles.
-- **The idea of generated clients.** A generator reads the same file and writes code. For the platform, each `tags:` value becomes a class and each `operationId` a method, so `getTask` with the path parameter `taskId` becomes a call such as `tasksApi.getTask(taskId)`, and the schema `Task` becomes a type with the fields you read. If a backend later renames a field, the file changes first and the clients are generated again, so a mismatch shows up as a build error instead of a bug in production. The Angular, React, Flutter and Kotlin capstones do this; the exact commands are taught there.
+- **The idea of generated clients.** A generator reads the same file and writes code. For the platform, each `tags:` value becomes a class and each `operationId` a method, so `getTask` with the path parameter `taskId` becomes a call such as `tasksApi.getTask(taskId)`, and the schema `Task` becomes a type with the fields you read. If a backend later renames a field, the file changes first and the clients are generated again, so a mismatch shows up as a build error instead of a bug in production. The Angular, React and Flutter capstones do this; the exact commands are taught there.
 
 ## How it works
 - **Contract first.** The file is the single source of truth. Backends are checked against it, clients are generated from it, and the platform's design document tables are derived from it.
@@ -498,6 +497,7 @@ Reasons: deleting changes data, so it needs the write scope; only a team lead or
 | `yaml.scanner.ScannerError` mentioning a tab character | A tab was used for indentation. | Use spaces only, two per level. |
 | `KeyError: 'x-access'` from the script | An operation lacks the `x-access` line (or it is misspelled). | Add `x-access:` to the operation. |
 | `ModuleNotFoundError: No module named 'yaml'` | The virtual environment is not active or `pip install` did not run. | Activate `.venv` (the prompt shows `(.venv)`) and run `pip install -r requirements.txt`. |
+| `Activate.ps1 cannot be loaded because running scripts is disabled on this system` (typical) | PowerShell's execution policy blocks the activation script. | `Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned`, answer `Y`, activate again. |
 | Response codes look like numbers and the script fails on `', '.join` | A code was written without quotes (`200:` instead of `'200':`). | Quote status codes: `'200':`. |
 | The file is valid YAML but a tool says it is not OpenAPI | A section is misspelled (`path:` instead of `paths:`) or indentation is wrong. | Compare the top-level keys with the table in "The sections of an OpenAPI file". |
 

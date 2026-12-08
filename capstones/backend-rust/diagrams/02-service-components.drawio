@@ -1,0 +1,82 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="service-components" name="Service components">
+    <mxGraphModel dx="1000" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1100" pageHeight="500" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="main" value="main.rs&lt;br&gt;program, shutdown, healthcheck" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="app" value="app.rs&lt;br&gt;router and layer stack" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="220" y="40" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="rl" value="ratelimit.rs&lt;br&gt;fixed-window limiter" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="400" y="40" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="jwks" value="jwks.rs&lt;br&gt;Authenticator, key cache" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="580" y="40" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="kc" value="Keycloak&lt;br&gt;JWKS endpoint" style="rounded=1;dashed=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="760" y="40" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="handlers" value="handlers/&lt;br&gt;one function per operation" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="220" y="160" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="extract" value="extract.rs&lt;br&gt;ValidJson, Params" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="40" y="160" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="auth" value="auth.rs&lt;br&gt;AuthUser, scope, role" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="400" y="160" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="pg" value="PostgreSQL 17" style="shape=cylinder3;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="40" y="275" width="100" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="store" value="store/&lt;br&gt;all SQL, transactions" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="220" y="280" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="http" value="http.rs&lt;br&gt;ETag, create_once" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="400" y="280" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="shared" value="Shared by all modules&lt;br&gt;models.rs, error.rs,&lt;br&gt;state.rs, validation.rs" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="580" y="270" width="160" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="e1" value="builds" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="main" target="app" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" value="adds layer" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="app" target="rl" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" value="verifies token" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="rl" target="jwks" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e4" value="fetches JWKS" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="jwks" target="kc" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e5" value="routes to" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="app" target="handlers" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e6" value="takes as arguments" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="handlers" target="extract" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e7" value="takes AuthUser" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="handlers" target="auth" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e8" value="verifies token" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="auth" target="jwks" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e9" value="calls" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="handlers" target="store" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e10" value="uses helpers" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="handlers" target="http" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e11" value="SQL as tasks_app" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="store" target="pg" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="legend" value="Legend: blue = request handling, yellow = identity, green = data access, grey = start-up and shared types. Arrows point from the module that uses to the module that is used. Dashed = outside the crate." style="text;whiteSpace=wrap;html=1;align=left;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="40" y="400" width="860" height="40" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -1,0 +1,64 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="ship-pipeline" name="Ship pipeline">
+    <mxGraphModel dx="1000" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1100" pageHeight="500" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="debug" value="Debug build&lt;br&gt;counted allocator + cJSON hooks" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="200" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="zero" value="allocations outstanding: 0 ?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="320" y="30" width="200" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="asan" value="asan preset&lt;br&gt;AddressSanitizer + UBSan + LeakSanitizer" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="40" y="180" width="200" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="noreport" value="no sanitizer report from src ?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="320" y="170" width="200" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="release" value="release preset&lt;br&gt;stack protector, FORTIFY, PIE, RELRO, /GS /guard:cf /sdl" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="40" y="320" width="200" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="install" value="cmake --install&lt;br&gt;into dist/tasksteams" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="320" y="325" width="200" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="zip" value="cpack zip&lt;br&gt;exe, libraries, notices, client file" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="600" y="325" width="200" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="ready" value="ready to ship?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="640" y="170" width="160" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="missing" value="still needed outside the lab:&lt;br&gt;signing, update channel,&lt;br&gt;HTTPS issuer, OS secure storage" style="rounded=1;dashed=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="880" y="165" width="180" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="legend" value="Legend: blue = a build you run, green = packaging, yellow = a check you read, dashed = what this capstone does not do" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="40" y="440" width="640" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="e1" value="run it" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="debug" target="zero" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" value="run it" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="asan" target="noreport" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" value="build" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="release" target="install" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e4" value="pack" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="install" target="zip" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e5" value="counter ok" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="zero" target="ready" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e6" value="clean run" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="noreport" target="ready" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e7" value="zip checked" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="zip" target="ready" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e8" value="then" style="edgeStyle=orthogonalEdgeStyle;rounded=1;dashed=1;html=1;" edge="1" source="ready" target="missing" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

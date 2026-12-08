@@ -19,17 +19,17 @@ Source pack for lessons 05 to 08. Each lesson is verified by smoke checks on Win
 ## Where to get the optional files
 Every editable file and starter is in the matching lesson, so the pack is optional. Visit https://github.com/Uee03/Code101 and choose **Code > Download ZIP**, then open `Code101-main/source/web/101-zero-to-hero/phase-2-layout-and-javascript/` in the extracted repository (the top folder name may differ). Or use `git clone https://github.com/Uee03/Code101.git` if Git is already installed.
 
-Prebuilt archives are published in the repository's `packs/` folder, named `web-101-phase-2-layout-and-javascript.zip` and `web-101-all.zip`. The all archive contains **three phase folders**, not three nested zip files. Downloading them is optional: every lesson shows all files, and no pack-building command is needed to follow a lesson.
+The prebuilt project zip is `packs/web.zip` in the repository; this pack is the folder `web/101-zero-to-hero/phase-2-layout-and-javascript/` inside it. Downloading it is optional: every lesson shows all files, and no pack-building command is needed to follow a lesson.
 
 ## Unzip and open
-1. Windows: right-click zip > Extract All > Extract. macOS: double-click zip. Linux: right-click > Extract Here.
-2. Open the extracted phase directory, then the chosen lesson, then code in VS Code via File > Open Folder. Do not open the zip preview.
+1. Windows: right-click `packs/web.zip` > Extract All > Extract. macOS: double-click zip. Linux: right-click > Extract Here.
+2. Open this pack's phase directory, then the chosen lesson, then code in VS Code via File > Open Folder. Do not open the zip preview.
 3. Or create Home/code101/lessonNN and write the files from the matching tutorial. For the exercise, copy your completed lessonNN folder beside itself and rename the copy lessonNN-try. Alternatively copy the starter folder and rename the copy lessonNN-try; do not put starter inside a second folder.
 4. Save every edited file (Ctrl+S; macOS Command+S). An editor-tab dot means unsaved.
 
 ## Needs
-- A current Edge/Chrome/Firefox and VS Code from lesson 01.
-- Node 26.13.1 LTS and npm 11.20.0 (installation in lesson 08; repeated in lesson 10). Official pinned archive: https://nodejs.org/en/download/archive/v26.13.1
+- A current Edge/Chrome/Firefox and VS Code, installed in lesson 01.
+- Node 26.13.1 LTS and npm 11.20.0, installed in lesson 01 Step 3 (check them with `node --version` and `npm --version`). Official pinned archive: https://nodejs.org/en/download/archive/v26.13.1
 
 ## How to run
 For HTML/CSS (01-07), open code/index.html with your browser from the file manager. Save changes and reload (Ctrl+R; macOS Command+R). No terminal. Live Server is optional.
@@ -48,11 +48,8 @@ cd "08-javascript-basics/code"
 node basics.js
 ```
 
-Expected output is in each lesson. Linux users of the extracted Node binary must set its PATH as shown in lesson 08 for every new terminal.
+Expected output is in each lesson. Linux users of the extracted Node binary must set its PATH as shown in lesson 01 Step 4 for every new terminal.
 
-
-## Verification boundary
-Lessons are checked by temporary local-file serving and, where applicable, one program run or compilation. No screenshots, click automation or test suites are claimed; temporary servers are stopped. The track state records the smoke result; browser appearance and interaction still need a human check.
 
 Next: Phase 3, typescript and project.
 

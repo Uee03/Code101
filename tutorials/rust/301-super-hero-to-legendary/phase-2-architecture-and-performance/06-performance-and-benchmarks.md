@@ -8,14 +8,13 @@ title: "Performance and benchmarks"
 time: "70-90 min"
 prerequisites: ["rust-301-02", "rust-301-04", "rust-201-03"]
 versions: { rust: "1.100.0 (target)", cargo: "1.100.0 (target)", edition: "2024", criterion: "0.8.2" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Rust 1.100.0 (run by the maintainer)
 source: source/rust/301-super-hero-to-legendary/phase-2-architecture-and-performance/06-performance-and-benchmarks/
 assets: []
 ---
 
 # 06. Performance and benchmarks
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 - Measure before changing code: write a Criterion benchmark and read its report.
@@ -36,10 +35,18 @@ Performance folklore ("iterators are slow", "clone is evil", "unsafe is faster")
 A `perf_lab` crate with three pairs of functions (loop or iterator, `push` or `with_capacity`, `format!` or `push_str`), a program that proves the results agree and counts allocator calls, and a Criterion benchmark that times each pair.
 
 ## Before you start
-- **Prerequisites:** Rust 301 lessons [02, unsafe Rust and FFI](../phase-1-advanced-language/02-unsafe-rust-and-ffi.md) and [04, Send, Sync and fearless concurrency](../phase-1-advanced-language/04-send-sync-and-fearless-concurrency.md); [Rust 201 lesson 03, iterators and closures](../../201-hero-to-super-hero/phase-1-core-skills/03-iterators-and-closures.md).
-- Audience: finished lessons 01-05. [Rust 201 lesson 03](../../201-hero-to-super-hero/phase-1-core-skills/03-iterators-and-closures.md) (iterators) helps.
-- Target Rust/Cargo 1.100.0, edition 2024. Direct dev-dependency: `criterion` 0.8.2 (minimum Rust 1.86 on crates.io), pinned exactly and checked for this draft; the first `cargo bench` downloads it and its dependencies. Criterion's default features draw charts with a pure-Rust library, so no extra program is needed for the HTML report.
+- Prerequisites: Rust 301 lessons [02, unsafe Rust and FFI](../phase-1-advanced-language/02-unsafe-rust-and-ffi.md) and [04, Send, Sync and fearless concurrency](../phase-1-advanced-language/04-send-sync-and-fearless-concurrency.md); [Rust 201 lesson 03, iterators and closures](../../201-hero-to-super-hero/phase-1-core-skills/03-iterators-and-closures.md).
+- Work in `$HOME/code101/rust301/lesson06` (Step 1 creates it).
 - Time: 70-90 min including your own measurements. Benchmarks need a quiet machine: close browsers and builds first.
+
+**What to install.** Nothing outside Cargo. The first `cargo bench` downloads `criterion` and its dependencies (an internet connection and a few minutes are needed). Criterion's default features draw the HTML charts with a pure-Rust library, so no extra program is needed for the report.
+
+| Tool or crate | Version | Why | Install | Check | Expected output |
+|---|---|---|---|---|---|
+| Rust toolchain | 1.100.0 stable | compiles, tests and benchmarks | [Rust 101 lesson 01, Steps 3 and 4](../../101-zero-to-hero/phase-1-foundations/01-hello-rust.md) | `cargo --version` | `cargo 1.100.0 (...)` |
+| crate `criterion` | 0.8.2 (pinned `=` under `[dev-dependencies]`; needs Rust 1.86 or newer) | statistical benchmarks | Cargo downloads it | after the first build, `Cargo.lock` contains `name = "criterion"` followed by `version = "0.8.2"` | the same two lines |
+
+Both are teaching versions, not a claim that they are the newest or free of advisories. Optional profilers are listed after the measurement protocol.
 - Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
   course repository https://github.com/Uee03/Code101 under `source/rust/301-super-hero-to-legendary/phase-2-architecture-and-performance/06-performance-and-benchmarks/` (on that page choose **Code, Download ZIP**, or run
   `git clone https://github.com/Uee03/Code101.git`).
@@ -306,7 +313,7 @@ criterion_main!(benches);
 ```powershell
 cargo run --release --quiet
 ```
-Expected output, not yet run (derived from the code and the documented behaviour of `Vec`):
+Expected output (typical):
 ```text
 loop and iter agree: true
 push made more than one allocator call: true
@@ -320,22 +327,29 @@ Run the tests and then the benchmark (the benchmark takes a while because it tak
 cargo test
 cargo bench
 ```
-Expected result of `cargo test`, not yet run: three tests pass. Expected shape of `cargo bench`: for each of the six cases a block that names the case and a line of the form below, where the three values are the lower bound, the estimate and the upper bound of a confidence interval on **your** machine. After the first run, later runs also print a line comparing with the previous run (change in time and whether it is statistically significant). No numbers are shown here because none were measured.
+Expected result of `cargo test` (typical wording): `test result: ok. 3 passed`. Expected shape of `cargo bench`: for each of the six cases a block that names the case and a line of the form below, where the three values are the lower bound, the estimate and the upper bound of a confidence interval on **your** machine. After the first run, later runs also print a line comparing with the previous run (change in time and whether it is statistically significant). No numbers are shown here because they differ per machine.
 ```text
 even_squares/loop       time:   [LOW  ESTIMATE  HIGH]
 ```
-Criterion also writes an HTML report to `target/criterion/report/index.html`; open it in a browser.
+Criterion also writes an HTML report to `target/criterion/report/index.html` in the lesson folder. Open it in a browser: on Windows run `Invoke-Item target\criterion\report\index.html` in PowerShell, on macOS `open target/criterion/report/index.html`, on Linux `xdg-open target/criterion/report/index.html`.
 
 ## How it works
 **The measurement protocol (do this every time):**
 1. **State the question and the budget**: "p99 latency of this endpoint must stay under X ms" or "this batch must finish within the nightly window". Without a target you will optimise forever.
-2. **Profile first** to find where time goes (a sampling profiler or flame graph: `perf` on Linux, Windows Performance Recorder or Visual Studio profiler on Windows, Instruments on macOS; `cargo flamegraph` and `samply` are separate tools you can install). A micro-benchmark answers "which of these two is faster", the profiler answers "what is worth optimising".
+2. **Profile first** to find where time goes (a sampling profiler or flame graph: `perf` on Linux, Windows Performance Recorder or Visual Studio profiler on Windows, Instruments on macOS; `cargo flamegraph` and `samply` are optional tools, see the table after the measurement protocol). A micro-benchmark answers "which of these two is faster", the profiler answers "what is worth optimising".
 3. **Write the benchmark with realistic input sizes and data.** A function that is fast on 8 elements may lose on 8 million; use several sizes (Criterion's `BenchmarkId` lets one group sweep sizes).
 4. **Prove equivalence** with a test (done above).
 5. **Release build, quiet machine, same power mode.** Laptops throttle; virtual machines are noisy; CI runners vary between jobs.
 6. **Save a baseline, change one thing, compare.** `cargo bench -- --save-baseline before`, edit, then `cargo bench -- --baseline before`. Criterion reports whether the change is significant.
 7. **Check the cost elsewhere**: binary size, compile time, memory, readability.
 8. **Write down the result** (ADR style) including the hardware and compiler version, so the next person can reproduce it.
+
+**Optional profilers, not needed for any step.** Both are installed with the same line on Windows, macOS and Linux (they compile for a few minutes); each needs an OS facility to sample the program, so read the linked README for your system before relying on them. Versions are those on crates.io on 2026-12-08 and were not built by the author.
+
+| Tool | Version | Install | Check | Use |
+|---|---|---|---|---|
+| `flamegraph` (the `cargo flamegraph` command) | 0.6.15 | `cargo install flamegraph --version 0.6.15 --locked` | `cargo install --list` shows `flamegraph v0.6.15:` | in the lesson folder `cargo flamegraph --bin perf_lab` writes `flamegraph.svg`; OS requirements: [flamegraph README](https://github.com/flamegraph-rs/flamegraph) |
+| `samply` | 0.13.1 | `cargo install samply --version 0.13.1 --locked` | `cargo install --list` shows `samply v0.13.1:` | `samply record target/release/perf_lab` (on Windows `samply record target\release\perf_lab.exe`) opens a profile in the browser; OS requirements: [samply README](https://github.com/mstange/samply) |
 
 **Loops versus iterators.** In Rust, iterator chains are *zero-cost abstractions*: the compiler usually generates the same machine code as the hand-written loop, and sometimes better code because it can prove bounds checks are unnecessary. "Usually" is the key word; the benchmark above lets you see the answer for your compiler and CPU. Choose by clarity first. When a hot loop is ten lines of index arithmetic, the iterator version is often shorter and as fast.
 
@@ -453,7 +467,49 @@ only
 ```
 
 ### Rung 2. Change the behaviour
-Add Criterion to `try06` (the manifest lines from Step 2 and a `benches/` file) and benchmark the starter against your version with 3, 300 and 30,000 fields. Report the three results as ratios, with your hardware and `rustc --version`.
+Benchmark the starter version against your version in `try06`. A benchmark cannot import from a binary crate, so first move the function into a library:
+1. Create `try06/src/lib.rs` and move your finished `csv_line` function (with its `///` comment) into it. In `try06/src/main.rs` delete the function and add `use csv_line::csv_line;` as the first line; the tests in `main.rs` keep working. Run `cargo test` and expect `test result: ok. 2 passed`.
+2. Append to `try06/Cargo.toml`:
+   ```toml
+   [dev-dependencies]
+   criterion = "=0.8.2"
+
+   [[bench]]
+   name = "csv_bench"
+   harness = false
+   ```
+3. Create the folder `try06/benches` and the file `try06/benches/csv_bench.rs`:
+   ```rust
+   use std::hint::black_box;
+
+   use criterion::{BenchmarkId, Criterion, criterion_group, criterion_main};
+
+   fn csv_line_starter(fields: &[&str]) -> String {
+       fields
+           .iter()
+           .map(|field| field.to_string())
+           .collect::<Vec<String>>()
+           .join(",")
+   }
+
+   fn compare(c: &mut Criterion) {
+       let mut group = c.benchmark_group("csv_line");
+       for count in [3usize, 300, 30_000] {
+           let fields: Vec<&str> = vec!["field"; count];
+           group.bench_with_input(BenchmarkId::new("starter", count), &fields, |b, f| {
+               b.iter(|| csv_line_starter(black_box(f)))
+           });
+           group.bench_with_input(BenchmarkId::new("one_string", count), &fields, |b, f| {
+               b.iter(|| csv_line::csv_line(black_box(f)))
+           });
+       }
+       group.finish();
+   }
+
+   criterion_group!(benches, compare);
+   criterion_main!(benches);
+   ```
+4. Run `cargo bench` in `try06`. Write down, for each of the three sizes, the ratio `starter estimate / one_string estimate`, plus your hardware and the output of `rustc --version`.
 
 ### Rung 3. Stretch (optional)
 Your version is not safe CSV: a field containing a comma, a quote or a newline corrupts the row, and a field starting with `=` can run as a formula when the file is opened in a spreadsheet. Write down the rules a correct writer must follow, and decide whether to implement them or use a maintained CSV crate. Which choice would you defend in review, and why?

@@ -8,14 +8,13 @@ title: "Theming and assets"
 time: "60-80 min"
 prerequisites: ["flutter-101-07"]
 versions: { flutter: "3.50.1", dart: "3.14.0", material_ui: "1.11.1", flutter_svg: "2.5.0" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Flutter 3.50.1
 source: source/flutter/101-zero-to-hero/phase-2-building/08-theming-and-assets/
 assets: [ui/plus, files/trash, ui/list]
 ---
 
 # 08. Theming and assets
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 - Define one light and one dark theme from a seed colour and use it everywhere.
@@ -34,7 +33,7 @@ Think of a company's brand sheet: it says "our colour is green, our headings are
 The shopping list from lesson 07 with a green theme in light and dark mode (it follows the phone's setting) and three SVG icons: a plus on the Add button, a trash can behind a swiped row, and a list picture on the empty screen.
 
 ## Before you start
-- Lesson 07 finished; work in the same `shopping_list` project.
+- Lesson 07 finished; work in the same `shopping_list` project (folder `~/code101/flutter101/shopping_list`). All terminal commands of this lesson run in that folder.
 - Time: 60-80 minutes. Four ideas: `ThemeData`, colour scheme, assets, `flutter_svg`.
 - Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
   course repository https://github.com/Uee03/Code101 under `source/flutter/101-zero-to-hero/phase-2-building/08-theming-and-assets/` (on that page choose **Code, Download ZIP**, or run
@@ -43,7 +42,19 @@ The shopping list from lesson 07 with a green theme in light and dark mode (it f
 
 ## Steps
 ### Step 1. Add the icon files
-Create the folders `assets` and `assets/icons` inside `shopping_list` (next to `lib`). Create these three files. They are small text files in the SVG format (a picture described by lines and curves, so it stays sharp at any size). `stroke="currentColor"` means "draw the lines in whatever colour the program asks for", which is how we will tint them.
+Create the folders `assets` and `assets/icons` inside `shopping_list` (next to `lib`). Either use your editor (right-click the project folder, **New > Folder**), or run:
+
+**File: `terminal (folder shopping_list, Windows PowerShell)`**
+```powershell
+New-Item -ItemType Directory -Force assets\icons
+```
+
+**File: `terminal (folder shopping_list, macOS or Linux)`**
+```bash
+mkdir -p assets/icons
+```
+
+Then create these three files in `assets/icons` (type each, save). They are small text files in the SVG format (a picture described by lines and curves, so it stays sharp at any size). `stroke="currentColor"` means "draw the lines in whatever colour the program asks for", which is how we will tint them.
 
 **File: `assets/icons/plus.svg`**
 ```xml
@@ -67,7 +78,7 @@ Create the folders `assets` and `assets/icons` inside `shopping_list` (next to `
 ```
 
 ### Step 2. Register the assets and add the package
-An **asset** is a file bundled into the app (an image, an icon, a font). Flutter only includes assets that `pubspec.yaml` lists. Replace the file; compared with lesson 07 it adds `flutter_svg` and the `assets:` list.
+An **asset** is a file bundled into the app (an image, an icon, a font). Flutter only includes assets that `pubspec.yaml` lists. Open `pubspec.yaml`, select everything, delete it, type this file and save; compared with lesson 07 it adds `flutter_svg` and the `assets:` list.
 
 **File: `pubspec.yaml`**
 ```yaml
@@ -96,16 +107,21 @@ flutter:
     - assets/icons/list.svg
 ```
 
-Run `flutter pub get`. Indentation matters in YAML: use spaces, never tabs, and keep each `-` aligned.
+Run this command in the `shopping_list` folder. Indentation matters in YAML: use spaces, never tabs, and keep each `-` aligned.
 
-Expected output of `flutter pub get` (typical; not yet run):
+**File: `terminal (folder shopping_list)`**
+```text
+flutter pub get
+```
+
+Expected output of `flutter pub get` (typical):
 ```text
 Resolving dependencies...
 Got dependencies!
 ```
 
 ### Step 3. Write the theme
-Create `lib/app_theme.dart`.
+In the `lib` folder create a new file `lib/app_theme.dart`, type this file and save.
 
 **File: `lib/app_theme.dart`**
 ```dart
@@ -136,7 +152,7 @@ abstract final class AppTheme {
 ```
 
 ### Step 4. Write a tiny icon widget
-Create `lib/art_icon.dart`. It loads one of our SVG files, tints it with a colour and optionally gives it a spoken label.
+In the `lib` folder create a new file `lib/art_icon.dart`. It loads one of our SVG files, tints it with a colour and optionally gives it a spoken label. Type it and save.
 
 **File: `lib/art_icon.dart`**
 ```dart
@@ -175,7 +191,7 @@ class ArtIcon extends StatelessWidget {
 ```
 
 ### Step 5. Use theme and icons in the screen
-Replace `lib/main.dart`. Compared with lesson 07: two new imports, `MaterialApp` uses `AppTheme`, the AppBar takes theme colours, the Add button, empty state and swipe background use `ArtIcon`.
+Open `lib/main.dart`, select everything, delete it, type this file and save. Compared with lesson 07: two new imports, `MaterialApp` uses `AppTheme`, the AppBar takes theme colours, the Add button, empty state and swipe background use `ArtIcon`.
 
 **File: `lib/main.dart`**
 ```dart
@@ -402,7 +418,7 @@ class _ShoppingListScreenState extends State<ShoppingListScreen> {
 ```
 
 ## Run it
-Check the project before you run it (the lab check runs the same commands):
+Check the project before you run it:
 
 **File: `terminal (folder shopping_list)`**
 ```text
@@ -410,7 +426,7 @@ flutter analyze --no-pub
 flutter build apk --debug --no-pub
 ```
 
-Expected output (typical; not yet run; timings and paths differ on your machine):
+Expected output (typical; timings and paths differ on your machine):
 ```text
 Analyzing shopping_list...
 No issues found! (ran in 2.1s)
@@ -419,11 +435,13 @@ Running Gradle task 'assembleDebug'...
 ✓ Built build\app\outputs\flutter-apk\app-debug.apk
 ```
 
+Start the emulator (or connect the phone); if `flutter run` asks you to choose a device, type its number.
+
 **File: `terminal (folder shopping_list)`**
 ```text
 flutter run
 ```
-Expected behaviour (described from the code, not yet seen): the app bar is a light green; the **Add** button shows a plus icon and the word Add; with no items you see a grey list picture above "Nothing to buy yet."; swiping a row left reveals a trash icon on a reddish background. Now change the phone's setting to dark theme (swipe down the quick settings, or Settings > Display > Dark theme): the app switches to a dark green palette without any code change, because `themeMode: ThemeMode.system` follows the phone.
+Expected behaviour: the app bar is a light green; the **Add** button shows a plus icon and the word Add; with no items you see a grey list picture above "Nothing to buy yet."; swiping a row left reveals a trash icon on a reddish background. Now change the phone's setting to dark theme (swipe down the quick settings, or Settings > Display > Dark theme): the app switches to a dark green palette without any code change, because `themeMode: ThemeMode.system` follows the phone.
 
 ## How it works
 **`ThemeData`** bundles colours, text styles and widget defaults. `MaterialApp(theme: ..., darkTheme: ..., themeMode: ...)` provides them to every widget below. `themeMode` is `system` (follow the phone), `light` or `dark`.
@@ -443,7 +461,25 @@ Expected behaviour (described from the code, not yet seen): the app bar is a lig
 Common misconception: "Dark mode means a second app design." It is the same widgets with a second colour scheme.
 
 ## Try it
-Make a new project `try08` like in lesson 05 (use the lesson `pubspec.yaml` without the flutter_svg parts, or simply that of lesson 05 with `name: try08`) and replace `lib/main.dart` with the starter:
+Make a new project `try08` next to `shopping_list`; it needs no SVG package:
+
+**File: `terminal (any folder, Windows PowerShell)`**
+```powershell
+Set-Location "$HOME\code101\flutter101"
+flutter create --platforms=android try08
+Set-Location try08
+Remove-Item -Recurse -Force test
+```
+
+**File: `terminal (any folder, macOS or Linux)`**
+```bash
+cd ~/code101/flutter101
+flutter create --platforms=android try08
+cd try08
+rm -rf test
+```
+
+Replace `pubspec.yaml` with the file from lesson 05 Step 2 but with `name: try08` on the first line, run `flutter pub get` in the `try08` folder, and replace `lib/main.dart` with the starter:
 
 **File: `exercise/starter/lib/main.dart`**
 ```dart
@@ -586,7 +622,6 @@ Define colours and text styles once in the theme and read them with `Theme.of(co
 
 ## Going further
 - [Adding assets and images](https://docs.flutter.dev/ui/assets/assets-and-images) and the [flutter_svg package](https://pub.dev/packages/flutter_svg).
-- The course art library `assets/art` holds more CC0 icons; level 201 uses ten of them in the capstone.
 
 ## Summary
 - You built a light and a dark theme from one seed colour and read theme roles in widgets.

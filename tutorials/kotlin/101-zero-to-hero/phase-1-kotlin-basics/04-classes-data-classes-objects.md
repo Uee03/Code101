@@ -8,14 +8,13 @@ title: Classes, data classes and objects
 time: 50-60 min
 prerequisites: [01, 02, 03]
 versions: { kotlin: "2.4.21", gradle: "9.6.0" }
-verified: not yet run
+verified: 2026-12-07 on Windows 11, Gradle 9.6.0, JDK 25
 source: source/kotlin/101-zero-to-hero/phase-1-kotlin-basics/04-classes-data-classes-objects/
 assets: []
 ---
 
 # 04. Classes, data classes and objects
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -35,18 +34,17 @@ A house plan (blueprint) describes rooms, doors and windows; many houses can be 
 A small task list: a `Task` type, a `TaskList` that adds and completes tasks, a helper that cleans titles, and a `LoadState` type that you will meet again in the app lessons.
 
 ## Before you start
-- The `KotlinBasics` project from lessons 01 to 03.
+- The `KotlinBasics` project from lessons 01 to 03, opened in Android Studio with the Gradle sync finished.
+- Tools (installed in lesson 01): Android Studio, Kotlin 2.4.21 and Gradle 9.6.0 (fixed by the project files). Check: `.\gradlew.bat --version` (Windows PowerShell) or `./gradlew --version` (macOS, Linux) in the Studio Terminal prints `Gradle 9.6.0`.
 - Time: about 50 to 60 minutes.
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
-  course repository https://github.com/Uee03/Code101 under `source/kotlin/101-zero-to-hero/phase-1-kotlin-basics/04-classes-data-classes-objects/` (on that page choose **Code, Download ZIP**, or run
-  `git clone https://github.com/Uee03/Code101.git`).
+- Source pack (optional): every file is shown in full in this lesson. The finished code, exercise starter and solution are in `source/kotlin/101-zero-to-hero/phase-1-kotlin-basics/04-classes-data-classes-objects/` of https://github.com/Uee03/Code101 (**Code > Download ZIP**, or `packs/kotlin.zip`).
 
 New words: class, object (instance), property, method, constructor, `data class`, `copy`, `enum class`, `object` declaration, `const`, `sealed interface`, exhaustive `when`.
 
 ## Steps
 
 ### Step 1. Create the folder and the two files
-New directory `src/main/kotlin/lesson04`, and inside it two files: `Task.kt` and `Main.kt`. Splitting the types (`Task.kt`) from the program that uses them (`Main.kt`) is normal; both files are in package `lesson04`, so they can see each other.
+In the Project panel right-click `src/main/kotlin`, choose **New > Directory**, type `lesson04` and press **Enter**. Right-click `lesson04`, choose **New > File**, type `Task.kt`, press **Enter**; repeat for `Main.kt`. Splitting the types (`Task.kt`) from the program that uses them (`Main.kt`) is normal; both files are in package `lesson04`, so they can see each other.
 
 ### Step 2. The types
 **File: `src/main/kotlin/lesson04/Task.kt`**
@@ -150,15 +148,7 @@ Problem: no network
 ```
 
 ### Optional: check the build from a terminal
-With the Gradle wrapper in place (lesson 01), open a terminal in the project folder (the one with `build.gradle.kts`) and compile without the IDE. Windows: `gradlew.bat compileKotlin --console=plain`; macOS and Linux: `./gradlew compileKotlin --console=plain`.
-
-Expected output (typical; not yet run), the end of it:
-```text
-> Task :compileKotlin
-
-BUILD SUCCESSFUL in 7s
-```
-The time and the number of tasks differ on your machine; the last lines must say **BUILD SUCCESSFUL**.
+In the Studio Terminal (lesson 01, Step 10), in the project root: Windows (PowerShell) `.\gradlew.bat compileKotlin --console=plain`; macOS and Linux `./gradlew compileKotlin --console=plain`. Expected: the last lines are `> Task :compileKotlin` and `BUILD SUCCESSFUL in 7s` (time and task count differ).
 
 ## How it works
 **Class and object.** `class TaskList { ... }` is the plan. `TaskList()` builds one object from it and `val list = TaskList()` keeps it. The values inside a class are **properties** (`tasks`), the functions inside are **methods** (`add`, `complete`). `private` hides `tasks` from the outside, so only the class's own methods can change it. That protects the list from accidental changes.

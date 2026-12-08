@@ -8,14 +8,13 @@ title: "OIDC login with PKCE and route guards (angular-oauth2-oidc, Keycloak rea
 time: 110 min
 prerequisites: [angular-201.2.05, platform-03]
 versions: { node: "26.13.1", angular: "22.3.0", typescript: "6.0.3", rxjs: "7.8.2", ng-openapi-gen: "1.1.0", angular-oauth2-oidc: "22.0.2", keycloak: "26.8.2" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Node 26.13.1
 source: source/angular/201-hero-to-super-hero/phase-2-http-and-auth/06-oidc-login-pkce-and-route-guards/
 assets: []
 ---
 
 # 06. OIDC login with PKCE and route guards (angular-oauth2-oidc, Keycloak realm tasksteams)
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -67,16 +66,24 @@ flowchart TD
 ```
 
 ## Before you start
-- Lesson 05 done. Time: about 110 minutes (break after Step 5).
-- **Docker is needed for Keycloak** (temporary, you remove it at the end). If you cannot run Docker, you can still read the lesson and write the code, but the app cannot sign in: its login page will show a discovery error.
+- Lesson 05 done: the `task-board` project (folder `code101/angular/task-board`) with the generated client. Time: about 110 minutes (break after Step 5).
+- **Tools.** Node.js 26.13.1 and npm 11.20.0 as in lesson 04, plus Docker for Keycloak. New npm package in Step 1: `angular-oauth2-oidc` 22.0.2 (internet needed).
+
+  | Tool | Version the lesson uses | Why | Install | Check | Expected output |
+  |------|------------------------|-----|---------|-------|-----------------|
+  | Docker Desktop (Windows, macOS) or Docker Engine with the Compose plugin (Linux) | any current release (the course machine used Docker 29.x) | Runs Keycloak 26.8.2, the identity provider; temporary, removed in "Clean up" | Windows: `winget install --id Docker.DockerDesktop --exact`, then start Docker Desktop; macOS: `brew install --cask docker`; Linux and all details (WSL 2 on Windows): [docs/SETUP.md](../../../../docs/SETUP.md) and https://docs.docker.com/get-started/get-docker/ | `docker --version` and `docker compose version`; the engine must be running: `docker info` | a version line such as `Docker version 29.x.x`, `Docker Compose version v2.x.x`, and `docker info` prints `Server:` details without `error during connect` |
+
+  Without Docker you can still read the lesson and write the code, but the app cannot sign in: its login page shows a discovery error.
 - Source pack (optional): every file is shown in this lesson or in lesson 05. The finished code, the exercise starter and the solution are in the
-  course repository https://github.com/Uee03/Code101 under `source/angular/201-hero-to-super-hero/phase-2-http-and-auth/06-oidc-login-pkce-and-route-guards/` (**Code, Download ZIP**, or `git clone https://github.com/Uee03/Code101.git`).
+  course repository https://github.com/Uee03/Code101 under `source/angular/201-hero-to-super-hero/phase-2-http-and-auth/06-oidc-login-pkce-and-route-guards/` (**Code, Download ZIP**, or `git clone https://github.com/Uee03/Code101.git`). **Keycloak files are in the repository, not in the pack:** Step 2 needs the folder `capstones/platform` of the repository, so download or clone the whole repository (the ZIP of the whole repository contains it). Below, "the repository root" is the folder that holds `capstones` and `tutorials`.
 - Not repeated here because it did not change: `contract/openapi.yaml` (lesson 05: the mini copy of the platform contract; the full contract is `capstones/platform/source/phase-1-contract/01-openapi-contract/code/openapi.yaml`). Files that did not change at all are listed at the end of the page.
-- Three things run at the same time: Keycloak (Docker), the mock API (`npm run mock:auth`, port 8000) and the app (`npm start`, port 4200).
+- Three things run at the same time, in three terminals: Keycloak (Docker, port 8180), the mock API (`npm run mock:auth`, port 8000) and the app (`npm start`, port 4200). Port 8180 busy: Step 2 explains.
 
 ## Steps
 
 ### Step 1. Dependency and environment
+Open `task-board` in VS Code (`cd $HOME\code101\angular\task-board` on Windows, `cd ~/code101/angular/task-board` on macOS and Linux, then `code .`). Stop servers of lesson 05 if they run (Ctrl+C). Replace `package.json` and `src/environments/environment.ts` with the content below.
+
 **File: `package.json`**
 ```json
 {
@@ -114,7 +121,11 @@ flowchart TD
 }
 ```
 
-The only change: `angular-oauth2-oidc` 22.0.2 (its major version follows Angular's). Run `npm install`.
+The only change: `angular-oauth2-oidc` 22.0.2 (its major version follows Angular's). Install it. Where: the VS Code terminal in `task-board`:
+```text
+npm install --no-audit --no-fund
+```
+Expected (typical): `added 1 package` or similar, no red `npm error` lines. Check: `npm ls angular-oauth2-oidc --depth=0` prints a line ending in `angular-oauth2-oidc@22.0.2`.
 
 **File: `src/environments/environment.ts`**
 ```ts
@@ -131,25 +142,50 @@ export const environment = {
 - `scopes` are the permissions the app asks for: `openid` (identity), `profile`, `email`, and the API scopes `tasks:read` and `tasks:write`.
 
 ### Step 2. Start Keycloak from the platform capstone
-The realm file, users and compose file already exist in `capstones/platform`. In a **third** terminal, change to its identity lesson folder, copy the example settings (local practice values only, never reuse them anywhere real) and start only Keycloak.
+The realm file, users and compose file already exist in `capstones/platform` of the repository. You start only Keycloak (not the database) in a **third** terminal.
 
-Windows (PowerShell), from the repository root:
-```powershell
-cd capstones\platform\source\phase-3-identity\03-keycloak-identity\code
-Copy-Item .env.example .env
-docker compose -p platform up -d --wait keycloak
-```
-macOS and Linux:
-```bash
-cd capstones/platform/source/phase-3-identity/03-keycloak-identity/code
-cp .env.example .env
-docker compose -p platform up -d --wait keycloak
-```
-The first start pulls the image and imports the realm; it can take a few minutes. When the command returns, check that the discovery document answers: open http://localhost:8180/realms/tasksteams/.well-known/openid-configuration in the browser; you should see JSON with `issuer`, `authorization_endpoint` and `token_endpoint`.
+1. **Check that Docker runs.** Any terminal: `docker info`. Expected: a block of text with `Server:` and no `error during connect` (Windows typical: `failed to connect to the docker API ... The system cannot find the file specified`). If it fails: start Docker Desktop, wait until its window says the engine is running, and run it again.
+2. **Go to the folder** (the repository root is the folder you downloaded or cloned; replace `<repo>` with its full path). Windows (PowerShell):
+   ```powershell
+   cd <repo>\capstones\platform\source\phase-3-identity\03-keycloak-identity\code
+   ```
+   macOS and Linux:
+   ```bash
+   cd <repo>/capstones/platform/source/phase-3-identity/03-keycloak-identity/code
+   ```
+   Check: `Get-ChildItem docker-compose.yml, .env.example` (Windows) or `ls docker-compose.yml .env.example` lists both files.
+3. **Copy the settings file.** Windows: `Copy-Item .env.example .env`. macOS and Linux: `cp .env.example .env`. The file `.env.example` contains (local practice values, the whole file):
+   ```text
+   # Disposable local practice only. Never reuse these values for a real system.
+   POSTGRES_DB=tasksteams
+   POSTGRES_USER=tasks_admin
+   POSTGRES_PASSWORD=tasks_admin_local_only
+   POSTGRES_PORT=5432
+   KEYCLOAK_ADMIN=kcadmin
+   KEYCLOAK_ADMIN_PASSWORD=kcadmin_local_only
+   KEYCLOAK_PORT=8180
+   TASKS_NETWORK=tasksteams-net
+   ```
+   | Key | Meaning | Change it? |
+   |-----|---------|------------|
+   | `POSTGRES_*` | Database name, user, password and port of the platform database | No. This lesson does not start the database, so these keys are read but unused |
+   | `KEYCLOAK_ADMIN`, `KEYCLOAK_ADMIN_PASSWORD` | The first administrator of the Keycloak console (http://localhost:8180/admin) | No (local only; the lesson never opens the console) |
+   | `KEYCLOAK_PORT` | The port on your computer (`127.0.0.1:8180`) that reaches Keycloak | Only if 8180 is taken; then also change `issuer` in `environment.ts` (Step 1) to the same port |
+   | `TASKS_NETWORK` | Name of the Docker network | No |
 
-The realm has three practice users (fake local passwords from the platform capstone): `alice` / `alice-local-fake` (role `admin`) and `bob` / `bob-local-fake` (role `member`). The password is typed on the Keycloak page only.
+   Never commit the `.env` file; it is git-ignored.
+4. **Start Keycloak.** Same folder:
+   ```text
+   docker compose -p platform up -d --wait keycloak
+   ```
+   The first start pulls the image `quay.io/keycloak/keycloak:26.8.2` and imports the realm; it can take a few minutes. Expected (typical): lines about `Pulling`, `Container platform-keycloak-1 Created`, `Started` and finally `Healthy`, then the prompt returns. If it fails with `port is already allocated` or `address already in use` for 8180: another program or an older `platform` project holds the port. Find the owner (Windows PowerShell `Get-NetTCPConnection -LocalPort 8180 | Select-Object OwningProcess`, macOS and Linux `lsof -i :8180`), stop it, or run `docker compose -p platform down` and start again.
+5. **Check the discovery document.** Open http://localhost:8180/realms/tasksteams/.well-known/openid-configuration in the browser. Expected: JSON that contains `"issuer":"http://localhost:8180/realms/tasksteams"`, `authorization_endpoint` and `token_endpoint`. Command line: `curl.exe -s http://localhost:8180/realms/tasksteams/.well-known/openid-configuration` (Windows) or `curl -s ...` (macOS, Linux).
+
+The realm has practice users with fake local passwords (from the platform capstone): `alice` / `alice-local-fake` (role `admin`) and `bob` / `bob-local-fake` (role `member`) are used here; a third user, `carol` (role `member`), exists too. The password is typed on the Keycloak page only. The realm lets an access token live 5 minutes and a Keycloak session idle for 30 minutes.
 
 ### Step 3. Configuration and storage
+Create the folder `src/app/auth` with the two files below (Explorer: right-click `src/app`, **New File**, type `auth/auth.config.ts`; repeat for `auth/split-storage.ts`). Save both.
+
 **File: `src/app/auth/auth.config.ts`**
 ```ts
 import { AuthConfig } from 'angular-oauth2-oidc';
@@ -230,6 +266,8 @@ The library stores tokens in an `OAuthStorage`; by default that is `sessionStora
 The price of memory-only tokens: a reload loses them. Step 4 handles that.
 
 ### Step 4. The AuthService
+Create `src/app/auth/auth.service.ts` and save it.
+
 **File: `src/app/auth/auth.service.ts`**
 ```ts
 import { computed, inject, Injectable, signal } from '@angular/core';
@@ -356,6 +394,8 @@ Read it in this order:
 - **`expired()`** and **`signOut()`** clear memory and the hint. `signOut` calls `logOut()` first, because the library needs the id token for `id_token_hint` before it clears its entries.
 
 ### Step 5. The interceptor and the guards
+Create `src/app/http/auth.interceptor.ts` (the folder `http` exists from lesson 04) and `src/app/auth/guards.ts`. Save both.
+
 **File: `src/app/http/auth.interceptor.ts`**
 ```ts
 import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
@@ -432,10 +472,12 @@ A **functional guard** is a function that runs inside an injection context (so `
 - `adminGuard` reads the `isAdmin` signal.
 
 ### Step 6. Wire it up
+Replace `src/app/app.config.ts`, `src/app/app.routes.ts`, `src/app/features/explorer/explorer.html`, `src/app/app.ts`, `src/app/app.html` and `src/app/app.css` with the content below, and create the new files `features/login/login.ts`, `features/callback/callback.ts`, `features/forbidden/forbidden.ts`, `features/home/home.ts` and `features/admin/admin.ts` (all under `src/app`). Save every file (**File, Save All**).
+
 **File: `src/app/app.config.ts`**
 ```ts
 import { ApplicationConfig, inject, provideAppInitializer, provideBrowserGlobalErrorListeners } from '@angular/core';
-import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/http';
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { provideRouter } from '@angular/router';
 import { OAuthStorage, provideOAuthClient } from 'angular-oauth2-oidc';
 
@@ -452,7 +494,7 @@ import { timingInterceptor } from './http/timing.interceptor';
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
-    provideHttpClient(withFetch(), withInterceptors([timingInterceptor, problemInterceptor, authInterceptor, retryAfterInterceptor])),
+    provideHttpClient(withInterceptors([timingInterceptor, problemInterceptor, authInterceptor, retryAfterInterceptor])),
     provideRouter(routes),
     provideOAuthClient(),
     { provide: OAuthStorage, useExisting: SplitStorage },
@@ -712,6 +754,8 @@ nav a.active {
 The shell reads the **signal** `auth.user()` to show links, not `signedIn()`: a signal tells Angular to redraw when it changes, a plain method does not. `ariaCurrentWhenActive="page"` sets `aria-current="page"` on the link of the current page for screen readers.
 
 ### Step 7. The mock learns who is calling
+Replace the content of `server/mock-api.mjs` with the file below (click it in the Explorer, Ctrl+A, paste, Ctrl+S).
+
 **File: `server/mock-api.mjs`**
 ```js
 // A tiny stand-in for the Tasks and Teams backend, for lessons 04 to 10 of the Angular 201 track.
@@ -1026,11 +1070,14 @@ server.listen(PORT, 'localhost', () => {
 Only three things changed compared with lesson 04: a second user `BOB` (role `member`), the function `currentUser(req)`, and `GET /v1/me` answering `currentUser(req)`. It reads `preferred_username` from the **payload** of the bearer token **without checking the signature**. That is acceptable for a classroom mock and is exactly what a real backend must not do: it validates signature (JWKS keys), issuer, audience and expiry first. With this change you can see the admin guard work for alice and refuse bob.
 
 ## Run it
-1. Keycloak is running (Step 2). Terminal 1: `npm run mock:auth` (it answers 401 for `/v1/*` without a bearer header). Terminal 2: `npm start`. Open http://localhost:4200/.
+1. **Keycloak** must be running (Step 2: `docker compose -p platform ps` in that folder shows `keycloak` as `running (healthy)`).
+2. **Mock API.** Terminal 1, folder `task-board`: `npm run mock:auth`. Expected: `Mock API on http://localhost:8000 (bearer header required)`. It answers 401 for `/v1/*` without a bearer header.
+3. **App.** Terminal 2 (folder `task-board`): `npm start`. Expected (typical): `Application bundle generation complete.` and `Local:   http://localhost:4200/`. Open http://localhost:4200/ (not `127.0.0.1`).
+4. Try the behaviour below. Stop the mock and the app with Ctrl+C in their terminals when you finish; Keycloak keeps running until "Clean up".
 
 **Predict:** you are signed in as alice on `/explorer` and press F5. Does the page ask for your password again? How many redirects happen, and which stored value makes that possible?
 
-Expected behaviour (derived by reading the code and the realm; not yet seen in a browser):
+Expected behaviour (times and token values vary):
 1. You open `/`: memory is empty and there is no hint, so `authGuard` redirects to `/login?returnUrl=%2F`. The page shows "Sign in" and a button.
 2. **Sign in with Keycloak**: the browser goes to `http://localhost:8180/realms/tasksteams/protocol/openid-connect/auth?...` with, among others, `response_type=code`, `client_id=tasks-web`, `code_challenge=...` and `code_challenge_method=S256`. Keycloak shows its own login form.
 3. Sign in as `alice` / `alice-local-fake`. The browser returns to `/auth/callback?code=...&state=...`, shows "Signing in" for a moment, and lands on **Home**: "Hello, Alice Admin.", roles `admin`, one team. The address bar shows `/` without `code` or `state`. The header shows Home, API explorer, Admin, "Alice Admin" and **Sign out**.
@@ -1065,7 +1112,7 @@ Where each value lives:
 **Misconception:** "if the user cannot see the Admin link, the admin data is safe." Hiding a link is not access control. The API must refuse non-admins itself, and the platform backends do (403).
 
 ## Try it
-Starter file: `exercise/starter/src/app/auth/role-guard.ts`.
+Starter file: `exercise/starter/src/app/auth/role-guard.ts`. Before you begin, copy that file from the downloaded pack to `src/app/auth/role-guard.ts` in `task-board` (a new file) and keep the three servers running.
 1. **Guided:** write `roleGuard(role)` (the TODOs): a guard factory that returns `true` when `AuthService.roles()` includes the role, otherwise a `UrlTree` for `/forbidden`. Predict what happens for bob if you use it as `roleGuard('admin')`.
 2. **Change:** in `app.routes.ts` replace `adminGuard` by `roleGuard('admin')` and delete `adminGuard` from `guards.ts` (and its import in the routes). Which lines change?
 3. **Stretch (optional):** make `forbidden` show which role is missing. Hint: a guard can pass data in the redirect with `queryParams`; the page reads it with `ActivatedRoute`. What must the page do with that text before it shows it?
@@ -1099,22 +1146,22 @@ Bob has the role `member`, so `roles().includes('admin')` is `false` and the gua
 | Symptom or error text | Cause | Fix |
 |---|---|---|
 | Keycloak page: typical text `Invalid parameter: redirect_uri` | The app runs on another origin (`127.0.0.1`, or a port other than 4200 or 5173) | Open `http://localhost:4200/` |
-| Login page shows a discovery or network error | Keycloak is not running or not ready yet | `docker compose -p platform ps` in the platform folder; wait for healthy; open the discovery URL |
+| Login page shows a discovery or network error | Keycloak is not running or not ready yet | In the Step 2 folder run `docker compose -p platform ps`; wait for `healthy`; open the discovery URL of Step 2 |
 | Typical message about an issuer mismatch | The `issuer` in `environment.ts` differs from the issuer in the discovery document | Use exactly `http://localhost:8180/realms/tasksteams` |
 | After sign-in the page returns to the login with "Your session ended" | The silent sign-in found no Keycloak session | Press the button and type the password again |
 | Every API call is 401 with the Explorer | The mock runs with `--require-auth` and the call carries no bearer header (not signed in, or a URL outside `apiBaseUrl`) | Sign in; check `environment.apiBaseUrl` |
 | The header never shows the user after sign-in | A template reads `auth.signedIn()` (a plain method) instead of the `auth.user()` signal | Read the signal in templates |
-| Docker error about port 8180 in use | Another Keycloak is running | Stop it, or stop the old `platform` project |
+| Docker error about port 8180 in use | Another Keycloak or program holds the port | Stop it, or `docker compose -p platform down` the old project, then repeat Step 2, item 4 |
 
 ## Best practice
 Use the authorization code flow with PKCE for browser apps, keep tokens out of storage and URLs, add the token only for your API's origin, renew once for all callers, and let the server be the real gatekeeper. Source: OAuth 2.0 for Browser-Based Applications (IETF) https://datatracker.ietf.org/doc/draft-ietf-oauth-browser-based-apps/ , RFC 7636 (PKCE) https://www.rfc-editor.org/info/rfc7636 and Angular route guards https://angular.dev/guide/routing/route-guards
 
 ## Clean up
-When you finish the Keycloak lessons, remove the temporary container. In the platform folder of Step 2:
+When you finish the Keycloak lessons, remove the temporary containers, network and volumes. Where: the folder of Step 2 (`.../03-keycloak-identity/code`):
 ```text
-docker compose -p platform down -v
+docker compose -p platform down -v --remove-orphans
 ```
-`-v` also removes the volumes. The `.env` file you copied is for you only: do not commit it.
+Expected (typical): `Container platform-keycloak-1 Removed` and `Network tasksteams-net Removed`. `-v` also removes the volumes. Check: `docker ps -a` lists no `platform` container. Then delete the `.env` you copied (Windows `Remove-Item .env`, macOS and Linux `rm .env`); it is for you only and must never be committed.
 
 ## Going further
 - `angular-oauth2-oidc` documentation: https://manfredsteyer.github.io/angular-oauth2-oidc/docs/

@@ -8,14 +8,13 @@ title: "Identity and authorization: Keycloak tokens, policies and team scoping"
 time: 120 min
 prerequisites: [capstone-backend-monolith-03, capstone-platform-03]
 versions: { dotnet_sdk: "11.0.100", jwtbearer: "11.0.0", keycloak: "26.8.2", owasp_api_top10: "2023" }
-verified: not yet run
+verified: 2026-12-07 on Windows 11
 source: capstones/backend-monolith/source/phase-4-identity/04-identity-and-authorization/
 assets: []
 ---
 
 # 04. Identity and authorization: Keycloak tokens, policies and team scoping
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -40,14 +39,24 @@ A building has three kinds of check. The front door asks "is your badge real, fr
 Expected state at the end: the conformance script prints `16 passed, 2 failed`. The two failures are the checks that need `GET /v1/audit-log`, which chapter 5 adds.
 
 ## Before you start
-- Chapter 03 done or its pack unzipped (`backend-monolith-phase-3-tasks.zip`). Docker running (Postgres and Keycloak from Compose); ports 5432, 8180, 8000 free; Python 3.10+; .NET SDK 11.0.100 or newer.
-- Time: about 120 minutes; break after Step 3 (tokens work), resume at Step 4.
-- Recommended reading, not required: [platform chapter 03, Identity with Keycloak](../../../platform/tutorials/phase-3-identity/03-keycloak-identity.md).
-- Source pack (optional): every new or changed file is shown in full; unchanged ones are listed in `verify.json`. The finished code, the exercise starter and the solution are in the course repository https://github.com/Uee03/Code101 under `capstones/backend-monolith/source/phase-4-identity/04-identity-and-authorization/` (choose **Code, Download ZIP**, or run `git clone https://github.com/Uee03/Code101.git`).
+- **Previous work:** chapter 03 finished, so `monolith` builds, `dotnet test` passes and the conformance script printed `14 passed, 4 failed`. If you skipped it, copy the finished chapter 03 project into `monolith` (PowerShell; replace `<repo>` with your clone of https://github.com/Uee03/Code101, for example `C:\code\Code101`; see the [README, section 2](../../README.md#2-get-the-code)):
+  ```powershell
+  New-Item -ItemType Directory -Force monolith | Out-Null
+  Copy-Item -Recurse -Force "<repo>\capstones\backend-monolith\source\phase-3-tasks\03-tasks-module\code\*" monolith\
+  ```
+  macOS and Linux: `mkdir -p monolith && cp -R "<repo>/capstones/backend-monolith/source/phase-3-tasks/03-tasks-module/code/." monolith/`. Then, in `monolith`, create `.env` (`Copy-Item .env.example .env`; macOS and Linux `cp .env.example .env`).
+- **Where you work:** the folder `monolith` (the realm file and the scripts are already in it from chapter 02). Shell: PowerShell on Windows; macOS and Linux use the same commands with `curl` instead of `curl.exe` and `python3` instead of `python`.
+- **Tools** ([README, section 1](../../README.md#1-what-to-install)): .NET SDK 11.0.x (`dotnet --version` starts with `11.0`), Docker Desktop with the engine running (`docker info` prints a `Server:` section), Python 3.10 or newer (`python --version`; macOS and Linux `python3 --version`).
+- **Ports:** 5432, 8180 and 8000 free apart from your own stack.
+- **Time:** about 120 minutes; break after Step 3 (tokens work), resume at Step 4.
+- **Source pack (optional):** every new or changed file is shown in full; unchanged ones are not repeated. The finished code, the exercise starter and the solution are in the repository under `capstones/backend-monolith/source/phase-4-identity/04-identity-and-authorization/`.
+- **Recommended reading, not required:** [platform chapter 03, Identity with Keycloak](../../../platform/tutorials/phase-3-identity/03-keycloak-identity.md).
 
 New terms (see the [glossary](../../GLOSSARY.md)): **bearer token**, **JWT**, **issuer**, **audience**, **JWKS**, **scope**, **realm role**, **fixed-window rate limit**, **CORS**, **provisioning**.
 
 ## Steps
+In `monolith`, create the one new folder of this chapter. Windows PowerShell: `New-Item -ItemType Directory -Force src/Host/Middleware | Out-Null`; macOS and Linux: `mkdir -p src/Host/Middleware`. Expected: no output.
+
 ### Step 1. Token validation
 **File: `src/Identity/Security/JwtSetup.cs`**
 ```csharp
@@ -561,27 +570,32 @@ public sealed class AuthorizationRulesTests
 No other file changes. The Keycloak realm and the scripts were copied in chapter 2.
 
 ## Run it
-```powershell
-docker compose -p monolith up -d --wait
-dotnet test
-dotnet run --project src/Host
-```
-Second terminal:
-```powershell
-curl.exe -s http://127.0.0.1:8000/health
-curl.exe -s -i http://127.0.0.1:8000/v1/me
-python scripts/call.py --token abc.def.ghi GET /v1/teams
-python scripts/call.py --as alice GET /v1/me
-python scripts/call.py --as bob GET /v1/teams
-python scripts/call.py --as bob POST /v1/teams name=Nope
-python scripts/call.py --as bob GET /v1/teams/7ea00000-0000-4000-8000-0000000000aa
-python scripts/conformance.py
-```
+Folder: `monolith`. Shell: PowerShell on Windows (macOS and Linux: `curl` instead of `curl.exe`, `python3` instead of `python`).
+
+1. Start Postgres and Keycloak (if they are not up), run the tests and start the Host. The Host keeps running and uses this terminal; leave it open:
+   ```powershell
+   docker compose -p monolith up -d --wait
+   dotnet test
+   dotnet run --project src/Host
+   ```
+2. Open a **second** terminal, `cd` into `monolith`, and run the calls one after the other. `--as` asks Keycloak for a token for that user first (the scripts use the realm's fake local passwords):
+   ```powershell
+   curl.exe -s http://127.0.0.1:8000/health
+   curl.exe -s -i http://127.0.0.1:8000/v1/me
+   python scripts/call.py --token abc.def.ghi GET /v1/teams
+   python scripts/call.py --as alice GET /v1/me
+   python scripts/call.py --as bob GET /v1/teams
+   python scripts/call.py --as bob POST /v1/teams name=Nope
+   python scripts/call.py --as bob GET /v1/teams/7ea00000-0000-4000-8000-0000000000aa
+   python scripts/conformance.py
+   ```
+3. Stop the Host with Ctrl+C. Keep the containers for chapter 5, or remove everything (this deletes the data): `docker compose -p monolith down -v --remove-orphans`.
+
 **Predict before you run.** (1) Which status and headers does the anonymous call show? (2) What does the fake token answer, and what does the log say? (3) Which teams does bob see? (4) What does bob's `POST /v1/teams` answer and which file wrote the sentence? (5) What does the script print at the end?
 
-Expected output, not yet run: (1) `HTTP/1.1 401 Unauthorized`, `RateLimit-Limit: 30` (anonymous callers get 30 per window), `X-Content-Type-Options: nosniff`, `Cache-Control: no-store`, `WWW-Authenticate: Bearer realm="tasksteams"`. (2) `HTTP 401 Unauthorized`, `WWW-Authenticate: Bearer realm="tasksteams", error="invalid_token"`, detail `The access token is invalid or has expired.`; the Host log shows a warning `Access token rejected: SecurityTokenMalformedException` or a similar exception type, never the token. (3) Alice's `/v1/me` shows `"roles":["admin"]` and the team Platform Team with role `lead`; bob sees "Mobile Team" and "Platform Team" (he is a member of both). (4) `HTTP 403 Forbidden` and the detail `The 'admin' role is required.`, written by `TokenRequirementHandler` (chapter 2) and delivered by `ProblemAuthorizationHandler`. The unknown team gives `HTTP 404 Not Found`. (5) The last line is `16 passed, 2 failed`; the failures are `403 for member on admin route` and `audit log`, both `got 404` because `/v1/audit-log` does not exist yet.
+Expected output (typical): (1) `HTTP/1.1 401 Unauthorized`, `RateLimit-Limit: 30` (anonymous callers get 30 per window), `X-Content-Type-Options: nosniff`, `Cache-Control: no-store`, `WWW-Authenticate: Bearer realm="tasksteams"`. (2) `HTTP 401 Unauthorized`, `WWW-Authenticate: Bearer realm="tasksteams", error="invalid_token"`, detail `The access token is invalid or has expired.`; the Host log shows a warning `Access token rejected: SecurityTokenMalformedException` or a similar exception type, never the token. (3) Alice's `/v1/me` (fourth call) shows `"roles":["admin"]` and the team Platform Team with role `lead`; bob's `/v1/teams` (fifth call) lists "Mobile Team" and "Platform Team" (he is a member of both). (4) `HTTP 403 Forbidden` and the detail `The 'admin' role is required.`, written by `TokenRequirementHandler` (chapter 2) and delivered by `ProblemAuthorizationHandler`. The unknown team gives `HTTP 404 Not Found`. (5) The last line is `16 passed, 2 failed`; the failures are `403 for member on admin route` and `audit log`, both `got 404` because `/v1/audit-log` does not exist yet.
 
-Expected output (typical; not yet run), the tail of `dotnet build` and `dotnet test`, the health call, alice's `/v1/me` and the conformance lines of this chapter (the other lines pass as in chapter 03):
+Expected output (typical), the tail of `dotnet build` and `dotnet test`, the health call, alice's `/v1/me` and the conformance lines of this chapter (the other lines pass as in chapter 03):
 ```text
     0 Error(s)
 Passed!  - Failed: 0, Passed: <total>, Skipped: 0, Total: <total>
@@ -607,8 +621,8 @@ FAIL  audit log: expected HTTP 200, got 404
 ## Try it
 Starter in `exercise/starter`, solution in `exercise/solution`.
 
-1. **Guided.** Copy `exercise/starter/src/Host/Middleware/SecurityHeadersMiddleware.cs` over yours and fill the `TODO`: send `Permissions-Policy: geolocation=(), camera=(), microphone=()`. Run the Host and check with `curl.exe -s -i http://127.0.0.1:8000/health`.
-2. **Change.** Set `RateLimit__AnonymousLimit=3` (environment variable) and call `/v1/me` four times without a token. What do you get on the fourth call, which headers come with it, and is `/health` affected?
+1. **Guided.** Copy `exercise/starter/src/Host/Middleware/SecurityHeadersMiddleware.cs` over yours and fill the `TODO`: send `Permissions-Policy: geolocation=(), camera=(), microphone=()`. Stop the Host (Ctrl+C), start it again with `dotnet run --project src/Host`, and in the second terminal run `curl.exe -s -i http://127.0.0.1:8000/health`. Expected: the response headers include `Permissions-Policy: geolocation=(), camera=(), microphone=()`.
+2. **Change.** Stop the Host. Set the limit for this terminal only, then start the Host. Windows PowerShell: `$env:RateLimit__AnonymousLimit = "3"` and then `dotnet run --project src/Host`. macOS and Linux: `RateLimit__AnonymousLimit=3 dotnet run --project src/Host`. In the second terminal call `curl.exe -s -i http://127.0.0.1:8000/v1/me` four times without a token. What do you get on the fourth call, which headers come with it, and is `/health` affected? When you are done, stop the Host and (PowerShell) run `Remove-Item Env:RateLimit__AnonymousLimit` so the limit returns to 30.
 3. **Stretch (no single answer).** Two instances of the Host run behind a load balancer. Describe what breaks in `RateLimitMiddleware` and compare three fixes: a shared store (Redis), the proxy's limiter, or sticky sessions. Which numbers would you measure before choosing?
 
 <details><summary>Solution</summary>
@@ -641,7 +655,7 @@ public sealed class SecurityHeadersMiddleware(RequestDelegate next)
     }
 }
 ```
-For rung 2 the fourth anonymous call answers `429 Too Many Requests` with a problem body, `RateLimit-Limit: 3`, `RateLimit-Remaining: 0` and a `Retry-After` header; `/health` is exempt and still answers 200. For the stretch: with two instances a client may send up to twice the limit; a shared store gives exact counts at the cost of a network hop and a new failure mode (what happens when Redis is down: fail open or closed?).
+For step 2 of "Try it" the fourth anonymous call answers `429 Too Many Requests` with a problem body, `RateLimit-Limit: 3`, `RateLimit-Remaining: 0` and a `Retry-After` header; `/health` is exempt and still answers 200. For the stretch: with two instances a client may send up to twice the limit; a shared store gives exact counts at the cost of a network hop and a new failure mode (what happens when Redis is down: fail open or closed?).
 
 </details>
 
@@ -667,8 +681,8 @@ Validate every claim you rely on, trust only the configured issuer, and put iden
 
 ## Going further
 - Platform TDD section 7 draws the same validation as a sequence diagram; compare with the steps of `JwtSetup`.
-- If your organisation uses Authentik instead of Keycloak, the [platform-authentik](../../../platform-authentik/README.md) capstone switches this Host by configuration only (issuer and metadata address), which is a payoff of keeping claim reading in one module.
-- [Architecture 301 security architecture](../../../../tutorials/architecture/301-super-hero-to-legendary/phase-2-resilience-and-operations/06-security-architecture.md).
+- If your organisation uses Authentik instead of Keycloak, the [Authentik guide](../../../../tutorials/authentik/GUIDE.md) shows how to switch this Host by configuration only (issuer and metadata address), which is a payoff of keeping claim reading in one module.
+- [Design 301 security architecture](../../../../tutorials/design/301-super-hero-to-legendary/phase-5-resilience-and-operations/16-security-architecture.md).
 
 ## Summary
 - You validated Keycloak tokens with the platform's exact rules and wrote 401 and 403 as problem documents.

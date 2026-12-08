@@ -6,7 +6,7 @@ Plan for authors. Progress is in [_STATE.md](_STATE.md); the full design is in [
 A built capstone that implements the Tasks and Teams platform contract (27 operations, Keycloak realm `tasksteams`, conformance script with 18 checks) as **a YARP gateway and three ASP.NET Core 11 services with a database each, a message broker, a transactional outbox, a saga, resilience and observability**, and that is the honest "after" of [backend-monolith](../backend-monolith/README.md): same language, same contract, same domain.
 
 ## Audience and level
-Level 301 (Super Hero to Legendary). Learner has finished, or can skim, [backend-dotnet](../backend-dotnet/README.md), [backend-monolith](../backend-monolith/README.md) and the C# and architecture 301 lessons on outbox, sagas, resilience and observability. About 14 hours.
+Level 301 (Super Hero to Legendary). Learner has finished, or can skim, [backend-dotnet](../backend-dotnet/README.md), [backend-monolith](../backend-monolith/README.md) and the C# and design 301 lessons on outbox, sagas, resilience and observability. About 14 hours.
 
 ## Fixed decisions (see the 16 ADRs in the TDD)
 - Three services cut by data ownership: `teams-service` (users, teams, members, saga), `tasks-service` (projects, tasks, comments; local copy of team facts plus one read-through), `notifications-service`. A YARP gateway is the only public entry (port 8000).
@@ -43,4 +43,4 @@ Level 301 (Super Hero to Legendary). Learner has finished, or can skim, [backend
 1. The first-run checklist in `_STATE.md` is complete and every fix is recorded.
 2. `python scripts/verify_labs.py backend-microservices` passes.
 3. `python scripts/conformance.py` reports `18 passed, 0 failed` for chapters 4 to 7.
-4. Lessons are marked `verified` only then; packs are built with `python scripts/build_packs.py backend-microservices`.
+4. Lessons are marked `verified` only then; packs are built with `python scripts/build_packs.py backend-microservices` (one zip, `packs/backend-microservices.zip`).

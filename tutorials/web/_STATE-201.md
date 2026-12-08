@@ -20,15 +20,7 @@ Policy: the repository owner instructed "Dont run smoke tests. Just create the l
 | 12 Testing and the task board project | 4 | written (not run) | Static check clean; 21 tests counted by reading (6 + 3 + 7 + 5), 25 with the exercise solution |
 
 ## Packaging
-Ran `python scripts/build_packs.py web-201` (the allowed exception). Result:
-```text
-built web-201-phase-1-modern-css.zip (19 files)
-built web-201-phase-2-typescript-in-depth.zip (40 files)
-built web-201-phase-3-app-patterns.zip (46 files)
-built web-201-phase-4-quality-and-ship.zip (56 files)
-built web-201-all.zip (4 phases)
-```
-Archive integrity was read with Python's `zipfile` (all pass; the all-archive is about 117 KB). Art copied: lesson 01 sun and moon, lesson 07 alert-triangle, lesson 12 plus, each with `LICENSE-ICONS-CC0.txt`. All 62 external URLs in the lessons returned HTTP 200 (read-only check).
+`python scripts/build_packs.py web` now builds the one project zip `packs/web.zip` (the 201 packs are `web/201-hero-to-super-hero/phase-1-modern-css`, `phase-2-typescript-in-depth`, `phase-3-app-patterns` and `phase-4-quality-and-ship` inside it); the earlier per-phase and `-all` zips were removed on 2026-12-08. Art copied: lesson 01 sun and moon, lesson 07 alert-triangle, lesson 12 plus, each with `LICENSE-ICONS-CC0.txt`. All 62 external URLs in the lessons returned HTTP 200 (read-only check).
 
 ## Decisions
 - **Versions** are the npm registry latest on 2026-11-23, pinned exactly: TypeScript 7.0.2, Vite 8.3.8, Vitest 5.1.1, jsdom 31.0.1, @types/node 26.6.6. Manifests say `node >=22.12.0`; Docker uses `node:26.13.1-alpine` and `nginxinc/nginx-unprivileged:1.30-alpine` (tags confirmed to exist).

@@ -21,42 +21,59 @@ How to read the labels: a sentence is a **fact** when it names the official page
 | [02 HTTPS and reverse proxy](guide/02-https-and-proxy.md) | Why HTTPS, Caddy (full), nginx and Traefik from the docs, forwarded headers, the `AUTHENTIK_` settings involved |
 | [03 Blueprints](guide/03-blueprints.md) | Configuration as code, a complete blueprint (group, role mapping, public PKCE client, application, service client) |
 | [04 Connect your project](guide/04-connect-your-project.md) | The generic recipe, `aud`, groups and roles, the PKCE exchange |
-| [04a Clients](guide/04a-clients-spa-mobile-desktop.md) | Angular, React, mobile (AppAuth Kotlin, flutter_appauth), desktop (loopback and PKCE) |
+| [04a Clients](guide/04a-clients-spa-mobile-desktop.md) | Angular, React, mobile (flutter_appauth), desktop (loopback and PKCE) |
 | [04b APIs and server apps](guide/04b-apis-and-server-apps.md) | FastAPI, ASP.NET Core, Go, Rust, Node and Express, server-rendered apps |
 | [05 Beyond OIDC](guide/05-beyond-oidc.md) | SAML, LDAP, proxy and forward auth, SCIM, MFA, social login, self-service, e-mail, branding |
 | [06 Operate and harden](guide/06-operate-and-harden.md) | Admin accounts, policies, lifetimes, rotation, audit, monitoring, sizing, production checklist |
 | [07 Troubleshooting](guide/07-troubleshooting.md) | Symptom table: redirect URI, issuer, audience, CORS, clock, groups, `invalid_client`, proxy headers, worker, e-mail, lock-out |
 
-## I just want it running (10 lines)
+## I just want it running
 
-For a throwaway instance on your own computer. Docker must be running (Docker Desktop on Windows or macOS, Docker Engine on Linux). Stop the lesson's lab first (from the lesson's folder: `docker compose -p code101-authentik down -v`) or both want port 9000. Windows PowerShell:
+A throwaway instance on your own computer, in eight steps. Windows PowerShell and macOS/Linux commands are given side by side; run them one block at a time.
 
-```powershell
-New-Item -ItemType Directory -Force "$HOME\authentik-guide" | Out-Null; Set-Location "$HOME\authentik-guide"
-curl.exe -fsSL https://docs.goauthentik.io/compose.yml -o compose.yml
-function New-HexSecret([int]$Bytes) { $b = New-Object byte[] $Bytes; $g = [Security.Cryptography.RandomNumberGenerator]::Create(); $g.GetBytes($b); $g.Dispose(); ($b | ForEach-Object { $_.ToString("x2") }) -join "" }
-Add-Content -Path .env -Value "PG_PASS=$(New-HexSecret 36)" -Encoding ascii
-Add-Content -Path .env -Value "AUTHENTIK_SECRET_KEY=$(New-HexSecret 60)" -Encoding ascii
-Add-Content -Path .env -Value "AUTHENTIK_TAG=2026.8.7", "COMPOSE_PORT_HTTP=127.0.0.1:9000", "COMPOSE_PORT_HTTPS=127.0.0.1:9443" -Encoding ascii
-docker compose pull
-docker compose up -d
-Start-Process "http://localhost:9000/if/flow/initial-setup/"
-```
+1. **Start Docker and check it.** Windows and macOS: open Docker Desktop and wait until it says the engine is running. In a terminal run `docker info`. Expected: a long listing that contains a `Server:` section. If it prints `Cannot connect to the Docker daemon` (typical), Docker is not running. Install Docker first: [What you need](#3-what-you-need).
+2. **Free port 9000.** If you did the lesson's lab, stop it from the lesson's folder: `docker compose -p code101-authentik down -v` (both want port 9000).
+3. **Make a folder and download the Compose file.** The file of the 2026.8 documentation site matches the pinned version; the default `compose.yml` of the main site names a newer release (2026.11.0 on 2026-12-08), which the pin in step 4 would override anyway.
 
-macOS and Linux:
+   Windows PowerShell:
+   ```powershell
+   New-Item -ItemType Directory -Force "$HOME\authentik-guide" | Out-Null; Set-Location "$HOME\authentik-guide"
+   curl.exe -fsSL https://version-2026-8.goauthentik.io/compose.yml -o compose.yml
+   ```
+   macOS and Linux:
+   ```bash
+   mkdir -p ~/authentik-guide && cd ~/authentik-guide
+   curl -fsSL https://version-2026-8.goauthentik.io/compose.yml -o compose.yml
+   ```
+   Expected: no output. Check: the first line of `compose.yml` is `services:` (Windows `Get-Content compose.yml -TotalCount 1`, macOS and Linux `head -n 1 compose.yml`).
+4. **Create `.env`** (two generated secrets, the pinned version, loopback-only ports). Run this block once; a second run adds duplicate keys (then delete `.env` and repeat).
 
-```bash
-mkdir -p ~/authentik-guide && cd ~/authentik-guide
-curl -fsSL https://docs.goauthentik.io/compose.yml -o compose.yml
-echo "PG_PASS=$(openssl rand -base64 36 | tr -d '\n')" >> .env
-echo "AUTHENTIK_SECRET_KEY=$(openssl rand -base64 60 | tr -d '\n')" >> .env
-printf '%s\n' "AUTHENTIK_TAG=2026.8.7" "COMPOSE_PORT_HTTP=127.0.0.1:9000" "COMPOSE_PORT_HTTPS=127.0.0.1:9443" >> .env
-chmod 600 .env
-docker compose pull && docker compose up -d
-# then open http://localhost:9000/if/flow/initial-setup/ in your browser
-```
+   Windows PowerShell:
+   ```powershell
+   function New-HexSecret([int]$Bytes) { $b = New-Object byte[] $Bytes; $g = [Security.Cryptography.RandomNumberGenerator]::Create(); $g.GetBytes($b); $g.Dispose(); ($b | ForEach-Object { $_.ToString("x2") }) -join "" }
+   Add-Content -Path .env -Value "PG_PASS=$(New-HexSecret 36)" -Encoding ascii
+   Add-Content -Path .env -Value "AUTHENTIK_SECRET_KEY=$(New-HexSecret 60)" -Encoding ascii
+   Add-Content -Path .env -Value "AUTHENTIK_TAG=2026.8.7", "COMPOSE_PORT_HTTP=127.0.0.1:9000", "COMPOSE_PORT_HTTPS=127.0.0.1:9443" -Encoding ascii
+   ```
+   macOS and Linux:
+   ```bash
+   echo "PG_PASS=$(openssl rand -base64 36 | tr -d '\n')" >> .env
+   echo "AUTHENTIK_SECRET_KEY=$(openssl rand -base64 60 | tr -d '\n')" >> .env
+   printf '%s\n' "AUTHENTIK_TAG=2026.8.7" "COMPOSE_PORT_HTTP=127.0.0.1:9000" "COMPOSE_PORT_HTTPS=127.0.0.1:9443" >> .env
+   chmod 600 .env
+   ```
+   Expected: no output. Check without printing the secrets: Windows `Select-String -Path .env -Pattern '^[A-Z_]+=' | ForEach-Object { $_.Line.Split('=')[0] }`, macOS and Linux `cut -d= -f1 .env`. You see the five key names `PG_PASS`, `AUTHENTIK_SECRET_KEY`, `AUTHENTIK_TAG`, `COMPOSE_PORT_HTTP`, `COMPOSE_PORT_HTTPS`.
+5. **Download the images and start the three containers** (several hundred megabytes; the first start can take several minutes):
+   ```text
+   docker compose pull
+   docker compose up -d
+   ```
+   Expected at the end: lines such as `Container authentik-guide-postgresql-1  Healthy`, `Container authentik-guide-server-1  Started`, `Container authentik-guide-worker-1  Started` (typical; spacing differs).
+6. **Wait until it is ready.** Run until it prints `200` (repeat after a minute if you get a connection error): Windows `(Invoke-WebRequest -UseBasicParsing http://localhost:9000/-/health/ready/).StatusCode`, macOS and Linux `curl -s -o /dev/null -w "%{http_code}\n" http://localhost:9000/-/health/ready/`.
+7. **First sign-in.** Open `http://localhost:9000/if/flow/initial-setup/` in your browser (Windows `Start-Process "http://localhost:9000/if/flow/initial-setup/"`). **The final slash matters**: without it you get `Not Found`. Type an e-mail address and a strong password for the administrator `akadmin`, submit, then click **Admin interface** at the top right. Expected: the address becomes `http://localhost:9000/if/admin/`.
+8. **Remove everything when you are done** (in the same folder; `-v` deletes the database): `docker compose down -v --remove-orphans`. Then delete the folder `authentik-guide`.
 
-What this does, in one breath: it downloads the official Compose file, writes two generated secrets and a pinned version into `.env`, publishes the web port only on your own computer (`127.0.0.1:` in front of the port number: this relies on the Compose syntax `${COMPOSE_PORT_HTTP:-9000}:9000` and was derived by reading the file, not run), starts three containers and opens the first-run page where you choose the password of the administrator `akadmin`. The final slash of that address matters (the docs warn of a `Not Found` without it). First start downloads the images and prepares the database; it can take several minutes. Details and explanations: [01 Install](guide/01-install.md). To remove everything: `docker compose down -v --remove-orphans` in the same folder (deletes the database).
+What the commands do, in one breath: they download the Compose file, write two generated secrets and a pinned version into `.env`, publish the web port only on your own computer (`127.0.0.1:` in front of the port number: this relies on the Compose syntax `${COMPOSE_PORT_HTTP:-9000}:9000`), start three containers and open the first-run page. Details and explanations: [01 Install](guide/01-install.md). Next: add your application in the admin interface ([04, section 1a](guide/04-connect-your-project.md)).
 
 ## 1. What Authentik is
 
@@ -64,27 +81,12 @@ Authentik is an open-source **identity provider (IdP)**: a program that signs pe
 
 Its parts (official architecture page): a **server** (the core, which answers browsers and apps, plus an **embedded outpost**), a **worker** (background tasks such as e-mail, notifications, blueprints and synchronisation) and **PostgreSQL** (all configuration and data except uploaded files). Optional **outposts** serve the proxy, LDAP, RADIUS and RAC providers. The current Compose file has no Redis service.
 
-```mermaid
-flowchart LR
-    USER["Users in a browser"] -->|"HTTPS"| RP["Reverse proxy: Caddy, nginx or Traefik"]
-    RP -->|"HTTP 9000"| SRV["authentik server: core and embedded outpost"]
-    subgraph AK["authentik deployment"]
-        SRV --> DB[("PostgreSQL: users, flows, settings, sessions")]
-        WRK["authentik worker: e-mail, blueprints, sync, notifications"] --> DB
-        SRV --- DATA["/data: icons, uploads, reports"]
-    end
-    WRK -->|"SMTP"| MAIL["Mail server"]
-    OUT["Outposts: proxy, LDAP, RADIUS (optional)"] -->|"API and websocket"| SRV
-    SPA["Your web client (SPA)"] -->|"authorization code with PKCE"| RP
-    MOB["Your mobile or desktop app"] -->|"authorization code with PKCE"| RP
-    SPA -->|"bearer token"| API["Your API"]
-    MOB -->|"bearer token"| API
-    API -->|"JWKS: public signing keys"| RP
-    LEG["App without OIDC support"] -->|"forward auth"| OUT
-    DIR["LDAP-only clients"] -->|"LDAP"| OUT
-```
-
-Text description: users reach Authentik through a reverse proxy that terminates HTTPS and forwards plain HTTP to the server on port 9000. The server and the worker both use PostgreSQL; the server also writes uploads to `/data`. The worker sends mail over SMTP. Outposts connect to the server over its API and a websocket and serve apps without OIDC support (forward auth) and LDAP clients. Your own clients run the authorization-code flow with PKCE against Authentik and then call your API with a bearer token; the API downloads the public signing keys (JWKS) from Authentik once and verifies every token itself.
+**Diagram 1: the Authentik architecture.** Open [diagrams/guide-01-architecture.drawio](diagrams/guide-01-architecture.drawio) (VS Code extension "Draw.io Integration", id `hediet.vscode-drawio`, or drag the file onto https://app.diagrams.net). How to read it:
+- Users reach Authentik through a **reverse proxy** (Caddy, nginx or Traefik) that terminates HTTPS and forwards plain HTTP to the **authentik server** on port 9000. The server holds the core and an embedded outpost.
+- The server and the **worker** (e-mail, blueprints, synchronisation, notifications) both use **PostgreSQL**; the server also writes uploads to `/data`. The worker sends mail over SMTP.
+- **Outposts** (optional) connect to the server over its API and a websocket; they serve apps without OIDC support (forward auth) and LDAP clients.
+- Your own web, mobile and desktop clients run the authorization-code flow with PKCE against Authentik, then call your API with a bearer token. The API fetches the public signing keys (JWKS) from Authentik once (dashed arrow) and verifies every token itself.
+- Colours: blue authentik processes, green storage, yellow proxies, dashed boxes outside systems and your own apps.
 
 ## 2. Authentik or Keycloak?
 
@@ -106,10 +108,17 @@ Both are identity providers and both speak OpenID Connect, so a well-written cli
 
 ## 3. What you need
 
-- **Hardware (official):** a host with at least 2 CPU cores and 2 GB of RAM for the Docker Compose installation, described there as "for test setups and small-scale production setups". For larger setups the docs point to Kubernetes. I found no further sizing numbers in the official pages; measure with `docker stats`.
-- **Software (official):** Docker Compose v2, or Podman; PostgreSQL 14 to 18 is supported (the Compose file uses `postgres:16-alpine`).
-- **Ports:** 9000 (HTTP) and 9443 (HTTPS) inside the container; the Compose file publishes both unless you change them. Metrics use 9300 (internal).
-- **A browser** for the admin interface and a terminal. Windows needs PowerShell 5.1 or newer; the commands in this guide say when macOS and Linux differ.
+| Tool | Version | Why | Install | Check and expected output |
+|---|---|---|---|---|
+| Docker Desktop (Windows, macOS) or Docker Engine with the Compose plugin (Linux), Compose **v2 or newer** (or Podman, see [01, B](guide/01-install.md)) | Docker 29.9.3 and Compose v5.7.0 were used by the repository; any Compose v2+ works | Runs server, worker and PostgreSQL | Windows `winget install -e --id Docker.DockerDesktop`; macOS `brew install --cask docker-desktop`; Linux https://docs.docker.com/engine/install/ . Download: https://www.docker.com/products/docker-desktop/ | `docker --version` prints `Docker version ...`; `docker compose version` prints `Docker Compose version v2...` or newer; `docker info` shows a `Server:` section |
+| `curl` | any | Downloads the Compose file, checks readiness | Windows 10 and 11 include `curl.exe`; macOS includes `curl`; Linux `sudo apt install curl` | `curl --version` (Windows `curl.exe --version`) |
+| `openssl` (macOS, Linux) | any | Generates the two secrets (Windows uses .NET) | macOS includes it; Linux `sudo apt install openssl` | `openssl version` |
+| A browser and a terminal | any current browser; Windows PowerShell 5.1 or newer | The admin interface; the commands | already installed | |
+
+Hardware, software and network, from the official pages:
+- **Hardware:** a host with at least 2 CPU cores and 2 GB of RAM for the Docker Compose installation, described there as "for test setups and small-scale production setups". For larger setups the docs point to Kubernetes. I found no further sizing numbers in the official pages; measure with `docker stats`.
+- **Software:** PostgreSQL 14 to 18 is supported (the Compose file uses `postgres:16-alpine`).
+- **Ports:** 9000 (HTTP) and 9443 (HTTPS) inside the container; the Compose file publishes both unless you change them (the quick start binds them to `127.0.0.1`). Check that 9000 is free: Windows `Get-NetTCPConnection -LocalPort 9000 -State Listen -ErrorAction SilentlyContinue` prints nothing; macOS and Linux `lsof -i :9000` prints nothing. To use another host port set `COMPOSE_PORT_HTTP` in `.env`. Metrics use 9300 (internal).
 - **For production:** a DNS name, a TLS certificate (or a proxy that obtains one), an SMTP server if you want e-mail, and a place for backups.
 - **UTC:** all internal operations use UTC. The docs warn: do not mount `/etc/timezone` or `/etc/localtime` into the containers.
 
@@ -143,16 +152,15 @@ For local practice use `http://localhost:9000` and always the same spelling: `lo
 ## Practise it
 
 1. **The guided lesson** (about 150 minutes): [01. Authentik: zero to hero](101-zero-to-hero/phase-1-identity-with-authentik/01-authentik-zero-to-hero.md): groups, scope mappings, a public PKCE provider and a check script for the Tasks and Teams capstones.
-2. **The Authentik capstone** (written in parallel by another author; it may not exist yet): [capstones/platform-authentik/README.md](../../capstones/platform-authentik/README.md).
+2. **The Keycloak equivalents:** [capstones/platform/tutorials/phase-3-identity](../../capstones/platform/tutorials/phase-3-identity/03-keycloak-identity.md) and the [OAuth 2, OIDC and PKCE cheat sheet](../../docs/cheatsheets/oauth2-oidc-pkce.md).
 3. **The learning path:** [docs/paths/identity.md](../../docs/paths/identity.md).
-4. **The Keycloak equivalents:** [capstones/platform/tutorials/phase-3-identity](../../capstones/platform/tutorials/phase-3-identity/03-keycloak-identity.md) and the [OAuth 2, OIDC and PKCE cheat sheet](../../docs/cheatsheets/oauth2-oidc-pkce.md).
-5. **Setup and problems with your machine:** [docs/SETUP.md](../../docs/SETUP.md) and [docs/TROUBLESHOOTING.md](../../docs/TROUBLESHOOTING.md).
+4. **Setup and problems with your machine:** [docs/SETUP.md](../../docs/SETUP.md) and [docs/TROUBLESHOOTING.md](../../docs/TROUBLESHOOTING.md).
 
 ## Version and sources
 
-Version: **authentik 2026.8.7** (the `AUTHENTIK_TAG` default of https://docs.goauthentik.io/compose.yml; the Helm chart `charts/authentik` at its tag `authentik-2026.8.7`), PostgreSQL `16-alpine` as in the official file. Read on **2026-12-01**. Newer releases exist later; labels in the admin interface can differ a little between versions. Where a documentation page disagrees with another, this guide says so.
+Version: **authentik 2026.8.7** (the `AUTHENTIK_TAG` default of https://version-2026-8.goauthentik.io/compose.yml, the file of the 2026.8 documentation; the main-site file https://docs.goauthentik.io/compose.yml names 2026.11.0 since the 2026.11 release; the Helm chart `charts/authentik` at its tag `authentik-2026.8.7`), PostgreSQL `16-alpine` as in the official file. Read on **2026-12-01**, UI labels re-checked in the 2026.8.7 source on 2026-12-08. Newer releases exist; labels in the admin interface can differ a little between versions. Where a documentation page disagrees with another, this guide says so.
 
-**Pinned source URLs (tag `version/2026.8.7`, checked 2026-12-01).** Behaviour that this guide states "from the source" was read in these files; replace `<path>` in `https://raw.githubusercontent.com/goauthentik/authentik/version/2026.8.7/<path>` (or browse https://github.com/goauthentik/authentik/tree/version/2026.8.7): the release https://github.com/goauthentik/authentik/releases/tag/version/2026.8.7; `blueprints/schema.json` (title "authentik 2026.8.7 Blueprint schema") and `authentik/blueprints/v1/common.py` (the tags); `authentik/providers/oauth2/` with `id_token.py` (claims and `sub`/`aud`/`azp`), `models.py` (issuer and `sub` modes), `views/provider.py` (discovery), `views/token.py`, `token/client_credentials.py`, `token/base.py` (grants), `views/authorize.py` and `token/authorization_code.py` (PKCE), `utils.py`, `views/userinfo.py`, `views/jwks.py` (CORS and keys), `views/end_session.py`, `views/token_revoke.py` (logout and revocation); `authentik/lib/default.yml` (defaults); the documentation sources under `website/docs/` of the same tag (for example `website/docs/install-config/configuration/configuration.mdx`, `website/docs/sys-mgmt/ops/monitoring.mdx`, `website/docs/sys-mgmt/certificates.mdx`, `website/docs/customize/blueprints/v1/tags.mdx`); the Helm chart https://github.com/goauthentik/helm/tree/authentik-2026.8.7/charts/authentik (`values.yaml`, `templates/_helpers.tpl`); Caddy https://caddyserver.com/docs/caddyfile/directives/reverse_proxy; `angular-oauth2-oidc` `projects/lib/src/oauth-service.ts`.
+Behaviour that this guide states "from the source" was read in the authentik repository at the tag `version/2026.8.7` (https://github.com/goauthentik/authentik/tree/version/2026.8.7): `authentik/providers/oauth2/` (`id_token.py`, `models.py`, `views/`, `token/`, `utils.py`), `authentik/lib/default.yml`, `blueprints/` and `website/docs/` of the same tag, plus the Helm chart https://github.com/goauthentik/helm/tree/authentik-2026.8.7/charts/authentik and the library sources named on the pages that use them. Each page says which behaviour is documented and which is read from the source.
 
 Tier-1 sources (official documentation and specifications):
 
@@ -163,4 +171,4 @@ Tier-1 sources (official documentation and specifications):
 - Libraries and tools: [angular-oauth2-oidc](https://github.com/manfredsteyer/angular-oauth2-oidc), [oidc-client-ts](https://github.com/authts/oidc-client-ts), [react-oidc-context](https://github.com/authts/react-oidc-context), [PyJWT](https://pyjwt.readthedocs.io/), [ASP.NET Core JWT bearer](https://learn.microsoft.com/en-us/aspnet/core/security/authentication/configure-jwt-bearer-authentication), [go-oidc](https://github.com/coreos/go-oidc), [jsonwebtoken](https://github.com/Keats/jsonwebtoken), [openid-client](https://github.com/panva/openid-client), [AppAuth-Android](https://github.com/openid/AppAuth-Android), [flutter_appauth](https://github.com/MaikuB/flutter_appauth), [Caddy reverse_proxy](https://caddyserver.com/docs/caddyfile/directives/reverse_proxy) and [automatic HTTPS](https://caddyserver.com/docs/automatic-https), [Docker Desktop WSL 2](https://docs.docker.com/desktop/features/wsl/), [podman compose](https://docs.podman.io/en/latest/markdown/podman-compose.1.html).
 - Keycloak (for the comparison only): [home page](https://www.keycloak.org/), [CPU and memory sizing](https://www.keycloak.org/high-availability/multi-cluster/concepts-memory-and-cpu-sizing), [import and export](https://www.keycloak.org/server/importExport), [upgrading](https://www.keycloak.org/docs/latest/upgrading/index.html), [repository](https://github.com/keycloak/keycloak).
 
-**Still not confirmed** (so not claimed): an official bare-metal (non-container) production install stance (there is no such page at the tag, see [01](guide/01-install.md)), authentik-specific Podman instructions, a rule for the overlap of old and new signing keys (the source publishes only the one key of the provider, see [06](guide/06-operate-and-harden.md)), and any measured speed or memory comparison with Keycloak. **Confirmed from the source at the tag since the first draft** (each is explained on its page): the claim overrides `sub` and `aud` and the fixed `azp` ([04](guide/04-connect-your-project.md)), no switch for mandatory PKCE, how CORS is answered ([04a](guide/04a-clients-spa-mobile-desktop.md)), what `!Env` returns when a variable is missing ([03](guide/03-blueprints.md)), the Helm chart with `global.env` ([01](guide/01-install.md)), no OpenTelemetry export but Prometheus metrics ([06](guide/06-operate-and-harden.md)), Caddy and WebSockets ([02](guide/02-https-and-proxy.md)), and the default PostgreSQL SSL mode ([01](guide/01-install.md)). Everything is read, **not run**.
+**Not confirmed, so not claimed:** an official bare-metal (non-container) production install stance (there is no such page at the tag, see [01](guide/01-install.md)), authentik-specific Podman instructions, a rule for the overlap of old and new signing keys (the source publishes only the one key of the provider, see [06](guide/06-operate-and-harden.md)), and any measured speed or memory comparison with Keycloak.

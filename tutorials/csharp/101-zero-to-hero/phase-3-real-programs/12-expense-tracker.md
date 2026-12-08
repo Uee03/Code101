@@ -22,23 +22,36 @@ A pocket expense notebook has entries and simple actions: add a purchase, read t
 An expense tracker with a menu, a List of Expense records, restricted CSV persistence and a tiny in-memory self-check using a plain Assert method. This is a learning project, not accounting software. Use invented expenses and a disposable folder; it has no backups, atomic saves, currency conversion or audit history.
 
 ## Before you start
-- Complete lessons 01 through 11; use the .NET SDK and editor installed in lesson 01.
-- Tools: SDK **11.0.100** (or later 11.0.1xx patch), **net11.0**, and the editor from [lesson 01](../phase-1-foundations/01-hello-csharp.md). Windows execution verified; macOS/Linux routes are documentation-based.
-- Time: **90-120 minutes in two sittings**. First: build and run (Steps through Run it). **Break after Run it**, before How it works; second: trace the helpers and do the exercise.
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
-  course repository https://github.com/Uee03/Code101 under `source/csharp/101-zero-to-hero/phase-3-real-programs/12-expense-tracker/` (on that page choose **Code, Download ZIP**, or run
-  `git clone https://github.com/Uee03/Code101.git`).
-- Type the Steps in your own folder; the optional repository is only for comparison. Keep exercises separate.
+- Prerequisite: lessons 01 to 11 ([lesson 01](../phase-1-foundations/01-hello-csharp.md) installs everything and creates `~/code101/csharp/lesson01`, whose `global.json` and `Lesson.csproj` you copy below).
+- Tools: .NET SDK **11.0.100** (or a later 11.0.1xx patch) and VS Code, from lesson 01. Check: run `dotnet --version`; it prints `11.0.100` or a later `11.0.1xx`. Windows execution was verified; macOS and Linux follow the official documentation.
+- Time: **90-120 minutes in two sittings**. Work folder: `~/code101/csharp/lesson12` (created in Step 1). First sitting: build and run (Steps through Run it). **Break after Run it**, before How it works; second sitting: trace the helpers and do the exercise.
+- Optional comparison copy: `csharp/101-zero-to-hero/phase-3-real-programs/12-expense-tracker/` in `packs/csharp.zip`, or `source/csharp/101-zero-to-hero/phase-3-real-programs/12-expense-tracker/` in https://github.com/Uee03/Code101. Type the Steps in your own folder.
 
 ## Steps
-### Step 1. Make your lesson folder
-Repeat [lesson 01, Step 5](../phase-1-foundations/01-hello-csharp.md#step-5-make-your-lesson-folder), changing **only** `lesson01` to `lesson12` in both folder commands for your OS. Run them from any terminal folder. Expected result: no printed text; current folder is `~/code101/csharp/lesson12`. For the per-user Linux install, repeat lesson 01's two export lines in each new terminal.
+### Step 1. Make your lesson folder and copy the project files
+Run one of these from any folder. They create `~/code101/csharp/lesson12` and copy the two project files from lesson 01 (`global.json` pins the SDK, `Lesson.csproj` holds the build settings; both are explained in lesson 01, Steps 6-8).
 
-### Step 2. Open the folder and copy the SDK pin
-In VS Code choose **File > Open Folder** and open `~/code101/csharp/lesson12`. Trust only your own folder. In your file manager open your `~/code101/csharp/lesson01`, select **only** `global.json` and `Lesson.csproj`, and copy (Ctrl+C on Windows/Linux, Command+C on macOS). Open `lesson12` beside it and paste (Ctrl+V / Command+V). Do not copy Program.cs, bin or obj.
+**Folder: any (Windows PowerShell)**
+```powershell
+New-Item -ItemType Directory -Force "$HOME/code101/csharp/lesson12" | Out-Null
+Set-Location "$HOME/code101/csharp/lesson12"
+Copy-Item "$HOME/code101/csharp/lesson01/global.json", "$HOME/code101/csharp/lesson01/Lesson.csproj" .
+Get-ChildItem
+```
+**Folder: any (macOS/Linux Bash)**
+```bash
+mkdir -p "$HOME/code101/csharp/lesson12"
+cd "$HOME/code101/csharp/lesson12"
+cp "$HOME/code101/csharp/lesson01/global.json" "$HOME/code101/csharp/lesson01/Lesson.csproj" .
+ls
+```
+You see exactly two files: `global.json` and `Lesson.csproj`. If the copy reports that a file does not exist, finish lesson 01 first. Do not copy `Program.cs`, `bin` or `obj`.
+
+### Step 2. Open the folder in VS Code
+Choose **File > Open Folder**, select `~/code101/csharp/lesson12` and click **Select Folder** / **Open**. If VS Code asks whether you trust the authors, trust this folder you created yourself. **Terminal > New Terminal** opens a terminal that starts in this folder.
 
 ### Step 3. Keep the identical project settings
-Both copied files are **identical** to lesson 01, Steps 6-8: no SDK, target-framework or other setting changes. No `dotnet new` command is needed. The differences in this lesson are its folder name (`lesson12`) and the C# files shown below. Save edits with Ctrl+S / Command+S; a dot on the tab means unsaved changes.
+The two copied files are identical to lesson 01: no SDK, target-framework or other setting changes, and no `dotnet new` command. Only the folder name (`lesson12`) and the C# files below differ. Save every file with Ctrl+S (Windows/Linux) or Command+S (macOS); a dot on the tab means unsaved changes.
 
 ### Step 4. Plan the instructions
 We have met the pieces: input (03), choices (04), loops (05), methods (06), lists (07), files (08), errors (09), objects (10) and records/null safety (11). The new work is connecting them.
@@ -54,7 +67,7 @@ Before typing the helpers: `Trim()` removes outer whitespace; `TrimEnd('\r')` re
 A **self-check** is a small internal sanity check. An **assertion** states something expected to be true and fails visibly if false. We write an ordinary method, not install a test framework or call dotnet test.
 
 ### Step 5. Create Expense.cs
-In VS Code Explorer choose **New File**. Put `Expense.cs` directly beside Lesson.csproj, not inside bin or obj. Paste or type all the following, then save. This defines a type used by the main program.
+In the VS Code Explorer, point at the folder name and click the **New File** icon. Name it `Expense.cs` and put it directly beside Lesson.csproj, not inside bin or obj. Type all the following, then save. This defines a type used by the main program.
 
 **File: `Expense.cs`**
 ```csharp
@@ -224,10 +237,10 @@ static void Assert(bool condition, string message)
 }
 ```
 
-This is the whole application, not fragments to paste into several programs. Keep the top-level instructions above the static helper definitions; Expense is in its own file. All helpers belong in this one Program.cs.
+Keep the top-level instructions above the static helper definitions; Expense is in its own file. All helpers belong in this one Program.cs.
 
 ## Run it
-Use the external terminal from Step 1, or VS Code **Terminal > New Terminal**. Check the current folder is `~/code101/csharp/lesson12` (or `source/csharp/101-zero-to-hero/phase-3-real-programs/12-expense-tracker/code` inside the optional repository copy). If you are lost, recover with Set-Location on Windows or cd on macOS/Linux:
+Use any terminal (open a new one if you closed it) or VS Code **Terminal > New Terminal**. Check the current folder is `~/code101/csharp/lesson12` (or `source/csharp/101-zero-to-hero/phase-3-real-programs/12-expense-tracker/code` inside the optional repository copy). If you are lost, recover with Set-Location on Windows or cd on macOS/Linux:
 
 **Folder: `any folder` (terminal)**
 ```powershell
@@ -273,7 +286,7 @@ Saved expenses.csv
 Bye (only saved changes are kept).
 ```
 
-Start with a fresh practice folder to reproduce Loaded: 0. If expenses.csv already exists, preserve it somewhere else in your file manager before this demonstration. Choice 3 creates the following file beside the project in this run:
+The first run starts without an expenses.csv, which is why it prints `Loaded: 0`; a second run prints `Loaded: 1` because the file now holds Tea. Choice 3 creates the following file beside the project (in the VS Code Explorer, click **Refresh Explorer** if it is not listed):
 
 **File: `expenses.csv` (generated)**
 ```csv
@@ -285,7 +298,7 @@ To continue using the app, run the same dotnet command from the same folder. It 
 
 
 ### Break point: end of sitting one
-The program has run and saved a sample. Close it, keep both source files and expenses.csv, and take a break. Next sitting, reopen lesson12, read How it works, then make the separate exercise copy.
+The program has run and saved a sample. Close the terminal, keep both source files and expenses.csv, and take a break. Next sitting, open `~/code101/csharp/lesson12` again (**File > Open Folder**), read How it works, then do the exercise in its own folder.
 
 ## How it works
 1. At startup SelfCheck creates one Tea record, turns it into CSV text and parses it back in memory. Assert checks equality and the header. This is a **round trip**: convert to another form and back. If a check fails, throw new InvalidOperationException stops the run with an explanation. Otherwise print Self-check passed. It is intentionally tiny, not a test suite or proof of every path.
@@ -302,11 +315,24 @@ The program has run and saved a sample. Close it, keep both source files and exp
 ## Try it
 Add menu choice 4 to print only the total, without listing expenses. The starter already advertises choice 4 and marks its missing case. Keep all other behavior unchanged. The shown run adds Tea, asks for the total, saves and exits.
 
-1. With the optional repository: open `source/csharp/101-zero-to-hero/phase-3-real-programs/12-expense-tracker/exercise`. In your file manager **copy the `starter` folder into `~/code101/csharp` and rename the copy `exercise12`**. Do not copy starter *into* an existing exercise12 folder; preserve any previous exercise elsewhere first. Do not open solution yet.
-2. Without the repository: repeat [lesson 01, Step 5](../phase-1-foundations/01-hello-csharp.md#step-5-make-your-lesson-folder), replacing `lesson01` with `exercise12` in both OS-specific commands. Copy **only** `global.json` and `Lesson.csproj` from your lesson01 folder into exercise12; they are identical. Create the starter C# files shown below there.
-3. In VS Code choose **File > Open Folder**, open `~/code101/csharp/exercise12`, and save the files. Make changes only in this exercise folder, not in the main lesson folder.
+1. Create the exercise folder and copy the four project files from lesson12 into it. Do **not** copy `expenses.csv`, `bin` or `obj`, so the exercise starts with no saved expenses (the listing at the end shows `Expense.cs`, `global.json`, `Lesson.csproj`, `Program.cs`).
 
-Start by copying **only** Program.cs and Expense.cs from your finished lesson12 into exercise12 (or type the identical main files above). Then replace the entire top-level region, from `using System.Globalization;` through the closing menu-loop brace immediately before `static void AddExpense`, with the following. All seven helper methods, from AddExpense through Assert, are **byte-identical** to the main program and stay unchanged. Differences: menu text, fallback-choice text, and the marked missing choice 4.
+**Folder: any (Windows PowerShell)**
+```powershell
+New-Item -ItemType Directory -Force "$HOME/code101/csharp/exercise12" | Out-Null
+Set-Location "$HOME/code101/csharp/exercise12"
+Copy-Item "$HOME/code101/csharp/lesson12/global.json", "$HOME/code101/csharp/lesson12/Lesson.csproj", "$HOME/code101/csharp/lesson12/Expense.cs", "$HOME/code101/csharp/lesson12/Program.cs" .
+Get-ChildItem
+```
+**Folder: any (macOS/Linux Bash)**
+```bash
+mkdir -p "$HOME/code101/csharp/exercise12"
+cd "$HOME/code101/csharp/exercise12"
+cp "$HOME/code101/csharp/lesson12/global.json" "$HOME/code101/csharp/lesson12/Lesson.csproj" "$HOME/code101/csharp/lesson12/Expense.cs" "$HOME/code101/csharp/lesson12/Program.cs" .
+ls
+```
+2. In VS Code choose **File > Open Folder**, select `~/code101/csharp/exercise12` and open `Program.cs`. Work only in this folder, not in `lesson12`. (The same starter is in the optional comparison copy under `exercise/starter/`.)
+3. Replace the top part of `Program.cs`: click at the start of line 1 (`using System.Globalization;`), hold Shift and click at the end of line 44 (the `}` that closes `while (true)`, just above the blank line and `static void AddExpense`), then paste the starter below over the selection. Everything from `static void AddExpense` to the end of the file, all seven helper methods through `Assert`, is identical to the main program and stays unchanged. The differences are the menu text, the fallback-choice text and the marked missing choice 4. Save the file.
 
 **File: `~/code101/csharp/exercise12/Program.cs` (starter)**
 ```csharp
@@ -357,7 +383,7 @@ while (true)
 }
 ```
 
-4. In your terminal first enter the exercise folder: PowerShell `Set-Location "$HOME/code101/csharp/exercise12"`; macOS/Linux `cd "$HOME/code101/csharp/exercise12"`. Then run (all operating systems):
+4. In the terminal enter the exercise folder: PowerShell `Set-Location "$HOME/code101/csharp/exercise12"`; macOS/Linux `cd "$HOME/code101/csharp/exercise12"`. Then run (all operating systems):
 
 **Folder: `~/code101/csharp/exercise12` (terminal)**
 ```powershell
@@ -375,7 +401,7 @@ Choose 1, 2, 3, 4 or 0.
 Bye (only saved changes are kept).
 ```
 
-Complete your change, then run again. Every sample transcript below starts with no expenses.csv in exercise12; before repeating a sample, move any existing exercise CSV somewhere safe in your file manager first.
+Complete your change in `Program.cs` (the TODO comment is where `case "4":` goes), save, then run again. A sample transcript below starts with no expenses.csv in exercise12, as in the listing above; a second run loads the file the first run saved, so delete `expenses.csv` from exercise12 (Explorer: right-click it, **Delete**) before repeating a sample.
 
 For the shown solution run, enter these lines when prompted:
 
@@ -490,7 +516,7 @@ These messages and symptoms were triggered using this lesson's project. Compiler
 | `Invalid amount; nothing added.` | After choosing 1 and entering Tea, the amount was $5. | Enter a positive number with a dot, such as 2.50, without a currency sign. |
 | `Use a nonempty description without commas or line breaks.` | After choosing 1, the description was a,b. | Use nonempty text without commas, then choose 1 to try again. |
 | `Choose 1, 2, 3 or 0.` | The menu choice was 9. | Use one of the displayed choices; type each answer after its prompt. |
-| `Skipped invalid CSV row 3.` | A practice expenses.csv had the valid header, Tea,2.50 on row 2, and Broken on row 3. | Exit without saving, back up the CSV, then repair row 3 to have a description and positive decimal amount. |
+| `Skipped invalid CSV row 3.` | A practice expenses.csv had the valid header on row 1, Tea,2.50 on row 2, and Broken on row 3 (to reproduce: open expenses.csv in VS Code, add the line `Broken`, save, run again). | Exit with 0 (do not choose 3), copy expenses.csv somewhere safe, then repair row 3 to have a description and a positive decimal amount, for example `Coffee,3.00`. |
 | `Couldn't find a project to run. Ensure a project exists in ., or pass the path to the project using --project.` | dotnet run was started outside the folder containing Lesson.csproj. | Use the Set-Location / cd recovery command in Run it, then run again. |
 
 If output still looks like an older version, look for a dot on the editor tab: it means **unsaved changes**. Save with Ctrl+S (Windows/Linux) or Command+S (macOS), then run again. If dotnet reports no project, use Set-Location / cd to the folder containing Lesson.csproj; do not run from the parent folder.

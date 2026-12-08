@@ -8,14 +8,13 @@ title: "Making decisions"
 time: 40 min
 prerequisites: [101.1.02]
 versions: { c_standard: "C17", gcc: "any recent version (11 or newer)" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, gcc 16.2.0, CMake 4.3.1
 source: source/c/101-zero-to-hero/phase-1-foundations/03-making-decisions/
 assets: []
 ---
 
 # 03. Making decisions
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -37,16 +36,30 @@ A ticket-price program. It asks for an age and a day number (1 to 7), prints the
 ## Before you start
 - Finish lesson 02 (variables, `printf`, `scanf`).
 - Time: 40 minutes.
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
-  course repository https://github.com/Uee03/Code101 under `source/c/101-zero-to-hero/phase-1-foundations/03-making-decisions/` (on that page choose **Code, Download ZIP**, or run
-  `git clone https://github.com/Uee03/Code101.git`).
-- [How every lesson works](../../README.md#how-every-lesson-works) and [build and run](../../README.md#build-and-run) have the commands.
-- Working folder: `lesson03`. Recovery: PowerShell `Set-Location "$HOME/code101/c/lesson03"`; macOS/Linux `cd "$HOME/code101/c/lesson03"`.
+- Tools: the C compiler from [lesson 01, Step 2](01-hello-c.md#step-2-install-a-c-compiler-and-cmake). Check: `gcc --version` prints a version line (Microsoft route: `cl` in Developer PowerShell for VS prints a banner). Type all commands in Windows PowerShell (Windows route A), Developer PowerShell for VS (route B), or Terminal (macOS/Linux).
+- Working folder: `lesson03` in `$HOME/code101/c`, created in Step 1.
+- Source pack (optional): `source/c/101-zero-to-hero/phase-1-foundations/03-making-decisions/`; see [Get the optional source](../../README.md#get-the-optional-source). Every file is shown in full in this lesson.
 
 ## Steps
 
 ### Step 1. Create the working folder
-Repeat the [working-folder steps](../../README.md#working-folder) with the folder name `lesson03`. Open only `lesson03` in your editor and open a terminal there.
+Windows PowerShell (Developer PowerShell on route B):
+
+**File: terminal (not a saved file)**
+```powershell
+New-Item -ItemType Directory -Force -Path "$HOME/code101/c/lesson03" | Out-Null
+Set-Location "$HOME/code101/c/lesson03"
+```
+
+macOS/Linux:
+
+**File: terminal (not a saved file)**
+```bash
+mkdir -p "$HOME/code101/c/lesson03"
+cd "$HOME/code101/c/lesson03"
+```
+
+Nothing is printed. Check with `Get-Location` (PowerShell) or `pwd` (macOS/Linux): the path ends in `lesson03`. Open only `lesson03` in your editor (**File > Open Folder**). To come back to this folder later, run the same `Set-Location` or `cd` line.
 
 ### Step 2. The ideas before the code
 A **condition** is a question whose answer is true or false. In C, a comparison such as `age < 5` gives 1 when true and 0 when false.
@@ -121,7 +134,21 @@ int main(void) {
 Save it. **Predict first:** for age 30 on day 6, which branch of the age chain runs, and what is the final price?
 
 ## Run it
-Build (`gcc -std=c17 -Wall -Wextra -o app main.c`; Microsoft `cl`: see the README table) and run `./app` (macOS/Linux) or `.\app` (Windows). Type:
+Build in `lesson03`. gcc or clang (Windows route A in PowerShell, macOS, Linux):
+
+**File: terminal (not a saved file)**
+```text
+gcc -std=c17 -Wall -Wextra -o app main.c
+```
+
+Microsoft route B (Developer PowerShell for VS):
+
+**File: terminal (not a saved file)**
+```text
+cl /nologo /std:c17 /W4 /D_CRT_SECURE_NO_WARNINGS /Fe:app.exe main.c
+```
+
+Run with `./app` (macOS/Linux) or `.\app` (Windows PowerShell). Type, pressing Enter after each line:
 
 **File: keyboard input (not a saved file)**
 ```text
@@ -129,7 +156,7 @@ Build (`gcc -std=c17 -Wall -Wextra -o app main.c`; Microsoft `cl`: see the READM
 6
 ```
 
-Expected output (not yet run; your typed numbers also appear in the terminal):
+Expected output (typical; your typed numbers also appear in the terminal):
 
 ```text
 Age:
@@ -139,7 +166,7 @@ Weekend surcharge: 2
 Ticket price: 14
 ```
 
-Run it again with `3` and `2`: the price is 0 and there is no surcharge, because the condition needs `price > 0`. Try `70` and `9` to see the `default` branch.
+Run the program again with the same run command and type `3`, Enter, `2`, Enter: the output ends with `Tuesday` and `Ticket price: 0`, with no surcharge line, because the condition needs `price > 0`. Run it once more and type `70`, Enter, `9`, Enter to see the `default` branch (the program prints `Day must be 1 to 7.` and stops).
 
 ## How it works
 1. `scanf(...) != 1 || age < 0` has two parts joined by `||`. If `scanf` failed the first part is true and the second is never checked, so `age` is never used unread.
@@ -149,7 +176,7 @@ Run it again with `3` and `2`: the price is 0 and there is no surcharge, because
 5. Misconception: a variable assigned in one branch keeps that value after the chain, because `price` was declared before the chain, not inside a branch.
 
 ## Try it
-**Guided.** A **grade checker** in `try03` (see [exercise folders](../../README.md#exercise-folders)). The program reads a score from 0 to 100.
+**Guided.** A **grade checker** in `try03`, a new folder next to `lesson03` (see [exercise folders](../../README.md#exercise-folders)); create it with the commands of Step 1 using `try03`. The program reads a score from 0 to 100.
 
 **File: `main.c` (starter)**
 ```c
@@ -168,7 +195,7 @@ int main(void) {
 }
 ```
 
-Build and run in `try03`. With the input `85` the output should be:
+Build and run in `try03` with the two commands of **Run it** (they use `main.c` and `app`). With the input `85` the output should be:
 
 ```text
 Score (0 to 100):

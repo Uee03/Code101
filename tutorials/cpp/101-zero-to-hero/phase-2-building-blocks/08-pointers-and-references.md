@@ -8,14 +8,13 @@ title: "Pointers and references"
 time: 40 min
 prerequisites: [101.2.05, 101.2.06]
 versions: { cmake: "3.28 or newer", cxx: "C++20" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, MSVC 19.52, CMake 4.3.1 (run by the maintainer)
 source: source/cpp/101-zero-to-hero/phase-2-building-blocks/08-pointers-and-references/
 assets: []
 ---
 
 # 08. Pointers and references
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -41,17 +40,36 @@ A small program that changes one variable through a reference and a pointer, and
 ## Before you start
 - Recommended: lessons 05 (references) and 06 (vectors). Compiler and CMake from lesson 01.
 - Time: 40 minutes.
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
-  course repository https://github.com/Uee03/Code101 under `source/cpp/101-zero-to-hero/phase-2-building-blocks/08-pointers-and-references/` (on that page choose **Code, Download ZIP**, or run
-  `git clone https://github.com/Uee03/Code101.git`).
-- [How every lesson works](../../README.md#how-every-lesson-works) explains folders, saving, building and running.
+- Tools: [lesson 01 Step 2](../phase-1-foundations/01-hello-cpp.md#step-2-install-a-compiler-and-cmake) installs them. Check before you start: `cmake --version` prints 3.28 or higher.
+- Folder you work in: `$HOME/code101/cpp/lesson08` (Step 1 creates it).
+- Source (optional): every file is shown in full, so no download is needed. The finished code, starter and solution are in `source/cpp/101-zero-to-hero/phase-2-building-blocks/08-pointers-and-references/` of the downloaded repository ([Get the optional source](../../README.md#get-the-optional-source)).
+- [How every lesson works](../../README.md#how-every-lesson-works) explains saving, building and running.
 
 ## Steps
 
 ### Step 1. Create a separate working folder
-Repeat the [working-folder steps](../../README.md#working-folder) with these exact differences: folder `lesson08`, full path `$HOME/code101/cpp/lesson08`. Open only `lesson08` in VS Code, then **Terminal > New Terminal**.
+In any terminal run the commands for your system (the same as lesson 01 Step 5; only the folder name differs).
 
-To recover: PowerShell `Set-Location "$HOME/code101/cpp/lesson08"`; macOS/Linux `cd "$HOME/code101/cpp/lesson08"`.
+**Windows PowerShell:**
+
+**File: terminal (not a saved file)**
+```powershell
+New-Item -ItemType Directory -Force -Path "$HOME/code101/cpp/lesson08" | Out-Null
+Set-Location "$HOME/code101/cpp/lesson08"
+Get-Location
+```
+
+**macOS and Linux:**
+
+**File: terminal (not a saved file)**
+```bash
+mkdir -p "$HOME/code101/cpp/lesson08"
+cd "$HOME/code101/cpp/lesson08"
+pwd
+```
+Expected result: one line, a path ending in `lesson08`. Open only that folder in VS Code (type `code .`, or choose **File > Open Folder** and select `lesson08`), then **Terminal > New Terminal**; the new terminal starts in `lesson08`.
+
+To recover if you are in the wrong folder: PowerShell `Set-Location "$HOME/code101/cpp/lesson08"`; macOS/Linux `cd "$HOME/code101/cpp/lesson08"`.
 
 ### Step 2. Write the build recipe
 `CMakeLists.txt` is the lesson 01 file with one difference: the program is called `pointers`.
@@ -143,7 +161,7 @@ In `lesson08`:
 cmake -S . -B build
 cmake --build build
 ```
-(MSYS2 users add `-G Ninja` to the first command.) Run it: Windows PowerShell `.\build\out\pointers.exe`; macOS/Linux `./build/out/pointers`. Expected output (not yet run):
+Configure ends with `-- Build files have been written to: ...`; build ends with no line containing `error` (otherwise see the Common mistakes table in lesson 01). MSYS2 users add `-G Ninja` to the first command. Run it: Windows PowerShell `.\build\out\pointers.exe`; macOS/Linux `./build/out/pointers`. Expected output (typical):
 
 **File: terminal output (not a saved file)**
 ```text
@@ -166,7 +184,7 @@ no even number in odds
 8. Misconception: "a pointer holds the object". It holds only the address; the object lives elsewhere.
 
 ## Try it
-**Rung 1, guided.** Copy `exercise/starter` and rename it `try08` next to `lesson08` (see [Exercise folders](../../README.md#exercise-folders)), or create `try08` and type these files. `CMakeLists.txt` is the Step 2 file again.
+**Rung 1, guided.** Copy `exercise/starter` and rename it `try08` next to `lesson08` (see [Exercise folders](../../README.md#exercise-folders)), or create `try08` and type these files. `CMakeLists.txt` is the Step 2 file again. Open `try08` alone in VS Code and build and run inside it with the same commands as in Run it.
 
 **File: `CMakeLists.txt (starter)`**
 ```cmake

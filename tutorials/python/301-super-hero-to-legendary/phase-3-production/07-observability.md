@@ -8,14 +8,13 @@ title: "Observability: structured logs, metrics and OpenTelemetry traces"
 time: "100 min"
 prerequisites: [301.2.06, 201.2.07, 201.3.08]
 versions: { python: "3.14 or newer", opentelemetry-sdk: "1.45.2", opentelemetry-instrumentation-fastapi: "0.66b2", otel-collector-contrib: "0.165.0", fastapi: "0.165.0" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Python 3.15.2
 source: source/python/301-super-hero-to-legendary/phase-3-production/07-observability/
 assets: []
 ---
 
 # 07. Observability: structured logs, metrics and OpenTelemetry traces
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 - Emit structured JSON logs that carry the current trace and span ids and never contain secrets.
@@ -51,9 +50,13 @@ An offline `demo.py` shows the signals with in-memory exporters and prints deter
 ## Before you start
 - **Prerequisites:** [Python 301 lesson 06, background work and queues](../phase-2-performance-and-concurrency/06-background-work-and-queues.md); Python 201 lessons [07, logging, configuration and secrets](../../201-hero-to-super-hero/phase-2-concurrency-and-packaging/07-logging-configuration-and-secrets.md) and [08, your first FastAPI service](../../201-hero-to-super-hero/phase-3-apis-and-data/08-your-first-fastapi-service.md).
 - Time: 100 min. Two sittings: stop after Step 8 (offline part), then do Steps 9 to 12 (Collector).
-- Python **3.14 or newer**; Windows `py -3.14`, macOS and Linux `python3.14`. Docker with Compose v2 is needed only for Steps 9 to 12.
-- Free host ports 4317, 4318 (Collector) and 8000 (the service).
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the course repository https://github.com/Uee03/Code101 under `source/python/301-super-hero-to-legendary/phase-3-production/07-observability/` (on that page choose **Code, Download ZIP**, or run `git clone https://github.com/Uee03/Code101.git`).
+- Tools: Python **3.14 or newer** and VS Code (install and check steps: [lesson 01, What to install](../phase-1-architecture/01-clean-and-hexagonal-architecture.md#what-to-install)). Check: Windows `py -3.14 --version`, macOS and Linux `python3.14 --version`; expected `Python 3.14.` followed by a patch number.
+- Docker with Compose, for Steps 9 to 12 only (install and check steps: [lesson 05, What to install](../phase-2-performance-and-concurrency/05-profiling-and-optimisation.md#what-to-install), the Docker row). Check: `docker compose version` then `docker info`; expected `Docker Compose version v5.` and a number (any newer release works), and a `Server:` section without an error. Start Docker Desktop first on Windows and macOS.
+- `curl` for Step 11 (macOS and Linux ship it; Windows: type `curl.exe`). Check: `curl.exe --version` (Windows) or `curl --version`; expected a first line starting `curl `.
+- Packages (installed in Step 2 into the lesson's `.venv`, network needed once): `fastapi==0.165.0`, `uvicorn==0.54.0`, `httpx==0.28.1`, `opentelemetry-api==1.45.2`, `opentelemetry-sdk==1.45.2`, `opentelemetry-exporter-otlp-proto-http==1.45.2`, `opentelemetry-instrumentation-fastapi==0.66b2`. Docker image (pulled by Step 10): `otel/opentelemetry-collector-contrib:0.165.0`.
+- Free host ports 4317, 4318 (Collector) and 8000 (the service). Check before Step 10: Windows (PowerShell) `Get-NetTCPConnection -LocalPort 4317,4318,8000 -State Listen -ErrorAction SilentlyContinue`; macOS and Linux `lsof -i :4317 -i :4318 -i :8000`. No output means all three are free; otherwise stop the program that uses a port.
+- Folder: `~/code101/python301/lesson07` (Step 1 creates it, with a `.venv` inside).
+- Source pack (optional): `source/python/301-super-hero-to-legendary/phase-3-production/07-observability/` in the course repository https://github.com/Uee03/Code101 (on that page choose **Code, Download ZIP**). Every file is also shown in full below.
 - Pins are a teaching snapshot (direct dependencies only, transitive ones are not locked). OpenTelemetry's Python **traces and metrics are documented as Stable, logs as Development** at the time of writing; check https://opentelemetry.io/docs/languages/python/ for the current status, and note that the instrumentation packages carry a `0.xxbN` (beta) version number.
 
 ## Steps
@@ -73,7 +76,7 @@ cd ~/code101/python301/lesson07
 python3.14 -m venv .venv
 code .
 ```
-Create the files below in this folder (flat). If lost: `cd ~/code101/python301/lesson07`.
+Create the files below in this folder (flat). Check the environment: **PowerShell** `& .\.venv\Scripts\python.exe --version`, **macOS/Linux** `.venv/bin/python --version`; expected `Python 3.14.` followed by a patch number. Open the built-in terminal with **Terminal > New Terminal**; its prompt must end with `lesson07`. If lost: `cd ~/code101/python301/lesson07`.
 
 ### Step 2. Dependencies
 **File: `requirements.txt`**
@@ -369,7 +372,7 @@ Predict: how many spans will exist after one `complete_task` call, and will the 
 ```bash
 .venv/bin/python demo.py
 ```
-Expected output, not yet run:
+Expected output (typical):
 ```text
 span names: ['complete_task']
 span attributes: {'task.id': 1}
@@ -487,7 +490,7 @@ What is deliberately **not** asserted: the names of the spans the FastAPI instru
 ```bash
 .venv/bin/python -m unittest -v
 ```
-Expected output, not yet run: six tests ending in `ok`, then `Ran 6 tests in <time>s` and `OK`.
+Expected output (typical): six tests ending in `ok`, then `Ran 6 tests in <time>s` and `OK`.
 
 **Stop here for a break if you like.**
 
@@ -555,6 +558,8 @@ services:
 - `ports` publish both OTLP ports on the loopback interface only. Do not publish a Collector on a public interface without authentication and TLS.
 
 ### Step 10. Start the Collector and the service
+Make sure Docker is running (`docker info` prints a `Server:` section). The first `docker compose up` downloads the Collector image, which takes a while.
+
 **PowerShell - folder: `~/code101/python301/lesson07`**
 ```powershell
 docker compose up -d
@@ -566,13 +571,13 @@ docker compose ps
 docker compose up -d
 docker compose ps
 ```
-Expected result, not yet run: one service `collector` with status `running` and the ports `127.0.0.1:4317->4317/tcp` and `127.0.0.1:4318->4318/tcp`. Read its log once:
+Expected result (typical): one service `collector` with status `running` and the ports `127.0.0.1:4317->4317/tcp` and `127.0.0.1:4318->4318/tcp`. Read its log once:
 ```text
 docker compose logs collector
 ```
 Expected, typical message: a line containing `Everything is ready. Begin running and processing data.` If the log shows a configuration error instead, re-check indentation in the YAML file.
 
-Now start the service in a second terminal:
+Now start the service in a second terminal (in VS Code choose **Terminal > New Terminal**; the prompt must end with `lesson07`, otherwise run `cd ~/code101/python301/lesson07`). It stays busy and shows no prompt while it runs:
 
 **PowerShell - folder: `~/code101/python301/lesson07`**
 ```powershell
@@ -586,7 +591,7 @@ Now start the service in a second terminal:
 Expected: Uvicorn's start-up lines appear as JSON objects (for example with `"message": "Application startup complete."`) because logging goes through the formatter.
 
 ### Step 11. Send traffic and look for the signals
-In a third terminal:
+In a third terminal (**Terminal > New Terminal** again; prompt ending with `lesson07`):
 
 **PowerShell - folder: `~/code101/python301/lesson07`**
 ```powershell
@@ -611,13 +616,13 @@ docker compose logs collector
 What to look for (typical, the layout varies by Collector version): spans whose name is `complete_task` with the attribute `task.id`, and a server span for `POST /tasks/{task_id}/complete` whose trace id is the same as that in your log line; the span for task 99 has an error status. After about ten seconds a metrics batch containing `app.tasks.completed` and `app.task.complete.duration` appears. Copy a `trace_id` from a service log line and find the same id in the Collector output: that lookup is the whole point.
 
 ### Step 12. Clean up
-Stop the service with **Ctrl+C**, then:
+Stop the service: click its terminal and press **Ctrl+C**. Then remove the Collector container, its network and any volume:
 
 **PowerShell or bash - folder: `~/code101/python301/lesson07`**
 ```text
-docker compose down --remove-orphans
+docker compose down -v --remove-orphans
 ```
-Expected: the container and the network are removed. No volume was created.
+Expected: the container and the network are removed (no volume was created, so `-v` removes nothing). Afterwards `docker compose ps` lists no service.
 
 ## How it works
 1. A request arrives. The instrumentation starts a server span and puts it in the **context** (a per-task, per-thread store).
@@ -664,7 +669,7 @@ Across services, the trace continues because instrumented HTTP clients add a `tr
 - [ ] Runbook links in each alert say what to look at first.
 
 ## Try it
-Starter: `exercise/starter/exercise.py`. Copy the `starter` folder itself and rename the copy `try07`, then work in `try07`.
+Starter: `exercise/starter/exercise.py`. Do the exercise in its own folder: create the folder `try07` inside `lesson07` (PowerShell: `New-Item -ItemType Directory -Path "$HOME/code101/python301/lesson07/try07" -Force | Out-Null`; macOS/Linux: `mkdir -p ~/code101/python301/lesson07/try07`), create `try07/exercise.py` with the starter file shown below and run it from `try07`. Task 2 changes the lesson's own `telemetry.py`, `service.py` and `test_observability.py` in `lesson07`.
 1. **Guided:** implement `redact_fields` so nested dictionaries are redacted too and the input is not modified.
 2. **Change:** add a second counter `app.tasks.rejected` incremented for unknown tasks, and a test that proves it increases for task 99 and not for task 1. Why is `outcome` a better label than creating one counter per outcome?
 3. **Stretch (no single answer):** you need to find "all requests that were slow for tenant X". Decide which of the three signals each part of that question uses (is the request slow, which tenant, why) and where the tenant identifier should live to avoid cardinality problems.
@@ -686,7 +691,16 @@ if __name__ == "__main__":
     print(redact_fields(original))
     print("input unchanged:", original["Password"] == "hunter2")
 ```
-Expected output once complete:
+**PowerShell - folder: `~/code101/python301/lesson07/try07`**
+```powershell
+py -3.14 exercise.py
+```
+
+**macOS/Linux - folder: `~/code101/python301/lesson07/try07`**
+```bash
+python3.14 exercise.py
+```
+Before you implement anything it stops at once with `NotImplementedError`. Expected output once complete:
 ```text
 {'task_id': 7, 'Password': '[redacted]', 'nested': {'token': '[redacted]', 'ok': 1}}
 input unchanged: True

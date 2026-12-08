@@ -43,10 +43,11 @@ Four new route files and a changed `index.ts`:
 Expected end state (expected output, not yet run): all 27 operations answer; `POST /v1/tasks/<id>/complete` with a fresh `If-Match` returns the task with `status` `done` and the next version.
 
 ## Before you start
-- Chapter 03 done, or unzip `backend-supabase-phase-3-api.zip` and open `04-api-resources/code` (the same zip as chapter 03: it holds both chapters).
-- The stack and the proxy running as at the end of chapter 03.
+- Chapter 03 done, or unzip `packs/backend-supabase.zip` and open `backend-supabase/phase-3-api/04-api-resources/code` (the same phase folder as chapter 03: it holds both chapters; README, "Get the code").
+- The stack and the proxy running as at the end of chapter 03 (Step 7 below shows the commands that start them).
+- Tools, checked in a terminal: Docker Desktop running (`docker compose version`); `supabase --version` prints `3.5.0`; `python --version` prints `Python 3.10` or newer (Windows: `py --version`); `curl.exe --version` (macOS and Linux: `curl --version`) prints `curl 8...`; `deno --version` prints `deno 2...` only for the exercise.
 - Time: 120 minutes. Two sittings: stop after Step 3.
-- Source pack (optional): every new file is shown in full in this lesson. The finished code, the exercise starter and the solution are in the course repository https://github.com/Uee03/Code101 under `capstones/backend-supabase/source/phase-3-api/04-api-resources/` (on that page choose **Code, Download ZIP**, or run `git clone https://github.com/Uee03/Code101.git`). Files unchanged from chapter 03 are not repeated, except the two small additions to `http.ts`.
+- Source pack (optional): every new file is shown in full in this lesson. The finished code, the exercise starter and the solution are in your clone under `capstones/backend-supabase/source/phase-3-api/04-api-resources/`. Files unchanged from chapter 03 are not repeated, except the two small additions to `http.ts`.
 
 ## Steps
 ### Step 1. Two helpers in `http.ts`
@@ -548,18 +549,19 @@ app.notFound((c) => notFoundResponse(c, app))
 
 export default { fetch: app.fetch }
 ```
-With `per_worker` hot reload the Edge Runtime picks up the saved files; if a route is missing, restart with `supabase stop` and `supabase start`.
+Saved files are not guaranteed to be reloaded by a running stack (`policy = "per_worker"`, see chapter 03 Step 1), so Step 7 restarts it.
 
-### Step 7. Predict, then use the API
-**Start the stack first if it is not running** (a clean folder from the pack needs all of these, in this order):
+### Step 7. Restart, predict, then use the API
+**Restart the stack so the Edge Runtime loads the new files.** The same block also starts everything from a clean folder (the pack); each command is safe to run again:
 ```bash
 python scripts/make_signing_key.py
 python scripts/use_mode.py supabase
+supabase stop
 supabase start
 python scripts/create_fixture_users.py
 docker compose -p tasksteams-supabase up -d --wait
 ```
-Expected (typical, as in chapter 03):
+Expected (typical, as in chapter 03; with an existing key and users the lines say `kept ...` and `exists  alice (...)`):
 ```text
 wrote supabase/signing_keys.json with 1 ES256 key (git-ignored, never commit it)
 mode supabase: copied .env.supabase.example to .env; restart the stack (supabase stop, supabase start)
@@ -567,6 +569,12 @@ mode supabase: copied .env.supabase.example to .env; restart the stack (supabase
 fixture users ready: 3
 ```
 Smoke check that the new routes are mounted and the old ones still answer: a method that does not exist on a known path must give 405 with an `Allow` header.
+
+**PowerShell**
+```powershell
+curl.exe -s -i -X PUT http://127.0.0.1:8000/v1/me
+```
+**bash**
 ```bash
 curl -s -i -X PUT http://127.0.0.1:8000/v1/me
 ```
@@ -576,6 +584,12 @@ Expected (derived): `HTTP/1.1 405 Method Not Allowed`, `Allow: GET` and `Content
 
 ## Run it
 First check that the proxy and the function answer (no token needed):
+
+**PowerShell**
+```powershell
+curl.exe -s http://127.0.0.1:8000/health
+```
+**bash**
 ```bash
 curl -s http://127.0.0.1:8000/health
 ```
@@ -583,21 +597,54 @@ Expected output (typical; not yet run):
 ```text
 {"status":"ok","version":"1.0.0","database":"up"}
 ```
-Sign in as alice and keep her token (bash; `<PUBLISHABLE_KEY>` from `supabase status -o env`; PowerShell: use `Invoke-RestMethod` for the sign-in and `-Headers @{Authorization="Bearer $token"}` for the calls):
+Run the token block of the [README, "Get a token and call the API by hand"](../../README.md#get-a-token-and-call-the-api-by-hand) in your terminal: it sets `$KEY`, alice's `$ALICE` and bob's `$BOB`. Then list the open tasks of the project Platform Launch as alice, one per page:
+
+**PowerShell**
+```powershell
+$P = '9a000000-0000-4000-8000-000000000001'
+$page = curl.exe -s "http://127.0.0.1:8000/v1/projects/$P/tasks?status=todo&status=blocked&sort=dueDate&limit=1" -H "Authorization: Bearer $ALICE"
+$page
+```
+**bash**
 ```bash
-TOKEN=$(curl -s "http://127.0.0.1:54321/auth/v1/token?grant_type=password" -H "apikey: <PUBLISHABLE_KEY>" -H "Content-Type: application/json" -d '{"email":"alice@tasksteams.test","password":"alice-local-fake"}' | python -c "import sys,json;print(json.load(sys.stdin)['access_token'])")
 P=9a000000-0000-4000-8000-000000000001
-curl -s "http://127.0.0.1:8000/v1/projects/$P/tasks?status=todo&status=blocked&sort=dueDate&limit=1" -H "Authorization: Bearer $TOKEN"
+PAGE=$(curl -s "http://127.0.0.1:8000/v1/projects/$P/tasks?status=todo&status=blocked&sort=dueDate&limit=1" -H "Authorization: Bearer $ALICE")
+echo "$PAGE"
 ```
 Expected (derived from the seed; times differ):
 ```text
 {"items":[{"id":"7a500000-0000-4000-8000-000000000004","projectId":"9a000000-0000-4000-8000-000000000001","title":"Run the conformance script","description":"All checks green on every backend.","status":"todo","priority":"medium","assigneeId":null,"dueDate":"2027-02-19","completedAt":null,"createdBy":"b0b00000-0000-4000-8000-000000000002","version":1,"createdAt":"<time>","updatedAt":"<time>"}],"page":{"limit":1,"nextCursor":"<opaque text>"}}
 ```
-Copy `nextCursor` into `CURSOR` and ask for the next page (`...&limit=1&cursor=$CURSOR`, URL-encode it if your shell requires). Expected: the task `Add rate limiting` (`dueDate` null) and `"nextCursor":null`. The task **without** a due date came last, and the cursor crossed the `NULL` boundary without repeating or skipping a row.
+Now take `nextCursor` out of that answer and ask for the next page. The cursor is base64url text, so it needs no URL encoding:
 
-Complete a task as bob (a member of the Platform Team), with the ETag you read:
+**PowerShell**
+```powershell
+$CURSOR = ($page | ConvertFrom-Json).page.nextCursor
+curl.exe -s "http://127.0.0.1:8000/v1/projects/$P/tasks?status=todo&status=blocked&sort=dueDate&limit=1&cursor=$CURSOR" -H "Authorization: Bearer $ALICE"
+```
+**bash**
 ```bash
-BOB=$(curl -s "http://127.0.0.1:54321/auth/v1/token?grant_type=password" -H "apikey: <PUBLISHABLE_KEY>" -H "Content-Type: application/json" -d '{"email":"bob@tasksteams.test","password":"bob-local-fake"}' | python -c "import sys,json;print(json.load(sys.stdin)['access_token'])")
+CURSOR=$(echo "$PAGE" | python3 -c "import sys,json;print(json.load(sys.stdin)['page']['nextCursor'])")
+curl -s "http://127.0.0.1:8000/v1/projects/$P/tasks?status=todo&status=blocked&sort=dueDate&limit=1&cursor=$CURSOR" -H "Authorization: Bearer $ALICE"
+```
+Expected: the task `Add rate limiting` (`dueDate` null) and `"nextCursor":null`. The task **without** a due date came last, and the cursor crossed the `NULL` boundary without repeating or skipping a row.
+
+Complete a task as bob (a member of the Platform Team), with the ETag you read. `$T` is the task `Run the conformance script`.
+
+**PowerShell** (the header value contains double quotes, which Windows PowerShell 5.1 and PowerShell 7 pass to `curl.exe` differently; so the two headers are written to small files and read with `-H "@file"`, which works in both)
+```powershell
+$T = '7a500000-0000-4000-8000-000000000004'
+Set-Content -Path if-match-1.txt -Value 'If-Match: "1"' -Encoding ascii
+Set-Content -Path if-match-2.txt -Value 'If-Match: "2"' -Encoding ascii
+curl.exe -s -i "http://127.0.0.1:8000/v1/tasks/$T" -H "Authorization: Bearer $BOB"
+curl.exe -s -i -X POST "http://127.0.0.1:8000/v1/tasks/$T/complete" -H "Authorization: Bearer $BOB" -H "@if-match-1.txt"
+curl.exe -s -i -X POST "http://127.0.0.1:8000/v1/tasks/$T/complete" -H "Authorization: Bearer $BOB" -H "@if-match-1.txt"
+curl.exe -s -i -X POST "http://127.0.0.1:8000/v1/tasks/$T/complete" -H "Authorization: Bearer $BOB"
+'{"assigneeId":null}' | curl.exe -s -i -X POST "http://127.0.0.1:8000/v1/tasks/$T/reassign" -H "Authorization: Bearer $BOB" -H "@if-match-2.txt" -H "Content-Type: application/json" --data-binary "@-"
+Remove-Item if-match-1.txt, if-match-2.txt
+```
+**bash**
+```bash
 T=7a500000-0000-4000-8000-000000000004
 curl -s -i "http://127.0.0.1:8000/v1/tasks/$T" -H "Authorization: Bearer $BOB"
 curl -s -i -X POST "http://127.0.0.1:8000/v1/tasks/$T/complete" -H "Authorization: Bearer $BOB" -H 'If-Match: "1"'
@@ -613,8 +660,15 @@ Expected (derived from the code and `schema.sql`):
 5. `403` problem: bob is a plain member, `reassign` is for team leads and admins.
 
 Last, the audit trail (alice only):
+
+**PowerShell**
+```powershell
+curl.exe -s "http://127.0.0.1:8000/v1/audit-log?entityType=task&entityId=$T&limit=5" -H "Authorization: Bearer $ALICE"
+curl.exe -s -i "http://127.0.0.1:8000/v1/audit-log" -H "Authorization: Bearer $BOB"
+```
+**bash**
 ```bash
-curl -s "http://127.0.0.1:8000/v1/audit-log?entityType=task&entityId=$T&limit=5" -H "Authorization: Bearer $TOKEN"
+curl -s "http://127.0.0.1:8000/v1/audit-log?entityType=task&entityId=$T&limit=5" -H "Authorization: Bearer $ALICE"
 curl -s -i "http://127.0.0.1:8000/v1/audit-log" -H "Authorization: Bearer $BOB"
 ```
 Expected: the first answer lists the newest entry first: `action` `update`, `actorId` bob's id, `details` containing `"status":"done"` and `completedAt`; the second is `403` (bob lacks the scope `tasks:admin`).
@@ -629,7 +683,7 @@ To get the seed back, run `supabase db reset` and then `python scripts/create_fi
 5. **Misconception:** "offset paging is the same thing". With offset, a row inserted between two requests shifts every later page; a keyset cursor does not move.
 
 ## Try it
-**Rung 1, guided.** Write the `dueDate` keyset condition as a pure function and run it with Deno. Copy the `starter` folder, rename the copy `try04` and fill the three TODOs.
+**Rung 1, guided.** Write the `dueDate` keyset condition as a pure function and run it with Deno. Create a folder `try04` next to `tasksteams-supabase`, save the file below in it as `keyset.ts` (or copy `exercise/starter/keyset.ts` from your clone), and fill the three TODOs. Run it inside `try04` with `deno run keyset.ts`.
 
 **File: `exercise/starter/keyset.ts`**
 ```ts
@@ -695,7 +749,7 @@ After a row **with** a date come later dates, then all rows without a date (they
 |---|---|---|
 | `415` with `The Content-Type must be application/json ...` | The request has a body but no JSON `Content-Type` | add `-H "Content-Type: application/json"` (for `PATCH` also `application/merge-patch+json` works) |
 | `428` on `complete` | `If-Match` missing | send the `ETag` you read, quotes included: `-H 'If-Match: "1"'` |
-| `400` with `If-Match must be a quoted version such as "3".` | the value has no quotes (`If-Match: 3`) | quote it; in PowerShell wrap the header in single quotes |
+| `400` with `If-Match must be a quoted version such as "3".` | the value has no quotes (`If-Match: 3`) | quote it; in PowerShell use the header-file form of "Run it" |
 | `422` with `errors[0].pointer` `/foo` | an unknown field in the body | remove it: the contract forbids extra fields |
 | `404` for a project you know exists | you are not a member of its team | use alice (admin) or a member |
 | `PATCH` answers `200` but the version did not change | the new values equal the old ones; the trigger only bumps on a real change | change a value |
@@ -705,7 +759,7 @@ After a row **with** a date come later dates, then all rows without a date (they
 Make every state change conditional on the version the client saw (`ETag` and `If-Match`), and let the database own the rule and the lock, so two clients can never overwrite each other silently. Source: RFC 9110, section 13.1.1 "If-Match" https://www.rfc-editor.org/rfc/rfc9110#field.if-match
 
 ## Going further
-- Supabase 201 lesson [03 database functions, triggers and RPC](../../../../tutorials/supabase/201-hero-to-super-hero/phase-1-local-development-and-migrations/03-database-functions-triggers-and-rpc.md) explains why the rules sit in the database.
+- Supabase docs on [database functions](https://supabase.com/docs/guides/database/functions) and [triggers](https://supabase.com/docs/guides/database/postgres/triggers) explain why the rules sit in the database.
 - The platform [chapter 04](../../../platform/tutorials/phase-4-conformance/04-conformance-script.md) lists what each conformance check expects; chapter 05 of this capstone runs it.
 
 ## Summary

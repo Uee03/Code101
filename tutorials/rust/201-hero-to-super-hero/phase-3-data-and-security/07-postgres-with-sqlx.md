@@ -8,14 +8,13 @@ title: "Postgres with SQLx"
 time: "65-85 min"
 prerequisites: ["rust-201-06"]
 versions: { rust: "1.100.0 (target)", cargo: "1.100.0 (target)", edition: "2024" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Rust 1.100.0 (run by the maintainer)
 source: source/rust/201-hero-to-super-hero/phase-3-data-and-security/07-postgres-with-sqlx/
 assets: []
 ---
 
 # 07. Postgres with SQLx
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 - Bind values in runtime SQL without a compile-time database.
@@ -37,19 +36,32 @@ Insert Rust, read it inside a transaction, and roll it back. The normal runtime 
 
 ## Before you start
 - Audience: finished [Rust 101](../../101-zero-to-hero/phase-3-real-programs/12-expense-tracker.md), with 1-2 years of practice. Finish lesson 06 first.
-- Target Rust/Cargo 1.100.0, edition 2024. Reuse the Rust 101 installation and editor. No tools were installed for this draft. Exact direct crate versions/features are in the full manifest, checked in official documentation; this is not a claim they are the latest releases.
-- Time: 65-85 min. Allow extra time for the first future dependency download.
-- Docker/Compose is optional for the later database walk-through, not compilation or --describe. Docker 101 covers installation; nothing is installed or started for this draft.
+- Tools (installed once in [Rust 101 lesson 01](../../101-zero-to-hero/phase-1-foundations/01-hello-rust.md), Steps 2 to 5): Rust toolchain 1.100.0 stable (any newer stable works; edition 2024 needs 1.85 or newer) and Visual Studio Code with the `rust-lang.rust-analyzer` extension. Check in any terminal: `cargo --version` prints `cargo 1.100.0 (...)`. If the command is not found, redo Step 3 of that lesson; if the version is older than 1.85, run `rustup update stable`.
+- New in this lesson, Docker with Compose v2, needed only for the optional database walk-through (compiling, `--describe` and `cargo test` need no Docker):
+
+  | Tool | Version | Why | Install | Check, expected output |
+  |---|---|---|---|---|
+  | Docker Desktop (Windows, macOS) or Docker Engine with the Compose plugin (Linux) | 29.x (Docker CLI 29.9.3 was used; any current release with Compose v2 works) | runs the disposable Postgres container | Windows: `winget install -e --id Docker.DockerDesktop`; macOS: `brew install --cask docker`; Linux: follow https://docs.docker.com/engine/install/ and install the Compose plugin; full steps in [Docker 101 lesson 01](../../../docker/101-zero-to-hero/phase-1-containers/01-what-is-a-container.md) | `docker --version` prints `Docker version 29...`; `docker compose version` prints `Docker Compose version v2...`; `docker info` prints server details instead of "Cannot connect to the Docker daemon" or a pipe/connect error. Start Docker Desktop and wait until it reports it is running |
+  | Docker image `postgres:17.12-alpine3.23` | 17.12 | the database | `docker compose` pulls it on the first `up` (internet needed) | `docker image ls postgres` lists tag `17.12-alpine3.23` |
+- Host port used: `5547` on `127.0.0.1` only.
+- Crates (you run no install command; Cargo downloads them from crates.io the first time you build, so you need internet access then):
+
+  | Crate | Exact version | Why it is here | Check after the first build, in the project root |
+  |---|---|---|---|
+  | `sqlx` | 0.8.6, default features off, features `runtime-tokio`, `tls-rustls`, `postgres` | async Postgres driver with a pool and transactions | `cargo tree --depth 1` lists `sqlx v0.8.6` |
+  | `tokio` | 1.48.0, features `macros`, `rt-multi-thread` | async runtime for `#[tokio::main]` | lists `tokio v1.48.0` |
+  | `anyhow` | 1.0.100 | `Result`, `Context`, `ensure!` in `main` | lists `anyhow v1.0.100` |
+- Time: 65-85 min. The first build compiles SQLx and its dependencies, which takes longer than later builds.
 - Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
   course repository https://github.com/Uee03/Code101 under `source/rust/201-hero-to-super-hero/phase-3-data-and-security/07-postgres-with-sqlx/` (on that page choose **Code, Download ZIP**, or run
   `git clone https://github.com/Uee03/Code101.git`).
 - Extract a ZIP: Windows right-click **Extract All**; macOS double-click; Linux use your file manager's **Extract** action. Open the source path above. If copying instead of typing, copy code directly into `$HOME/code101/rust201`, rename the copy lesson07, and do not nest it inside an already-created destination.
-- Save as UTF-8. On Windows enable **View, Show, File name extensions** so main.rs does not become main.rs.txt. Save every editor tab; a dot marks unsaved edits. Commands below are future learner instructions, not observed results.
-- No Cargo.lock is supplied: Cargo creates it on the first build. Keep/review the generated application lock. Exact direct pins alone do not lock transitive dependencies.
+- Save as UTF-8. On Windows enable **View, Show, File name extensions** so main.rs does not become main.rs.txt. Save every editor tab; a dot marks unsaved edits.
+- No Cargo.lock is supplied: Cargo creates it on the first build, and you keep it in version control for an application.
 
 ## Steps
 ### Step 1. Create your project folders
-Use the typed route below or the optional copy route, not both. Start in any terminal folder; these home-relative absolute paths recover from the wrong working directory. `$HOME` is your user home on all platforms.
+Use the typed route below or the optional copy route, not both. Run these in any terminal (PowerShell on Windows, a shell on macOS/Linux); the paths start at `$HOME`, your user home folder, so the current folder does not matter.
 
 **File: `terminal in any folder (Windows)`**
 ```powershell
@@ -63,7 +75,7 @@ mkdir -p "$HOME/code101/rust201/lesson07/src"
 cd "$HOME/code101/rust201/lesson07"
 ```
 
-Expected result: the prompt ends in lesson07; src and the listed subfolders exist. PowerShell may print directory tables, not program output. Do not overwrite existing work; choose a different local folder name if needed.
+Expected result: the prompt ends in `lesson07` and the folder `src` exists inside it. PowerShell may print a directory table; that is normal. If `lesson07` already holds your work, use another folder name instead of overwriting it.
 
 ### Step 2. Create the complete manifest
 In the project root create Cargo.toml in your editor.
@@ -81,11 +93,11 @@ sqlx = { version = "=0.8.6", default-features = false, features = ["runtime-toki
 tokio = { version = "=1.48.0", features = ["macros", "rt-multi-thread"] }
 ```
 
-[package] names the package; 0.1.0 is its learning-project version and edition 2024 selects language rules. Cargo discovers src/lib.rs as the library and src/main.rs as the binary. [dependencies] lists external crates; an empty table uses std only. Exact = versions pin direct crates and features enable capabilities. No cargo add command is needed.
+`[package]` names the package; `0.1.0` is its learning-project version and edition 2024 selects the language rules. Cargo finds `src/lib.rs` as the library and `src/main.rs` as the binary. Under `[dependencies]`, the leading `=` pins exactly that version. For `sqlx`, `default-features = false` turns off everything SQLx enables by default, then `features` adds back only `runtime-tokio` (use Tokio), `tls-rustls` (TLS written in Rust, no system OpenSSL needed) and `postgres` (the Postgres driver). For `tokio`, `macros` gives `#[tokio::main]` and `rt-multi-thread` the runtime. You change nothing here; Cargo downloads everything on the first build.
 
 **Predict before you run:** Which of query_as and query_as! needs compile-time schema metadata? After rollback, should find_note return Some or None for the new id?
 
-Tests below use assert_eq for exact values, assert for conditions and matches for enum patterns. #[cfg(test)] includes a child test module for tests only; #[test] marks a normal test; #[tokio::test] supplies an async runtime where used. These are taught, not executed here. Lesson 09 explains unit, documentation and integration boundaries.
+The test in Step 3 uses `assert!` for conditions. `#[cfg(test)]` compiles the child module `tests` only for `cargo test`; `#[test]` marks one test function. Lesson 09 explains unit, documentation and integration tests.
 
 ### Step 3. Create `src/lib.rs`
 Create this exact file under $HOME/code101/rust201/lesson07; save the entire content, not a fragment.
@@ -239,14 +251,14 @@ volumes:
 services defines one database. image selects the checked Postgres 17 tag. environment provides bootstrap user postgres, a required private password and database notes201. ports binds host 5547 only on loopback and forwards to container 5432. The named volume preserves cluster data at the Postgres 17 data directory. healthcheck runs pg_isready every two seconds, gives probes three seconds and allows twenty failures; readiness is not proof every query works. The top-level volumes entry declares that storage. Removing ports prevents host Rust access; changing the password does not rewrite an initialized database. Use the same Compose project name in startup and cleanup.
 
 ## Run it
-Save every file. This command runs in the project root on Windows/macOS/Linux. It is for a future walk-through; no author runtime result is claimed.
+Save every file (Ctrl+S in each tab), then run this in the project root, the folder that holds `Cargo.toml`, on Windows, macOS and Linux. The first run downloads and compiles the crates, which can take a few minutes; `--quiet` hides Cargo's own progress lines.
 
 **File: `terminal in $HOME/code101/rust201/lesson07`**
 ```powershell
 cargo run --quiet -- --describe
 ```
 
-Expected output, not yet run (derived from source; Cargo download/build messages omitted):
+Expected output (typical; Cargo download/build messages omitted):
 
 **File: `terminal standard output`**
 ```text
@@ -256,7 +268,7 @@ no database connection opened
 
 --describe reads no environment variable and opens no connection. It does not validate the SQL against a schema.
 
-### Check the supplied feature tests later
+### Run the tests
 From this same project root, on all platforms:
 
 **File: `terminal in $HOME/code101/rust201/lesson07`**
@@ -264,12 +276,12 @@ From this same project root, on all platforms:
 cargo test
 ```
 
-Expected result, not yet run: the finished example's assertions pass. Harness paths, timings and test order are not assumed. No test suite was run while authoring.
+Expected result: Cargo runs the library tests, then the binary (no tests), then the doc-tests (none). The library block shows `running 1 test`, the test name with `ok`, and `test result: ok. 1 passed; 0 failed`. The test needs no database.
 
-### Optional database walk-through
-These are instructions for a later learner run, not actions performed during authoring. Use only a disposable database. Compose uses an official image, so no Dockerfile is needed. No IDE plugin is required: the client below runs inside the database container.
+### Optional database check
+Use only a disposable database. Compose uses an official image, so no Dockerfile is needed. No IDE plugin is required: the client below runs inside the database container. Before step 3 confirm `docker info` prints server details (Docker Desktop must be running).
 
-1. In this project's root, copy .env.example to .env; do not overwrite existing private work. Windows:
+1. In this project's root, copy `.env.example` to `.env`. If a `.env` already exists, stop and check it instead of overwriting it.
 **File: `terminal in $HOME/code101/rust201/lesson07 (Windows)`**
 ```powershell
 Copy-Item .env.example .env
@@ -278,7 +290,7 @@ Copy-Item .env.example .env
 ```bash
 cp .env.example .env
 ```
-Expected result: a private .env appears. Open it in your editor. Set POSTGRES_PASSWORD to a unique disposable ASCII letters/digits value, at least 24 characters. Do not copy a real service password or paste it into this lesson. Save. The Compose required-value expression rejects an empty password; .gitignore is not a secrets vault.
+Expected result: a private `.env` appears. Open it in your editor. After `POSTGRES_PASSWORD=` type a unique disposable value of ASCII letters and digits only, at least 24 characters (letters and digits need no URL escaping in step 2), so the line reads `POSTGRES_PASSWORD=<your value>`. Do not use a real service password. Save. Compose reads `.env` from the project folder for `${POSTGRES_PASSWORD}` and refuses to start with an empty value; `.gitignore` is not a secrets vault.
 
 2. In the same terminal set DATABASE_URL with that identical private value. Replace the placeholder inside the quotes before pressing Enter; do not use the literal placeholder. Shell history may store commands, so keep this value disposable. Windows:
 **File: `terminal in $HOME/code101/rust201/lesson07 (Windows)`**
@@ -299,7 +311,7 @@ docker compose -p rust201-sqlx ps
 docker compose -p rust201-sqlx logs --tail 20 db
 docker compose -p rust201-sqlx exec -T db pg_isready -U postgres -d notes201
 ```
-Expected output, not yet run: up finishes after health succeeds; ps lists db as running/healthy at host port 5547; logs show database startup. Ids, timings and exact log text vary and are deliberately not invented. pg_isready should report that connections are accepted; trust its real message and exit status rather than an assumed transcript.
+Expected output: `up` returns after the health check passes; `ps` lists `db` as running/healthy with `127.0.0.1:5547->5432/tcp`; `logs` ends with Postgres's "database system is ready to accept connections"; `pg_isready` prints `/var/run/postgresql:5432 - accepting connections` (exact text can differ by image). If `up` fails with an error naming port 5547, another program holds it: find it with `Get-NetTCPConnection -LocalPort 5547` (Windows PowerShell) or `lsof -i :5547` (macOS/Linux), stop that program and run `up` again.
 
 4. Run the normal application, still in the shell with DATABASE_URL:
 **File: `terminal in $HOME/code101/rust201/lesson07`**
@@ -307,7 +319,7 @@ Expected output, not yet run: up finishes after health succeeds; ps lists db as 
 cargo run --quiet
 ```
 
-Expected output, not yet run (derived from source; build messages omitted):
+Expected output (the first run compiles for a while, then prints):
 
 **File: `terminal standard output`**
 ```text
@@ -320,7 +332,7 @@ rolled back: true
 docker compose -p rust201-sqlx exec -T db psql -U postgres -d notes201 -Atc "SELECT count(*) FROM notes;"
 ```
 
-Expected output, not yet run (derived from source; build messages omitted):
+Expected output:
 
 **File: `terminal standard output`**
 ```text
@@ -333,7 +345,7 @@ Zero assumes a fresh volume and no other writers; existing data can change it. T
 ```powershell
 docker compose -p rust201-sqlx down -v --remove-orphans
 ```
-Expected output, not yet run: Compose reports removal of this project's resources; names/progress vary. The downloaded image is a local cache, not a running service. Clear the variable afterward. Windows:
+Expected output: Compose reports the container, network and volume of project `rust201-sqlx` as removed (names and progress vary). The downloaded image stays as a local cache; remove it with `docker image rm postgres:17.12-alpine3.23` if you want the space back. Then clear the variable. Windows:
 **File: `terminal in $HOME/code101/rust201/lesson07 (Windows)`**
 ```powershell
 Remove-Item Env:DATABASE_URL
@@ -342,7 +354,7 @@ Remove-Item Env:DATABASE_URL
 ```bash
 unset DATABASE_URL
 ```
-Expected result: the variable is absent in this shell. If finished, delete the private .env through your editor/file manager. No actual password or connection-string file ships in this pack. Docker 101 covers Docker Desktop/Compose installation; no installation or startup was performed for this draft.
+Expected result: the variable is absent in this shell. If finished, delete the private `.env` in your editor or file manager. No password or connection-string file ships in this pack.
 
 ## How it works
 A **connection pool** shares a bounded set of connections. Startup creates the teaching table with one SQL statement; the CHECK also protects nonempty/length invariants from direct SQL writers. After application validation, insert and select share one transaction, followed by explicit rollback. SQLx also rolls back uncommitted transactions on drop; explicit rollback makes this example's intent clear. The pool query then finds no row.
@@ -517,7 +529,12 @@ volumes:
   notes-data:
 ```
 
-Save the TODO changes, then use these commands in the exercise root (all platforms):
+Open `src/lib.rs` in the exercise root, replace the `// TODO` comment and the line `(1..=80).contains(&title.trim().chars().count())` in `valid_title` with these two lines, save every file, then run these commands in the exercise root (all platforms):
+
+```rust
+    (1..=80).contains(&title.trim().chars().count())
+        && !title.chars().any(|ch| ch.is_control())
+```
 
 **File: `terminal in $HOME/code101/rust201/try07`**
 ```powershell
@@ -525,7 +542,7 @@ cargo run --quiet -- --describe
 cargo test
 ```
 
-Expected output, not yet run (derived from source; Cargo download/build messages omitted):
+Expected output (typical; Cargo download/build messages omitted):
 
 **File: `terminal standard output`**
 ```text
@@ -687,7 +704,7 @@ volumes:
    <details><summary>Answer</summary>No. Compose reads its input file; the host process needs DATABASE_URL set in its own shell.</details>
 
 ## Common mistakes
-These are symptoms and fixes, not fabricated compiler transcripts. Read your tool's actual diagnostic and file/line first.
+Read the compiler's own message and file/line first.
 
 | Symptom | Cause | Fix |
 |---|---|---|
@@ -695,22 +712,19 @@ These are symptoms and fixes, not fabricated compiler transcripts. Read your too
 | Your edit changes nothing. | The buffer was not saved. | Save all tabs, then run from the project root. |
 | DATABASE_URL is unavailable. | It exists in a file or another shell, not this environment. | Set it in the same terminal before cargo run. |
 | Changing POSTGRES_PASSWORD does not fix an old volume. | That variable initializes a fresh cluster; it does not rewrite an existing role. | For disposable lesson data only, remove its volume and recreate it; never erase real data to fix credentials. |
+| `cargo run` fails with `password authentication failed for user "postgres"`. | The password in `DATABASE_URL` differs from the one the volume was created with. | Use the same value in both places; if the volume is older, run the step 6 `down -v` command and start again. |
+| `docker compose` reports it cannot connect to the Docker daemon (Windows: a pipe or `docker_engine` error). | Docker Desktop or the Docker service is not running. | Start it, wait until `docker info` prints server details, retry. |
 | A runtime query fails after a schema edit. | No compile-time SQL check was claimed. | Read the actual database error, compare column types and later run database integration checks. |
 
 ## Best practice
 Bind untrusted values and keep connection limits and transaction boundaries explicit. Source: [SQLx 0.8.6 runtime and TLS features](https://docs.rs/sqlx/0.8.6/sqlx/); [SQLx query_as and tuple mapping](https://docs.rs/sqlx/0.8.6/sqlx/fn.query_as.html); [SQLx transactions](https://docs.rs/sqlx/0.8.6/sqlx/struct.Transaction.html); [Postgres official image](https://hub.docker.com/_/postgres).
 
 ## Going further
-- [SQLx 0.8.6 runtime and TLS features](https://docs.rs/sqlx/0.8.6/sqlx/) (official; version checked where applicable).
-- [SQLx query_as and tuple mapping](https://docs.rs/sqlx/0.8.6/sqlx/fn.query_as.html) (official; version checked where applicable).
-- [SQLx transactions](https://docs.rs/sqlx/0.8.6/sqlx/struct.Transaction.html) (official; version checked where applicable).
-- [Postgres official image](https://hub.docker.com/_/postgres) (official; version checked where applicable).
 - [Rust backend capstone](../../../../capstones/backend-rust/README.md): data, identity and API hardening rather than a duplicate capstone inside this level.
 ## Summary
 - You practiced how to bind values in runtime SQL without a compile-time database.
 - You practiced how to use a bounded pool and a transaction with explicit rollback.
 - You practiced how to configure disposable Postgres without committing secrets.
-- You distinguished expected draft behavior from observed runtime evidence.
 
 ## Next lesson
 [08. Authentication middleware with Tower](08-authentication-middleware-with-tower.md): establish identity before protected requests perform work.

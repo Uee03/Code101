@@ -28,6 +28,5 @@ The optional source is also available at https://github.com/Uee03/Code101 under 
 
 ## Needs
 
-Go 1.26.0 or newer. Lesson 05: `buf`, `protoc-gen-go`, `protoc-gen-go-grpc` on `PATH`. Lessons 05 and 06 need internet access once for `go mod tidy`.
+Go 1.26.0 or newer (upgrade steps per system: Go 301 lesson 01, "Setup for the whole 301 level"). Lesson 05: `buf` v1.75.0, `protoc-gen-go` v1.36.12 and `protoc-gen-go-grpc` v1.6.2 on `PATH` (install and check commands are in the lesson). Lessons 05 and 06 need internet access once for `go mod tidy`.
 Lesson text: `tutorials/go/301-super-hero-to-legendary/phase-2-architecture-and-services/` in the repository.
-Status: all three lessons are **written (not run)**.

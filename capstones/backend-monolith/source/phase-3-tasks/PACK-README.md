@@ -1,6 +1,6 @@
 # Backend modular monolith, phase 3: Tasks
 
-The Tasks module: projects, tasks and comments (15 endpoints), an optimistic-concurrency token with `ETag` and `If-Match`, JSON merge patch, keyset (cursor) pagination, idempotency keys and a handler for the `TeamDeleted` event. Sign-in is still the development stand-in. Status: **written (not run)**. Predicted conformance (not run): `14 passed, 4 failed` (the sign-in, 403 and audit checks need phases 4 and 5).
+The Tasks module: projects, tasks and comments (15 endpoints), an optimistic-concurrency token with `ETag` and `If-Match`, JSON merge patch, keyset (cursor) pagination, idempotency keys and a handler for the `TeamDeleted` event. Sign-in is still the development stand-in. Conformance: `14 passed, 4 failed` (the sign-in, 403 and audit checks need phases 4 and 5).
 
 | Folder | Chapter | Outcome |
 |--------|---------|---------|
@@ -8,7 +8,7 @@ The Tasks module: projects, tasks and comments (15 endpoints), an optimistic-con
 
 ## Prerequisites and extraction
 - .NET SDK 11.0.100 or newer, Docker and Python 3.10+.
-- Extract `backend-monolith-phase-3-tasks.zip` and open `03-tasks-module/code`.
+- Extract `packs/backend-monolith.zip` (this pack is the folder `backend-monolith/phase-3-tasks/` inside it) and open `03-tasks-module/code`.
 - Host ports 5432 and 8000 must be free.
 
 ## Run
@@ -29,6 +29,3 @@ In a second terminal: `python scripts/call.py --as alice GET /v1/tasks`. For `If
 docker compose -p monolith down -v --remove-orphans
 ```
 Delete `bin` and `obj` to remove build output.
-
-## For maintainers
-`verify.json` runs under the `tasksteams` lock, with a temporary Compose project removed by `docker compose -p {project} down -v --remove-orphans`. Not yet run.

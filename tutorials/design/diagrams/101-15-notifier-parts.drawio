@@ -1,0 +1,58 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="notifier-parts" name="Notifier built from parts">
+    <mxGraphModel dx="1000" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1000" pageHeight="520" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="emailch" value="EmailChannel" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="150" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="smsch" value="SmsChannel" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="220" y="40" width="150" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="slackch" value="SlackChannel" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="400" y="40" width="150" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="plain" value="PlainTone" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="640" y="40" width="130" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="urgent" value="UrgentTone" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="800" y="40" width="130" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="channel" value="&lt;i&gt;&amp;lt;&amp;lt;interface&amp;gt;&amp;gt;&lt;/i&gt;&lt;br&gt;&lt;b&gt;Channel&lt;/b&gt;&lt;br&gt;+ deliver(text) str" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="220" y="190" width="150" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="tone" value="&lt;i&gt;&amp;lt;&amp;lt;interface&amp;gt;&amp;gt;&lt;/i&gt;&lt;br&gt;&lt;b&gt;Tone&lt;/b&gt;&lt;br&gt;+ decorate(message) str" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="680" y="190" width="170" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="notifier" value="&lt;b&gt;Notifier&lt;/b&gt;&lt;br&gt;- channel&lt;br&gt;- tone&lt;br&gt;+ send(message) str" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="440" y="340" width="170" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="r1" value="implements" style="endArrow=block;endSize=16;endFill=0;dashed=1;html=1;" edge="1" source="emailch" target="channel" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="r2" value="implements" style="endArrow=block;endSize=16;endFill=0;dashed=1;html=1;" edge="1" source="smsch" target="channel" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="r3" value="implements" style="endArrow=block;endSize=16;endFill=0;dashed=1;html=1;" edge="1" source="slackch" target="channel" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="r4" value="implements" style="endArrow=block;endSize=16;endFill=0;dashed=1;html=1;" edge="1" source="plain" target="tone" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="r5" value="implements" style="endArrow=block;endSize=16;endFill=0;dashed=1;html=1;" edge="1" source="urgent" target="tone" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="a1" value="has a" style="endArrow=open;endSize=12;html=1;" edge="1" source="notifier" target="channel" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="a2" value="has a" style="endArrow=open;endSize=12;html=1;" edge="1" source="notifier" target="tone" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="legend" value="&lt;b&gt;Legend&lt;/b&gt;&lt;br&gt;Blue: channel parts. Yellow: tone parts. Green: the class that combines them.&lt;br&gt;Dashed line with hollow triangle: implements. Solid line with open arrow: holds (has a)." style="text;html=1;align=left;verticalAlign=top;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="40" y="340" width="360" height="90" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

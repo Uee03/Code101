@@ -22,20 +22,15 @@ A museum has a front desk and a ledger kept in a back office. You will build a f
 A two-service visitor-counting API: / increments a persisted count, /health checks readiness without incrementing it, and database data survives ordinary shutdown.
 
 ## Before you start
-- Complete lesson 07. Docker must be running: docker info must show a Server section.
-- Author baseline: Windows 11, CLI/Engine 29.9.3, Desktop 4.99.0, Compose v5.7.0, WSL2 Ubuntu-26.04, 2026-11-23.
-  Windows labs actually ran. macOS/Linux installation routes are official-docs checked, not machine-tested.
-  WSL integration is off on the author machine; use PowerShell with Desktop rather than installing a second engine in Ubuntu.
-- Time: about 75 minutes in two sittings (about 5 minutes per new idea plus setup; Docker is already installed). The marked break comes before "Run it": the first sitting is typing and reading the files, the second is running, the exercise and cleanup.
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
-  course repository https://github.com/Uee03/Code101 under `source/docker/101-zero-to-hero/phase-2-compose/08-two-service-project/` (on that page choose **Code, Download ZIP**, or run
-  `git clone https://github.com/Uee03/Code101.git`).
-- Image tags were confirmed by successful pulls on **2026-11-23**. Explicit version-family tags can receive patches:
-  `python:3.13-slim`, `postgres:17-alpine`, `nginx:1.28-alpine`, `alpine:3.22`.
-  `hello-world:latest` is the official diagnostic exception, not a production choice.
+- Complete lesson 07. Docker must be running: `docker info` must show a Server section (Docker is installed in lesson 01).
+- Tools: Docker Engine/CLI 29.9.3 and Docker Compose v5.7.0 (any newer 29.x / v5.x works). Check, from any folder: `docker compose version` prints `Docker Compose version v5.7.0`. On Windows use PowerShell with Docker Desktop.
+- Time: about 75 minutes in two sittings (about 5 minutes per new idea plus setup). The marked break comes before "Run it": the first sitting is typing and reading the files, the second is running, the exercise and cleanup.
+- Source pack (optional): every file is shown in full here. Finished code, exercise starter and solution: `source/docker/101-zero-to-hero/phase-2-compose/08-two-service-project/` in `packs/docker.zip` ([how to get it](../../README.md#get-the-source-optional)). The pack has `.env.example` but no `.env`: Step 4 shows the copy command.
+- Images downloaded in this lesson: `python:3.13-slim` and `postgres:17-alpine` (version-family tags can receive patch updates). You do not need Python or Postgres on your computer.
 - Windows uses PowerShell 5.1. Docker commands are identical on macOS/Linux unless noted. Use `curl.exe` on Windows
   (bare curl is a PowerShell alias); replace it with `curl` on macOS/Linux. Ubuntu Engine users: prefix every Docker command
-  with `sudo`. Desktop users: do not use sudo. No host Python installation is needed.
+  with `sudo`. Desktop users: do not use sudo.
+- Port: **8080** on your computer must be free (find what uses it: [lesson 02, "Common mistakes"](../phase-1-containers/02-images-and-containers.md#common-mistakes)). Postgres is not published, so port 5432 is not used.
 
 ## Steps
 
@@ -61,13 +56,11 @@ cd ~/code101/docker/lesson08
 
 Expected result: your terminal is inside `lesson08`. The prompt usually shows the folder; check with `Get-Location`
 (Windows) or `pwd` (macOS/Linux). If lost, the Set-Location/cd line above returns here. All subsequent commands run here
-unless marked otherwise. Stop other Docker lessons before using port 8080.
+unless marked otherwise.
 
-Create each file in a plain-text editor: **File > New**, paste its full contents, **File > Save As**, save in this folder.
-Windows Notepad: **Save as type: All files**, encoding **UTF-8**, exact filename. In File Explorer enable
-**View > Show > File name extensions** to catch accidental `.txt` suffixes. macOS TextEdit: **Format > Make Plain Text**;
-disable automatic `.txt` extension when saving. Linux: use your plain-text editor. Save before running;
-a dot on an editor tab usually means unsaved changes.
+Create each file in a plain-text editor and save it in this folder under its exact filename (how, including the Notepad and TextEdit settings:
+[lesson 01, Step 1](../phase-1-containers/01-what-is-a-container.md#step-1-make-your-working-folder)). Files that start with a dot (`.env`, `.gitignore`, `.dockerignore`) may be hidden in your file manager.
+
 ### Step 2. Create the supplied web app
 Copy this complete Python program into app.py. It is a supplied program for learning Docker; no host Python install is needed.
 
@@ -121,12 +114,8 @@ class Page(BaseHTTPRequestHandler):
 print("Code101 API listening on 8000", flush=True)
 HTTPServer(("0.0.0.0", 8000), Page).serve_forever()
 ```
-A **database** stores structured information; Postgres is the database program. **SQL** means Structured Query Language,
-used to work with tables. psycopg is a Python library (reusable code) that talks to Postgres.
-connect() reads database settings and opens a connection, with a three-second timeout. The `with` block closes it afterward,
-committing successful changes. Page handles a browser GET; it sends JSON (named values as text) on success,
-or a 503 response if the database is not yet reachable. The server listens on container port 8000; -u makes logs immediate.
-`/health` runs SELECT 1, proving a connection works without changing the count. `/` creates a counter table if needed,
+`connect()`, the `with` block, the JSON reply and the 503 answer work as explained in [lesson 06, Step 2](06-networks-and-compose.md#step-2-create-the-supplied-web-app).
+New here: `/health` runs SELECT 1, proving a connection works without changing the count. `/` creates a counter table if needed,
 inserts row 1 on first visit, otherwise increments it using ON CONFLICT, and returns the count. RETURNING retrieves the new value.
 Unknown paths get 404 (not found). JSON is a text exchange format for named values, lists and objects, not a picture or web page.
 The context manager commits the counter update before returning the response; real applications need fuller error handling.
@@ -137,10 +126,6 @@ The context manager commits the counter update before returning the response; re
 ```text
 psycopg[binary]==3.2.9
 ```
-
-| Line | Explanation (changing a path/value requires matching its consumer) |
-|---|---|
-| 1 | Pin the Postgres Python driver to 3.2.9; [binary] requests the bundled binary option, == means exactly this version. |
 
 **File: `Dockerfile`**
 ```dockerfile
@@ -153,16 +138,6 @@ COPY app.py .
 CMD ["python", "-u", "app.py"]
 ```
 
-| Line | Explanation (changing a path/value requires matching its consumer) |
-|---|---|
-| 1 | Start with this tagged Python/Linux image; changing it changes the runtime. The slim variant has fewer extra tools. |
-| 2 | Attach course ownership metadata. Labels are not a secret store. |
-| 3 | Make /app the folder for later instructions and the running command. |
-| 4 | Copy the dependency list from the build context into /app (the dot). |
-| 5 | Install the pinned driver during the build; -r reads the list, --no-cache-dir omits the pip download cache. |
-| 6 | Copy the app into /app; host edits require a rebuild. |
-| 7 | Default startup command as a JSON list. -u sends logs immediately; app.py must match the copied filename. |
-
 **File: `.dockerignore`**
 ```text
 __pycache__/
@@ -173,22 +148,11 @@ __pycache__/
 secrets/
 ```
 
-| Line | Explanation (changing a path/value requires matching its consumer) |
-|---|---|
-| 1 | Exclude generated Python bytecode folders from the build context. |
-| 2 | Exclude individual bytecode files; * matches any name. |
-| 3 | Exclude version-history files from the image build. |
-| 4 | Exclude local runtime settings; Compose can still read them on the host. |
-| 5 | Exclude alternate environment files, including .env.example, from the build. |
-| 6 | Exclude the entire host secrets directory from images. |
-
-The Dockerfile instructions are not terminal commands. Its build context is this folder; COPY takes only the app and dependency list.
-RUN installs dependencies during the build, while CMD starts the finished container. Changing .env does not need a build;
-changing app.py or requirements.txt does.
+These three files are identical to [lesson 06, Step 3](06-networks-and-compose.md#step-3-create-the-image-files) (same explanations there; the `.dockerignore` is explained in [lesson 03, Step 4](../phase-1-containers/03-your-first-dockerfile.md#step-4-keep-unwanted-files-out-of-the-build)).
 
 ### Step 4. Create local settings and the safe example
-Create these as **two separate files** in your lesson folder. The second is safe to share; the first is where local values belong.
-The password below is deliberately public and disposable. Never reuse it on a real service or replace it with a real secret in shared files.
+`.env.example` is the safe file you may share; `.env` holds your local values and is the file Compose reads. The password is public and disposable; you do not need to change anything.
+Create `.env.example` first:
 
 **File: `.env.example`**
 ```dotenv
@@ -198,12 +162,7 @@ POSTGRES_DB=workshop
 GREETING=Hello from the visitor counter
 ```
 
-| Line | Explanation (changing a path/value requires matching its consumer) |
-|---|---|
-| 1 | Initial database user on an empty volume; changing this does not rename an existing user. |
-| 2 | PUBLIC, throwaway classroom password, never a real secret. Changing it does not rotate an existing database password. |
-| 3 | Initial database name on an empty volume; changing this does not rename an existing database. |
-| 4 | Public displayed message. Changing this requires recreation, not an image rebuild. Spaces belong to the value. |
+Each key is explained in [lesson 06, Step 4](06-networks-and-compose.md#step-4-create-local-settings-and-the-safe-example); only `GREETING` differs. Then copy it to `.env`. Windows PowerShell, from your lesson folder: `Copy-Item .env.example .env`. macOS and Linux: `cp .env.example .env`. The file `.env` then contains exactly:
 
 **File: `.env`**
 ```dotenv
@@ -213,17 +172,7 @@ POSTGRES_DB=workshop
 GREETING=Hello from the visitor counter
 ```
 
-| Line | Explanation (changing a path/value requires matching its consumer) |
-|---|---|
-| 1 | Initial database user on an empty volume; changing this does not rename an existing user. |
-| 2 | PUBLIC, throwaway classroom password, never a real secret. Changing it does not rotate an existing database password. |
-| 3 | Initial database name on an empty volume; changing this does not rename an existing database. |
-| 4 | Public displayed message. Changing this requires recreation, not an image rebuild. Spaces belong to the value. |
-
-An **environment variable** is a named value passed to a process. A real **secret** is a password/token that must not be shared.
-.env is plain text, not encryption. Compose reads .env for `${NAME}` substitution; the service must also specify environment/env_file
-for values to reach its process. A host environment variable can override the .env interpolation value; use a fresh terminal if results differ.
-If you take the files from the optional pack instead, note that it ships `.env.example`, not `.env`: copy it to `.env` first (Windows PowerShell: `Copy-Item .env.example .env`; macOS and Linux: `cp .env.example .env`). Your own project should track only the safe `.env.example` and keep the real `.env` out of Git.
+The optional pack ships `.env.example`, not `.env`, so with the pack you must run the copy command above. Your own project should track only the safe `.env.example` and keep the real `.env` out of Git.
 
 ### Step 5. Ignore local files in Git
 **Git** records project-file changes. If you later use Git, create this full .gitignore first:
@@ -237,16 +186,8 @@ secrets/
 __pycache__/
 ```
 
-| Line | Explanation (changing a path/value requires matching its consumer) |
-|---|---|
-| 1 | Do not track local settings in Git. This does not remove files already tracked. |
-| 2 | Also ignore alternate environment files. |
-| 3 | The ! exception allows the safe example to be tracked; order after the broad rule matters. |
-| 4 | Do not track secret files; this is not encryption. |
-| 5 | Do not track generated Python bytecode. |
-
-Never commit real .env files or secrets. An ignore file does not undo an earlier commit; if a real secret was shared,
-rotate/revoke it rather than assuming deletion makes it safe. We intentionally do not require Git installed for this lesson.
+The `.gitignore` is identical to the one in [lesson 05, Step 5](05-environment-and-secrets.md#step-5-ignore-local-files-in-git); its line-by-line explanation is there.
+Never commit real .env files or secrets. We intentionally do not require Git installed for this lesson.
 
 ### Step 6. Create the complete Compose configuration
 **Compose** starts related containers from a configuration. **YAML** is the text format it reads: indentation groups settings.
@@ -304,34 +245,29 @@ volumes:
 | 6 | Bind host loopback only: host port 8080 forwards to web port 8000. Change the middle number if occupied. |
 | 7 | Pass these named values to the process at runtime, not into the image. |
 | 8 | Use internal service-name lookup. localhost here would point to web itself, not Postgres. |
-| 9 | Fill this value from .env (or an overriding host environment variable), then inject it into this service. Classroom credentials only. |
-| 10 | Fill this value from .env (or an overriding host environment variable), then inject it into this service. Classroom credentials only. |
-| 11 | Fill this value from .env (or an overriding host environment variable), then inject it into this service. Classroom credentials only. |
-| 12 | Fill this value from .env (or an overriding host environment variable), then inject it into this service. Classroom credentials only. |
-| 13 | Group a repeated readiness command and its timing. |
+| 9 to 12 | Each value is filled from `.env` (or an overriding host environment variable), then injected into web. Classroom credentials only. |
+| 13 | Group a repeated readiness command and its timing (web's own healthcheck). |
 | 14 | Run Python directly (no shell) to check web on its own port 8000. /health checks db without counting a visit. |
 | 15 | Time between checks; larger values detect readiness/failure more slowly. |
 | 16 | Maximum duration per check; exceeding this fails the check. |
 | 17 | Consecutive failures before unhealthy; not the number of times you retry the request yourself. |
 | 18 | Startup grace period: failures do not count yet; a successful check can still establish health. |
-| 19 | Group prerequisites. Short form controls start order, not readiness. |
-| 20 | Name the database service (or the dependency); web reaches it as db. |
+| 19 | Group prerequisites; here the long form with a condition. |
+| 20 | Name the database service that web depends on; web reaches it as db. |
 | 21 | Wait for db to pass its healthcheck before starting web. This gates startup only, not recovery. |
-| 22 | Name the database service (or the dependency); web reaches it as db. |
+| 22 | Name the database service; web reaches it as db. |
 | 23 | Use the checked Postgres 17 Alpine tag; there is no published host database port. |
 | 24 | Pass these named values to the process at runtime, not into the image. |
-| 25 | Fill this value from .env (or an overriding host environment variable), then inject it into this service. Classroom credentials only. |
-| 26 | Fill this value from .env (or an overriding host environment variable), then inject it into this service. Classroom credentials only. |
-| 27 | Fill this value from .env (or an overriding host environment variable), then inject it into this service. Classroom credentials only. |
-| 28 | Under db: attach storage. At the left edge: declare project-owned volumes. Indentation changes the meaning. |
+| 25 to 27 | Each value is filled from `.env`, then injected into db (the database creates this user, password and database on an empty volume). |
+| 28 | Under db: attach storage. |
 | 29 | Mount named storage at the Postgres 17 data directory. Another volume name selects different data; Postgres 18 has a different layout. |
-| 30 | Group a repeated readiness command and its timing. |
+| 30 | Group a repeated readiness command and its timing (db's healthcheck). |
 | 31 | Use a container shell to run pg_isready; $$ defers expansion to the container. -U selects user, -d database. This checks acceptance, not schema/authentication. |
-| 32 | Time between checks; larger values detect readiness/failure more slowly. |
-| 33 | Maximum duration per check; exceeding this fails the check. |
-| 34 | Consecutive failures before unhealthy; not the number of times you retry the request yourself. |
-| 35 | Startup grace period: failures do not count yet; a successful check can still establish health. |
-| 36 | Under db: attach storage. At the left edge: declare project-owned volumes. Indentation changes the meaning. |
+| 32 | Time between checks. |
+| 33 | Maximum duration per check. |
+| 34 | Consecutive failures before unhealthy. |
+| 35 | Startup grace period. |
+| 36 | At the left edge: declare project-owned volumes. Indentation changes the meaning. |
 | 37 | Declare default volume options; Compose prefixes its name with the project name. |
 The longer depends_on waits for db's healthcheck before starting web. The double-dollar signs belong in YAML:
 Compose sends a literal dollar onward, so the container shell reads its own POSTGRES_USER and POSTGRES_DB.
@@ -339,43 +275,18 @@ A healthcheck does not automatically restart a failed container. Startup order i
 There is intentionally **no ports section under db**. The default project network connects web to db privately;
 5432/tcp in status means an internal port, not host publication. Host port 5432 belongs to the Databases track.
 
-### Step 7. Connect your IDE
+### Step 7. Edit the project and understand the two addresses
 An **API** (application programming interface) is a way for programs to exchange requests and responses; here it is web addresses
 returning **JSON** (named values expressed as text). An **IDE** (integrated development environment) is an editor with programming
-and sometimes database tools. For editing, use the IDE's **File > Open Folder** and select your lesson folder; app.py,
-Dockerfile and docker-compose.yml are ordinary text files. After changing app.py, save and run the same up -d --build command
-in Run it; after changing only .env, up -d is sufficient to recreate changed settings.
+and sometimes database tools. For editing, use your editor's **File > Open Folder** and select your lesson folder; app.py,
+Dockerfile and docker-compose.yml are ordinary text files. After changing app.py, save and run the same `up -d --build` command
+in Run it; after changing only .env, `up -d` is sufficient to recreate changed settings.
 
-For database tools, distinguish two addresses:
+Two different addresses lead to Postgres, depending on who connects:
 - **Containers:** this Python app connects to `db:5432`; localhost inside web refers to web itself.
-- **Host IDE:** the **Databases track** publishes Postgres on **127.0.0.1:5432**. There, localhost means your host computer,
-  and the published host port forwards into its database container. Use that track's database credentials.
-- **This Docker 101 project does not publish Postgres.** A host IDE cannot connect to it at localhost:5432.
-  Do not add a database ports section to this file; host port 5432 is reserved for the Databases track.
+- **Your computer (an IDE or database tool):** this project does **not** publish Postgres, so `localhost:5432` does not reach it. Do not add a database `ports` section to this file.
   A connection you happen to see on 5432 may belong to another running track, not to this project.
-
-A full **example** host IDE profile, for a Databases-track database configured with these classroom values:
-
-| Setting | Example value | Meaning |
-|---|---|---|
-| Connection type / driver | PostgreSQL | Use the Postgres driver, not MySQL or SQLite. |
-| Profile name | Code101 local workshop | A label in your IDE, not the server/database name. |
-| Host | 127.0.0.1 | Host loopback; localhost is an equivalent local name here. |
-| Port | 5432 | The Databases track's published host port, not web port 8080. |
-| Database | workshop | Must match POSTGRES_DB in that track's .env. |
-| User | learner | Must match POSTGRES_USER in that track's .env. |
-| Password | local-demo-only | Public demo value only; use the actual local password set in that track. |
-| SSL mode | disable (local classroom only) | No transport encryption for this loopback-only demonstration; remote systems need appropriate TLS settings. |
-| URL (if requested) | jdbc:postgresql://127.0.0.1:5432/workshop | Java-driver connection URL; password belongs in its separate password field, never a saved URL. |
-
-SSL/TLS means Secure Sockets Layer / Transport Layer Security: encrypted connection protocols; modern remote systems use TLS.
-A URL (Uniform Resource Locator) is a destination address.
-
-For example, in JetBrains DataGrip after installing/opening it: **Database > + > Data Source > PostgreSQL**,
-fill the **General** fields from your Databases lesson, select **Download missing driver files** if offered, then **Test Connection**,
-**Apply**, **OK**. These IDE UI steps are explanatory, not a claimed IDE test on the author machine.
-Do **not** test the example profile against this Docker lab: it has no host database route. The Databases lessons give the full
-published database setup. Use their actual values if they differ from this illustrative profile; leave this Compose configuration unchanged.
+  To look inside this database, run `psql` inside the db container (a command in Run it below); the Databases track shows how to connect an IDE to a published database.
 
 > **Break point: end of the first sitting.** All files are saved. You can stop here. When you return, open a terminal, move to your lesson folder with the `Set-Location` or `cd` line from Step 1 and start "Run it".
 
@@ -527,6 +438,21 @@ curl.exe -fsS http://127.0.0.1:8080/
 ```
 The count is 2 rather than 1 because the named volume survived. Browser visits also increase it;
 if you opened the page before the terminal probe, your numbers will be higher. Health requests do not increment it.
+Look at the stored row from inside the database container (`psql` is Postgres's own text client; `-c` runs one SQL statement; `-T` avoids a terminal requirement):
+
+**Commands — folder: `your lesson folder`**
+```powershell
+docker compose -p code101-verify-08-two-service-project exec -T db psql -U learner -d workshop -c "SELECT visits FROM counter"
+```
+
+Typical output (derived from the code, not captured; your number matches your last visit count):
+```text
+ visits 
+--------
+      2
+(1 row)
+```
+
 Stop and remove this project when finished. **Warning:** `-v` deletes its declared named volumes and all data inside them.
 For valuable data, omit -v and take a backup first. `--remove-orphans` also removes services from this project no longer present in the file.
 
@@ -571,8 +497,6 @@ New terms for this lesson (also in the track glossary):
 - **API**: A way for programs to exchange requests and responses; here, web addresses that return JSON.
 - **JSON**: Named values written as text.
 - **IDE**: Integrated development environment: an editor with programming and sometimes database tools.
-- **SSL/TLS**: Encryption protocols for network connections.
-- **URL**: Uniform Resource Locator, a destination address.
 - **healthcheck**: A command Docker runs repeatedly to see whether a service is ready (see lesson 07).
 - **named volume**: Docker-managed storage that outlives containers; it holds the visit count.
 - **persisted**: Saved so that it survives restarting the containers.
@@ -682,19 +606,20 @@ On macOS/Linux the Docker commands are identical; use curl instead of curl.exe. 
    <details><summary>Answer</summary>docker compose down -v deletes the named database volume.</details>
 3. What database address does web use?
    <details><summary>Answer</summary>db on internal port 5432.</details>
-4. What address does a host IDE use in the Databases track?
-   <details><summary>Answer</summary>127.0.0.1 (or localhost) on published host port 5432; no such host route is published here.</details>
+4. How can you look at the stored count from your computer without publishing Postgres?
+   <details><summary>Answer</summary>Run `psql` inside the db container with `docker compose exec`; no host port is needed.</details>
 
 ## Common mistakes
-Rows marked typical message were not captured here; the others were deliberately triggered. IDs vary. Never remove an unfamiliar container to fix a conflict.
+Rows marked typical message were not captured on the author machine. Never remove an unfamiliar container to fix a conflict.
 
 | Error text | Cause | Fix |
 |---|---|---|
-| `Bind for 127.0.0.1:8080 failed: port is already allocated` | Another running container owns host port 8080 | Run docker ps; stop only your earlier container, or change host 8080 to 8081 (leave the container port unchanged). |
-| `did not find expected key` | ports indented 3 spaces instead of 4 | Use spaces, align ports with image under web, restore the full file, then docker compose config --quiet. |
-| `check if the path is correct and if the daemon is running` | No reachable engine endpoint; author used a nonexistent pipe without stopping Desktop | Start Desktop and wait for Engine running; on Ubuntu use sudo systemctl start docker. Inspect docker context ls; do not change a working context blindly. |
+| `Bind for 127.0.0.1:8080 failed: port is already allocated` | Another running container owns host port 8080 | Run `docker ps`; stop only your earlier container, or change host 8080 to 8081 (leave the container port unchanged). |
+| `did not find expected key` | `ports` indented 3 spaces instead of 4 | Use spaces, align `ports` with `image` under `web`, restore the full file, then run `docker compose config --quiet` (no output means the file is valid). |
+| `check if the path is correct and if the daemon is running` | No reachable engine | Start Docker Desktop and wait for **Engine running**; on Ubuntu run `sudo systemctl start docker`. |
 | `no configuration file provided: not found` (typical message) | You ran `docker compose` in the wrong folder, one without `docker-compose.yml` | Move to your lesson folder (the `Set-Location` or `cd` line in Step 1) and repeat the command. |
-| `env file` ... `.env not found: stat` ... `no such file or directory` (typical message) | `.env` is missing, for example only `.env.example` exists | Create `.env` (Step 4) or run the copy command shown there, then run `up` again. |
+| `env file` ... `.env not found: stat` ... `no such file or directory` (typical message) | `.env` is missing, for example only `.env.example` exists | Run the copy command from Step 4 (`Copy-Item .env.example .env` or `cp .env.example .env`), then run `up` again. |
+| `relation "counter" does not exist` from `psql` (typical message) | You ran the `psql` command before the first request to `/` created the table | Run the `curl.exe` request to `/` once, then run the `psql` command again. |
 
 ## Best practice
 Make readiness checks lightweight and side-effect free, and preserve valuable volumes during routine shutdown. Source: Docker Compose startup order https://docs.docker.com/compose/how-tos/startup-order/

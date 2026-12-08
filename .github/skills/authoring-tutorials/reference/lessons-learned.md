@@ -62,7 +62,7 @@ python scripts\verify_labs.py --static <filter>     # lesson text must contain e
 
 ## Added after the 5-track beginner walk-through (about 180 findings)
 18. **Say where the source pack is, and make it optional.** Every lesson's "Before you start" has the standard sentence from the lesson template (repository
-    `https://github.com/Uee03/Code101`, folder `source/<track>/...`, Code > Download ZIP or `git clone`). Every file and starter is shown in the lesson, so a learner
+    `https://github.com/Uee03/Code101`, folder `source/<track>/...`, Code > Download ZIP or `git clone`; the same folder is in `packs/<track>.zip`). Every file and starter is shown in the lesson, so a learner
     can follow without the pack. Never write "download the pack to Downloads" without a source. The learner text never mentions maintainer commands
     (`verify_labs.py`, `build_packs.py`, "Maintainer smoke result").
 19. **Copy instructions for starters must be exact:** "copy the `starter` folder and rename it `try01`" (copying it *into* `try01` breaks paths such as `go.mod`).

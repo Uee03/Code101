@@ -2,6 +2,13 @@
 
 Two levels of the C track, both desktop-focused and written for C17. Pick the level that fits you.
 
+<!-- requirements-link -->
+**What to install:** every tool, SDK, package and Docker image this track needs is listed in [REQUIREMENTS.md](REQUIREMENTS.md).
+
+<!-- verify-status:start -->
+> **Verification (generated from the verify record):** 101: 12 of 12 labs pass; 201: 11 of 11 labs pass. Last run 2026-12-07, Windows 11. A lab counts as verified when its code ran in a clean folder and printed what the lesson shows. Live state: [VERIFY-STATUS](../../docs/VERIFY-STATUS.md).
+<!-- verify-status:end -->
+
 | Level | For | Lessons | Plan and status |
 |---|---|---|---|
 | [C 101: Zero to Hero](#c-101-zero-to-hero) | complete beginners from any field | 12, console programs, standard library only | [_BRIEF-101.md](_BRIEF-101.md), [_STATE-101.md](_STATE-101.md) |
@@ -9,12 +16,37 @@ Two levels of the C track, both desktop-focused and written for C17. Pick the le
 
 The glossary for both levels is [GLOSSARY.md](GLOSSARY.md).
 
+## What to install
+
+Install everything once, in [lesson 01, Step 2](101-zero-to-hero/phase-1-foundations/01-hello-c.md#step-2-install-a-c-compiler-and-cmake), which has the step-by-step instructions for each system. This section is the overview. The C 201 lessons add more tools; they are listed in the 201 section below and in each lesson's **Before you start**.
+
+| Tool | Version the lessons use | Why you need it | Check command | Expected first line (your numbers differ) |
+|---|---|---|---|---|
+| C compiler: **gcc** | 11 or newer (the lessons were run with gcc 16.2.0) | turns your `.c` files into programs | `gcc --version` | `gcc (...) 14.2.0`; on MSYS2 it starts `gcc.exe`; on macOS the text mentions `Apple clang` |
+| or **clang** | any recent version | the same job (macOS and Linux) | `clang --version` | `clang version ...` or `Apple clang version ...` |
+| or Microsoft **cl** | Visual Studio 2019 16.8 or newer, workload "Desktop development with C++" | the same job (Windows route B) | `cl`, typed in **Developer PowerShell for VS** | `Microsoft (R) C/C++ Optimizing Compiler Version 19...` |
+| **GNU Make** | 3.81 or newer (not needed on Windows route B) | rebuilds only what changed (lessons 09 and 12) | `make --version`; Windows route A `mingw32-make --version` | `GNU Make ...` |
+| **CMake** | 3.21 or newer | the project build tool (lesson 12, and all of 201) | `cmake --version` | `cmake version 3.21.0` or higher |
+| **Visual Studio Code** | any recent version | edit and save the files (any plain-text editor works) | `code --version` | a version number |
+
+| System | What to run | Official page |
+|---|---|---|
+| Windows, route A (recommended): MSYS2 gcc | PowerShell: `winget install --id MSYS2.MSYS2 -e`; then in the **MSYS2 UCRT64** window: `pacman -S --needed base-devel mingw-w64-ucrt-x86_64-toolchain mingw-w64-ucrt-x86_64-cmake mingw-w64-ucrt-x86_64-make`; then add `C:\msys64\ucrt64\bin` to your user PATH and open a new PowerShell | https://www.msys2.org/ |
+| Windows, route B: Microsoft compiler | PowerShell: `winget install --id Microsoft.VisualStudio.2022.BuildTools -e --override "--passive --wait --add Microsoft.VisualStudio.Workload.VCTools --includeRecommended"` and `winget install --id Kitware.CMake -e`; then open **Developer PowerShell for VS 2022** | https://visualstudio.microsoft.com/downloads/ |
+| macOS | `xcode-select --install`, then `brew install cmake` | https://brew.sh |
+| Debian, Ubuntu | `sudo apt update` then `sudo apt install build-essential cmake` | your distribution |
+| Fedora | `sudo dnf install gcc make cmake` | your distribution |
+| Arch | `sudo pacman -S base-devel cmake` | your distribution |
+| Visual Studio Code, all systems | Windows `winget install --id Microsoft.VisualStudioCode -e`; macOS `brew install --cask visual-studio-code`; Linux the `.deb` or `.rpm` from the site | https://code.visualstudio.com/ |
+
+On Windows the lessons use one terminal for everything. Route A: **Windows PowerShell** (Start menu, type `PowerShell`). Route B: **Developer PowerShell for VS 2022** (Start menu, type `developer powershell`; a normal PowerShell does not know the `cl` compiler). The MSYS2 window is only for the one-time package install.
+
 ## C 101: Zero to Hero
 
 For complete beginners from any field. Start at 01 and work in order (each lesson links its recommended earlier lessons, but you may pick any order).
 Language standard: **C17**. Console programs only, portable across Windows, macOS and Linux. Standard library only.
 
-> **Draft: written but not yet run.** Every lesson in this track was prepared by reading the code and the official documentation. Nothing has been compiled or executed yet. If your tool prints something different, trust your tool and report it.
+> The 101 programs were built with gcc and their console output was checked against the lessons. The Makefile and CMake steps, the Microsoft `cl` commands and any message marked "typical message" were not run: if your tool prints something different, trust your tool and report it.
 
 | Lesson | Read | Phase |
 |---|---|---|
@@ -33,7 +65,7 @@ Language standard: **C17**. Console programs only, portable across Windows, macO
 
 ## How every lesson works
 
-The source is optional: each lesson shows every file in full, plus the exercise starter and the changed regions of the solution. Start with lesson 01 to install a C compiler and CMake.
+Every lesson shows every file in full, so the source download is optional. Each lesson follows the same routine: create the lesson folder (Step 1), type the files, build, run, compare with the expected output. Install the tools first, in lesson 01.
 
 ### Get the optional source
 
@@ -43,9 +75,9 @@ Extract the downloaded ZIP: **Windows**, right-click > **Extract All** > **Extra
 
 ### Working folder
 
-Type your own examples in a fresh folder outside the source download. These are exactly lesson 01's folder steps. Later lessons repeat them with `lesson01` replaced by the folder name that lesson lists.
+Type your own examples in a fresh folder outside the source download. Each lesson's Step 1 gives the two commands that create and select its folder (`lesson01`, `lesson02`, ... under `$HOME/code101/c`). Lesson 01's are:
 
-From any folder, **Windows PowerShell**:
+From any folder, **Windows PowerShell** (route B: Developer PowerShell for VS):
 
 **File: terminal (not a saved file)**
 ```powershell
@@ -63,33 +95,35 @@ cd "$HOME/code101/c/lesson01"
 
 These commands create and select the folder and print nothing when they work. `$HOME` means your personal folder. `Set-Location` is PowerShell's `cd`; `New-Item` creates the folder, `-Force` accepts an existing one, `-Path` gives its location and `| Out-Null` hides the creation summary. `mkdir -p` creates a folder and any missing parent folders on macOS/Linux.
 
-Open that single folder in your editor (in VS Code: **File > Open Folder**, then **Terminal > New Terminal**). The Explorer is the file list on the left; hover over the folder name for **New File** (page with a plus) and **New Folder** (folder with a plus). Create each file with its shown name and save with **Ctrl+S** (Windows/Linux) or **Cmd+S** (macOS); a dot on the editor tab means "not saved". On Windows turn on **File Explorer > View > Show > File name extensions** so a file named `main.c` is not really `main.c.txt`.
+Open that single folder in your editor (in VS Code: **File > Open Folder**, then **Terminal > New Terminal**; on Windows route B type the commands in your Developer PowerShell window instead, because VS Code's terminal does not know `cl`). The Explorer is the file list on the left; hover over the folder name for **New File** (page with a plus) and **New Folder** (folder with a plus). Create each file with its shown name and save with **Ctrl+S** (Windows/Linux) or **Cmd+S** (macOS); a dot on the editor tab means "not saved". On Windows turn on **File Explorer > View > Show > File name extensions** so a file named `main.c` is not really `main.c.txt`.
 
-Check where you are with `Get-Location` (PowerShell) or `pwd` (macOS/Linux). The prompt usually shows the current folder before `>` or `$` (sometimes `%` on macOS). If you are elsewhere, use the lesson's recovery command, for example `cd "$HOME/code101/c/lesson02"`.
+Check where you are with `Get-Location` (PowerShell) or `pwd` (macOS/Linux). The prompt usually shows the current folder before `>` or `$` (sometimes `%` on macOS). If you are elsewhere, run the `Set-Location` or `cd` line from the lesson's Step 1 again.
 
 ### Build and run
 
-A **compiler** turns your `.c` text files into a program the computer can run. Pick the row that matches the tool you installed in lesson 01. Every lesson says `FILES` or names the files; `app` is the name of the finished program.
+A **compiler** turns your `.c` text files into a program the computer can run. Use the row that matches what you installed in lesson 01. `app` is the name of the finished program; the lessons say which `.c` files to list.
 
-| Your tool | Build (run in the folder that holds the `.c` files) | Run |
-|---|---|---|
-| gcc or clang: Linux, macOS, Windows with MSYS2 | `gcc -std=c17 -Wall -Wextra -o app main.c` | macOS/Linux `./app`; Windows PowerShell `.\app` |
-| Microsoft C compiler `cl` (Windows, "Developer PowerShell for VS") | `cl /nologo /std:c17 /W4 /D_CRT_SECURE_NO_WARNINGS /Fe:app.exe main.c` | `.\app` |
+| Your route | Type in | Build (in the folder that holds the `.c` files) | Run |
+|---|---|---|---|
+| gcc or clang: Windows route A | Windows PowerShell | `gcc -std=c17 -Wall -Wextra -o app main.c` | `.\app` |
+| gcc or clang: macOS, Linux | Terminal | `gcc -std=c17 -Wall -Wextra -o app main.c` | `./app` |
+| Microsoft `cl`: Windows route B | Developer PowerShell for VS | `cl /nologo /std:c17 /W4 /D_CRT_SECURE_NO_WARNINGS /Fe:app.exe main.c` | `.\app` |
 
-What the flags mean:
+What the options mean:
 
 - `-std=c17` / `/std:c17`: use the 2017 version of the C language.
 - `-Wall -Wextra` / `/W4`: show helpful **warnings**, messages about code that compiles but is probably a mistake. Read them: they find many beginner bugs.
 - `-o app` / `/Fe:app.exe`: name the finished program `app` (on Windows it becomes `app.exe`; typing `.\app` runs it).
+- `/nologo` (Microsoft only): hide the banner.
 - `/D_CRT_SECURE_NO_WARNINGS` (Microsoft only): hide Microsoft's extra notices about `scanf`, `fopen` and `strcpy`, which are standard C. It is not a security setting; later lessons explain how to use those functions safely.
 
 When a lesson has several files, list them all: `gcc -std=c17 -Wall -Wextra -o app main.c extra.c`. `cl` also leaves `.obj` files in the folder; they are harmless intermediate files.
 
-If the compiler prints **nothing** and returns to the prompt, the build worked. A message containing `error` means no program was made; read the first error first and fix it, then build again.
+If gcc prints **nothing** and returns to the prompt, the build worked; `cl` prints the names of the files it compiled and then returns to the prompt. A message containing `error` means no program was made; read the first error first and fix it, then build again.
 
 ### Exercise folders
 
-The lesson shows the full starter files, so no download is necessary. To type them yourself, create the folder named in the lesson (for example `try02`) next to `lesson02`, open it alone in your editor, and create the files shown.
+The lesson shows the full starter files, so no download is necessary. To type them yourself, create the folder named in the lesson (for example `try02`) next to `lesson02` with the lesson's Step 1 commands (write `try02` where they say `lesson02`), open it alone in your editor, and create the files shown.
 
 If you have the source, **copy the `starter` folder and rename it `try02`** (use the name the lesson gives). In your file manager select `exercise/starter`, copy it, go to `$HOME/code101/c`, paste it, then rename the pasted folder. Do not create `try02` and paste `starter` inside it: the `.c` files must sit directly in `try02`.
 
@@ -104,7 +138,7 @@ Open only the try folder, edit, save, build and run with the commands in the les
 
 For developers who finished C 101 (or have one to two years of C): you know functions, pointers, structs, `malloc`/`free`, files, headers, a Makefile and CMake. Language standard: **C17**. The lessons explain the *why*, compare alternatives ("Why this, not that"), draw the structure with Mermaid diagrams, and end with a project, a small SDL3 desktop program called Dot Pad. The real application that grows from these skills is the capstone [desktop-c](../../capstones/desktop-c/README.md) (SDL3, Nuklear, libcurl, cJSON).
 
-> **Draft: written but not yet run.** Every lesson in this level was prepared by reading the code and the official documentation. Nothing has been compiled or executed yet, and no window has been opened. If your tool prints something different, trust your tool and report it. Reports from sanitizers, Valgrind, analysers and CTest are marked "typical" because their exact text depends on your tool version.
+> Every 201 program was built with gcc and its console output checked against the lesson text. Reports from sanitizers, Valgrind, analysers and CTest are marked "typical" because their exact text depends on your tool version. If your tool prints something different, trust your tool and report it.
 
 | Lesson | Read | Phase | Time (first reading, typing and the exercise) | Extra tools |
 |---|---|---|---|---|
@@ -125,8 +159,8 @@ Plan about 12 to 16 hours of study for the whole level, plus time for installing
 ### Prerequisites
 
 - C 101 finished (at least lessons 01 and 05 to 12): compiler, CMake, functions, strings, pointers, structs, headers, memory, files.
-- A C17 compiler (gcc 11 or newer, clang, or Microsoft `cl` from Visual Studio 2019 16.8 or newer) and CMake 3.21 or newer, as installed in C 101 lesson 01.
-- Lessons 10 and 11 also need Git and **vcpkg** (a C library manager; lesson 10, Step 1 installs it).
+- A C17 compiler (gcc 11 or newer, clang, or Microsoft `cl` from Visual Studio 2019 16.8 or newer) and CMake 3.21 or newer, as installed in C 101 lesson 01 (see "What to install" above).
+- Lessons 10 and 11 also need **Git** and **vcpkg** (a C library manager; lesson 10, Step 1 installs vcpkg). Install Git once: Windows `winget install --id Git.Git -e`; macOS it comes with the Command Line Tools (`xcode-select --install`); Debian/Ubuntu `sudo apt install git`; Fedora `sudo dnf install git`. Check with `git --version`, which prints `git version 2.` followed by numbers.
 
 ### Get the optional source for 201
 

@@ -8,14 +8,13 @@ title: "Hash tables"
 time: "60-75 min"
 prerequisites: ["c-201-01"]
 versions: { c_standard: "C17", gcc: "11 or newer (or clang, or MSVC 2019 16.8+)" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, gcc 16.2.0, CMake 4.3.1
 source: source/c/201-hero-to-super-hero/phase-1-data-and-errors/02-hash-tables/
 assets: []
 ---
 
 # 02. Hash tables
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -46,7 +45,8 @@ flowchart LR
 ```
 
 ## Before you start
-- Lesson 01 done (growing and linked nodes). A C17 compiler as in C 101 lesson 01.
+- Knowledge: lesson 01 done (growing arrays and linked nodes).
+- Tools (nothing new to install): a C17 compiler from [C 101 lesson 01, Step 2](../../101-zero-to-hero/phase-1-foundations/01-hello-c.md#step-2-install-a-c-compiler-and-cmake): gcc 11 or newer, or clang (any recent), or Microsoft `cl` (Visual Studio 2019 16.8 or newer). Check: `gcc --version` (macOS: `clang --version`; Windows route B, in Developer PowerShell for VS 2022: `cl`). Expected first line: `gcc (...) 14.2.0` or any version 11 or newer (MSYS2 starts it with `gcc.exe`), `Apple clang version ...`, or `Microsoft (R) C/C++ Optimizing Compiler Version 19...`.
 - Time: 60 to 75 minutes for a first read, typing and the exercise.
 - Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
   course repository https://github.com/Uee03/Code101 under `source/c/201-hero-to-super-hero/phase-1-data-and-errors/02-hash-tables/` (on that page choose **Code, Download ZIP**, or run
@@ -335,7 +335,7 @@ cl /nologo /std:c17 /W4 /D_CRT_SECURE_NO_WARNINGS /Fe:app.exe main.c strmap.c
 ```
 Run: macOS/Linux `./app`, Windows PowerShell `.\app`.
 
-Expected output (derived by reading the code, not yet run):
+Expected output (typical):
 ```text
 distinct words: 9
 buckets: 16
@@ -365,7 +365,7 @@ Nine different words are inserted in this order: the, quick, brown, fox, jumps, 
 > **Why FNV-1a and not something stronger?** It is eight lines and spreads typical text well. It is **not** safe against an attacker who picks keys that all collide (hash flooding). For input from the network use a keyed hash such as SipHash from a library, and never invent your own.
 
 ## Try it
-Copy the starter into a folder `try02` next to `lesson02` and open only that folder.
+**Set up the exercise.** Create the folder `try02` next to `lesson02`, and in it the file `exercise.c` with the starter code below (the same file is in the repository at `source/c/201-hero-to-super-hero/phase-1-data-and-errors/02-hash-tables/exercise/starter/exercise.c`). Windows PowerShell: `New-Item -ItemType Directory -Force -Path "$HOME/code101/c201/try02" | Out-Null; Set-Location "$HOME/code101/c201/try02"`. macOS/Linux: `mkdir -p "$HOME/code101/c201/try02"; cd "$HOME/code101/c201/try02"`. Open only `try02` in your editor.
 
 **Rung 1, guided.** Fill in `set_add` and `set_contains` for a small open-addressing set of non-negative integers with 8 slots, using **linear probing**: start at `value % SET_SLOTS`, then try the next slot, wrapping around, for at most `SET_SLOTS` steps. `set_add` stores the value in the first unused slot, and returns 1 without storing if it meets the same value first; it returns 0 for a negative value or a full table. `set_contains` stops at the first unused slot. Expected output: `could not add 100`, `count: 8`, `contains 21: yes`, `contains 14: no`.
 
@@ -424,7 +424,7 @@ int main(void) {
     return EXIT_SUCCESS;
 }
 ```
-Build: `gcc -std=c17 -Wall -Wextra -Wpedantic -o exercise exercise.c`. Before you edit, the program prints `could not add` ten times and `count: 0`.
+Build in `try02`: `gcc -std=c17 -Wall -Wextra -Wpedantic -o exercise exercise.c` (Microsoft: `cl /nologo /std:c17 /W4 /D_CRT_SECURE_NO_WARNINGS /Fe:exercise.exe exercise.c`); run `./exercise` (Windows PowerShell: `.\exercise`). Before you edit, the program prints `could not add` ten times and `count: 0`.
 
 **Rung 2, change.** In the finished `StrMap` program, add `int strmap_increment(StrMap *map, const char *key, int delta)` that finds the entry (or creates it with 0) and adds `delta`, so that `main.c` no longer needs a `get` followed by a `put` (two hash computations). Keep the same expected output.
 
@@ -472,7 +472,7 @@ static int set_contains(const IntSet *set, int value) {
     return 0;
 }
 ```
-Expected output (not yet run):
+Expected output (typical):
 ```text
 could not add 100
 count: 8
@@ -502,7 +502,7 @@ Trace: 5, 13 and 21 all start at slot 5, so they land in slots 5, 6 and 7; 6 sta
 Make the data structure own its keys, bound its growth, and say in a comment what happens when growing fails. For anything an outsider can feed with keys, use a keyed hash, not FNV. Source: SEI CERT C Coding Standard https://wiki.sei.cmu.edu/confluence/display/c/SEI+CERT+C+Coding+Standard and cppreference `calloc` https://en.cppreference.com/w/c/memory/calloc
 
 ## Going further
-- Sketch the lookup of lesson 09's file records by name with this table.
+- Count the words of a text file instead of a fixed sentence: read it line by line with `fgets` (C 101 lesson 11), split each line with `strtok(line, " \n")`, and feed the words to the same `strmap_get`/`strmap_put` code. Check your total against `wc -w file.txt` (macOS/Linux) or `(Get-Content file.txt | Measure-Object -Word).Words` (Windows PowerShell).
 - The desktop capstone parses JSON with cJSON, whose objects are linked lists: a good place to ask "would a table help here?" ([chapter 02](../../../../capstones/desktop-c/tutorials/phase-2-http-json/02-http-and-json.md)).
 
 ## Summary

@@ -22,14 +22,86 @@ A database is a very organised filing cabinet: each fact has a place, and you ca
 A PostgreSQL database running inside Docker, with its saved data in a named volume and a first message returned by SQL.
 
 ## Before you start
-- Docker installed and running in Linux-container mode. Follow [Docker 101 lesson 01](../../../docker/101-zero-to-hero/phase-1-containers/01-what-is-a-container.md) first if needed. No system-wide PostgreSQL or psql install, and no host programming language needed.
-- Author baseline: Windows 11, Docker CLI/Engine 29.9.3, Compose 5.7.0, official postgres:17-alpine. A plain-text editor is enough (Notepad on Windows works); optional IDE setup is in lesson 02.
-- Time: about 45 minutes (about 5 minutes per new idea plus setup). Docker must already be installed.
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
-  course repository https://github.com/Uee03/Code101 under `source/databases/101-zero-to-hero/phase-1-first-queries/01-what-a-database-is/` (on that page choose **Code, Download ZIP**, or run
-  `git clone https://github.com/Uee03/Code101.git`). Either way, keep a `code` folder and an `exercise` folder side by side: Compose mounts both.
-- Work on **one database lesson at a time**. Finish the previous lesson's stop/cleanup before starting this one: every lab deliberately uses host port 5432.
-- All data and credentials here are disposable local examples. The SQL reset scripts remove their sample schema; never point them at your own or an employer's data. Do not share the tutorial password with a real service.
+This section is the install and configuration guide for the whole Databases track. Lessons 02 to 12 refer back to it.
+
+- Time: about 45 minutes, including the Docker install if you have none (Docker downloads the database image once, a few hundred MB, so you need an internet connection).
+- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in [`packs/databases.zip`](../../../../packs/databases.zip) or in the course repository https://github.com/Uee03/Code101 under `source/databases/101-zero-to-hero/phase-1-first-queries/01-what-a-database-is/` (choose **Code, Download ZIP**). Keep a `code` folder and an `exercise` folder side by side: Compose mounts both.
+- Work on **one database lesson at a time**. Finish the previous lesson's stop/cleanup before starting the next one: every lab uses host port 5432.
+- All data and credentials here are disposable local examples. The SQL reset scripts remove their sample schema; never point them at your own or an employer's data. Do not reuse the tutorial password anywhere.
+
+### What to install
+| Tool | Version the lessons use | Why you need it | Install | Check (in a new terminal) | Expected output |
+|---|---|---|---|---|---|
+| Docker Desktop (Windows, macOS) or Docker Engine with the Compose plugin (Linux) | Engine 29.9.3, Compose v5.7.0; any newer release works | Runs the database in a container, so no database is installed on your computer | The per-OS steps below; download page https://docs.docker.com/get-started/get-docker/ | `docker --version` and `docker compose version` | `Docker version 29.9.3, build ...` and `Docker Compose version v5.7.0` (yours may be newer) |
+| PostgreSQL 17 | Docker image `postgres:17-alpine` | The database server | Nothing to install: Docker downloads the image in Step 5 | `docker compose -p code101-db01 exec -T db postgres --version` (Step 5) | `postgres (PostgreSQL) 17.x` |
+| `psql` | The client inside that image | Sends SQL to the server and prints the results | Nothing to install: you run it with `docker compose exec` | Step 5 | The prompt `code101=#` |
+| A plain-text editor | Any: Notepad (Windows), TextEdit in plain-text mode (macOS), your Linux editor, or VS Code | Creates the files shown in the lessons | Already on your computer | - | - |
+
+You do **not** install PostgreSQL, `psql`, Python, .NET or any IDE on your computer. A graphical SQL tool is optional (lesson 02).
+
+### Install Docker (choose only your operating system; skip it if `docker info` already prints a Server section)
+**Windows 10/11.** You need at least 8 GB RAM and hardware virtualization turned on in the firmware (on a work computer ask your IT team first). Docker Desktop runs its Linux containers on **WSL 2**, a lightweight Linux virtual machine built into Windows.
+
+1. Press Start, type **PowerShell**, right-click **Windows PowerShell** and choose **Run as administrator**. In any folder run:
+
+**Terminal (PowerShell as administrator; folder: any)**
+```powershell
+wsl --install -d Ubuntu-26.04
+wsl --update
+```
+   Windows downloads WSL and Ubuntu; restart Windows when it asks. If the name `Ubuntu-26.04` is not accepted, run `wsl --list --online` and use a name from that list. After the restart, open **Ubuntu-26.04** from the Start menu once, choose a Linux user name and password when asked (typed password characters are not shown), then close that window.
+2. Open an ordinary PowerShell window and install Docker Desktop (alternative: download **Docker Desktop for Windows - x86_64** from https://docs.docker.com/desktop/setup/install/windows-install/ and double-click the installer; choose **WSL 2** when asked):
+
+**Terminal (PowerShell; folder: any)**
+```powershell
+winget install -e --id Docker.DockerDesktop
+```
+   winget downloads the installer and ends with a line that says the package installed successfully.
+3. Press Start, type **Docker Desktop** and open it. Read the subscription agreement and click **Accept** if its terms fit your use (personal and education use are free). Wait until the window shows **Engine running**.
+4. Close PowerShell and open a new one (old windows do not see new programs).
+
+**macOS.**
+1. Open Terminal and install Docker Desktop. (Alternative: download the Apple silicon or Intel `Docker.dmg` from https://docs.docker.com/desktop/setup/install/mac-install/, double-click it and drag **Docker** to **Applications**.)
+
+**Terminal (macOS; folder: any)**
+```bash
+brew install --cask docker-desktop
+```
+   This needs [Homebrew](https://brew.sh/); without it use the `.dmg` route.
+2. Open **Applications > Docker**, click **Accept** on the subscription agreement and wait until the Docker menu-bar icon says Docker Desktop is running. Close Terminal and open a new one.
+
+**Linux (Ubuntu 24.04 or newer, Docker Engine).** Do this on the Linux host itself, not inside WSL. Other distributions: follow https://docs.docker.com/engine/install/. `sudo` asks for your password (typed characters are not shown). Run in any folder:
+
+**Terminal (Linux; folder: any)**
+```bash
+sudo apt update
+sudo apt install ca-certificates curl
+sudo install -m 0755 -d /etc/apt/keyrings
+sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
+sudo chmod a+r /etc/apt/keyrings/docker.asc
+sudo tee /etc/apt/sources.list.d/docker.sources <<EOF
+Types: deb
+URIs: https://download.docker.com/linux/ubuntu
+Suites: $(. /etc/os-release && echo "${UBUNTU_CODENAME:-$VERSION_CODENAME}")
+Components: stable
+Architectures: $(dpkg --print-architecture)
+Signed-By: /etc/apt/keyrings/docker.asc
+EOF
+sudo apt update
+sudo apt install docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+sudo systemctl start docker
+```
+These lines add Docker's signed package source, install the engine, the `docker` command, the Compose plugin, and start the service. Answer `Y` when `apt` asks. On Linux put `sudo` in front of every `docker` command in this track (for example `sudo docker compose -p code101-db01 up -d --wait`); the `.env` copy and file steps need no `sudo`.
+
+**Check the install (all systems).** Open a new terminal in any folder and run these three commands:
+
+**Terminal (PowerShell or shell; folder: any)**
+```powershell
+docker --version
+docker compose version
+docker info --format "{{.ServerVersion}} | {{.OSType}}"
+```
+You should see output like `Docker version 29.9.3, build ...`, `Docker Compose version v5.7.0` and `29.9.3 | linux` (your numbers may be higher; the last word must be `linux`). If the third command says it cannot connect to the Docker API or daemon, Docker Desktop is not running yet: start it, wait for **Engine running**, and repeat. More detail (memory limits, troubleshooting): [Docker 101 lesson 01](../../../docker/101-zero-to-hero/phase-1-containers/01-what-is-a-container.md).
 
 ## Steps
 ### Step 1. Make your lesson folder and open a terminal
@@ -59,7 +131,7 @@ Set-Location "$HOME\code101\databases-101-phase-1-first-queries\01-what-a-databa
 cd "$HOME/code101/databases-101-phase-1-first-queries/01-what-a-database-is/code"
 ```
 
-Open this code folder in your editor. Create each file shown below: choose **File > New**, type the shown contents, then **Save As** in this code folder with the exact filename, not a trailing .txt (with the optional pack the files already exist; open each one to compare). Enable **View > Show > File name extensions** in Windows Explorer to check. Save after each change (Ctrl+S, or Cmd+S on macOS); a dot on an editor tab often means unsaved changes.
+Open this code folder in your editor. Create each file shown below: choose **File > New**, type the shown contents, then **Save As** in this code folder with the exact filename. Windows Notepad: set **Save as type** to **All files** and **Encoding** to **UTF-8**, so no `.txt` is added; names that start with a dot (`.env.example`, `.gitignore`) are valid. macOS TextEdit: choose **Format > Make Plain Text** first. Windows Explorer: enable **View > Show > File name extensions** to check the names. Save after each change (Ctrl+S, or Cmd+S on macOS); a dot on an editor tab often means unsaved changes. With the optional pack the files already exist; open each one to compare.
 
 ### Step 2. Read the full Docker configuration
 The indentation below uses spaces. Keep every line in this file.
@@ -121,7 +193,9 @@ Every configuration line, in file order:
 | top-level `volumes:` | Declare Docker-managed named storage. It is not indented under db. |
 | `pg_data:` | Declare this volume; Compose prefixes its actual name with the project name. |
 
-There is no Dockerfile: we run the official image unchanged. There is no .dockerignore: we do not build an image. The tag `postgres:17-alpine` was checked on [Docker Hub](https://hub.docker.com/v2/repositories/library/postgres/tags/17-alpine) on **2026-11-23** and pulled successfully. It pins the major version and flavour, not future patch updates. The captured image digest was `sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff454a072077d97a4d278d07d73`.
+There is no Dockerfile: we run the official image unchanged, so nothing is built. The tag `postgres:17-alpine` ([Docker Hub](https://hub.docker.com/_/postgres)) pins the major version and the small Alpine Linux flavour; you receive patch updates of 17 when you pull again.
+
+**Ports in one place.** The database listens on port 5432 inside the container. The line `127.0.0.1:5432:5432` publishes it as port 5432 on your computer's loopback address only, so programs on your computer reach it at `localhost:5432` and other computers cannot. Every lesson in this track uses this same port, which is why only one lab may run at a time. If 5432 is already taken on your computer, Step 5 shows how to find the owner.
 
 ### Step 3. Create the local environment file
 First open the example. A leading `#` makes a comment, not a setting.
@@ -156,7 +230,20 @@ POSTGRES_USER=learner
 POSTGRES_PASSWORD=learn_local_only
 ```
 
-These initialisation settings apply only when the data volume is empty. Editing the password later does not change an existing database login. For this disposable practice only, cleaning with down -v and then starting again creates a fresh volume; it destroys saved data.
+These initialisation settings apply only when the data volume is empty. Editing the password later does not change an existing database login. For this disposable practice only, cleaning with down -v and then starting again creates a fresh volume; it destroys saved data. **Do not change any of the three values in this track:** the later commands type `learner` and `code101` literally.
+
+**Connection details.** Together, these values are everything any client needs to reach this database. Keep this table; lesson 02 uses it from outside Docker.
+
+| Field | Value | Where it comes from |
+|---|---|---|
+| Host | `localhost` (same as `127.0.0.1`) | The loopback address published by `127.0.0.1:5432:5432` |
+| Port | `5432` | Same line of `docker-compose.yml` |
+| Database | `code101` | `POSTGRES_DB` |
+| User | `learner` | `POSTGRES_USER` |
+| Password | `learn_local_only` | `POSTGRES_PASSWORD` |
+| Connection string (URI) | `postgresql://learner:learn_local_only@localhost:5432/code101` | The five fields above in one piece of text |
+
+Inside this lesson you connect with `psql` **inside the container**, which needs no host, port or password. Programs on your own computer use the URI above.
 
 **File: `code/.gitignore`**
 ```gitignore
@@ -171,7 +258,7 @@ A **database** is an organised collection of saved facts. A **database server** 
 
 `SELECT` asks for a result. Single quotes surround literal text, `AS message` names the result column, and `;` finishes the statement. Keywords are uppercase for readability; the spelling of your text stays unchanged. `psql` is the text-based client (the program that sends requests) bundled inside the image. You are not installing it on your computer.
 
-Lines beginning with a backslash are **psql commands**, interpreted by the client, not SQL sent to the server. `\set ON_ERROR_STOP on` stops a script on its first error. `\pset null '(none)'` makes missing values visible. `\ir` reads another file relative to the including script, or at the shown absolute container path. Run these whole files with psql, not an IDE SQL runner; an IDE can run the SQL statements alone.
+Lines beginning with a backslash are **psql commands**, interpreted by the client, not SQL sent to the server. `\set ON_ERROR_STOP on` stops a script on its first error. `\pset null '(none)'` makes missing values visible. Run these whole files with psql, not an IDE SQL runner; an IDE can run the SQL statements alone.
 
 **File: `code/lesson.sql`**
 ```sql
@@ -181,7 +268,26 @@ SELECT 'PostgreSQL is ready' AS message;
 ```
 
 ### Step 5. Start and inspect PostgreSQL
-In this code folder, keep Docker Desktop open. `-p` chooses a project name; use this same name for all commands in this lesson. `up` creates/starts the service, `-d` leaves it in the background, and `--wait` waits for the healthcheck. The first run downloads the image if necessary.
+First make sure Docker Desktop is running and that port 5432 is free. This command lists whatever listens on it; **no output means free**.
+
+**Terminal (PowerShell; folder: any)**
+```powershell
+Get-NetTCPConnection -LocalPort 5432 -State Listen -ErrorAction SilentlyContinue
+```
+
+**Terminal (macOS; folder: any)**
+```bash
+lsof -nP -iTCP:5432 -sTCP:LISTEN
+```
+
+**Terminal (Linux; folder: any)**
+```bash
+sudo ss -ltnp 'sport = :5432'
+```
+
+On Linux the output is free when only a header line appears. If a row appears, something else owns the port. Identify it: in PowerShell `Get-Process -Id <OwningProcess number from the row>`; on macOS the row names the command; for a leftover database lab run `docker ps --filter publish=5432` and stop that lab with its own `down -v --remove-orphans`. Stop only programs you recognise as your own old labs or a PostgreSQL you do not need; never change the course port.
+
+In the lesson `code` folder, run the next command. `-p` chooses a project name; use this same name for all commands in this lesson. `up` creates/starts the service, `-d` leaves it in the background, and `--wait` waits for the healthcheck. The first run downloads the image (a progress display appears and takes a minute or two).
 
 **Terminal (PowerShell; folder: `databases-101-phase-1-first-queries/01-what-a-database-is/code`)**
 ```powershell
@@ -231,6 +337,20 @@ docker compose -p code101-db01 logs --no-log-prefix --tail 2 db
 2026-11-23 06:12:08.006 UTC [1] LOG:  database system is ready to accept connections
 ```
 
+Check that the port is published on your loopback address, and which PostgreSQL version runs:
+
+**Terminal (PowerShell; folder: `databases-101-phase-1-first-queries/01-what-a-database-is/code`)**
+```powershell
+docker compose -p code101-db01 port db 5432
+docker compose -p code101-db01 exec -T db postgres --version
+```
+
+**Expected output (the minor version number differs)**
+```text
+127.0.0.1:5432
+postgres (PostgreSQL) 17.x
+```
+
 Open the client **inside** the already-running container. `exec` means execute a command in that service. The PGUSER and PGDATABASE settings supply the defaults; without the -p option, the basic form is `docker compose exec db psql`. Keep -p here so it targets this lab.
 
 **Terminal (PowerShell; folder: `databases-101-phase-1-first-queries/01-what-a-database-is/code`)**
@@ -238,7 +358,7 @@ Open the client **inside** the already-running container. `exec` means execute a
 docker compose -p code101-db01 exec db psql
 ```
 
-You enter psql rather than your operating-system shell. Type the SQL below, including its semicolon, and press Enter.
+You enter psql rather than your operating-system shell. It prints a short banner (`psql (17.x)` and `Type "help" for help.`) and then a prompt `code101=#`: the database name, then `=#`, which means you are connected as an administrator. Type the SQL below at that prompt, including its semicolon, and press Enter.
 
 **psql session (not a file)**
 ```sql
@@ -271,10 +391,10 @@ docker compose -p code101-db01 exec -T db psql -X -q -v ON_ERROR_STOP=1 -U learn
 (1 row)
 ```
 
-Notices about a schema being absent (first run) or dependent objects being dropped (repeat reset) go to a separate diagnostic stream. They do not change these result tables. Quiet mode hides CREATE/INSERT/BEGIN command tags, not errors.
+Quiet mode hides command tags such as CREATE or INSERT, not errors.
 
 ## How it works
-The Compose service starts first. psql reads lesson.sql, applies its client display/error settings, includes setup.sql if present, and sends the SQL statements in file order. SQL semicolons, not line breaks, separate statements. The server returns the result tables above.
+The Compose service starts first. psql reads lesson.sql, applies its display and error settings, and sends the SQL statements in file order. SQL semicolons, not line breaks, separate statements. The server returns the result table above.
 
 New terms for this lesson (also in the track glossary):
 
@@ -299,6 +419,9 @@ New terms for this lesson (also in the track glossary):
 - **environment variable**: A named setting supplied to a program.
 - **literal**: A value written directly in a query.
 - **result column alias**: An output heading assigned using AS.
+- **Docker Desktop**: The Windows and macOS application that runs the Docker engine (on Windows through WSL 2).
+- **WSL 2**: Windows Subsystem for Linux version 2, the lightweight Linux virtual machine Docker Desktop uses on Windows.
+- **loopback address**: The address `127.0.0.1` (name `localhost`), which always means the computer you are using.
 
 ## Try it
 Make the database return the text `A place for facts` in a column named `message`.
@@ -325,7 +448,7 @@ cp ../exercise/starter/exercise.sql ./exercise.sql
 SELECT 'Try the exercise' AS next_step;
 ```
 
-The initialisation include, where present, resets the sample; leave it in place. Replace the TODO comment and placeholder SELECT with your answer and save. This reset makes the exercise independent of writes in Run it. If you run the unchanged starter, it prints:
+The setup is not part of this lesson (there is no `\ir` include yet), so the file is exactly what you copied. Replace the TODO comment and placeholder SELECT with your answer and save. If you run the unchanged starter, it prints:
 
 **Captured unchanged starter output**
 ```text
@@ -363,7 +486,7 @@ An answer matching the supplied solution produces:
 SELECT 'A place for facts' AS message;
 ```
 
-The setup runs again first, then only the exercise changes or query, which is why the result does not depend on a previous attempt.
+The solution replaces the placeholder SELECT with one query that returns the requested text.
 
 </details>
 
@@ -421,15 +544,15 @@ docker compose -p code101-db01 down -v --remove-orphans
 ## Common mistakes
 | Symptom or real error text | Cause | Fix |
 |---|---|---|
-| `Bind for 127.0.0.1:5432 failed: port is already allocated` | Another container or program already owns 5432 | Stop your previous database lab from its own code folder. Inspect Docker Desktop Containers or docker ps to identify it; do not kill unrelated services or change the course port. |
+| `Bind for 127.0.0.1:5432 failed: port is already allocated` | Another container or program already owns 5432 | Identify the owner with the port commands at the start of Step 5. Stop your previous database lab from its own code folder (`down -v --remove-orphans`). Do not kill unrelated services or change the course port. |
 | `Connection refused` | The database container is stopped, or the host/port is wrong | In this lesson code folder run the up command in Step 5, then confirm db running healthy. An IDE uses localhost, not db. |
 | `FATAL:  password authentication failed for user "learner"` | Wrong password for the saved database volume | Use learn_local_only for this unchanged lab. Editing .env does not reset an existing database password. For disposable data only, down -v then up initialises again. |
-| `ERROR:  syntax error at or near "SELEC"` | Deliberately typed SELEC rather than SELECT | Correct the keyword, keep text in single quotes, save the file, and rerun. In interactive psql a missing semicolon means it is still waiting; add it. |
+| `ERROR:  syntax error at or near "SELEC"` | A keyword is misspelled, here SELEC instead of SELECT | Correct the keyword, keep text in single quotes, save the file, and rerun. In interactive psql a missing semicolon means it is still waiting; add it. |
 | `no configuration file provided: not found` (typical message) | You ran `docker compose` in the wrong folder, one without `docker-compose.yml` | Move to this lesson's `code` folder (the `Set-Location` or `cd` command in Step 1) and run the command again. |
 | `error during connect` or `failed to connect to the docker API` ... `check if the path is correct and if the daemon is running` (typical message) | Docker Desktop is not running | Start Docker Desktop, wait until it says the engine is running, then repeat the command. |
 | `The "POSTGRES_PASSWORD" variable is not set. Defaulting to a blank string.` (typical message), then the container exits | You forgot to copy `.env.example` to `.env` in the code folder | Run the copy command from Step 3 in the code folder, then `docker compose -p code101-db01 down -v` and the up command again. |
 
-These error strings (apart from the three marked typical message, which were not captured here) were deliberately triggered, not reconstructed from memory. The refused-connection capture used a temporary Docker client pointed at host.docker.internal while the server was down; an IDE on your computer calls that same destination localhost. Local socket or loopback access *inside* the official image can be trusted without a password, so a successful local psql session is not proof your IDE password is correct.
+Rows marked typical message show the usual wording; your Docker version may phrase them slightly differently. Local socket or loopback access *inside* the official image is trusted without a password, so a successful `docker compose exec db psql` is not proof that a password you type in an IDE is correct (lesson 02 tests that).
 
 ## Best practice
 Bind this practice database to the loopback address, not every network interface. Source: [Docker Compose services reference](https://docs.docker.com/reference/compose-file/services/).

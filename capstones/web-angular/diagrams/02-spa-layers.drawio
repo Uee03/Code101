@@ -1,0 +1,73 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="spa-layers" name="SPA layers">
+    <mxGraphModel dx="1000" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1000" pageHeight="620" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="spa" value="Angular SPA: src/app (standalone components, signals, zoneless)" style="swimlane;startSize=30;fillColor=#f5f5f5;strokeColor=#666666;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="900" height="380" as="geometry"/>
+        </mxCell>
+        <mxCell id="routes" value="Router&lt;br&gt;app.routes.ts, auth/guards.ts" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="spa">
+          <mxGeometry x="20" y="50" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="pages" value="Pages (OnPush)&lt;br&gt;features/*/*.ts" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="spa">
+          <mxGeometry x="260" y="50" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="shared" value="Shared UI&lt;br&gt;shared/ (dialogs, feedback, icon)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="spa">
+          <mxGeometry x="500" y="50" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="stores" value="Signal stores&lt;br&gt;features/*/*.store.ts, core/state.ts" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="spa">
+          <mxGeometry x="260" y="170" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="core" value="Core services&lt;br&gt;core/ (actions, notice, connectivity)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="spa">
+          <mxGeometry x="500" y="170" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="api" value="Generated Api&lt;br&gt;src/app/api (git-ignored)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="spa">
+          <mxGeometry x="260" y="290" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="icp" value="HTTP interceptors&lt;br&gt;http/ (problem, auth, retry-after)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="spa">
+          <mxGeometry x="500" y="290" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="auth" value="AuthService&lt;br&gt;auth/ (SplitStorage, auth.config)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="spa">
+          <mxGeometry x="720" y="290" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="backend" value="Backend&lt;br&gt;http://localhost:8000" style="rounded=1;dashed=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="540" y="500" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="kc" value="Keycloak&lt;br&gt;http://localhost:8180" style="rounded=1;dashed=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="760" y="500" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="e1" value="lazy loads" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="routes" target="pages" parent="spa">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" value="renders" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="pages" target="shared" parent="spa">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" value="reads signals" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="pages" target="stores" parent="spa">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e4" value="uses" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="pages" target="core" parent="spa">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e5" value="invoke()" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="stores" target="api" parent="spa">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e6" value="HttpClient" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="api" target="icp" parent="spa">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e7" value="token, renew" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="icp" target="auth" parent="spa">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e8" value="HTTP + bearer" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="icp" target="backend" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e9" value="OIDC" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="auth" target="kc" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="legend" value="Legend: arrows point to the layer that is called. Blue = routing and pages, green = data, yellow = helpers, red = HTTP and auth, dashed = outside the SPA" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="40" y="440" width="700" height="30" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

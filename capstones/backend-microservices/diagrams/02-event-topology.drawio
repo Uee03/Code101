@@ -1,0 +1,67 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="02-event-topology" name="Event topology">
+    <mxGraphModel dx="1000" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1100" pageHeight="520" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="pteams" value="teams-service&lt;br&gt;publishes 6 event types" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="20" y="60" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="ptasks" value="tasks-service&lt;br&gt;publishes 3 event types" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="20" y="340" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="broker" value="RabbitMQ 4.4.1 (broker)" style="swimlane;startSize=30;fillColor=#f5f5f5;strokeColor=#666666;html=1;" vertex="1" parent="1">
+          <mxGeometry x="220" y="20" width="840" height="440" as="geometry"/>
+        </mxCell>
+        <mxCell id="exchange" value="tasksteams.events&lt;br&gt;topic exchange, durable" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="broker">
+          <mxGeometry x="20" y="170" width="160" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="qteams" value="teams-service.events&lt;br&gt;consumer: teams-service" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="broker">
+          <mxGeometry x="260" y="50" width="200" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="qtasks" value="tasks-service.events&lt;br&gt;consumer: tasks-service" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="broker">
+          <mxGeometry x="260" y="180" width="200" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="qnotif" value="notifications-service.events&lt;br&gt;consumer: notifications-service" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="broker">
+          <mxGeometry x="260" y="310" width="200" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="dteams" value="teams-service.events.dlq" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="broker">
+          <mxGeometry x="560" y="50" width="200" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="dtasks" value="tasks-service.events.dlq" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="broker">
+          <mxGeometry x="560" y="180" width="200" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="dnotif" value="notifications-service.events.dlq" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="broker">
+          <mxGeometry x="560" y="310" width="200" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="note" value="Dead letters travel through the direct exchange tasksteams.dlx. Each consumer prefetches 10 messages, acknowledges by hand and tries a message 3 times before it dead-letters it. Colours: blue = edge, green = service, purple = data, yellow = broker or observability, red = identity, grey dashed = outside the stack." style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;strokeColor=none;fillColor=none;" vertex="1" parent="broker">
+          <mxGeometry x="20" y="390" width="780" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="e1" value="publish" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="pteams" target="exchange" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" value="publish" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="ptasks" target="exchange" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" value="1 routing key" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="exchange" target="qteams" parent="broker">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e4" value="6 routing keys" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="exchange" target="qtasks" parent="broker">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e5" value="5 routing keys" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="exchange" target="qnotif" parent="broker">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e6" value="dead-letter" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;dashed=1;" edge="1" source="qteams" target="dteams" parent="broker">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e7" value="dead-letter" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;dashed=1;" edge="1" source="qtasks" target="dtasks" parent="broker">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e8" value="dead-letter" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;dashed=1;" edge="1" source="qnotif" target="dnotif" parent="broker">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

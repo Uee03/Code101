@@ -24,8 +24,15 @@ Everything left in the contract except identity checks: tasks (list with filters
 Conformance after this chapter (real run): **6 passed, 12 failed**, as in chapter 02: the sign-in stand-in still hides every token-based check.
 
 ## Before you start
-- Chapter 02 done, or unzip `backend-go-phase-2-data.zip` and open `03-tasks-and-procedures/code`. This folder is the whole project; files that did not change since chapter 02 are listed in `verify.json` under `skip_lesson_check` and are not repeated below.
-- Docker running; port 5432 free; the database from chapter 02 started again: `cp .env.example .env` (PowerShell: `Copy-Item .env.example .env`) and `docker compose -p tasksteams up -d --wait db`.
+- **Folder.** Chapter 02 done: you work in your project folder `tasksteams-go`. If you start here instead, unzip `packs/backend-go.zip` (README, "Get the code") and use `backend-go/phase-2-data/03-tasks-and-procedures/code` as the project folder. It is the whole project; files that did not change since chapter 02 are not repeated below, so type only the files this chapter shows.
+- **Tools:** Go 1.27.4 (`go version`), Docker Desktop with Compose v5.7.0 (`docker compose version`), curl 8.x (Windows PowerShell: `curl.exe`). Install commands and expected check output: [README, "What to install"](../../README.md#what-to-install).
+- **Ports.** Host port 5432 must be free; the API uses 8000.
+- **Database.** Start it again in the project folder (the commands are the same as in chapter 02):
+  ```bash
+  cp .env.example .env
+  docker compose -p tasksteams up -d --wait db
+  ```
+  (PowerShell: `Copy-Item .env.example .env`; if `.env` exists already skip the copy.) The last output line is `Container tasksteams-db-1 Healthy`.
 
 ## Steps
 ### Step 1. How the stored functions report problems
@@ -1361,17 +1368,15 @@ If-Match: "5"
 ```
 
 ### Step 9. Check and run
+**Where:** the project folder `tasksteams-go`, with the database from "Before you start" running. The first two commands print nothing when all is well; the third starts the API and keeps the terminal busy (Terminal 1).
 ```bash
 gofmt -l .
 go vet ./...
 go run ./cmd/api
 ```
 
-#### The `.gitignore` of this chapter (unchanged from chapter 01)
-The same `.gitignore` as in chapter 01, shown again so you can check your copy.
-
-<details>
-<summary><code>.gitignore</code> (same as chapter 01)</summary>
+#### `.gitignore` (unchanged from chapter 01)
+Keep the file from chapter 01; the full text is shown so you can compare:
 
 **File: `.gitignore`**
 ```text
@@ -1380,15 +1385,20 @@ bin/
 .env
 ```
 
-- `bin/`: compiled programs; rebuilt on every machine.
-- `*.exe`: Windows programs that `go build` writes next to the source.
-- `.env`: your local settings. Never commit it; `.env.example` is the committed template.
-
-`.git` itself is never listed: Git does not track its own folder.
-</details>
-
 ## Run it
-Headers of the three seed users are as in chapter 02. Platform Launch (PLAT) has id `9a000000-0000-4000-8000-000000000001`. `TASK_ID` below stands for the id the first command returns; the sample outputs come from one real run, so your ids and times differ.
+**Terminal 2 (folder `tasksteams-go`, because the commands read `requests/...`).** Headers of the three seed users are as in chapter 02. Platform Launch (PLAT) has id `9a000000-0000-4000-8000-000000000001`. On Windows PowerShell type `curl.exe` instead of `curl`. The sample outputs come from one real run, so your ids and times differ.
+
+**The task id.** The commands from step 2 on use a shell variable `TASK_ID` that holds the id of the task you create in step 1. After step 1, copy the id from the `Location:` header (`.../v1/tasks/<id>`) or from `"id"` in the body, and set the variable once in this terminal:
+
+PowerShell:
+```powershell
+$TASK_ID = "paste-the-id-here"
+```
+bash (macOS, Linux):
+```bash
+TASK_ID=paste-the-id-here
+```
+In the commands below `$TASK_ID` is replaced by that value (PowerShell and bash both expand it inside the URL).
 
 0. The API is up and reaches the database:
 ```bash
@@ -1450,8 +1460,8 @@ HTTP 400
 
 3. Read the task, then ask again with the ETag you hold:
 ```bash
-curl -s -i -H "X-Dev-User: b0b00000-0000-4000-8000-000000000002" http://127.0.0.1:8000/v1/tasks/TASK_ID
-curl -s -w "\nHTTP %{http_code}\n" -H "X-Dev-User: b0b00000-0000-4000-8000-000000000002" -H @requests/if-none-match-1.txt http://127.0.0.1:8000/v1/tasks/TASK_ID
+curl -s -i -H "X-Dev-User: b0b00000-0000-4000-8000-000000000002" http://127.0.0.1:8000/v1/tasks/$TASK_ID
+curl -s -w "\nHTTP %{http_code}\n" -H "X-Dev-User: b0b00000-0000-4000-8000-000000000002" -H @requests/if-none-match-1.txt http://127.0.0.1:8000/v1/tasks/$TASK_ID
 ```
 ```text
 HTTP/1.1 200 OK
@@ -1470,10 +1480,10 @@ HTTP 304
 
 4. Change the task. Bob (a member) may update it; the version moves 1 to 2 to 3, and `null` clears fields:
 ```bash
-curl -s -w "\nHTTP %{http_code}\n" -X PATCH -H "X-Dev-User: a11ce000-0000-4000-8000-000000000001" -H "X-Dev-Roles: admin" -H "Content-Type: application/json" --data-binary @requests/task-patch.json http://127.0.0.1:8000/v1/tasks/TASK_ID
-curl -s -w "\nHTTP %{http_code}\n" -X PATCH -H "X-Dev-User: b0b00000-0000-4000-8000-000000000002" -H "Content-Type: application/json" -H @requests/if-match-1.txt --data-binary @requests/task-patch.json http://127.0.0.1:8000/v1/tasks/TASK_ID
-curl -s -w "\nHTTP %{http_code}\n" -X PATCH -H "X-Dev-User: b0b00000-0000-4000-8000-000000000002" -H "Content-Type: application/json" -H @requests/if-match-1.txt --data-binary @requests/task-patch.json http://127.0.0.1:8000/v1/tasks/TASK_ID
-curl -s -w "\nHTTP %{http_code}\n" -X PATCH -H "X-Dev-User: b0b00000-0000-4000-8000-000000000002" -H "Content-Type: application/json" -H @requests/if-match-2.txt --data-binary @requests/task-clear.json http://127.0.0.1:8000/v1/tasks/TASK_ID
+curl -s -w "\nHTTP %{http_code}\n" -X PATCH -H "X-Dev-User: a11ce000-0000-4000-8000-000000000001" -H "X-Dev-Roles: admin" -H "Content-Type: application/json" --data-binary @requests/task-patch.json http://127.0.0.1:8000/v1/tasks/$TASK_ID
+curl -s -w "\nHTTP %{http_code}\n" -X PATCH -H "X-Dev-User: b0b00000-0000-4000-8000-000000000002" -H "Content-Type: application/json" -H @requests/if-match-1.txt --data-binary @requests/task-patch.json http://127.0.0.1:8000/v1/tasks/$TASK_ID
+curl -s -w "\nHTTP %{http_code}\n" -X PATCH -H "X-Dev-User: b0b00000-0000-4000-8000-000000000002" -H "Content-Type: application/json" -H @requests/if-match-1.txt --data-binary @requests/task-patch.json http://127.0.0.1:8000/v1/tasks/$TASK_ID
+curl -s -w "\nHTTP %{http_code}\n" -X PATCH -H "X-Dev-User: b0b00000-0000-4000-8000-000000000002" -H "Content-Type: application/json" -H @requests/if-match-2.txt --data-binary @requests/task-clear.json http://127.0.0.1:8000/v1/tasks/$TASK_ID
 ```
 ```text
 {"type":"https://code101.example/problems/precondition-required","title":"Precondition required","status":428,"detail":"Send If-Match with the ETag you last read.","instance":"/v1/tasks/8b0cee60-23e1-4c6b-b811-b9f8f9c98153","traceId":"7175b03f57fe05fe340955fe50035d20"}
@@ -1495,11 +1505,11 @@ The second PATCH used `If-Match: "1"` again: the task is at version 2 and the an
 
 5. Reassign and complete through the stored functions:
 ```bash
-curl -s -w "\nHTTP %{http_code}\n" -X POST -H "X-Dev-User: b0b00000-0000-4000-8000-000000000002" -H "Content-Type: application/json" -H @requests/if-match-3.txt --data-binary @requests/reassign.json http://127.0.0.1:8000/v1/tasks/TASK_ID/reassign
-curl -s -w "\nHTTP %{http_code}\n" -X POST -H "X-Dev-User: a11ce000-0000-4000-8000-000000000001" -H "X-Dev-Roles: admin" -H "Content-Type: application/json" -H @requests/if-match-3.txt --data-binary @requests/reassign.json http://127.0.0.1:8000/v1/tasks/TASK_ID/reassign
-curl -s -w "\nHTTP %{http_code}\n" -X POST -H "X-Dev-User: b0b00000-0000-4000-8000-000000000002" -H @requests/if-match-4.txt http://127.0.0.1:8000/v1/tasks/TASK_ID/complete
-curl -s -w "\nHTTP %{http_code}\n" -X POST -H "X-Dev-User: b0b00000-0000-4000-8000-000000000002" -H @requests/if-match-5.txt http://127.0.0.1:8000/v1/tasks/TASK_ID/complete
-curl -s -w "\nHTTP %{http_code}\n" -X POST -H "X-Dev-User: a11ce000-0000-4000-8000-000000000001" -H "X-Dev-Roles: admin" -H "Content-Type: application/json" -H @requests/if-match-5.txt --data-binary @requests/reassign.json http://127.0.0.1:8000/v1/tasks/TASK_ID/reassign
+curl -s -w "\nHTTP %{http_code}\n" -X POST -H "X-Dev-User: b0b00000-0000-4000-8000-000000000002" -H "Content-Type: application/json" -H @requests/if-match-3.txt --data-binary @requests/reassign.json http://127.0.0.1:8000/v1/tasks/$TASK_ID/reassign
+curl -s -w "\nHTTP %{http_code}\n" -X POST -H "X-Dev-User: a11ce000-0000-4000-8000-000000000001" -H "X-Dev-Roles: admin" -H "Content-Type: application/json" -H @requests/if-match-3.txt --data-binary @requests/reassign.json http://127.0.0.1:8000/v1/tasks/$TASK_ID/reassign
+curl -s -w "\nHTTP %{http_code}\n" -X POST -H "X-Dev-User: b0b00000-0000-4000-8000-000000000002" -H @requests/if-match-4.txt http://127.0.0.1:8000/v1/tasks/$TASK_ID/complete
+curl -s -w "\nHTTP %{http_code}\n" -X POST -H "X-Dev-User: b0b00000-0000-4000-8000-000000000002" -H @requests/if-match-5.txt http://127.0.0.1:8000/v1/tasks/$TASK_ID/complete
+curl -s -w "\nHTTP %{http_code}\n" -X POST -H "X-Dev-User: a11ce000-0000-4000-8000-000000000001" -H "X-Dev-Roles: admin" -H "Content-Type: application/json" -H @requests/if-match-5.txt --data-binary @requests/reassign.json http://127.0.0.1:8000/v1/tasks/$TASK_ID/reassign
 ```
 ```text
 {"type":"https://code101.example/problems/forbidden","title":"Forbidden","status":403,"detail":"Only a team lead or an admin can do this.","instance":"/v1/tasks/8b0cee60-23e1-4c6b-b811-b9f8f9c98153/reassign","traceId":"caf4e5f02ab5e24b242eb2775175423a"}
@@ -1541,9 +1551,7 @@ The stored function reports `TS422` (no field), the early check in `UpdateTask` 
 7. Comments:
 ```bash
 curl -s -w "\nHTTP %{http_code}\n" -H "X-Dev-User: ca401000-0000-4000-8000-000000000003" http://127.0.0.1:8000/v1/tasks/7a500000-0000-4000-8000-000000000003/comments
-curl -s -i -X POST -H "X-Dev-User: b0b00000-0000-4000-8000-000000000002" -H "Content-Type: application/json" --data-binary @requests/comment-create.json http://127.0.0.1:8000/v1/tasks/TASK_ID/comments
-curl -s -w "\nHTTP %{http_code}\n" -X DELETE -H "X-Dev-User: ca401000-0000-4000-8000-000000000003" http://127.0.0.1:8000/v1/comments/COMMENT_ID
-curl -s -w "\nHTTP %{http_code}\n" -X DELETE -H "X-Dev-User: b0b00000-0000-4000-8000-000000000002" http://127.0.0.1:8000/v1/comments/COMMENT_ID
+curl -s -i -X POST -H "X-Dev-User: b0b00000-0000-4000-8000-000000000002" -H "Content-Type: application/json" --data-binary @requests/comment-create.json http://127.0.0.1:8000/v1/tasks/$TASK_ID/comments
 ```
 ```text
 {"items":[{"id":"c0000000-0000-4000-8000-000000000001","taskId":"7a500000-0000-4000-8000-000000000003","author":{"id":"a11ce000-0000-4000-8000-000000000001","username":"alice","displayName":"Alice Admin"},"body":"Remember to turn on brute-force protection.","createdAt":"2026-11-23T08:38:36.153177Z"},{"id":"c0000000-0000-4000-8000-000000000002","taskId":"7a500000-0000-4000-8000-000000000003","author":{"id":"ca401000-0000-4000-8000-000000000003","username":"carol","displayName":"Carol Member"},"body":"Done in the realm file, checking the token lifetimes next.","createdAt":"2026-11-23T08:38:36.153177Z"}],"page":{"limit":25,"nextCursor":null}}
@@ -1559,6 +1567,11 @@ Content-Length: 261
 
 {"id":"adf481e8-dd12-4d55-af90-575c769c9d6d","taskId":"8b0cee60-23e1-4c6b-b811-b9f8f9c98153","author":{"id":"b0b00000-0000-4000-8000-000000000002","username":"bob","displayName":"Bob Member"},"body":"Looks good to me.","createdAt":"2026-11-23T08:38:42.033304Z"}
 ```
+Copy the comment id from the `Location:` header (`.../v1/comments/<id>`) into a variable, as you did for the task id (PowerShell `$COMMENT_ID = "paste-the-id-here"`, bash `COMMENT_ID=paste-the-id-here`). Then carol tries to delete it, then bob (its author) does:
+```bash
+curl -s -w "\nHTTP %{http_code}\n" -X DELETE -H "X-Dev-User: ca401000-0000-4000-8000-000000000003" http://127.0.0.1:8000/v1/comments/$COMMENT_ID
+curl -s -w "\nHTTP %{http_code}\n" -X DELETE -H "X-Dev-User: b0b00000-0000-4000-8000-000000000002" http://127.0.0.1:8000/v1/comments/$COMMENT_ID
+```
 ```text
 {"type":"https://code101.example/problems/forbidden","title":"Forbidden","status":403,"detail":"Only a team lead or an admin can do this.","instance":"/v1/comments/adf481e8-dd12-4d55-af90-575c769c9d6d","traceId":"faad3c2d1fbb60f9fb387b2e94af8fac"}
 HTTP 403
@@ -1571,7 +1584,7 @@ Carol is a member but neither the author nor a lead of Platform Team: `403`. Bob
 8. The audit trail (admins only) and the two refusals:
 ```bash
 curl -s -w "\nHTTP %{http_code}\n" -H "X-Dev-User: b0b00000-0000-4000-8000-000000000002" http://127.0.0.1:8000/v1/audit-log
-curl -s -w "\nHTTP %{http_code}\n" -H "X-Dev-User: a11ce000-0000-4000-8000-000000000001" -H "X-Dev-Roles: admin" "http://127.0.0.1:8000/v1/audit-log?entityType=task&entityId=TASK_ID&limit=2"
+curl -s -w "\nHTTP %{http_code}\n" -H "X-Dev-User: a11ce000-0000-4000-8000-000000000001" -H "X-Dev-Roles: admin" "http://127.0.0.1:8000/v1/audit-log?entityType=task&entityId=$TASK_ID&limit=2"
 curl -s -w "\nHTTP %{http_code}\n" -H "X-Dev-User: a11ce000-0000-4000-8000-000000000001" -H "X-Dev-Roles: admin" "http://127.0.0.1:8000/v1/audit-log?entityType=nope"
 ```
 ```text
@@ -1590,9 +1603,9 @@ Every change made in this chapter is in the trail with the right `actorId`, beca
 
 9. Delete rules and the invisible team. A member may not delete, a lead may, and a user outside the team sees only `404`:
 ```bash
-curl -s -w "\nHTTP %{http_code}\n" -X DELETE -H "X-Dev-User: b0b00000-0000-4000-8000-000000000002" http://127.0.0.1:8000/v1/tasks/TASK_ID
-curl -s -w "\nHTTP %{http_code}\n" -X DELETE -H "X-Dev-User: a11ce000-0000-4000-8000-000000000001" -H "X-Dev-Roles: admin" http://127.0.0.1:8000/v1/tasks/TASK_ID
-curl -s -w "\nHTTP %{http_code}\n" -H "X-Dev-User: a11ce000-0000-4000-8000-000000000001" -H "X-Dev-Roles: admin" http://127.0.0.1:8000/v1/tasks/TASK_ID
+curl -s -w "\nHTTP %{http_code}\n" -X DELETE -H "X-Dev-User: b0b00000-0000-4000-8000-000000000002" http://127.0.0.1:8000/v1/tasks/$TASK_ID
+curl -s -w "\nHTTP %{http_code}\n" -X DELETE -H "X-Dev-User: a11ce000-0000-4000-8000-000000000001" -H "X-Dev-Roles: admin" http://127.0.0.1:8000/v1/tasks/$TASK_ID
+curl -s -w "\nHTTP %{http_code}\n" -H "X-Dev-User: a11ce000-0000-4000-8000-000000000001" -H "X-Dev-Roles: admin" http://127.0.0.1:8000/v1/tasks/$TASK_ID
 ```
 ```text
 {"type":"https://code101.example/problems/forbidden","title":"Forbidden","status":403,"detail":"Only a team lead or an admin can do this.","instance":"/v1/tasks/8b0cee60-23e1-4c6b-b811-b9f8f9c98153","traceId":"cb4e1aec85b2744c6d53728b6586addf"}
@@ -1605,7 +1618,19 @@ HTTP 204
 {"type":"https://code101.example/problems/not-found","title":"Not found","status":404,"detail":"Task not found.","instance":"/v1/tasks/8b0cee60-23e1-4c6b-b811-b9f8f9c98153","traceId":"060bcf5d3d752a6f0726ab22f131ef44"}
 HTTP 404
 ```
-To see a stranger, create a new team and project as alice (chapter 02, steps 5 and 10) and list its tasks as bob:
+To see a stranger you need a team that bob is not in. Alice creates one, and a project in it (`team-valid.json` is the file from chapter 02):
+```bash
+curl -s -i -X POST -H "X-Dev-User: a11ce000-0000-4000-8000-000000000001" -H "X-Dev-Roles: admin" -H "Content-Type: application/json" --data-binary @requests/team-valid.json http://127.0.0.1:8000/v1/teams
+```
+Copy the team id from the `Location:` header (`.../v1/teams/<id>`) into a variable (PowerShell `$TEAM_ID = "..."`, bash `TEAM_ID=...`; if a team named "Demo Team" exists already you get `409`, then use another `name` in `requests/team-valid.json`). Create the project and copy its `id` into `$PROJECT_ID` the same way:
+```bash
+curl -s -w "\nHTTP %{http_code}\n" -X POST -H "X-Dev-User: a11ce000-0000-4000-8000-000000000001" -H "X-Dev-Roles: admin" -H "Content-Type: application/json" --data-binary @requests/project-create.json http://127.0.0.1:8000/v1/teams/$TEAM_ID/projects
+```
+Now bob lists the tasks of that project:
+```bash
+curl -s -w "\nHTTP %{http_code}\n" -H "X-Dev-User: b0b00000-0000-4000-8000-000000000002" http://127.0.0.1:8000/v1/projects/$PROJECT_ID/tasks
+```
+Expected (your project id differs):
 ```text
 {"type":"https://code101.example/problems/not-found","title":"Not found","status":404,"detail":"The project does not exist.","instance":"/v1/projects/ad218bd1-3b95-4e77-823c-1bafdfa8598d/tasks","traceId":"d4968f2597c37b6ed34ccce9e162cf74"}
 HTTP 404
@@ -1613,7 +1638,7 @@ HTTP 404
 
 Stop the server (Ctrl+C) and clean up with `docker compose -p tasksteams down -v --remove-orphans`.
 
-Conformance after this chapter (platform script):
+Conformance after this chapter. Optional: to reproduce it, start Keycloak too (`docker compose -p tasksteams up -d --wait keycloak`, up to a minute on the first start), keep the API running and run `python scripts/conformance.py` in the project folder (macOS and Linux: `python3`). Expected:
 ```text
 PASS  keycloak discovery (issuer matches, PKCE S256 offered)
 PASS  token for alice (iss, aud tasks-api, sub, role admin, three scopes)
@@ -1638,16 +1663,26 @@ FAIL  cleanup: needs the result of an earlier check (team)
 
 ## How it works
 ```mermaid
-flowchart TD
-    R["PATCH /v1/tasks/{id}"] --> A["taskAccess: TeamOfTask, authorize member"]
-    A --> I["ifMatch: 428 when missing"]
-    I --> D["decodeJSON and validate: 400, 422"]
-    D --> U["store.UpdateTask in WithUser"]
-    U --> L["SELECT ... FOR UPDATE"]
-    L --> V{"version equals expected?"}
-    V -- no --> E412["412 Precondition Failed"]
-    V -- yes --> W["UPDATE: triggers bump version, stamp completed_at, write the audit row"]
-    W --> OK["200 with the new ETag"]
+sequenceDiagram
+    autonumber
+    participant C as Client
+    participant H as Handler (httpapi)
+    participant S as Store
+    participant D as PostgreSQL
+    C->>H: PATCH /v1/tasks/{id} with If-Match
+    H->>H: taskAccess: TeamOfTask, authorize member
+    H->>H: ifMatch: 428 when missing
+    H->>H: decodeJSON and validate: 400, 422
+    H->>S: UpdateTask inside WithUser
+    S->>D: SELECT ... FOR UPDATE
+    alt version differs from If-Match
+        S-->>H: stale error
+        H-->>C: 412 Precondition Failed
+    else version equals If-Match
+        S->>D: UPDATE (triggers bump version, stamp completed_at, write the audit row)
+        S-->>H: updated task
+        H-->>C: 200 with the new ETag
+    end
 ```
 - **Where each rule lives.** Format and shape rules (lengths, enums, dates) live in the Go validators because they produce field-level errors. Rules about data that can change under you (version, "last lead", "done tasks cannot be reassigned", "assignee in the team") live in the database, because only the database can check them atomically with the write.
 - **Status mapping.** `TS404` to 404, `TS409` and `23505` to 409, `TS412` to 412, `TS422`, `23503` and `23514` to 422. A handler never sees a SQLSTATE.
@@ -1657,7 +1692,7 @@ flowchart TD
 New terms: **stored function**, **generic type**, **merge patch**, **row lock** (`FOR UPDATE`), **audit trail**, **object-level authorization**. See the [glossary](../../GLOSSARY.md).
 
 ## Try it
-**Exercise.** `etagMatches` decides whether `If-None-Match` names the current ETag: a comma separated list of values, an optional `W/` weak prefix, and `*`. Implement it.
+**Exercise.** `etagMatches` decides whether `If-None-Match` names the current ETag: a comma separated list of values, an optional `W/` weak prefix, and `*`. Implement it. Create a new folder `exercise` next to (not inside) `tasksteams-go`, save the starter below as `main.go` in it, run `go mod init exercise` and then `go run .` (the pack has the same files in `exercise/starter`). Before your change every line ends with `-> false`.
 
 **File: `exercise/starter/main.go`**
 ```go
@@ -1748,13 +1783,12 @@ If-None-Match:            ETag: "3" -> false
 ## Common mistakes
 | Symptom or error text | Cause | Fix |
 |---|---|---|
-| `git status` lists `.env`, `bin/` or a `.exe` file as new files, or a password appears in a commit | `.gitignore` is missing, or it was created after the files were already tracked | Create the `.gitignore` shown above; for files already tracked run `git rm --cached .env` (and `git rm -r --cached bin`), commit, and replace any real secret that was ever committed |
 | `The resource changed since you read it (current version 2).` (412) | You sent the ETag of an older version | `GET` the task again, use the new `ETag` |
 | `Send If-Match with the ETag you last read.` (428) | The header is missing | Add `-H @requests/if-match-N.txt` with the current version |
 | `task changed (current version 5)` (412 from `complete`) | The stored function compared your `If-Match` with the row | Same fix: the sentence comes from the database function |
 | `a done task cannot be reassigned` (409) | The rule `TS409` of `reassign_task` | Reopen the task first with a `PATCH` of `status` |
 | `user a11ce000-... is not a member of the project team` (422) | The assignee belongs to another team | Add the user to the team (`PUT /members/{userId}`) or pick a member |
-| `internal\http\audit.go:7:2: "strings" imported and not used` | An import left behind after an edit (a real message from writing this chapter) | Delete the import; `go vet ./...` finds these before you run |
+| `internal\http\audit.go:7:2: "strings" imported and not used` | An import is left behind after an edit | Delete the import; `go vet ./...` finds these before you run |
 
 ## Best practice
 Put rules that must hold at the same instant as a write inside the transaction that writes (a stored function or a locked row), and map their errors to HTTP in one place. Source: PostgreSQL 17 documentation, explicit locking https://www.postgresql.org/docs/17/explicit-locking.html and RFC 7396 JSON Merge Patch https://www.rfc-editor.org/info/rfc7396

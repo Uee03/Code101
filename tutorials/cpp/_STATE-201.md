@@ -38,7 +38,7 @@ Nothing below was observed; these are the places where reading the code and the 
 13. **Compiler support claims for ranges and `std::expected`** (libc++ 16+ for `<ranges>` algorithms, Apple Clang) are conservative statements from cppreference and release notes; confirm on the first Apple Clang run.
 
 ## Static gate and packaging
-Not run (instruction: no checks of any kind). When allowed: `python scripts\verify_labs.py --static cpp/201` (the files in each `skip_lesson_check` list are identical copies listed in the brief) and `python scripts\build_packs.py cpp-201`. Zips were not built. Because the static check is line based, small differences between a lesson block and its source file (a line copied by hand) would show up there first.
+Not run (instruction: no checks of any kind). When allowed: `python scripts\verify_labs.py --static cpp/201` (the files in each `skip_lesson_check` list are identical copies listed in the brief) and `python scripts\build_packs.py cpp`. The project zip was not built. Because the static check is line based, small differences between a lesson block and its source file (a line copied by hand) would show up there first.
 
 ## What a later verification run must do
 Replace "typical" with captured text in Common mistakes and sanitizer sections, set `verified:` to a real date and remove the draft notice (`python scripts/add_draft_notice.py --remove`) lesson by lesson, update the version lines with the resolved library versions, and add Linux and macOS preset variants to `verify.json` if the run covers them.

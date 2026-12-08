@@ -8,14 +8,12 @@ title: "Design systems and design tokens"
 time: 150 min
 prerequisites: [web-201.01, web-301.03]
 versions: { node: "26.13.1", npm: "11.20.0", typescript: "7.0.2", "@types/node": "26.6.6" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Node 26.13.1
 source: source/web/301-super-hero-to-legendary/phase-2-systems/04-design-systems-tokens/
 assets: []
 ---
 
 # 04. Design systems and design tokens
-
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -42,8 +40,8 @@ A token pipeline in about 250 lines of TypeScript with no runtime dependency:
 3. A small demo page that consumes the CSS and has a theme toggle.
 
 ## Before you start
-- Lessons 01 to 03 finished (Node 26.13.1, npm 11.20.0, TypeScript 7.0.2). A current Chrome, Edge or Firefox for the demo.
-- Builds on Web 201 lesson [01 Custom properties and theming](../../201-hero-to-super-hero/phase-1-modern-css/01-custom-properties-and-theming.md), which shows hand-written tokens, `color-scheme`, `light-dark()` and a theme toggle. This lesson adds the part that matters at scale: a pipeline that generates the tokens, checks contrast per theme and documents them.
+- Prerequisite lessons: [Web 301 lesson 03](../phase-1-type-level-typescript/03-library-quality-typescript.md) and Web 201 lesson [01 Custom properties and theming](../../201-hero-to-super-hero/phase-1-modern-css/01-custom-properties-and-theming.md), which shows hand-written tokens, `color-scheme`, `light-dark()` and a theme toggle. This lesson adds the part that matters at scale: a pipeline that generates the tokens, checks contrast per theme and documents them.
+- Folder: you create `tokens-lab` in step 1. Use the VS Code terminal (**Terminal > New Terminal**); commands are identical on Windows PowerShell, macOS and Linux unless a line says otherwise.
 - Time: 120 to 150 minutes. Break after step 9.
 - Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
   course repository https://github.com/Uee03/Code101 under `source/web/301-super-hero-to-legendary/phase-2-systems/04-design-systems-tokens/` (on that page choose **Code, Download ZIP**, or run
@@ -51,19 +49,36 @@ A token pipeline in about 250 lines of TypeScript with no runtime dependency:
 - No `package-lock.json` is shipped; `npm install` creates it.
 - The token file format is a subset of the Design Tokens Community Group format (`$value`, `$type`, `$description`, `{group.token}` references). Check the current specification before you rely on features beyond that subset.
 
+### What to install
+Nothing beyond [Web 301 lesson 01, What to install](../phase-1-type-level-typescript/01-advanced-generics.md#what-to-install).
+
+| Tool | Version | Why you need it | Check | Expected output |
+|---|---|---|---|---|
+| Node.js with npm | 26.13.1 / 11.20.0 | Runs the pipeline | `node --version`, `npm --version` | `v26.13.1`, `11.20.0` |
+| TypeScript and `@types/node` (per project) | 7.0.2 / 26.6.6 | Compile the pipeline; installed by step 2 | `npx tsc --version` after step 2 | a line containing `7.0.2` |
+| A browser | current Chrome, Edge or Firefox | Opens the demo and the generated documentation page | Web 101 lesson 01, [Step 2](../../101-zero-to-hero/phase-1-html-and-css/01-first-html-page.md#step-2-install-or-check-a-browser) | a version number on its about page |
+
+If PowerShell prints `npm.ps1 cannot be loaded`, write `npm.cmd` and `npx.cmd` instead of `npm` and `npx`.
+
 ## Steps
 
-### Step 1. Create the project
+### Step 1. Create the project and open it in VS Code
+In a terminal in the folder where you keep projects:
 ```text
 mkdir tokens-lab
 cd tokens-lab
 mkdir src
 mkdir tokens
 mkdir demo
+code .
 ```
+(If the `code` command is not found, open the folder with **File > Open Folder...** in VS Code.) Open **Terminal > New Terminal** inside VS Code and use it from now on. To create a file, click the **New File** icon in the Explorer (inside the right folder for files in `src`, `tokens` or `demo`), type the name, paste the content, and save with **Ctrl+S** (macOS: **Cmd+S**).
+
 Expected result: `tokens-lab` containing three empty folders: `src` (the pipeline), `tokens` (the sources of truth) and `demo` (a page that uses the output).
 
 ### Step 2. Write package.json and tsconfig.json
+Create both files directly in `tokens-lab`.
+
 **File: `package.json`**
 ```json
 {
@@ -114,13 +129,16 @@ Expected result: `tokens-lab` containing three empty folders: `src` (the pipelin
   "include": ["src/**/*.ts"]
 }
 ```
-Install:
+Install, in the VS Code terminal, folder `tokens-lab`:
 ```text
 npm install --no-audit --no-fund
+npx tsc --version
 ```
-Expected result: `node_modules` and `package-lock.json` appear.
+Expected result: `node_modules` and `package-lock.json` appear and `tsc --version` prints a line containing `7.0.2`. If npm prints an `ENOENT` error mentioning `package.json`, `cd` into `tokens-lab`.
 
 ### Step 3. Write the token sources
+Create the four JSON files below inside the `tokens` folder.
+
 Three tiers, each with a different job:
 
 | Tier | Example | Who may use it | Changes when |
@@ -240,6 +258,8 @@ The rule that makes the system work: **components use semantic and component tok
 Both themes define **exactly the same names**. Only the values differ. The description is documentation that travels with the token; it becomes the "Use" column of the generated page.
 
 ### Step 4. Write the token loader and resolver
+Create `src/tokens.ts`.
+
 **File: `src/tokens.ts`**
 ```ts
 import { readFileSync } from 'node:fs';
@@ -373,6 +393,8 @@ How it works:
 - `assertSameNames` is the theme-parity rule: it is a failure mode in every real design system that a token is added to light and forgotten in dark.
 
 ### Step 5. Write the contrast checker
+Create `src/contrast.ts` and `src/pairs.ts`.
+
 **File: `src/contrast.ts`**
 ```ts
 export interface Pair {
@@ -443,6 +465,8 @@ export const CONTRAST_PAIRS: readonly Pair[] = [
 The list is *policy as data*. The rule to enforce in review: a component may only put text on a background if the pair is in this list. Large text and non-text parts (the focus ring, input borders) have a 3 to 1 minimum (WCAG 1.4.11 non-text contrast); add them with a separate minimum when your system has them.
 
 ### Step 6. Write the CSS emitter
+Create `src/emit-css.ts`.
+
 **File: `src/emit-css.ts`**
 ```ts
 import type { Token } from './tokens.js';
@@ -490,6 +514,8 @@ Design decisions in the output:
 - A reference stays `var(--space-2)` instead of being flattened to `0.5rem`. Trade-off: overriding `--space-2` on one subtree then changes every token that points at it (powerful for density modes), at the cost of one extra lookup per reference (negligible; measure if you doubt it).
 
 ### Step 7. Write the TypeScript and documentation emitters
+Create `src/emit-types.ts` and `src/emit-docs.ts`.
+
 **File: `src/emit-types.ts`**
 ```ts
 import type { Token } from './tokens.js';
@@ -536,7 +562,7 @@ th, td { text-align: left; padding: var(--space-2); border-bottom: 1px solid var
 .swatch { display: inline-block; width: 1.5rem; height: 1.5rem; vertical-align: middle; border: 1px solid var(--color-border-default); border-radius: var(--radius-sm); }
 `;
 
-// The page uses no inline styles, so it also works under a strict Content-Security-Policy (lesson 08).
+// The page uses no inline styles, so it also works under a strict Content-Security-Policy (lesson 13).
 export function emitDocs({ shared, light, resolvedLight, resolvedDark }: DocsInput): { html: string; css: string } {
   const swatchRules: string[] = [];
 
@@ -605,9 +631,11 @@ export function emitDocs({ shared, light, resolvedLight, resolvedDark }: DocsInp
   return { html, css: `${BASE_CSS}${swatchRules.join('\n')}\n` };
 }
 ```
-How it works: the page is generated **from the same data** as the CSS, so documentation cannot go stale. It uses a real `<table>` with a `<caption>` and `scope` attributes so screen readers announce the row and column headers. The swatches get their colour from generated CSS rules (`.swatch[data-token="..."]`), not `style="..."` attributes, so the page also works under a strict Content-Security-Policy (lesson 08 explains why inline styles are blocked there). The documentation page itself uses the tokens it documents: if the theme breaks, the page that documents it breaks too, which is a cheap early warning.
+How it works: the page is generated **from the same data** as the CSS, so documentation cannot go stale. It uses a real `<table>` with a `<caption>` and `scope` attributes so screen readers announce the row and column headers. The swatches get their colour from generated CSS rules (`.swatch[data-token="..."]`), not `style="..."` attributes, so the page also works under a strict Content-Security-Policy (lesson 13 explains why inline styles are blocked there). The documentation page itself uses the tokens it documents: if the theme breaks, the page that documents it breaks too, which is a cheap early warning.
 
 ### Step 8. Write the build entry point
+Create `src/build.ts`.
+
 **File: `src/build.ts`**
 ```ts
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -655,10 +683,11 @@ if (failures.length > 0) {
 `process.cwd()` is the folder you run the command in: run `npm run tokens` from the project folder, never from `dist`. `process.exitCode = 1` marks the process as failed without cutting off pending output, which is what CI looks at.
 
 ### Step 9. Run the pipeline
+In the VS Code terminal, folder `tokens-lab`:
 ```text
 npm run tokens --silent
 ```
-Expected output (not yet run):
+Expected output (typical):
 ```text
 Tokens: 22 shared, 8 light, 8 dark
 Contrast: 10 pairs passed (minimum 4.5:1)
@@ -733,6 +762,8 @@ The 22 is 18 core tokens (8 palette, 4 space, 2 radius, 3 font sizes, 1 font fam
 Notice that the file is plain CSS with no build step needed by consumers: any project can `<link>` it. Notice also the duplicated dark block: that duplication is the price of supporting both "follow the system" and "explicit choice" in pure CSS (a CSS preprocessor or `light-dark()` can shrink it; see Going further).
 
 ### Step 10. Write the demo page
+Create `demo/index.html`, `demo/components.css` and `demo/theme.js` (all three inside the `demo` folder). Each file is its own block below.
+
 **File: `demo/index.html`**
 ```html
 <!doctype html>
@@ -800,7 +831,9 @@ main {
   outline-offset: 2px;
 }
 ```
-Every colour and size comes from a semantic or component token: there is no hex value and no pixel number in this file. **File: `demo/theme.js`**
+Every colour and size comes from a semantic or component token: there is no hex value and no pixel number in this file.
+
+**File: `demo/theme.js`**
 ```js
 const root = document.documentElement;
 const saved = localStorage.getItem('theme');
@@ -826,11 +859,11 @@ addEventListener('DOMContentLoaded', () => {
   sync();
 });
 ```
-- The script is loaded in `<head>` **without** `defer`, on purpose: it must run before the first paint so a saved "dark" choice is applied before the page is drawn. If it ran late, a visitor who chose dark would see a flash of the light theme (the "flash of wrong theme"). The cost: a tiny render-blocking script. Keep it tiny; lesson 07 shows how to measure that cost.
+- The script is loaded in `<head>` **without** `defer`, on purpose: it must run before the first paint so a saved "dark" choice is applied before the page is drawn. If it ran late, a visitor who chose dark would see a flash of the light theme (the "flash of wrong theme"). The cost: a tiny render-blocking script. Keep it tiny; lesson 08 shows how to measure that cost.
 - The first half sets `data-theme` only when the visitor made an explicit choice; with no saved choice nothing is set, and the `prefers-color-scheme` rule decides.
 - The toggle is a real `<button>` with `aria-pressed`, so keyboard and screen reader users can operate it and hear its state. The button's accessible name stays "Dark mode" while the state changes, which is the correct pattern for a toggle button.
 
-Open `demo/index.html` by double-clicking it (a `file://` page works for this demo). What you should see, by reading the CSS: in the light theme, a white page with near-black text, a very light grey card with a thin grey border, and blue buttons with white text. Pressing "Dark mode" should switch to a near-black page, a dark grey card and light-blue buttons with near-black text. Emulate the system preference without changing your system: in Chrome or Edge DevTools open the command menu (Ctrl+Shift+P, or Command+Shift+P on macOS), type "prefers-color-scheme", and choose the emulate option. Press Tab to move to a button and check for a visible 3-pixel focus ring. I describe the expected look from the code; confirm it in your browser.
+Open the demo, in the VS Code terminal, folder `tokens-lab`: Windows PowerShell `Start-Process demo\index.html`; macOS `open demo/index.html`; Linux `xdg-open demo/index.html` (or double-click `demo/index.html` in your file manager). A `file://` page works for this demo. Reading the CSS, you should see: in the light theme, a white page with near-black text, a very light grey card with a thin grey border, and blue buttons with white text. Pressing **Dark mode** should switch to a near-black page, a dark grey card and light-blue buttons with near-black text. Press Tab to move to a button: a 3-pixel focus ring should appear. To emulate the system preference without changing your system: in Chrome or Edge DevTools (F12) open the command menu (Ctrl+Shift+P, or Command+Shift+P on macOS), type `prefers-color-scheme`, and choose the emulate option. Also open `build/tokens.html` the same way to see the generated documentation page. The appearance above is derived from the CSS; if your browser differs, compare your CSS with the lesson first.
 
 ## Run it
 **Predict first:**
@@ -838,9 +871,10 @@ Open `demo/index.html` by double-clicking it (a `file://` page works for this de
 2. What happens if you delete `focus` from `semantic.dark.tokens.json`?
 3. What is `--button-padding-inline` in the browser's computed styles?
 
+Run each experiment in the VS Code terminal, folder `tokens-lab`: edit the file, save, run `npm run tokens --silent`, read the output, then undo the edit and run it again (it must print the three normal lines).
 Answers: (1) a failure line for `color-text-muted` on `color-surface` and on `color-surface-subtle` in the light theme, with a ratio shown to two decimals (the exact numbers are yours to read), the process exit code is 1 and **no files are written**; (2) `Theme mismatch:` followed by `color-focus is missing in the dark theme`, thrown before anything else runs (the process prints a stack trace and exits with code 1); (3) the Computed pane in DevTools shows `1rem`, because `var()` references inside a custom property are substituted when its computed value is calculated.
 
-Try both experiments, then undo them.
+Try both experiments, then undo them. For prediction 3: open `demo/index.html`, right-click the **Open board** button, choose **Inspect**, and in the **Computed** pane look for `padding-left` or search the **Styles** pane for `--button-padding-inline`.
 
 ## How it works
 1. **Source of truth.** JSON files are the only things a human edits.
@@ -856,7 +890,7 @@ Try both experiments, then undo them.
 | Context | One web platform, one team, about 100 tokens | Several platforms (web, iOS, Android), many outputs |
 | Setup | 250 lines you own and can read | A dependency and a config to learn |
 | Outputs | Exactly what you wrote | Many built-in formats and transforms; custom ones are possible |
-| Risk | You maintain it; a format change in the token standard is yours to follow | Another dependency in your supply chain (lesson 08) and its breaking releases |
+| Risk | You maintain it; a format change in the token standard is yours to follow | Another dependency in your supply chain (lesson 13) and its breaking releases |
 | Decision | Start here when you ship to the web only | Move when you need a second platform or many output formats |
 
 Keep the **format** (the Design Tokens Community Group subset) stable and the **tool** replaceable: then switching later is a configuration task, not a redesign.
@@ -875,15 +909,46 @@ Keep the **format** (the Design Tokens Community Group subset) stable and the **
 - When the design is still being discovered every week. Tokens freeze decisions; freeze them after they stabilise.
 - When nobody will own it. A design system without an owner decays into the same chaos with extra steps.
 
+## In Angular and in React
+The tokens are plain CSS custom properties, so every framework consumes them the same way. What changes is how a component is packaged. Both tracks follow the same five rules for a **component API** (the contract):
+1. Prefer a native element and style it over re-implementing it (`button[dsButton]` in Angular, a `<button>` wrapped by a `Button` component in React).
+2. Every colour pair comes from one token pair, and every pair has a measured contrast (the checker of step 5).
+3. Meaning is never carried by colour alone: a badge needs words.
+4. Anything the component cannot know (heading level, accessible name) is a required input or prop, so a missing one is a compile error, not a silent accessibility bug.
+5. New optional inputs and tokens are **minor** changes; renaming or removing a token, input or selector is **major**.
+
+**In Angular** you add the generated `tokens.css` to the `styles` list of `angular.json`, so every component can read the token custom properties (for example `--color-surface`) without importing anything. A component maps tokens to its own private variables (`--_bg`) and a variant changes those two variables, not the rules. Inputs such as `variant` and `tone` are closed unions of strings, so a typo fails `strictTemplates`; `input.required` covers values with no sensible default. A `ThemeService` holds the theme in a signal, and an `effect` writes the `data-theme` attribute and the stored choice.
+
+**In React** you import the generated `tokens.css` once at the application entry. The UI package is a workspace package whose `exports` map exposes only `index.ts` (lesson 05 shows the mechanism), so apps cannot reach into its internals. Component props are typed so a `TextField` without a `label` does not compile. The theme switch is an attribute on the root element, so it needs no re-render.
+
+For complex widgets (combobox, dialog, menu) focus handling and keyboard behaviour are hard to get right. Consider a headless library for behaviour (Angular CDK, React Aria Components or Radix) and style it with your tokens; write only the simple components yourself. A complete third-party kit (Angular Material, PrimeNG, MUI) is the other end: tested and accessible, but you take its look, its upgrade cadence and its bundle. Either way you own versioning, documentation and migration for what you write.
+
 ## Try it
-Copy your project to `tokens-lab-try`. The starter files for the first rung are in `exercise/starter`.
-1. **Guided.** Add a `danger` colour group for destructive buttons. Copy the starter's `tokens/semantic.light.tokens.json`, `tokens/semantic.dark.tokens.json` and `src/pairs.ts` over your own. The starter's danger colours are wrong on purpose: run `npm run tokens`, read the contrast failures, then add a red scale to `tokens/core.tokens.json` (the values `#fca5a5` for 300 and `#dc2626` for 600 are one workable choice) and point the danger tokens at it until the build passes. Expected final output: `Tokens: 24 shared, 10 light, 10 dark` and `Contrast: 12 pairs passed (minimum 4.5:1)`.
+Copy your project: in a terminal in the folder that contains `tokens-lab`, run (Windows PowerShell) `Copy-Item -Recurse tokens-lab tokens-lab-try` or (macOS and Linux) `cp -R tokens-lab tokens-lab-try`, then `cd tokens-lab-try` and `code .`. Run every command below in that folder. (The optional source pack has ready-made starter files in `exercise/starter`; the first rung below gives every edit, so you do not need it.)
+1. **Guided.** Add a `danger` colour group for destructive buttons, with deliberately poor colours, then repair them.
+   1. In `tokens/semantic.light.tokens.json`, insert this group between the `action` group and the `focus` line (add a comma after the closing `}` of `action` if it is missing):
+```json
+    "danger": {
+      "background": { "$value": "{palette.gray.300}", "$description": "Destructive button background (TODO: wrong on purpose)" },
+      "text": { "$value": "{palette.white}", "$description": "Text on the destructive button" }
+    },
+```
+   2. In `tokens/semantic.dark.tokens.json`, insert in the same place:
+```json
+    "danger": {
+      "background": { "$value": "{palette.gray.700}", "$description": "Destructive button background (TODO: wrong on purpose)" },
+      "text": { "$value": "{palette.gray.500}", "$description": "Text on the destructive button" }
+    },
+```
+   3. In `src/pairs.ts`, add one line at the end of the `CONTRAST_PAIRS` array, before `];`: `  { foreground: 'color-danger-text', background: 'color-danger-background' },`
+   4. Run `npm run tokens --silent`. Expected: contrast failure lines for `color-danger-text on color-danger-background` in both themes (ratios shown to two decimals), exit code 1 (PowerShell `echo $LASTEXITCODE`, macOS and Linux `echo $?`), and no `build` update.
+   5. Add a red scale to `tokens/core.tokens.json` (between `blue` and `white`; the values `#fca5a5` for 300 and `#dc2626` for 600 are one workable choice) and point the danger tokens at it until the build passes (the solution shows one way). Expected final output: `Tokens: 24 shared, 10 light, 10 dark` and `Contrast: 12 pairs passed (minimum 4.5:1)`.
 2. **Change.** Make the build fail when a themed token has no `$description`. Where does the check belong: `flatten` or `build.ts`? Add a negative case by removing one description.
 3. **Stretch (no single answer).** Add a `density` axis (compact and comfortable spacing) as a *second* theme dimension. Does it need a third copy of the file set? Can references to `space` tokens do the work? Write the trade-off in three sentences.
 
 <details><summary>Solution</summary>
 
-The solution changes four files (`exercise/solution/`):
+The solution changes three token files (`exercise/solution/`); `src/pairs.ts` is the file you edited in the guided rung:
 
 **File: `tokens/core.tokens.json`** adds, between `blue` and `white`:
 ```json
@@ -906,13 +971,13 @@ The solution changes four files (`exercise/solution/`):
       "text": { "$value": "{palette.gray.900}", "$description": "Text on the destructive button" }
     },
 ```
-`src/pairs.ts` is the starter's, which already lists `color-danger-text` on `color-danger-background`. With the solution in place, `npm run tokens --silent` should print (not yet run):
+`src/pairs.ts` is unchanged by the solution. With the solution in place, `npm run tokens --silent` should print:
 ```text
 Tokens: 24 shared, 10 light, 10 dark
 Contrast: 12 pairs passed (minimum 4.5:1)
 Wrote build/tokens.css, build/tokens.ts, build/tokens.html, build/docs.css
 ```
-The pair now passes because white on `#dc2626` is above 4.5 to 1 in the light theme and near-black on `#fca5a5` is far above it in the dark theme. Verify by reading the build output, not by trusting this paragraph.
+The pair now passes because white on `#dc2626` is above 4.5 to 1 in the light theme and near-black on `#fca5a5` is far above it in the dark theme. Confirm it by reading the build output.
 
 For the change rung: put the check in `build.ts` next to `assertSameNames`, because "every token has a description" is a policy of *this design system*, not a property of the token file format. For the stretch rung: a density axis is independent of the colour theme, so a separate `[data-density="compact"]` block that overrides only `--space-*` avoids a 2 x 2 matrix of files; components that use `--button-padding-*` follow automatically because those tokens are references.
 

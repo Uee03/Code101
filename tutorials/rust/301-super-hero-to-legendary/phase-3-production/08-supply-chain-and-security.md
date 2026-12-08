@@ -7,15 +7,14 @@ lesson: "08"
 title: "Supply chain and security"
 time: "75-95 min"
 prerequisites: ["rust-301-02", "rust-301-03", "rust-301-07"]
-versions: { rust: "1.100.0 (target)", cargo: "1.100.0 (target)", edition: "2024", subtle: "2.6.1" }
-verified: not yet run
+versions: { rust: "1.100.0 (target)", cargo: "1.100.0 (target)", edition: "2024", subtle: "2.6.1", cargo-audit: "0.23.0", cargo-deny: "0.22.3", docker: "29.9.3" }
+verified: 2026-12-06 on Windows 11, Rust 1.100.0 (run by the maintainer)
 source: source/rust/301-super-hero-to-legendary/phase-3-production/08-supply-chain-and-security/
 assets: []
 ---
 
 # 08. Supply chain and security
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 - Explain the supply-chain threats of a Rust project and which of them each tool covers.
@@ -38,11 +37,24 @@ A typical Rust service has a few direct dependencies and a few hundred transitiv
 A tiny program, `token_check`, that compares secrets in constant time using the `subtle` crate, plus everything around it that a production repository needs: a toolchain pin, a `deny.toml` policy, a CI workflow that audits dependencies daily, a multi-stage `Dockerfile` that ends in a distroless non-root image, and a `.dockerignore`.
 
 ## Before you start
-- **Prerequisites:** Rust 301 lessons [02, unsafe Rust and FFI](../phase-1-advanced-language/02-unsafe-rust-and-ffi.md), [03, macros](../phase-1-advanced-language/03-macros.md) and [07, gRPC with tonic](../phase-2-architecture-and-performance/07-grpc-with-tonic.md).
-- Audience: finished lessons 02, 03 and 07.
-- Target Rust/Cargo 1.100.0, edition 2024. Direct crate: `subtle` 2.6.1, pinned exactly and checked on crates.io for this draft (not a claim that it is the latest or advisory-free; checking that is this lesson's job).
-- Tools installed later in the lesson: `cargo install --locked cargo-audit cargo-deny` (each takes minutes to compile) and Docker (Docker Desktop on Windows/macOS or Docker Engine on Linux) for the image steps. Docker use is temporary and cleaned up at the end.
+- Prerequisites: Rust 301 lessons [02, unsafe Rust and FFI](../phase-1-advanced-language/02-unsafe-rust-and-ffi.md), [03, macros](../phase-1-advanced-language/03-macros.md) and [07, gRPC with tonic](../phase-2-architecture-and-performance/07-grpc-with-tonic.md).
+- Work in `$HOME/code101/rust301/lesson08` (Step 1 creates it).
 - Time: 75-95 min. Two sittings are fine; break after Step 7.
+- Docker is temporary: Step 8 and 9 create images, containers and copied files, and the end of Step 9 shows the exact commands that remove them. No compose file or volume is used.
+
+**What to install.** Cargo downloads `subtle` by itself. You install two Cargo tools in Step 7 and need a running Docker for Steps 8 and 9 (Steps 1 to 7 and the Run it section do not need Docker). Check each tool with the command shown; every `cargo install` line is the same on Windows, macOS and Linux and compiles the tool, which takes several minutes.
+
+| Tool or crate | Version | Why | Install | Check | Expected output |
+|---|---|---|---|---|---|
+| Rust toolchain | exactly 1.100.0 for this lesson (`rust-toolchain.toml` pins it and `Cargo.toml` says `rust-version = "1.100"`) | build and test | [Rust 101 lesson 01, Steps 3 and 4](../../101-zero-to-hero/phase-1-foundations/01-hello-rust.md); Step 3 below installs the pinned copy | `rustc --version` | `rustc 1.100.0 (...)` |
+| crate `subtle` | 2.6.1 (pinned `=`) | constant-time comparison | Cargo downloads it | after Step 7, `Cargo.lock` contains `name = "subtle"` then `version = "2.6.1"` | the same two lines |
+| `cargo-audit` | 0.23.0 | checks `Cargo.lock` against the RustSec advisory database | `cargo install --locked --version 0.23.0 cargo-audit` (Step 7) | `cargo install --list` | a line `cargo-audit v0.23.0:` |
+| `cargo-deny` | 0.22.3 | enforces `deny.toml` (advisories, licences, bans, sources) | `cargo install --locked --version 0.22.3 cargo-deny` (Step 7) | `cargo install --list` | a line `cargo-deny v0.22.3:` |
+| Docker Desktop (Windows, macOS) or Docker Engine (Linux) | Docker 29.9.3 (Desktop 4.99.0); any newer 29.x works | builds and runs the image in Steps 8 and 9 | [Docker 101 lesson 01](../../../docker/101-zero-to-hero/phase-1-containers/01-what-is-a-container.md): Windows Step 2 (`winget install -e --id Docker.DockerDesktop`), macOS and Linux Step 4 (macOS `brew install --cask docker-desktop`, Ubuntu `apt`) | start Docker Desktop first, then `docker --version` and `docker info --format "{{.ServerVersion}} | {{.OSType}}"` | `Docker version 29.9.3, build ...` and `29.9.3 | linux` |
+
+If `cargo install` fails on Linux with a message about OpenSSL or `pkg-config` (typical), run `sudo apt install pkg-config libssl-dev` (Debian and Ubuntu) and retry. If the Docker check says it cannot connect to the daemon, Docker Desktop is not running yet: start it and wait until it reports that the engine is running.
+
+Optional tools for the threat map and checklist later in this lesson, none needed for any step: `cargo-geiger` 0.14.0, `cargo-vet` 0.10.3 and `cargo-crev` 0.27.1 (each installed with `cargo install --locked --version <version> <name>`, checked with `cargo install --list`); an image scanner such as Trivy or Grype and the signing tool `cosign` are separate programs that this lesson does not pin or run, so install them from their official pages if you adopt them. Versions are those on crates.io on 2026-12-08 and were not built by the author.
 - Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
   course repository https://github.com/Uee03/Code101 under `source/rust/301-super-hero-to-legendary/phase-3-production/08-supply-chain-and-security/` (on that page choose **Code, Download ZIP**, or run
   `git clone https://github.com/Uee03/Code101.git`).
@@ -98,7 +110,16 @@ channel = "1.100.0"
 profile = "minimal"
 components = ["clippy", "rustfmt"]
 ```
-With this file in the repository root, `rustup` picks exactly this compiler for the project on every machine (it downloads it if missing). `profile = "minimal"` installs only the compiler, `cargo` and the standard library; `components` adds linting and formatting. Without a pin, "works on my machine" can simply mean "my compiler is newer".
+With this file in the repository root, `rustup` uses exactly this compiler for the project on every machine. `profile = "minimal"` installs only the compiler, `cargo` and the standard library; `components` adds linting and formatting. Without a pin, "works on my machine" can mean "my compiler is newer".
+
+Recent rustup versions do **not** download a toolchain named in this file by themselves, so install it now, once. Run in `$HOME/code101/rust301/lesson08` (all platforms; it reads `rust-toolchain.toml`):
+
+**File: `terminal in $HOME/code101/rust301/lesson08 (all platforms)`**
+```powershell
+rustup toolchain install
+rustup show active-toolchain
+```
+Expected result: the first command downloads `1.100.0` with `clippy` and `rustfmt` (or says it is already installed); the second prints a line that starts with `1.100.0-` followed by your platform, for example `1.100.0-x86_64-pc-windows-msvc`, and says it is overridden by this `rust-toolchain.toml` (typical wording). If a later `cargo` command stops with a message that toolchain `1.100.0-...` is not installed, you skipped this command.
 
 ### Step 4. The program
 **Predict before you run:** three attempts are made against one expected token. Which are accepted? Why does the program print the attempt number instead of the token?
@@ -204,7 +225,7 @@ allow-registry = ["https://github.com/rust-lang/crates.io-index"]
 - `[licenses] allow` is an allow-list: any dependency whose license is not on it fails. Your legal team decides this list; the one here is an example. `confidence-threshold` is how sure the license detector must be about a license it infers from text.
 - `[bans]`: `multiple-versions = "warn"` reports crates that appear twice at different versions (bigger binaries, longer builds); `wildcards = "deny"` forbids `*` version requirements; `deny` lists crates you refuse, here the `openssl` family in favour of `rustls` (a policy choice, not a universal rule).
 - `[sources]` fail on any registry other than crates.io and on any git dependency. A git dependency has no checksum review path and can change under you; if you need one, allow that single repository by name.
-- The exact keys can change between versions of cargo-deny. After installing, run `cargo deny init` in a scratch folder to see the commented template for *your* version and compare, and read the [cargo-deny book](https://embarkstudios.github.io/cargo-deny/).
+- The exact keys can change between versions of cargo-deny; this file was written for the pinned 0.22.3 (installed in Step 7). To see the commented template for the version you have, run `cargo deny init` in a scratch folder (it writes a `deny.toml` there) and compare, and read the [cargo-deny book](https://embarkstudios.github.io/cargo-deny/).
 
 ### Step 6. The CI workflow
 **File: `.github/workflows/supply-chain.yml`**
@@ -227,7 +248,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Install the audit tools
-        run: cargo install --locked cargo-audit cargo-deny
+        run: cargo install --locked --version 0.23.0 cargo-audit && cargo install --locked --version 0.22.3 cargo-deny
       - name: Check that the committed lockfile is complete
         run: cargo metadata --locked --format-version 1 > /dev/null
       - name: Known vulnerabilities (RustSec advisory database)
@@ -239,19 +260,28 @@ jobs:
 ```
 - `on:` runs on every pull request, on pushes to `main`, and **daily on a schedule** (04:17 UTC). The schedule matters: a new vulnerability can be published tomorrow about a crate you did not touch today.
 - `permissions: contents: read` gives the workflow's token only read access: least privilege for a job that executes third-party code.
-- `cargo install --locked` installs the tools with their own lockfiles. This is slow on every run; in a real pipeline cache the installed binaries or use a prebuilt-binary installer you have reviewed.
+- `cargo install --locked --version X cargo-audit` installs the tool at one exact version, with the tool's own lockfile (`--locked`), so a CI re-run next month uses the same tool. The two installs are slow on every run; in a real pipeline cache the installed binaries or use a prebuilt-binary installer you have reviewed.
 - `cargo metadata --locked` fails if `Cargo.lock` is missing or would need changes, which catches "forgot to commit the lockfile".
 - `cargo build --locked` builds exactly the locked versions. `uses: actions/checkout@v4` is pinned by tag here for readability; **in production pin third-party actions to a full commit SHA**, because tags can be moved.
 
 ### Step 7. Create the lockfile and run the checks
+Run these four commands one after another in this folder. The `cargo install` line takes several minutes because it compiles both tools.
+
 **File: `terminal in $HOME/code101/rust301/lesson08 (all platforms)`**
 ```powershell
 cargo generate-lockfile
-cargo install --locked cargo-audit cargo-deny
+cargo install --locked --version 0.23.0 cargo-audit
+cargo install --locked --version 0.22.3 cargo-deny
+cargo install --list
 cargo audit
 cargo deny check
 ```
-`cargo generate-lockfile` writes `Cargo.lock` with the exact version and checksum of every crate in the graph; **commit it** for applications (libraries often do not, so that downstream users resolve their own graph). Expected result, not yet run: `cargo audit` downloads the RustSec advisory database, scans `Cargo.lock` and reports either no vulnerabilities or a list of advisories with an id such as `RUSTSEC-YYYY-NNNN`, the crate, the fixed versions and a URL. `cargo deny check` runs the four check groups and reports `ok` or errors per group. Both results depend on the day you run them; nothing is claimed here.
+`cargo generate-lockfile` writes `Cargo.lock` with the exact version and checksum of every crate in the graph; **commit it** for applications (libraries often do not, so that downstream users resolve their own graph). Expected results:
+- `cargo install --list` includes the lines `cargo-audit v0.23.0:` and `cargo-deny v0.22.3:`.
+- `cargo audit` downloads the RustSec advisory database, scans `Cargo.lock` and reports either no vulnerabilities or a list of advisories with an id such as `RUSTSEC-YYYY-NNNN`, the crate, the fixed versions and a URL.
+- `cargo deny check` runs the four check groups and reports `ok` or errors per group.
+
+Both reports depend on the day you run them, so no output is claimed here. Needs an internet connection (the advisory database is fetched from GitHub). If `cargo deny check` reports an unknown key or section, see Common mistakes.
 
 ### Step 8. The container image
 **File: `Dockerfile`**
@@ -287,7 +317,7 @@ target
 ```
 `.dockerignore` keeps the **build context** (the files sent to Docker) small and keeps secrets out of it: `target` is huge build output, `.git` holds history, `.env` files hold secrets. A secret that enters the context can end up in an image layer, and layers are forever.
 
-Build, run, inspect and clean up (Docker must be running):
+Build, run, inspect and clean up. Docker Desktop (Windows, macOS) must be running (`docker info` answers); on Linux the Docker service must be running and, unless your user is in the `docker` group, each `docker` command needs `sudo`. The first build downloads two base images (several hundred megabytes) and compiles the program, so allow several minutes.
 
 **File: `terminal in $HOME/code101/rust301/lesson08 (all platforms)`**
 ```powershell
@@ -295,7 +325,7 @@ docker build -t code101/token-check:local .
 docker run --rm code101/token-check:local
 docker image inspect --format "{{.Config.User}}" code101/token-check:local
 ```
-Expected result, not yet run: the build succeeds; the run prints the three lines below and exits with code 0 (`echo $?` on Linux/macOS, `$LASTEXITCODE` in PowerShell); the inspect command prints `nonroot:nonroot`.
+Expected result (typical): the build ends with a line that names the image (BuildKit prints `naming to ...code101/token-check:local`); the run prints the three lines below; the inspect command prints `nonroot:nonroot`. The exit code of the run is 0: check with `echo $?` on Linux and macOS or `$LASTEXITCODE` in PowerShell (run it straight after the `docker run` line).
 ```text
 attempt 1: accepted
 attempt 2: rejected
@@ -313,8 +343,9 @@ docker create --name tc-a code101/token-check:build-a
 docker create --name tc-b code101/token-check:build-b
 docker cp tc-a:/app/target/release/token_check ./token_check_a
 docker cp tc-b:/app/target/release/token_check ./token_check_b
-sha256sum token_check_a token_check_b
+shasum -a 256 token_check_a token_check_b
 ```
+On Linux `sha256sum token_check_a token_check_b` works too; macOS has no `sha256sum`, so the lines above use `shasum -a 256`, which exists on both.
 
 **File: `terminal in $HOME/code101/rust301/lesson08 (Windows PowerShell)`**
 ```powershell
@@ -326,7 +357,7 @@ docker cp tc-a:/app/target/release/token_check ./token_check_a
 docker cp tc-b:/app/target/release/token_check ./token_check_b
 Get-FileHash token_check_a, token_check_b -Algorithm SHA256
 ```
-Expected result, not yet run: either the two hashes are equal (reproducible for this program and toolchain) or they differ. If they differ, the cause is in the build (embedded timestamps, paths, differing dependency versions, a build script reading the environment); investigate rather than shrug. Do not claim reproducibility without having run this test on your own machine.
+Expected result (typical): two lines, one per file, each with a 64-character hexadecimal hash; the two hashes are either equal (reproducible for this program and toolchain) or different. If they differ, the cause is in the build (embedded timestamps, paths, differing dependency versions, a build script reading the environment); investigate rather than shrug. Do not claim reproducibility without having run this test on your own machine.
 
 Clean up everything this lesson created:
 
@@ -343,7 +374,7 @@ docker rm tc-a tc-b
 docker image rm code101/token-check:local code101/token-check:build-a code101/token-check:build-b
 Remove-Item token_check_a, token_check_b
 ```
-Base images (`rust`, `distroless`) stay in Docker's cache; remove them with `docker image rm` if you need the disk space. Never run a broad `docker system prune` on a machine with other work.
+Base images (`rust`, `distroless`) stay in Docker's cache; remove them with `docker image rm rust:1.100.0-slim-trixie gcr.io/distroless/cc-debian13:nonroot` if you need the disk space. Check that nothing of this lesson is left: `docker ps -a` shows no `tc-a` or `tc-b`, and `docker images` shows no `code101/token-check`. Never run a broad `docker system prune` on a machine with other work.
 
 ## Run it
 The program itself, and its tests:
@@ -353,13 +384,13 @@ The program itself, and its tests:
 cargo run --quiet
 cargo test
 ```
-Expected output of `cargo run --quiet`, not yet run (and exit code 0):
+Expected output of `cargo run --quiet` (and exit code 0):
 ```text
 attempt 1: accepted
 attempt 2: rejected
 attempt 3: rejected
 ```
-`cargo test` is expected to pass two unit tests.
+`cargo test` is expected to print `test result: ok. 2 passed`.
 
 ## How it works
 ### The threat map
@@ -384,7 +415,7 @@ attempt 3: rejected
 ### Unsafe policy (team level)
 1. `forbid(unsafe_code)` by default; unsafe lives in one reviewed crate or module (lesson 02).
 2. A dependency allow-list for crates that contain unsafe or build scripts, reviewed when versions change.
-3. Run `cargo geiger` (installed separately) or an equivalent report on each release and compare the count to the last one.
+3. Run `cargo geiger` (optional tool, see "Before you start") or an equivalent report on each release and compare the count to the last one.
 4. Miri and fuzzing for the unsafe you own.
 
 ### Minimal images: trade-offs
@@ -497,7 +528,9 @@ The untouched starter prints the secrets unmasked, which is exactly the bug you 
 ```
 
 ### Rung 2. Change the behaviour
-Add a `[bans]` entry to `deny.toml` that forbids a crate you consider unacceptable for your team (name the crate and the replacement in `use-instead`), and add a second `[licenses]` rule: explain in one sentence how you would allow *one* exceptional crate with a different licence without widening the global allow-list (see the cargo-deny book for `exceptions`).
+In `$HOME/code101/rust301/lesson08/deny.toml` (the lesson project, not `try08`):
+1. Add one more entry to the `deny = [ ... ]` list under `[bans]`: `{ crate = "native-tls", use-instead = "rustls" }`. Save and run `cargo deny check bans`; expect it to report `bans ok` because the crate is not in this graph.
+2. Write in a comment, in one sentence, how you would allow *one* exceptional crate with a different licence without widening the global `[licenses] allow` list. The cargo-deny book documents the `exceptions` key under `[licenses]`; read its page for the exact shape before you write the sentence.
 
 ### Rung 3. Stretch (optional): review exercise
 You are asked to approve a pull request that adds a crate `fast-json-lite 0.1.3` with a `build.rs`, 40 stars, one maintainer, last release 14 months ago. Write the review comment you would leave: which five facts you checked (and how), which of the checklist boxes it fails, and what you would accept as a fix.
@@ -564,6 +597,7 @@ mod tests {
 | Symptom | Cause | Fix |
 |---|---|---|
 | `cargo build --locked` fails; typical message: the lock file needs to be updated but `--locked` was passed to prevent this | `Cargo.toml` and `Cargo.lock` disagree | Run `cargo update` or `cargo generate-lockfile` on purpose, review the diff, commit both |
+| Any `cargo` command stops saying toolchain `1.100.0-...` is not installed (typical) | Step 3's `rustup toolchain install` was skipped | Run it in `$HOME/code101/rust301/lesson08` |
 | `docker build` fails at `COPY Cargo.lock` (typical: file not found in the build context) | The lockfile was never generated, or `.dockerignore` excludes it | Run `cargo generate-lockfile`; keep `Cargo.lock` out of `.dockerignore` |
 | `cargo audit` cannot find `Cargo.lock` (typical message) | No lockfile yet | `cargo generate-lockfile` |
 | `cargo deny check` reports a licence error for your own crate | The root package has no `license` field or one not on the allow-list | Set `license` in `Cargo.toml` and keep it on the list |

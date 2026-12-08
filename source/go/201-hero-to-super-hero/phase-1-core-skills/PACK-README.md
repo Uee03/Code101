@@ -21,7 +21,7 @@ Source pack for lessons 01 to 04 of **Go 201 (Hero to Super Hero)**. Every file 
 ## How to run
 
 1. Install Go 1.22.0 or newer.
-2. Unzip the pack (Windows: right-click > **Extract All**; macOS: double-click; Linux: `unzip go-201-phase-1-core-skills.zip`).
+2. Unzip `packs/go.zip` (this pack is the folder `go/201-hero-to-super-hero/phase-1-core-skills/` inside it; Windows: right-click > **Extract All**; macOS: double-click; Linux: `unzip go.zip`).
 3. Open a terminal **in one lesson's `code` folder** (for example `01-interfaces-and-embedding/code`), check with `pwd` (or `Get-Location` in PowerShell), and run:
    ```text
    go run .
@@ -36,4 +36,4 @@ Go 1.22.0 or newer, nothing else. The race detector (`go test -race ./...`) ment
 
 ## Status
 
-Written by reading the code and the official documentation; **not yet run**. The lessons say so at the top. Level 201 continues with `phase-2-http-and-json`.
+The code in this pack was run on Windows 11 with Go 1.27.4 (2026-12-06; the date is in each lesson's front matter). Level 201 continues with `phase-2-http-and-json`.

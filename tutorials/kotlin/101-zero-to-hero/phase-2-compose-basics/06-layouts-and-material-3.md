@@ -8,14 +8,13 @@ title: Layouts and Material 3
 time: 60-75 min
 prerequisites: [05]
 versions: { compose-bom: "2026.11.01", kotlin: "2.4.21", compileSdk: "37", minSdk: "26" }
-verified: not yet run
+verified: 2026-12-07 on Windows 11, Gradle 9.6.0, JDK 25
 source: source/kotlin/101-zero-to-hero/phase-2-compose-basics/06-layouts-and-material-3/
 assets: [ui/plus, ui/check, files/trash, ui/list]
 ---
 
 # 06. Layouts and Material 3
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -35,11 +34,10 @@ Furnishing a room starts with a plan: shelves in rows, a table in the middle, a 
 The home screen of the task app with a top bar, a heading, three task cards (one done) and a round "+" button. It is still static: nothing reacts yet (that is lesson 07).
 
 ## Before you start
-- The `TasksStart` project from lesson 05 (copy it, or keep editing the same one).
+- Your `tasks-start` folder from lesson 05, open in Android Studio with the Gradle sync finished and an emulator or phone ready (lesson 05, Step 8). Keep editing that same folder: each lesson replaces some of its files.
+- Tools and versions: unchanged from lesson 05 (Android Gradle Plugin 9.5.1, Gradle 9.6.0, Kotlin 2.4.21, Compose BOM 2026.11.01). Nothing new to install.
 - Time: about 60 to 75 minutes.
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
-  course repository https://github.com/Uee03/Code101 under `source/kotlin/101-zero-to-hero/phase-2-compose-basics/06-layouts-and-material-3/` (on that page choose **Code, Download ZIP**, or run
-  `git clone https://github.com/Uee03/Code101.git`).
+- Source pack (optional): every file is shown in full in this lesson. The finished code, exercise starter and solution are in `source/kotlin/101-zero-to-hero/phase-2-compose-basics/06-layouts-and-material-3/` of https://github.com/Uee03/Code101 (**Code > Download ZIP**, or `packs/kotlin.zip`).
 
 Files that stay **exactly as in lesson 05**: `settings.gradle.kts`, `build.gradle.kts`, `gradle.properties`, `gradle/libs.versions.toml`, `gradle/wrapper/gradle-wrapper.properties`, `.gitignore`, `app/build.gradle.kts`, `app/src/main/AndroidManifest.xml` and `ui/theme/Theme.kt`. Four things change: the icons (new), `strings.xml`, and the Kotlin files below.
 
@@ -48,7 +46,7 @@ New words: `Column`, `Row`, `Box`, `Arrangement`, `Alignment`, `dp`, `Card`, `To
 ## Steps
 
 ### Step 1. Convert four icons from the course art library
-The course keeps free icons (CC0, public domain) in `assets/art/icons` of the repository (https://github.com/Uee03/Code101). We need four: `ui/plus.svg`, `ui/check.svg`, `files/trash.svg` and `ui/list.svg`. An **SVG** is a picture described by text. Android cannot use SVG files directly; it uses **vector drawables**, an XML form of the same idea. Here is the whole conversion for `plus.svg`.
+The course keeps free icons (CC0, public domain) in `assets/art/icons` of the repository (https://github.com/Uee03/Code101; **Code > Download ZIP**, unzip it anywhere). We need four: `ui/plus.svg`, `ui/check.svg`, `files/trash.svg` and `ui/list.svg`. An **SVG** is a picture described by text. Android cannot use SVG files directly; it uses **vector drawables**, an XML form of the same idea. Here is the whole conversion for `plus.svg`.
 
 The source file `assets/art/icons/ui/plus.svg` contains:
 ```xml
@@ -57,6 +55,8 @@ The source file `assets/art/icons/ui/plus.svg` contains:
 </svg>
 ```
 It draws two lines on a 24 by 24 grid, in a 2 unit pen, with round ends, no fill.
+
+Two ways to get the four files; **use Way B** (type the files shown below, no download needed). Way A shows the Studio wizard and needs the SVG files from the ZIP.
 
 **Way A: Vector Asset Studio (the Studio wizard).**
 1. In the Project panel right-click `app/src/main/res` and choose **New > Vector Asset**.
@@ -78,7 +78,7 @@ These icons use the colour word `currentColor` (meaning "the colour of the surro
 | `stroke-width="2"`, `stroke-linecap="round"`, `stroke-linejoin="round"`, `fill="none"` | `android:strokeWidth="2"`, `android:strokeLineCap="round"`, `android:strokeLineJoin="round"`, `android:fillColor="#00000000"` |
 | `viewBox="0 0 24 24"` | `android:viewportWidth="24"` and `android:viewportHeight="24"` |
 
-Create the folder `app/src/main/res/drawable` and these four files.
+Create the folder `app/src/main/res/drawable` (right-click `app/src/main/res` > **New > Directory** > `drawable`) and then these four files.
 
 **File: `app/src/main/res/drawable/ic_plus.xml`**
 ```xml
@@ -198,9 +198,10 @@ Create the folder `app/src/main/res/drawable` and these four files.
 ```
 The six paths in `ic_list` are the three bars and three bullet dots (a line from `3,6` to `3.01,6` is so short that the round pen end makes a dot).
 
-Add the licence note: copy `assets/art/LICENSE-ICONS-CC0.txt` from the repository next to your project's `.gitignore` as `LICENSE-ICONS-CC0.txt`. CC0 does not require it, but keeping the file records where the icons came from.
+Optional licence note (CC0 does not require it): copy `assets/art/LICENSE-ICONS-CC0.txt` from the unzipped repository into your `tasks-start` folder, next to `.gitignore`, as `LICENSE-ICONS-CC0.txt`. It records where the icons came from; later lessons list it as unchanged.
 
 ### Step 2. The strings
+Open `app/src/main/res/values/strings.xml`, select everything (**Ctrl+A**, macOS **Cmd+A**) and replace it with:
 **File: `app/src/main/res/values/strings.xml`**
 ```xml
 <resources>
@@ -214,7 +215,7 @@ Add the licence note: copy `assets/art/LICENSE-ICONS-CC0.txt` from the repositor
 The old `greeting` text is gone because we replace the greeting screen.
 
 ### Step 3. The task type
-Create the folder `app/src/main/kotlin/com/code101/taskstart/model`.
+Right-click `app/src/main/kotlin/com/code101/taskstart` > **New > Directory** > `model`, then create `Task.kt` in it.
 
 **File: `app/src/main/kotlin/com/code101/taskstart/model/Task.kt`**
 ```kotlin
@@ -229,7 +230,7 @@ data class Task(
 It is the `Task` from lesson 04, smaller.
 
 ### Step 4. One card per task
-Create the folder `app/src/main/kotlin/com/code101/taskstart/ui`.
+Right-click `app/src/main/kotlin/com/code101/taskstart` > **New > Directory** > `ui` (it already holds `theme`), then create `TaskCard.kt` in `ui`.
 
 **File: `app/src/main/kotlin/com/code101/taskstart/ui/TaskCard.kt`**
 ```kotlin
@@ -352,6 +353,7 @@ fun HomeScreenPreview() {
 ```
 
 ### Step 6. Point the activity at the home screen
+Replace the whole content of `MainActivity.kt` with:
 **File: `app/src/main/kotlin/com/code101/taskstart/MainActivity.kt`**
 ```kotlin
 package com.code101.taskstart
@@ -380,20 +382,12 @@ class MainActivity : ComponentActivity() {
 Predict before you run: which of the three cards shows the check icon, and where is the round button?
 
 ## Run it
-Sync Gradle if Studio asks, choose your device and press **Run**. You can also open `HomeScreen.kt` in **Split** mode and look at the preview.
+Sync Gradle if Studio asks, choose your device in the toolbar drop-down and press the green **Run** triangle. You can also open `HomeScreen.kt` in **Split** mode and look at the preview.
 
-Expected result (described, not yet seen): a top bar with "Tasks Start", the heading "My tasks", three cards "Buy milk", "Call dentist" and "Pay rent" with the words Open, Open and Done at their right edge, a list icon on the first two cards and a check icon on the third, and a round button with a plus in the bottom right corner.
+Expected result (derived from the code): a top bar with "Tasks Start", the heading "My tasks", three cards "Buy milk", "Call dentist" and "Pay rent" with the words Open, Open and Done at their right edge, a list icon on the first two cards and a check icon on the third, and a round button with a plus in the bottom right corner.
 
 ### Optional: check the build from a terminal
-Android Studio creates the Gradle wrapper with the project. To build the debug app without running it, open a terminal in the project root. Windows: `gradlew.bat assembleDebug --console=plain`; macOS and Linux: `./gradlew assembleDebug --console=plain`.
-
-Expected output (typical; not yet run), the end of it:
-```text
-> Task :app:assembleDebug
-
-BUILD SUCCESSFUL in 1m 12s
-```
-The time and the number of tasks differ on your machine; the last lines must say **BUILD SUCCESSFUL**.
+In the Studio Terminal in the project root: Windows (PowerShell) `.\gradlew.bat assembleDebug --console=plain`; macOS and Linux `./gradlew assembleDebug --console=plain`. Expected: the last line block ends with `BUILD SUCCESSFUL` (as in lesson 05).
 
 ## How it works
 **Column, Row, Box.** `Column { A; B }` puts B under A, `Row { A; B }` puts B to the right of A, `Box { A; B }` draws B on top of A. Inside a `Row`, `verticalAlignment = Alignment.CenterVertically` lines the items up; `horizontalArrangement = Arrangement.spacedBy(12.dp)` puts 12 units of space between them. `Modifier.weight(1f)` says "take all the space that is left", which pushes the "Open/Done" text to the right.

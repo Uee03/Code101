@@ -8,14 +8,13 @@ title: "Clean architecture and vertical slices"
 time: 70-90 min
 prerequisites: [csharp 201.2.05, csharp 201.2.07, csharp 201.1.04, csharp 101.3.12]
 versions: { dotnet_sdk: "11.0.100", target_framework: "net11.0", FastEndpoints: "9.0.0" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, .NET SDK 11.0.100
 source: source/csharp/301-super-hero-to-legendary/phase-1-architecture/01-clean-architecture-and-vertical-slices/
 assets: []
 ---
 
 # 01. Clean architecture and vertical slices
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -38,10 +37,18 @@ Every system starts tidy and then each new feature touches five folders. Archite
 A small orders service with two projects: `Orders.Domain` (no references at all) and `Orders.Api` (FastEndpoints, one folder per feature, an in-memory adapter). You will place an order with `curl`, read it back, then add a third slice yourself.
 
 ## Before you start
-- **Prerequisites:** C# 201 lessons [04, async/await and Task](../../201-hero-to-super-hero/phase-1-core-skills/04-async-await-and-task.md), [05, first ASP.NET Core API with FastEndpoints](../../201-hero-to-super-hero/phase-2-web-apis/05-first-aspnet-core-api.md) and [07, dependency injection and options](../../201-hero-to-super-hero/phase-2-web-apis/07-dependency-injection-and-options.md); [C# 101 lesson 12, expense tracker](../../101-zero-to-hero/phase-3-real-programs/12-expense-tracker.md).
-- Tools: .NET SDK **11.0.100**, `curl` (preinstalled on Windows 10 and later as `curl.exe`, and on macOS and most Linux distributions), a terminal and an editor.
+- **Prerequisites:** C# 201 lessons [04, async/await and Task](../../201-hero-to-super-hero/phase-1-core-skills/04-async-await-and-task.md), [05, first ASP.NET Core API with FastEndpoints](../../201-hero-to-super-hero/phase-2-web-apis/05-first-aspnet-core-api.md) and [07, dependency injection and options](../../201-hero-to-super-hero/phase-2-web-apis/07-dependency-injection-and-options.md); [C# 101 lesson 12, expense tracker](../../101-zero-to-hero/phase-3-real-programs/12-expense-tracker.md). This lesson does not repeat them.
+- **Folder:** you create `$HOME\code101\csharp301\lesson01` (Windows) or `~/code101/csharp301/lesson01` (macOS, Linux) in Step 1 and work only there. Create each file in your editor (in VS Code: **File > Open Folder**, choose `lesson01`, then right-click the folder in the Explorer pane, **New File**, type the path shown, paste the content, press Ctrl+S).
+- **Tools:** the .NET SDK is installed once in [C# 101 lesson 01, Steps 2 and 3](../../101-zero-to-hero/phase-1-foundations/01-hello-csharp.md). Check it before you start; `curl` is also needed.
+
+| Tool or package | Version | Why | Install | Check (expected output) |
+|---|---|---|---|---|
+| .NET SDK (from C# 101) | 11.0.100 or a later 11.0.1xx | builds and runs the projects | Windows `winget install Microsoft.DotNet.SDK.11`; other systems: [C# 101 lesson 01, Step 2](../../101-zero-to-hero/phase-1-foundations/01-hello-csharp.md) | `dotnet --version` prints `11.0.100` (or a later `11.0.1xx`) |
+| curl | any current release | sends the HTTP requests in "Run it" | already installed on Windows 10 and later (as `curl.exe`), macOS and most Linux distributions; Debian/Ubuntu: `sudo apt-get install -y curl` | `curl.exe --version` (Windows PowerShell) or `curl --version` prints a line starting with `curl` and a version number |
+| **New:** FastEndpoints (NuGet) | 9.0.0 | the endpoint framework, as in the backend-dotnet capstone | nothing to type: `dotnet build` restores it from the `PackageReference` in Step 4 (needs internet once). To add it to another project: `dotnet add package FastEndpoints --version 9.0.0` | after the build: `dotnet list src/Orders.Api package` shows `FastEndpoints` `9.0.0` |
+
+No Docker image, database or account is needed.
 - Time: 70-90 minutes including the exercise. Two sittings are fine; break after Step 9.
-- You need the C# 201 lessons listed above (FastEndpoints in [lesson 05](../../201-hero-to-super-hero/phase-2-web-apis/05-first-aspnet-core-api.md), dependency injection in [lesson 07](../../201-hero-to-super-hero/phase-2-web-apis/07-dependency-injection-and-options.md), async in [lesson 04](../../201-hero-to-super-hero/phase-1-core-skills/04-async-await-and-task.md)). This lesson does not repeat them.
 - Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
   course repository https://github.com/Uee03/Code101 under `source/csharp/301-super-hero-to-legendary/phase-1-architecture/01-clean-architecture-and-vertical-slices/` (on that page choose **Code, Download ZIP**, or run
   `git clone https://github.com/Uee03/Code101.git`).
@@ -66,7 +73,7 @@ mkdir -p ~/code101/csharp301/lesson01/src/Orders.Api/Features/GetOrder
 mkdir -p ~/code101/csharp301/lesson01/requests
 cd ~/code101/csharp301/lesson01
 ```
-Expected result: `mkdir` on Windows PowerShell prints a small table per folder; on bash it prints nothing. Your terminal is now inside `lesson01`. Every later command runs from this folder (the one that contains `src` and `requests`). If a command says it cannot find a project, you are in the wrong folder; `cd` back.
+Expected result: `mkdir` on Windows PowerShell prints a small table per folder; on bash it prints nothing. Your terminal is now inside `lesson01`. Check the SDK with `dotnet --version` (expected `11.0.100` or a later `11.0.1xx`; if the command is not found, reopen the terminal or redo [C# 101 lesson 01, Step 2](../../101-zero-to-hero/phase-1-foundations/01-hello-csharp.md)). Every later command runs from this folder (the one that contains `src` and `requests`). If a command says it cannot find a project, you are in the wrong folder; `cd` back.
 
 ### Step 2. Pin the SDK
 **File: `global.json`** (in `lesson01`)
@@ -191,7 +198,7 @@ The reference goes **API to Domain**, never the other way. FastEndpoints 9.0.0 i
   "AllowedHosts": "localhost;127.0.0.1"
 }
 ```
-`Urls` binds Kestrel to the loopback address only, so the service is not reachable from other machines while you experiment. Port 5301 is this lesson's port; if it is busy, change it here and in the `curl` commands. `AllowedHosts` rejects requests whose `Host` header is not `localhost` or `127.0.0.1`.
+`Urls` binds Kestrel to the loopback address only, so the service is not reachable from other machines while you experiment. Port 5301 is this lesson's port; if it is busy, change it here and in the `curl` commands (find the process that holds it: Windows `netstat -ano | findstr :5301`, macOS and Linux `lsof -i :5301`). `AllowedHosts` rejects requests whose `Host` header is not `localhost` or `127.0.0.1`.
 
 ### Step 5. The adapter (outer circle)
 **File: `src/Orders.Api/Infrastructure/InMemoryOrderStore.cs`**
@@ -352,7 +359,7 @@ app.UseFastEndpoints();
 
 app.Run();
 ```
-`AddFastEndpoints` scans the assembly and registers every endpoint and validator. `UseFastEndpoints` maps the routes. Swapping `InMemoryOrderStore` for an EF Core store later changes **one line** here and no slice.
+`AddFastEndpoints` scans the assembly and registers every endpoint and validator (the `FluentValidation` namespace used in Step 6 arrives with the FastEndpoints package; you add no second package). `UseFastEndpoints` maps the routes. Swapping `InMemoryOrderStore` for an EF Core store later changes **one line** here and no slice.
 
 ### Step 9. A sample request
 **File: `requests/order.json`**
@@ -384,16 +391,16 @@ lesson01/
 dotnet build src/Orders.Api
 dotnet run --project src/Orders.Api --no-build
 ```
-The server logs that it is listening on `http://127.0.0.1:5301`.
+The build ends with `Build succeeded.` and `0 Error(s)`; it also builds `Orders.Domain` because of the project reference. The server then logs that it is listening on `http://127.0.0.1:5301` and keeps running (the prompt does not come back). If the build fails with `error CS` lines, compare the named file with the listing in this lesson.
 
-**Predict before you run.** The order has one line: 2 books at 1250 cents. What `totalCents` will the POST return, and what status code? Write it down, then run Terminal 2.
+**Predict before you run.** The order has one line: 2 books at 1250 cents. What `totalCents` will the POST return, and what status code? Write it down, then open Terminal 2 (a second terminal window, or in VS Code **Terminal > New Terminal**; then `cd` into `lesson01` again).
 
 **Terminal 2** (in `lesson01`). On Windows PowerShell call `curl.exe`, because `curl` is an alias for `Invoke-WebRequest` there.
 ```text
 curl.exe -s -X POST http://127.0.0.1:5301/orders -H "Content-Type: application/json" --data "@requests/order.json"
 curl.exe -s http://127.0.0.1:5301/orders/1
 ```
-On macOS and Linux use `curl` instead of `curl.exe`. Expected output (not yet run; derived from the code):
+On macOS and Linux use `curl` instead of `curl.exe`. Expected output (typical):
 ```text
 {"id":1,"customer":"Ada","totalCents":2500}
 {"id":1,"customer":"Ada","totalCents":2500,"lineCount":1}
@@ -450,7 +457,22 @@ Record the numbers in your own notes; the lesson does not publish figures becaus
 ## Try it
 Add a third slice, **ListOrders** (`GET /orders`), that returns every order's id, customer and total, oldest first.
 
-Where: copy your finished `lesson01` folder to `exercise01`, then replace or add the starter files shown below (they are also in the `exercise/starter` folder of the source pack).
+Where: copy your finished `lesson01` folder to `exercise01` without build output, then replace or add the starter files shown below (they are also in the `exercise/starter` folder of the source pack). Stop the server from "Run it" first (Ctrl+C), because both copies use port 5301.
+
+**PowerShell (Windows)**, run from `$HOME\code101\csharp301`:
+```powershell
+Copy-Item lesson01 exercise01 -Recurse
+Remove-Item exercise01\src\Orders.Api\bin, exercise01\src\Orders.Api\obj, exercise01\src\Orders.Domain\bin, exercise01\src\Orders.Domain\obj -Recurse -Force -ErrorAction SilentlyContinue
+mkdir exercise01\src\Orders.Api\Features\ListOrders
+cd exercise01
+```
+**Bash or zsh (macOS, Linux)**, run from `~/code101/csharp301`:
+```bash
+cp -r lesson01 exercise01
+rm -rf exercise01/src/*/bin exercise01/src/*/obj
+mkdir -p exercise01/src/Orders.Api/Features/ListOrders
+cd exercise01
+```
 
 1. **Guided.** Starter files with four TODOs:
 
@@ -491,7 +513,7 @@ public sealed class InMemoryOrderStore : IOrderStore
     // TODO 2: implement All() so the list is sorted by Id.
 }
 ```
-**File: `src/Orders.Api/Features/ListOrders/ListOrdersEndpoint.cs`** (create the `ListOrders` folder first)
+**File: `src/Orders.Api/Features/ListOrders/ListOrdersEndpoint.cs`** (the folder exists after the commands above)
 ```csharp
 using FastEndpoints;
 using Orders.Domain;
@@ -525,7 +547,7 @@ public sealed class ListOrdersEndpoint(IOrderStore store) : EndpointWithoutReque
     }
 }
 ```
-Goal: after placing two orders, `curl.exe -s http://127.0.0.1:5301/orders` returns both. Expected shape: `{"orders":[{"id":1,...},{"id":2,...}]}`. The starter builds, but the route is not mapped until you finish TODO 3.
+Goal: from `exercise01`, run `dotnet build src/Orders.Api` and `dotnet run --project src/Orders.Api --no-build`, place two orders with the Terminal 2 command from "Run it", then `curl.exe -s http://127.0.0.1:5301/orders` (macOS and Linux: `curl`) returns both. Expected shape: `{"orders":[{"id":1,...},{"id":2,...}]}`. The starter builds, but until you finish TODO 3 the route is not mapped, so the request does not return the list (the server may also refuse to start or answer 404; both mean TODO 3 is missing). Stop the server with Ctrl+C.
 
 2. **Change.** Add a rule to the domain: an order may have at most 20 lines. Where does the check belong, in the validator, in `Order.Place`, or in both? Write one sentence defending your choice.
 3. **Stretch (no single answer).** Write an architecture test (a unit test that reads `typeof(Order).Assembly.GetReferencedAssemblies()`) that fails if `Orders.Domain` ever references `Microsoft.AspNetCore` or `FastEndpoints`. Which test library will you use, and what else should the test also guard?
@@ -548,11 +570,11 @@ public interface IOrderStore
     IReadOnlyList<Order> All();
 }
 ```
-**File: `src/Orders.Api/Infrastructure/InMemoryOrderStore.cs`** (only the new line differs from the finished store)
+**File: `src/Orders.Api/Infrastructure/InMemoryOrderStore.cs`** (replace the `// TODO 2` comment line, which sits after the `Find` line, with this one line)
 ```csharp
     public IReadOnlyList<Order> All() => orders.Values.OrderBy(order => order.Id).ToList();
 ```
-**File: `src/Orders.Api/Features/ListOrders/ListOrdersEndpoint.cs`** (the two changed members)
+**File: `src/Orders.Api/Features/ListOrders/ListOrdersEndpoint.cs`** (replace the two members `Configure` and `HandleAsync` of the starter with these)
 ```csharp
     public override void Configure()
     {

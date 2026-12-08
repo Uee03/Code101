@@ -1,6 +1,6 @@
 # Backend microservices, phase 3: tasks-service, ETag, pagination, problem details
 
-The second service, and the first boundary. `tasks-service` owns projects, tasks and comments in its own database. It knows teams only through a **local copy** (`team_refs`, `member_refs`, `user_refs`) and a guarded **read-through** call to teams-service when the copy cannot answer. ETag with `If-Match`, `304`, keyset pagination, idempotency and problem details as in the platform contract. Identity is still the stand-in. Status: **written (not run)**; nothing here has been built or started.
+The second service, and the first boundary. `tasks-service` owns projects, tasks and comments in its own database. It knows teams only through a **local copy** (`team_refs`, `member_refs`, `user_refs`) and a guarded **read-through** call to teams-service when the copy cannot answer. ETag with `If-Match`, `304`, keyset pagination, idempotency and problem details as in the platform contract. Identity is still the stand-in.
 
 | Folder | Chapter | Outcome |
 |--------|---------|---------|
@@ -8,7 +8,7 @@ The second service, and the first boundary. `tasks-service` owns projects, tasks
 
 ## Prerequisites and extraction
 - Docker with Linux containers; .NET SDK 11.0.100 or newer 11.0.x (only to build the exercise); Python 3.10+; host ports 8000 and 5432 free.
-- Extract the zip (Windows: right-click, Extract All; macOS: double-click; Linux: `unzip backend-microservices-phase-3-tasks-service.zip`) and open `03-tasks-service/code`.
+- Extract `packs/backend-microservices.zip` once (Windows: right-click, Extract All; macOS: double-click; Linux: `unzip backend-microservices.zip`). This pack is the folder `backend-microservices/phase-3-tasks-service/` inside it (or the same folder in the repository). Open `03-tasks-service/code`.
 
 ## Run
 **Terminal (PowerShell; folder: `03-tasks-service/code`)**
@@ -30,5 +30,3 @@ docker image rm code101/ms-gateway:1.0 code101/ms-teams-service:1.0 code101/ms-t
 ```
 Fake passwords only. Each service connects with its own database role; `tasks_app` cannot connect to the `teams` database.
 
-## For maintainers
-`verify.json` builds the images, checks lists, cursors, ETag, `412`, `428`, `304`, a duplicate project key (`409`), the audit route and that the assignment was recorded in the outbox table, builds the exercise solution and always cleans up. `exclusive: tasksteams`. Written without running anything: expect small typos in the first run (see `_STATE.md`).

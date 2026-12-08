@@ -8,14 +8,13 @@ title: "gRPC with tonic"
 time: "75-95 min"
 prerequisites: ["rust-301-02", "rust-301-05", "rust-201-05"]
 versions: { rust: "1.100.0 (target)", cargo: "1.100.0 (target)", edition: "2024", tonic: "0.14.9", prost: "0.14.6", tokio: "1.54.1" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Rust 1.100.0 (run by the maintainer)
 source: source/rust/301-super-hero-to-legendary/phase-2-architecture-and-performance/07-grpc-with-tonic/
 assets: []
 ---
 
 # 07. gRPC with tonic
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 - Write a `.proto` file with a unary and a server-streaming call and evolve it without breaking clients.
@@ -38,16 +37,30 @@ Services in a company talk to each other thousands of times per second. gRPC giv
 An `inventory_grpc` crate with a protobuf service `inventory.v1.Inventory` (one unary call `GetStock`, one server-streaming call `ListItems`), a `build.rs` that generates the Rust code, an implementation that returns proper status codes, and a `main` that starts the server on a free loopback port, calls it as a client, and stops it.
 
 ## Before you start
-- **Prerequisites:** Rust 301 lessons [02, unsafe Rust and FFI](../phase-1-advanced-language/02-unsafe-rust-and-ffi.md) and [05, hexagonal architecture](05-hexagonal-architecture.md); [Rust 201 lesson 05, async Rust and Tokio](../../201-hero-to-super-hero/phase-2-async-and-web/05-async-rust-and-tokio.md).
-- Audience: finished lessons 05 and 06 and Rust 201 lessons [05, async Rust and Tokio](../../201-hero-to-super-hero/phase-2-async-and-web/05-async-rust-and-tokio.md) and [06, a web API with Axum](../../201-hero-to-super-hero/phase-2-async-and-web/06-a-web-api-with-axum.md).
-- Target Rust/Cargo 1.100.0, edition 2024. Direct crates, all pinned exactly and checked on crates.io for this draft (not a claim that they are the latest or advisory-free): `tonic` 0.14.9, `tonic-prost` 0.14.9, `prost` 0.14.6, `tokio` 1.54.1, `tokio-stream` 0.1.19; build-time: `tonic-prost-build` 0.14.9 and `protoc-bin-vendored` 3.3.0.
-- The first build downloads and compiles many crates; allow several minutes. No separate install of `protoc` is needed because `protoc-bin-vendored` supplies it (a prebuilt executable; see the supply-chain note below).
+- Prerequisites: Rust 301 lessons [02, unsafe Rust and FFI](../phase-1-advanced-language/02-unsafe-rust-and-ffi.md) and [05, hexagonal architecture](05-hexagonal-architecture.md); Rust 201 lessons [05, async Rust and Tokio](../../201-hero-to-super-hero/phase-2-async-and-web/05-async-rust-and-tokio.md) and [06, a web API with Axum](../../201-hero-to-super-hero/phase-2-async-and-web/06-a-web-api-with-axum.md).
+- Work in `$HOME/code101/rust301/lesson07` (Step 1 creates it).
 - Time: 75-95 min. Two sittings are fine; break after Step 5.
+
+**What to install.** No program to install by hand. The first `cargo run` downloads and compiles the crates below (an internet connection is needed; allow several minutes). **You do not install `protoc`**: the build-time crate `protoc-bin-vendored` carries a prebuilt `protoc` executable for Windows, macOS and Linux and `build.rs` points the build at it (see the supply-chain note in Step 4).
+
+| Tool or crate | Version (all pinned with `=` in `Cargo.toml`) | Why | Install | Check | Expected output |
+|---|---|---|---|---|---|
+| Rust toolchain | 1.100.0 stable | compiles, runs, tests | [Rust 101 lesson 01, Steps 3 and 4](../../101-zero-to-hero/phase-1-foundations/01-hello-rust.md) | `cargo --version` | `cargo 1.100.0 (...)` |
+| `tonic` | 0.14.9 | gRPC server, client and `Status` | Cargo downloads it | after the first build `Cargo.lock` contains `name = "tonic"` followed by `version = "0.14.9"` | the same two lines |
+| `tonic-prost` | 0.14.9 | connects tonic to prost (the codec) | Cargo downloads it | `Cargo.lock` lists `tonic-prost` `0.14.9` | the same |
+| `prost` | 0.14.6 | Protocol Buffers messages | Cargo downloads it | `Cargo.lock` lists `prost` `0.14.6` | the same |
+| `tokio` | 1.54.1 | async runtime, TCP listener, `oneshot` channel | Cargo downloads it | `Cargo.lock` lists `tokio` `1.54.1` | the same |
+| `tokio-stream` | 0.1.19 | listener-to-stream adapter and `iter` helper | Cargo downloads it | `Cargo.lock` lists `tokio-stream` `0.1.19` | the same |
+| `tonic-prost-build` (build-time) | 0.14.9 | generates Rust from the `.proto` file | Cargo downloads it | `Cargo.lock` lists `tonic-prost-build` `0.14.9` | the same |
+| `protoc-bin-vendored` (build-time) | 3.3.0 | supplies the `protoc` compiler binary | Cargo downloads it | `Cargo.lock` lists `protoc-bin-vendored` `3.3.0` | the same |
+
+All are teaching versions read from crates.io, not a claim that they are the newest or free of advisories. A C compiler is not required.
+
+- The program opens a TCP port on `127.0.0.1` only (your own machine), on a free port chosen by the operating system, and closes it when it ends. It is not reachable from other computers, so there is no port to configure or free.
 - Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
   course repository https://github.com/Uee03/Code101 under `source/rust/301-super-hero-to-legendary/phase-2-architecture-and-performance/07-grpc-with-tonic/` (on that page choose **Code, Download ZIP**, or run
   `git clone https://github.com/Uee03/Code101.git`).
 - Save every tab. No `Cargo.lock` is supplied: cargo creates it on first build and you should commit it for an application.
-- The program opens a TCP port on `127.0.0.1` only (your own machine) and closes it when it ends. It is not reachable from other computers.
 
 ## Steps
 ### Step 1. Create the folders
@@ -366,7 +379,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 ```powershell
 cargo run --quiet
 ```
-Expected output, not yet run (derived from the code; the first build is slow and prints nothing with `--quiet`). A firewall prompt can appear on Windows or macOS the first time a program listens on a port; the program binds only the loopback address, so you may deny network access and it still works:
+Expected output (typical; the first build is slow and prints nothing with `--quiet`). A firewall prompt can appear on Windows or macOS the first time a program listens on a port; the program binds only the loopback address, so you may deny network access and it still works:
 ```text
 get_stock widget: 12
 get_stock "missing": NotFound: unknown item missing
@@ -380,7 +393,7 @@ And the tests:
 ```powershell
 cargo test
 ```
-Expected result, not yet run: four tests pass.
+Expected result (typical wording): `test result: ok. 4 passed` for the unit tests, then `running 0 tests` under `Doc-tests inventory_grpc`.
 
 ## How it works
 ```mermaid
@@ -400,7 +413,7 @@ sequenceDiagram
 **Evolving the contract safely**
 - Safe: add a new field with a new number, add a new rpc, add a new message. Old clients ignore what they do not know.
 - Breaking: change a field number or type, reuse a reserved number, rename an rpc or service, change streaming shape, tighten validation. Make breaking changes in `v2`.
-- Enforce it: a linter and breaking-change detector (`buf lint` and `buf breaking`, separate tools) can run in CI against the previous version of your `.proto`.
+- Enforce it: a linter and breaking-change detector (`buf lint` and `buf breaking`, the optional `buf` tool in the table below) can run in CI against the previous version of your `.proto`.
 
 ### gRPC or REST/JSON?
 | | gRPC (tonic) | REST/JSON (Axum, Rust 201 lesson 06) |
@@ -409,7 +422,7 @@ sequenceDiagram
 | Payload | binary, compact | text, larger, human-readable |
 | Streaming | built in (4 shapes) | server-sent events or WebSockets, separately |
 | Browsers | needs gRPC-Web proxy | native |
-| Debugging | needs tools (grpcurl, BloomRPC-like clients) | curl and a browser |
+| Debugging | needs tools (`grpcurl` or a GUI gRPC client) | curl and a browser |
 | Caching, CDNs, proxies | poor fit (POST over HTTP/2) | good fit (GET, ETag) |
 | Best for | service-to-service, polyglot, streaming | public APIs, browsers, third parties |
 
@@ -438,10 +451,22 @@ sequenceDiagram
 - Time and deadlines mis-set: a client deadline shorter than the server's retry loop causes duplicated work.
 
 ### Measurements to take
-- Latency percentiles (p50, p95, p99) and error rate per rpc under realistic concurrency, using a load tool such as `ghz` (separately installed) against a staging deployment.
+- Latency percentiles (p50, p95, p99) and error rate per rpc under realistic concurrency, using a gRPC load tool such as `ghz` (optional tools table below) against a staging deployment.
 - Serialized size of your real messages in protobuf versus the same data as JSON.
 - Number of connections per client and per server, and how evenly requests spread across backends.
 - Build time of the `proto` crate (`cargo build --timings`): generated code can be large; consider a separate crate for generated types in a workspace so it does not recompile with your logic.
+
+**Optional tools and crates, not needed for any step.** None of them is used by the lesson's code.
+
+| Tool or crate | Version | Install | Check |
+|---|---|---|---|
+| crate `tonic-health` | 0.14.9 (same release line as `tonic`) | add `tonic-health = "=0.14.9"` under `[dependencies]` | `Cargo.lock` lists `tonic-health` `0.14.9` after a build |
+| crate `tonic-reflection` | 0.14.9 | add `tonic-reflection = "=0.14.9"` under `[dependencies]` | `Cargo.lock` lists `tonic-reflection` `0.14.9` after a build |
+| `buf` (proto linter and breaking-change detector) | any current release; not pinned here | [official install page](https://buf.build/docs/cli/installation/) lists the commands per OS | `buf --version` prints a version number |
+| `grpcurl` (command-line gRPC client) | any current release; not pinned here | [official README](https://github.com/fullstorydev/grpcurl) lists the install commands per OS | `grpcurl -version` prints a version line |
+| `ghz` (gRPC load generator) | any current release; not pinned here | [official site](https://ghz.sh/docs/install) lists the install commands per OS | `ghz --version` prints a version line |
+
+The three non-Cargo tools are separate programs; the author did not pin or run them, so follow their documentation for your system.
 
 ## Try it
 ### Rung 1. Guided practice
@@ -630,7 +655,12 @@ low: gadget gizmo
 ```
 
 ### Rung 2. Change the behaviour
-Add a unary `rpc Reserve(ReserveRequest) returns (ReserveReply)` that decreases a quantity and returns `FAILED_PRECONDITION` when stock is too low. You must put the map behind a `tokio::sync::Mutex` (or `std::sync::Mutex` with a short critical section, lesson 04). Which status code do you choose for an unknown item, and why not `INTERNAL`?
+Work in `try07` after Rung 1. Add a unary `Reserve` call that removes stock:
+1. In `proto/inventory.proto` add inside `service Inventory` the line `rpc Reserve(ReserveRequest) returns (ReserveReply);`, and add two messages: `message ReserveRequest { string item_id = 1; uint32 quantity = 2; }` and `message ReserveReply { uint32 remaining = 1; }`.
+2. In `src/lib.rs` change the `items` field to `std::sync::Mutex<BTreeMap<String, u32>>` (wrap it in `Mutex::new` in `new`) and lock it briefly inside every handler. Never hold the guard across an `.await` (lesson 04); these handlers contain no `.await`.
+3. Implement `async fn reserve(&self, request: Request<ReserveRequest>) -> Result<Response<ReserveReply>, Status>`: validate `item_id` like `get_stock`; return `Status::not_found(..)` for an unknown item, `Status::failed_precondition("not enough stock")` when `quantity` is larger than the stock, otherwise subtract and return the remaining quantity.
+4. In `main.rs` call `reserve` for `widget` with 5, then with 50, and print each result the way Step 6 prints `get_stock`. Expect `remaining 7` for the first call and `FailedPrecondition: not enough stock` for the second.
+5. Answer in a comment: which status code do you return for an unknown item, and why not `INTERNAL`?
 
 ### Rung 3. Stretch (optional)
 Write the `buf breaking`-style rule list you would enforce for this `.proto` in CI (five rules), and say which of the edits you made in Rung 1 and Rung 2 each rule would allow or forbid.

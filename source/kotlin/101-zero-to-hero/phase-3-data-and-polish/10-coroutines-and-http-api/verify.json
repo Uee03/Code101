@@ -2,7 +2,7 @@
   "requires": [
     "java"
   ],
-  "note": "Android Studio creates gradlew, gradlew.bat and gradle-wrapper.jar for learners. Before a maintainer run, copy those three files from capstones/mobile-kotlin/source/phase-1-setup/01-setup/code into code/ and make sure ANDROID_HOME points to an SDK with the platform used by compileSdk. Nothing in this pack has been run yet. The app calls https://jsonplaceholder.typicode.com at run time only (not during the build).",
+  "note": "Android Studio creates gradlew, gradlew.bat and gradle-wrapper.jar for learners. Before a maintainer run, copy those three files from scripts/gradle-wrapper into code/ (verify_labs.py does this for you) and make sure ANDROID_HOME points to an SDK with the platform used by compileSdk. Nothing in this pack has been run yet. The app calls https://jsonplaceholder.typicode.com at run time only (not during the build).",
   "steps": [
     {
       "name": "overlay exercise solution",

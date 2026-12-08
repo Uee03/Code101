@@ -8,14 +8,13 @@ title: "Generics and type-safe API clients"
 time: 55 min
 prerequisites: [web-201.2.04]
 versions: { node: ">=22.12.0 (author target 26.13.1)", npm: "11.20.0", typescript: "7.0.2" }
-verified: not yet run
+verified: 2026-12-07 on Windows 11, Node 26.13.1
 source: source/web/201-hero-to-super-hero/phase-2-typescript-in-depth/05-generics-and-typed-api-clients/
 assets: []
 ---
 
 # 05. Generics and type-safe API clients
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -61,8 +60,8 @@ sequenceDiagram
 ```
 
 ## Before you start
-- **Prerequisites:** [Web 201 lesson 04, unions, narrowing and utility types](04-unions-narrowing-utility-types.md).
-- Lesson 04 done (the `Task` idea returns here). Node 22.12 or newer and npm.
+- Prerequisite lesson: [Web 201 lesson 04, unions, narrowing and utility types](04-unions-narrowing-utility-types.md) (the `Task` idea returns here).
+- Tools: Node 26.13.1 (any Node 22.12 or newer works) and npm 11.20.0 from [Web 101 lesson 01](../../101-zero-to-hero/phase-1-html-and-css/01-first-html-page.md#what-to-install); check with `node --version` and `npm --version`. TypeScript 7.0.2 is installed per project in Step 2 (check: `npx tsc --version` prints `Version 7.0.2`). No other new tool.
 - Time: 55 minutes. Two idea groups: generics (Steps 4 and 5), the client (Steps 6 to 8).
 - Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
   course repository https://github.com/Uee03/Code101 under `source/web/201-hero-to-super-hero/phase-2-typescript-in-depth/05-generics-and-typed-api-clients/` (on that page choose **Code, Download ZIP**, or run
@@ -79,10 +78,10 @@ mkdir code101\web201\lesson05
 ```bash
 mkdir -p ~/code101/web201/lesson05
 ```
-Open `lesson05` in VS Code and a terminal whose prompt ends in `lesson05`.
+Open `lesson05` in VS Code (**File > Open Folder**), then **Terminal > New Terminal**; the prompt must end in `lesson05`.
 
 ### Step 2. Write the project files
-The three project files are the same as lesson 04 except the `name` in `package.json`. Create them in `lesson05`.
+The three project files are the same as lesson 04 except the `name` in `package.json`. Create them in `lesson05` and save each.
 
 **File: `package.json`**
 ```json
@@ -137,7 +136,7 @@ dist/
 ```bash
 npm install --no-audit --no-fund
 ```
-Expected result: an install summary, a `node_modules` folder and a `package-lock.json`.
+Expected result: an install summary such as `added N packages`, a `node_modules` folder and a `package-lock.json`. Check: `npx tsc --version` prints `Version 7.0.2`.
 
 ### Step 3. Write the model with a validating parser
 Create `src/model.ts`. `parseTask` takes `unknown` and either returns a `Task` or throws. It is the only place in the program that decides what a valid task is. Note it checks *each field*, because a TypeScript type says nothing about real JSON.
@@ -335,7 +334,7 @@ Before running, predict the eight output lines, especially what `task 2` prints 
 npx tsc
 node dist/app.js
 ```
-Expected output (not yet run, derived from the code):
+Expected output (typical):
 ```text
 none
 3
@@ -385,7 +384,20 @@ The output is the eight lines from Step 7.
 | `unknown` into `parse` | `any` | Forces each field to be checked |
 
 ## Try it
-Copy `lesson05` to `lesson05-try` (without `node_modules`), run `npm install` there, then add the two starter files below (they replace/extend `src`). The pack folder is `exercise/starter/src`.
+Work in a copy. In the folder that contains `lesson05`, copy it, then install in the copy.
+
+**Folder: `code101/web201`**
+```powershell
+Copy-Item lesson05 lesson05-try -Recurse
+Set-Location lesson05-try
+npm install --no-audit --no-fund
+```
+```bash
+cp -r lesson05 lesson05-try
+cd lesson05-try
+npm install --no-audit --no-fund
+```
+Open `lesson05-try` in VS Code, create `src/page.ts` from the first starter file below and replace `src/app.ts` with the second. The pack folder is `exercise/starter/src`. Build and run with `npx tsc` then `node dist/app.js`.
 
 **File: `src/page.ts`** (starter)
 ```ts
@@ -462,7 +474,7 @@ export function parsePage<T>(parseItem: (item: unknown) => T): (data: unknown) =
   };
 }
 ```
-Expected output (not yet run):
+Expected output (typical):
 ```text
 Showing 2 of 5 tasks
 ```

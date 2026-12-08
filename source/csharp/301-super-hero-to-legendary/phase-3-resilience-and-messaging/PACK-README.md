@@ -21,7 +21,7 @@ Source pack for lessons 06 to 08 of **C# 301 (Super Hero to Legendary)**. The op
 ## How to run
 1. Install the .NET SDK **11.0.100**. Docker with Compose is needed only for lesson 08.
 2. Lessons 06 and 07: open a terminal in `code` and run `dotnet run --project . --nologo`. Lesson 07 leaves an `outbox.db` file in the folder; delete it afterwards.
-3. Lesson 08: `docker compose up -d` and `docker compose ps` in `code`, then `dotnet run --nologo` in a second terminal, then the `curl` commands from the lesson. Look at Jaeger (http://localhost:16686) and Prometheus (http://localhost:9090). Finish with `docker compose down -v`. The stack publishes ports 4317, 4318, 9090 and 16686 on `127.0.0.1` only; the API uses 5308.
+3. Lesson 08: `docker compose up -d` and `docker compose ps` in `code`, then `dotnet run --nologo` in a second terminal, then the `curl` commands from the lesson. Look at Jaeger (http://localhost:16686) and Prometheus (http://localhost:9090). Finish with `docker compose down -v --remove-orphans`. The stack publishes ports 4317, 4318, 9090 and 16686 on `127.0.0.1` only; the API uses 5308.
 
 ## Needs
 .NET SDK 11.0.100 / net11.0. NuGet packages (internet for the first restore): Polly.Core 8.9.1 and Polly.RateLimiting 8.9.1 (06); Microsoft.Extensions.Hosting 11.0.0 and Microsoft.Data.Sqlite 11.0.0 (07); OpenTelemetry 1.21.0 packages (08). Images (08): `otel/opentelemetry-collector-contrib:0.165.0`, `jaegertracing/jaeger:2.23.0`, `prom/prometheus:v3.16.0`. No lockfiles are included.

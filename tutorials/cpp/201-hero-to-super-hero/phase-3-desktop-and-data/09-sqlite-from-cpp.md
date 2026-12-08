@@ -8,14 +8,13 @@ title: "SQLite from C++"
 time: 90 min
 prerequisites: [cpp-101, cpp-201-05, cpp-201-06, cpp-201-07]
 versions: { cmake: "3.28 or newer", cxx: "C++20", vcpkg-baseline: "9eec002df1cd109f8f104cd966a763daf9751489 (release 2026.10.16)", sqlite3: "3.53.4 (at the baseline)", tl-expected: "1.3.1 (at the baseline)" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, MSVC 19.52, CMake 4.3.1
 source: source/cpp/201-hero-to-super-hero/phase-3-desktop-and-data/09-sqlite-from-cpp/
 assets: []
 ---
 
 # 09. SQLite from C++
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -39,13 +38,21 @@ A notebook of index cards in a box beats a pile of loose papers: you can find a 
 A console program with a `NoteStore` class over an in-memory SQLite database. It adds notes (one batch is all-or-nothing), pins, deletes and lists them, and stores a title that looks like an attack (`x'); DROP TABLE notes; --`) as plain text. Lesson 11 puts a desktop window on top of the same classes.
 
 ## Before you start
-- Recommended: lessons 02 and 05 to 08 (views, ownership, errors, vcpkg and presets). vcpkg is installed (lesson 07, Step 1).
+- Recommended: lessons 02 and 05 to 08 (views, ownership, errors, vcpkg and presets).
+- Tools from [lesson 07](../phase-2-tools-and-quality/07-vcpkg-and-cmake-presets.md#before-you-start): compiler, CMake 3.28 or newer, Git, vcpkg and (Linux, macOS) Ninja. Quick check in a new terminal: `cmake --version`, `git --version`, and `echo $env:VCPKG_ROOT` (Windows PowerShell) or `echo "$VCPKG_ROOT"` (macOS/Linux) must print your vcpkg folder. If something fails, follow lesson 07, Step 1.
+- New library in this lesson:
+
+| Library | Version | Why you need it | Install | Check | Expected output |
+|---|---|---|---|---|---|
+| SQLite (C library) | 3.53.4 (chosen by the vcpkg baseline) | The embedded database; one file, no server | Nothing to install by hand: `sqlite3` in `vcpkg.json` (Step 2) makes vcpkg compile it during the first configure. A system SQLite is not used | The configure output lists `sqlite3:<triplet>@3.53.4` (typical) | The line appears during the first configure; later ones reuse it |
+
+  Official pages: https://www.sqlite.org/download.html (not needed for this lesson), vcpkg port: https://github.com/microsoft/vcpkg/tree/master/ports/sqlite3.
 - Time: 90 minutes, in two sittings: take a break after Step 4 (the wrapper classes) and do Steps 5 to 7, Run it and the exercise later.
 - Versions: baseline `9eec002df1cd109f8f104cd966a763daf9751489` (vcpkg release 2026.10.16, the same as the capstone). Read from the baseline commit's port files: `sqlite3` 3.53.4 and `tl-expected` 1.3.1; vcpkg prints the versions it really installs.
 - Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
   course repository https://github.com/Uee03/Code101 under `source/cpp/201-hero-to-super-hero/phase-3-desktop-and-data/09-sqlite-from-cpp/` (on that page choose **Code, Download ZIP**, or run
   `git clone https://github.com/Uee03/Code101.git`).
-- `CMakePresets.json` is the same file as in [lesson 07](../phase-2-tools-and-quality/07-vcpkg-and-cmake-presets.md) (Step 5): copy it unchanged.
+- `CMakePresets.json` is the same file as in [lesson 07](../phase-2-tools-and-quality/07-vcpkg-and-cmake-presets.md#step-5-write-cmakepresetsjson) (Step 5); Step 1 below copies it unchanged.
 
 ## Steps
 
@@ -54,14 +61,16 @@ A console program with a `NoteStore` class over an in-memory SQLite database. It
 ```powershell
 New-Item -ItemType Directory -Force -Path "$HOME/code101/cpp201/lesson09/src/core", "$HOME/code101/cpp201/lesson09/src/db", "$HOME/code101/cpp201/lesson09/src/notes" | Out-Null
 Set-Location "$HOME/code101/cpp201/lesson09"
+Copy-Item "$HOME/code101/cpp201/lesson07/CMakePresets.json" .
 ```
 
 **File: terminal (not a saved file), macOS/Linux**
 ```bash
 mkdir -p "$HOME/code101/cpp201/lesson09/src/core" "$HOME/code101/cpp201/lesson09/src/db" "$HOME/code101/cpp201/lesson09/src/notes"
 cd "$HOME/code101/cpp201/lesson09"
+cp "$HOME/code101/cpp201/lesson07/CMakePresets.json" .
 ```
-Open only `lesson09` in VS Code. Copy `CMakePresets.json` from lesson 07 into it.
+What you see: no output. Check with `Get-ChildItem` (PowerShell) or `ls` (macOS/Linux): it lists `CMakePresets.json` and `src`. If you did not keep a `lesson07` folder (or you extended it in lesson 08, which also works), create `CMakePresets.json` from lesson 07 Step 5 instead. Open only `lesson09` in VS Code (**File > Open Folder**, choose `lesson09`, then **Terminal > New Terminal**). Create every file below in that folder (hover over a folder name in the Explorer and choose **New File**), paste its text and save it.
 
 ### Step 2. The manifest, the build recipe and `.gitignore`
 **File: `vcpkg.json`**
@@ -635,9 +644,9 @@ cmake --preset windows
 cmake --build --preset windows-debug
 .\build\windows\out\notes_db.exe
 ```
-(Linux: `./build/linux/out/notes_db`; macOS: `./build/macos/out/notes_db`.) The first configure installs SQLite (it compiles the amalgamation, a short step).
+(Linux: `./build/linux/out/notes_db`; macOS: `./build/macos/out/notes_db`.) The first configure installs SQLite (it compiles the amalgamation, a short step; the output lists `sqlite3` and `tl-expected`). The build ends without a line containing `error`.
 
-Expected output (derived by reading the code, not yet run):
+Expected output (typical):
 
 **File: terminal output (program output only, not a saved file)**
 ```text
@@ -673,22 +682,34 @@ remove note 99: failed (no note with that id)
 | A C++ wrapper library (SQLiteCpp, sqlite_orm) | You want less boilerplate and accept another dependency | Learn that library's rules; this lesson shows what such a wrapper does inside |
 | Raw `sqlite3_*` calls everywhere | Never | Leaks, forgotten `finalize`, forgotten error checks |
 
-```mermaid
-flowchart TD
-    M["main"] --> NS["NoteStore (SQL and notes)"]
-    NS --> V["validateNote"]
-    NS --> DB["Database (owns sqlite3*)"]
-    NS --> ST["Statement (owns sqlite3_stmt*)"]
-    NS --> TX["Transaction (rollback unless commit)"]
-    DB --> C["SQLite C API"]
-    ST --> C
-    TX --> DB
-    DB --> F["file or :memory:"]
-```
+**Diagram 1: the layers of the SQLite program.** Open [201-09-sqlite-layers.drawio](../../diagrams/201-09-sqlite-layers.drawio) (VS Code extension "Draw.io Integration", id `hediet.vscode-drawio`, or drag the file onto https://app.diagrams.net).
+
+How to read it:
+- Boxes are classes or files of this lesson; colour shows the layer: yellow `main`, blue the notes layer (`NoteStore`, `validateNote`), green the three RAII wrappers (`Database`, `Statement`, `Transaction`), grey what is not your code (the SQLite C API and the database file or `:memory:`).
+- An arrow means "uses": `main` calls `NoteStore`; `NoteStore` validates, owns a `Database`, begins a `Transaction` in `addAll` and prepares a `Statement` for every query.
+- `Transaction` sends `BEGIN` and `ROLLBACK` through the `Database`; `Database` and `Statement` are the only classes that call the C API, and only the C API touches the file.
 
 ## Try it
 
-**Rung 1, guided.** This exercise is an overlay: it changes one file. Copy the finished `code` folder (or your own `lesson09`) and rename the copy `try09`; copy `exercise/starter/src/main.cpp` over `try09/src/main.cpp`. The starter adds three notes and calls `pinMatching(store, "Shop")`, which must pin every note whose title contains the word and return how many it pinned. It currently returns 0.
+**Rung 1, guided.** This exercise is an overlay: it changes one file. Make your working copy `try09` of the finished project. **Windows PowerShell:**
+
+**File: terminal (not a saved file)**
+```powershell
+Set-Location "$HOME/code101/cpp201"
+Copy-Item -Recurse lesson09 try09
+Remove-Item -Recurse -Force try09/build, try09/vcpkg_installed -ErrorAction SilentlyContinue
+Set-Location try09
+```
+**macOS/Linux:**
+
+**File: terminal (not a saved file)**
+```bash
+cd "$HOME/code101/cpp201"
+cp -r lesson09 try09
+rm -rf try09/build try09/vcpkg_installed
+cd try09
+```
+(With the source pack you may copy `code` instead of `lesson09` and then copy `exercise/starter/src/main.cpp` over `try09/src/main.cpp`.) Without the pack, replace the content of `try09/src/main.cpp` with the starter below and save it. The starter adds three notes and calls `pinMatching(store, "Shop")`, which must pin every note whose title contains the word and return how many it pinned. It currently returns 0.
 
 **File: `try09/src/main.cpp (starter)`**
 ```cpp

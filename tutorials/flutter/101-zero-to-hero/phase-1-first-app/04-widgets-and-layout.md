@@ -8,14 +8,13 @@ title: "Widgets and layout"
 time: "75-90 min"
 prerequisites: ["flutter-101-01", "flutter-101-02"]
 versions: { flutter: "3.50.1", dart: "3.14.0", material_ui: "1.11.1" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Flutter 3.50.1
 source: source/flutter/101-zero-to-hero/phase-1-first-app/04-widgets-and-layout/
 assets: []
 ---
 
 # 04. Widgets and layout
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 - Describe a screen as a tree of widgets.
@@ -61,7 +60,7 @@ rm -rf test
 The prompt must end with `layout_lab`. If you are somewhere else, run the first line again.
 
 ### Step 2. Replace `pubspec.yaml`
-Same shape as lesson 01; only the name is different.
+Open the `layout_lab` folder in your editor, open `pubspec.yaml`, select everything, delete it and type this file (same shape as lesson 01; only `name` and `description` differ), then save.
 
 **File: `pubspec.yaml`**
 ```yaml
@@ -85,10 +84,15 @@ flutter:
   uses-material-design: true
 ```
 
-Run `flutter pub get` and wait for `Got dependencies!`.
+Run these commands in the `layout_lab` folder to download the packages; wait for `Got dependencies!`.
+
+**File: `terminal (folder layout_lab)`**
+```text
+flutter pub get
+```
 
 ### Step 3. Write `lib/main.dart`
-Replace the whole file.
+Open `lib/main.dart`, select everything, delete it and type this file; save it.
 
 **File: `lib/main.dart`**
 ```dart
@@ -214,7 +218,7 @@ class StatBox extends StatelessWidget {
 ```
 
 ## Run it
-Check the project before you run it (the lab check runs the same commands):
+Check the project before you run it:
 
 **File: `terminal (folder layout_lab)`**
 ```text
@@ -222,7 +226,7 @@ flutter analyze --no-pub
 flutter build apk --debug --no-pub
 ```
 
-Expected output (typical; not yet run; timings and paths differ on your machine):
+Expected output (typical; timings and paths differ on your machine):
 ```text
 Analyzing layout_lab...
 No issues found! (ran in 2.1s)
@@ -231,32 +235,24 @@ Running Gradle task 'assembleDebug'...
 ✓ Built build\app\outputs\flutter-apk\app-debug.apk
 ```
 
+Start the emulator (or connect the phone) and run the app. If `flutter run` lists several devices and asks you to choose, type the number of your emulator or phone (lesson 01, section "Run it").
+
 **File: `terminal (folder layout_lab)`**
 ```text
 flutter run
 ```
-Expected result (described from the code, not yet seen): an indigo-tinted screen. At the top a card with a round avatar showing `MR`, the name "Maria Rossi" in larger type and "Mobile developer" below. Under it three rounded boxes labelled Apps (12), Followers (340) and Years (4), spread evenly across the width. Then a bold "About", one sentence, and at the very bottom the centred text "Made with Flutter".
+Expected result: an indigo-tinted screen. At the top a card with a round avatar showing `MR`, the name "Maria Rossi" in larger type and "Mobile developer" below. Under it three rounded boxes labelled Apps (12), Followers (340) and Years (4), spread evenly across the width. Then a bold "About", one sentence, and at the very bottom the centred text "Made with Flutter". Press `q` in the terminal to stop the app when you are done.
 
 ## How it works
-**The widget tree.** Every widget has one parent and may have children. This is the tree of `ProfileScreen`:
+**The widget tree.** Every widget has one parent and may have children. 
 
-```mermaid
-flowchart TD
-    A[Scaffold] --> B[AppBar]
-    A --> C[SafeArea]
-    C --> D[Padding]
-    D --> E[Column]
-    E --> F[ProfileCard]
-    E --> G[StatsRow]
-    E --> H[Text About]
-    E --> I[Spacer]
-    E --> J[Center footer]
-    F --> K[Card]
-    K --> L[Row]
-    L --> M[CircleAvatar]
-    L --> N[Expanded]
-    N --> O[Column name and job]
-```
+**Diagram 1: the widget tree of `ProfileScreen`.** Open [diagrams/101-04-widget-tree.drawio](../../diagrams/101-04-widget-tree.drawio) (VS Code extension "Draw.io Integration", id `hediet.vscode-drawio`, or drag the file onto https://app.diagrams.net).
+
+How to read it:
+- Each box is one widget; an arrow from a parent to a child is labelled with the constructor argument that holds the child (`child` for one child, `children` for a list, `appBar` and `body` on `Scaffold`).
+- Blue boxes are layout widgets, green boxes are content widgets, yellow boxes are classes you wrote (`ProfileCard`, `StatsRow`).
+- `Scaffold` has two children: `AppBar` and `SafeArea`. Below `SafeArea` comes `Padding`, then one `Column` with five children: `ProfileCard`, `StatsRow`, `Text About`, `Spacer` and `Center footer`.
+- `ProfileCard` returns a `Card` that holds a `Row`; the `Row` holds a `CircleAvatar` and an `Expanded` that wraps a `Column` with the name and the job. (`StatsRow` and `StatBox` hold more widgets that the diagram leaves out.)
 
 **Layout widgets.**
 - `Column` stacks children top to bottom, `Row` places them left to right. Each has a **main axis** (the direction it lays out in) and a **cross axis** (the other one). `mainAxisAlignment` places children along the main axis (`spaceEvenly` spreads the free space equally); `crossAxisAlignment` aligns them across it (`start` is left in a column).
@@ -276,7 +272,25 @@ flowchart TD
 Common misconception: "I should set pixel positions." In Flutter you describe rows, columns and spacing; the layout system computes the positions for every screen size.
 
 ## Try it
-Create a new project `try04` the same way as in Step 1, use the lesson `pubspec.yaml` but change `name:` to `try04`, and replace `lib/main.dart` with the starter:
+Create a new project `try04` next to `layout_lab`, with the same commands as Step 1 and these changes:
+
+**File: `terminal (folder layout_lab, Windows PowerShell)`**
+```powershell
+Set-Location "$HOME\code101\flutter101"
+flutter create --platforms=android try04
+Set-Location try04
+Remove-Item -Recurse -Force test
+```
+
+**File: `terminal (folder layout_lab, macOS or Linux)`**
+```bash
+cd ~/code101/flutter101
+flutter create --platforms=android try04
+cd try04
+rm -rf test
+```
+
+Then replace `pubspec.yaml` with the file from Step 2 but with `name: try04` on the first line (the rest is identical), run `flutter pub get` (wait for `Got dependencies!`), and replace `lib/main.dart` with the starter:
 
 **File: `exercise/starter/lib/main.dart`**
 ```dart

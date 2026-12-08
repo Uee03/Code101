@@ -44,4 +44,3 @@ For an overlay exercise: copy the finished `code` folder (without `build` and `v
 A C++20 compiler (C++23 for lesson 06 only), CMake 3.28 or newer, Git, vcpkg, and on Linux/macOS Ninja. Network access for the first configure. No accounts, no art.
 Complete Phase 1 first; terms continue in lesson order.
 Lesson text: `tutorials/cpp/201-hero-to-super-hero/phase-2-tools-and-quality/` in the repository.
-Status: written, not yet run.

@@ -8,14 +8,13 @@ title: "Project: a task list app"
 time: 120 min
 prerequisites: [react.101.3.11]
 versions: { node: "26.13.1", npm: "11.20.0", react: "19.3.1", vite: "8.3.8", typescript: "5.9.3" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Node 26.13.1 (run by the maintainer)
 source: source/react/101-zero-to-hero/phase-3-data-and-polish/12-project-task-list/
 assets: [ui/plus, ui/x, ui/check-circle]
 ---
 
 # 12. Project: a task list app
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 - plan a small React app as a tree of components before writing code;
@@ -46,17 +45,50 @@ State lives in `App` because the form, the filter, the list and the "tasks left"
 
 ## Before you start
 - Time: about 120 minutes. **Two sittings:** stop after Step 7 (the app works, but is not styled yet) and continue with Step 8 and the checks later.
-- Node 26.13.1 and npm 11.20.0 as in lesson 01. This is a new project; you do not need `react-app` any more, but keep it.
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
-  course repository https://github.com/Uee03/Code101 under `source/react/101-zero-to-hero/phase-3-data-and-polish/12-project-task-list/` (on that page choose **Code, Download ZIP**, or run
-  `git clone https://github.com/Uee03/Code101.git`).
+- Node 26.13.1 and npm 11.20.0 as installed in [lesson 01, Step 1](../phase-1-first-app/01-install-node-and-run-a-vite-app.md#step-1-open-a-terminal-check-node-and-install-it-if-needed) (check with `node --version`, expected `v26.13.1`). This is a new project; you do not need `react-app` any more, but keep it: Step 1 copies files from it.
+- Stop the dev server of `react-app` (click in its terminal, press Ctrl+C): both projects use port 5173.
+- Source pack (optional): every file is shown in full, see [How to get the source](../../README.md#how-to-get-the-source-optional). This lesson's folder is `source/react/101-zero-to-hero/phase-3-data-and-polish/12-project-task-list/`.
 
 ## Steps
 
 ### Step 1. Make the folder and copy the configuration
-Make the folder `code101/task-list` (next to `react-app`) and open it in VS Code (**File > Open Folder**). Open a terminal; the prompt must end in `task-list` (recover with `Set-Location "$HOME\code101\task-list"` on Windows PowerShell or `cd "$HOME/code101/task-list"` on macOS and Linux).
+1. Make the folder `code101/task-list` (next to `react-app`) and copy the unchanged files from `react-app`.
 
-Copy these files from your `react-app` project from lesson 01 into `task-list`, **unchanged**: `vite.config.ts`, `tsconfig.json`, `tsconfig.app.json`, `tsconfig.node.json`, `.gitignore`, and `src/main.tsx` (make a `src` folder first). If you no longer have them, their full text is in [lesson 01, Steps 5 and 6](../phase-1-first-app/01-install-node-and-run-a-vite-app.md). Also copy the whole `public/icons` folder from `react-app` (lesson 10, Step 1: `ui/plus.svg`, `ui/x.svg`, `ui/check-circle.svg` and `LICENSE-ICONS-CC0.txt`). Expected result: the five config files, `src/main.tsx` and `public/icons/...` exist in `task-list`.
+**Folder: any (Windows PowerShell)**
+```powershell
+New-Item -ItemType Directory -Force "$HOME\code101\task-list\src", "$HOME\code101\task-list\public" | Out-Null
+Set-Location "$HOME\code101\task-list"
+Copy-Item "..\react-app\vite.config.ts", "..\react-app\tsconfig.json", "..\react-app\tsconfig.app.json", "..\react-app\tsconfig.node.json", "..\react-app\.gitignore" .
+Copy-Item "..\react-app\public\icons" ".\public\icons" -Recurse
+```
+
+**Folder: any (macOS and Linux)**
+```bash
+mkdir -p "$HOME/code101/task-list/src" "$HOME/code101/task-list/public"
+cd "$HOME/code101/task-list"
+cp ../react-app/vite.config.ts ../react-app/tsconfig.json ../react-app/tsconfig.app.json ../react-app/tsconfig.node.json ../react-app/.gitignore .
+cp -R ../react-app/public/icons public/icons
+```
+Expected result: no output; the five config files sit in `task-list`, and `public/icons` holds `ui/plus.svg`, `ui/x.svg`, `ui/check-circle.svg` and `LICENSE-ICONS-CC0.txt` (lesson 10, Step 1). These files did not change after lesson 01 and 10. If you no longer have `react-app`, create them from the full text in [lesson 01, Step 5](../phase-1-first-app/01-install-node-and-run-a-vite-app.md#step-5-write-the-vite-and-typescript-settings) and lesson 10, Step 1.
+
+2. In VS Code choose **File > Open Folder**, select `code101/task-list` and **Select Folder**, then open a terminal (**Terminal > New Terminal**). The prompt must end in `task-list`; if not, run the `Set-Location` or `cd` line from sub-step 1.
+
+3. Create `src/main.tsx`. **Do not copy it from `react-app`**: that file now contains the router and the query client from lessons 07 and 09. This project needs the lesson 01 version.
+
+**File: `src/main.tsx`**
+```tsx
+import { StrictMode } from 'react';
+import { createRoot } from 'react-dom/client';
+import App from './App';
+import './styles.css';
+
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    <App />
+  </StrictMode>,
+);
+```
+Expected result: `task-list` holds the five config files, `public/icons/...` and `src/main.tsx`.
 
 ### Step 2. Write package.json and index.html
 Only the name and the title differ from lesson 01. There is no router and no query library: the app needs only React.

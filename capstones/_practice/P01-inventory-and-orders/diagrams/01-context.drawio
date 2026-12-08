@@ -1,0 +1,58 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="p01-context" name="P01 context">
+    <mxGraphModel dx="1000" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1100" pageHeight="560" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="mara" value="Mara, owner&lt;br&gt;role admin" style="rounded=1;dashed=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="tomas" value="Tomas, warehouse worker&lt;br&gt;role warehouse" style="rounded=1;dashed=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="40" y="160" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="ines" value="Ines and Sofia, sales reps&lt;br&gt;role sales" style="rounded=1;dashed=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="40" y="280" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="pavel" value="Pavel, accountant&lt;br&gt;role viewer" style="rounded=1;dashed=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="40" y="400" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="sys" value="Harbor Back Office API&lt;br&gt;(one backend, one database)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="400" y="220" width="200" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell id="kc" value="Keycloak&lt;br&gt;(realm harbor)" style="rounded=1;dashed=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="400" y="400" width="200" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="csvin" value="Product list CSV file" style="rounded=1;dashed=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="800" y="40" width="180" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="sheet" value="Accountant spreadsheet" style="rounded=1;dashed=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="800" y="400" width="180" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="legend" value="Legend: grey dashed = person or file; blue = our system; yellow dashed = external system. Every person first gets a token from Keycloak." style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="400" y="40" width="340" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="e1" value="manage and import" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="mara" target="sys" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" value="receive, pick, ship" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="tomas" target="sys" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" value="create orders" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="ines" target="sys" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e4" value="read reports" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="pavel" target="sys" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e5" value="verify tokens" style="edgeStyle=orthogonalEdgeStyle;rounded=1;dashed=1;html=1;" edge="1" source="sys" target="kc" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e6" value="CSV upload" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="csvin" target="sys" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e7" value="CSV download" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="sys" target="sheet" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -1,6 +1,6 @@
 # Angular 101 state
 
-Last updated: 2026-11-23. Status: **written (not run)** for all 12 lessons. Nothing was executed; the static check was not run either (user rule). The 201 state is in [_STATE-201.md](_STATE-201.md); the 301 state is in [_STATE-301.md](_STATE-301.md).
+Last updated: 2026-11-23. Status: **written (not run)** for all 12 lessons. Nothing was executed; the static check was not run either (user rule). The 201 state is in [_STATE-201.md](_STATE-201.md); the Angular tracks of level 301 are in the [Web 301 state](../web/_STATE-301.md).
 
 | Level | Lesson | Status |
 |-------|--------|--------|

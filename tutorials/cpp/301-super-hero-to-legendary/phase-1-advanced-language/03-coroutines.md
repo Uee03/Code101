@@ -8,14 +8,13 @@ title: "Coroutines: generators, tasks and awaitables"
 time: 95 min (two sittings, break after Run it)
 prerequisites: [cpp-201-05, cpp-301-02]
 versions: { cmake: "3.28 or newer", cxx: "C++20", compilers: "Visual Studio 2022 or newer, GCC 11+ (GCC 10 with -fcoroutines), Clang 14+ with libstdc++ 11+ or libc++" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, MSVC 19.52, CMake 4.3.1 (run by the maintainer)
 source: source/cpp/301-super-hero-to-legendary/phase-1-advanced-language/03-coroutines/
 assets: []
 ---
 
 # 03. Coroutines: generators, tasks and awaitables
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -39,11 +38,18 @@ A cook who stops stirring one pot to attend another, and returns exactly where t
 A header `coro.hpp` with three small types: `Generator<T>` (lazy, pull-style), `Task<T>` (lazy, awaitable result) and `Scheduler` (single-threaded round robin), and a program `coroutines` that uses all three and prints thirteen lines. The scheduler trace is worked out by hand in "How it works".
 
 ## Before you start
-- Recommended: lessons 01 and 02, C++ 201 lesson 05. A C++20 compiler with coroutines: Visual Studio 2019 16.8 or newer (we use 2022 and later), GCC 10 or newer (the `CMakeLists.txt` adds `-fcoroutines` for GCC), Clang 14 or newer with a C++20 standard library (cppreference's C++20 table lists the exact versions). Only the Windows toolchain is known to work with this course's other projects.
-- Time: 95 minutes: two sittings. Take a break after "Run it".
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
-  course repository https://github.com/Uee03/Code101 under `source/cpp/301-super-hero-to-legendary/phase-1-advanced-language/03-coroutines/` (on that page choose **Code, Download ZIP**, or run
-  `git clone https://github.com/Uee03/Code101.git`).
+- **Folder:** `$HOME/code101/cpp301/lesson03` (Step 1 creates it).
+- **Lessons first (recommended):** lessons 01 and 02, C++ 201 lesson 05.
+- **Time:** 95 minutes, in two sittings. Take a break after "Run it".
+- **Tools.** Nothing new to install: the compiler and CMake of [lesson 01](01-compile-time-programming.md#before-you-start) (installed in [C++ 101 lesson 01, Step 2](../../101-zero-to-hero/phase-1-foundations/01-hello-cpp.md#step-2-install-a-compiler-and-cmake)). Check them:
+
+| Tool | Version this lesson uses | Check (any folder) | Expected result |
+|---|---|---|---|
+| C++20 compiler with coroutines | Course machine: MSVC 19.52 (Visual Studio 2026 Build Tools). Minimum: Visual Studio 2019 16.8 (2022 or newer recommended), GCC 10 (the `CMakeLists.txt` adds `-fcoroutines` for GCC), Clang 14 with a C++20 standard library; the exact versions are in cppreference's C++20 compiler support table | Windows: **Developer PowerShell for VS**, then `cl`; Linux: `g++ --version`; macOS: `clang++ --version` | Windows: `Microsoft (R) C/C++ Optimizing Compiler Version 19.xx` (typical); Linux: GCC major version 10 or higher |
+| CMake | Course machine: 4.3.1. Minimum: 3.28 | `cmake --version` | `cmake version 3.28.x` or higher |
+
+  Linux and macOS commands are shown and marked "not run on this OS".
+- **Source pack (optional):** every file is shown in full in this lesson. The finished code, the exercise starter and the solution are in the course repository https://github.com/Uee03/Code101 under `source/cpp/301-super-hero-to-legendary/phase-1-advanced-language/03-coroutines/` (on that page choose **Code, Download ZIP**, or run `git clone https://github.com/Uee03/Code101.git`).
 
 ## Steps
 
@@ -59,9 +65,10 @@ Set-Location "$HOME/code101/cpp301/lesson03"
 mkdir -p "$HOME/code101/cpp301/lesson03"
 cd "$HOME/code101/cpp301/lesson03"
 ```
-Open only this folder in VS Code.
+Open only this folder in VS Code (**File > Open Folder...**). What you see: no output; `Get-Location` (PowerShell) or `pwd` prints a path ending in `cpp301/lesson03`.
 
 ### Step 2. Write the build recipe
+Create a file `CMakeLists.txt` in this folder, paste the content below and save it.
 **File: `CMakeLists.txt`**
 ```cmake
 cmake_minimum_required(VERSION 3.28)
@@ -88,7 +95,7 @@ endif()
 Listing `coro.hpp` among the sources makes IDEs show it; it is not compiled on its own.
 
 ### Step 3. Write the coroutine types
-Read this file slowly; each class is explained in "How it works".
+Create a file `coro.hpp` in the same folder and type the content below. Read it slowly; each class is explained in "How it works".
 
 **File: `coro.hpp`**
 ```cpp
@@ -280,6 +287,8 @@ private:
 ```
 
 ### Step 4. Write the program
+Create a file `main.cpp` in the same folder and type the content below.
+
 **Predict before you run:** the scheduler holds two tasks, `A` (three steps) and `pipeline` (which awaits an `inner` worker of two steps). Before you run the program, write down the order of the six lines that start with `A step`, `inner step` and `inner returned`.
 
 **File: `main.cpp`**
@@ -382,6 +391,8 @@ int main() {
 ```
 
 ## Run it
+Run these commands in the lesson folder (Step 1).
+
 **File: terminal (not a saved file), Windows PowerShell, in `$HOME/code101/cpp301/lesson03`**
 ```powershell
 cmake -S . -B build
@@ -394,7 +405,7 @@ cmake -S . -B build
 cmake --build build
 ./build/out/coroutines
 ```
-Expected output, derived by tracing the code (not yet run):
+What you see: the configure step ends with `-- Build files have been written to: ...`, the build with a line such as `coroutines.vcxproj -> ...\build\out\coroutines.exe` (typical). Expected output of the program (typical):
 ```text
 count_to(4): 1 2 3 4
 fibonacci: 0 1 1 2 3 5 8 13 21 34
@@ -500,7 +511,22 @@ flowchart LR
 - Tail latency in a scheduler: record the longest time any coroutine runs between suspensions.
 
 ## Try it
-Copy the `starter` folder from `exercise` and rename the copy `try03` next to `lesson03` (the folder must directly contain `CMakeLists.txt`), or create `try03` with the three files: the `CMakeLists.txt` below, `main.cpp` below, and `coro.hpp` **copied from your `lesson03` folder** (it is the same file).
+All three rungs use a second folder, `try03`, next to `lesson03`. Create it, copy `coro.hpp` from `lesson03` into it (the file is the same), and save the `CMakeLists.txt` and `main.cpp` of Rung 1 in it (type them from this page; the same files are in the course repository under `exercise/starter/`).
+
+**File: terminal (not a saved file), Windows PowerShell**
+```powershell
+New-Item -ItemType Directory -Force -Path "$HOME/code101/cpp301/try03" | Out-Null
+Copy-Item "$HOME/code101/cpp301/lesson03/coro.hpp" "$HOME/code101/cpp301/try03/coro.hpp"
+Set-Location "$HOME/code101/cpp301/try03"
+```
+
+**File: terminal (not a saved file), macOS/Linux**
+```bash
+mkdir -p "$HOME/code101/cpp301/try03"
+cp "$HOME/code101/cpp301/lesson03/coro.hpp" "$HOME/code101/cpp301/try03/coro.hpp"
+cd "$HOME/code101/cpp301/try03"
+```
+The folder must directly contain `CMakeLists.txt`, `main.cpp` and `coro.hpp`.
 
 ### Rung 1. Guided practice
 Write `multiples(step, count)`, a lazy generator that yields `step`, `2 * step`, ... for `count` values.
@@ -556,9 +582,18 @@ The untouched starter prints `multiples(3, 4):` and nothing after it. Target out
 ```text
 multiples(3, 4): 3 6 9 12
 ```
+Build and run in `try03` (first with the untouched starter, then after you replace the TODO and save):
+
+**File: terminal (not a saved file), Windows PowerShell, in `$HOME/code101/cpp301/try03`**
+```powershell
+cmake -S . -B build
+cmake --build build
+.\build\out\multiples.exe
+```
+**macOS/Linux** (not run on this OS): the same two `cmake` lines, then `./build/out/multiples`.
 
 ### Rung 2. Change the behaviour
-Write `Generator<int> take(Generator<int> source, int limit)` that yields at most `limit` values of another generator, and use it to print the first 5 values of `fibonacci()` (change the type of `fibonacci` to `Generator<int>` for this experiment). Why is it correct that `take` receives its argument by value, and what would be wrong with `Generator<int>& source`?
+Write `Generator<int> take(Generator<int> source, int limit)` in `try03/main.cpp` (or in a copy of the finished `lesson03` program) that yields at most `limit` values of another generator, and use it to print the first 5 values of `fibonacci()` (change the type of `fibonacci` to `Generator<int>` for this experiment). Rebuild with `cmake --build build` in that folder and run the program as above. Why is it correct that `take` receives its argument by value, and what would be wrong with `Generator<int>& source`?
 
 ### Rung 3. Stretch (optional)
 Add an awaiter `Scheduler::sleep_for_turns(int turns)` that suspends a task for the given number of scheduler rounds instead of one. Describe how you would test it deterministically, and what has to change if tasks must resume on a different thread.

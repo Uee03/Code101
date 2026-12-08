@@ -8,19 +8,18 @@ title: "Modules, Vite and the dev workflow"
 time: 60 min
 prerequisites: [web-201.2.04, web-201.2.05]
 versions: { node: ">=22.12.0 (author target 26.13.1)", npm: "11.20.0", typescript: "7.0.2", vite: "8.3.8", "@types/node": "26.6.6" }
-verified: not yet run
+verified: 2026-12-07 on Windows 11, Node 26.13.1
 source: source/web/201-hero-to-super-hero/phase-2-typescript-in-depth/06-modules-vite-and-dev-workflow/
 assets: []
 ---
 
 # 06. Modules, Vite and the dev workflow
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
 - Split code into ES modules and explain how the browser and a bundler resolve `import` and dynamic `import()`.
-- Set up a Vite and TypeScript project by hand, with a complete `vite.config.ts`, and say what each setting does.
+- Create a Vite and TypeScript project by hand, with a complete `vite.config.ts`, and say what each setting does.
 - Run the dev server, the type check, the production build and the preview server, and say what each is for.
 - Expose a setting to the browser with `import.meta.env`, and explain why it is never a place for secrets.
 
@@ -50,14 +49,15 @@ flowchart LR
 ```
 
 ## Before you start
-- **Prerequisites:** Web 201 lessons [04, unions, narrowing and utility types](04-unions-narrowing-utility-types.md) and [05, generics and typed API clients](05-generics-and-typed-api-clients.md).
-- Lessons 04 and 05. Node 22.12 or newer (course target: 26.13.1) and npm 11.20.0. Vite 8.3.8 needs Node 20.19+ or 22.12+.
+- Prerequisite lessons: Web 201 lessons [04, unions, narrowing and utility types](04-unions-narrowing-utility-types.md) and [05, generics and typed API clients](05-generics-and-typed-api-clients.md).
+- Tools from [Web 101 lesson 01](../../101-zero-to-hero/phase-1-html-and-css/01-first-html-page.md#what-to-install): Node 26.13.1 and npm 11.20.0 (Vite 8.3.8 needs Node 20.19+ or 22.12+); check with `node --version` and `npm --version`.
+- New packages, installed per project by `npm install` in Step 9 (never globally): **Vite 8.3.8** (dev server and bundler), **TypeScript 7.0.2** and **@types/node 26.6.6** (type definitions that Vite's own typings refer to). Checks after Step 9: `npx vite --version` prints a line starting `vite/8.3.8`; `npx tsc --version` prints `Version 7.0.2`.
 - Time: 60 minutes. Two sittings: break after Step 9 (the dev server works), continue with the build.
 - Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
   course repository https://github.com/Uee03/Code101 under `source/web/201-hero-to-super-hero/phase-2-typescript-in-depth/06-modules-vite-and-dev-workflow/` (on that page choose **Code, Download ZIP**, or run
   `git clone https://github.com/Uee03/Code101.git`).
-- Windows PowerShell: if `npm.ps1` is blocked use `npm.cmd` for the commands below.
-- A note on `npm create vite`: the official scaffolder is `npm create vite@latest`. This lesson writes every file by hand so you meet each one. At the end you can scaffold a comparison project with a pinned version (see "Going further").
+- Windows PowerShell: if `npm.ps1` is blocked use `npm.cmd` and `npx.cmd` for the commands below.
+- Ports used: 5173 (dev server) and 4173 (preview). If one is busy, Vite stops with an error (Step 4 explains `strictPort`); see Common mistakes for how to find the program using it.
 
 ## Steps
 
@@ -69,7 +69,7 @@ mkdir code101\web201\lesson06
 ```bash
 mkdir -p ~/code101/web201/lesson06
 ```
-Open it in VS Code and open a terminal; the prompt must end in `lesson06`.
+Open it in VS Code (**File > Open Folder**), then **Terminal > New Terminal**; the prompt must end in `lesson06`. This lesson writes every file by hand so you meet each one (the official scaffolder is mentioned in "Going further").
 
 ### Step 2. Write package.json
 `scripts` are named commands you run with `npm run <name>`. The versions are exact so everyone gets the same behaviour: `vite` is the tool, `typescript` the type checker, `@types/node` supplies type definitions that Vite's own typings refer to (it does not add Node globals to your browser code, because `tsconfig.json` limits `types`).
@@ -348,9 +348,18 @@ npm run dev
 ```
 Expected result (typical Vite output; exact lines and timing depend on the version): the first command prints a short install summary and creates `package-lock.json`. The second prints a banner with the Vite version and a line such as `Local:   http://localhost:5173/`. Leave the terminal running and open that address in the browser.
 
-You should see: the heading **Release notes**, a line `Mode: development`, three list items (`1.2.0 (2026-11-02) - Dark mode and a faster search.` and so on), and a **Load details** button. Clicking the button writes the sentence from `details.ts` under it.
+You should see: the heading **Release notes**, a line `Mode: development`, three list items (`1.2.0 (2026-11-02) - Dark mode and a faster search.`, `1.1.0 (2026-09-14) - Keyboard shortcuts for the task list.` and `1.0.0 (2026-06-30) - First public release.`), and a **Load details** button. Clicking the button writes the sentence from `details.ts` under it.
 
-**Predict, then do:** what will the heading say after you copy `.env.example` to a new file named `.env` (same folder) *without* restarting the server? Then restart and look again.
+**Predict, then do:** what will the heading say after you copy `.env.example` to a new file named `.env` (same folder) *without* restarting the server? Then restart and look again. Open a **second** terminal (Terminal > New Terminal) in `lesson06` for the copy command so the dev server keeps running:
+
+**Folder: `lesson06`**
+```powershell
+Copy-Item .env.example .env
+```
+```bash
+cp .env.example .env
+```
+To restart, click the dev-server terminal, press `Ctrl+C`, run `npm run dev` again and reload the browser tab.
 
 <details><summary>Answer</summary>
 
@@ -409,7 +418,20 @@ Three commands, three purposes:
 | `strictPort: true` | Letting Vite pick another port | Predictable origin for bookmarks, tests and CORS settings |
 
 ## Try it
-Copy `lesson06` to `lesson06-try` (without `node_modules` and `dist`), run `npm install` there, then overlay the two starter files (`src/stats.ts` and `src/main.ts`).
+Work in a copy. In the folder that contains `lesson06` (`code101/web201`), copy it, then overlay the two starter files (`src/stats.ts` and `src/main.ts`).
+
+**Folder: `code101/web201`**
+```powershell
+Copy-Item lesson06 lesson06-try -Recurse
+Set-Location lesson06-try
+npm install --no-audit --no-fund
+```
+```bash
+cp -r lesson06 lesson06-try
+cd lesson06-try
+npm install --no-audit --no-fund
+```
+Open `lesson06-try` in VS Code, create `src/stats.ts` and replace `src/main.ts` with the starters below.
 
 **File: `src/stats.ts`** (starter)
 ```ts
@@ -471,8 +493,8 @@ Vite loads `.env` in every mode, then the mode-specific file (`.env.production` 
 ## Common mistakes
 | Symptom | Cause | Fix |
 |---|---|---|
-| `npm.ps1 cannot be loaded because running scripts is disabled on this system` | PowerShell execution policy | Use `npm.cmd run dev` etc. |
-| Vite exits saying port 5173 is in use (typical message: `Port 5173 is already in use`) | Another dev server is running and `strictPort` is on | Stop the other server, or change `server.port` |
+| `npm.ps1 cannot be loaded because running scripts is disabled on this system` | PowerShell execution policy | Use `npm.cmd run dev`, `npm.cmd run build` and `npx.cmd` for every npm and npx command |
+| Vite exits saying port 5173 is in use (typical message: `Port 5173 is already in use`) | Another dev server is running and `strictPort` is on | Stop the other server (`Ctrl+C` in its terminal). To find the program that holds the port: Windows PowerShell `Get-NetTCPConnection -LocalPort 5173 \| Select-Object OwningProcess` then `Get-Process -Id <that number>`; macOS and Linux `lsof -i :5173`. Or change `server.port` |
 | `Failed to resolve import "./notez" from "src/main.ts". Does the file exist?` (typical message) | Typo in an import path | Fix the path; it is relative to the importing file |
 | The heading ignores `.env` | The server was not restarted, the file is not named exactly `.env`, or the variable lacks the `VITE_` prefix | Restart `npm run dev`; check name and prefix |
 | `Property 'env' does not exist on type 'ImportMeta'.` (typical message) | `types: ["vite/client"]` missing, or `env.d.ts` not inside `src` | Check `tsconfig.json` and the file location |

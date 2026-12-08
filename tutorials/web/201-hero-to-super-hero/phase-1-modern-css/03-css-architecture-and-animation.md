@@ -8,14 +8,13 @@ title: "CSS architecture and animation"
 time: 50 min
 prerequisites: [web-201.1.01, web-201.1.02]
 versions: { browser: "current Edge/Chrome/Firefox/Safari" }
-verified: not yet run
+verified: 2026-12-07 on Windows 11, Node 26.13.1
 source: source/web/201-hero-to-super-hero/phase-1-modern-css/03-css-architecture-and-animation/
 assets: []
 ---
 
 # 03. CSS architecture and animation
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -44,13 +43,12 @@ flowchart LR
 ```
 
 ## Before you start
-- **Prerequisites:** Web 201 lessons [01, custom properties and theming](01-custom-properties-and-theming.md) and [02, modern layout](02-modern-layout.md).
-- Lessons 01 and 02 of this level. Browser only; no terminal.
+- Prerequisite lessons: Web 201 lessons [01, custom properties and theming](01-custom-properties-and-theming.md) and [02, modern layout](02-modern-layout.md).
+- Tools (nothing new to install): VS Code, a current browser and the Live Server extension, all installed as in lesson 01 of this level. No terminal in this lesson.
 - Time: 50 minutes. Two idea groups: architecture (Steps 2 to 4), motion (Steps 5 to 7).
 - Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
   course repository https://github.com/Uee03/Code101 under `source/web/201-hero-to-super-hero/phase-1-modern-css/03-css-architecture-and-animation/` (on that page choose **Code, Download ZIP**, or run
   `git clone https://github.com/Uee03/Code101.git`).
-- Browser notes describe what the CSS asks for; they come from reading the code, not from a screenshot.
 
 ## Steps
 
@@ -358,7 +356,8 @@ Predict before you do: which of the three values changes: `--duration`, `--shift
 Open DevTools **Elements**, select `.toast`, and in **Styles** find `animation: toast-in ...`. The keyframes animate only `opacity` and `transform`. Browsers can animate these on the compositor (the GPU), without recalculating layout or repainting, so they stay smooth even when the main thread is busy. Animating `width`, `height`, `top` or `margin` forces layout each frame. Lesson 11 measures why that matters.
 
 ## Run it
-Open `index.html`. Test: hover each button (a 1px lift and a colour change over 200ms), tab through the page with the keyboard (a 3px outline on focus, from `:focus-visible`), show two toasts, dismiss them, then repeat with reduced motion on.
+1. In VS Code Explorer right-click `index.html` > **Open with Live Server** (the browser opens an address such as `http://127.0.0.1:5500/index.html`; stop the server by clicking **Port: 5500** in the status bar).
+2. Hover each button (a 1px lift and a colour change over 200ms), tab through the page with the keyboard (a 3px outline on focus, from `:focus-visible`), show two toasts, dismiss them, then repeat with reduced motion on.
 
 ## How it works
 - **`@layer a, b, c;`** declares the order up front. A rule in `c` beats a rule in `a` whatever their specificity. Within one layer, normal specificity and source order apply. `!important` reverses the layer order (earlier layers win), which is why you should avoid it.

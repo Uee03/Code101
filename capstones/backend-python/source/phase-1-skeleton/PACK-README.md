@@ -17,7 +17,7 @@ Chapter 01 builds the whole project layout and the HTTP manners of the API: sett
   code/                  the finished project at the end of chapter 01 (copy it or follow the steps)
   exercise/starter/      problem.py with TODOs
   exercise/solution/     problem.py finished
-  verify.json            what scripts/verify_labs.py runs
+  verify.json            maintainer check list; you can ignore it
 ```
 
 ## Run it

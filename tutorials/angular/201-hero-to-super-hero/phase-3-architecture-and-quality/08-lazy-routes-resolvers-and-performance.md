@@ -8,14 +8,13 @@ title: "Lazy routes, resolvers and performance (OnPush, zoneless note)"
 time: 90 min
 prerequisites: [angular-201.3.07, angular-101.2.07]
 versions: { node: "26.13.1", angular: "22.3.0", typescript: "6.0.3", rxjs: "7.8.2", ng-openapi-gen: "1.1.0" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Node 26.13.1
 source: source/angular/201-hero-to-super-hero/phase-3-architecture-and-quality/08-lazy-routes-resolvers-and-performance/
 assets: []
 ---
 
 # 08. Lazy routes, resolvers and performance (OnPush, zoneless note)
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -62,16 +61,27 @@ sequenceDiagram
 ```
 
 ## Before you start
-- Lesson 07 done (the project with the form and `TaskService`). Time: about 90 minutes.
-- Source pack (optional): every file is shown in this lesson. The finished code, the exercise starter and the solution are in the
-  course repository https://github.com/Uee03/Code101 under `source/angular/201-hero-to-super-hero/phase-3-architecture-and-quality/08-lazy-routes-resolvers-and-performance/` (**Code, Download ZIP**, or `git clone https://github.com/Uee03/Code101.git`).
-- Not repeated here because it did not change: `server/mock-api.mjs` (lesson 04) and `contract/openapi.yaml` (lesson 05: the mini copy of the platform contract; the full contract is `capstones/platform/source/phase-1-contract/01-openapi-contract/code/openapi.yaml`). The source pack contains both. Other unchanged files are listed at the end.
-- Two terminals: `npm run mock` and `npm start`.
+- **Prerequisite:** lesson 07 done (the `task-board` project with the New task form and `TaskService`). Time: about 90 minutes.
+- **Tools and ports:** the same as in [lesson 07, Before you start](07-reactive-forms-and-validation.md#before-you-start): Node.js 26.13.1 (`node --version` prints `v26.13.1`), npm 11.x (`npm --version`), a browser. The mock API uses port 8000 and the dev server port 4200 (the port-conflict commands are in lesson 07). No Docker.
+- **Folder:** the project folder `code101/angular/task-board` (`$HOME\code101\angular\task-board` on Windows), the one with `package.json` and `server/`. A heading **File: `path`** means: create the file (or open it), replace its whole content with the block below, and save it. Stop `npm start` and `npm run mock` with Ctrl+C if they still run.
+- **If you do not have the lesson 07 project:** copy the finished one from the course repository (clone it as in lesson 07, Before you start, step 3). The target folder must not exist: rename an old one first (`Rename-Item task-board task-board-old` on Windows, `mv task-board task-board-old` elsewhere). Windows (PowerShell, in `$HOME\code101`): `Copy-Item -Recurse Code101\source\angular\201-hero-to-super-hero\phase-3-architecture-and-quality\07-reactive-forms-and-validation\code angular\task-board`. macOS and Linux (in `~/code101`): `cp -R Code101/source/angular/201-hero-to-super-hero/phase-3-architecture-and-quality/07-reactive-forms-and-validation/code angular/task-board`. Then in the project folder: `npm install --no-audit --no-fund` (ends with a line such as `added <number> packages`, typical).
+- **Source pack (optional):** every file is shown in this lesson. The finished code, the exercise starter and the solution are in https://github.com/Uee03/Code101 under `source/angular/201-hero-to-super-hero/phase-3-architecture-and-quality/08-lazy-routes-resolvers-and-performance/`.
+- Files this lesson does not change (`server/mock-api.mjs`, `contract/openapi.yaml`, and those listed at the end of the page) are already in your project.
 
 ## Steps
 
 ### Step 1. Grow the service
-**File: `src/app/core/task-service.ts`**
+First create the new folders. In the project folder, Windows (PowerShell):
+```powershell
+New-Item -ItemType Directory -Force src\app\tasks, src\app\features\tasks, src\app\features\summary, src\app\features\task-detail, src\app\features\notice | Out-Null
+```
+macOS and Linux:
+```bash
+mkdir -p src/app/tasks src/app/features/tasks src/app/features/summary src/app/features/task-detail src/app/features/notice
+```
+The command prints nothing. Do not start `npm start` before Step 5 is finished: the routes in Step 3 name files that you create in Steps 4 and 5.
+
+**File: `src/app/core/task-service.ts`** (replaces the file)
 ```ts
 import { Injectable, inject } from '@angular/core';
 import { Api } from '../api/api';
@@ -151,7 +161,7 @@ New compared with lesson 07: `list` (one page, optional cursor), `get` and `upda
 ### Step 2. Resolvers
 A **resolver** is a function the router runs **after the route matches and the guards passed, and before the page is created**. The router waits for it; its result becomes **route data**.
 
-**File: `src/app/tasks/task.resolvers.ts`**
+**File: `src/app/tasks/task.resolvers.ts`** (new)
 ```ts
 import { inject } from '@angular/core';
 import { RedirectCommand, ResolveFn, Router } from '@angular/router';
@@ -182,7 +192,7 @@ export const taskResolver: ResolveFn<TaskWithEtag> = async (route) => {
 - `taskResolver` may return a `RedirectCommand`, which cancels the navigation and starts another one. A 404 means the task does not exist (or you may not know it exists): `/not-found`. Anything else (for example "no answer") goes to `/unavailable`. `route.paramMap` gives the `:taskId` of the matched route.
 
 ### Step 3. Lazy routes
-**File: `src/app/app.routes.ts`**
+**File: `src/app/app.routes.ts`** (replaces the file)
 ```ts
 import { Routes } from '@angular/router';
 import { taskResolver, tasksResolver } from './tasks/task.resolvers';
@@ -233,10 +243,10 @@ export const routes: Routes = [
 - Route order matters: `tasks/new` is listed before `tasks/:taskId`, otherwise `new` would be read as a task id.
 - `title` sets the browser tab title on each navigation.
 
-**File: `src/app/app.config.ts`**
+**File: `src/app/app.config.ts`** (replaces the file)
 ```ts
 import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
-import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/http';
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { PreloadAllModules, provideRouter, withComponentInputBinding, withPreloading } from '@angular/router';
 
 import { ApiConfiguration } from './api/api-configuration';
@@ -249,7 +259,7 @@ import { timingInterceptor } from './http/timing.interceptor';
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
-    provideHttpClient(withFetch(), withInterceptors([timingInterceptor, problemInterceptor, retryAfterInterceptor])),
+    provideHttpClient(withInterceptors([timingInterceptor, problemInterceptor, retryAfterInterceptor])),
     provideRouter(routes, withComponentInputBinding(), withPreloading(PreloadAllModules)),
     { provide: ApiConfiguration, useValue: { rootUrl: environment.apiBaseUrl } }
   ]
@@ -535,7 +545,7 @@ export class Notice {
 }
 ```
 
-**File: `src/app/app.html`**
+**File: `src/app/app.html`** (replaces the file)
 ```html
 <header class="bar">
   <a routerLink="/" class="brand">Task board</a>
@@ -554,7 +564,10 @@ export class Notice {
 The new-task form and the explorer are unchanged; they are now loaded lazily by the routes. The shell lists the three pages.
 
 ## Run it
-Terminal 1: `npm run mock`. Terminal 2: `npm start`. Open http://localhost:4200/.
+1. **Terminal 1** (project folder): `npm run mock`. You see `Mock API on http://localhost:8000`.
+2. **Terminal 2** (project folder): `npm start`. After the build you see a line such as `Local: http://localhost:4200/` (typical). If the build prints an error, it names the file and line; fix the typo and save, the server rebuilds by itself.
+3. Open http://localhost:4200/ with DevTools (F12) open on the **Network** tab.
+4. When you are finished, stop both with Ctrl+C.
 
 **Predict:** you open two browser tabs on the same task, press **Mark as done** in the first, then in the second. What does the second tab show, and which header decided it?
 
@@ -564,15 +577,15 @@ Expected behaviour (derived by reading the code and the mock; not yet seen in a 
 3. The summary area: because the page is short, its placeholder is visible at once, so a separate JavaScript chunk is requested and then the list `done: 1`, `in_progress: 1`, `todo: 2`, `blocked: 1` appears (after "Load more", `todo` becomes 3).
 4. Click **Write the OpenAPI file**: the URL becomes `/tasks/<id>`, the title is "Task", the heading is the task title, **Version (ETag)** shows `"1"`, and the button is disabled because the task is already done.
 5. Open **Seed the database** and press **Mark as done**: a `PATCH` with `If-Match: "1"`; the status becomes `done` and the version `"2"`.
-6. Two tabs: open **Explain signals** in both. Press the button in tab 1 (200). In tab 2, which still holds `"1"`, press it: the mock answers 412 and the red box says "Precondition failed (412)" with "The task changed since you read it (current version 2).". The `If-Match` header decided it.
+6. Two tabs: open **Explain signals** in both (click its link in the list). Press **Mark as done** in tab 1 (200). In tab 2, which still holds `"1"`, press it: the mock answers 412 and the red box says "Precondition failed (412)" with "The task changed since you read it (current version 2).". The `If-Match` header decided it.
 7. Open `http://localhost:4200/tasks/does-not-exist`: the resolver gets a 404, redirects, and the page "Not found" with the link back is shown.
-8. Stop the mock and click a task link in the list: the resolver gets no answer (status 0) and the page "Something went wrong" appears. If you **reload** `/tasks` while the mock is stopped, the `tasksResolver` fails during the first navigation: you get a blank page and a console error. Handling that is rung 3 of the exercise.
+8. Stop the mock (Ctrl+C in terminal 1) and click a task link in the list: the resolver gets no answer (status 0) and the page "Something went wrong" appears. If you **reload** `/tasks` while the mock is stopped, the `tasksResolver` fails during the first navigation: you get a blank page and a console error. Handling that is rung 3 of the exercise. Start the mock again with `npm run mock`.
 
 ## Measure it
 Performance claims need measurements. Do these three, and write down **your** numbers:
-1. `npm run build`. The CLI prints a table **Initial chunk files** and a table **Lazy chunk files** with raw and estimated transfer sizes. The task detail, new-task form, explorer and the summary should appear as separate lazy chunks. The budgets in `angular.json` (500 kB warning for the initial bundle) fail or warn the build when the initial part grows.
-2. In Chrome or Edge DevTools, Network tab, throttle to "Fast 4G" or "Slow 4G", reload `/tasks` and compare the time until the list appears with and without `withPreloading(PreloadAllModules)`.
-3. With the Angular DevTools extension (Profiler), record a click on **Load more** and look at which components were checked. With `OnPush` and signals only the list and the summary should be.
+1. In the project folder (stop `npm start` first; the build writes to `dist/`) run `npm run build`. The CLI prints a table **Initial chunk files** and a table **Lazy chunk files** with raw and estimated transfer sizes. The task detail, new-task form, explorer and the summary should appear as separate lazy chunks. The budgets in `angular.json` (500 kB warning for the initial bundle) warn or fail the build when the initial part grows.
+2. In Chrome or Edge DevTools, **Network** tab, set the throttling list to "Fast 4G" or "Slow 4G" (with `npm start` running again), reload `/tasks` and note the time until the list appears. Then remove `withPreloading(PreloadAllModules)` from `app.config.ts`, save, reload and compare. Put it back afterwards.
+3. Install the Angular DevTools browser extension (https://angular.dev/tools/devtools), open it in DevTools, choose the **Profiler** tab, press record, click **Load more**, stop, and look at which components were checked. With `OnPush` and signals only the list and the summary should be.
 
 ## How it works
 1. **Route matching** picks the route; guards run; then **resolvers** run in parallel; only when all have finished does the router create the component and bind inputs.
@@ -591,10 +604,20 @@ Performance claims need measurements. Do these three, and write down **your** nu
 **Misconception:** "lazy loading makes everything faster." It makes the **first** load smaller and the first visit to a lazy page slightly slower (a download). Preloading and `@defer` placement decide whether users notice.
 
 ## Try it
-Starter file: `exercise/starter/src/app/core/project.resolver.ts`.
+Starter file: `exercise/starter/src/app/core/project.resolver.ts` in the repository. Create `src/app/core/project.resolver.ts` in your project with this content:
+```ts
+import { Project } from '../api/models';
+import { ResolveFn } from '@angular/router';
+
+// A resolver that makes the project (key and name) available to a page before it opens.
+export const projectResolver: ResolveFn<Project> = () => {
+  // TODO 1: inject TaskService (from './task-service') and return its firstProject() Promise.
+  throw new Error('TODO: write projectResolver');
+};
+```
 1. **Guided:** write `projectResolver` (the TODO): return `inject(TaskService).firstProject()`. Predict how many extra requests it causes when `tasksResolver` runs at the same time (hint: `firstProject()` caches its Promise).
-2. **Change:** register it: `resolve: { page: tasksResolver, project: projectResolver }` for the `tasks` route, add `readonly project = input<Project>();` to `Tasks`, and show `{{ project()?.key }}: {{ project()?.name }}` above the list. Why is `input<Project>()` (not `input.required`) a sensible choice here?
-3. **Stretch (optional):** make a **reload of `/tasks` with the mock stopped** show the "unavailable" page: add `withNavigationErrorHandler` to `provideRouter` and return a `RedirectCommand` to `/unavailable`.
+2. **Change:** register it: `resolve: { page: tasksResolver, project: projectResolver }` for the `tasks` route in `app.routes.ts` (add the import), add `readonly project = input<Project>();` to `Tasks` (import `Project` from `'../../api/models'`), and show `{{ project()?.key }}: {{ project()?.name }}` above the list in `tasks.html`. Check it: the page shows `PLAT: Platform`. Why is `input<Project>()` (not `input.required`) a sensible choice here?
+3. **Stretch (optional):** make a **reload of `/tasks` with the mock stopped** show the "unavailable" page: add `withNavigationErrorHandler` to `provideRouter` (https://angular.dev/api/router/withNavigationErrorHandler) and return a `RedirectCommand` to `/unavailable`.
 
 <details><summary>Solution for rung 1</summary>
 

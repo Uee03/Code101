@@ -1,16 +1,14 @@
 # Code101
 
 From zero to hero, to super hero, to legendary: tutorials for people from any field who want to become
-senior-level developers. Every lesson shows every step, and every level ships an unzippable **source pack**
-split into phases.
+senior-level developers. Every lesson shows every step, and every project ships one unzippable **source pack**
+(a zip split into phases).
 
 **Free choice:** learn any track in any order, then apply it in a capstone with any backend and any client (for
 example ASP.NET + Flutter or Go + React). Start at [docs/START-HERE.md](docs/START-HERE.md) or the
 [capstones](capstones/README.md).
 
-> **Status:** about 560 lessons and capstone chapters across 18 tracks and 15 capstones (plus 10 practice projects) are written.
-> **109 of them have been run and verified** (Level 101 of Python, C#, Web, Go, Rust, Docker and Databases, the platform plus four backend capstones, and three desktop-capstone chapters); everything else is a well-sourced draft that has not been run yet.
-> See [docs/VERIFIED.md](docs/VERIFIED.md) for the exact list, [CONTEXT.md](CONTEXT.md) for live status and [docs/PLAN.md](docs/PLAN.md) for the plan.
+> **Status:** 431 lessons and 74 capstone chapters across 15 tracks and 13 capstones (plus 10 practice projects). Which lessons have been run is recorded in [docs/VERIFY-STATUS.md](docs/VERIFY-STATUS.md); the rest are carefully sourced drafts that have not been run yet.
 
 ## The three levels
 
@@ -25,10 +23,10 @@ example ASP.NET + Flutter or Go + React). Start at [docs/START-HERE.md](docs/STA
 Browse them all in [tutorials/](tutorials/README.md).
 
 Python, C#, C, C++, Go, Rust, HTML + CSS + TypeScript, Angular, React, Flutter, Kotlin + Jetpack Compose,
-Databases (PostgreSQL), Supabase, Docker, Ollama, System Architecture, Design Patterns + SOLID and Authentik.
+Databases (PostgreSQL), Docker, Software Design (patterns, SOLID and architecture) and Authentik.
 **Capstones** combine them into full-stack and desktop projects and teach API craft, identity
-(Keycloak, Authentik) and security as chapters.
-Planned for later: 301 for C, Flutter and Kotlin.
+(Keycloak) and security as chapters. Kotlin has lessons (101 and 201) but no capstone: the mobile capstone is Flutter.
+Web 301 is one general level for Angular and React. Planned for later: 301 for C and Flutter.
 
 ## New here?
 
@@ -39,32 +37,20 @@ Planned for later: 301 for C, Flutter and Kotlin.
 
 ## Source packs
 
-Ready-made zips are in [`packs/`](packs), so you do not need to download the whole repository or run anything to get a lesson's code:
+Ready-made zips are in [`packs/`](packs), so you do not need to download the whole repository or run anything to get a lesson's code. There is **one zip per project**: unzip it once and open the phase folder.
 
 | Zip | Contains |
 |-----|----------|
-| `python-101-phase-1-foundations.zip` | one phase: every lesson's finished code, exercise starters and solutions |
-| `python-101-all.zip` | every phase of the level |
-| `backend-go-all.zip` | every phase of a capstone (capstone names have no level) |
-| `code101-art-assets.zip` | the CC0 icon library (549 icons) for UI lessons |
+| `packs/python.zip` (one per track: `python`, `design`, `web`, ...) | `python/<level>/<phase>/<lesson>/`: every phase of every level, with each lesson's finished code, exercise starters and solutions |
+| `packs/backend-go.zip` (one per capstone) | `backend-go/<phase>/<chapter>/`: every phase of the capstone (capstone names have no level) |
+| `packs/code101-art-assets.zip` | the CC0 icon library (549 icons) for UI lessons |
 
-The same files are in the repository under `source/` and `capstones/*/source/`. The zips are rebuilt by `python scripts/build_packs.py` (and by the `Build source packs` workflow on every push to `main`).
+The same folders are in the repository under `source/` and `capstones/*/source/`. There are 28 project zips (15 tracks, 13 capstones) plus the art zip, rebuilt by `python scripts/build_packs.py` (and by the `Build source packs` workflow on every push to `main`).
 To check that a lesson's code runs, see [CONTRIBUTING.md](CONTRIBUTING.md): `python scripts/verify_labs.py <filter>`.
-## Documents
 
-| File | Purpose |
-|------|---------|
-| [CONTEXT.md](CONTEXT.md) | Live state: what is done, what is next, decisions. Read first. |
-| [docs/PLAN.md](docs/PLAN.md) | Master plan, decisions, waves, capstones, token rules |
-| [docs/CURRICULUM.md](docs/CURRICULUM.md) | Topics per track and level, coverage matrix |
-| [docs/AGENTS-SKILLS-PLAN.md](docs/AGENTS-SKILLS-PLAN.md) | Existing vs missing agents/skills |
-| [docs/LINKS.md](docs/LINKS.md) | Ranked, pruned source links |
-| [docs/RECOMMENDATIONS.md](docs/RECOMMENDATIONS.md) | Ideas to make learning easier |
-| [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md) | What to install for each track, level (101, 201, 301) and capstone |
-| [docs/VERIFIED.md](docs/VERIFIED.md) | Which lessons were run and verified, and on what |
-| [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md), [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) | Report a problem, contribute, report a vulnerability |
-| [.github/](.github) | Tutorial agents, skills and prompts |
-| [assets/art/README.md](assets/art/README.md) | Icons and licenses |
+## For contributors
+
+[CONTRIBUTING.md](CONTRIBUTING.md) (report a problem, add a lesson), [SECURITY.md](SECURITY.md), [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md), [CONTEXT.md](CONTEXT.md) (live project state), [docs/PLAN.md](docs/PLAN.md), [docs/CURRICULUM.md](docs/CURRICULUM.md), [docs/LINKS.md](docs/LINKS.md), [.github/](.github) (tutorial agents, skills, prompts) and [assets/art/README.md](assets/art/README.md) (icons and licenses).
 
 ## Layout
 
@@ -74,7 +60,7 @@ tutorials/<track>/{_BRIEF,_STATE}-<level>.md, README.md   per-level plan and sta
 source/<track>/<level>/phase-<n>-<slug>/NN-slug/          code, exercises, verify.json
 capstones/                                                full-stack projects
 assets/art/                                               icons, loaders, brand marks
-packs/                                                    ready-made source-pack zips (built by scripts/build_packs.py)
+packs/                                                    ready-made source-pack zips, one per project (built by scripts/build_packs.py)
 docs/                                                     start here, setup, paths, cheat sheets, troubleshooting
 scripts/                                                  build_packs.py, verify_labs.py, check_links.py, check_md_links.py
 reviews/                                                  learner walk-through logs

@@ -8,14 +8,13 @@ title: "JSON DTOs, validation and problem+json errors"
 time: 50 min
 prerequisites: [go.201.2.05]
 versions: { go: "1.22.0 or newer" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Go 1.27.4 (run by the maintainer)
 source: source/go/201-hero-to-super-hero/phase-2-http-and-json/06-json-dtos-and-problems/
 assets: []
 ---
 
 # 06. JSON DTOs, validation and problem+json errors
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -51,22 +50,33 @@ flowchart TD
 ```
 
 ## Before you start
-- Lesson 05 finished. Go 1.22.0 or newer. See the [level 201 guide](../README.md#how-every-201-lesson-works).
-- `curl` (`curl.exe` in Windows PowerShell). `%header{location}` in the examples needs curl 7.84 or newer; if yours is older, omit that part.
-- Time: 50 minutes.
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
-  course repository https://github.com/Uee03/Code101 under `source/go/201-hero-to-super-hero/phase-2-http-and-json/06-json-dtos-and-problems/` (on that page choose **Code, Download ZIP**, or run
-  `git clone https://github.com/Uee03/Code101.git`).
-- No external packages.
+- Prerequisites: lesson 05 finished. Time: 50 minutes.
+- Tool: **Go 1.22.0 or newer** (installed in [Go 101 lesson 01, Step 2](../../101-zero-to-hero/phase-1-foundations/01-hello-go.md#step-2-install-go-for-your-os)); check with `go version` (a line such as `go version go1.27.4 windows/amd64`).
+- Tool: **curl 7.84 or newer** (check and install steps in [lesson 05, Before you start](05-net-http-server.md#before-you-start)); the `%header{location}` output variable used below needs 7.84. Check: `curl.exe --version` in Windows PowerShell, `curl --version` on macOS and Linux; the first line is `curl <version> ...`. If your version is older than 7.84, delete the `\nlocation %header{location}` part from the `-w` text in the first call.
+- Folder: `$HOME/code101/go201/lesson06`, created in Step 1. Port `127.0.0.1:8080` must be free (see lesson 05, "Common mistakes").
+- No external packages, no Docker. Source pack (optional): [level 201 guide, "Get the optional source"](../README.md#get-the-optional-source).
 
 ## Steps
 
 ### Step 1. Create the folder and the module
-As in [lesson 01, Step 1](../phase-1-core-skills/01-interfaces-and-embedding.md#step-1-create-the-folder-and-the-module), with folder `lesson06` and module `example.com/code101/go201/lesson06`. Expected output of `go mod init`:
+Same as [lesson 01, Step 1](../phase-1-core-skills/01-interfaces-and-embedding.md#step-1-create-the-folder-and-the-module); only the folder name (`lesson06`) and the module name change. Also create the `requests` folder, which holds three sample bodies (Step 7).
+
+PowerShell (Windows):
+```powershell
+New-Item -ItemType Directory -Force -Path "$HOME/code101/go201/lesson06/requests" | Out-Null
+Set-Location "$HOME/code101/go201/lesson06"
+go mod init example.com/code101/go201/lesson06
+```
+macOS and Linux:
+```bash
+mkdir -p "$HOME/code101/go201/lesson06/requests"
+cd "$HOME/code101/go201/lesson06"
+go mod init example.com/code101/go201/lesson06
+```
+Expected output of `go mod init`:
 ```text
 go: creating new go.mod: module example.com/code101/go201/lesson06
 ```
-Inside `lesson06` also create a folder `requests`; it holds three sample bodies (Step 7).
 
 ### Step 2. The domain type and the store
 Create `store.go`. `Book` is the *internal* type. It has an `InternalNote` that must never reach a client.
@@ -418,7 +428,7 @@ func main() {
 `createBook` has a fixed order: **decode, validate, act**. It answers `201 Created` with a `Location` header pointing at the new resource, and the body is the *response DTO*, not the stored `Book`. Note that the `Location` header is set before `writeJSON`, which calls `WriteHeader`.
 
 ### Step 7. The sample requests
-Create the folder `requests` and three files. Each is one line.
+Create the three files below in `lesson06/requests` (the folder exists since Step 1). Each is one line; save each file without an extra blank line (a final newline is fine).
 
 **File: `requests/valid.json`**
 ```json
@@ -612,7 +622,19 @@ go test ./...
 It should end with a line starting `ok`. The first test is **table-driven**: one slice of cases, one loop, each case a named subtest (`t.Run`). Adding a case is one line. Lesson 10 covers the style in depth.
 
 ## Try it
-Use the [exercise folders](../README.md#exercise-folders) steps; the folder is `try06`. This is a small library package, driven by tests that already exist.
+Work in a separate folder `try06` with its own module (conventions: [exercise folders](../README.md#exercise-folders)). This is a small library package (no `main`), driven by tests that already exist.
+
+PowerShell (Windows):
+```powershell
+New-Item -ItemType Directory -Force -Path "$HOME/code101/go201/try06" | Out-Null
+Set-Location "$HOME/code101/go201/try06"
+```
+macOS and Linux:
+```bash
+mkdir -p "$HOME/code101/go201/try06"
+cd "$HOME/code101/go201/try06"
+```
+Create the three starter files below in it (`go.mod` is complete: do not run `go mod init`), or copy `exercise/starter` from the source download to `try06`.
 
 1. **Guided.** Implement `Request.Validate` for a sign-up form: email required (after trimming) and containing `@`; age between 13 and 120. Return `nil` when everything is fine, otherwise one `FieldError` per broken rule, email first.
 2. **Change.** Implement `Decode`: strict JSON decoding of exactly one object, with the same guards as `decodeJSON` (no unknown fields, no trailing data, a size limit). Wrap any error with context using `%w`.

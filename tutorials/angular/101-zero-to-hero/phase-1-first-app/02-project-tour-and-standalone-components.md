@@ -8,14 +8,13 @@ title: "Project tour and standalone components"
 time: 60 min
 prerequisites: [angular-101.1.01]
 versions: { node: "26.13.1", angular: "22.3.0", typescript: "6.0.3" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Node 26.13.1
 source: source/angular/101-zero-to-hero/phase-1-first-app/02-project-tour-and-standalone-components/
 assets: []
 ---
 
 # 02. Project tour and standalone components
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -42,12 +41,11 @@ flowchart TB
 ```
 
 ## Before you start
-- Lesson 01 done: your `tasks-first` project runs with `npm start`. Time: about 60 minutes.
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
-  course repository https://github.com/Uee03/Code101 under `source/angular/101-zero-to-hero/phase-1-first-app/02-project-tour-and-standalone-components/` (on that page choose **Code, Download ZIP**, or run
-  `git clone https://github.com/Uee03/Code101.git`).
-- Open the terminal in the `tasks-first` folder and run `npm start`. Keep it running: each save rebuilds the page.
-- The files `package.json`, `angular.json`, `tsconfig.json`, `tsconfig.app.json`, `src/index.html`, `src/main.ts`, `src/app/app.config.ts` and `src/app/app.routes.ts` are the ones you created in lesson 01 and have not changed; the source pack contains them.
+- **Lesson 01 done.** You work in the `tasks-first` project from [lesson 01](01-install-node-and-first-app.md). Time: about 60 minutes.
+- **Tools:** Node and npm from lesson 01 (check: `node --version` prints `v26.13.1` and `npm --version` prints `11.20.0`; any Node 22.22.3+, 24.15+ or 26.x works). Nothing new to install.
+- **Dev server:** open a terminal in the `tasks-first` folder (VS Code: **Terminal, New Terminal**), run `npm start` and wait for `Local:   http://localhost:4200/`. Keep it running: each save rebuilds the page. Open a **second** terminal (the `+` button) for any other command. Stop the server with Ctrl+C.
+- **Source pack (optional):** only needed for the Try it starter files; see [Get the optional source](../../README.md#get-the-optional-source). This lesson's folder: `source/angular/101-zero-to-hero/phase-1-first-app/02-project-tour-and-standalone-components/`.
+- Files from lesson 01 that stay unchanged: `package.json`, `angular.json`, `tsconfig.json`, `tsconfig.app.json`, `src/index.html`, `src/main.ts`, `src/app/app.config.ts`, `src/app/app.routes.ts`.
 
 ## Steps
 
@@ -74,7 +72,7 @@ Open the project in VS Code and look at the folder tree. Here is what you will m
 **File names.** Angular's style guide names files after what they contain, without a type suffix: `app.ts` holds the class `App`, `greeting.ts` holds `Greeting`. Older guides wrote `app.component.ts`; you may meet that in books and videos. Source: https://angular.dev/style-guide
 
 ### Step 2. Write the Greeting component class
-A **standalone component** declares everything it needs by itself; there is no separate module file to keep in sync. Make the folder `src/app/greeting` and create `greeting.ts` in it. (The CLI command `npm run ng -- generate component greeting` would create a folder with the same three files; writing them by hand once shows what it does.)
+A **standalone component** declares everything it needs by itself; there is no separate module file to keep in sync. Make the folder `src/app/greeting` (VS Code Explorer: right-click `app`, **New Folder**, type `greeting`, Enter) and create `greeting.ts` in it (right-click `greeting`, **New File**, type `greeting.ts`, Enter, paste, save). (The CLI command `npm run ng -- generate component greeting`, run in the second terminal, would create a folder with the same three files; writing them by hand once shows what it does.)
 
 **File: `src/app/greeting/greeting.ts`**
 ```ts
@@ -98,6 +96,8 @@ Line by line:
 - `export class Greeting` is the component's logic. `protected readonly message` is a value the template may read. `readonly` means it cannot be reassigned; `protected` means "usable in the template and in this class, but not from outside". Angular's style guide prefers `protected` for template-only members.
 
 ### Step 3. Write its template and style
+Create the two files `greeting.html` and `greeting.css` in the folder `src/app/greeting` the same way.
+
 **File: `src/app/greeting/greeting.html`**
 ```html
 <p class="greeting">{{ message }}</p>
@@ -115,6 +115,8 @@ Line by line:
 By default Angular **scopes** a component's CSS: it adds a hidden attribute to the component's elements and to your selectors, so `.greeting` here cannot style anything outside this component. That is why you can reuse short class names in every component.
 
 ### Step 4. Use the component in App
+Both files already exist from lesson 01; replace their whole content with the text below.
+
 **File: `src/app/app.ts`**
 ```ts
 import { Component } from '@angular/core';
@@ -147,7 +149,7 @@ The new parts are the `import { Greeting } ... ;` line (normal TypeScript import
 Unchanged files this lesson (shown at the end of the page for completeness): `app.css`, `app.config.ts`, `app.routes.ts` and the configuration from lesson 01.
 
 ## Run it
-With `npm start` running, save all files and look at http://localhost:4200/.
+**Where: the `tasks-first` folder, terminal 1** (`npm start` must be running; if you stopped it, run `npm start` again and wait for `Local:   http://localhost:4200/`). Save all files (Ctrl+S, Cmd+S) and look at http://localhost:4200/ (it reloads by itself).
 
 **Predict before you look:** the heading, then what? Where will the blue-edged box appear?
 
@@ -161,7 +163,7 @@ Expected result: the heading "Tasks First", a light blue box with a blue left ed
 **Misconception:** "importing the class is enough." The TypeScript `import` and the decorator's `imports` do different jobs: the first is for the compiler, the second tells Angular which tags and directives this template may use.
 
 ## Try it
-Starter files are in `exercise/starter/src/app/site-footer/`.
+Starter files are in `exercise/starter/src/app/site-footer/`; apply them with the [starter recipe](../../README.md#apply-an-exercise-starter) (the source folder is named in Before you start).
 1. **Guided:** finish the `SiteFooter` component (three TODOs in the starter files), then add it to `App`: `import` the class, add it to `imports`, and put `<app-site-footer />` at the end of `app.html`.
 2. **Change:** give `Greeting` a different message, then use `<app-greeting />` twice in `app.html`. Predict how many boxes you will see.
 3. **Stretch (optional):** make a third component of your own (for example `app-tip` that shows a tip of the day). Decide what belongs in `App` and what belongs in the new component.

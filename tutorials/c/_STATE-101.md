@@ -27,7 +27,7 @@ carries the draft notice and `verified: not yet run`.
 - Capture the real output of every Common mistakes row marked "typical message"; replace with exact text, then remove the draft notice and set `verified:`.
 - Run the Makefile (09, 12) and CMake (12) steps on Windows (MSYS2 and MSVC), macOS and Linux; confirm the MSYS2 package names and PATH steps against current docs.
 - Confirm that `app` / `app.exe` behaviour with `mingw32-make` (always relinks) is as described in lesson 09.
-- Build packs: `python scripts\build_packs.py c-101` (not run).
+- Build packs: `python scripts\build_packs.py c` (not run; one project zip, `packs/c.zip`).
 
 ## Decisions
 - 12 lessons (not 14): install and hello world share lesson 01; Makefile is taught inside lesson 09, CMake inside the project lesson 12.

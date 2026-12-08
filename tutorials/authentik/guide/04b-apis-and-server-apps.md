@@ -20,7 +20,7 @@ What every API needs (same three values in every language):
 | Audience | `myapp-web` (and `myapp-worker` for the service client) | The **client ID(s)**, not an API name ([04 section 7](04-connect-your-project.md)). One issuer per provider: if you accept the service client too, its issuer is `.../application/o/myapp-worker/`. |
 | JWKS address | `https://sso.example.com/application/o/myapp/jwks/` | Public keys. If your API runs in a container, this must be an address that **container** can reach (inside a container `localhost` is the container itself), while the **issuer string stays the public one**. |
 | Role claim | `roles` (array) | From the scope mapping in [03](03-blueprints.md); the client must request the `roles` scope. |
-| Scope claim | `scope` (space-separated string) | `tasks:read`, `myapp:jobs` and so on. |
+| Scope claim | `scope` (space-separated string) | `tasks:read`, `myapp:jobs` (the scope names you defined). |
 
 The repository's Tasks and Teams backends use these names for the same three values: Python and Rust `TOKEN_ISSUER`, `TOKEN_AUDIENCE`, `JWKS_URL`; Go `KEYCLOAK_ISSUER`, `KEYCLOAK_AUDIENCE`, `KEYCLOAK_JWKS_URL`; ASP.NET `Auth__Issuer`, `Auth__MetadataAddress`, `Auth__Audience`, `Auth__RequireHttpsMetadata` (lesson 01, step 15).
 
@@ -503,7 +503,7 @@ app.listen(3000);
 | `expectedState` | Rejects a callback that does not belong to this sign-in (CSRF). |
 | `tokens.claims()` | The validated ID token claims; `roles` is there only if the client requested `roles` and "Include claims in id_token" is on. |
 | `trust proxy` and `secure` cookies | Behind HTTPS termination Express must trust the proxy to see HTTPS and set the secure cookie. |
-| `buildEndSessionUrl` | RP-initiated logout with `id_token_hint` and a **Logout** redirect URI registered on the provider. |
+| `buildEndSessionUrl` | RP-initiated logout with `id_token_hint` and a **Post Logout** redirect URI registered on the provider. |
 
 Keep the access token on the server and call APIs from the server; the browser gets only the session cookie. The default `express-session` store is in memory and is not meant for production; use a real session store. Refresh with `client.refreshTokenGrant(config, refreshToken)` when you hold a refresh token (the library lists the refresh token grant as a feature).
 

@@ -22,27 +22,29 @@ A restaurant opens with an empty dining room, a door and a menu on the wall befo
 A small Axum program, `tasks-api`, that listens on port 8000 and answers `GET /health`, a stub `GET /v1/me` and `POST /v1/teams` (which only validates the body). Every error, even a wrong URL or a wrong method, comes back as `application/problem+json` with a `traceId`. You also meet the platform stack (Postgres and Keycloak), the conformance script (it passes **6 of 18** checks today) and a small helper, `scripts/api.py`, that you will use in every chapter.
 
 ## Before you start
-- Rust 1.100 or newer: `rustc --version` should print `rustc 1.100.0` or higher. Install from https://rustup.rs if needed, then **close the terminal and open a new one**.
-- Docker running in Linux-container mode, and Python 3.10 or newer.
-- Host ports 5432 (Postgres), 8180 (Keycloak) and 8000 (this API) are free.
-- The platform capstone folder `capstones/platform` (or its zip `platform-phase-4-conformance.zip`): you copy five files from it.
-- Source pack: unzip `backend-rust-phase-1-skeleton.zip` (Windows: right-click, Extract All; macOS: double-click; Linux: `unzip`) and open folder `01-skeleton/code`. You can follow the steps and type the files yourself, or compare with the pack.
+- Everything this capstone needs on your computer (Rust 1.100.0, Docker with Compose, Python 3.10 or newer, and on Windows the C++ Build Tools), with install commands for Windows, macOS and Linux, is in the [README, "What to install"](../../README.md#what-to-install). Install those first, then **close the terminal and open a new one**.
+- Docker is running in Linux-container mode: `docker info` prints a `Server:` section.
+- Host ports 5432 (Postgres), 8180 (Keycloak) and 8000 (this API) are free (README, "Configure", has the commands that find out who uses a port).
+- The platform capstone code: you copy five files from it in step 1. Either the repository folder `capstones/platform/source/phase-4-conformance/04-conformance-script/code`, or, after unzipping `packs/platform.zip`, the folder `platform/phase-4-conformance/04-conformance-script/code`. Below this folder is called `PLATFORM`.
+- Source pack (optional, to compare with your own files): unzip `packs/backend-rust.zip` (Windows PowerShell: `Expand-Archive -Path packs\backend-rust.zip -DestinationPath $HOME\code101-packs`; macOS and Linux: `unzip packs/backend-rust.zip -d ~/code101-packs`) and open folder `backend-rust/phase-1-skeleton/01-skeleton/code`. You can follow the steps and type the files yourself, or copy from the pack.
 
 Check your tools:
 
-**Terminal (any folder)**
+**Terminal (any folder; macOS and Linux: use `python3` for Python)**
 ```text
 rustc --version
 cargo --version
 docker --version
+python --version
 ```
 Expected result:
 ```text
 rustc 1.100.0 (0ef1bc386 2026-11-09)
 cargo 1.100.0 (3acc79c0c 2026-11-05)
 Docker version 29.9.3, build 5457199
+Python 3.15.2
 ```
-Your build numbers may differ; the first two versions must be 1.100.0 or newer.
+Your build numbers and the Python version may differ; Rust must be 1.100.0 or newer, Python 3.10 or newer.
 
 ## Steps
 ### Step 1. Create the project folder and the platform files
@@ -55,24 +57,27 @@ cd tasks-api
 ```
 `cargo new --lib` makes `Cargo.toml` and `src/lib.rs`. The text before `>` or `$` in your prompt tells you the current folder; if you get lost, `cd` back into `tasks-api`. We will replace both files and add `src/main.rs` ourselves.
 
-The backend does not own the database or the identity setup. It uses the **platform** files, byte for byte. Copy these into `tasks-api` (replace `PLATFORM` with the path to `capstones/platform/source/phase-4-conformance/04-conformance-script/code`):
+The backend does not own the database or the identity setup. It uses the **platform** files, byte for byte. Copy these into `tasks-api`. First store the full path of the folder `PLATFORM` (see "Before you start") in a variable; replace the example path with yours (inside the unzipped pack it ends in `platform\phase-4-conformance\04-conformance-script\code`):
 
 **Terminal, Windows PowerShell (folder: `tasks-api`)**
 ```text
+$PLATFORM = "C:\code101\capstones\platform\source\phase-4-conformance\04-conformance-script\code"
 New-Item -ItemType Directory db, keycloak, scripts | Out-Null
-Copy-Item PLATFORM\db\schema.sql, PLATFORM\db\seed.sql db\
-Copy-Item PLATFORM\keycloak\realm-tasksteams.json keycloak\
-Copy-Item PLATFORM\scripts\conformance.py scripts\
-Copy-Item PLATFORM\docker-compose.yml .
+Copy-Item $PLATFORM\db\schema.sql, $PLATFORM\db\seed.sql db\
+Copy-Item $PLATFORM\keycloak\realm-tasksteams.json keycloak\
+Copy-Item $PLATFORM\scripts\conformance.py scripts\
+Copy-Item $PLATFORM\docker-compose.yml .
 ```
 **Terminal, macOS or Linux (folder: `tasks-api`)**
 ```text
+PLATFORM=~/code101/capstones/platform/source/phase-4-conformance/04-conformance-script/code
 mkdir db keycloak scripts
-cp PLATFORM/db/schema.sql PLATFORM/db/seed.sql db/
-cp PLATFORM/keycloak/realm-tasksteams.json keycloak/
-cp PLATFORM/scripts/conformance.py scripts/
-cp PLATFORM/docker-compose.yml .
+cp $PLATFORM/db/schema.sql $PLATFORM/db/seed.sql db/
+cp $PLATFORM/keycloak/realm-tasksteams.json keycloak/
+cp $PLATFORM/scripts/conformance.py scripts/
+cp $PLATFORM/docker-compose.yml .
 ```
+If a command says that a path does not exist, the value of `PLATFORM` is wrong: check it with `Test-Path $PLATFORM` (PowerShell, prints `True`) or `ls $PLATFORM` (macOS and Linux, lists `db`, `keycloak`, `scripts`, `docker-compose.yml` and more).
 Never edit these five files here: `db/schema.sql`, `db/seed.sql`, `keycloak/realm-tasksteams.json`, `scripts/conformance.py` and `docker-compose.yml` belong to the platform capstone (chapters 02, 03 and 04 there show them in full). Of these, only the Compose file is short enough to repeat. It is the infrastructure you will run next to your code:
 
 **File: `docker-compose.yml`** (copied from the platform capstone)
@@ -158,7 +163,7 @@ Copy-Item .env.example .env
 cp .env.example .env
 ```
 
-**File: `.gitignore`**
+**File: `.gitignore`** (`cargo new` already created a file with this name; replace its content with these two lines)
 ```text
 target/
 .env
@@ -793,7 +798,7 @@ async fn shutdown_signal() {
 In order: `dotenvy::dotenv().ok()` loads `.env` (and ignores a missing file); the logger is set to print one JSON object per line, filtered by `RUST_LOG` (default `info`); `Config::from_env()?` reads the settings (`?` returns the error from `main`, which prints it and exits with code 1); `TcpListener::bind` opens the port; `axum::serve` runs the router until `shutdown_signal` finishes. That function waits for Ctrl+C or, on Linux and macOS, SIGTERM, the signal `docker stop` sends; the `#[cfg(unix)]` lines exist only when compiling for those systems. After the signal, Axum finishes the requests that are running and then returns: a *graceful shutdown*.
 
 ### Step 12. The helper script: `scripts/api.py`
-Typing JSON into `curl` differs between Windows PowerShell, cmd and bash (quotes are treated differently). This 80-line Python script does the same everywhere, prints the status line, the response headers and the formatted body, and can ask Keycloak for a token (`--as alice`). You use it from chapter 02 on; today it needs no token.
+Typing JSON into `curl` differs between Windows PowerShell, cmd and bash (quotes are treated differently). This Python script does the same everywhere, prints the status line, the response headers and the formatted body, and can ask Keycloak for a token (`--as alice`). You use it from chapter 02 on; today it needs no token. Rule for every command in this capstone: write the options (`--as`, `--if-match`, `--if-none-match`, `-H`, `--raw`) **before** the method (`GET`, `POST`, ...), then the path, then the `name=value` words. Some Python versions stop with `unrecognized arguments` when a `name=value` word comes after an option that follows the path.
 
 **File: `scripts/api.py`**
 ```python
@@ -1127,7 +1132,7 @@ Follow one request, `POST /v1/teams` with `{"name": ""}`:
 New terms: **crate** (a Rust package), **library crate** and **binary crate**, **enum** (a type with a fixed set of cases), **trait** (a promise of behaviour), **extractor** (turns a request into a typed argument), **middleware** and **layer** (code that wraps every request), **DTO** (the shape of a request or response body), **problem details** (RFC 9457, the standard JSON for errors), **JSON Pointer** (`/name`, a path inside a JSON body), **span** (a labelled scope of a log).
 
 ## Try it
-Starter: `exercise/starter` (a tiny Cargo project, no dependencies). The function `problem_slug` must return the last part of the problem `type` URL for an HTTP status: 400 `bad-request`, 401 `unauthorized`, 403 `forbidden`, 404 `not-found`, 409 `conflict`, 412 `precondition-failed`, 422 `validation-error`, 428 `precondition-required`, 429 `rate-limited` and `internal-error` for everything else. Copy the folder `exercise/starter` next to your project, open it and run `cargo run`; until you replace the `todo!()` it stops with `not yet implemented`.
+Starter: `exercise/starter` (a tiny Cargo project, no dependencies). The function `problem_slug` must return the last part of the problem `type` URL for an HTTP status: 400 `bad-request`, 401 `unauthorized`, 403 `forbidden`, 404 `not-found`, 409 `conflict`, 412 `precondition-failed`, 422 `validation-error`, 428 `precondition-required`, 429 `rate-limited` and `internal-error` for everything else. Copy the folder `exercise/starter` next to your project (it is in the pack at `backend-rust/phase-1-skeleton/01-skeleton/exercise/starter`; or create it yourself with `cargo new problem-types` in your work folder and replace `src/main.rs` and `Cargo.toml` with the two files below), open it in a terminal and run `cargo run`; until you replace the `todo!()` it stops with `not yet implemented`.
 
 **File: `exercise/starter/src/main.rs`**
 ```rust
@@ -1213,9 +1218,13 @@ A `match` must cover every value; the last arm `_` is the catch-all. Expected ou
 |---|---|---|
 | ``error[E0277]: the trait bound `fn() -> impl std::future::Future<Output = Json<Health>> {get_health}: Handler<_, _>` is not satisfied`` ... `note: Consider using `#[axum::debug_handler]` to improve the error message` | `Health` lacks `#[derive(Serialize)]`, so `Json<Health>` is not a response and the function is not a handler | Add `Serialize` to the derive list. The message points at the route, not at the struct: add `#[axum::debug_handler]` above the handler (needs the axum feature `macros`) for a message that names the real cause |
 | ``error[E0432]: unresolved import `crate::validation` `` ... ``could not find `validation` in the crate root`` | `pub mod validation;` is missing in `src/lib.rs` | Declare every module in `lib.rs` (or `main.rs`); a file that is not declared is not compiled |
-| `Error: Os { code: 10048, kind: AddrInUse, message: "Only one usage of each socket address (protocol/network address/port) is normally permitted." }` (Windows; Linux and macOS say `Address already in use`) | Another program, often an older copy of this API, already listens on port 8000 | Stop it (Ctrl+C in its terminal) or set another port: `BIND_ADDR=127.0.0.1:8001` in `.env` |
+| `Error: Os { code: 10048, kind: AddrInUse, message: "Only one usage of each socket address (protocol/network address/port) is normally permitted." }` (Windows; Linux and macOS say `Address already in use`) | Another program, often an older copy of this API, already listens on port 8000 | Stop it (Ctrl+C in its terminal); to find an unknown program use the commands of README, "Configure" |
 | `FAIL  token for alice` or `HTTP error ... Connection refused` from `scripts/api.py` / the conformance script | Keycloak is not running | `docker compose -p backend up -d --wait` in the project folder, then retry |
 | Edits to `.env.example` have no effect | Only `.env` is read | Copy it again, or edit `.env` |
+| `failed to connect to the docker API at npipe:////./pipe/dockerDesktopLinuxEngine` (Windows, typical message) or `Cannot connect to the Docker daemon` (Linux) when you run `docker compose up` | Docker is not running | Start Docker Desktop (Linux: `sudo systemctl start docker`), wait until `docker info` prints a `Server:` section, run the command again |
+| ``Bind for 127.0.0.1:5432 failed: port is already allocated`` (or `8180`) | Another Postgres or Keycloak, or a lab of another track, uses that port | Find it (README, "Configure": `netstat -ano \| findstr :5432` on Windows, `lsof -i :5432` on macOS and Linux), stop it, run `up` again |
+| `dependency failed to start: container backend-keycloak-1 is unhealthy` (with `-p backend`) | Keycloak takes longer than its health check allows on a slow or busy machine | `docker compose -p backend logs keycloak`; close other programs; run the same `up -d --wait` again |
+| `Copy-Item : Cannot find path '...\db\schema.sql'` (or `cp: cannot stat`) in step 1 | `PLATFORM` does not point at the platform code folder | Fix the variable (`Test-Path $PLATFORM` must print `True`) and repeat the copy commands |
 
 The first two rows are the real compiler output (shortened); to see them yourself remove `Serialize` from `Health` in `src/models.rs`, or delete `pub mod validation;` from `src/lib.rs`, and run `cargo build`. Put the line back afterwards.
 

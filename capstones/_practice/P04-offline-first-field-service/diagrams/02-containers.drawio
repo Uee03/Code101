@@ -1,0 +1,67 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="p04-containers" name="02 Containers">
+    <mxGraphModel dx="1000" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1200" pageHeight="640" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="app" value="Field Service App&lt;br&gt;(Flutter, Android)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="160" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="browser" value="Chrome Custom Tab&lt;br&gt;(system browser)" style="rounded=1;dashed=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="240" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="proxy" value="Chaos proxy :8141&lt;br&gt;(testing only)" style="rounded=1;dashed=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="40" y="420" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="api" value="FieldService.Api&lt;br&gt;(ASP.NET Core, :8140)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="460" y="40" width="180" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="kc" value="Keycloak 26.8.2&lt;br&gt;(:8080, host 8180)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="460" y="240" width="180" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="scripts" value="Dispatcher scripts&lt;br&gt;(Python)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="460" y="420" width="180" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="db" value="PostgreSQL 17&lt;br&gt;(:5432, host 55435)" style="shape=cylinder3;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="900" y="20" width="140" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="photos" value="photo_data volume&lt;br&gt;(/data/photos)" style="shape=cylinder3;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="900" y="150" width="140" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="legend" value="Legend: blue = you write it; grey = third-party service; green = data store; yellow = helper; dashed = outside the system or test-only. Ports: API 8140, Keycloak 8180, Postgres 55435" style="text;whiteSpace=wrap;html=1;align=left;" vertex="1" parent="1">
+          <mxGeometry x="720" y="440" width="440" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="e1" value="HTTP, bearer token" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="app" target="api" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" value="opens login" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="app" target="browser" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" value="OIDC + PKCE" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="browser" target="kc" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e4" value="test traffic" style="edgeStyle=orthogonalEdgeStyle;rounded=1;dashed=1;html=1;" edge="1" source="app" target="proxy" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e5" value="forwards" style="edgeStyle=orthogonalEdgeStyle;rounded=1;dashed=1;html=1;" edge="1" source="proxy" target="api" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e6" value="JWKS" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="api" target="kc" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e7" value="SQL" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="api" target="db" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e8" value="file I/O" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="api" target="photos" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e9" value="HTTP + token" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="scripts" target="api" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e10" value="password grant" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="scripts" target="kc" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

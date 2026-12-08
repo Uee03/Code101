@@ -1,6 +1,6 @@
 # Learning path: Data and DevOps (Databases and Docker)
 
-Goal: design and run a PostgreSQL database, and package and ship software in containers. Databases and Docker go together: the Databases lessons run Postgres in Docker, so this path starts with Docker 101 and then alternates between the two tracks. Tick each box as you finish. Ollama (local AI) is an optional extra at the end.
+Goal: design and run a PostgreSQL database, and package and ship software in containers. Databases and Docker go together: the Databases lessons run Postgres in Docker, so this path starts with Docker 101 and then alternates between the two tracks. Tick each box as you finish.
 
 Time (first-timer estimate, summed from the front-matter times of the lessons): 60 lessons, about 59 hours. Databases take about 33 hours (101: 6 h 10 min, 201: 10 h 15 min, 301: 16 h 30 min) and Docker about 26 hours (101: 5 h 45 min, 201: 5 h 50 min, 301: 14 h 5 min). You can stop after any step: each level is complete on its own.
 
@@ -92,42 +92,9 @@ The platform capstone puts a real schema, stored functions and a Keycloak contai
 
 ## Step 8 (optional): Supabase, Postgres as a backend
 
-Supabase builds an API, sign-in, storage and realtime on top of PostgreSQL. Do Databases 101 and 201 first (they are recommended, not required). It runs locally in Docker through the Supabase CLI; see [SETUP](../SETUP.md).
-
-- [ ] [01 What is Supabase, and your first project](../../tutorials/supabase/101-zero-to-hero/phase-1-first-project/01-what-is-supabase-and-your-first-project.md)
-- [ ] [02 Tables and the SQL editor](../../tutorials/supabase/101-zero-to-hero/phase-1-first-project/02-tables-and-the-sql-editor.md)
-- [ ] [03 Querying with the Data API](../../tutorials/supabase/101-zero-to-hero/phase-1-first-project/03-querying-with-the-data-api.md)
-- [ ] [04 Auth: sign up and sign in](../../tutorials/supabase/101-zero-to-hero/phase-2-auth-and-security/04-auth-sign-up-and-sign-in.md)
-- [ ] [05 Row Level Security basics](../../tutorials/supabase/101-zero-to-hero/phase-2-auth-and-security/05-row-level-security-basics.md)
-- [ ] [06 Storage buckets and policies](../../tutorials/supabase/101-zero-to-hero/phase-2-auth-and-security/06-storage-buckets-and-policies.md)
-- [ ] [07 Realtime basics](../../tutorials/supabase/101-zero-to-hero/phase-3-realtime-and-app/07-realtime-basics.md)
-- [ ] [08 Project: a task app](../../tutorials/supabase/101-zero-to-hero/phase-3-realtime-and-app/08-project-a-task-app.md)
-
-- [ ] [01 Local development with the CLI](../../tutorials/supabase/201-hero-to-super-hero/phase-1-local-development-and-migrations/01-local-development-with-the-cli.md)
-- [ ] [02 Migrations and environments](../../tutorials/supabase/201-hero-to-super-hero/phase-1-local-development-and-migrations/02-migrations-and-environments.md)
-- [ ] [03 Database functions, triggers and RPC](../../tutorials/supabase/201-hero-to-super-hero/phase-1-local-development-and-migrations/03-database-functions-triggers-and-rpc.md)
-- [ ] [04 RLS design patterns and performance](../../tutorials/supabase/201-hero-to-super-hero/phase-2-rls-and-auth/04-rls-design-patterns-and-performance.md)
-- [ ] [05 Testing RLS with pgTAP](../../tutorials/supabase/201-hero-to-super-hero/phase-2-rls-and-auth/05-testing-rls-with-pgtap.md)
-- [ ] [06 Auth deep dive: JWT claims and hooks](../../tutorials/supabase/201-hero-to-super-hero/phase-2-rls-and-auth/06-auth-deep-dive-jwt-claims-and-hooks.md)
-- [ ] [07 Edge Functions](../../tutorials/supabase/201-hero-to-super-hero/phase-3-functions-realtime-and-ship/07-edge-functions.md)
-- [ ] [08 Realtime: Presence and Broadcast](../../tutorials/supabase/201-hero-to-super-hero/phase-3-functions-realtime-and-ship/08-realtime-presence-and-broadcast.md)
-- [ ] [09 Security and performance checklist](../../tutorials/supabase/201-hero-to-super-hero/phase-3-functions-realtime-and-ship/09-security-and-performance-checklist.md)
-- [ ] [10 Project: multi-tenant task board](../../tutorials/supabase/201-hero-to-super-hero/phase-3-functions-realtime-and-ship/10-project-multi-tenant-task-board.md)
+Supabase builds an API, sign-in, storage and realtime on top of PostgreSQL. There is no Code101 tutorial for it; the [official Supabase docs](https://supabase.com/docs/guides/getting-started) cover the basics. Do Databases 101 and 201 first (recommended, not required). It runs locally in Docker through the Supabase CLI; see [SETUP](../SETUP.md).
 
 Then try the [Supabase capstone](../../capstones/backend-supabase/README.md).
-
-## Step 9 (optional): Ollama, a local AI model
-
-Ollama runs natively, not in Docker. The Docker and Databases tracks do not need it, but Databases 301 lesson 09 (pgvector) and Ollama 201 lesson 08 meet in vector search. Ollama 101 takes about 7 h 40 min to 9 h 20 min. For the whole Ollama track, see the [AI path](ai.md).
-
-- [ ] [01 What a local LLM is](../../tutorials/ollama/101-zero-to-hero/phase-1-first-steps/01-what-a-local-llm-is.md)
-- [ ] [02 Install and check Ollama on your OS](../../tutorials/ollama/101-zero-to-hero/phase-1-first-steps/02-install-and-check.md)
-- [ ] [03 Pull and chat with a model in the terminal](../../tutorials/ollama/101-zero-to-hero/phase-1-first-steps/03-pull-and-chat.md)
-- [ ] [04 Talking to the REST API with curl and PowerShell](../../tutorials/ollama/101-zero-to-hero/phase-1-first-steps/04-rest-api.md)
-- [ ] [05 Python: a chat client with the standard library](../../tutorials/ollama/101-zero-to-hero/phase-2-building-with-ollama/05-python-chat-client.md)
-- [ ] [06 Prompting basics: roles, examples and structured JSON](../../tutorials/ollama/101-zero-to-hero/phase-2-building-with-ollama/06-prompting-basics.md)
-- [ ] [07 Embeddings and a tiny semantic search](../../tutorials/ollama/101-zero-to-hero/phase-2-building-with-ollama/07-embeddings-search.md)
-- [ ] [08 Project: a command-line assistant with conversation memory](../../tutorials/ollama/101-zero-to-hero/phase-2-building-with-ollama/08-conversation-assistant.md)
 
 ## Where to go next
 

@@ -1,0 +1,67 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="data-model" name="C data model">
+    <mxGraphModel dx="1000" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1100" pageHeight="700" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="team" value="ts_team" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="200" height="130" as="geometry"/>
+        </mxCell>
+        <mxCell id="team_f" value="id[40]&#xa;name[96]&#xa;description[512]&#xa;int member_count&#xa;long version" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;" vertex="1" parent="team">
+          <mxGeometry y="26" width="200" height="94" as="geometry"/>
+        </mxCell>
+        <mxCell id="project" value="ts_project" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;" vertex="1" parent="1">
+          <mxGeometry x="340" y="40" width="200" height="130" as="geometry"/>
+        </mxCell>
+        <mxCell id="project_f" value="id[40]&#xa;key[16]&#xa;name[128]&#xa;bool archived&#xa;long version" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;" vertex="1" parent="project">
+          <mxGeometry y="26" width="200" height="94" as="geometry"/>
+        </mxCell>
+        <mxCell id="task" value="ts_task" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;" vertex="1" parent="1">
+          <mxGeometry x="640" y="40" width="240" height="200" as="geometry"/>
+        </mxCell>
+        <mxCell id="task_f" value="id[40]&#xa;project_id[40]&#xa;title[808]&#xa;char *description (owned)&#xa;status[16]&#xa;priority[16]&#xa;assignee_id[40]&#xa;due_date[16]&#xa;completed_at[40]&#xa;long version" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;spacingLeft=4;spacingRight=4;" vertex="1" parent="task">
+          <mxGeometry y="26" width="240" height="164" as="geometry"/>
+        </mxCell>
+        <mxCell id="page" value="ts_page" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;" vertex="1" parent="1">
+          <mxGeometry x="640" y="320" width="240" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="page_f" value="ts_vec items (of ts_task)&#xa;next_cursor[256], empty = last page" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;spacingLeft=4;spacingRight=4;" vertex="1" parent="page">
+          <mxGeometry y="26" width="240" height="44" as="geometry"/>
+        </mxCell>
+        <mxCell id="draft" value="ts_task_draft" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;" vertex="1" parent="1">
+          <mxGeometry x="340" y="320" width="240" height="120" as="geometry"/>
+        </mxCell>
+        <mxCell id="draft_f" value="title[808]&#xa;description[4096]&#xa;status[16]&#xa;priority[16]&#xa;due_date[16], empty = none" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;spacingLeft=4;spacingRight=4;" vertex="1" parent="draft">
+          <mxGeometry y="26" width="240" height="84" as="geometry"/>
+        </mxCell>
+        <mxCell id="problem" value="ts_problem" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="320" width="240" height="150" as="geometry"/>
+        </mxCell>
+        <mxCell id="problem_f" value="long status (0 = no answer)&#xa;type[128], title[128]&#xa;detail[256], trace_id[64]&#xa;long retry_after_s (-1 = none)&#xa;int field_count" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;spacingLeft=4;spacingRight=4;" vertex="1" parent="problem">
+          <mxGeometry y="26" width="240" height="114" as="geometry"/>
+        </mxCell>
+        <mxCell id="ferr" value="ts_field_error" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="540" width="240" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="ferr_f" value="pointer[64]&#xa;detail[128]" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;spacingLeft=4;spacingRight=4;" vertex="1" parent="ferr">
+          <mxGeometry y="26" width="240" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="e1" value="1..* projects" style="endArrow=open;endSize=12;html=1;" edge="1" source="team" target="project" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" value="1..* tasks" style="endArrow=open;endSize=12;html=1;" edge="1" source="project" target="task" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" value="items owned by" style="endArrow=diamondThin;endSize=16;endFill=1;html=1;" edge="1" source="task" target="page" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e4" value="edits copy of" style="endArrow=open;endSize=12;dashed=1;html=1;" edge="1" source="draft" target="task" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e5" value="up to 6 inside" style="endArrow=diamondThin;endSize=16;endFill=1;html=1;" edge="1" source="ferr" target="problem" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

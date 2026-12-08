@@ -8,14 +8,13 @@ title: "Generics"
 time: 40 min
 prerequisites: [go.201.1.01]
 versions: { go: "1.22.0 or newer" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Go 1.27.4 (run by the maintainer)
 source: source/go/201-hero-to-super-hero/phase-1-core-skills/04-generics/
 assets: []
 ---
 
 # 04. Generics
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -47,17 +46,29 @@ flowchart TD
 ```
 
 ## Before you start
-- Lessons 01 to 03 done. Go 1.22.0 or newer (generics need 1.18; `cmp`, `slices`, `maps` need 1.21). See the [level 201 guide](../README.md#how-every-201-lesson-works).
-- Time: 40 minutes.
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
-  course repository https://github.com/Uee03/Code101 under `source/go/201-hero-to-super-hero/phase-1-core-skills/04-generics/` (on that page choose **Code, Download ZIP**, or run
-  `git clone https://github.com/Uee03/Code101.git`).
-- No external packages.
+- Prerequisites: lessons 01 to 03 done. Time: 40 minutes.
+- Tool: **Go 1.22.0 or newer** (installed in [Go 101 lesson 01, Step 2](../../101-zero-to-hero/phase-1-foundations/01-hello-go.md#step-2-install-go-for-your-os)); check with `go version`, which prints a line such as `go version go1.27.4 windows/amd64` (any release from `go1.22.0` up works). Generics need Go 1.18, and the `cmp`, `slices` and `maps` packages need 1.21.
+- Folder: `$HOME/code101/go201/lesson04`, created in Step 1 (conventions: [level 201 guide](../README.md)).
+- No external packages, no Docker. Source pack (optional): [level 201 guide, "Get the optional source"](../README.md#get-the-optional-source).
 
 ## Steps
 
 ### Step 1. Create the folder and the module
-As in [lesson 01, Step 1](01-interfaces-and-embedding.md#step-1-create-the-folder-and-the-module), with folder `lesson04` and module `example.com/code101/go201/lesson04`. Expected output of `go mod init`:
+Same as [lesson 01, Step 1](01-interfaces-and-embedding.md#step-1-create-the-folder-and-the-module); only the folder name (`lesson04`) and the module name change.
+
+PowerShell (Windows):
+```powershell
+New-Item -ItemType Directory -Force -Path "$HOME/code101/go201/lesson04" | Out-Null
+Set-Location "$HOME/code101/go201/lesson04"
+go mod init example.com/code101/go201/lesson04
+```
+macOS and Linux:
+```bash
+mkdir -p "$HOME/code101/go201/lesson04"
+cd "$HOME/code101/go201/lesson04"
+go mod init example.com/code101/go201/lesson04
+```
+Expected output of `go mod init`:
 ```text
 go: creating new go.mod: module example.com/code101/go201/lesson04
 ```
@@ -227,7 +238,7 @@ In `lesson04`, on every OS:
 ```text
 go run .
 ```
-Expected output (derived by reading the code, not yet run):
+Expected output (typical):
 ```text
 [2 8 3 5]
 [generics are typed]
@@ -327,7 +338,19 @@ go test ./...
 It should end with a line starting `ok`. These five tests are written in the plainest form; lesson 10 turns this style into table-driven tests.
 
 ## Try it
-Follow the [exercise folders](../README.md#exercise-folders) steps; the folder is `try04`.
+Work in a separate folder `try04` with its own module (conventions: [exercise folders](../README.md#exercise-folders)).
+
+PowerShell (Windows):
+```powershell
+New-Item -ItemType Directory -Force -Path "$HOME/code101/go201/try04" | Out-Null
+Set-Location "$HOME/code101/go201/try04"
+```
+macOS and Linux:
+```bash
+mkdir -p "$HOME/code101/go201/try04"
+cd "$HOME/code101/go201/try04"
+```
+Create the three starter files below in it (`go.mod` is complete: do not run `go mod init`), or copy `exercise/starter` from the source download to `try04`.
 
 1. **Guided.** `SortedKeys` returns the keys of any map whose keys can be ordered, in ascending order. Look at the signature: the constraint `cmp.Ordered` is already chosen for you. Remember that Go randomises map iteration order.
 2. **Change.** `GroupBy` collects the items of a slice into lists keyed by a function of each item. Items in each list keep their input order.

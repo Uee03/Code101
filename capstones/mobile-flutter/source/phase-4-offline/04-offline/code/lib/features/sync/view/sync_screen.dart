@@ -18,7 +18,7 @@ class SyncScreen extends ConsumerWidget {
       if (state.busy) const LinearProgressIndicator(),
       if (state.rows.isEmpty) Text(Strings.text('empty')),
       for (final row in state.rows) Card(child:Padding(padding:const EdgeInsets.all(16),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children: [
-        Text('${Strings.text(row.kind)} ? ${Strings.text(row.state)}'),
+        Text('${Strings.text(row.kind)} - ${Strings.text(row.state)}'),
         Text(row.entity),
         if (row.problem != null) Text((jsonDecode(row.problem!) as Map)['title'] as String? ?? Strings.text('networkError')),
         Wrap(spacing:8,children: [

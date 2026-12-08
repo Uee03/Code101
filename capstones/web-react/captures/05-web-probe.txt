@@ -1,2 +1,0 @@
-GET /: 200; CSP: present
-GET /teams: 200; CSP: present

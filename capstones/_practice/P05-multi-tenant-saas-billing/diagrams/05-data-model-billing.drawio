@@ -1,0 +1,76 @@
+<mxfile host="65bd71144e">
+    <diagram id="p05-data-model-billing" name="P05 data model: billing and audit">
+        <mxGraphModel dx="1583" dy="828" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1000" pageHeight="640" math="0" shadow="0">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="tenant" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="&lt;b&gt;tenant&lt;/b&gt;&lt;br&gt;id PK&lt;br&gt;status" vertex="1">
+                    <mxGeometry height="80" width="190" x="40" y="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="subscription" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="&lt;b&gt;subscription&lt;/b&gt;&lt;br&gt;id PK&lt;br&gt;tenant_id FK (unique)&lt;br&gt;plan_id, period_start_plan_id&lt;br&gt;current_period_start, end" vertex="1">
+                    <mxGeometry height="110" width="190" x="270" y="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="proration_item" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="&lt;b&gt;proration_item&lt;/b&gt;&lt;br&gt;id PK&lt;br&gt;subscription_id FK&lt;br&gt;credit_minor, charge_minor&lt;br&gt;invoice_id FK (null until billed)" vertex="1">
+                    <mxGeometry height="110" width="190" x="500" y="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="audit_entry" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;fillColor=#fff2cc;strokeColor=#d6b656;" value="&lt;b&gt;audit_entry&lt;/b&gt;&lt;br&gt;id PK&lt;br&gt;occurred_at, request_id&lt;br&gt;actor_kind, actor_user_id&lt;br&gt;tenant_id (no FK)&lt;br&gt;action, target, outcome&lt;br&gt;details" vertex="1">
+                    <mxGeometry height="130" width="190" x="-300" y="20" as="geometry"/>
+                </mxCell>
+                <mxCell id="payment_method" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="&lt;b&gt;payment_method&lt;/b&gt;&lt;br&gt;PK tenant_id FK&lt;br&gt;token (tok_...)&lt;br&gt;updated_by FK" vertex="1">
+                    <mxGeometry height="100" width="190" x="40" y="230" as="geometry"/>
+                </mxCell>
+                <mxCell id="invoice" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="&lt;b&gt;invoice&lt;/b&gt;&lt;br&gt;id PK&lt;br&gt;tenant_id, subscription_id FK&lt;br&gt;unique (subscription_id, period_start)&lt;br&gt;number (unique), status&lt;br&gt;subtotal, tax, total (minor)&lt;br&gt;next_attempt_at, attempt_count" vertex="1">
+                    <mxGeometry height="140" width="190" x="270" y="230" as="geometry"/>
+                </mxCell>
+                <mxCell id="invoice_line" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="&lt;b&gt;invoice_line&lt;/b&gt;&lt;br&gt;id PK&lt;br&gt;invoice_id FK&lt;br&gt;unique (invoice_id, position)&lt;br&gt;kind, description&lt;br&gt;quantity, unit_amount_minor, amount_minor" vertex="1">
+                    <mxGeometry height="130" width="190" x="500" y="230" as="geometry"/>
+                </mxCell>
+                <mxCell id="payment" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="&lt;b&gt;payment&lt;/b&gt;&lt;br&gt;id PK (PayFake idempotency key)&lt;br&gt;invoice_id FK&lt;br&gt;unique (invoice_id, attempt_no)&lt;br&gt;status, provider_ref&lt;br&gt;failure_code, create_attempts" vertex="1">
+                    <mxGeometry height="130" width="190" x="270" y="430" as="geometry"/>
+                </mxCell>
+                <mxCell id="ledger_entry" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;fillColor=#fff2cc;strokeColor=#d6b656;" value="&lt;b&gt;ledger_entry&lt;/b&gt;&lt;br&gt;id PK&lt;br&gt;invoice_id FK, payment_id FK&lt;br&gt;kind, amount_minor (signed)&lt;br&gt;append-only" vertex="1">
+                    <mxGeometry height="110" width="190" x="520" y="440" as="geometry"/>
+                </mxCell>
+                <mxCell id="webhook_event" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;fillColor=#fff2cc;strokeColor=#d6b656;" value="&lt;b&gt;webhook_event&lt;/b&gt;&lt;br&gt;id PK&lt;br&gt;provider_event_id (unique)&lt;br&gt;raw_body, status, outcome&lt;br&gt;tenant_id, payment_id (null)&lt;br&gt;system only" vertex="1">
+                    <mxGeometry height="130" width="190" x="40" y="430" as="geometry"/>
+                </mxCell>
+                <mxCell id="legend" parent="1" style="text;whiteSpace=wrap;html=1;align=left;" value="Legend: blue = RLS table; yellow = append-only or system-only table. Edge label = parent to child cardinality." vertex="1">
+                    <mxGeometry height="30" width="760" x="40" y="590" as="geometry"/>
+                </mxCell>
+                <mxCell id="e1" edge="1" parent="1" source="tenant" style="edgeStyle=entityRelationEdgeStyle;html=1;" target="subscription" value="1..1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e2" edge="1" parent="1" source="tenant" style="edgeStyle=entityRelationEdgeStyle;html=1;" target="payment_method" value="1..1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e3" edge="1" parent="1" source="subscription" style="edgeStyle=entityRelationEdgeStyle;html=1;" target="proration_item" value="1..*">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e4" edge="1" parent="1" source="subscription" style="edgeStyle=entityRelationEdgeStyle;html=1;" target="invoice" value="1..*">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e5" edge="1" parent="1" source="invoice" style="edgeStyle=entityRelationEdgeStyle;html=1;" target="proration_item" value="0..*">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e6" edge="1" parent="1" source="invoice" style="edgeStyle=entityRelationEdgeStyle;html=1;" target="invoice_line" value="1..*">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e7" edge="1" parent="1" source="invoice" style="edgeStyle=entityRelationEdgeStyle;html=1;" target="payment" value="1..3">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e8" edge="1" parent="1" source="invoice" style="edgeStyle=entityRelationEdgeStyle;html=1;" target="ledger_entry" value="1..*">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e9" edge="1" parent="1" source="payment" style="edgeStyle=entityRelationEdgeStyle;html=1;" target="ledger_entry" value="0..1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e10" edge="1" parent="1" source="payment" style="edgeStyle=entityRelationEdgeStyle;html=1;" target="webhook_event" value="0..*">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e11" edge="1" parent="1" source="tenant" style="edgeStyle=entityRelationEdgeStyle;html=1;dashed=1;" target="audit_entry" value="no FK">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+</mxfile>

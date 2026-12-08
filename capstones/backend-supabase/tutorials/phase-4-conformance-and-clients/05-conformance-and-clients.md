@@ -22,7 +22,7 @@ By the end of this lesson you will be able to:
 - **run** the platform's conformance script against this backend and **read** each of its 18 lines;
 - **explain** how a second identity provider is added to the script without touching its 14 API checks;
 - **switch** the function between Supabase Auth tokens and Keycloak (or Authentik) tokens;
-- **point** the Angular, React, Flutter, Kotlin, C and C++ clients at this backend and **say** which setting, if any, changes.
+- **point** the Angular, React, Flutter, C and C++ clients at this backend and **say** which setting, if any, changes.
 
 ## Recap
 1. Which proxy setting makes `http://localhost:8000/v1/me` reach the function? <details><summary>Answer</summary>`uri prefix /functions/v1/api` with `reverse_proxy host.docker.internal:54321` in the Caddyfile.</details>
@@ -40,27 +40,39 @@ A contract is only a promise until somebody checks it. The platform's conformanc
 Expected end state (expected output, not yet run): `python scripts/conformance_supabase.py` ends with `18 passed, 0 failed`; with Keycloak tokens, `POSTGRES_PORT=54322 python scripts/conformance.py` ends with `18 passed, 0 failed` too.
 
 ## Before you start
-- Chapters 01 to 04 done and the stack and proxy running as at the end of chapter 04, or unzip `backend-supabase-phase-4-conformance-and-clients.zip` and open `05-conformance-and-clients/code` (then follow the commands of chapter 03 Step 10: `use_mode.py supabase`, `make_signing_key.py`, `supabase start`, `create_fixture_users.py`, `docker compose ... up`).
-- For Step 6 (Keycloak mode) the platform capstone's folder `capstones/platform/source/phase-4-conformance/04-conformance-script/code`, a copy of its `.env.example` named `.env`, and ports 8180 and 5432 free.
+- Chapters 01 to 04 done and the stack and proxy running as at the end of chapter 04 (folder `tasksteams-supabase`), or unzip `packs/backend-supabase.zip` and open `backend-supabase/phase-4-conformance-and-clients/05-conformance-and-clients/code` (README, "Get the code"; then run the commands of README, "Run it", steps 3 to 8).
+- Tools, checked in a terminal: Docker Desktop running (`docker compose version`); `supabase --version` prints `3.5.0`; `python --version` prints `Python 3.10` or newer (Windows: `py --version`); `curl.exe --version` (macOS and Linux: `curl --version`) prints `curl 8...`.
+- For Step 4 (Keycloak mode) the platform capstone in your clone, folder `capstones/platform/source/phase-4-conformance/04-conformance-script/code`, and ports 8180 and 5432 free.
+- The rate-limit budget is per minute: run the conformance script at most once a minute.
 - Time: 90 minutes. The Keycloak part adds about 15 minutes for the first image download.
-- Source pack (optional): every new file is shown in full in this lesson. The finished code, the exercise starter and the solution are in the course repository https://github.com/Uee03/Code101 under `capstones/backend-supabase/source/phase-4-conformance-and-clients/05-conformance-and-clients/` (on that page choose **Code, Download ZIP**, or run `git clone https://github.com/Uee03/Code101.git`). Files unchanged from chapter 04 are not repeated.
+- Source pack (optional): every new file is shown in full in this lesson. The finished code, the exercise starter and the solution are in your clone under `capstones/backend-supabase/source/phase-4-conformance-and-clients/05-conformance-and-clients/`. Files unchanged from chapter 04 are not repeated.
 
 ## Steps
 ### Step 1. Copy the platform script, unchanged
-**PowerShell (folder `tasksteams-supabase`; adjust the source path)**
+**PowerShell (folder `tasksteams-supabase`; replace `C:\code101` if you cloned elsewhere)**
 ```powershell
 Copy-Item C:\code101\capstones\platform\source\phase-4-conformance\04-conformance-script\code\scripts\conformance.py scripts\conformance.py
 ```
-**bash**
+**bash (folder `tasksteams-supabase`; replace `~/code101` if you cloned elsewhere)**
 ```bash
 cp ~/code101/capstones/platform/source/phase-4-conformance/04-conformance-script/code/scripts/conformance.py scripts/conformance.py
 ```
-This lesson does not repeat the 330 lines: the script is explained in [platform chapter 04](../../../platform/tutorials/phase-4-conformance/04-conformance-script.md), and it must stay **byte for byte** the platform's file (the pack lists it in `skip_lesson_check`). Check it yourself: `Get-FileHash` (PowerShell) or `shasum -a 256` (macOS, Linux) of your copy and of the original must be the same.
+This lesson does not repeat the 330 lines: the script is explained in [platform chapter 04](../../../platform/tutorials/phase-4-conformance/04-conformance-script.md), and it must stay **byte for byte** the platform's file. Check it yourself: the hash of your copy and of the original must be the same.
+
+**PowerShell**
+```powershell
+Get-FileHash scripts\conformance.py, C:\code101\capstones\platform\source\phase-4-conformance\04-conformance-script\code\scripts\conformance.py | Select-Object Hash
+```
+**bash**
+```bash
+shasum -a 256 scripts/conformance.py ~/code101/capstones/platform/source/phase-4-conformance/04-conformance-script/code/scripts/conformance.py
+```
+Expected: the two hashes are identical (if they differ only because of line endings, that is harmless for Python).
 
 What matters here: the script has 18 checks in one fixed order. The first four are **identity and infrastructure** and are written for Keycloak: "keycloak discovery", "token for alice", "token for bob" and "postgres reachable" (port 5432). The next 14 are **API checks** and only talk to `BASE_URL` with a bearer token from the function `token_for(username)`.
 
 ### Step 2. The Supabase token mode
-We must not edit the platform script (a change to the contract belongs to the platform). Instead we **import it** and replace what differs: the four checks and `token_for`. The Authentik capstone did the same.
+We must not edit the platform script (a change to the contract belongs to the platform). Instead we **import it** and replace what differs: the four checks and `token_for`.
 
 **File: `scripts/conformance_supabase.py`**
 ```python
@@ -181,7 +193,7 @@ How it works:
 - `import conformance as base` loads the platform script as a module (both files sit in `scripts/`). Before that the wrapper sets `POSTGRES_PORT=54322`, because the platform script reads its settings the moment it is imported; the Supabase database is on 54322, not 5432.
 - `token_for` replaces the platform's function of the same name: instead of Keycloak's password grant it calls Supabase Auth's (`/auth/v1/token?grant_type=password`, e-mail `alice@tasksteams.test`). The platform's helper `api()` looks `token_for` up in its own module **when it runs**, so the line `base.token_for = token_for` in `main()` is what swaps it.
 - The three identity checks are Supabase's version of "discovery and two tokens": the public keys exist and are asymmetric; alice's token has the right `iss`, `aud` (`authenticated`, Supabase's fixed audience), `sub` (the seed id), the Postgres `role` claim, `roles` and all three scopes; bob's token has exactly `["member"]`.
-- `postgres reachable` and the 14 API checks are the platform's functions, **unchanged**: `base.check_postgres`, `base.check_health` and so on. `base.run` prints `PASS` or `FAIL` and the counts.
+- `postgres reachable` and the 14 API checks are the platform's functions, **unchanged**: `base.check_postgres`, `base.check_health` and the others named in the list of `checks`. `base.run` prints `PASS` or `FAIL` and the counts.
 - `--identity-only` and `--infra-only` let you test the layers one at a time.
 
 ### Step 3. Predict, then run the checks
@@ -233,16 +245,24 @@ What each of the 14 API checks proves about *this* backend:
 | `cleanup` | cascade delete, then 404 |
 
 ### Step 4. Switch to Keycloak tokens (mode `oidc`)
-The clients of the other capstones sign in with Keycloak (or Authentik) and send **its** tokens. The function can verify those too, with no change to the clients.
+The clients of the other capstones sign in with Keycloak and send **its** tokens. The function can verify those too, with no change to the clients.
 
-1. Start only Keycloak from the platform capstone (it needs nothing else):
-   **PowerShell or bash (folder `capstones/platform/source/phase-4-conformance/04-conformance-script/code`)**
+1. Start only Keycloak from the platform capstone (it needs nothing else). In a **second terminal**:
+
+   **PowerShell**
+   ```powershell
+   cd C:\code101\capstones\platform\source\phase-4-conformance\04-conformance-script\code
+   Copy-Item .env.example .env
+   docker compose -p platform up -d --wait keycloak
+   ```
+   **bash**
    ```bash
+   cd ~/code101/capstones/platform/source/phase-4-conformance/04-conformance-script/code
    cp .env.example .env
    docker compose -p platform up -d --wait keycloak
    ```
-   (PowerShell: `Copy-Item .env.example .env`.) Keycloak publishes `http://localhost:8180`; the realm `tasksteams` and its users alice, bob and carol are imported with the **same ids** as the seed.
-2. Back in `tasksteams-supabase`: `python scripts/use_mode.py oidc` copies `.env.oidc.example` to `supabase/functions/.env`; then `supabase stop` and `supabase start` (the function environment is read at start).
+   `.env.example` holds the fake local settings (Keycloak admin `kcadmin`, port `8180`, database port `5432`); you change nothing. The first start pulls the Keycloak image and takes a few minutes; the command returns when the container is `Healthy` (typical wording: `Container platform-keycloak-1  Healthy`). Keycloak publishes `http://localhost:8180`; the realm `tasksteams` and its users alice, bob and carol are imported with the **same ids** as the seed. Check: open `http://localhost:8180/realms/tasksteams` in a browser: a small JSON document with `"realm":"tasksteams"` appears.
+2. Back in `tasksteams-supabase`: `python scripts/use_mode.py oidc` copies `.env.oidc.example` to `supabase/functions/.env` (expected: `mode oidc: copied .env.oidc.example to .env; restart the stack (supabase stop, supabase start)`); then `supabase stop` and `supabase start` (the function environment is read at start). The proxy container keeps running.
 3. Run the platform script itself against the Supabase database port:
    **bash**
    ```bash
@@ -252,9 +272,10 @@ The clients of the other capstones sign in with Keycloak (or Authentik) and send
    ```powershell
    $env:POSTGRES_PORT = "54322"; python scripts/conformance.py
    ```
+   (In PowerShell the variable stays set in that terminal: `Remove-Item Env:POSTGRES_PORT` removes it.)
 Expected: the same 18 lines with the platform's own names for the first four (`keycloak discovery`, `token for alice`, `token for bob`, `postgres reachable`) and `18 passed, 0 failed` at the end. Differences you will notice: the token comes from Keycloak (`aud` is `tasks-api`, roles from `realm_access.roles`, scopes chosen by the smoke client), and the algorithm is `RS256`.
 
-For **Authentik**: use the comment lines in `.env.oidc.example` (issuer `http://localhost:9000/application/o/tasks-teams/`, keys `http://host.docker.internal:9000/application/o/tasks-teams/jwks/`) and the platform-authentik capstone's `conformance_authentik.py` with `POSTGRES_PORT=54322`.
+For **Authentik**: use the comment lines in `.env.oidc.example` (issuer `http://localhost:9000/application/o/tasks-teams/`, keys `http://host.docker.internal:9000/application/o/tasks-teams/jwks/`). The identity checks of the platform script (`token_for`) are Keycloak specific, so against Authentik tokens you need your own token source; the [Authentik guide](../../../../tutorials/authentik/GUIDE.md) shows how to get a token.
 
 Why can the function accept Keycloak tokens although Supabase has a "third-party auth" feature? That feature lets **Supabase's own services** (Data API, Storage, Realtime) trust another provider; for custom OIDC providers it needs an https issuer and exists only on hosted projects (the CLI has no option for it). Our function verifies the token itself, so it works locally. The cost: Keycloak tokens do **not** pass the Data API, which is acceptable because the Data API is read-only convenience here and the contract is the function.
 
@@ -313,7 +334,17 @@ def main():
 if __name__ == "__main__":
     sys.exit(main())
 ```
-The script only checks that the preset files in `clients/` say what they should; it cannot see inside the client projects. The files are the **values to put into each client**:
+The script only checks that the preset files in `clients/` say what they should; it cannot see inside the client projects. The files are the **values to put into each client**. Create the folders first (folder `tasksteams-supabase`):
+
+**PowerShell**
+```powershell
+New-Item -ItemType Directory -Force -Path clients\angular, clients\react, clients\flutter, clients\desktop | Out-Null
+```
+**bash**
+```bash
+mkdir -p clients/angular clients/react clients/flutter clients/desktop
+```
+Then create these six files, each with exactly the text shown:
 
 **File: `clients/angular/environment.ts`**
 ```ts
@@ -402,15 +433,20 @@ The summary table is the honest answer to "what changes for each client?":
 | React (5173) | `VITE_API_BASE_URL` | `http://localhost:8000` | no |
 | Flutter, emulator | `API_BASE_URL` in `config/dev.json` | `http://10.0.2.2:8000` (and `adb reverse tcp:8180 tcp:8180` for Keycloak) | no |
 | Flutter, USB phone | `API_BASE_URL` in `config/usb.json` | `http://localhost:8000` (and `adb reverse tcp:8000 tcp:8000`) | no |
-| Kotlin, emulator | the API address in the app's Settings (preset or custom URL) | `http://10.0.2.2:8000` | no |
 | C desktop | `TASKS_API_BASE` | `http://localhost:8000` | no |
 | C++ desktop | `API_BASE_URL` | `http://localhost:8000` | no |
 
-All clients keep **Keycloak (or Authentik) sign-in**, which means the function must run in mode `oidc` for them. In mode `supabase` the tokens come from Supabase Auth, which none of the existing clients can obtain (they use the authorization code flow with PKCE against Keycloak): use curl, the scripts, or a client of your own that signs in with `supabase-js` and sends the access token as a bearer token.
+All clients keep their **Keycloak sign-in**, which means the function must run in mode `oidc` for them. In mode `supabase` the tokens come from Supabase Auth, which none of the existing clients can obtain (they use the authorization code flow with PKCE against Keycloak): use curl, the scripts, or a client of your own that signs in with `supabase-js` and sends the access token as a bearer token.
 
 Browser reminders: open the web apps at `http://localhost:4200` or `http://localhost:5173`, **never** `127.0.0.1` (the CORS allow-list and the redirect addresses contain `localhost`); the proxy publishes `127.0.0.1:8000`, and a browser tries both addresses of `localhost`.
 
 ### Step 6. Try a browser preflight yourself
+**PowerShell**
+```powershell
+curl.exe -s -i -X OPTIONS http://127.0.0.1:8000/v1/me -H "Origin: http://localhost:4200" -H "Access-Control-Request-Method: GET" -H "Access-Control-Request-Headers: authorization"
+curl.exe -s -i -X OPTIONS http://127.0.0.1:8000/v1/me -H "Origin: http://evil.example" -H "Access-Control-Request-Method: GET"
+```
+**bash**
 ```bash
 curl -s -i -X OPTIONS http://127.0.0.1:8000/v1/me -H "Origin: http://localhost:4200" -H "Access-Control-Request-Method: GET" -H "Access-Control-Request-Headers: authorization"
 curl -s -i -X OPTIONS http://127.0.0.1:8000/v1/me -H "Origin: http://evil.example" -H "Access-Control-Request-Method: GET"
@@ -418,7 +454,7 @@ curl -s -i -X OPTIONS http://127.0.0.1:8000/v1/me -H "Origin: http://evil.exampl
 Expected (derived from the Caddyfile and `cors`): the first answers `204` with `Access-Control-Allow-Origin: http://localhost:4200`, `Access-Control-Allow-Methods: GET, POST, PUT, PATCH, DELETE` and the allowed headers. The second is passed on to the gateway: either the function answers `403` as problem details (`This origin is not allowed.`), or the local gateway answers the preflight itself with a success status; in both cases there is **no** `Access-Control-Allow-Origin` header (the proxy removes the gateway's `*`), so a browser blocks the call. Which of the two you see depends on the gateway; hosted, the function answers.
 
 ## Run it
-The full commands are in Steps 3 to 5. A compact run for a clean machine:
+The full commands are in Steps 3 to 5. A compact run for a clean machine, in the project folder (mode `supabase`; Windows: `py` instead of `python` if needed):
 ```bash
 python scripts/make_signing_key.py
 python scripts/use_mode.py supabase
@@ -433,17 +469,17 @@ Expected (typical for the first four lines, derived for the rest): `wrote supaba
 docker compose -p tasksteams-supabase down -v --remove-orphans
 supabase stop --no-backup
 ```
-(If you started Keycloak: `docker compose -p platform down -v --remove-orphans` in the platform folder.)
+If you started Keycloak, in the platform folder of Step 4 (the second terminal): `docker compose -p platform down -v --remove-orphans`. Expected: the containers are `Removed`.
 
 ## How it works
 1. **Black-box.** The script knows only HTTP. It cannot tell a Python, a Go or a Supabase backend apart; that is the point of a contract.
-2. **A second provider without touching the checks.** The platform script is a module: its checks are plain functions and `api()` finds `token_for` by name. The wrapper replaces the token source and the four identity checks and reuses the rest. The Authentik capstone does it for Authentik; this one does it for Supabase Auth.
+2. **A second provider without touching the checks.** The platform script is a module: its checks are plain functions and `api()` finds `token_for` by name. The wrapper replaces the token source and the four identity checks and reuses the rest. This chapter's wrapper does it for Supabase Auth.
 3. **Two modes, one function.** The function reads `AUTH_MODE` at start. It never asks which client is calling.
 4. **Misconception:** "the clients must be changed to use Supabase". They talk to `http://localhost:8000`; the proxy and the function make Supabase look like any other backend.
 5. **Misconception:** "Supabase Auth replaces Keycloak for the sign-in screens". It cannot be the PKCE provider of those clients; for them it is the token **verifier's** other option, not their sign-in server.
 
 ## Try it
-**Rung 1, guided.** The CORS rule of the API as two small functions. Copy the `starter` folder, rename the copy `try05` and fill the four TODOs.
+**Rung 1, guided.** The CORS rule of the API as two small functions. Create a folder `try05` next to `tasksteams-supabase`, save the file below in it as `cors_rule.py` (or copy `exercise/starter/cors_rule.py` from your clone), and fill the four TODOs. Run it inside `try05` with `python cors_rule.py` (Windows: `py cors_rule.py`).
 
 **File: `exercise/starter/cors_rule.py`**
 ```python
@@ -535,8 +571,8 @@ The rule is an **exact** match against the list, never a prefix or a wildcard: t
 Test a contract from the outside with the same black-box checks for every implementation, and add a new identity provider by wrapping the checks, never by editing them. Source: OpenAPI Initiative, "OpenAPI Specification 3.1.1" https://spec.openapis.org/oas/v3.1.1.html and Supabase, "Securing Edge Functions" https://supabase.com/docs/guides/functions/auth
 
 ## Going further
-- Platform chapter [04 the conformance script](../../../platform/tutorials/phase-4-conformance/04-conformance-script.md) and the [platform-authentik capstone](../../../platform-authentik/README.md) for the Authentik wrapper.
-- The client capstones: [web-angular](../../../web-angular/README.md), [web-react](../../../web-react/README.md), [mobile-flutter](../../../mobile-flutter/README.md), [mobile-kotlin](../../../mobile-kotlin/README.md), [desktop-c](../../../desktop-c/README.md), [desktop-cpp](../../../desktop-cpp/README.md).
+- Platform chapter [04 the conformance script](../../../platform/tutorials/phase-4-conformance/04-conformance-script.md) and the [Authentik guide](../../../../tutorials/authentik/GUIDE.md) for the Authentik side.
+- The client capstones: [web-angular](../../../web-angular/README.md), [web-react](../../../web-react/README.md), [mobile-flutter](../../../mobile-flutter/README.md), [desktop-c](../../../desktop-c/README.md), [desktop-cpp](../../../desktop-cpp/README.md).
 - Chapter 06 hardens this stack and ships it to a hosted Supabase project.
 
 ## Summary

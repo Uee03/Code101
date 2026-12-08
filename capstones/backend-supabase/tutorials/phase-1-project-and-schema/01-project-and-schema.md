@@ -19,13 +19,13 @@ assets: []
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
-- **create** a Supabase project as code (`config.toml`, migrations, seed) without `supabase init`, and explain each key you set;
+- **create** a Supabase project as code with `supabase init`, switch its configuration to `config.toml` and explain each key you set;
 - **adopt** the platform's `schema.sql` as migration 0100 and **add** an additive migration for rate limits and `ensure_user`;
 - **start** the local stack and **run** pgTAP tests against the seeded database;
 - **predict** what `supabase test db` reports before you run it.
 
 ## Recap
-None, this is the start of the capstone. If you want a refresher first: [platform chapter 02](../../../platform/tutorials/phase-2-data/02-database-and-procedures.md) explains the schema you adopt here, and the Supabase lessons [101 first project](../../../../tutorials/supabase/101-zero-to-hero/phase-1-first-project/01-what-is-supabase-and-your-first-project.md) and [201 local development](../../../../tutorials/supabase/201-hero-to-super-hero/phase-1-local-development-and-migrations/01-local-development-with-the-cli.md) explain the CLI (recommended, not required).
+None, this is the start of the capstone. If you want a refresher first: [platform chapter 02](../../../platform/tutorials/phase-2-data/02-database-and-procedures.md) explains the schema you adopt here, and the Supabase docs on [getting started](https://supabase.com/docs/guides/getting-started) and [local development with the CLI](https://supabase.com/docs/guides/local-development/cli/getting-started) explain the CLI (recommended, not required).
 
 ## Why it matters
 A restaurant kitchen is not a pile of pans: it is a layout (stations, order of work) written down so a new cook can set it up in an hour. A Supabase project **as code** is that layout: one folder from which anybody can rebuild the same database, the same Auth settings and the same functions. Migrations are the cookbook's numbered pages: they run in order, once, and never change after they have been shared.
@@ -40,47 +40,82 @@ A folder `tasksteams-supabase` with:
 Expected end state (expected output, not yet run): the stack runs on ports 54321, 54322 and 54323, and `supabase test db` prints `Result: PASS`.
 
 ## Before you start
-- **Docker** running with Linux containers (Docker Desktop on Windows and macOS). The Supabase local stack starts several containers; give Docker about 2 GB of memory.
-- **Supabase CLI 3.5.0** (the version read on 2026-12-01). Install with one of the routes of the [official page](https://supabase.com/docs/guides/local-development/cli/getting-started): Windows `scoop bucket add supabase https://github.com/supabase/scoop-bucket.git` then `scoop install supabase`; macOS or Linux `brew install supabase/tap/supabase`; or `npm install supabase --save-dev` and then write `npx supabase` wherever this lesson says `supabase`. Close the terminal and open a new one after installing, so the new PATH is seen. Check with `supabase --version`.
-- **Python 3.10+** (the exercise and later scripts). Check with `python --version` (Windows: `py --version`).
-- The platform capstone's `db/schema.sql` and `db/seed.sql` files: in this repository they are in `capstones/platform/source/phase-2-data/02-database-and-procedures/code/db/`. If you only have this lesson's pack, they are already inside it (`supabase/migrations/...baseline.sql` and `supabase/seed.sql`).
-- Ports 54320 to 54323 free. The proxy of chapter 03 will use 8000; Keycloak (8180), Authentik (9000) and the platform's Postgres (5432) may run at the same time.
-- Time: 90 minutes, mostly the first image download. Two sittings are fine: stop after Step 6.
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the course repository https://github.com/Uee03/Code101 under `capstones/backend-supabase/source/phase-1-project-and-schema/01-project-and-schema/` (on that page choose **Code, Download ZIP**, or run `git clone https://github.com/Uee03/Code101.git`).
+Install the tools in the table once (install commands for Windows, macOS and Linux are in the [README, "What to install"](../../README.md#what-to-install)), then run the check commands in a **new** terminal:
+
+| Tool | Version | Check command | Expected output |
+|------|---------|---------------|-----------------|
+| Docker Desktop, running, Linux containers | any current | `docker compose version` and `docker info` | `Docker Compose version v2...`; `docker info` prints a `Server:` section (if it prints `error during connect`, start Docker Desktop and wait) |
+| Supabase CLI | **3.5.0** | `supabase --version` | `3.5.0` |
+| Python | 3.10 or newer | `python --version` (Windows: `py --version`, if `python` opens the Microsoft Store) | `Python 3.1x.x` |
+| Git | any | `git --version` | `git version 2...` |
+
+- **Memory:** give Docker at least 4 GB (README, "Docker Desktop settings"); the Supabase stack starts several containers.
+- **A clone of the course repository,** because Step 3 copies two files from the platform capstone: clone it with the command of the [README, "Get the code"](../../README.md#get-the-code) (Windows `C:\code101`, macOS and Linux `~/code101`). The lessons write `C:\code101` for Windows and `~/code101` for macOS and Linux; use your own path if you cloned elsewhere.
+- **Ports 54320 to 54323 free.** The proxy of chapter 03 will use 8000; Keycloak (8180), Authentik (9000) and the platform's Postgres (5432) may run at the same time. Which program holds a port: Windows `netstat -ano | findstr :54321`, macOS and Linux `lsof -i :54321` (more in the README, "Ports").
+- **Folder:** a folder for your projects, called `<projects>` below, for example `C:\work` (Windows) or `~/work` (macOS and Linux).
+- Time: 90 minutes, mostly the first image download. Two sittings are fine: stop after Step 5 (all files written), start the stack in Step 6 later.
+- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in your clone under `capstones/backend-supabase/source/phase-1-project-and-schema/01-project-and-schema/`.
 
 ## Steps
-### Step 1. Make the project folder and the Git ignore file
-**Where:** any folder you like for projects (called `<projects>` below). The prompt shows your current folder; if you get lost, `cd` back to the project folder.
+### Step 1. Make the project folder, run `supabase init` and add the Git ignore file
+**Where:** inside your projects folder (`<projects>`). The prompt shows your current folder; if you get lost, `cd` back to `<projects>\tasksteams-supabase`.
 
-**PowerShell**
+**PowerShell (folder `<projects>`)**
 ```powershell
-New-Item -ItemType Directory -Path tasksteams-supabase\supabase\migrations, tasksteams-supabase\supabase\tests\database | Out-Null
+New-Item -ItemType Directory -Path tasksteams-supabase | Out-Null
 cd tasksteams-supabase
+supabase init
+New-Item -ItemType Directory -Force -Path supabase\migrations, supabase\tests\database | Out-Null
+Get-ChildItem supabase
 ```
-**bash**
+**bash (folder `<projects>`)**
 ```bash
-mkdir -p tasksteams-supabase/supabase/migrations tasksteams-supabase/supabase/tests/database
+mkdir tasksteams-supabase
 cd tasksteams-supabase
+supabase init
+mkdir -p supabase/migrations supabase/tests/database
+ls supabase
 ```
-Open the folder in your editor and create this file. A dot on the editor tab means "not saved": save every file.
+`supabase init` writes local files only: it does not sign you in and does not touch Docker. In CLI 3.4 and later it creates `supabase/config.jsonc` (JSON with comments); earlier CLI versions created `config.toml`. The listing must show `config.jsonc`, `migrations` and `tests` (typical; the CLI may add small extra files, for example a `.vscode/settings.json` that trusts the schema domain: harmless). If `supabase` is "not recognized", the CLI is not installed or the terminal is older than the install: open a new terminal.
+
+Open the folder `tasksteams-supabase` in your editor and create this file. A dot on the editor tab means "not saved": save every file.
 
 **File: `.gitignore`**
 ```text
 .env
 supabase/.env
 supabase/functions/.env
+.env.production
 supabase/signing_keys.json
 supabase/.branches
 supabase/.temp
 *.log
 ```
-- Lines 1 to 3 are the files that will hold passwords (`.env`, the function's `.env`). They must never reach Git.
+- Lines 1 to 4 are the files that will hold passwords (`.env`, the function's `.env`, and `.env.production` of chapter 06). They must never reach Git.
 - `supabase/signing_keys.json` is the private key of chapter 02. A private key in Git cannot be taken back.
 - `supabase/.branches` and `supabase/.temp` are the CLI's local state.
 
-Expected result: the folder holds only `.gitignore` and the empty folders. (`supabase init` would also create a `config.jsonc`; we write `config.toml` by hand instead, see Step 2.)
+Expected result: the folder holds `.gitignore` and `supabase\` with `config.jsonc` and the empty folders `migrations` and `tests\database`.
 
 ### Step 2. The configuration file
+The CLI reads one of `config.toml`, `config.jsonc` or `config.json` (the JSON files win if both exist). This capstone uses **TOML** because it allows a comment on every line we explain; the official switch is `supabase config convert --to toml` ([config file formats](https://supabase.com/docs/guides/local-development/cli/config-formats)).
+
+**PowerShell or bash (folder `tasksteams-supabase`)**
+```bash
+supabase config convert --to toml
+```
+Expected (typical): the command says it converted the file; `supabase/config.toml` now exists and the old file was moved to `supabase/config.jsonc.bak`. In an interactive terminal it may ask why you switched back to TOML: the answer is optional, press Enter. Delete the backup so there is only one configuration file:
+
+**PowerShell**
+```powershell
+Remove-Item supabase\config.jsonc.bak
+```
+**bash**
+```bash
+rm supabase/config.jsonc.bak
+```
+Now open `supabase/config.toml`, select **all** its text, delete it and paste this file instead (the generated file only holds the CLI's defaults; ours sets ports, switches services off and is explained line by line below).
+
 **File: `supabase/config.toml`**
 ```toml
 #:schema https://supabase.com/schemas/config/v1.json
@@ -136,21 +171,39 @@ Line by line:
 - `[studio]`: the dashboard on 54323.
 - `[local_smtp]`, `[realtime]`, `[storage]`, `[analytics]` are switched **off** ([ADR-13](../../TDD.md)): the contract does not use them, so there are fewer containers and less to attack.
 - Not set on purpose: `auto_expose_new_tables`. The CLI's own template says that when it is unset, new tables in `public` are **not** reachable by the Data API roles without explicit grants. We want exactly that.
+- Keys you do not see use the CLI's defaults. The README lists every key of the finished file with the CLI default next to it ([README, "Configure"](../../README.md#configure)).
+
+Check that the CLI accepts the file (it reads the file and starts nothing):
+
+**PowerShell**
+```powershell
+supabase config validate
+$LASTEXITCODE
+```
+**bash**
+```bash
+supabase config validate
+echo $?
+```
+Expected: the command reports no problem and the exit code is `0` (typical; on an error it prints each problem with its key path and `file:line:column` and the exit code is `1`; fix the line it names, usually a typo in a key). `supabase config validate` needs CLI 3.2.0 or later.
 
 ### Step 3. The baseline migration: the platform schema, unchanged
 The platform's `schema.sql` creates the tables, triggers and stored functions (`create_team`, `complete_task`, `reassign_task`) and the limited role `tasks_app`. Copy it under a timestamped name. Migration files are `<14 digit timestamp>_<slug>.sql`; the CLI applies them in name order, so the digits decide the order.
 
-**PowerShell (folder `tasksteams-supabase`; adjust the first path to where your Code101 clone is)**
+**PowerShell (folder `tasksteams-supabase`; replace `C:\code101` if you cloned elsewhere)**
 ```powershell
 Copy-Item C:\code101\capstones\platform\source\phase-2-data\02-database-and-procedures\code\db\schema.sql supabase\migrations\20261201000100_platform_baseline.sql
 Copy-Item C:\code101\capstones\platform\source\phase-2-data\02-database-and-procedures\code\db\seed.sql supabase\seed.sql
+Get-ChildItem supabase\migrations, supabase\seed.sql
 ```
-**bash**
+**bash (folder `tasksteams-supabase`; replace `~/code101` if you cloned elsewhere)**
 ```bash
 cp ~/code101/capstones/platform/source/phase-2-data/02-database-and-procedures/code/db/schema.sql supabase/migrations/20261201000100_platform_baseline.sql
 cp ~/code101/capstones/platform/source/phase-2-data/02-database-and-procedures/code/db/seed.sql supabase/seed.sql
+ls supabase/migrations supabase/seed.sql
 ```
-This lesson does not repeat the 340 lines: they are shown and explained in [platform chapter 02](../../../platform/tutorials/phase-2-data/02-database-and-procedures.md), and the file here is the same text (the pack lists it in `skip_lesson_check`). What matters for Supabase:
+Expected: the listing shows `20261201000100_platform_baseline.sql` (about 14 KB) and `seed.sql` (about 5 KB). "Cannot find path" means the clone is somewhere else: fix the first part of the path.
+This lesson does not repeat the 340 lines: they are shown and explained in [platform chapter 02](../../../platform/tutorials/phase-2-data/02-database-and-procedures.md), and the file here is the same text. What matters for Supabase:
 - The file creates the role `tasks_app` with the fake password `tasks_app_local_only`. A migration is the wrong place for a real password: chapter 06 changes it in production with `ALTER ROLE`, outside Git.
 - It runs `CREATE EXTENSION IF NOT EXISTS pg_trgm;` in `public`. Supabase's advisors dislike extensions in `public`; chapter 06 moves it with a new migration. **Never edit migration 0100**: once a migration has run on a shared database, only new migrations may change it.
 - The seed creates the users with the platform ids (`a11ce000-...` is alice). Those ids will be the `sub` of the tokens.
@@ -291,7 +344,7 @@ rollback;
 ```bash
 supabase start
 ```
-The first run downloads the images and takes several minutes. When it ends, the CLI prints the URLs. Expected output (typical, not captured; the keys are different on your machine):
+The first run downloads the images and takes several minutes (it pulls the whole Supabase stack); later starts take far less. When it ends, the CLI prints your local URLs and keys. Expected output (typical, from the official docs; the keys are different on your machine, and a table is left out when its service is switched off, so Mailpit and Storage do not appear here):
 ```text
 Started supabase local development setup.
 
@@ -299,16 +352,44 @@ Started supabase local development setup.
 │ 🔧 Development Tools                 │
 ├─────────┬────────────────────────────┤
 │ Studio  │ http://127.0.0.1:54323     │
-...
+│ MCP     │ http://127.0.0.1:54321/mcp │
+╰─────────┴────────────────────────────╯
+
 ╭──────────────────────────────────────────────────────╮
 │ 🌐 APIs                                              │
 ├────────────────┬─────────────────────────────────────┤
 │ Project URL    │ http://127.0.0.1:54321              │
-...
+│ REST           │ http://127.0.0.1:54321/rest/v1      │
+│ GraphQL        │ http://127.0.0.1:54321/graphql/v1   │
+│ Edge Functions │ http://127.0.0.1:54321/functions/v1 │
+╰────────────────┴─────────────────────────────────────╯
+
+╭───────────────────────────────────────────────────────────────╮
 │ ⛁ Database                                                    │
+├─────┬─────────────────────────────────────────────────────────┤
 │ URL │ postgresql://postgres:postgres@127.0.0.1:54322/postgres │
+╰─────┴─────────────────────────────────────────────────────────╯
+
+╭──────────────────────────────────────────────────────────────╮
+│ 🔑 Authentication Keys                                       │
+├─────────────┬────────────────────────────────────────────────┤
+│ Publishable │ sb_publishable_...                             │
+│ Secret      │ sb_secret_...                                  │
+╰─────────────┴────────────────────────────────────────────────╯
 ```
-`supabase start` created the containers, applied the two migrations in order and ran the seed. If the CLI warns about an unknown key in `config.toml`, note the key and compare it with the [config reference](https://supabase.com/docs/guides/local-development/cli/config).
+`supabase start` created the containers, applied the two migrations in order and ran the seed. What the rows mean:
+- **Project URL** (port 54321) is the API gateway: Auth at `/auth/v1`, the Data API at `/rest/v1`, functions at `/functions/v1`.
+- **Database URL** is the local Postgres on 54322 with the owner login `postgres` / `postgres` (fake, local only).
+- **Publishable** is a public key that identifies the project; scripts send it as the `apikey` header. **Secret** bypasses row level security: only one script of chapter 02 uses it and it never goes into a file.
+- Show the table again at any time with `supabase status`, or as `NAME="value"` lines with `supabase status -o env` (names `API_URL`, `DB_URL`, `PUBLISHABLE_KEY`, `SECRET_KEY`, `SERVICE_ROLE_KEY`, ...; the README lists them in "What `supabase status` shows").
+
+Check that the containers run (any terminal):
+```bash
+docker ps --format "{{.Names}}"
+```
+Expected: names that end in `_tasksteams-supabase`, for example `supabase_db_tasksteams-supabase` (typical; the list also holds the gateway, Auth, PostgREST, Studio and others). If the CLI warns about an unknown key in `config.toml`, note the key and compare it with the [config reference](https://supabase.com/docs/guides/local-development/cli/config).
+
+If `supabase start` fails: `port is already allocated` means another program or Supabase project holds 54320 to 54323 (README, "Ports"); `Cannot connect to the Docker daemon` means Docker Desktop is not running; an error naming a migration file means a typo in that file (fix it, then `supabase db reset`).
 
 ## Run it
 ```bash
@@ -323,13 +404,13 @@ Result: PASS
 ```
 **Answer to the prediction:** 23 `ok` lines inside the file's run (the summary shows `Tests=23`), and `Result: PASS`.
 
-Look at the data yourself in Studio (`http://127.0.0.1:54323`, SQL editor) or with any Postgres client:
+Look at the data yourself in Studio (open `http://127.0.0.1:54323`, left menu **SQL Editor**, paste the query, click **Run**) or with any Postgres client such as `psql 'postgresql://postgres:postgres@127.0.0.1:54322/postgres'`:
 ```sql
 select username, display_name from users order by username;
 ```
 Expected result (derived from the seed): `alice | Alice Admin`, `bob | Bob Member`, `carol | Carol Member`.
 
-When you are done for now, stop the stack: `supabase stop` keeps the data volume; `supabase stop --no-backup` deletes it.
+When you are done for now, stop the stack (folder `tasksteams-supabase`): `supabase stop` keeps the data volume; `supabase stop --no-backup` deletes it. Expected: the CLI prints a line that it stopped the local stack (typical: `Stopped supabase local development setup.`).
 
 ## How it works
 1. `supabase start` reads `config.toml`, starts containers (Postgres, the gateway, Auth, PostgREST, the Edge Runtime, Studio and a few helpers), waits for the database and then applies `supabase/migrations/*.sql` in name order and `supabase/seed.sql`. That is why the file names start with a timestamp.
@@ -342,7 +423,7 @@ When you are done for now, stop the stack: `supabase stop` keeps the data volume
 ## Try it
 The CLI orders migrations by file name. Write the checker that a team would run in CI.
 
-**Rung 1, guided.** Copy the `starter` folder, rename the copy `try01` (copying the folder itself, not its contents into an existing folder), and fill the four TODOs.
+**Rung 1, guided.** Create a folder `try01` next to `tasksteams-supabase`, save the file below in it as `migration_order.py` (or copy `exercise/starter/migration_order.py` from your clone), and fill the four TODOs.
 
 **File: `exercise/starter/migration_order.py`**
 ```python
@@ -439,7 +520,9 @@ The name with dashes fails the pattern (`bad name`), the fourth name repeats the
 ## Common mistakes
 | Symptom or error text | Cause | Fix |
 |---|---|---|
-| `supabase : The term 'supabase' is not recognized` (typical PowerShell message) or `command not found` | The CLI is not installed, or the terminal was opened before the install | Install it (Before you start), close the terminal, open a new one |
+| `supabase : The term 'supabase' is not recognized` (typical PowerShell message) or `command not found` | The CLI is not installed, or the terminal was opened before the install | Install it (README, "What to install"), close the terminal, open a new one |
+| `supabase config validate` names a key (typical: `file:line:column` and the key path) | A typo in `config.toml`, or a CLI older than 3.2.0 | Fix the line it names; check `supabase --version` |
+| `supabase start` complains that no project is found, or ignores your ports | You are not in the folder that holds `supabase/` | `cd` to `tasksteams-supabase` first |
 | `Cannot connect to the Docker daemon` or `error during connect` (typical) | Docker is not running | Start Docker Desktop and wait until it says it is running |
 | `port is already allocated` for 54321, 54322 or 54323 (typical) | Another Supabase project or a service uses the port | `supabase stop` in the other project, or change the port in `config.toml` |
 | `supabase start` ends with an error about the migration | A typo in a migration file | Fix the file (it has not been shared yet), then `supabase db reset` |
@@ -451,7 +534,7 @@ Treat database changes as code: every change is a new, reviewed, numbered migrat
 
 ## Going further
 - The platform's [chapter 02](../../../platform/tutorials/phase-2-data/02-database-and-procedures.md) explains each table and trigger of the baseline.
-- Supabase 201 lesson [02 migrations and environments](../../../../tutorials/supabase/201-hero-to-super-hero/phase-1-local-development-and-migrations/02-migrations-and-environments.md) covers `db diff`, `db push` and branches.
+- Supabase docs: [database migrations](https://supabase.com/docs/guides/deployment/database-migrations) and [managing environments](https://supabase.com/docs/guides/deployment/managing-environments) cover `db diff`, `db push` and branches.
 - Chapter 02 of this capstone uses the Auth service you left running.
 
 ## Summary

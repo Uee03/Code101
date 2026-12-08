@@ -10,8 +10,8 @@
   Already verified and NOT in this plan: Python, C#, Web, Go, Rust, Docker and Databases at level 101, and the
   platform and four backend capstones (see docs/VERIFIED.md).
 
-  Ollama is left out on purpose (those labs are not required), and so is everything written in C (C 101, C 201 and the
-  desktop-c capstone): those labs call gcc by name and no second compiler is to be installed. Visual Studio's CMake,
+  Everything written in C (C 101, C 201 and the
+  desktop-c capstone) is left out on purpose: those labs call gcc by name and no second compiler is to be installed. Visual Studio's CMake,
   Ninja, vcpkg and the MSVC environment are put on PATH for this run only. Labs whose tool is still missing
   (uv, helm, kind, buf...) get it installed temporarily, see below. Anything still missing is reported as UNVERIFIED,
   which is not a failure; the list below shows it before anything runs.
@@ -120,8 +120,7 @@ $plan = @(
     @{ Name = 'rust-301';           Filter = 'source/rust/301';                  Group = 'light' },
     @{ Name = 'web-201';            Filter = 'source/web/201';                   Group = 'light' },
     @{ Name = 'web-301';            Filter = 'source/web/301';                   Group = 'light' },
-    @{ Name = 'patterns';           Filter = 'source/patterns/';                 Group = 'light' },
-    @{ Name = 'architecture';       Filter = 'source/architecture/';             Group = 'light' },
+    @{ Name = 'design';             Filter = 'source/design/';                   Group = 'light' },
     @{ Name = 'angular';            Filter = 'source/angular/';                  Group = 'light' },
     @{ Name = 'react';              Filter = 'source/react/';                    Group = 'light' },
     @{ Name = 'flutter';            Filter = 'source/flutter/';                  Group = 'mobile' },
@@ -136,8 +135,6 @@ $plan = @(
     @{ Name = 'cap-web-angular';    Filter = 'capstones/web-angular/';           Group = 'capstones' },
     @{ Name = 'cap-web-react';      Filter = 'capstones/web-react/';             Group = 'capstones' },
     @{ Name = 'cap-mobile-flutter'; Filter = 'capstones/mobile-flutter/';        Group = 'capstones' },
-    @{ Name = 'cap-mobile-kotlin';  Filter = 'capstones/mobile-kotlin/';         Group = 'capstones' },
-    @{ Name = 'cap-platform-authentik';  Filter = 'capstones/platform-authentik/';  Group = 'capstones' },
     @{ Name = 'cap-backend-monolith';    Filter = 'capstones/backend-monolith/';    Group = 'capstones' },
     @{ Name = 'cap-backend-microservices'; Filter = 'capstones/backend-microservices/'; Group = 'capstones' }
 )

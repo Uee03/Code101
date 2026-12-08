@@ -1,6 +1,6 @@
 # Learning path: Web (Angular or React)
 
-Goal: build the Tasks and Teams web client against the platform contract. **Choose Angular or React** (not both) and follow the steps in order. Tick each box as you finish.
+Goal: build the Tasks and Teams web client against the platform contract. **Choose Angular or React** (not both) for steps 4 and 5 and follow the steps in order; the optional Web 301 at the end is one level for both frameworks. Tick each box as you finish.
 
 Lessons carry a draft notice (written, not yet run); see [START-HERE](../START-HERE.md#how-to-read-the-draft-notice).
 
@@ -116,32 +116,23 @@ You need the API running on port 8000. Either follow the [backend path](backend.
 
 Then see the [mobile path](mobile.md) or the [backend path](backend.md).
 
-## Step 9 (optional): 301 Super Hero to Legendary
+## Step 9 (optional): Web 301 Super Hero to Legendary
 
-Pick the same framework you chose above. Each 301 lesson assumes the 201 lessons and covers trade-offs, failure modes and production checklists.
+One general level for both frameworks. The TypeScript, tooling, performance-budget, security and release lessons apply to any web project. Lessons 07, 09, 10, 11, 12, 15 and 16 have an Angular part and a React part: do the part for the framework you chose above (or both). Each lesson assumes the 201 lessons and covers trade-offs, failure modes and production checklists.
 
-### Angular 301
-
-- [ ] [01 Feature slices and boundaries](../../tutorials/angular/301-super-hero-to-legendary/phase-1-architecture-and-performance/01-feature-slices-and-boundaries.md)
-- [ ] [02 Design system and tokens](../../tutorials/angular/301-super-hero-to-legendary/phase-1-architecture-and-performance/02-design-system-and-tokens.md)
-- [ ] [03 Performance: zoneless, defer and vitals](../../tutorials/angular/301-super-hero-to-legendary/phase-1-architecture-and-performance/03-performance-zoneless-defer-and-vitals.md)
-- [ ] [04 SSR, hydration and render modes](../../tutorials/angular/301-super-hero-to-legendary/phase-2-rendering-and-delivery/04-ssr-hydration-and-render-modes.md)
-- [ ] [05 Accessibility at scale](../../tutorials/angular/301-super-hero-to-legendary/phase-2-rendering-and-delivery/05-accessibility-at-scale.md)
-- [ ] [06 Micro-frontends with Native Federation](../../tutorials/angular/301-super-hero-to-legendary/phase-2-rendering-and-delivery/06-micro-frontends-with-native-federation.md)
-- [ ] [07 Observability](../../tutorials/angular/301-super-hero-to-legendary/phase-3-production/07-observability.md)
-- [ ] [08 Security: CSP, Trusted Types and supply chain](../../tutorials/angular/301-super-hero-to-legendary/phase-3-production/08-security-csp-trusted-types-and-supply-chain.md)
-- [ ] [09 Upgrade strategy and schematics](../../tutorials/angular/301-super-hero-to-legendary/phase-3-production/09-upgrade-strategy-and-schematics.md)
-- [ ] [10 Production review](../../tutorials/angular/301-super-hero-to-legendary/phase-3-production/10-production-review.md)
-
-### React 301
-
-- [ ] [01 Feature slices and boundaries](../../tutorials/react/301-super-hero-to-legendary/phase-1-architecture-and-systems/01-feature-slices-and-boundaries.md)
-- [ ] [02 Design tokens and components](../../tutorials/react/301-super-hero-to-legendary/phase-1-architecture-and-systems/02-design-tokens-and-components.md)
-- [ ] [03 Accessibility at scale](../../tutorials/react/301-super-hero-to-legendary/phase-1-architecture-and-systems/03-accessibility-at-scale.md)
-- [ ] [04 Micro-frontends](../../tutorials/react/301-super-hero-to-legendary/phase-1-architecture-and-systems/04-micro-frontends.md)
-- [ ] [05 React Compiler and transitions](../../tutorials/react/301-super-hero-to-legendary/phase-2-performance-and-rendering/05-react-compiler-and-transitions.md)
-- [ ] [06 Virtualization and bundle budgets](../../tutorials/react/301-super-hero-to-legendary/phase-2-performance-and-rendering/06-virtualization-and-bundle-budgets.md)
-- [ ] [07 Server rendering and Server Components](../../tutorials/react/301-super-hero-to-legendary/phase-2-performance-and-rendering/07-server-rendering-and-server-components.md)
-- [ ] [08 Observability](../../tutorials/react/301-super-hero-to-legendary/phase-3-production/08-observability.md)
-- [ ] [09 Security and supply chain](../../tutorials/react/301-super-hero-to-legendary/phase-3-production/09-security-and-supply-chain.md)
-- [ ] [10 Upgrades and production review](../../tutorials/react/301-super-hero-to-legendary/phase-3-production/10-upgrades-and-production-review.md)
+- [ ] [01 Advanced generics, conditional and mapped types](../../tutorials/web/301-super-hero-to-legendary/phase-1-type-level-typescript/01-advanced-generics.md)
+- [ ] [02 Template literal types, type-safe routing and exhaustive checks](../../tutorials/web/301-super-hero-to-legendary/phase-1-type-level-typescript/02-template-literal-types.md)
+- [ ] [03 Library-quality TypeScript](../../tutorials/web/301-super-hero-to-legendary/phase-1-type-level-typescript/03-library-quality-typescript.md)
+- [ ] [04 Design systems and design tokens](../../tutorials/web/301-super-hero-to-legendary/phase-2-systems/04-design-systems-tokens.md)
+- [ ] [05 Monorepos and build tooling](../../tutorials/web/301-super-hero-to-legendary/phase-2-systems/05-monorepos-build-tooling.md)
+- [ ] [06 API clients generated from OpenAPI](../../tutorials/web/301-super-hero-to-legendary/phase-2-systems/06-openapi-clients.md)
+- [ ] [07 Feature slices and boundaries (Angular and React)](../../tutorials/web/301-super-hero-to-legendary/phase-2-systems/07-feature-slices-and-boundaries.md)
+- [ ] [08 Performance budgets and browser internals](../../tutorials/web/301-super-hero-to-legendary/phase-3-rendering-and-performance/08-performance-budgets.md)
+- [ ] [09 Framework performance: Angular zoneless and defer, React Compiler and transitions](../../tutorials/web/301-super-hero-to-legendary/phase-3-rendering-and-performance/09-framework-performance.md)
+- [ ] [10 Server rendering: Angular SSR and hydration, React Server Components](../../tutorials/web/301-super-hero-to-legendary/phase-3-rendering-and-performance/10-server-rendering.md)
+- [ ] [11 Accessibility at scale](../../tutorials/web/301-super-hero-to-legendary/phase-3-rendering-and-performance/11-accessibility-at-scale.md)
+- [ ] [12 Observability: errors, logs, traces and privacy](../../tutorials/web/301-super-hero-to-legendary/phase-4-production/12-observability.md)
+- [ ] [13 Security hardening](../../tutorials/web/301-super-hero-to-legendary/phase-4-production/13-security-hardening.md)
+- [ ] [14 Micro-frontends, release strategy and a production readiness checklist](../../tutorials/web/301-super-hero-to-legendary/phase-4-production/14-micro-frontends-release-readiness.md)
+- [ ] [15 Micro-frontends with Angular and React: Native Federation and Module Federation](../../tutorials/web/301-super-hero-to-legendary/phase-4-production/15-micro-frontends-angular-react.md)
+- [ ] [16 Upgrades and the production review](../../tutorials/web/301-super-hero-to-legendary/phase-4-production/16-upgrades-and-production-review.md)

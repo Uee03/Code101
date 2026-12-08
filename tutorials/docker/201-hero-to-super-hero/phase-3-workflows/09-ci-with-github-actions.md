@@ -8,14 +8,13 @@ title: CI builds with GitHub Actions and registries
 time: 40 min
 prerequisites: [201.1.02, 201.1.04, 201.2.06]
 versions: { docker: "29.9.3", compose: "5.7.0" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Docker 29.9.3
 source: source/docker/201-hero-to-super-hero/phase-3-workflows/09-ci-with-github-actions/
 assets: []
 ---
 
 # 09. CI builds with GitHub Actions and registries
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -56,8 +55,17 @@ flowchart TD
 
 ## Before you start
 - **Prerequisites:** Docker 201 lessons [02, build cache and BuildKit](../phase-1-better-images/02-build-cache-and-buildkit.md), [04, image scanning and supply chain](../phase-1-better-images/04-scanning-and-supply-chain.md) and [06, secrets and configs](../phase-2-compose-in-depth/06-secrets-and-configs.md).
-- Lessons 02, 04 and 06 done. Docker 29.9.3 running locally for Steps 1 to 3. Time: 40 minutes.
-- For Steps 5 to 7 you need a **GitHub account** and **Git** installed. Create an empty repository on GitHub (private is fine; no README). Never use a repository that holds real company code for practice.
+- Docker 29.9.3 running locally for Steps 1 to 3 (Steps 1 to 3 need no GitHub account). Time: 40 minutes.
+- **New tools and services this lesson uses:**
+
+| Tool or service | Version | Why | Install or sign up | Check and expected output |
+|---|---|---|---|---|
+| Git | 2.50 or newer (2.56.1 at the time of writing) | Sends the project to GitHub | Windows PowerShell: `winget install -e --id Git.Git`. macOS: `brew install git`. Ubuntu: `sudo apt-get install -y git`. Download page: https://git-scm.com/downloads | Open a **new** terminal, run `git --version`: `git version 2.5x.x` (Windows adds `.windows.N`) |
+| GitHub account | free plan is enough | Hosts the repository, the Actions runner and `ghcr.io` | Sign up at https://github.com/signup | You can sign in at https://github.com |
+| GitHub Actions runner | `ubuntu-latest` (hosted by GitHub, nothing to install) | Runs the workflow | included with your repository | The **Actions** tab of your repository lists runs |
+| Trivy image | tag `0.77.0` (pinned in the workflow, as in lesson 04) | Scans the image in CI | pulled by the workflow; locally `docker pull aquasec/trivy:0.77.0` | `docker run --rm aquasec/trivy:0.77.0 --version` prints `Version: 0.77.0` |
+
+- Step 5 and Run it need the GitHub account and Git. Create an empty repository on GitHub in Step 5 (private is fine; no README). Never use a repository that holds real company code for practice.
 - No password or token has to be created by you for this lesson: the workflow uses the temporary token GitHub gives every run.
 - Windows: PowerShell 5.1. macOS/Linux: a POSIX shell. Ubuntu Engine: prefix Docker commands with `sudo`.
 - Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the course repository https://github.com/Uee03/Code101 under `source/docker/201-hero-to-super-hero/phase-3-workflows/09-ci-with-github-actions/` (on that page choose **Code, Download ZIP**, or run `git clone https://github.com/Uee03/Code101.git`).
@@ -132,7 +140,7 @@ docker build -t code101-ci:test .
 docker run --rm code101-ci:test python app.py --selftest
 docker run --rm code101-ci:test
 ```
-Expected output (not yet run):
+Expected output (typical):
 ```text
 selftest ok
 Hello from an image built in CI
@@ -193,7 +201,7 @@ jobs:
       - name: Scan the image for critical findings that have a fix
         run: |
           docker save code101-ci:test -o image.tar
-          docker run --rm -v "$PWD:/work:ro" aquasec/trivy:latest image --input /work/image.tar --severity CRITICAL --ignore-unfixed --exit-code 1
+          docker run --rm -v "$PWD:/work:ro" aquasec/trivy:0.77.0 image --input /work/image.tar --severity CRITICAL --ignore-unfixed --exit-code 1
 
       - name: Log in to the registry
         if: github.event_name != 'pull_request'
@@ -242,7 +250,7 @@ jobs:
 | `docker/setup-buildx-action@v4` | Sets up BuildKit's `buildx` builder, which the cache and attestations need. |
 | `Build for testing` | Builds the image and **loads** it into the runner's local image store as `code101-ci:test` so the next steps can run it. `cache-from`/`cache-to` with `type=gha` read and write the **GitHub Actions cache**; `mode=max` stores intermediate layers as well. |
 | `Smoke test the image` | Runs the image's self test; a non-zero exit code fails the job. |
-| `Scan the image...` | Saves the image to a tar file and runs Trivy on it (lesson 04) in a container. It fails the job only for CRITICAL findings that have a fix (`--ignore-unfixed`), a gate strict enough to matter and loose enough not to break on every unfixable issue. |
+| `Scan the image...` | Saves the image to a tar file and runs Trivy (pinned to the image tag `0.77.0`, as in lesson 04) on it in a container. It fails the job only for CRITICAL findings that have a fix (`--ignore-unfixed`), a gate strict enough to matter and loose enough not to break on every unfixable issue. |
 | `Log in to the registry` | Skipped on pull requests (`if:`). The password is the automatic `GITHUB_TOKEN`, which lives only for the run: **no long-lived password is stored anywhere**. |
 | `docker/metadata-action@v6` | Builds the list of tags and OCI labels from the Git event: branch name, PR number, semantic version for tags like `v1.2.3` (as `1.2.3`) and the commit sha. |
 | `Build and push` | Builds again (mostly from cache), and pushes only when the event is not a pull request. `sbom: true` and `provenance: mode=max` attach an SBOM and build provenance (lesson 04). Never pass secrets as build arguments: argument values can appear in provenance. |
@@ -265,7 +273,8 @@ Dependabot checks weekly for newer versions of the actions used in `.github/work
 **Predict before you push:** you open a pull request that changes `app.py`. Which steps run, and does a new image appear in the registry? Write down your answer.
 
 ### Step 5. Put the project on GitHub
-Replace `<owner>` and `<repo>` with your GitHub user name and the empty repository's name. From `lesson09`:
+1. In a browser sign in to GitHub, click the **+** menu at the top right, choose **New repository**, type a **Repository name** (for example `code101-docker-ci`), choose **Private**, leave **Add a README file**, **.gitignore** and **license** unticked, and click **Create repository**. The next page shows the address `https://github.com/<owner>/<repo>.git`.
+2. Replace `<owner>` and `<repo>` below with your GitHub user name and that repository's name, then run from `lesson09`:
 
 **Commands: folder `lesson09`**
 ```powershell
@@ -276,7 +285,7 @@ git branch -M main
 git remote add origin https://github.com/<owner>/<repo>.git
 git push -u origin main
 ```
-The commands are the same on macOS/Linux. If Git says it does not know who you are, set your name and e-mail once with `git config --global user.name "Your Name"` and `git config --global user.email "you@example.com"`. Git asks you to sign in on the first push (a browser window or the Git credential manager); do not paste a password or token into a file or a command line.
+The commands are the same on macOS/Linux. If Git says it does not know who you are, set your name and e-mail once with `git config --global user.name "Your Name"` and `git config --global user.email "you@example.com"`. Git asks you to sign in on the first push (a browser window or the Git credential manager); do not paste a password or token into a file or a command line. Expected result: the last lines of output end with `branch 'main' set up to track 'origin/main'.`
 
 ## Run it
 1. Open your repository on GitHub and choose the **Actions** tab. A run named **docker-image** appears for your push. Open it to see each step's log; the first run is slower because the cache is empty.
@@ -332,10 +341,10 @@ A **workflow** is a YAML file that GitHub runs on events. It contains **jobs**; 
 | Reusable `docker/github-builder` workflow | You want Docker's maintained pipeline for multi-platform builds | Less visible detail; learn the steps first |
 
 ## Try it
-Copy the starter into a repository as `.github/workflows/docker-image-practice.yml` next to the finished project, or read it as a paper exercise.
+Do the exercise in your lesson repository (the one from Step 5), from `lesson09`. Create the practice file with the starter shown below (also in the pack at `exercise/starter/docker-image-practice.yml`), saved as `.github/workflows/docker-image-practice.yml`. In `tags:` replace `your-user-in-lowercase` with your GitHub user name in lower case.
 
-1. **Guided:** the starter pushes on every event and has too many permissions. Finish `TODO 1` to `TODO 5` so that it matches the safe solution.
-2. **Change:** add a second tag `latest` only for builds from `main`. Predict: which part of `docker/metadata-action` would you use (a `flavor` setting or an `enable` condition on a tag rule), and why is `latest` risky for deployments?
+1. **Guided:** the starter pushes on every event and has too many permissions. Finish `TODO 1` to `TODO 5` so that it matches the safe solution. Then run `git add .github/workflows/docker-image-practice.yml`, `git commit -m "Add practice workflow"` and `git push`. Success: in the **Actions** tab a run named **docker-image-practice** finishes green and the package `ghcr.io/<owner>/practice` has a tag made of the commit id.
+2. **Change:** add a second tag `latest` only for builds from `main`. Predict: which part of `docker/metadata-action` would you use (a `flavor` setting or an `enable` condition on a tag rule), and why is `latest` risky for deployments? This rung is a paper exercise unless you add the metadata step from Step 4 to the practice file.
 3. **Stretch (no single answer):** you must publish to Docker Hub as well. Describe where the access token is stored (repository secret, environment secret) and which people may change the workflow that uses it.
 
 **File: `exercise/starter/docker-image-practice.yml`**
@@ -430,7 +439,6 @@ Build in CI from a clean environment, test and scan before pushing, push only fr
 ## Going further
 - Registry cache and other backends: https://docs.docker.com/build/cache/backends/
 - Attestations with GitHub Actions: https://docs.docker.com/build/ci/github-actions/attestations/
-- Docker 301 covers registries, signing and promotion between environments.
 
 ## Summary
 - You wrote a workflow that builds, tests, scans and publishes an image.

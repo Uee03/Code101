@@ -1,0 +1,5 @@
+{
+  "service": "tools",
+  "route": ["node", "npm", "npx", "{python}", "git"],
+  "forward": [5432, 8180, 8000, 8200]
+}

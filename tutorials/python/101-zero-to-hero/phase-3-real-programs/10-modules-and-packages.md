@@ -23,16 +23,10 @@ A delivery report built from your own module, your own package and standard-libr
 
 ## Before you start
 - Time: 60 minutes in two sittings; break before Step 5, including typing and the exercise.
-- Finish lesson 09; use Python 3.12 or newer and VS Code from lesson 01.
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
-  course repository https://github.com/Uee03/Code101 under `source/python/101-zero-to-hero/phase-3-real-programs/10-modules-and-packages/` (on that page choose **Code, Download ZIP**, or run
-  `git clone https://github.com/Uee03/Code101.git`).
-- In this lesson Windows commands use PowerShell 5.1-compatible syntax. macOS/Linux commands use `python3`.
-- The small report uses only Python itself. The separate pip practice needs an internet connection and installs only inside `.venv`.
-
-If using a ZIP, extract it first: Windows, right-click the ZIP, **Extract All**, then **Extract**; macOS, double-click it;
-Linux, open it in your archive manager and choose **Extract**. In the repository ZIP, open `Code101-main`, then the
-`source` path listed above. You can also type every file below without downloading anything.
+- Prerequisite: lesson 09 done.
+- Tools (installed in [lesson 01](../phase-1-foundations/01-hello-python.md#what-to-install)): Python 3.12 or newer and VS Code. Check: `python --version` (macOS and Linux: `python3 --version`) prints `Python 3.12.0` or higher. Step 5 also uses `venv` (part of Python; on Debian and Ubuntu it came with `python3-venv` in lesson 01). Step 6 installs the package Colorama 0.4.6 from the Python Package Index (needs an internet connection) into a `.venv` folder inside `lesson10`, not into your system Python.
+- Work in: `~/code101/lesson10` (Step 1 creates it). Windows commands use PowerShell (5.1 or 7); macOS and Linux commands use `python3`.
+- Source pack (optional): finished code, exercise starter and solution are in https://github.com/Uee03/Code101 under `source/python/101-zero-to-hero/phase-3-real-programs/10-modules-and-packages/`; download and unzip steps are in [lesson 01](../phase-1-foundations/01-hello-python.md#before-you-start). You can also type every file below without downloading anything.
 
 ## Steps
 
@@ -274,7 +268,7 @@ Keep `totals.py`, `helpers` and `main.py` in the same parent folder. Do not name
 `datetime.py` or `colorama.py`: a neighbouring file can hide the intended library module. Recreate an environment with
 `python -m venv .venv` and the requirements installation command when moving to another machine; do not share `.venv`.
 
-New terms (also in the [course glossary](https://github.com/Uee03/Code101/blob/main/tutorials/python/GLOSSARY.md)): **package**, **dotted import**, **main guard**, **virtual environment**, **venv**, **pip**, **dependency**, **version pin**, **requirements file**, **activation**, **execution policy**, **metadata**, **semicolon**, **sys.prefix**.
+New terms (also in the [course glossary](../../GLOSSARY.md)): **package**, **dotted import**, **main guard**, **virtual environment**, **venv**, **pip**, **dependency**, **version pin**, **requirements file**, **activation**, **execution policy**, **metadata**, **semicolon**, **sys.prefix**.
 
 ## Try it
 **Your own conversion module.** Finish the two-file program so 3 minutes displays as 180 seconds.

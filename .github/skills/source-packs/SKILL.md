@@ -7,9 +7,10 @@ description: 'Defines how Code101 source packs are organised, split into phases,
 
 **Best model:** Quick tier for packaging, Act tier when the pack needs code changes.
 
-A **source pack** is an unzippable folder with all code for one level of one track. Every level of
-every track and every capstone has one, **split into phases** so a learner downloads only what they are
-doing now.
+A **source pack** is an unzippable folder with all code for one phase of one level of one track. Every
+level of every track and every capstone has them, **split into phases** so a learner works one phase
+at a time. Learners get them in **one zip per project** (`packs/<track>.zip` or `packs/<capstone>.zip`):
+unzip it once and open the phase folder.
 
 ## Layout
 
@@ -30,7 +31,7 @@ Phase folders: `phase-<n>-<slug>`, 3 to 5 phases per level, 3 to 4 lessons each.
 | 201 | 1 Core skills, 2 Data and APIs, 3 Quality and testing, 4 Mini full-stack |
 | 301 | 1 Architecture, 2 Scale and resilience, 3 Security and operations, 4 Production capstone |
 
-Capstones: `capstones/Cxx-name/{README.md, tutorials/, source/phase-<n>-<slug>/}`, same rules. Each
+Capstones: `capstones/<name>/{README.md, TDD.md, tutorials/, source/phase-<n>-<slug>/}`, same rules. Each
 capstone phase pack contains the **full project at the end of that phase**, so a learner can start at
 any phase.
 
@@ -38,11 +39,13 @@ any phase.
 
 `python scripts/build_packs.py` writes to `packs/`, which is committed so learners can download a ready-made zip. Rebuild and commit `packs/` whenever files under `source/` or `capstones/*/source/` change (the GitHub workflow `.github/workflows/build-packs.yml` does it on pushes to `main`). The zips are deterministic (fixed timestamps), so unchanged sources give identical files and clean diffs.
 
+There is **one zip per project**: 15 tracks and 13 capstones (`python scripts/build_packs.py --list` shows the names). A pack is a folder inside that zip; the folder tree equals the repository tree without the `source/` prefix.
+
 | Zip | Contains |
 |-----|----------|
-| `<track>-<level>-phase-<n>-<slug>.zip` | one phase: lesson folders, `PACK-README.md`, art used, licenses |
-| `<track>-<level>-all.zip` | all phases of the level |
-| `code101-art-assets.zip` | the complete `assets/art` library |
+| `packs/<track>.zip` (for example `python.zip`, `design.zip`) | `<track>/<level-folder>/<phase-folder>/<lesson>/...`: every phase of every level, with `PACK-README.md`, art used and licenses |
+| `packs/<capstone>.zip` (for example `backend-monolith.zip`) | `<capstone>/<phase-folder>/<chapter>/...`: every phase of the capstone |
+| `packs/code101-art-assets.zip` | the complete `assets/art` library |
 
 The script excludes build output and local state (`node_modules`, `bin`, `obj`, `target`, `build`, `.gradle`, `.dart_tool`, `.venv`, `__pycache__`, `dist`, `.env`, logs), and copies only the art
 listed in each lesson's front matter (`assets:`) into that lesson's `assets/` folder inside the zip.
@@ -54,4 +57,4 @@ listed in each lesson's front matter (`assets:`) into that lesson's `assets/` fo
 3. Pin versions in a lockfile or manifest (`requirements.txt`, `*.csproj`, `package.json` + lock, `pubspec.lock`).
 4. Every lesson folder has a `verify.json`; the phase passes only if all its lessons pass `verify_labs.py`.
 5. Art: use `assets/art` only. Keep `LICENSE-ICONS-CC0.txt` in packs that use icons. Never add the Art repo's proprietary animated, moon, weather-animation, particle or loader-pack files.
-6. Keep each phase zip under 25 MB.
+6. Keep each project zip well under GitHub's 100 MB file limit (the largest is about 1 MB).

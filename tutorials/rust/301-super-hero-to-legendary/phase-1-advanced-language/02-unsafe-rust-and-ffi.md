@@ -8,14 +8,13 @@ title: "Unsafe Rust and FFI"
 time: "65-80 min"
 prerequisites: ["rust-301-01"]
 versions: { rust: "1.100.0 (target)", cargo: "1.100.0 (target)", edition: "2024", cc: "1.11.3" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Rust 1.100.0 (run by the maintainer)
 source: source/rust/301-super-hero-to-legendary/phase-1-advanced-language/02-unsafe-rust-and-ffi/
 assets: []
 ---
 
 # 02. Unsafe Rust and FFI
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 - Explain what `unsafe` promises and what it does not turn off.
@@ -36,10 +35,21 @@ Safe Rust cannot express everything: calling C libraries, talking to hardware, b
 A crate `checksum_ffi` that (1) compiles a small C function (Adler-32) with a build script and calls it through a safe Rust function, (2) exports a Rust function with a C name, and (3) implements a safe `split_halves_mut` on top of raw pointers, with a written safety argument.
 
 ## Before you start
-- Audience: finished lesson 01 and [Rust 101](../../101-zero-to-hero/phase-3-real-programs/12-expense-tracker.md).
-- Target Rust/Cargo 1.100.0, edition 2024. **A C compiler is required** by the build script: on Windows the MSVC Build Tools you installed in Rust 101 lesson 01; on macOS the Xcode command line tools (`xcode-select --install`); on Linux `gcc` or `clang` (for example `sudo apt install build-essential`). The `cc` crate finds the compiler itself.
-- Direct crate: `cc` 1.11.3, pinned exactly, checked on crates.io for this draft. This is not a claim that it is the latest release or free of advisories (lesson 08 teaches how to check).
+- Prerequisites: [Rust 301 lesson 01](01-advanced-traits-and-type-state.md) and [Rust 101 lesson 12, the expense tracker](../../101-zero-to-hero/phase-3-real-programs/12-expense-tracker.md).
+- Work in `$HOME/code101/rust301/lesson02` (Step 1 creates it).
 - Time: 65-80 min.
+
+**What to install.** One new item: a C compiler that the `cc` crate can find. You already installed it for Rust 101; this table says where to check it. The crate `cc` itself is downloaded by Cargo from `Cargo.toml`.
+
+| Tool | Version | Why | Install (once; same lines as [Rust 101 lesson 01, Step 2](../../101-zero-to-hero/phase-1-foundations/01-hello-rust.md)) | Check | Expected output |
+|---|---|---|---|---|---|
+| Rust toolchain | 1.100.0 stable | compiles Rust | [Rust 101 lesson 01, Steps 3 and 4](../../101-zero-to-hero/phase-1-foundations/01-hello-rust.md) | `cargo --version` | `cargo 1.100.0 (...)` |
+| Clippy (the `cargo clippy` linter) | comes with the rustup default profile; same release as the compiler | enforces `undocumented_unsafe_blocks` | already present; if missing: `rustup component add clippy` | `cargo clippy --version` | `clippy 0.1.100 (...)` |
+| C compiler, Windows | Microsoft C++ build tools (MSVC) from Visual Studio 2022 or later | `build.rs` compiles `csrc/checksum.c` with `cl.exe`, which `cc` locates itself | `winget install --id Microsoft.VisualStudio.2022.Community --source winget --force --override "--add Microsoft.VisualStudio.Component.VC.Tools.x86.x64 --add Microsoft.VisualStudio.Component.VC.Tools.ARM64 --add Microsoft.VisualStudio.Component.Windows11SDK.22621 --addProductLang En-us"` | `winget list --id Microsoft.VisualStudio.2022.Community` | one row with that Id |
+| C compiler, macOS | Xcode Command Line Tools (clang) | same | `xcode-select --install` | `cc --version` | a line starting `Apple clang version` |
+| C compiler, Linux | `gcc` or `clang` | same | Debian/Ubuntu: `sudo apt install build-essential`; Fedora: `sudo dnf install gcc` | `cc --version` | a version line (gcc or clang) |
+
+`cc` is `cc` 1.11.3, pinned exactly in `Cargo.toml`: this is a teaching version, not a claim that it is the newest or free of advisories (lesson 08 teaches how to check). Use the check line of **your** operating system only. If a build later says it cannot find the C compiler, redo the install row for your system, open a **new** terminal and run `cargo run --quiet` again.
 - Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
   course repository https://github.com/Uee03/Code101 under `source/rust/301-super-hero-to-legendary/phase-1-advanced-language/02-unsafe-rust-and-ffi/` (on that page choose **Code, Download ZIP**, or run
   `git clone https://github.com/Uee03/Code101.git`).
@@ -233,7 +243,7 @@ fn main() {
 ```powershell
 cargo run --quiet
 ```
-Expected output, not yet run (derived from the code; build messages omitted). `0x024d0127` is `589 << 16 | 295`:
+Expected output (typical; build messages omitted). `0x024d0127` is `589 << 16 | 295`:
 ```text
 abc -> 0x024d0127
 Wikipedia -> 0x11e60398
@@ -246,7 +256,7 @@ Then the tests, and the unsafe-policy lint:
 cargo test
 cargo clippy
 ```
-Expected result, not yet run: four tests pass; Clippy reports nothing about missing `SAFETY` comments. Remove one `// SAFETY:` comment and run `cargo clippy` again to see the lint fire (the exact text is whatever your Clippy prints).
+Expected result (typical wording): `test result: ok. 4 passed` for the unit tests; `cargo clippy` prints `Checking checksum_ffi ...` and `Finished` and no warning or error about `SAFETY` comments. To see the lint fire, delete the `// SAFETY:` comment lines above the unsafe block in `checksum` in `src/lib.rs`, save, and run `cargo clippy` again: it fails with a message about an undocumented unsafe block (the exact text is whatever your Clippy prints). Undo the deletion and save before you continue.
 
 ## How it works
 **What `unsafe` means.** It unlocks five extra operations: dereference a raw pointer, call an unsafe function (including every foreign function), access or modify a mutable `static`, implement an unsafe trait, and access union fields. It does **not** switch off the borrow checker or type checks. Inside an unsafe block, normal references are still checked; only the five listed operations are yours to vouch for.
@@ -297,9 +307,19 @@ flowchart LR
 2. `unsafe_op_in_unsafe_fn` and `clippy::undocumented_unsafe_blocks` at `deny` (this lesson).
 3. Every unsafe block states the facts it relies on and where they are established.
 4. Tests include the edges: empty input, maximum length, unaligned or odd sizes.
-5. Run **Miri** on tests that touch unsafe code. Miri is an interpreter that detects many kinds of UB; it runs on the nightly toolchain: `rustup +nightly component add miri` then `cargo +nightly miri test`. It cannot run foreign C code, so the `checksum` test would be skipped or fail under Miri; test the pure-Rust unsafe (`split_halves_mut`) under Miri and the FFI by known values.
-6. Measure unsafe usage in dependencies with a tool such as `cargo geiger` (installed separately) and review the result when adding crates.
+5. Run **Miri** on tests that touch unsafe code. Miri is an interpreter that detects many kinds of UB; it runs on the nightly toolchain. It cannot run foreign C code, so the `checksum` test would be skipped or fail under Miri; test the pure-Rust unsafe (`split_halves_mut`) under Miri and the FFI by known values.
+6. Measure unsafe usage in dependencies with `cargo geiger` and review the result when adding crates.
 7. Fuzz parsers that call unsafe or C code (`cargo fuzz`), and run sanitizers on CI where available.
+
+**Optional tools for items 5 to 7 and for the FFI notes above (none is needed for the steps).** Install one only when you adopt the policy item. All `cargo install` lines are the same on Windows, macOS and Linux and need the toolchain and C compiler from the table at the top. The check `cargo install --list` prints a line such as `cargo-geiger v0.14.0:` for each installed tool. Versions are those on crates.io on 2026-12-08 and were not built by the author.
+
+| Tool | Version | Install | Check | Notes |
+|---|---|---|---|---|
+| Miri (component of the nightly toolchain) | the nightly of the day you install; record `rustc +nightly --version` | `rustup toolchain install nightly --profile minimal --component miri` | `rustup component list --toolchain nightly --installed` shows a line starting `miri` | run in a crate folder: `cargo +nightly miri test`. The first run builds a sysroot and takes minutes; Miri cannot call C functions |
+| `cargo-geiger` | 0.14.0 | `cargo install cargo-geiger --version 0.14.0 --locked` | `cargo install --list` shows `cargo-geiger v0.14.0:` | run `cargo geiger` in a crate folder. On Linux a typical install failure mentions OpenSSL or `pkg-config`: `sudo apt install pkg-config libssl-dev`, then retry |
+| `cargo-fuzz` | 0.13.2 | `cargo install cargo-fuzz --version 0.13.2 --locked` | `cargo install --list` shows `cargo-fuzz v0.13.2:` | needs the nightly toolchain above (`cargo +nightly fuzz ...`). Documented for Linux and macOS; on Windows use WSL because native Windows support was not confirmed |
+| `cbindgen` | 0.29.4 | `cargo install cbindgen --version 0.29.4 --locked` | `cargo install --list` shows `cbindgen v0.29.4:` | writes C headers from Rust (see Exporting to C) |
+| `bindgen-cli` | 0.73.2 | `cargo install bindgen-cli --version 0.73.2 --locked` | `cargo install --list` shows `bindgen-cli v0.73.2:` | writes Rust declarations from C headers; needs `libclang`, see the [bindgen requirements](https://rust-lang.github.io/rust-bindgen/requirements.html) for each OS |
 
 ### Measurements to take
 - Before replacing safe code with unsafe: a Criterion benchmark of both versions on realistic input (lesson 06). Keep unsafe only if the difference matters for your service level.

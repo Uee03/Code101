@@ -8,14 +8,13 @@ title: "Error-handling patterns: return codes, errno and goto cleanup"
 time: "60-75 min"
 prerequisites: ["c-201-01", "c-101-11"]
 versions: { c_standard: "C17", gcc: "11 or newer (or clang, or MSVC 2019 16.8+)" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, gcc 16.2.0, CMake 4.3.1
 source: source/c/201-hero-to-super-hero/phase-1-data-and-errors/03-error-handling-patterns/
 assets: []
 ---
 
 # 03. Error-handling patterns: return codes, errno and goto cleanup
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -52,7 +51,8 @@ flowchart TD
 ```
 
 ## Before you start
-- Lessons 01 and 02 done; C 101 lesson 11 (files). A C17 compiler as in C 101 lesson 01.
+- Knowledge: lessons 01 and 02 done; C 101 lesson 11 (files).
+- Tools (nothing new to install): a C17 compiler from [C 101 lesson 01, Step 2](../../101-zero-to-hero/phase-1-foundations/01-hello-c.md#step-2-install-a-c-compiler-and-cmake): gcc 11 or newer, or clang (any recent), or Microsoft `cl` (Visual Studio 2019 16.8 or newer). Check: `gcc --version` (macOS: `clang --version`; Windows route B, in Developer PowerShell for VS 2022: `cl`). Expected first line: `gcc (...) 14.2.0` or any version 11 or newer (MSYS2 starts it with `gcc.exe`), `Apple clang version ...`, or `Microsoft (R) C/C++ Optimizing Compiler Version 19...`.
 - Time: 60 to 75 minutes for a first read, typing and the exercise.
 - Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
   course repository https://github.com/Uee03/Code101 under `source/c/201-hero-to-super-hero/phase-1-data-and-errors/03-error-handling-patterns/` (on that page choose **Code, Download ZIP**, or run
@@ -317,7 +317,7 @@ cl /nologo /std:c17 /W4 /D_CRT_SECURE_NO_WARNINGS /Fe:app.exe main.c numfile.c
 ```
 Run: macOS/Linux `./app`, Windows PowerShell `.\app`.
 
-Expected output on the standard output (derived by reading the code, not yet run):
+Expected output on the standard output (typical):
 ```text
 numbers_good.txt: 3 number(s), sum 25
 numbers_bad.txt: bad number (line 2)
@@ -344,7 +344,7 @@ The three files exercise three paths of the same function: success (`cleanup` ha
 > **Return codes vs `errno` vs out-struct.** A bare `0/1` is fine for a function with one way to fail (lesson 01). An enum tells the caller what to do. `errno` is for what the *C library* tells you; your own functions should not set it. The struct keeps both, so a caller can show "line 2: bad number" and still read the OS text.
 
 ## Try it
-Copy the starter into a folder `try03` next to `lesson03` and open only that folder.
+**Set up the exercise.** Create the folder `try03` next to `lesson03`, and in it the file `exercise.c` with the starter code below (the same file is in the repository at `source/c/201-hero-to-super-hero/phase-1-data-and-errors/03-error-handling-patterns/exercise/starter/exercise.c`). Windows PowerShell: `New-Item -ItemType Directory -Force -Path "$HOME/code101/c201/try03" | Out-Null; Set-Location "$HOME/code101/c201/try03"`. macOS/Linux: `mkdir -p "$HOME/code101/c201/try03"; cd "$HOME/code101/c201/try03"`. Open only `try03` in your editor. The program writes `sample.txt` and `sample_copy.txt` into this folder.
 
 **Rung 1, guided.** The starter has `copy_file` with the first step done and three TODOs: open the target, copy in a `fread`/`fwrite` loop, and close both files in `cleanup`. Declare `size_t n = 0;` next to `buffer` at the top before the loop (declare, do not initialise inside the loop, so no `goto` jumps over it). Expected output once it works: `copy sample.txt: ok`, `copy missing.txt: cannot open source`, `first line of the copy: hello copy`.
 
@@ -436,7 +436,7 @@ int main(void) {
     return EXIT_SUCCESS;
 }
 ```
-Build: `gcc -std=c17 -Wall -Wextra -Wpedantic -o exercise exercise.c`. Before you edit it prints `copy sample.txt: ok` (nothing was copied, and the status was never changed), `copy missing.txt: cannot open source` and `no copy was made`. Notice that the first line is a lie: a status that nothing sets is as dangerous as no status.
+Build in `try03`: `gcc -std=c17 -Wall -Wextra -Wpedantic -o exercise exercise.c` (Microsoft: `cl /nologo /std:c17 /W4 /D_CRT_SECURE_NO_WARNINGS /Fe:exercise.exe exercise.c`); run `./exercise` (Windows PowerShell: `.\exercise`). Before you edit it prints `copy sample.txt: ok` (nothing was copied, and the status was never changed), `copy missing.txt: cannot open source` and `no copy was made`. Notice that the first line is a lie: a status that nothing sets is as dangerous as no status.
 
 **Rung 2, change.** In `numfile.c` add a limit: refuse files with more than 1000 numbers with a new status `NUM_ERR_TOO_MANY` and a text for it (do not forget the `switch` in `num_status_text`: the compiler warns about a missing `case` when you add an enum value, which is a reason to keep the `switch` without a `default`). Test it by writing a file with 1001 lines in a loop in `main.c`.
 
@@ -486,7 +486,7 @@ cleanup:
     return status;
 }
 ```
-Expected output (not yet run):
+Expected output (typical):
 ```text
 copy sample.txt: ok
 copy missing.txt: cannot open source

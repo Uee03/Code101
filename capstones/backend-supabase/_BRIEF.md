@@ -1,6 +1,6 @@
 # Brief: Backend Supabase (capstone)
 
-Level 201. Six chapters, about 10.5 hours. Audience: a learner who knows the Tasks and Teams contract (platform chapters 01 and 02) and wants the same product on Supabase. Prerequisites are recommendations, not gates; the Supabase 101 and 201 tutorials are linked, not repeated.
+Level 201. Six chapters, about 10.5 hours. Audience: a learner who knows the Tasks and Teams contract (platform chapters 01 and 02) and wants the same product on Supabase. Prerequisites are recommendations, not gates; the official Supabase docs are linked, not repeated (the Supabase tutorial track was deleted on 2026-12-08).
 Scope: Supabase project as code, RLS, Auth and the token hook, one Edge Function (Hono) for the contract, a proxy for the base URL, conformance in two token modes, client presets, production hardening. **Does not edit** the platform, backend, client or tutorial files; gaps go to [CONTRACT-NOTES.md](CONTRACT-NOTES.md).
 Spec: [TDD.md](TDD.md) (requirements `S-01` to `S-26`, ADR-1 to ADR-15).
 
@@ -21,14 +21,14 @@ Spec: [TDD.md](TDD.md) (requirements `S-01` to `S-26`, ADR-1 to ADR-15).
 - Token modes: `supabase` (issuer `http://127.0.0.1:54321/auth/v1`, audience `authenticated`, claims `roles` and `scope` from the hook, ES256 or RS256) and `oidc` (Keycloak `http://localhost:8180/realms/tasksteams`, audience `tasks-api`, `realm_access.roles`, RS256; Authentik in the example comments).
 - Fixture users (Supabase mode): `alice@tasksteams.test` (admin), `bob@...`, `carol@...` (member), ids and fake passwords of the platform realm.
 - Database role `tasks_app` (fake local password `tasks_app_local_only`); app setting `app.current_user_id`.
-- Phase packs: `backend-supabase-phase-N-slug.zip`, N and slug as in the table above.
+- Project zip: `packs/backend-supabase.zip` holds `backend-supabase/phase-N-slug/`, N and slug as in the table above.
 
 ## Conventions
 - Nothing in this capstone may be run by authors (user rule of 2026-12-01): no Docker, no Supabase CLI, no Deno, no `verify_labs.py` (not even `--static`), no `build_packs.py`. Expected output is derived from the code; unknown exact texts say "typical".
 - Every chapter has the verbatim draft notice under the H1 and `verified: not yet run`; every code file of `code/` is shown in the lesson, except files shown in earlier chapters, copies of platform files (`schema.sql`, `seed.sql`, `conformance.py`) and files whose change is a few lines (shown as a changed region): all of those are listed in `skip_lesson_check`.
 - Phase snapshots are byte-identical copies of the previous chapter's `code/` plus the new or changed files.
 - Art: none (`assets: []`). Secrets: only `.env.example` files with fake values; `signing_keys.json` and `functions/.env` are generated and git-ignored.
-- Links to the Supabase tutorials use the folder names `phase-1-first-project`, `phase-2-auth-and-security`, `phase-3-realtime-and-app` (101) and `phase-1-local-development-and-migrations`, `phase-2-rls-and-auth`, `phase-3-functions-realtime-and-ship` (201).
+- Link to the official Supabase docs (`https://supabase.com/docs/guides/...`), not to local tutorials.
 
 ## Tier 1 sources (read 2026-12-01)
 See [VERSIONS.md](VERSIONS.md) and TDD section 13. Main pages: Supabase CLI getting started and config, Edge Functions (routing, auth, secrets, connect to Postgres, limits), Auth (JWTs, signing keys, custom access token hook, third-party auth), backups; the CLI repository (config template, `kong.yml.ts`, `gen signing-key`); RFC 9457, 9110, 7396, 8725.

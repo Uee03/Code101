@@ -8,14 +8,12 @@ title: "Iterators and generators"
 time: "50 min"
 prerequisites: [201.1.02]
 versions: { python: "3.12", dependencies: "standard library only" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Python 3.15.2
 source: source/python/201-hero-to-super-hero/phase-1-core-skills/03-iterators-and-generators/
 assets: []
 ---
 
 # 03. Iterators and generators
-
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 - Implement the iterator protocol and predict exhaustion.
@@ -32,21 +30,18 @@ assets: []
 Reading a large file into a list can allocate memory for data you immediately discard. A pipeline can transform one item at a time instead. The cost is a different consumption contract: an iterator usually cannot be rewound.
 
 ## What you will build
-A countdown iterator and a generator that strips blank titles. They expose the same iteration protocol by different implementations; lesson 09's result streams use related consumption ideas.
+A countdown iterator and a generator that strips blank titles. They expose the same iteration protocol by different implementations.
 
 ## Before you start
 - **Prerequisites:** [Python 201 lesson 02, type hints and mypy](02-type-hints-and-mypy.md).
 - Time: 50 min, including typing, reasoning and the exercise.
-- Python **3.12** installed using the setup from Python 101 lesson 01; a code editor and terminal from that track. Windows commands select it with `py -3.12`; macOS/Linux commands use `python3.12`. If necessary, Windows install-manager users can run `py install 3.12` from any folder, then reopen the terminal. Other platforms: [official Python setup](https://docs.python.org/3.12/using/index.html). Do not point the dependency snapshots at an arbitrary newer interpreter and assume compatibility.
-- Source pack (optional): every new file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the course repository https://github.com/Uee03/Code101 under `source/python/201-hero-to-super-hero/phase-1-core-skills/03-iterators-and-generators/` (on that page choose **Code, Download ZIP**, or run `git clone https://github.com/Uee03/Code101.git`).
-- Extract ZIPs before using them: Windows **Extract All > Extract**; macOS double-click; Linux use your archive manager's **Extract**. A repository ZIP contains `Code101-main` followed by the source path above. Phase ZIPs contain this lesson's `code` and `exercise` folders. Work in a copy, not inside the ZIP.
-- Third-party versions below are teaching snapshots, **not a claim of current security support**. Direct requirements are pinned, transitive dependencies are not locked; review supported releases and resolve a lock before deployment. All output below is unrun.
-
-Finish lesson 02. No external dependencies are needed.
+- Tools: Python 3.12, VS Code and a terminal, installed in [lesson 01, What to install](01-classes-in-depth.md#what-to-install). Check: `py -3.12 --version` (Windows) or `python3.12 --version` (macOS, Linux) prints `Python 3.12.` and a patch number.
+- Source pack (optional): every new file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the course repository https://github.com/Uee03/Code101 under `source/python/201-hero-to-super-hero/phase-1-core-skills/03-iterators-and-generators/` (on that page choose **Code, Download ZIP**, or run `git clone https://github.com/Uee03/Code101.git`). Extract a ZIP first and work in a copy; the extraction steps are in lesson 01.
+- New packages: none. This lesson uses only the standard library, including the `unittest` runner.
 
 ## Steps
 ### Step 1. Create the workspace
-Open **Terminal > New Terminal** in VS Code. The path before `>` or `$` is the current folder. From anywhere:
+Open a terminal (VS Code **Terminal > New Terminal**, or any terminal). From anywhere:
 
 **PowerShell - folder: anywhere**
 ```powershell
@@ -61,9 +56,9 @@ mkdir -p ~/code101/python201/lesson03
 cd ~/code101/python201/lesson03
 code .
 ```
-Expected result, not yet run: the folder exists and the editor opens it. If `code` is unavailable, choose **File > Open Folder** instead. In that window open a new terminal; it must show this lesson folder. If asked, trust your own folder.
+Expected result: no output; VS Code opens the new folder. If `code` is not recognised, use **File > Open Folder** in VS Code. Open **Terminal > New Terminal** there; the prompt must end with `lesson03`.
 
-For every file below use **Explorer > New File** (create named subfolders first), enter the exact filename, paste/type its complete content and save. **Ctrl+S**, or **Cmd+S** on macOS, removes the unsaved dot on the tab. Enable filename extensions in your file manager so `.py` does not become `.py.txt`. Paths below are relative to this lesson folder. If lost, `cd ~/code101/python201/lesson03` returns here on all three platforms.
+Create every file below with **Explorer > New File** (create subfolders first), enter the exact filename, paste or type the content and save with **Ctrl+S** (**Cmd+S** on macOS). Paths are relative to this lesson folder; `cd ~/code101/python201/lesson03` returns you here on all three platforms.
 
 ### Step 2. Make progress and exhaustion explicit
 An **iterator** keeps the position in a stream: `iter(iterator)` returns itself, and `next` advances it until `StopIteration`. `Self` annotates the current class type. A **generator** is an iterator produced by a function containing `yield`. Yielding suspends the function and preserves its local state until the next request.
@@ -150,7 +145,7 @@ py -3.12 main.py
 ```bash
 python3.12 main.py
 ```
-Expected output, not yet run:
+Expected output:
 ```text
 3
 [2, 1]
@@ -166,7 +161,7 @@ py -3.12 -m unittest -v
 ```bash
 python3.12 -m unittest -v
 ```
-Expected outcome, not yet run: four tests should pass, ending with `OK`; timing varies.
+Expected outcome: four tests listed with `ok`, then `Ran 4 tests in` and a time, and `OK`.
 
 ## How it works
 Each `next` stores a smaller remaining count. The first list conversion drains the remaining two values. The second asks an already exhausted iterator for data and gets none. In the generator, each nonblank title is produced only when the consumer asks for it. `Iterator[str]` promises values and progress, not random access.
@@ -187,7 +182,7 @@ Common misconception: an iterable and an iterator are interchangeable reusable c
 
 ## Try it
 1. **Guided:** filter stripped titles by a minimum length and preserve single-pass behavior.
-Without the pack, create `try03` inside this lesson folder and create the starter below there. With the pack, **instead** copy the `exercise/starter` folder itself into this lesson folder and rename the copy `try03`. Do not copy it *into* an existing `try03`: the file must be `lesson03/try03/exercise.py`, not `try03/starter/exercise.py`. Keep the original starter unchanged. Run from the lesson root with the command below. Its checks intentionally fail until the TODOs are finished.
+Without the pack, create `try03` inside this lesson folder and create the starter below there. With the pack, **instead** copy the `exercise/starter` folder itself into this lesson folder and rename the copy `try03`. Do not copy it *into* an existing `try03`: the file must be `lesson03/try03/exercise.py`, not `try03/starter/exercise.py`. Keep the original starter unchanged. Run from the lesson root with the command below. Until you finish the TODO it stops with `AssertionError` at `assert list(stream) == ["Read", "Docs"]`.
 **File: `~/code101/python201/lesson03/try03/exercise.py`**
 ```python
 from collections.abc import Iterable, Iterator
@@ -214,7 +209,7 @@ py -3.12 try03/exercise.py
 ```bash
 python3.12 try03/exercise.py
 ```
-Expected completed output, not yet run:
+Expected completed output:
 ```text
 Read, Docs; exhausted
 ```
@@ -252,7 +247,7 @@ Only an accepted title is yielded. The second consumption must be empty because 
    <details><summary>Answer</summary>When you need a snapshot, indexing or repeated passes and can afford its memory cost.</details>
 
 ## Common mistakes
-| Symptom or typical message (not captured) | Cause | Fix |
+| Symptom or typical message | Cause | Fix |
 |---|---|---|
 | Unexpected empty second result | Reused an exhausted iterator | Build a new generator or deliberately store a list. |
 | `StopIteration` at a direct `next` call | Requested beyond the end | Use a `for` loop or a deliberate default argument to `next`. |

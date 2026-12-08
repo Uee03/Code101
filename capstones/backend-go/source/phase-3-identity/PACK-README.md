@@ -8,7 +8,7 @@ Keycloak access-token validation (`RS256`, issuer, audience, expiry, signature w
 
 ## Prerequisites and extraction
 - Go 1.27, `curl`, Python 3.10+, Docker (Linux containers); host ports 5432, 8000 and 8180 free.
-- Extract the zip as before and open `05-jwt-and-roles/code`.
+- Extract `packs/backend-go.zip` as before (this pack is the folder `backend-go/phase-3-identity/` inside it) and open `05-jwt-and-roles/code`.
 
 ## Run
 **Terminal (folder `05-jwt-and-roles/code`)**
@@ -24,6 +24,3 @@ docker compose -p tasksteams down -v --remove-orphans
 
 ## Exercise
 `exercise/starter`: write `payloadOf`, which reads the claims of a JWT without verifying it, and learn why that is never enough.
-
-## For maintainers
-`verify.json` starts the database and Keycloak under a throwaway project, runs the API in the background, checks 401 answers and runs `scripts/conformance.py` (with retries for the slow first Keycloak start), expecting exit code 1 and the line `17 passed, 1 failed`. It takes the exclusive lock `tasksteams`.

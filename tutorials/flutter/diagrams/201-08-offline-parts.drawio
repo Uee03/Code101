@@ -1,0 +1,88 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="offline-parts" name="Offline parts">
+    <mxGraphModel dx="1000" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1100" pageHeight="560" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="views" value="Views&lt;br&gt;TasksScreen, SyncScreen,&lt;br&gt;OfflineBanner" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="140" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="vms" value="View models&lt;br&gt;TasksViewModel,&lt;br&gt;SyncViewModel" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="220" y="40" width="140" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="repo" value="TaskRepository" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="400" y="40" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="local" value="TaskLocalService" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="580" y="100" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="outbox" value="OutboxDao" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="580" y="220" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="db" value="AppDatabase&lt;br&gt;SQLite: tasks, outbox" style="shape=cylinder3;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="780" y="150" width="140" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="engine" value="SyncEngine" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="400" y="280" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="runner" value="syncRunnerProvider" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="220" y="280" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="conn" value="ConnectivityService&lt;br&gt;(onlineProvider)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="40" y="280" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="auth" value="AuthController" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="220" y="400" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="api" value="ApiService" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="580" y="340" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="backend" value="Backend API&lt;br&gt;(port 8000)" style="rounded=1;dashed=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="780" y="340" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="legend" value="Blue: screens and view models. Yellow: repository and engine. Green: storage and network services. Grey: triggers. Dashed: outside the app." style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="400" y="420" width="520" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="e1" value="watch, call" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="views" target="vms" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" value="read, write" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="vms" target="repo" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" value="task rows" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="repo" target="local" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e4" value="queue rows" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="repo" target="outbox" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e5" value="SQL" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="local" target="db" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e6" value="SQL" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="outbox" target="db" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e7" value="server copy" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="engine" target="local" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e8" value="next due row" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="engine" target="outbox" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e9" value="send" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="engine" target="api" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e10" value="HTTPS" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="api" target="backend" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e11" value="start, drain" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="runner" target="engine" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e12" value="network back" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="conn" target="runner" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e13" value="signed in" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="auth" target="runner" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

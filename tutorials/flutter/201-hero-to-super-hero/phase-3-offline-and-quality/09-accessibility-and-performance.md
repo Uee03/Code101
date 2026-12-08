@@ -8,14 +8,13 @@ title: "Accessibility and performance basics"
 time: "90-110 min"
 prerequisites: ["flutter-201-08"]
 versions: { flutter: "3.50.1", dart: "3.14.0", flutter_riverpod: "3.5.0", material_ui: "1.11.1" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Flutter 3.50.1
 source: source/flutter/201-hero-to-super-hero/phase-3-offline-and-quality/09-accessibility-and-performance/
 assets: [ui/list, ui/settings]
 ---
 
 # 09. Accessibility and performance basics
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 - Describe how a screen reader (TalkBack on Android) sees a Flutter screen, and shape that view with `Semantics`, `MergeSemantics` and labels.
@@ -43,9 +42,12 @@ flowchart LR
 ```
 
 ## Before you start
-- Lesson 08 finished: continue in `tasks_app`.
+- Lesson 08 finished. Open the project exactly as in [lesson 07, "Before you start", **Open the project**](07-local-database.md), steps 1 to 4 (terminal in `tasks_app`, the `name: tasks` check, the editor).
 - Time: 90-110 minutes.
-- To hear the result you need TalkBack on a phone or on an emulator image that includes it (Settings > Accessibility > TalkBack). Without it you can still check sizes and the 200 percent text; `showSemanticsDebugger: true` on the `MaterialApp` (temporarily) draws the semantics tree on screen.
+- Tools: the same as in lesson 07 (Flutter 3.50.1 with Dart 3.14.0, an emulator with a **Google APIs** image or a USB phone, `adb`); install nothing new and add no package. Quick check: `flutter --version` starts with `Flutter 3.50.1`.
+- To hear the result you need TalkBack, Android's screen reader. On a phone: **Settings > Accessibility > TalkBack**, switch **Use TalkBack** on (menu names differ a little between makers). Some emulator images do not include it; if the setting is missing, use the fallback in "Run it", step C3: `showSemanticsDebugger: true` draws the semantics tree on screen.
+- For the profile-mode measurement in Step 10 you need a real phone connected by USB (**Settings > About phone**, tap **Build number** seven times, then **Developer options > USB debugging**; menu names differ between makers); an emulator's timings are not meaningful. Everything else works on the emulator.
+- The live-data steps are unchanged: [lesson 07, "Run it", section B](07-local-database.md) starts the platform, the emulator and the `adb reverse` mapping; step C3 there stops them.
 - Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
   course repository https://github.com/Uee03/Code101 under `source/flutter/201-hero-to-super-hero/phase-3-offline-and-quality/09-accessibility-and-performance/` (on that page choose **Code, Download ZIP**, or run
   `git clone https://github.com/Uee03/Code101.git`).
@@ -65,6 +67,20 @@ Flutter builds a second tree next to the widget tree: the **semantics tree**. Ea
 | `ExcludeSemantics` / `excludeFromSemantics` | A widget is decoration (the icons in lesson 03 are excluded unless they have a label) |
 
 ### Step 2. A switch for 200 percent text
+First, every file this lesson touches. All of them exist already, except where marked "New": open the file, select all, paste the new content, save.
+
+| File | Action | Step |
+|---|---|---|
+| `lib/core/config.dart`, `lib/app/app.dart` | Replace | 2 |
+| `lib/features/tasks/view/task_tile.dart` | New | 3 |
+| `lib/features/tasks/view/refresh_status.dart` | New | 4 |
+| `lib/features/tasks/view/tasks_screen.dart` | Replace | 5 |
+| `lib/core/widgets/offline_banner.dart` | Replace | 6 |
+| `lib/features/task_detail/view/task_detail_screen.dart` | Replace | 7 |
+| `lib/features/settings/view/settings_screen.dart`, `lib/features/sync/view/sync_screen.dart` | Replace | 8 |
+
+No new package and no new folder.
+
 Android lets people raise the font size in the system settings (up to 200 percent on recent versions). Testing that on every change is slow, so add a debug aid: `--dart-define=TEXT_SCALE=2` makes the app draw all text twice as large. It is ignored outside debug builds. First the constant, then the app widget.
 
 **File: `lib/core/config.dart`**
@@ -387,7 +403,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../app/providers.dart';
+import '../../app/providers.dart';
 
 /// Shows when the phone is offline or writes are still waiting. Hidden otherwise.
 class OfflineBanner extends ConsumerWidget {
@@ -801,22 +817,24 @@ Nothing to type. The theme comes from `ColorScheme.fromSeed`, whose pairs (for e
 ### Step 10. Measure performance
 Debug mode is slow on purpose (extra checks, no ahead-of-time compilation), so **never judge speed in debug**. The routine:
 
-1. Run in profile mode on a real phone: `flutter run --profile --dart-define-from-file=config/dev.json`.
-2. Open DevTools (the link `flutter run` prints). In the **Performance** view record while you scroll the list and watch the frame chart: a frame that exceeds the frame budget (about 16 ms at 60 Hz, less at 120 Hz) is *jank*. Look at whether the slow part is the UI thread (your build code) or the raster thread (painting).
-3. In the **Inspector**, "Track widget rebuilds" shows which widgets rebuild when you refresh. After Step 4 the list should not light up when the progress bar appears.
-4. Write down what you measured before and after a change. Do not keep an "optimisation" you cannot show.
+1. Connect the phone by USB, accept the **Allow USB debugging** prompt on it, and check that `flutter devices` lists it (with an emulator running as well, add `-d <device id>` to the next command, using the id from that list). A phone reaches the host through `adb reverse`: use the USB steps of [lesson 06, "Run it"](../phase-2-network-and-auth/06-oidc-pkce-login.md) (`adb reverse tcp:8180 tcp:8180`, `adb reverse tcp:8000 tcp:8000` and a copy of `config/dev.json` with `http://localhost:8000`), pass that copy in the command below instead of `config/dev.json`, and sign in once.
+2. Run in profile mode, folder `tasks_app`: `flutter run --profile --dart-define-from-file=config/dev.json`.
+3. Open DevTools: `flutter run` prints a line that says the Flutter DevTools debugger and profiler is available at an `http://127.0.0.1:...` address (typical wording); open that address in Chrome. In the **Performance** view record while you scroll the list and watch the frame chart: a frame that exceeds the frame budget (about 16 ms at 60 Hz, less at 120 Hz) is *jank*. Look at whether the slow part is the UI thread (your build code) or the raster thread (painting).
+4. In the **Inspector**, tick **Track widget rebuilds**; it shows which widgets rebuild when you refresh. After Step 4 the list should not light up when the progress bar appears.
+5. Write down what you measured before and after a change. Do not keep an "optimisation" you cannot show.
 
 ## Run it
-Check the project before you run it (the lab check runs the same commands):
+### A. Check the project (no server needed)
+In the terminal, folder `tasks_app` (the lab check runs the same three commands):
 
-**File: `terminal (folder tasks)`**
+**File: `terminal (folder tasks_app)`**
 ```text
 flutter pub get
 flutter analyze --no-pub
 flutter build apk --debug --no-pub --dart-define-from-file=config/dev.json
 ```
 
-Expected output (typical; not yet run; timings and paths differ on your machine):
+Expected output (typical; timings and paths differ on your machine):
 ```text
 Resolving dependencies...
 Got dependencies!
@@ -827,14 +845,15 @@ Running Gradle task 'assembleDebug'...
 ✓ Built build\app\outputs\flutter-apk\app-debug.apk
 ```
 
-Run `flutter run --dart-define-from-file=config/dev.json --dart-define=TEXT_SCALE=2`.
+### B. Start the run environment
+Do steps B1 (platform and backend), B2 (emulator) and B3 (`adb reverse tcp:8180 tcp:8180`) of [lesson 07, "Run it"](07-local-database.md) unchanged: they are identical for this lesson.
 
-Expected behaviour (described from the code, not yet seen):
-1. All text is about twice as large. The task rows stack title, status and the **Complete** button vertically; nothing is cut off or overflows (a yellow-black striped bar would mean an overflow).
-2. Go offline: the banner text wraps and the buttons sit below it.
-3. Run again without `TEXT_SCALE`, enable TalkBack and swipe through the Tasks tab: each task is announced with title and status ("Write report, To do"), then "Complete Write report, button". The error line, when it appears, is announced by itself.
-4. Open a task: the title is announced as a heading; "Status, To do" is one stop.
-5. In Android's **Accessibility Scanner** (a separate app from Google; optional) the screens should show no small-target or missing-label hints. Treat its output as hints, not proof.
+### C. Run the app at 200 percent text and with TalkBack
+1. In the terminal, folder `tasks_app`: `flutter run --dart-define-from-file=config/dev.json --dart-define=TEXT_SCALE=2`. Expected: the app opens and all text is about twice as large. The task rows stack title, status and the **Complete** button vertically; nothing is cut off or overflows (a yellow-black striped bar would mean an overflow). Go offline (quick settings, **Airplane mode**): the banner text wraps and the buttons sit below it.
+2. Press `q` in the `flutter run` terminal and run again **without** `TEXT_SCALE`: `flutter run --dart-define-from-file=config/dev.json`.
+3. Turn TalkBack on (see "Before you start") and swipe right with one finger through the Tasks tab. Expected: each task is announced with title and status ("Write report, To do"), then "Complete Write report, button". The error line, when it appears, is announced by itself. Open a task: the title is announced as a heading and "Status, To do" is one stop. **Fallback without TalkBack:** in `lib/app/app.dart` add the line `showSemanticsDebugger: true,` as the first argument inside `MaterialApp.router(`, save, press `r` in the `flutter run` terminal (hot reload): the screen shows the semantics tree, one labelled box per stop. Remove the line again afterwards.
+4. Optional: install **Accessibility Scanner** from Google Play on the phone (it needs a device with Google Play), switch it on in **Settings > Accessibility**, and run it on each screen. It should show no small-target or missing-label hints; treat its output as hints, not proof.
+5. Stop everything as in step C3 of [lesson 07, "Run it"](07-local-database.md).
 
 ## How it works
 **The semantics tree is built from the widget tree.** `Semantics` adds or changes a node, `MergeSemantics` fuses the nodes of its subtree into one, `ExcludeSemantics` removes them. A node's label is read aloud; its role and actions are spoken as "button, double tap to activate".
@@ -862,7 +881,7 @@ Expected behaviour (described from the code, not yet seen):
 Common misconception: "Accessibility is about blind users, so it is a niche." Large text, one-handed use, voice control and bright sunlight all use the same features; the 48 dp target and the clear labels help everyone.
 
 ## Try it
-The exercise computes the WCAG contrast ratio and a target-size check in plain Dart. Make a folder `try09`, save the starter as `main.dart` and run `dart run main.dart`.
+The exercise computes the WCAG contrast ratio and a target-size check in plain Dart. It needs only Dart (`dart --version` prints a line that starts `Dart SDK version: 3.14.0`). Create a folder outside the app. Windows (PowerShell): `New-Item -ItemType Directory -Force "$HOME\code101\flutter201\try09"; Set-Location "$HOME\code101\flutter201\try09"`. macOS and Linux: `mkdir -p ~/code101/flutter201/try09 && cd ~/code101/flutter201/try09`. Save the starter below as `main.dart` in that folder and run `dart run main.dart`.
 
 **File: `exercise/starter/main.dart`**
 ```dart
@@ -935,7 +954,7 @@ target 48 x 48: ok
 target 40 x 48: too small
 ```
 Before the change every contrast line shows `1.00 fail`.
-2. **Change:** add a line for the banner colours of your theme (take two colours from a colour picker or from `ColorScheme.fromSeed` printed with `toString`). Does the pair pass?
+2. **Change:** add the line `report('white on the seed blue', white, const Rgb(23, 70, 124));` to `main` (`Rgb(23, 70, 124)` is the seed colour `0xff17467c` of the theme in `app.dart`). Does the pair pass?
 3. **Stretch (optional):** WCAG asks only 3 : 1 for *large* text (18 pt, or 14 pt bold). Add a `largeText` parameter to `textIsReadable`. Why is a lower bar acceptable for large text?
 
 <details><summary>Solution</summary>
@@ -1006,6 +1025,8 @@ void main() {
 
 The formula comes from the WCAG definitions of relative luminance and contrast ratio. `#767676` is the lightest grey that reaches 4.5 : 1 on white; one step lighter fails.
 
+Task 2: white on `Rgb(23, 70, 124)` gives a ratio of about 9.5, so it passes with room to spare (the line prints `white on the seed blue: 9.53 pass`; the last digit can differ by one). Task 3: large text is easier to read at the same contrast because its strokes are thicker and its letters bigger, so WCAG accepts 3 : 1 for it.
+
 </details>
 
 ## Check yourself
@@ -1031,7 +1052,6 @@ Choose standard widgets, label what they cannot say themselves, size targets at 
 ## Going further
 - Read the Flutter page on [Semantics](https://api.flutter.dev/flutter/widgets/Semantics-class.html) and look at the other properties (`button`, `selected`, `hint`, `sortKey`).
 - Reading order: TalkBack follows the widget order. `Semantics(sortKey: ...)` with `OrdinalSortKey` changes it when layout and reading order differ.
-- Localisation of the labels (`lib/l10n/app_en.arb`) belongs to the capstone (M-23).
 
 ## Summary
 - You shaped what a screen reader reads: labels, headings, merged pairs, live regions.

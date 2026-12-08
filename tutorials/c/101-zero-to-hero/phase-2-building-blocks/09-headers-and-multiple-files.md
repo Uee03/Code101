@@ -8,14 +8,13 @@ title: "Headers and multiple files"
 time: 50 min
 prerequisites: [101.2.05, 101.2.08]
 versions: { c_standard: "C17", gcc: "any recent version (11 or newer)", make: "GNU Make 3.81 or newer" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, gcc 16.2.0, CMake 4.3.1
 source: source/c/101-zero-to-hero/phase-2-building-blocks/09-headers-and-multiple-files/
 assets: []
 ---
 
 # 09. Headers and multiple files
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -37,17 +36,30 @@ A tiny rectangle "library": `rectangle.h` declares a type and three functions, `
 ## Before you start
 - Finish lessons 05 and 08 (functions and structs).
 - Time: 50 minutes.
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
-  course repository https://github.com/Uee03/Code101 under `source/c/101-zero-to-hero/phase-2-building-blocks/09-headers-and-multiple-files/` (on that page choose **Code, Download ZIP**, or run
-  `git clone https://github.com/Uee03/Code101.git`).
-- [How every lesson works](../../README.md#how-every-lesson-works) and [build and run](../../README.md#build-and-run) have the commands.
-- Working folder: `lesson09`. Recovery: PowerShell `Set-Location "$HOME/code101/c/lesson09"`; macOS/Linux `cd "$HOME/code101/c/lesson09"`.
-- For the Makefile step you need `make`: it comes with `build-essential` (Linux) and the Command Line Tools (macOS). With MSYS2 on Windows the command is `mingw32-make`, installed in lesson 01. With the Microsoft route skip the Makefile part of **Run it**; lesson 12 uses CMake instead.
+- Tools: the C compiler from [lesson 01, Step 2](../phase-1-foundations/01-hello-c.md#step-2-install-a-c-compiler-and-cmake) and, for the Makefile part, GNU Make 3.81 or newer. Check: `gcc --version` prints a version line; then `make --version` (macOS/Linux) or `mingw32-make --version` (Windows route A) prints a line starting `GNU Make`. Microsoft route B has no Make: skip the section **Build with a Makefile**, your build command is the one in Step 5 (lesson 12 uses CMake, which every route has). Type all commands in Windows PowerShell (Windows route A), Developer PowerShell for VS (route B), or Terminal (macOS/Linux).
+- Working folder: `lesson09` in `$HOME/code101/c`, created in Step 1.
+- Source pack (optional): `source/c/101-zero-to-hero/phase-2-building-blocks/09-headers-and-multiple-files/`; see [Get the optional source](../../README.md#get-the-optional-source). Every file is shown in full in this lesson.
 
 ## Steps
 
 ### Step 1. Create the working folder
-Repeat the [working-folder steps](../../README.md#working-folder) with the folder name `lesson09`. Open only `lesson09` in your editor and open a terminal there.
+Windows PowerShell (Developer PowerShell on route B):
+
+**File: terminal (not a saved file)**
+```powershell
+New-Item -ItemType Directory -Force -Path "$HOME/code101/c/lesson09" | Out-Null
+Set-Location "$HOME/code101/c/lesson09"
+```
+
+macOS/Linux:
+
+**File: terminal (not a saved file)**
+```bash
+mkdir -p "$HOME/code101/c/lesson09"
+cd "$HOME/code101/c/lesson09"
+```
+
+Nothing is printed. Check with `Get-Location` (PowerShell) or `pwd` (macOS/Linux): the path ends in `lesson09`. Open only `lesson09` in your editor (**File > Open Folder**). To come back to this folder later, run the same `Set-Location` or `cd` line.
 
 ### Step 2. The header
 A header contains **declarations**: the types and function prototypes other files may use. It contains no function bodies. Because several files may include the same header (and a header may include another), it starts with an **include guard**: `#ifndef RECTANGLE_H` ("if not defined") makes the compiler read the contents only the first time; `#define RECTANGLE_H` records that it has been read; `#endif` closes the condition. Without the guard the type would be defined twice and the compiler would complain.
@@ -114,21 +126,21 @@ int main(void) {
 Save all three files. **Predict first:** what do the four lines print?
 
 ### Step 5. Build the files together
-List every `.c` file in the command (never the `.h`). gcc or clang:
+List every `.c` file in the command (never the `.h`). Build in `lesson09`. gcc or clang (Windows route A in PowerShell, macOS, Linux):
 
 **File: terminal (not a saved file)**
 ```text
 gcc -std=c17 -Wall -Wextra -o app main.c rectangle.c
 ```
 
-Microsoft `cl`:
+Microsoft `cl` (route B, Developer PowerShell for VS):
 
 **File: terminal (not a saved file)**
 ```text
 cl /nologo /std:c17 /W4 /D_CRT_SECURE_NO_WARNINGS /Fe:app.exe main.c rectangle.c
 ```
 
-Run `./app` (macOS/Linux) or `.\app` (Windows). Expected output (not yet run):
+gcc prints nothing when it works; `cl` prints `main.c` and `rectangle.c`. Run `./app` (macOS/Linux) or `.\app` (Windows PowerShell). Expected output (typical):
 
 ```text
 Desk area: 7200
@@ -138,7 +150,7 @@ Tile is square: 1
 ```
 
 ## Run it
-Now build the same program with a Makefile (gcc or clang).
+Now build the same program with a Makefile (gcc or clang; Microsoft route B: read this section but skip the commands, as the Before you start list says).
 
 ### Build with a Makefile
 Behind the scenes `gcc` does two jobs for each `.c` file: it **compiles** it into an **object file** (`.o`, the translated but unlinked pieces) and then **links** the object files into the program. A **Makefile** lists these jobs as **rules**: `target: dependencies`, followed by the command to make the target. `make` compares file times and reruns only the rules whose dependencies are newer.
@@ -164,16 +176,16 @@ clean:
 	rm -f app app.exe main.o rectangle.o
 ```
 
-Line by line: `CC` and `CFLAGS` are variables written as `$(CC)` when used. The first rule says: to make `app`, you need `main.o` and `rectangle.o`, then link them. `-c` means "compile only, do not link". The `.o` rules list the `.h` file as a dependency, so changing the header rebuilds both objects. `.PHONY: clean` says `clean` is a job name, not a file, and the `clean` rule deletes the generated files (on Windows PowerShell delete them by hand: `Remove-Item app.exe, main.o, rectangle.o`).
+Line by line: `CC` and `CFLAGS` are variables written as `$(CC)` when used. The first rule says: to make `app`, you need `main.o` and `rectangle.o`, then link them. `-c` means "compile only, do not link". The `.o` rules list the `.h` file as a dependency, so changing the header rebuilds both objects. `.PHONY: clean` says `clean` is a job name, not a file, and the `clean` rule deletes the generated files with `rm`, which exists on macOS and Linux (`make clean`). On Windows PowerShell delete them by hand instead: `Remove-Item app.exe, main.o, rectangle.o`.
 
-Run `make` on macOS/Linux, or `mingw32-make` on Windows with MSYS2:
+Save the file, then run in `lesson09`: `make` on macOS/Linux, or `mingw32-make` on Windows route A:
 
 **File: terminal (not a saved file)**
 ```text
 make
 ```
 
-Expected output (not yet run), the three commands in order:
+Expected output (typical), the three commands in order (on Windows `mingw32-make` prints the same three lines):
 
 ```text
 gcc -std=c17 -Wall -Wextra -c main.c
@@ -181,7 +193,7 @@ gcc -std=c17 -Wall -Wextra -c rectangle.c
 gcc -std=c17 -Wall -Wextra -o app main.o rectangle.o
 ```
 
-Run `make` again and it says the target is up to date (typical message: `make: 'app' is up to date.`). On Windows the program is really `app.exe`, so `mingw32-make` may rebuild the link step every time; that is harmless. Edit `rectangle.c` (add a space), save and run `make` again: only `rectangle.o` and the link step run.
+Run `./app` (macOS/Linux) or `.\app` (Windows) to confirm the same four lines as before. Now run the same make command again. On macOS/Linux it says the target is up to date (typical message: `make: 'app' is up to date.`). On Windows the program is really `app.exe`, so the rule for `app` never finds a file called `app`, and `mingw32-make` runs only the third (link) line again; that is harmless. Then edit `rectangle.c` (add a space at the end of any line), save and run the make command a third time: only the `rectangle.o` line and the link line run, because `main.o` is still current.
 
 ## How it works
 1. `main.c` sees only the **declarations** from `rectangle.h`. That is enough to compile: the compiler checks that `rectangle_area(&desk)` is called with the right types.
@@ -191,7 +203,7 @@ Run `make` again and it says the target is up to date (typical message: `make: '
 5. Misconception: the header is not "the library". It is just text pasted in by `#include`; the compiled code comes from the `.c` file you also build.
 
 ## Try it
-**Guided.** A temperature library in `try09` (see [exercise folders](../../README.md#exercise-folders)). It already converts Fahrenheit to Celsius. Add the other direction in the header and the source file and call it from `main.c`. Build with `gcc -std=c17 -Wall -Wextra -o app main.c temperature.c`.
+**Guided.** A temperature library in `try09`, a new folder next to `lesson09` (see [exercise folders](../../README.md#exercise-folders)); create it with the commands of Step 1 using `try09`, and put all three files (`temperature.h`, `temperature.c`, `main.c`) directly in it. It already converts Fahrenheit to Celsius. Add the other direction in the header and the source file and call it from `main.c`. Build with `gcc -std=c17 -Wall -Wextra -o app main.c temperature.c` (route B: `cl /nologo /std:c17 /W4 /D_CRT_SECURE_NO_WARNINGS /Fe:app.exe main.c temperature.c`) and run `./app` or `.\app`.
 
 **File: `temperature.h` (starter)**
 ```c
@@ -235,7 +247,7 @@ Expected output after you finish:
 100 C = 212.0 F
 ```
 
-**Change.** Add a `Makefile` for the exercise. **Stretch (optional):** add a function `kelvin_from_celsius` to the library.
+**Change.** Add a `Makefile` for the exercise (macOS, Linux, Windows route A): copy the lesson's Makefile into `try09` and replace every `rectangle` with `temperature` (in VS Code: **Edit > Replace**, **Replace All**). Check that the command lines still start with a Tab, then run `make` (Windows `mingw32-make`). **Stretch (optional):** add a function `kelvin_from_celsius` to the library.
 
 <details><summary>Solution</summary>
 

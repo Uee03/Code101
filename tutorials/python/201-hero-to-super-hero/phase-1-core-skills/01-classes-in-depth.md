@@ -8,14 +8,12 @@ title: "Classes in depth"
 time: "60 min"
 prerequisites: [101.3.12]
 versions: { python: "3.12", dependencies: "standard library only" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Python 3.15.2
 source: source/python/201-hero-to-super-hero/phase-1-core-skills/01-classes-in-depth/
 assets: []
 ---
 
 # 01. Classes in depth
-
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 - Model a small value with a dataclass and explicit validation.
@@ -37,16 +35,31 @@ An immutable note value and two independent notebooks. A notebook **has notes**;
 ## Before you start
 - **Prerequisites:** [Python 101 lesson 11, classes basics](../../101-zero-to-hero/phase-3-real-programs/11-classes-basics.md) and [Python 101 lesson 12, expense tracker](../../101-zero-to-hero/phase-3-real-programs/12-expense-tracker.md).
 - Time: 60 min, including typing, reasoning and the exercise.
-- Python **3.12** installed using the setup from Python 101 lesson 01; a code editor and terminal from that track. Windows commands select it with `py -3.12`; macOS/Linux commands use `python3.12`. If necessary, Windows install-manager users can run `py install 3.12` from any folder, then reopen the terminal. Other platforms: [official Python setup](https://docs.python.org/3.12/using/index.html). Do not point the dependency snapshots at an arbitrary newer interpreter and assume compatibility.
+- Tools: Python 3.12, VS Code and a terminal, all listed in "What to install" below. This is the one place in Python 201 that installs them; lessons 02 to 11 only add the packages they name.
 - Source pack (optional): every new file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the course repository https://github.com/Uee03/Code101 under `source/python/201-hero-to-super-hero/phase-1-core-skills/01-classes-in-depth/` (on that page choose **Code, Download ZIP**, or run `git clone https://github.com/Uee03/Code101.git`).
 - Extract ZIPs before using them: Windows **Extract All > Extract**; macOS double-click; Linux use your archive manager's **Extract**. A repository ZIP contains `Code101-main` followed by the source path above. Phase ZIPs contain this lesson's `code` and `exercise` folders. Work in a copy, not inside the ZIP.
-- Third-party versions below are teaching snapshots, **not a claim of current security support**. Direct requirements are pinned, transitive dependencies are not locked; review supported releases and resolve a lock before deployment. All output below is unrun.
+- Package versions in Python 201 are exact snapshots (pinned in each lesson's `requirements.txt`) so the lessons behave the same on your machine. They are not a claim of current security support and transitive dependencies are not locked; review supported releases before you deploy anything.
 
-No external packages are needed. We use the standard-library `unittest` runner to put tests beside every feature; lesson 11 introduces pytest rather than postponing all testing until then.
+### What to install
+Python 101 lesson 01 installed the newest Python and VS Code. Python 201 is written for **Python 3.12**, installed next to the newer one; every 201 command selects it by name (`py -3.12` on Windows, `python3.12` on macOS and Linux), so the newer interpreter is never used by mistake. Lesson 01 needs no packages: it uses only the standard library, including the `unittest` runner. Lesson 11 introduces pytest.
+
+| Tool | Version | Why you need it | Install command | Check command | Expected output |
+|---|---|---|---|---|---|
+| Python | 3.12.x (any patch release) | Runs every 201 lesson; the pinned packages are tested against 3.12 | Windows (PowerShell): `py install 3.12`<br>macOS (Terminal): `brew install python@3.12`<br>Ubuntu 24.04 (Terminal): `sudo apt update` then `sudo apt install python3.12 python3.12-venv` | Windows: `py -3.12 --version`<br>macOS, Linux: `python3.12 --version` | `Python 3.12.` followed by a patch number |
+| VS Code | Any current release | Editor and built-in terminal; installed in Python 101 lesson 01 | `winget install --id Microsoft.VisualStudioCode -e` (Windows) | `code --version` | A version number on the first line |
+
+Official downloads: Python https://www.python.org/downloads/ (choose a 3.12 release), VS Code https://code.visualstudio.com/download.
+
+1. **Check first.** Run the check command for your system in a terminal. If it prints `Python 3.12.` followed by a number, skip to step 4.
+2. **Install Python 3.12.** Run the install command for your system. Windows needs the Python install manager from Python 101 lesson 01 (it provides `py`); it downloads 3.12 and prints a progress list. `brew` is [Homebrew](https://brew.sh). Other Linux versions or distributions: follow the [official Python setup](https://docs.python.org/3.12/using/index.html), then continue with step 3.
+3. **Open a new terminal** so it sees the install, and run the check command again.
+4. **Check VS Code.** Run `code --version`. If it is not recognised, reinstall VS Code (Python 101 lesson 01, Step 4) and open a new terminal.
+
+If `py -3.12` says no suitable Python was found on Windows, step 2 did not finish; run `py install 3.12` again and read its last line. If `python3.12` is not found on macOS, run `brew --prefix python@3.12`; it must print a folder. Do not substitute a newer interpreter: the dependency pins in later lessons are only claimed to work with 3.12.
 
 ## Steps
 ### Step 1. Create your workspace
-Open **Terminal > New Terminal** in VS Code. The path before `>` or `$` is the current folder. From anywhere:
+Open a terminal: the VS Code terminal from Python 101 (**Terminal > New Terminal**), or PowerShell on Windows, Terminal on macOS, Ctrl + Alt + T on Linux. The path before `>` or `$` is the current folder. From anywhere:
 
 **PowerShell - folder: anywhere**
 ```powershell
@@ -61,7 +74,7 @@ mkdir -p ~/code101/python201/lesson01
 cd ~/code101/python201/lesson01
 code .
 ```
-Expected result, not yet run: the folder exists and the editor opens it. If `code` is unavailable, choose **File > Open Folder** instead. In that window open a new terminal; it must show this lesson folder. If asked, trust your own folder.
+Expected result: no output; the folder exists and VS Code opens it. If `code` is not recognised, open VS Code and choose **File > Open Folder**, then pick `code101/python201/lesson01` in your home folder. In the VS Code window open **Terminal > New Terminal**; the prompt must end with `lesson01`. If VS Code asks "Do you trust the authors of the files in this folder?", choose **Yes, I trust the authors**: you created the folder.
 
 For every file below use **Explorer > New File** (create named subfolders first), enter the exact filename, paste/type its complete content and save. **Ctrl+S**, or **Cmd+S** on macOS, removes the unsaved dot on the tab. Enable filename extensions in your file manager so `.py` does not become `.py.txt`. Paths below are relative to this lesson folder. If lost, `cd ~/code101/python201/lesson01` returns here on all three platforms.
 
@@ -162,7 +175,7 @@ py -3.12 models.py
 ```bash
 python3.12 models.py
 ```
-Expected output, not yet run (derived from the three print statements):
+Expected output:
 ```text
 Read the docs (3 words)
 notebooks: 1, 0
@@ -177,7 +190,7 @@ py -3.12 -m unittest -v
 ```bash
 python3.12 -m unittest -v
 ```
-Expected outcome, not yet run: five tests should pass and the report should end with `OK`. The runner's timings and qualified test names vary; no captured test transcript is claimed.
+Expected outcome: one line per test ending in `ok`, then `Ran 5 tests in` and a time, a blank line and `OK`. The time and the order of the test lines vary.
 
 ## How it works
 The decorator builds the initializer and equality method. Creating a note then calls its post-initialization validation. Printing it invokes `__str__`, which reads the property; the property counts whitespace-separated words. A notebook holds note references and delegates its length to its list.
@@ -202,7 +215,7 @@ Common misconception: dataclasses validate annotations. They do not; our explici
 
 ## Try it
 1. **Guided:** complete the computed word count in a `ReadingList`. The empty list must remain independent. Do not store a second count that can go stale.
-Without the pack, create `try01` inside this lesson folder and create the starter below there. With the pack, **instead** copy the `exercise/starter` folder itself into this lesson folder and rename the copy `try01`. Do not copy it *into* an existing `try01`: the file must be `lesson01/try01/exercise.py`, not `try01/starter/exercise.py`. Keep the original starter unchanged. Run from the lesson root with the command below. Its checks intentionally fail until the TODOs are finished.
+Without the pack, create `try01` inside this lesson folder and create the starter below there. With the pack, **instead** copy the `exercise/starter` folder itself into this lesson folder and rename the copy `try01`. Do not copy it *into* an existing `try01`: the file must be `lesson01/try01/exercise.py`, not `try01/starter/exercise.py`. Keep the original starter unchanged. Run from the lesson root with the command below. Until you finish the TODO it stops with `AssertionError` and a traceback pointing at `assert first.total_words == 3`; that is the failing check you are fixing.
 **File: `~/code101/python201/lesson01/try01/exercise.py`**
 ```python
 from dataclasses import dataclass, field
@@ -233,11 +246,11 @@ py -3.12 try01/exercise.py
 ```bash
 python3.12 try01/exercise.py
 ```
-Expected completed output, not yet run:
+Expected completed output:
 ```text
 3 0
 ```
-2. **Change:** append `"Write tests"` to the first list. Add an assertion for its new total; the other list must remain zero.
+2. **Change:** append `"Write tests"` to the first list. Add an assertion for its new total (5); the other list must remain zero.
 3. **Stretch (optional):** decide whether titles should be immutable note values or mutable strings in a list. State which operations your caller needs before choosing.
 
 <details><summary>Solution to the guided rung</summary>
@@ -274,9 +287,9 @@ The property sums the number of whitespace-separated words without duplicating s
    <details><summary>Answer</summary>Adding to the first would also increase the second's length; the zero-length assertion would fail.</details>
 
 ## Common mistakes
-| Symptom or typical message (not captured) | Cause | Fix |
+| Symptom or typical message | Cause | Fix |
 |---|---|---|
-| Python cannot find `models.py` | Wrong current folder or a hidden `.txt` extension | Return to `~/code101/python201/lesson01`, check the filename and save. |
+| `can't open file ... models.py: [Errno 2] No such file or directory` | Wrong current folder or a hidden `.txt` extension | Return to `~/code101/python201/lesson01`, check the filename and save. |
 | Property value treated as a callable | Writing `note.word_count()` | Read `note.word_count`; it is an attribute interface. |
 | `FrozenInstanceError` | Ordinary reassignment of a frozen field | Construct a new note value, or deliberately choose a mutable model. |
 | `ValueError: title must not be blank` | Our explicit validation rejected whitespace | Supply a meaningful title; do not remove validation to satisfy a test. |
@@ -286,7 +299,6 @@ Use a default factory for a mutable dataclass field and choose frozen behavior d
 
 ## Going further
 - [Python data model](https://docs.python.org/3.12/reference/datamodel.html): implement a protocol only when its behavior is unsurprising.
-- Lesson 08 replaces internal models at an HTTP boundary rather than exposing every attribute.
 
 ## Summary
 - You modeled a validated note with generated initialization and equality.

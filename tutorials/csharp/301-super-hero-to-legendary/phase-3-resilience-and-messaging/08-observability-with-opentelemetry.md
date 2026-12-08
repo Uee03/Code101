@@ -8,14 +8,13 @@ title: "Observability with OpenTelemetry"
 time: 80-100 min
 prerequisites: [csharp 301.1.01, csharp 301.3.07, csharp 201.2.05, csharp 201.2.07, docker 101.2.06]
 versions: { dotnet_sdk: "11.0.100", target_framework: "net11.0", OpenTelemetry: "1.21.0", collector_image: "otel/opentelemetry-collector-contrib:0.165.0", jaeger_image: "jaegertracing/jaeger:2.23.0", prometheus_image: "prom/prometheus:v3.16.0" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, .NET SDK 11.0.100
 source: source/csharp/301-super-hero-to-legendary/phase-3-resilience-and-messaging/08-observability-with-opentelemetry/
 assets: []
 ---
 
 # 08. Observability with OpenTelemetry
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -38,9 +37,29 @@ A small orders API (`ObservedApi`) that exports traces, metrics and logs over OT
 
 ## Before you start
 - **Prerequisites:** C# 301 lessons [01, clean architecture and vertical slices](../phase-1-architecture/01-clean-architecture-and-vertical-slices.md) and [07, background services, outbox and sagas](07-background-services-outbox-and-sagas.md); C# 201 lessons [05, first ASP.NET Core API](../../201-hero-to-super-hero/phase-2-web-apis/05-first-aspnet-core-api.md) and [07, dependency injection and options](../../201-hero-to-super-hero/phase-2-web-apis/07-dependency-injection-and-options.md); [Docker 101 lesson 06, networks and Compose](../../../docker/101-zero-to-hero/phase-2-compose/06-networks-and-compose.md).
-- Tools: .NET SDK **11.0.100**; Docker with Compose (Docker Desktop on Windows and macOS, Docker Engine on Linux); `curl`. Time: 80-100 minutes. Break after Step 8.
-- The compose stack uses ports **4317, 4318, 9090 and 16686** on `127.0.0.1`; the API uses **5308**. Free them or edit the files.
-- Folder: create `lesson08` as in lesson 01 Step 1 (only `lesson08`, files directly inside) and copy `global.json` from lesson 01 Step 2.
+- **Tools:** the .NET SDK, installed once in [C# 101 lesson 01, Steps 2 and 3](../../101-zero-to-hero/phase-1-foundations/01-hello-csharp.md) (check: `dotnet --version` prints `11.0.100` or a later `11.0.1xx`); Docker with Compose, installed as in [Docker 101 lesson 01](../../../docker/101-zero-to-hero/phase-1-containers/01-what-is-a-container.md) (Docker Desktop on Windows and macOS, Docker Engine on Linux); `curl` (preinstalled on Windows 10 and later as `curl.exe`, macOS and most Linux; check `curl.exe --version` on Windows PowerShell, `curl --version` elsewhere). Time: 80-100 minutes. Break after Step 8.
+- **Docker check:** `docker --version` and `docker compose version` each print a version, and `docker info` prints server details without an error (start Docker Desktop first if it says it cannot connect to the daemon).
+
+  | New in this lesson | Version | Why | Install | Check |
+  |---|---|---|---|---|
+  | OpenTelemetry.Extensions.Hosting, OpenTelemetry.Exporter.OpenTelemetryProtocol, OpenTelemetry.Instrumentation.AspNetCore, OpenTelemetry.Instrumentation.Http, OpenTelemetry.Instrumentation.Runtime (NuGet) | 1.21.0 each | produce and export traces, metrics, logs | nothing to type: `dotnet run` restores all five from the `PackageReference` lines in Step 1 (internet needed once). Single package: `dotnet add package <name> --version 1.21.0` | `dotnet list package` in `lesson08` shows five `OpenTelemetry.*` packages at `1.21.0` |
+  | `otel/opentelemetry-collector-contrib` image | 0.165.0 | receives OTLP, forwards to Jaeger and Prometheus | pulled by `docker compose up -d` in Step 8 | `docker compose ps` lists `otel-collector` as `running` |
+  | `jaegertracing/jaeger` image | 2.23.0 | stores and shows traces | same | `docker compose ps` lists `jaeger` as `running`; http://localhost:16686 opens the Jaeger UI |
+  | `prom/prometheus` image | v3.16.0 | stores and shows metrics | same | `docker compose ps` lists `prometheus` as `running`; http://localhost:9090 opens the Prometheus UI |
+- **Ports:** the compose stack uses **4317, 4318, 9090 and 16686** on `127.0.0.1`; the API uses **5308**. Find the program that holds a port: Windows PowerShell `netstat -ano | findstr :4317` (the last column is the process id; `Get-Process -Id <id>` names it), macOS and Linux `lsof -i :4317`. Stop that program, or change the **left** number in the `ports:` line of `docker-compose.yml` (and the matching address in the API settings) in Step 7.
+- **Folder:** create `lesson08` next to `lesson01` and work in it; all files go directly in `lesson08`. From `$HOME\code101\csharp301` (Windows PowerShell):
+  ```powershell
+  mkdir lesson08
+  Copy-Item lesson01\global.json lesson08\global.json
+  cd lesson08
+  ```
+  macOS and Linux, from `~/code101/csharp301`:
+  ```bash
+  mkdir -p lesson08
+  cp lesson01/global.json lesson08/global.json
+  cd lesson08
+  ```
+  If you skipped lesson 01, create `global.json` with the content shown in [lesson 01, Step 2](../phase-1-architecture/01-clean-architecture-and-vertical-slices.md). Create every file below in `lesson08` with your editor.
 - Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
   course repository https://github.com/Uee03/Code101 under `source/csharp/301-super-hero-to-legendary/phase-3-resilience-and-messaging/08-observability-with-opentelemetry/` (on that page choose **Code, Download ZIP**, or run
   `git clone https://github.com/Uee03/Code101.git`).
@@ -279,27 +298,27 @@ Line by line:
 - There are **no volumes for data**: when you run `docker compose down` all traces and metrics disappear. That is right for a lab and wrong for production.
 
 ### Step 8. Start the stack, then the API
-In `lesson08`:
+In `lesson08` (the folder that contains `docker-compose.yml`), in any shell:
 ```text
 docker compose up -d
 docker compose ps
 ```
-Expected: three services listed with state `running`. If a container exits, read its log: `docker compose logs otel-collector` (a YAML mistake is reported there). Then build and start the API in a **second terminal** (also in `lesson08`):
+The first run downloads three images (a few hundred MB; a minute or more). Expected: three services (`otel-collector`, `jaeger`, `prometheus`) listed with state `running`. If a container exits, read its log: `docker compose logs otel-collector` (a YAML mistake is reported there). If compose reports `port is already allocated`, see **Ports** in "Before you start". Then build and start the API in a **second terminal** (open it and `cd` into `lesson08`; in VS Code **Terminal > New Terminal**):
 ```text
 dotnet run --nologo
 ```
-The API logs that it is listening on `http://127.0.0.1:5308`. The first build restores the packages and needs internet access.
+The API logs that it is listening on `http://127.0.0.1:5308` and keeps running (the prompt does not come back). The first build restores the packages and needs internet access.
 
 ## Run it
 **Predict first.** You will call `/orders/7` twice and `/orders/8` once. What `totalCents` does id 7 return? Which values will the `order.kind` tag take, and how many counter increments does each value get?
 
-In a **third terminal** (use `curl.exe` on Windows PowerShell):
+In a **third terminal** (open it and `cd` into `lesson08`; use `curl.exe` on Windows PowerShell, `curl` on macOS and Linux):
 ```text
 curl -s http://127.0.0.1:5308/orders/7
 curl -s http://127.0.0.1:5308/orders/7
 curl -s http://127.0.0.1:5308/orders/8
 ```
-Expected output (not yet run; derived from the code):
+Expected output (typical):
 ```text
 {"id":7,"totalCents":8750}
 {"id":7,"totalCents":8750}
@@ -309,7 +328,7 @@ Then the failing endpoint. Print only the status code (use `-o NUL` on Windows, 
 ```text
 curl -s -o NUL -w "%{http_code}" http://127.0.0.1:5308/fail
 ```
-Expected output: `500`. In the **API terminal** the console logger prints lines like the following for each priced order (format of the default console logger; not yet run):
+Expected output: `500`. In the **API terminal** the console logger prints lines like the following for each priced order (format of the default console logger):
 ```text
 info: Program[0]
       Priced order 7 at 8750 cents
@@ -321,20 +340,20 @@ info: Program[0]
 - **Logs.** Run `docker compose logs otel-collector`. With the `debug` exporter you see lines saying the Collector received traces, metrics and logs, with counts (wording varies by version). To look at an individual log record, change `verbosity` to `detailed` in `otel-collector.yaml`, run `docker compose restart otel-collector`, and call the API again. A log record produced inside the request carries the same **trace id** as the span: that link is how you jump from a slow trace to its log lines.
 
 ### Clean up
-Stop the API with Ctrl+C, then:
+Stop the API with Ctrl+C in its terminal, then run in `lesson08`:
 ```text
-docker compose down -v
+docker compose down -v --remove-orphans
 ```
-This removes the containers, the network and any anonymous volumes. All the telemetry you just collected is gone.
+This removes the containers, the network and any anonymous volumes. All the telemetry you just collected is gone. Check: `docker compose ps` lists no services.
 
 ## How it works
-```mermaid
-flowchart LR
-    API["orders-api<br/>OTel SDK"] -->|"OTLP gRPC :4317"| COL["Collector<br/>receivers, processors, exporters"]
-    COL -->|"traces, OTLP"| J["Jaeger UI :16686"]
-    COL -->|"metrics, scrape :8889"| P["Prometheus UI :9090"]
-    COL -->|"logs"| D["debug (console)"]
-```
+**Diagram 1: the observability stack.** Open [diagrams/301-08-observability-stack.drawio](../../diagrams/301-08-observability-stack.drawio) (VS Code extension "Draw.io Integration", id `hediet.vscode-drawio`, or drag the file onto https://app.diagrams.net).
+
+How to read it:
+- Left to right: you call `orders-api` (blue, runs on your computer with `dotnet run`, port 5308).
+- The API pushes traces, metrics and logs over OTLP (port 4317) to the yellow `otel-collector` inside the Docker Compose project.
+- The Collector forwards traces to `jaeger` (UI on 16686). Prometheus **pulls** metrics from the Collector on port 8889 (dashed arrow); its UI is on 9090. Logs only reach the Collector's own console (`debug` exporter).
+- Only the OTLP ports, 16686 and 9090 are published, all on `127.0.0.1`.
 **Signals and the question each answers.**
 
 | Signal | Shape | Answers | Cost driver |
@@ -395,7 +414,19 @@ flowchart LR
 
 ## Try it
 Add a **latency histogram** for pricing.
-1. **Guided.** Copy your finished `lesson08` to `exercise08` and replace `Telemetry.cs` with the starter below. Complete the TODO.
+1. **Guided.** Stop the API (Ctrl+C) and the stack (`docker compose down -v --remove-orphans` in `lesson08`) first, because the copy uses the same ports. Copy your finished folder without build output, then replace `Telemetry.cs` with the starter below and complete the TODO. From `$HOME\code101\csharp301` (PowerShell):
+```powershell
+Copy-Item lesson08 exercise08 -Recurse
+Remove-Item exercise08\bin, exercise08\obj -Recurse -Force -ErrorAction SilentlyContinue
+cd exercise08
+```
+macOS and Linux, from `~/code101/csharp301`:
+```bash
+cp -r lesson08 exercise08
+rm -rf exercise08/bin exercise08/obj
+cd exercise08
+```
+Run it the same way as in Step 8 (`docker compose up -d`, then `dotnet run --nologo` in a second terminal) and clean up the same way.
 
 **File: `Telemetry.cs`**
 ```csharp

@@ -8,14 +8,13 @@ title: "Events, the outbox and the Notifications module"
 time: 150 min
 prerequisites: [capstone-backend-monolith-04]
 versions: { dotnet_sdk: "11.0.100", ef_core: "11.0.0", npgsql: "11.0.0", postgres: "17" }
-verified: not yet run
+verified: 2026-12-07 on Windows 11
 source: capstones/backend-monolith/source/phase-5-events/05-events-and-notifications/
 assets: []
 ---
 
 # 05. Events, the outbox and the Notifications module
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -41,14 +40,28 @@ When you post a letter you do not stand at the receiver's door until it is read.
 Expected final state: the conformance script prints `18 passed, 0 failed`, running the Host on your machine.
 
 ## Before you start
-- Chapter 04 done or its pack unzipped (`backend-monolith-phase-4-identity.zip`). Docker running; ports 5432, 8180, 8000 free; Python 3.10+; .NET SDK 11.0.100 or newer.
-- Time: about 150 minutes; break after Step 3 (the dispatcher compiles), resume at Step 4.
-- Recommended reading, not required: [C# 301 background services, outbox and sagas](../../../../tutorials/csharp/301-super-hero-to-legendary/phase-3-resilience-and-messaging/07-background-services-outbox-and-sagas.md) and [Architecture 301 events, outbox and saga](../../../../tutorials/architecture/301-super-hero-to-legendary/phase-1-scale/03-events-outbox-saga.md).
-- Source pack (optional): every new or changed file is shown in full; unchanged ones are listed in `verify.json`. The finished code, the exercise starter and the solution are in the course repository https://github.com/Uee03/Code101 under `capstones/backend-monolith/source/phase-5-events/05-events-and-notifications/` (choose **Code, Download ZIP**, or run `git clone https://github.com/Uee03/Code101.git`).
+- **Previous work:** chapter 04 finished, so `monolith` builds, `dotnet test` passes and the conformance script printed `16 passed, 2 failed`. If you skipped it, copy the finished chapter 04 project into `monolith` (PowerShell; replace `<repo>` with your clone of https://github.com/Uee03/Code101, for example `C:\code\Code101`; see the [README, section 2](../../README.md#2-get-the-code)):
+  ```powershell
+  New-Item -ItemType Directory -Force monolith | Out-Null
+  Copy-Item -Recurse -Force "<repo>\capstones\backend-monolith\source\phase-4-identity\04-identity-and-authorization\code\*" monolith\
+  ```
+  macOS and Linux: `mkdir -p monolith && cp -R "<repo>/capstones/backend-monolith/source/phase-4-identity/04-identity-and-authorization/code/." monolith/`. Then, in `monolith`, create `.env` (`Copy-Item .env.example .env`; macOS and Linux `cp .env.example .env`).
+- **Where you work:** the folder `monolith`. Shell: PowerShell on Windows; macOS and Linux use the same commands with `curl` instead of `curl.exe` and `python3` instead of `python`.
+- **Tools** ([README, section 1](../../README.md#1-what-to-install)): .NET SDK 11.0.x (`dotnet --version` starts with `11.0`), Docker Desktop with the engine running (`docker info` prints a `Server:` section), Python 3.10 or newer (`python --version`; macOS and Linux `python3 --version`).
+- **Ports:** 5432, 8180 and 8000 free apart from your own stack.
+- **Time:** about 150 minutes; break after Step 3 (the dispatcher compiles), resume at Step 4.
+- **Source pack (optional):** every new or changed file is shown in full; unchanged ones are not repeated. The finished code, the exercise starter and the solution are in the repository under `capstones/backend-monolith/source/phase-5-events/05-events-and-notifications/`.
+- **Recommended reading, not required:** [C# 301 background services, outbox and sagas](../../../../tutorials/csharp/301-super-hero-to-legendary/phase-3-resilience-and-messaging/07-background-services-outbox-and-sagas.md) and [Design 301 events, outbox and saga](../../../../tutorials/design/301-super-hero-to-legendary/phase-4-scale/13-events-outbox-saga.md).
 
 New terms (see the [glossary](../../GLOSSARY.md)): **at-least-once delivery**, **inbox**, **idempotent handler**, **dead letter**, **backoff**, **eventual consistency**, **read your writes**, **background service**.
 
 ## Steps
+In `monolith`, create the new folders of this chapter (the others, such as `src/Tasks/Data` and `src/Teams`, exist already). Windows PowerShell:
+```powershell
+New-Item -ItemType Directory -Force src/Notifications/Data, src/Notifications/Endpoints, src/Notifications/Handlers, src/Notifications/Migrations, src/Notifications/Sending, src/Tasks/Handlers | Out-Null
+```
+macOS and Linux: `mkdir -p src/Notifications/Data src/Notifications/Endpoints src/Notifications/Handlers src/Notifications/Migrations src/Notifications/Sending src/Tasks/Handlers`. Expected: no output.
+
 ### Step 1. Handlers that can be run twice
 **File: `src/BuildingBlocks/Messaging/EventHandling.cs`**
 ```csharp
@@ -1018,7 +1031,7 @@ public sealed class MessagingRulesTests
 
     private static IEnumerable<Type> HandlerTypes() =>
         ModuleAssemblies.SelectMany(assembly => assembly.GetTypes())
-            .Where(type => type.Namespace is not null && type.Namespace.EndsWith(".Handlers", StringComparison.Ordinal) && !type.IsAbstract);
+            .Where(type => type.Namespace is not null && type.Namespace.EndsWith(".Handlers", StringComparison.Ordinal) && !type.IsAbstract && !type.IsNested);
 
     private static bool DerivesFromInbox(Type type) =>
         type.BaseType is { IsGenericType: true } baseType && baseType.GetGenericTypeDefinition() == typeof(InboxHandler<,>);
@@ -1026,29 +1039,35 @@ public sealed class MessagingRulesTests
     private static Type EventTypeOf(Type handler) => handler.BaseType!.GetGenericArguments()[0];
 }
 ```
-The second test is a cheap guard against a classic production bug: publishing an event that nobody consumes, so a feature silently does nothing.
+The second test is a cheap guard against a classic production bug: publishing an event that nobody consumes, so a feature silently does nothing. `!type.IsNested` leaves out the types the C# compiler generates inside every `async` handler (its state machine and closures live in the same namespace and would otherwise be reported as "handlers without the inbox").
 
 ## Run it
-```powershell
-docker compose -p monolith up -d --wait
-dotnet test
-dotnet run --project src/Host
-```
-Watch the log: `Applied notifications Migrations.V001_init.sql`, `Applied tasks Migrations.V002_inbox.sql`. In a second terminal:
-```powershell
-curl.exe -s http://127.0.0.1:8000/health
-python scripts/call.py --as alice POST /v1/tasks/7a500000-0000-4000-8000-000000000004/reassign assigneeId=b0b00000-0000-4000-8000-000000000002 --if-match 1
-docker compose -p monolith exec -T db psql -U tasks_admin -d tasksteams -tA -c "SELECT kind, message FROM notifications.notifications"
-python scripts/call.py --as alice GET "/v1/audit-log?entityType=task&limit=5"
-docker compose -p monolith exec -T db psql -U tasks_admin -d tasksteams -tA -c "SELECT type, attempts, processed_at IS NOT NULL FROM tasks.outbox_messages ORDER BY seq"
-python scripts/conformance.py
-docker compose -p monolith exec -T db psql -U tasks_app -d tasksteams -c "DELETE FROM notifications.audit_log"
-```
+Folder: `monolith`. Shell: PowerShell on Windows (macOS and Linux: `curl` instead of `curl.exe`, `python3` instead of `python`).
+
+1. Start from a fresh database, so the demo task `7a500000-0000-4000-8000-000000000004` is at version 1 again (chapter 3 completed it) and the outbox holds no old messages. Stop the Host if it runs (Ctrl+C). The first command below removes the containers and the data, the second starts Postgres and Keycloak again, then the tests run and the Host starts. The Host keeps running and uses this terminal; leave it open. Watch its log for `Applied notifications Migrations.V001_init.sql` and `Applied tasks Migrations.V002_inbox.sql`:
+   ```powershell
+   docker compose -p monolith down -v --remove-orphans
+   docker compose -p monolith up -d --wait
+   dotnet test
+   dotnet run --project src/Host
+   ```
+2. Open a **second** terminal, `cd` into `monolith`, and run the calls one after the other:
+   ```powershell
+   curl.exe -s http://127.0.0.1:8000/health
+   python scripts/call.py --as alice POST /v1/tasks/7a500000-0000-4000-8000-000000000004/reassign assigneeId=b0b00000-0000-4000-8000-000000000002 --if-match 1
+   docker compose -p monolith exec -T db psql -U tasks_admin -d tasksteams -tA -c "SELECT kind, message FROM notifications.notifications"
+   python scripts/call.py --as alice GET "/v1/audit-log?entityType=task&limit=5"
+   docker compose -p monolith exec -T db psql -U tasks_admin -d tasksteams -tA -c "SELECT type, attempts, processed_at IS NOT NULL FROM tasks.outbox_messages ORDER BY seq"
+   python scripts/conformance.py
+   docker compose -p monolith exec -T db psql -U tasks_app -d tasksteams -c "DELETE FROM notifications.audit_log"
+   ```
+3. Stop the Host with Ctrl+C. Keep the containers for chapter 6, or remove everything (this deletes the data): `docker compose -p monolith down -v --remove-orphans`. Chapter 6 starts from a clean stack.
+
 **Predict before you run.** (1) What does bob get after alice assigns him the task, and when? (2) What is in the outbox table afterwards, and what does `attempts` say? (3) What would happen if the Host were stopped between the reassign and the delivery? (4) What does the last command answer?
 
-Expected output, not yet run: (1) Within about half a second the Host log shows `Delivered tasks.task-assigned.v1 ... to TaskAssignedHandler` and `Notification task-assigned for user b0b00000-... about task 7a500000-...`, and the first `psql` prints `task-assigned|You were assigned to "Run the conformance script".` (2) The reassign call prints `HTTP 200 OK`, `ETag: "2"`; the audit call shows one `update` entry for the task with `actorId` of alice and `details` `{"assigneeId":"b0b00000-0000-4000-8000-000000000002"}`; the outbox query shows two rows, `audit.entity-changed.v1|1|t` and `tasks.task-assigned.v1|1|t`, each delivered on the first attempt. (3) The message stays in the outbox with `processed_at` null; at the next start the dispatcher delivers it: nothing is lost, and nothing is duplicated because of the inbox. (4) The conformance script ends with `18 passed, 0 failed`, and the last command prints `ERROR:  permission denied for table audit_log`.
+Expected output (typical): (1) Within about half a second the Host log shows `Delivered tasks.task-assigned.v1 ... to TaskAssignedHandler` and `Notification task-assigned for user b0b00000-... about task 7a500000-...`, and the first `psql` prints `task-assigned|You were assigned to "Run the conformance script".` (2) The reassign call prints `HTTP 200 OK`, `ETag: "2"`; the audit call shows one `update` entry for the task with `actorId` of alice and `details` `{"assigneeId":"b0b00000-0000-4000-8000-000000000002"}`; the outbox query shows two rows, `audit.entity-changed.v1|1|t` and `tasks.task-assigned.v1|1|t`, each delivered on the first attempt. (3) The message stays in the outbox with `processed_at` null; at the next start the dispatcher delivers it: nothing is lost, and nothing is duplicated because of the inbox. (4) The conformance script ends with `18 passed, 0 failed`, and the last command prints `ERROR:  permission denied for table audit_log`.
 
-Expected output (typical; not yet run), the tail of `dotnet build` and `dotnet test`, the health call and the conformance lines that are new in this chapter (the other lines pass as before):
+Expected output (typical), the tail of `dotnet build` and `dotnet test`, the health call and the conformance lines that are new in this chapter (the other lines pass as before):
 ```text
     0 Error(s)
 Passed!  - Failed: 0, Passed: <total>, Skipped: 0, Total: <total>
@@ -1187,7 +1206,7 @@ Https only because the call leaves the machine and carries user ids; from config
 Make the publish atomic with the data change, make the consumer idempotent, and treat the broker (here a loop) as unreliable by design. Source: Microservices.io, "Transactional outbox" https://microservices.io/patterns/data/transactional-outbox.html and PostgreSQL `SELECT ... FOR UPDATE SKIP LOCKED` https://www.postgresql.org/docs/17/sql-select.html#SQL-FOR-UPDATE-SHARE.
 
 ## Going further
-- [Patterns 301 domain events, outbox and saga](../../../../tutorials/patterns/301-super-hero-to-legendary/phase-1-application-patterns/05-domain-events-outbox-and-saga.md): when an event chain needs compensation (a saga), this design is where you would add it.
+- [Design 301 domain events, outbox and saga](../../../../tutorials/design/301-super-hero-to-legendary/phase-1-application-patterns/05-domain-events-outbox-and-saga.md): when an event chain needs compensation (a saga), this design is where you would add it.
 - Read the official guide to hosted services https://learn.microsoft.com/aspnet/core/fundamentals/host/hosted-services for the lifetime rules of `BackgroundService`.
 - Notice what is *missing*: a notifications read API. The contract has none; adding `GET /v1/notifications` would be an additive v1 change that every backend and client would have to agree on.
 

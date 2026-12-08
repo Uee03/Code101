@@ -1,0 +1,73 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="p05-db-roles" name="P05 database roles and RLS">
+    <mxGraphModel dx="1000" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1100" pageHeight="640" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="p05_admin" value="p05_admin&lt;br&gt;superuser, bypasses RLS&lt;br&gt;never used by code" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="200" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="p05_owner" value="p05_owner&lt;br&gt;owns all objects&lt;br&gt;migrations and test setup" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="40" y="180" width="200" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="p05_app" value="p05_app&lt;br&gt;Billing API requests&lt;br&gt;NOBYPASSRLS" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="40" y="320" width="200" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="p05_system" value="p05_system&lt;br&gt;Billing worker, webhook route&lt;br&gt;NOBYPASSRLS" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="40" y="460" width="200" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="g_tenant" value="12 tenant-scoped tables&lt;br&gt;membership, invitation, subscription, usage_event, usage_rollup, idempotency_record, proration_item, invoice, invoice_line, payment, payment_method, ledger_entry" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="560" y="40" width="300" height="110" as="geometry"/>
+        </mxCell>
+        <mxCell id="g_identity" value="tenant and app_user&lt;br&gt;RLS by id and by membership" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="560" y="190" width="300" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="g_audit" value="audit_entry&lt;br&gt;append-only, trigger audit_entry_immutable" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="560" y="300" width="300" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="g_global" value="plan, tax_rate, dev_control&lt;br&gt;global reference data" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="560" y="410" width="300" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="g_system" value="webhook_event and schema_migration&lt;br&gt;system only, no RLS" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="560" y="520" width="300" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="legend" value="Legend: red = bypasses RLS; blue = RLS applies; yellow = special rules; grey = read-only reference. Arrow label = what the role may do." style="text;whiteSpace=wrap;html=1;align=left;" vertex="1" parent="1">
+          <mxGeometry x="40" y="600" width="900" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="e1" value="all privileges" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="p05_owner" target="g_tenant" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" value="all privileges" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="p05_owner" target="g_system" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" value="own tenant only" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="p05_app" target="g_tenant" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e4" value="own rows" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="p05_app" target="g_identity" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e5" value="insert, operator read" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="p05_app" target="g_audit" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e6" value="read only" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="p05_app" target="g_global" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e7" value="all rows" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="p05_system" target="g_tenant" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e8" value="insert only" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="p05_system" target="g_audit" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e9" value="read, write" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="p05_system" target="g_system" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e10" value="read, tenant status" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="p05_system" target="g_identity" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e11" value="read only" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="p05_system" target="g_global" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

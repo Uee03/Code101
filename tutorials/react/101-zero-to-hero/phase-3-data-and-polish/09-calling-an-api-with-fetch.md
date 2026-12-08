@@ -8,14 +8,13 @@ title: "Calling an API with fetch (and a first look at TanStack Query)"
 time: 80 min
 prerequisites: [react.101.2.08]
 versions: { node: "26.13.1", npm: "11.20.0", react: "19.3.1", vite: "8.3.8", typescript: "5.9.3", react-router: "8.5.2", tanstack-query: "5.108.3" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Node 26.13.1 (run by the maintainer)
 source: source/react/101-zero-to-hero/phase-3-data-and-polish/09-calling-an-api-with-fetch/
 assets: []
 ---
 
 # 09. Calling an API with fetch (and a first look at TanStack Query)
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 - say what an API, a request, a status code and a header are;
@@ -34,10 +33,8 @@ An API (application programming interface) is a restaurant's order window: you h
 The same app, but the books come from `/api/books.json` through one helper function, and the loading logic of lesson 08 is replaced by `useQuery`. You will see a "Reload" button that says "Updating..." while it works.
 
 ## Before you start
-- Time: 80 minutes. Project `react-app` after lesson 08. Stop the dev server before Step 1.
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
-  course repository https://github.com/Uee03/Code101 under `source/react/101-zero-to-hero/phase-3-data-and-polish/09-calling-an-api-with-fetch/` (on that page choose **Code, Download ZIP**, or run
-  `git clone https://github.com/Uee03/Code101.git`).
+- Time: 80 minutes. Project `react-app` after lesson 08. Stop the dev server (click in its terminal, press Ctrl+C) before Step 1: Step 2 installs a package, and you start the server again in Run it.
+- Source pack (optional): every file is shown in full, see [How to get the source](../../README.md#how-to-get-the-source-optional). This lesson's folder is `source/react/101-zero-to-hero/phase-3-data-and-polish/09-calling-an-api-with-fetch/`.
 - Unchanged: config files, `index.html`, `.gitignore`, `books.ts`, `App.tsx`, `styles.css`, `Header.tsx`, `Footer.tsx`, `Panel.tsx`, `AddBookForm.tsx`, `Counter.tsx`, `BookCard.tsx`, `FilterBar.tsx`, `Home.tsx`, `About.tsx`, `NotFound.tsx` and `BookPage.tsx`.
 
 ## Steps
@@ -49,7 +46,8 @@ The same app, but the books come from `/api/books.json` through one helper funct
 - In this course the "API" is a static file, `/api/books.json`, served by Vite. A real API is a program that answers the same way, and your code would not change much.
 
 ### Step 2. Move the data and install the query library
-Make a folder `public/api` and move `public/books.json` into it (file explorer: drag it; delete the old one). The file content stays the same.
+1. In the Explorer hover over `public`, click **New Folder** and name it `api`.
+2. Create `public/api/books.json` with the content below (the same four books as before), save it, then delete the old `public/books.json` (right-click it in the Explorer, **Delete**). The lesson 06 and 08 code that fetched `/books.json` is replaced in Steps 3 to 6.
 
 **File: `public/api/books.json`**
 ```json
@@ -60,7 +58,7 @@ Make a folder `public/api` and move `public/books.json` into it (file explorer: 
   { "id": 4, "title": "Night Trains", "author": "Jonas Weber", "pages": 260, "read": true }
 ]
 ```
-Replace `package.json` (one new line: `"@tanstack/react-query": "5.108.3"`).
+3. Replace the content of `package.json` (one new line: `"@tanstack/react-query": "5.108.3"`) and save.
 
 **File: `package.json`**
 ```json
@@ -89,7 +87,9 @@ Replace `package.json` (one new line: `"@tanstack/react-query": "5.108.3"`).
   }
 }
 ```
-**Folder: `react-app`**
+4. Install it:
+
+**Folder: `react-app` (Windows PowerShell, macOS and Linux: identical command)**
 ```powershell
 npm install
 ```

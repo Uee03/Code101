@@ -8,14 +8,13 @@ title: Secrets and configs
 time: 35 min
 prerequisites: [201.2.05, 101.2.05]
 versions: { docker: "29.9.3", compose: "5.7.0" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Docker 29.9.3
 source: source/docker/201-hero-to-super-hero/phase-2-compose-in-depth/06-secrets-and-configs/
 assets: []
 ---
 
 # 06. Secrets and configs
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -54,8 +53,9 @@ flowchart LR
 ## Before you start
 - **Prerequisites:** [Docker 201 lesson 05, Compose profiles, overrides and extension fields](05-profiles-overrides-extensions.md) and [Docker 101 lesson 05, environment and secrets](../../101-zero-to-hero/phase-2-compose/05-environment-and-secrets.md).
 - Lesson 05 done. Docker 29.9.3 and Compose v5.7.0. Time: 35 minutes.
-- Windows: PowerShell 5.1, `curl.exe`. macOS/Linux: `curl`. Ubuntu Engine: prefix Docker commands with `sudo`. Host port 8080 free.
+- Windows: PowerShell 5.1, `curl.exe`. macOS/Linux: `curl`. Ubuntu Engine: prefix Docker commands with `sudo`. Host port 8080 free (check: Windows PowerShell `Get-NetTCPConnection -LocalPort 8080 -State Listen`, macOS/Linux `lsof -i :8080`; no output means free; a leftover container of yours: `docker ps`, then `docker stop <name>`).
 - Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the course repository https://github.com/Uee03/Code101 under `source/docker/201-hero-to-super-hero/phase-2-compose-in-depth/06-secrets-and-configs/` (on that page choose **Code, Download ZIP**, or run `git clone https://github.com/Uee03/Code101.git`).
+- Images used, all pulled automatically (pull and check commands: `python:3.13-slim` in [lesson 02](../phase-1-better-images/02-build-cache-and-buildkit.md), `postgres:17-alpine` and `alpine:3.22` in [lesson 05](05-profiles-overrides-extensions.md), Before you start). Build secrets need BuildKit, the default builder of Docker 29.9.3; check with `docker buildx version` (prints `github.com/docker/buildx v0.<minor>.<patch>`).
 - Every "secret" in this lesson is a public demonstration value. Never reuse them for anything real.
 
 ## Steps
@@ -281,7 +281,7 @@ docker compose --progress=plain build
 docker compose up -d --wait
 curl.exe -fsS http://127.0.0.1:8080/
 ```
-In the build output, look for the line `build token received, not stored in the image`. Expected page (macOS/Linux: `curl`; not yet run):
+In the build output, look for the line `build token received, not stored in the image`. Expected page (macOS/Linux: `curl`):
 ```text
 {"greeting": "Hello from secrets", "config": {"feature_banner": "Welcome", "page_size": 20}, "secret_length": 25}
 ```
@@ -362,10 +362,24 @@ docker image rm code101-secrets-web:201
 | Secret manager | Shared and production systems | More infrastructure |
 
 ## Try it
-Copy `exercise/starter/compose.yaml` over `compose.yaml` in a `practice` copy of the lesson folder (keep your `.env` and `secrets` files).
+Create the practice copy of the lesson folder. The `.env` and `secrets/*.txt` files you created in Step 6 are copied along. Windows PowerShell, from any folder:
 
-1. **Guided:** the starter stores the database password in plain text and has five `TODO` markers. Finish them so that both services use the `db_password` secret and the file matches the finished `compose.yaml`.
-2. **Change:** edit `app-config.json` so `page_size` is `50`. Predict: does the page change without recreating the container? Then run `docker compose up -d --force-recreate web` and check.
+**Commands: folder `any folder`**
+```powershell
+Copy-Item -Recurse "$HOME\code101\docker201\lesson06" "$HOME\code101\docker201\practice06"
+Set-Location "$HOME\code101\docker201\practice06"
+```
+macOS/Linux:
+
+**Commands: folder `any folder`**
+```bash
+cp -r ~/code101/docker201/lesson06 ~/code101/docker201/practice06
+cd ~/code101/docker201/practice06
+```
+Replace the content of `practice06/compose.yaml` with the starter shown below (also in the pack at `exercise/starter/compose.yaml`). Run `docker compose down -v --remove-orphans` in `lesson06` first if its stack is still running, because both folders publish port 8080.
+
+1. **Guided:** the starter stores the database password in plain text and has five `TODO` markers. Finish them so that both services use the `db_password` secret and the file matches the finished `compose.yaml`. Run `docker compose up -d --build --wait` and `curl.exe -fsS http://127.0.0.1:8080/` (macOS/Linux: `curl`). Success: the page of Run it with `"secret_length": 25`.
+2. **Change:** edit `practice06/app-config.json` so `page_size` is `50`. Predict: does the page change without recreating the container? Then run `docker compose up -d --force-recreate web` and check. Clean up with `docker compose down -v --remove-orphans` and `docker image rm code101-secrets-web:201`.
 3. **Stretch (no single answer):** your app needs an API key for a third-party service. Decide between a Compose secret and an environment variable for local development, and for production. Write one sentence for each choice.
 
 **File: `exercise/starter/compose.yaml`**
@@ -426,7 +440,7 @@ volumes:
 
 The solution file `exercise/solution/compose.yaml` is **identical to the finished `compose.yaml` in Step 5**: `DB_PASSWORD_FILE` and `secrets: - db_password` under `web`, `POSTGRES_PASSWORD_FILE` and `secrets: - db_password` under `db`, and `db_password` declared with `file: ./secrets/db_password.txt` in the top-level `secrets:`. Compare the two files line by line.
 
-Change rung: the page does **not** change by itself, because the config was delivered when the container was created. After `docker compose up -d --force-recreate web` the new `page_size` of `50` appears (expected behaviour, not yet run). Stretch (one possible answer): locally a Compose secret file kept out of Git; in production the platform's secret store injecting the key as a file or a short-lived environment variable.
+Change rung: the page does **not** change by itself, because the config was delivered when the container was created. After `docker compose up -d --force-recreate web` the new `page_size` of `50` appears. Stretch (one possible answer): locally a Compose secret file kept out of Git; in production the platform's secret store injecting the key as a file or a short-lived environment variable.
 
 </details>
 
@@ -450,7 +464,6 @@ Never put secrets in images, `ENV`, `ARG` or committed files; pass them as mount
 
 ## Going further
 - Compose `secrets` and `configs` reference: https://docs.docker.com/reference/compose-file/secrets/ and https://docs.docker.com/reference/compose-file/configs/
-- Identity, tokens and key handling in a real system: the platform capstone (`capstones/platform`).
 
 ## Summary
 - You chose between environment variables, file secrets, build secrets and configs.

@@ -1,0 +1,43 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="p06-model-status" name="P06 embedding model status">
+    <mxGraphModel dx="1000" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1000" pageHeight="420" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="m_start" value="models add&lt;br&gt;(not the first)" style="ellipse;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="60" width="100" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="m_boot" value="models add --active&lt;br&gt;(first model only)" style="ellipse;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="600" y="240" width="140" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="m_build" value="building" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="220" y="65" width="140" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="m_ready" value="ready" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="440" y="65" width="140" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="m_active" value="active" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="660" y="65" width="140" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="legend" value="Legend: building = worker catch-up loop is embedding the chunks that lack a vector for this model, ready = every chunk has a vector and the HNSW index exists, active = the single model used for queries and for new uploads (the unique index ux_models_one_active allows one). Activation needs zero chunks without a vector, else 409." style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="40" y="340" width="860" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="me1" value="registered" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="m_start" target="m_build" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="me2" value="all chunks embedded" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="m_build" target="m_ready" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="me3" value="activate" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="m_ready" target="m_active" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="me4" value="another activated" style="edgeStyle=orthogonalEdgeStyle;rounded=1;dashed=1;html=1;" edge="1" source="m_active" target="m_ready" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="me5" value="bootstrap" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="m_boot" target="m_active" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -53,9 +53,10 @@ sequenceDiagram
 ```
 
 ## Before you start
-- **Chapter 01 done** and building. Keep the same `app` folder; this chapter replaces four files from chapter 01 (`CMakeLists.txt`, `src/store.h`, `src/store.c`, `src/ui.c`) and adds eight new ones. Unchanged files are listed in Step 1.
+- **Chapter 01 done** and building. Keep the same `app` folder (`$HOME/code101/desktop-c/app`); this chapter replaces four files from chapter 01 (`CMakeLists.txt`, `src/store.h`, `src/store.c`, `src/ui.c`) and adds eight new ones. Unchanged files are listed in Step 1.
 - **Time:** about 150 minutes in two sittings (break after Step 7).
-- **A backend (optional for the first run).** Start the platform and one backend as its README says (`docker compose -p platform up -d --wait` in the platform capstone, then a backend capstone's run command). Without it the buttons show a "could not complete the request" problem, which is the transport error path and also worth seeing.
+- **Tools:** nothing new to install: a C compiler, CMake 3.21 or newer and the vcpkg clone with `VCPKG_ROOT` set (chapter 01). Check in the terminal you will use. Windows PowerShell: `cmake --version; echo $env:VCPKG_ROOT`. macOS and Linux: `cmake --version; echo $VCPKG_ROOT`. Expected: `cmake version 3.21.0` or higher (Windows: 4.2.0 or higher, see chapter 01, Before you start, step 2), then the path of your vcpkg folder (if empty, repeat chapter 01, Before you start, step 4).
+- **A backend (optional for the first run).** Without it the buttons show a "could not complete the request" problem, which is the transport error path and also worth seeing. To start the platform and the Python backend (details: [README section 4, steps 1 to 3](../../README.md#4-run-it)), go to `capstones/backend-python/source/phase-5-hardening/05-hardening/code` and run, Windows PowerShell: `Copy-Item .env.example .env`; macOS and Linux: `cp .env.example .env`; then on every OS `docker compose up -d --build --wait` and `python scripts/conformance.py` (macOS and Linux: `python3`). Expected last line of the script: `18 passed, 0 failed`. Stop it later with `docker compose down -v --remove-orphans --rmi local` in the same folder.
 - The finished code is in `capstones/desktop-c/source/phase-2-http-json/02-http-and-json/code`.
 
 ## Steps
@@ -1696,26 +1697,29 @@ void ts_ui_frame(struct nk_context *nk, ts_store *st, float w, float h) {
 ```
 
 ### Step 10. Build and run
-**Command (from `app/`):**
+**Command (from `app/`, with `VCPKG_ROOT` set):**
 ```powershell
 cmake --preset default
 cmake --build --preset default
 ```
-Both commands re-run quickly because the libraries were built in chapter 01. Expected result (typical): the build ends without errors and without warnings from `src/`. Then run the program as in chapter 01.
+Both commands re-run quickly because the libraries were built in chapter 01. Expected result (typical): the build ends without errors and without warnings from `src/`. Then start the program: Windows `.\build\default\Debug\tasksteams.exe`, macOS and Linux `./build/default/tasksteams`.
 
 ## Run it
-With the platform and a backend running: click **Test connection**. Predict first: what appears and what does the counter do while the request runs? <details><summary>Answer</summary>The counter keeps growing (the request runs on the worker thread), "Working..." shows for a moment, then a line like `Health: status ok, database up, version ...` appears (typical; the version text depends on the backend).</details>
+With the platform and a backend running: click **Test connection (GET /health)**. Predict first: what appears and what does the counter do while the request runs? <details><summary>Answer</summary>The counter keeps growing (the request runs on the worker thread), "Working..." shows for a moment, then a line like `Health: status ok, database up, version ...` appears (typical; the version text depends on the backend).</details>
 
 Click **Call GET /v1/me without a token**: no token is sent, so the backend should answer 401 with problem details. Typical result: the sentence `Your session has ended. Sign in again. (HTTP 401)` (the `unauthorized` message of the table in `model.c`), possibly with a detail line and a trace id. Click **Dismiss**.
 
 Without a backend: both buttons show `Could not complete the request:` followed by libcurl's own text (typically "Could not connect to server" or similar, the exact words come from libcurl).
 
-Now try the policy: set the address to a plain-http host that is not local and start the app.
+Now try the policy: set the address to a plain-http host that is not local and start the app. Windows PowerShell:
 ```powershell
 $env:TASKS_API_BASE = "http://example.com"
 .\build\default\Debug\tasksteams.exe
 ```
-Click **Test connection**. Expected: `Could not complete the request: Blocked: use https, or http to localhost only.` (text from `ts_http_send`). Remove it again with `Remove-Item Env:TASKS_API_BASE`.
+macOS and Linux: `TASKS_API_BASE=http://example.com ./build/default/tasksteams`.
+Click **Test connection (GET /health)**. Expected: `Could not complete the request: Blocked: use https, or http to localhost only.` (text from `ts_http_send`). Windows: remove the variable again with `Remove-Item Env:TASKS_API_BASE`.
+
+**Check it works.** (1) With the backend running, **Test connection (GET /health)** shows a `Health: status ...` line and the frame counter never stops. (2) **Call GET /v1/me without a token** shows the 401 sentence. (3) With the example.com address the policy message appears and no request leaves your computer. (4) Closing the window returns the prompt with exit code 0 (Windows `echo $LASTEXITCODE`, macOS and Linux `echo $?`).
 
 ## How it works
 1. **One doorway.** Every HTTP call in the program ends in `ts_http_send`. It refuses URLs the policy does not allow, caps the request (64 KiB) and the response (4 MiB), sets connect and total timeouts, switches redirects off (a malicious server could otherwise send the bearer token to another host), restricts the protocols to http and https, keeps certificate checks on and demands TLS 1.2 or newer. A reviewer reads one function to know the network behaviour.
@@ -1729,7 +1733,7 @@ Click **Test connection**. Expected: `Could not complete the request: Blocked: u
 
 ## Try it
 The exercise is a standard-library-only file, so you can run it without the app.
-1. **Guided.** `exercise/starter/exercise.c`: implement `url_encode` so that every write is checked against the remaining room. Compile with `gcc -std=c17 -Wall -Wextra -o exercise exercise.c`. The starter prints three "rejected" lines; yours prints the expected output below.
+1. **Guided.** `exercise/starter/exercise.c`: implement `url_encode` so that every write is checked against the remaining room. Compile and run in the folder with the file. macOS and Linux: `cc -std=c17 -Wall -Wextra -o exercise exercise.c` then `./exercise`. Windows (Developer PowerShell for VS, as in chapter 01): `cl /W4 /std:c17 exercise.c` then `.\exercise.exe`. The starter prints three "rejected" lines; yours prints the expected output below.
 2. **Change.** In the app, add `"&sort=dueDate"` handling: extend `ts_api_list_tasks` with a `sort` parameter that is percent-encoded and appended like `status`. Which file must you change besides `api.c`, and why? <details><summary>Answer</summary>`api.h` (the declaration) and every caller; the compiler lists them for you.</details>
 3. **Stretch.** `ts_problem_message` shows one sentence per `type`. Add the `last_lead` code (an extension member named `code` in the problem) as a new field of `ts_problem` and decide: does it belong in `ts_problem` or in a separate "extensions" struct? Write your reasoning in two sentences.
 

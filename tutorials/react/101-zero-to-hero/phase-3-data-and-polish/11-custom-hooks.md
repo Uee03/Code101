@@ -8,14 +8,13 @@ title: "Custom hooks"
 time: 70 min
 prerequisites: [react.101.3.10]
 versions: { node: "26.13.1", npm: "11.20.0", react: "19.3.1", vite: "8.3.8", typescript: "5.9.3" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Node 26.13.1 (run by the maintainer)
 source: source/react/101-zero-to-hero/phase-3-data-and-polish/11-custom-hooks/
 assets: []
 ---
 
 # 11. Custom hooks
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 - state the two rules of hooks and say why they exist;
@@ -35,10 +34,8 @@ A recipe card for "make the sauce" lets every dish reuse the same steps. If thre
 - `useLocalStorage(key, initial)`: like `useState` but the value survives a reload. It stores the books you add, the books you mark and the "unread only" switch.
 
 ## Before you start
-- Time: 70 minutes. Project `react-app` after lesson 10, dev server running.
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
-  course repository https://github.com/Uee03/Code101 under `source/react/101-zero-to-hero/phase-3-data-and-polish/11-custom-hooks/` (on that page choose **Code, Download ZIP**, or run
-  `git clone https://github.com/Uee03/Code101.git`).
+- Time: 70 minutes. Project `react-app` after lesson 10, dev server running (if it is not, open a terminal in `react-app` and run `npm run dev`; see lesson 01, Step 8).
+- Source pack (optional): every file is shown in full, see [How to get the source](../../README.md#how-to-get-the-source-optional). This lesson's folder is `source/react/101-zero-to-hero/phase-3-data-and-polish/11-custom-hooks/`.
 - Unchanged: all other files, including `package.json`, `main.tsx`, `App.tsx`, `styles.css`, `api.ts`, the icon files and all components.
 
 ## Steps

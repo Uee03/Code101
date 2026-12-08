@@ -11,7 +11,7 @@ Introduced in lesson order. Examples use edition 2024.
 - **PATH**: The list of folders a shell searches for tools such as cargo.
 - **rustup**: The installer and manager for Rust toolchains.
 - **toolchain**: A matching collection of compiler and support tools.
-- **MSVC**: Microsoft Visual C++, whose build tools provide Rust with Windows linking tools and libraries.
+- **MSVC**: Microsoft Visual C++, whose build tools provide Rust with the Windows linker and libraries (installed in lesson 01 Step 2).
 - **linker**: A tool that combines compiled pieces and system libraries into an executable.
 - **SDK**: A software development kit, a bundle of platform libraries and tools.
 - **source code**: Program instructions saved as text.
@@ -31,7 +31,9 @@ Introduced in lesson order. Examples use edition 2024.
 - **string literal**: Text written directly between double quotes.
 - **comment**: A note for people, ignored by Rust; // starts a line comment.
 - **build artifact**: A generated build file, such as a file in target.
-
+- **editor**: A program for writing plain-text files such as main.rs; this course uses Visual Studio Code (VS Code).
+- **rust-analyzer**: The VS Code extension (id rust-lang.rust-analyzer) that underlines Rust mistakes as you type.
+- **Explorer panel**: The VS Code side panel listing the files of the opened folder.
 - **standard library**: Tools distributed with Rust, under std.
 - **standard output**: The program's normal text output stream.
 - **standard error**: The output stream for diagnostic messages rather than ordinary results.
@@ -253,6 +255,7 @@ New uses of Rust 101 concepts build on the definitions above; lesson numbers bel
 - **least privilege**: Giving an application identity only the database/resource permissions it needs.
 - **TLS**: Transport Layer Security, used to protect and authenticate connections when configured with appropriate certificate verification.
 - **control character**: A Unicode character used for controls rather than ordinary display text, such as a tab or newline.
+- **Docker Compose**: The `docker compose` command, which starts the containers described in a `compose.yaml` file as one named project.
 
 ## 201.08 Authentication middleware with Tower
 - **middleware**: Behavior applied before or after a service's handling of a request.
@@ -261,6 +264,7 @@ New uses of Rust 101 concepts build on the definitions above; lesson numbers bel
 - **authentication**: Establishing which identity presented valid credentials.
 - **authorization**: Deciding whether an established identity may perform an action on a resource.
 - **JWT**: JSON Web Token: signed claim data requiring signature and policy validation before trust.
+- **bearer token**: A token sent in the HTTP header `Authorization: Bearer <token>`; whoever holds it can use it, so keep it out of logs and URLs.
 - **claim**: A token field describing identity or permitted use, such as issuer, subject, audience or expiry.
 - **HS256**: A shared-secret signature algorithm based on HMAC-SHA-256; a holder of the verification secret can also sign.
 - **issuer / iss**: The trusted entity identified as issuing a token.

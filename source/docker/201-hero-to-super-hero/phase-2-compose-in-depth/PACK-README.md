@@ -2,8 +2,6 @@
 
 Source pack for lessons 05 to 07 of **Docker 201 (Hero to Super Hero)**. You need Docker 101 and phase 1 first.
 
-> **Status: written but not yet run.** The code in this pack was prepared by reading it and the official documentation. It has not been executed yet. If something does not behave as described, trust your tool's real output and report it.
-
 | Folder | What you build |
 |---|---|
 | `05-profiles-overrides-extensions` | One base Compose file with a development override, a production override, profiles and extension fields |
@@ -17,7 +15,7 @@ Source pack for lessons 05 to 07 of **Docker 201 (Hero to Super Hero)**. You nee
 
 ## Unzip and run
 1. Docker 29.9.3 and Compose v5.7.0 (or newer) must be running.
-2. Extract the zip (Windows: **Extract All**; macOS: double-click; Linux: `unzip`). Open a terminal in the lesson's `code` folder.
+2. Extract `packs/docker.zip` (this pack is the folder `docker/201-hero-to-super-hero/phase-2-compose-in-depth/` inside it, or the same folder in the repository; Windows: **Extract All**; macOS: double-click; Linux: `unzip`). Open a terminal in the lesson's `code` folder.
 3. Create your local settings first. Windows PowerShell: `Copy-Item .env.example .env`. macOS/Linux: `cp .env.example .env`. Lesson 06 also needs the copies of the two files in `secrets/` named in that lesson.
 4. Follow **Run it**. Use the same project folder for every command of a lesson.
 5. All web lessons publish `127.0.0.1:8080` (the lesson 05 staging exercise uses 8081). Stop one lesson (`docker compose down`) before starting the next. Postgres is never published to the host.

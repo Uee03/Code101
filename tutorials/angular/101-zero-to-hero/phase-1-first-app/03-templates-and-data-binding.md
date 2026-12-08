@@ -8,14 +8,13 @@ title: "Templates and data binding"
 time: 60 min
 prerequisites: [angular-101.1.02]
 versions: { node: "26.13.1", angular: "22.3.0", typescript: "6.0.3" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Node 26.13.1
 source: source/angular/101-zero-to-hero/phase-1-first-app/03-templates-and-data-binding/
 assets: []
 ---
 
 # 03. Templates and data binding
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -36,11 +35,11 @@ Picture a name tag at a conference: a printed frame with a blank space, and each
 Two small sections on the page. "One task" shows a title, a status you can toggle with a button, and a link. "Events" has a click counter, a text box that echoes what you type, and a button that clears it.
 
 ## Before you start
-- Lesson 02 done and `npm start` running in `tasks-first`. Time: about 60 minutes.
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
-  course repository https://github.com/Uee03/Code101 under `source/angular/101-zero-to-hero/phase-1-first-app/03-templates-and-data-binding/` (on that page choose **Code, Download ZIP**, or run
-  `git clone https://github.com/Uee03/Code101.git`).
-- The files `package.json`, `angular.json`, `tsconfig.json`, `tsconfig.app.json`, `src/index.html`, `src/main.ts`, `src/app/app.config.ts` and `src/app/app.routes.ts` are the ones you created in lesson 01 and have not changed; the source pack contains them.
+- **Lesson 02 done.** You work in the `tasks-first` project from [lesson 01](01-install-node-and-first-app.md). Time: about 60 minutes.
+- **Tools:** Node and npm from lesson 01 (check: `node --version` prints `v26.13.1` and `npm --version` prints `11.20.0`; any Node 22.22.3+, 24.15+ or 26.x works). Nothing new to install.
+- **Dev server:** in a terminal in `tasks-first` run `npm start`, wait for `Local:   http://localhost:4200/`, keep it open; use a second terminal for other commands. Stop with Ctrl+C.
+- **Source pack (optional):** only needed for the Try it starter files; see [Get the optional source](../../README.md#get-the-optional-source). This lesson's folder: `source/angular/101-zero-to-hero/phase-1-first-app/03-templates-and-data-binding/`.
+- Files from lesson 01 that stay unchanged: `package.json`, `angular.json`, `tsconfig.json`, `tsconfig.app.json`, `src/index.html`, `src/main.ts`, `src/app/app.config.ts`, `src/app/app.routes.ts`.
 
 ## Steps
 
@@ -59,6 +58,8 @@ An **expression** is a small piece of code that produces a value (`done() ? 'don
 Look at `done = signal(false)` in the next file. A **signal** is a box that holds a value and tells Angular when the value changes, so Angular knows exactly what to redraw. You make one with `signal(startValue)`, **read** it by calling it like a function, `done()`, and **change** it with `.set(newValue)` or `.update((old) => newValue)`. Lesson 04 goes deeper; for now remember: **read with parentheses, change with set or update**.
 
 ### Step 3. Write the class
+Replace the whole content of the existing files `src/app/app.ts`, `src/app/app.html` and `src/app/app.css` (Steps 3 to 5) with the text shown; the `Greeting` component folder from lesson 02 stays as it is.
+
 **File: `src/app/app.ts`**
 ```ts
 import { Component, signal } from '@angular/core';
@@ -170,7 +171,7 @@ input {
 ```
 
 ## Run it
-Save all files with `npm start` running and open http://localhost:4200/.
+**Where: the `tasks-first` folder, terminal 1** (`npm start` running; if not, start it and wait for `Local:   http://localhost:4200/`). Save all files (Ctrl+S, Cmd+S) and open http://localhost:4200/.
 
 **Predict before you click:** what does the status line say now? What does the button label say? After the first click, which two things change besides the label?
 
@@ -188,8 +189,8 @@ Expected behaviour (described from the code, not yet seen in a browser):
 **Misconception:** "`{{ done }}` shows the signal's value." It does not: without the parentheses you refer to the signal object itself. Always call it: `{{ done() }}`.
 
 ## Try it
-Starter files are in `exercise/starter/src/app/` (`app.ts` and `app.html`).
-1. **Guided:** finish the four TODOs: a `priority` signal, a `togglePriority()` method, a "Priority:" line with a button, and the `urgent` class binding. (Add a `.task.urgent` rule to `app.css` with a colour that stands out.)
+Starter files are in `exercise/starter/src/app/` (`app.ts` and `app.html`); apply them with the [starter recipe](../../README.md#apply-an-exercise-starter) (the source folder is named in Before you start).
+1. **Guided:** finish the four TODOs: a `priority` signal, a `togglePriority()` method, a "Priority:" line with a button, and the `urgent` class binding. (Add this rule to `src/app/app.css`, directly after the `.task.done` rule: `.task.urgent { color: #b42318; }`.)
 2. **Change:** add a second signal `likes` and a button "Like (n)" that adds one each time. Predict the label after three clicks.
 3. **Stretch (optional):** make the note box show "n characters left" out of 40. Where should the number 40 live: in the template or in the class?
 

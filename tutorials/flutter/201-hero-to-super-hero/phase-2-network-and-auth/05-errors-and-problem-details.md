@@ -8,14 +8,13 @@ title: "Errors and RFC 9457 problem details"
 time: "70-90 min"
 prerequisites: ["flutter-201-04"]
 versions: { flutter: "3.50.1", dart: "3.14.0", dio: "5.11.1" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Flutter 3.50.1
 source: source/flutter/201-hero-to-super-hero/phase-2-network-and-auth/05-errors-and-problem-details/
 assets: [ui/list, ui/settings]
 ---
 
 # 05. Errors and RFC 9457 problem details
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 - Read an RFC 9457 `application/problem+json` answer and explain each member.
@@ -35,12 +34,11 @@ At the end of lesson 04 the Tasks tab showed Dio's raw text for a 401. Real apps
 One `ApiProblem` class, one interceptor that creates it, one function that turns it into a message, and small changes in the views so that: a failed list shows a human message and a retry button, a rejected title shows the server's field message under the text field, and a 429 says how many seconds to wait.
 
 ## Before you start
-- Lesson 04 finished: continue in `tasks_app`.
-- Time: 70-90 minutes.
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
-  course repository https://github.com/Uee03/Code101 under `source/flutter/201-hero-to-super-hero/phase-2-network-and-auth/05-errors-and-problem-details/` (on that page choose **Code, Download ZIP**, or run
-  `git clone https://github.com/Uee03/Code101.git`).
-- Unchanged from lesson 04 and not repeated: `pubspec.yaml`, `swagger_parser.yaml`, `contract/openapi.yaml`, `config/dev.json`, the Android files, `lib/main.dart`, `lib/core/config.dart`, `lib/core/url_policy.dart`, `lib/core/result.dart`, `lib/core/widgets/art_icon.dart`, `lib/data/models/task.dart`, `lib/data/services/api_service.dart`, the router and shell files, the login files, `lib/features/settings/view_model/settings_view_model.dart`, `lib/features/task_detail/view_model/task_detail_view_model.dart` and the icons.
+- Prerequisite: lesson 04 finished. Continue in `tasks_app` (`$HOME\code101\flutter201\tasks_app` on Windows, `~/code101/flutter201/tasks_app` on macOS and Linux); commands run there.
+- Tools: Flutter 3.50.1 with Dart 3.14.0 (`flutter --version`), an emulator or phone (`flutter devices`), and for the last part Docker Desktop (`docker compose version` prints `Docker Compose version v2...`). Install steps: [Flutter 101 lesson 01](../../101-zero-to-hero/phase-1-first-app/01-install-and-first-app.md) and, for Docker, [docs/SETUP.md](../../../../docs/SETUP.md). No new package in this lesson.
+- Backend for "Run it": the procedure is in lesson 04, [Start and stop the disposable backend](04-generated-api-client.md#start-and-stop-the-disposable-backend). Everything before "Run it" needs no backend.
+- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the course repository https://github.com/Uee03/Code101 under `source/flutter/201-hero-to-super-hero/phase-2-network-and-auth/05-errors-and-problem-details/`.
+- Keep these files from lesson 04 exactly as they are: `pubspec.yaml`, `swagger_parser.yaml`, `analysis_options.yaml`, `contract/openapi.yaml`, `config/dev.json`, the Android files (`android/app/src/main/AndroidManifest.xml`, `android/app/src/debug/AndroidManifest.xml`, `android/app/src/debug/res/xml/network_security_config.xml`), `lib/main.dart`, `lib/core/config.dart`, `lib/core/url_policy.dart`, `lib/core/result.dart`, `lib/core/widgets/art_icon.dart`, `lib/data/models/task.dart`, `lib/data/services/api_service.dart`, `lib/app/app.dart`, `lib/app/app_shell.dart`, `lib/app/router.dart`, `lib/features/login/view/login_screen.dart`, `lib/features/login/view/session_check_screen.dart`, `lib/features/login/view_model/auth_controller.dart`, `lib/features/settings/view_model/settings_view_model.dart`, `lib/features/task_detail/view_model/task_detail_view_model.dart`, and the icons.
 - Capstone link: [mobile-flutter chapter 04, errors](../../../../capstones/mobile-flutter/tutorials/phase-4-offline/04-offline.md) maps the same types to localized messages and shows the conflict sheet.
 
 ## Steps
@@ -66,7 +64,7 @@ The platform's error answers have the media type `application/problem+json`. A v
 - A 429 also carries the header `Retry-After` (seconds, or a date).
 
 ### Step 2. The problem type
-`ApiProblem` is also an `Exception`, so it can travel as the error of a Dio call. Create `lib/core/api_problem.dart`. Read `fromDio`: when there is **no response** (no network, a timeout) we invent a problem of kind `network` with status 0, so the rest of the app has one type to handle. `of` returns the problem the interceptor attached or builds one.
+`ApiProblem` is also an `Exception`, so it can travel as the error of a Dio call. Create `lib/core/api_problem.dart` (the `lib/core` folder exists). Read `fromDio`: when there is **no response** (no network, a timeout) we invent a problem of kind `network` with status 0, so the rest of the app has one type to handle. `of` returns the problem the interceptor attached or builds one.
 
 **File: `lib/core/api_problem.dart`**
 ```dart
@@ -264,7 +262,7 @@ class ProblemInterceptor extends Interceptor {
 ```
 
 ### Step 5. Register it and use it in the repository
-Replace `lib/app/providers.dart` (adds one line: `dio.interceptors.add(ProblemInterceptor())`) and `lib/data/repositories/task_repository.dart` (every `on DioException` now returns `Err(ApiProblem.of(error))`).
+Replace `lib/app/providers.dart` (adds one import and one line: `dio.interceptors.add(ProblemInterceptor())`) and `lib/data/repositories/task_repository.dart` (adds the `api_problem.dart` import; every `on DioException` now returns `Err(ApiProblem.of(error))`).
 
 **File: `lib/app/providers.dart`**
 ```dart
@@ -733,16 +731,16 @@ class SettingsScreen extends ConsumerWidget {
 ```
 
 ## Run it
-Check the project before you run it (the lab check runs the same commands):
+1. Check the project. In `tasks_app`:
 
-**File: `terminal (folder tasks)`**
+**File: `terminal (folder tasks_app)`**
 ```text
 flutter pub get
 flutter analyze --no-pub
 flutter build apk --debug --no-pub --dart-define-from-file=config/dev.json
 ```
 
-Expected output (typical; not yet run; timings and paths differ on your machine):
+Expected output (typical; timings and paths differ on your machine; the path separator is `/` on macOS and Linux):
 ```text
 Resolving dependencies...
 Got dependencies!
@@ -753,14 +751,20 @@ Running Gradle task 'assembleDebug'...
 ✓ Built build\app\outputs\flutter-apk\app-debug.apk
 ```
 
-Run the app as in lesson 04 (`flutter run --dart-define-from-file=config/dev.json`) with the backend running.
+2. Start the backend ([Start and stop the disposable backend](04-generated-api-client.md#start-and-stop-the-disposable-backend)) and the emulator, then run the app:
 
-Expected behaviour (described from the code and the contract, not yet seen):
-- The Tasks tab, still without a token, shows "Your session ended. Please sign in again." and **Try again** (the server answers 401 `unauthorized`; lesson 06 fixes the cause).
-- Stop the backend and press **Try again**: the message becomes "No connection. Check your network and try again." (no response, kind `network`).
-- Open Settings: **Connection** shows the same "No connection" text while the backend is down and `API ok, database up` when it is back.
-- Once lesson 06 provides a token: typing a title of 201 or more characters and pressing **Add** shows the server's field message under the text field (the contract limits titles; the exact wording comes from the server). Quickly pressing a button more than the rate limit allows would show "Too many requests. Try again in N seconds."
-- In the debug console you see lines such as `GET /v1/projects/.../tasks -> 401 unauthorized trace=...`.
+**File: `terminal (folder tasks_app)`**
+```text
+flutter run --dart-define-from-file=config/dev.json
+```
+To stop it press `q`. When you finish, stop the backend with the cleanup commands of lesson 04.
+
+Expected behaviour (the exact wording of server texts comes from the server):
+- Tap **Sign in (demo)**. The Tasks tab, still without a token, shows "Your session ended. Please sign in again." and **Try again** (the server answers 401 `unauthorized`; lesson 06 fixes the cause).
+- Stop the backend (`docker compose -p flutter201 stop api` in the backend folder of lesson 04) and press **Try again**: the message becomes "No connection. Check your network and try again." (no response, kind `network`). Start it again with `docker compose -p flutter201 start api`.
+- Open Settings: **Connection** shows the same "No connection" text while the API is stopped and `API ok, database up` when it is back (press **Test**).
+- Once lesson 06 provides a token: typing a title of 201 or more characters and pressing **Add** shows the server's field message under the text field (the contract limits titles). You only see "Too many requests. Try again in N seconds." if you exceed the server's rate limit.
+- In the debug console of `flutter run` you see lines such as `GET /v1/projects/.../tasks -> 401 unauthorized trace=...`.
 
 ## How it works
 **One shape for every failure.** Server problems and network failures both become `ApiProblem`. Views never look at `DioException`, status codes or header names.
@@ -788,7 +792,10 @@ Expected behaviour (described from the code and the contract, not yet seen):
 Common misconception: "The status code tells me what to show." It tells the category. The `type` and, for validation, the `errors` tell the user what to do.
 
 ## Try it
-Use the starter with `dart run main.dart` (plain Dart): the same parsing and mapping rules without Flutter.
+Rehearse the same parsing and mapping rules in plain Dart (no Flutter). Set it up once:
+1. Create the folder `try05` outside `tasks_app`: `New-Item -ItemType Directory -Force "$HOME\code101\flutter201\try05"` (Windows PowerShell) or `mkdir -p ~/code101/flutter201/try05` (macOS, Linux).
+2. Create `main.dart` in it with the starter below and save.
+3. In a terminal in `try05` run `dart run main.dart`. With the starter unchanged it prints `Request failed (422)`, `null`, `Request failed (429)`, `Request failed (418)`, `false`, `false`; your TODOs change that to the expected output below.
 
 **File: `exercise/starter/main.dart`**
 ```dart

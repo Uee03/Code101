@@ -8,14 +8,13 @@ title: "Testing with xUnit and the notes API mini project"
 time: "130-160 min (three sittings: after Step 10, after Step 15)"
 prerequisites: [201.2.06, 201.2.07, 201.3.08, 201.3.09]
 versions: { dotnet_sdk: "11.0.100 (latestPatch in 11.0.1xx)", target_framework: "net11.0", xunit.v3.mtp-v2: "4.0.3", Microsoft.AspNetCore.Mvc.Testing: "11.0.0", EFCore: "11.0.0", FluentValidation: "12.2.0", postgres: "17-alpine" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, .NET SDK 11.0.100
 source: source/csharp/201-hero-to-super-hero/phase-4-security-and-quality/11-testing-and-notes-api/
 assets: []
 ---
 
 # 11. Testing with xUnit and the notes API mini project
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -38,19 +37,13 @@ A feature without a test is a claim; a feature with a test is evidence that surv
 ## What you will build
 A notes API with `GET /notes` (paged), `GET /notes/{id}`, `POST /notes` and `GET /health`; twelve automated tests; and a container image that runs as an unprivileged user.
 
-```mermaid
-flowchart LR
-    C[HTTP client] --> E[NoteEndpoints: validate, map results]
-    E --> S[NoteService: business rules, returns Result]
-    S --> R[INoteRepository]
-    R --> EF[EfNoteRepository + NotesDbContext] --> DB[(PostgreSQL)]
-    T1[Unit tests] --> S
-    T1 -.-> F[FakeNoteRepository]
-    T2[Integration tests via WebApplicationFactory] --> E
-    T2 -.-> F
-    S -.-> F
-```
-Solid arrows are production; dotted lines are what the tests swap in.
+**Diagram 1: layers and test seams.** Open [diagrams/201-11-layers-and-test-seams.drawio](../../diagrams/201-11-layers-and-test-seams.drawio) (VS Code extension "Draw.io Integration", id `hediet.vscode-drawio`, or drag the file onto https://app.diagrams.net).
+
+How to read it:
+- Top row, left to right, is one request: the HTTP client calls `NoteEndpoints` (validate, map results), which call `NoteService` (rules, returns `Result`), which uses the interface `INoteRepository`; `EfNoteRepository` with `NotesDbContext` implements it and sends SQL to PostgreSQL.
+- Blue boxes are production code, the yellow box is the seam (the interface), green is real storage.
+- Orange boxes are tests: `NoteServiceTests` call `NoteService` directly; `NotesApiTests` start the whole app in memory with `WebApplicationFactory` and send HTTP to `NoteEndpoints`.
+- The dashed orange `FakeNoteRepository` implements the same interface as `EfNoteRepository`: both kinds of test swap the real storage for it, so no database is needed.
 
 The folder layout you will create (the `Migrations` folder appears after Step 10):
 ```text
@@ -66,7 +59,17 @@ lesson11/
 ```
 
 ## Before you start
-- Tools: .NET SDK **11.0.100**, the editor, `curl` and **Docker** with Compose as in [lesson 08](../phase-3-data/08-ef-core-and-postgres.md). The first build downloads NuGet packages and Docker base images (a few hundred MB).
+- Tools from earlier lessons: .NET SDK **11.0.100** (or a later 11.0.1xx patch; `dotnet --version`), VS Code, `curl` (`curl.exe` in Windows PowerShell; [lesson 05](../phase-2-web-apis/05-first-aspnet-core-api.md)) and Docker with Compose v2 (install and check: the table in [lesson 08, Before you start](../phase-3-data/08-ef-core-and-postgres.md#before-you-start); `docker info --format "{{.ServerVersion}}"` must print a version, so the engine is running). New in this lesson:
+
+| New package, tool or image | Version | Why | Install | Check |
+|---|---|---|---|---|
+| NuGet `xunit.v3.mtp-v2` | 4.0.3 | xUnit v3 test framework and runner for the Microsoft Testing Platform | none by hand: restored from `NotesApi.Tests.csproj` on the first `dotnet test` | `dotnet list NotesApi.Tests package` shows `xunit.v3.mtp-v2 ... 4.0.3` |
+| NuGet `Microsoft.AspNetCore.Mvc.Testing` | 11.0.0 | starts your app in memory for integration tests | same | shows `11.0.0` |
+| NuGet `FluentValidation.DependencyInjectionExtensions`, `Microsoft.AspNetCore.OpenApi`, `Npgsql.EntityFrameworkCore.PostgreSQL`, `Microsoft.EntityFrameworkCore.Design` | 12.2.0, 11.0.0, 11.0.0, 11.0.0 | validation, OpenAPI document, PostgreSQL for EF Core, design-time support for `dotnet ef` (all used in lessons 06 and 08) | same: restored from `NotesApi.csproj` | `dotnet list NotesApi package` lists all four with these versions |
+| Local tool `dotnet-ef` | 11.0.0 | creates the migration | Step 2: `dotnet tool install dotnet-ef --version 11.0.0` | `dotnet ef --version` prints `Entity Framework Core .NET Command-line Tools` and `11.0.0` |
+| Docker images `mcr.microsoft.com/dotnet/sdk:11.0.100-alpine3.24`, `mcr.microsoft.com/dotnet/aspnet:11.0.0-alpine3.24`, `postgres:17-alpine` | as tagged | build stage, runtime stage, database | none by hand: `docker compose up --build` pulls them (a few hundred MB, once) | `docker image ls` lists them after Step 18 |
+
+- Ports used: **8085** (API) and **5435** (database), both bound to `127.0.0.1`. Check they are free: Windows `netstat -ano | findstr ":8085 :5435"`, macOS/Linux `lsof -i :8085 -i :5435`; no output means free.
 - Time: 130-160 min including the exercise. Suggested breaks: after Step 10 (the API works in code and has a migration) and after Step 15 (all tests pass).
 - Source pack (optional): every file you must write is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
   course repository https://github.com/Uee03/Code101 under `source/csharp/201-hero-to-super-hero/phase-4-security-and-quality/11-testing-and-notes-api/` (on that page choose **Code, Download ZIP**, or run
@@ -74,16 +77,16 @@ lesson11/
 
 ## Steps
 ### Step 1. Folders
-**Folder: any folder (terminal)**
+**Windows (PowerShell), any folder**
 ```powershell
 New-Item -ItemType Directory -Force "$HOME/code101/csharp201/lesson11/NotesApi/Notes", "$HOME/code101/csharp201/lesson11/NotesApi/Data", "$HOME/code101/csharp201/lesson11/NotesApi/Common", "$HOME/code101/csharp201/lesson11/NotesApi.Tests" | Out-Null
 Set-Location "$HOME/code101/csharp201/lesson11"
 ```
-**Folder: any folder (terminal)**
+**macOS and Linux (bash or zsh), any folder**
 ```bash
 mkdir -p ~/code101/csharp201/lesson11/NotesApi/{Notes,Data,Common} ~/code101/csharp201/lesson11/NotesApi.Tests && cd ~/code101/csharp201/lesson11
 ```
-Open `lesson11` in your editor. Every command below runs from this folder unless the caption says otherwise.
+Expected result: no printed text. Open `lesson11` in VS Code (`code .`). Every command below runs from this folder unless its caption names another folder.
 
 ### Step 2. SDK pin with a test-runner setting, ignore file, tool manifest
 `global.json` gets one extra section. Since the .NET 10 SDK, `dotnet test` can run in a mode designed for the **Microsoft.Testing.Platform** (MTP), the engine xUnit v3 uses; the setting turns that mode on for every project under this folder.
@@ -108,12 +111,13 @@ obj/
 ```
 Install the EF Core tool locally exactly as in [lesson 08, Step 5](../phase-3-data/08-ef-core-and-postgres.md#step-5-install-the-ef-core-command-line-tool-locally):
 
-**Folder: `~/code101/csharp201/lesson11` (terminal)**
-```powershell
+**Folder: `lesson11`, Windows PowerShell, macOS or Linux (same commands)**
+```text
 dotnet new tool-manifest
 dotnet tool install dotnet-ef --version 11.0.0
+dotnet ef --version
 ```
-It writes this file (check that yours matches):
+Expected result: the template "Dotnet local tool manifest file" was created, `dotnet-ef` (version `11.0.0`) was installed, and the last command prints `Entity Framework Core .NET Command-line Tools` and `11.0.0` (typical output). The first two commands write this file (check that yours matches):
 
 **File: `.config/dotnet-tools.json`**
 ```json
@@ -217,7 +221,19 @@ public sealed class NotesOptions
 ```
 
 ### Step 6. Four files copied from lesson 06
-These files are **identical** to the ones you wrote in lesson 06; copy them into the folders shown (open lesson 06 and copy from the steps named). Nothing changes: `Note`, `Error`, `ErrorKind` and `NoteResponse` have the same names and members.
+These files are **identical** to the ones you wrote in lesson 06 (nothing changes: `Note`, `Error`, `ErrorKind` and `NoteResponse` have the same names and members). Copy them from your `lesson06` folder:
+
+**Windows (PowerShell), folder `lesson11`**
+```powershell
+Copy-Item ../lesson06/CreateNoteValidator.cs NotesApi/Notes/
+Copy-Item ../lesson06/Result.cs, ../lesson06/Mapping.cs, ../lesson06/GlobalExceptionHandler.cs NotesApi/Common/
+```
+**macOS and Linux, folder `lesson11`**
+```bash
+cp ../lesson06/CreateNoteValidator.cs NotesApi/Notes/
+cp ../lesson06/Result.cs ../lesson06/Mapping.cs ../lesson06/GlobalExceptionHandler.cs NotesApi/Common/
+```
+Expected result: no printed text; `NotesApi/Notes` holds `CreateNoteValidator.cs` and `NotesApi/Common` holds `Result.cs`, `Mapping.cs` and `GlobalExceptionHandler.cs` (plus the files from Step 5 in `Notes`). If you do not have a `lesson06` folder, create the files from the lesson 06 steps named here:
 
 | Copy this file from lesson 06 | Into |
 |---|---|
@@ -439,12 +455,12 @@ public partial class Program { }
 ```
 Build it and create the migration (nothing connects to a database for this):
 
-**Folder: `~/code101/csharp201/lesson11` (terminal)**
-```powershell
+**Folder: `lesson11`, Windows PowerShell, macOS or Linux (same commands)**
+```text
 dotnet build NotesApi
 dotnet ef migrations add InitialCreate --project NotesApi
 ```
-Typical output of the second command: `Build started...`, `Build succeeded.`, `Done. To undo this action, use 'ef migrations remove'`. A folder `NotesApi/Migrations` appears; commit it with the rest. If `dotnet build` reports errors, read the first one: it almost always names a file and line you mistyped.
+Expected output of the first command: ends with `Build succeeded.` and `0 Error(s)`. Typical output of the second: `Build started...`, `Build succeeded.`, `Done. To undo this action, use 'ef migrations remove'`. A folder `NotesApi/Migrations` appears; commit it with the rest. If `dotnet build` reports errors, read the first one: it almost always names a file and line you mistyped.
 
 **First break.** The API is complete in code. Next you prove it works.
 
@@ -686,13 +702,19 @@ public class NotesApiTests(NotesApiFactory factory) : IClassFixture<NotesApiFact
 ### Step 15. Run the tests
 Run `dotnet test` **from the test project's folder** (this works in both test-runner modes):
 
-**Folder: `~/code101/csharp201/lesson11/NotesApi.Tests` (terminal)**
+**Windows (PowerShell), folder `lesson11`**
 ```powershell
+Set-Location NotesApi.Tests
 dotnet test
 ```
-Expected result (not yet run; the exact summary text differs by SDK version): the run builds both projects, discovers **12 tests** (4 service tests, 4 validator tests because the `Theory` runs twice, 4 HTTP tests), and reports 12 passed, 0 failed.
+**macOS and Linux, folder `lesson11`**
+```bash
+cd NotesApi.Tests
+dotnet test
+```
+Expected result (the exact summary text differs by SDK version): the run builds both projects, discovers **12 tests** (4 service tests, 4 validator tests because the `Theory` runs twice, 4 HTTP tests), and reports 12 passed, 0 failed. The first run downloads the test packages (internet needed once).
 
-Now break something on purpose to see a failing test. In `NoteService.cs` temporarily delete the `if (await repository.TitleExistsAsync(...)) { ... }` block and run `dotnet test` again. Predict first: **one** test must fail (`Create_rejects_a_duplicate_title_ignoring_case`); the output names it and shows `Assert.False() Failure` with the expected and actual values (typical wording). Put the block back and run again: green. This habit (see it fail, then pass) proves the test can actually fail.
+Now break something on purpose to see a failing test. In `NoteService.cs` temporarily delete the `if (await repository.TitleExistsAsync(...)) { ... }` block and run `dotnet test` again. Predict first: **one** test must fail (`Create_rejects_a_duplicate_title_ignoring_case`); the output names it and shows `Assert.False() Failure` with the expected and actual values (typical wording). Put the block back and run again: green. This habit (see it fail, then pass) proves the test can actually fail. Go back to the `lesson11` folder for the next steps (`Set-Location ..` or `cd ..`).
 
 **Second break.** The code works and is tested. The last three steps put it in a container.
 
@@ -757,6 +779,13 @@ NotesApi.Tests/
 `.dockerignore` lists what is **not** sent to the build: build output (it is rebuilt inside), `.env` (it holds the password and must never end up in an image), the git history and the test project (not needed in production).
 
 ### Step 17. Environment file and Compose file
+**Diagram 2: the Compose stack.** Open [diagrams/201-11-compose-deployment.drawio](../../diagrams/201-11-compose-deployment.drawio) (same viewer as Diagram 1).
+
+How to read it:
+- The big grey box is the Compose project (named after the folder, `lesson11`) with its private network. Inside: the `api` container (the image from the `Dockerfile`, running as the non-root user `app`, listening on port 8080), the `db` container (`postgres:17-alpine`, port 5432) and the named volume `pg_data` that keeps the database files.
+- `curl` on your computer reaches the API only through `127.0.0.1:8085`; the API reaches the database by the service name `db` on port 5432 inside the network. The database is also published on `127.0.0.1:5435` for tools on your computer.
+- `.env` (outside the project, never committed) supplies the connection string to `api` and the `POSTGRES_*` values to `db`.
+
 **File: `.env.example`**
 ```text
 # Disposable local practice values. Never reuse them anywhere real.
@@ -766,7 +795,17 @@ POSTGRES_PASSWORD=notes_api_local_only
 POSTGRES_PORT=5435
 API_PORT=8085
 ```
-Copy it to `.env` (`Copy-Item .env.example .env` in PowerShell, `cp .env.example .env` in bash). The `db` service is lesson 08's, explained there; the new part is the `api` service.
+Copy it to `.env` (the values stay unchanged for this lesson):
+
+**Windows (PowerShell), folder `lesson11`**
+```powershell
+Copy-Item .env.example .env
+```
+**macOS and Linux, folder `lesson11`**
+```bash
+cp .env.example .env
+```
+Expected result: no printed text; `.env` exists (`Get-ChildItem -Force` or `ls -a`). The `db` service is lesson 08's, explained there; the new part is the `api` service. Each `.env` key: `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` and `POSTGRES_PORT` are explained in [lesson 08, Step 2](../phase-3-data/08-ef-core-and-postgres.md#step-2-the-settings-file-envexample); `API_PORT` is the port on your computer that forwards to the API's port 8080 in the container (change it if 8085 is taken).
 
 **File: `docker-compose.yml`**
 ```yaml
@@ -826,27 +865,36 @@ volumes:
 | `healthcheck ... wget ...` | asks `/health` every 3 s; the Alpine image has `wget` but not `curl` | |
 
 ### Step 18. Build, start and check
-**Folder: `~/code101/csharp201/lesson11` (terminal)**
-```powershell
+First create the request file the `curl` command sends, in `lesson11` beside `docker-compose.yml`:
+
+**File: `new-note.json`**
+```json
+{"title":"Buy milk","body":"2 litres"}
+```
+Docker Desktop must be running (Windows, macOS). Then build and start:
+
+**Folder: `lesson11`, Windows PowerShell, macOS or Linux (same commands)**
+```text
 docker compose up -d --build --wait
 docker compose ps
 ```
-`--build` builds the image first (several minutes the first time), `--wait` returns when the services are healthy. Typical `ps` output: two services, both `Up ... (healthy)`.
+`--build` builds the image first (several minutes the first time), `--wait` returns when the services are healthy. Expected `ps` output: two services, `db` and `api`, both `Up ... (healthy)`. Now call the API and look at the user inside the container:
 
-**Folder: `~/code101/csharp201/lesson11` (terminal)**
+**Windows (PowerShell), folder `lesson11`**
 ```powershell
 curl.exe -s http://localhost:8085/health
 curl.exe -s -H "Content-Type: application/json" -d "@new-note.json" http://localhost:8085/notes
 curl.exe -s http://localhost:8085/notes
 docker compose exec api id
 ```
-(macOS and Linux: `curl` instead of `curl.exe`.) Create `new-note.json` first:
-
-**File: `new-note.json`**
-```json
-{"title":"Buy milk","body":"2 litres"}
+**macOS and Linux, folder `lesson11`**
+```bash
+curl -s http://localhost:8085/health
+curl -s -H "Content-Type: application/json" -d "@new-note.json" http://localhost:8085/notes
+curl -s http://localhost:8085/notes
+docker compose exec api id
 ```
-Expected output (not yet run; derived from the code on a fresh database):
+Expected output:
 ```text
 {"status":"ok"}
 {"id":1,"title":"Buy milk","body":"2 litres"}
@@ -855,19 +903,25 @@ Expected output (not yet run; derived from the code on a fresh database):
 The last command prints the user inside the container; typical output is `uid=1654(app) gid=1654(app) groups=1654(app)`: the numbers can differ, but `uid` must **not** be `0` (root). Show the log of the API with `docker compose logs api`; for a failed start it contains the exception (see Common mistakes).
 
 ## Run it
-Everything together, from a clean state:
+Everything together, from a clean state. First the tests, then the stack, then the cleanup:
 
-**Folder: `~/code101/csharp201/lesson11/NotesApi.Tests` (terminal)**
+**Windows (PowerShell), folder `lesson11`**
 ```powershell
+Set-Location NotesApi.Tests
 dotnet test
-```
-**Folder: `~/code101/csharp201/lesson11` (terminal)**
-```powershell
+Set-Location ..
 docker compose up -d --build --wait
 curl.exe -s http://localhost:8085/notes
-docker compose down -v
+docker compose down -v --remove-orphans --rmi local
 ```
-Expected: the tests pass (12 of 12), the list call prints `[]` on a fresh database (or the notes you created), and `docker compose down -v` removes the containers **and** the database volume. The image stays on your disk until you run `docker image rm` (or `docker compose down -v --rmi local`).
+**macOS and Linux, folder `lesson11`**
+```bash
+cd NotesApi.Tests && dotnet test && cd ..
+docker compose up -d --build --wait
+curl -s http://localhost:8085/notes
+docker compose down -v --remove-orphans --rmi local
+```
+Expected: the tests pass (12 of 12); the list call prints `[]` on a fresh database (or the notes you created); the last command removes the containers, the database volume, the network and the image built for the `api` service. The base images (`postgres:17-alpine`, the .NET SDK and ASP.NET images) stay on your disk as a cache; remove them with `docker image rm <name:tag>` if you need the space. Check that nothing is left: `docker compose ps` lists no containers.
 
 ## How it works
 1. **Layers and seams.** Endpoints translate HTTP to calls and results back to HTTP; the service holds the rules; the repository hides storage. Each layer talks to the next through types (`Result<T>`, `INoteRepository`), so each can be tested alone. The seam that matters for tests is the interface: production registers `EfNoteRepository`, the test factory registers `FakeNoteRepository`.
@@ -893,7 +947,7 @@ Expected: the tests pass (12 of 12), the list call prints `[]` on a fresh databa
 ## Try it
 Add a behaviour **test-first**: titles are trimmed, so `"  Buy milk  "` is stored as `"Buy milk"`.
 
-1. **Guided.** In `NotesApi.Tests/NoteServiceTests.cs` add the new test below (the repository's `exercise/starter` folder contains the whole file). Run `dotnet test` and watch exactly one test **fail**: this is the "red" step. Then change `NoteService.CreateAsync` so the test passes ("green").
+1. **Guided.** In `NotesApi.Tests/NoteServiceTests.cs` add the new test below as the last method of the class (before its final `}`; the repository's `exercise/starter` folder contains the whole file). Run `dotnet test` in `NotesApi.Tests` and watch exactly one test **fail**: this is the "red" step. Then change `NoteService.CreateAsync` so the test passes ("green").
 2. **Change.** Write a second test, `Create_rejects_a_duplicate_that_differs_only_by_spaces`: after creating `"Buy milk"`, creating `" buy milk "` must fail with `note.duplicate_title`. Predict whether it passes with your change from step 1 before you run it (hint: which value does the duplicate check receive?).
 3. **Stretch (no single answer).** Should `NotesApiTests` also cover `GET /notes?page=2`, or is the `Theory`-style unit test of `ListAsync` enough? Write down which bug each of the two tests would catch that the other would not.
 
@@ -947,7 +1001,7 @@ Trim once at the top of `CreateAsync` and use the trimmed value everywhere after
         Assert.Equal("note.duplicate_title", second.Error?.Code);
     }
 ```
-Expected result (not yet run): all 14 tests pass.
+Expected result: all 14 tests pass.
 
 </details>
 

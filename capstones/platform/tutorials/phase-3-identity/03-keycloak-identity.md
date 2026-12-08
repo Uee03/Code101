@@ -23,10 +23,10 @@ Keycloak 26.8.2 added to the Compose project from chapter 02, with a **realm** (
 
 ## Before you start
 - Chapter 02 done or its pack unzipped. This chapter's `code` folder holds the whole project so far.
-- Docker running. **Host ports 5432 (Postgres) and 8180 (Keycloak) must be free.** Keycloak is published on 8180 because 8080 and 8081 belong to the Docker 101 labs.
-- Python 3.10+ for the script (standard library only, no packages).
-- The first run downloads the Keycloak image (about 450 MB); later starts take about 20 seconds.
-- Source pack: unzip `platform-phase-3-identity.zip`, open `03-keycloak-identity/code`.
+- **Docker Desktop running** (check: `docker info --format "{{.ServerVersion}} | {{.OSType}}"` prints `29.9.3 | linux` or newer, ending in `linux`). **Host ports 5432 (Postgres) and 8180 (Keycloak) must be free**; to find and stop what holds a port see "Fix a port conflict" in the [README](../../README.md#configure). Keycloak is published on 8180 because 8080 and 8081 belong to the Docker 101 labs.
+- **Python 3.10 or newer** for the script (standard library only, no packages). Check: PowerShell `python --version`; macOS and Linux `python3 --version`.
+- The first run downloads the Keycloak image (about 450 MB, a few minutes); later starts take about 20 seconds. Give Docker at least 4 GB of memory.
+- **Folder:** unzip `packs/platform.zip` as the README's "Get the code" shows and open `platform/phase-3-identity/03-keycloak-identity/code` (in a clone: `capstones/platform/source/phase-3-identity/03-keycloak-identity/code`).
 - All passwords here are public and fake. Never reuse them.
 
 ## Steps
@@ -142,7 +142,15 @@ TASKS_NETWORK=tasksteams-net
 The three new lines are `KEYCLOAK_ADMIN`, `KEYCLOAK_ADMIN_PASSWORD` and `KEYCLOAK_PORT`. Copy the file (`Copy-Item .env.example .env` on Windows, `cp .env.example .env` on macOS and Linux) in the `code` folder.
 
 ### Step 4. Read the realm file
-`keycloak/realm-tasksteams.json` is the whole identity configuration, kept in Git. It is 331 lines, shown here in five parts.
+`keycloak/realm-tasksteams.json` is the whole identity configuration, kept in Git. It is 331 lines, shown here in five parts, in file order.
+
+**Diagram 4: what the realm contains.** Open [diagrams/04-keycloak-realm.drawio](../../diagrams/04-keycloak-realm.drawio) (VS Code extension "Draw.io Integration", id `hediet.vscode-drawio`, or drag the file onto https://app.diagrams.net).
+
+How to read it:
+- Red boxes are the two realm roles (part 1); blue boxes are the three test users (part 5). Arrows "has role": alice is `admin`; bob and carol are `member`.
+- Green boxes are the four clients (part 4). Yellow boxes are client scopes (part 3): one box stands for `tasks:read`, `tasks:write` and `tasks-api-audience`, the other for `tasks:admin`.
+- An arrow from a client to a scope box says how the client gets it: "default" scopes are always in its tokens, "optional" ones only when the client asks. `tasks-web` and `tasks-mobile` get read and write by default and `tasks:admin` on request; `tasks-smoke` gets all three by default.
+- `tasks-api-audience` adds `tasks-api` to the `aud` claim; `tasks-api` itself never signs in. The standard scopes of part 2 (`basic`, `profile`, `email`, `roles`, `web-origins`, `offline_access`) are not drawn.
 
 **Part 1: realm settings and roles**
 
@@ -189,7 +197,7 @@ The three new lines are `KEYCLOAK_ADMIN`, `KEYCLOAK_ADMIN_PASSWORD` and `KEYCLOA
 | `registrationAllowed: false` | Nobody can create an account on the login page. Accounts are created by an administrator. |
 | `resetPasswordAllowed`, `editUsernameAllowed` | Off: this realm has no e-mail server, and usernames must stay stable because the API stores them. |
 | `loginWithEmailAllowed`, `duplicateEmailsAllowed: false` | Users may sign in with their e-mail; two users cannot share one. |
-| `bruteForceProtected` and the next five lines | After `failureFactor` (5) failed logins the account waits 60 seconds, doubling at every further failure up to 900 seconds (`maxFailureWaitSeconds`). `permanentLockout: false` avoids letting an attacker lock people out forever. Failures count inside a 12-hour window (`maxDeltaTimeSeconds`, in seconds). `minimumQuickLoginWaitSeconds` penalises very fast repeated failures. |
+| `bruteForceProtected` and the next five lines | After `failureFactor` (5) failed logins the account waits `waitIncrementSeconds` (60 seconds). The wait grows by 60 seconds each time the failure count reaches another multiple of 5 (60 seconds for failures 5 to 9, 120 seconds for 10 to 14, 180 seconds for 15 to 19) up to 900 seconds (`maxFailureWaitSeconds`). `permanentLockout: false` avoids letting an attacker lock people out forever. The failure count resets after 12 hours without a failure (`maxDeltaTimeSeconds`, in seconds). `minimumQuickLoginWaitSeconds` penalises very fast repeated failures. Source: [Keycloak server administration: brute force attacks](https://www.keycloak.org/docs/latest/server_admin/index.html#password-guess-brute-force-attacks). |
 | `accessTokenLifespan: 300` | An access token lives 5 minutes. A short life limits damage when one leaks; clients renew it with the refresh token. |
 | `accessCodeLifespan: 60` | The authorization code from step 5 of the diagram must be exchanged within 60 seconds. |
 | `ssoSessionIdleTimeout: 1800`, `ssoSessionMaxLifespan: 36000` | A login session ends after 30 minutes without use and after 10 hours at the latest. |
@@ -445,7 +453,7 @@ A **client scope** is a bundle of token content. Its **protocol mappers** each c
     },
     {
       "clientId": "tasks-mobile",
-      "name": "Tasks mobile client (Flutter or Kotlin)",
+      "name": "Tasks mobile client (Flutter)",
       "enabled": true,
       "protocol": "openid-connect",
       "publicClient": true,
@@ -787,11 +795,17 @@ docker compose -p platform down -v --remove-orphans
 - **Why roles and scopes both.** Roles say what a person may do; scopes say what an app may do for that person. A calendar app may be allowed to read tasks but never delete a team, even for an admin.
 - **Why `iss` is `localhost:8180` but backends call `keycloak:8080`.** The issuer is a name, fixed so tokens issued to browsers are valid for APIs; the backchannel URL is a route, which may differ inside Docker (`KC_HOSTNAME_BACKCHANNEL_DYNAMIC`). The discovery document you fetch from `127.0.0.1` therefore shows `issuer = http://localhost:8180/realms/tasksteams` but `token_endpoint = http://127.0.0.1:8180/...`.
 - **Trade-off: realm JSON.** A realm file is repeatable and reviewable, but Keycloak imports it only once. In production use the admin API, Terraform or the `kc.sh import` command for changes.
-- **Authentik appendix.** The same model maps onto Authentik: realm = tenant, client = provider and application, realm role = group, client scope = scope mapping. A later appendix lists each step.
+- **Authentik.** The same model maps onto Authentik: realm = tenant, client = provider and application, realm role = group, client scope = scope mapping. The standalone [Authentik guide](../../../../tutorials/authentik/GUIDE.md) lists each step for learners who want to swap the identity provider.
 - **Terms.** *Realm*: isolated set of users and clients. *Client*: an app registered with Keycloak. *Access token*: the short-lived wristband. *Refresh token*: lets the app get a new access token. *PKCE*: proof that the app that started the login finishes it. *JWKS*: the public keys that verify signatures. *Claim*: one fact inside a token. *Audience*: who the token is meant for.
 
 ## Try it
-Starter: `exercise/starter/show_roles.py`. Finish the three TODOs so it prints the realm roles in bob's token. Edit the file where it is (its first lines find `code/scripts` relative to the file), keep the stack running, and run `python exercise/starter/show_roles.py` from the chapter folder.
+Starter: `exercise/starter/show_roles.py`. Finish the three TODOs so it prints the realm roles in bob's token. Edit the file where it is (its first lines find `code/scripts` relative to the file), keep the stack running, and run it from the chapter folder:
+
+**Terminal (PowerShell; folder: `03-keycloak-identity`, the folder that holds `code` and `exercise`)**
+```powershell
+python exercise/starter/show_roles.py
+```
+On macOS and Linux use `python3`. Until you finish the TODOs it prints nothing; when finished it prints the line shown under the solution.
 
 <details><summary>Solution</summary>
 
@@ -831,9 +845,11 @@ The script imports the chapter's own `conformance.py` as a module; the `if __nam
 | `FAIL  token for alice: 'sub'` | The realm file lists `clientScopes` without the built-in `basic` scope, so tokens have no `sub` (and without `roles` no `realm_access`). | Keep the standard scopes of part 2 in the file, `down -v` and start again. |
 | `FAIL  keycloak discovery: Remote end closed connection without response` | Keycloak is still starting (or crashed). | Wait for `up --wait` to finish, or read `docker compose -p platform logs keycloak`. |
 | `FAIL  postgres reachable: [WinError 10061] No connection could be made because the target machine actively refused it` | The database container is not running, or the port differs from `POSTGRES_PORT`. | `docker compose -p platform ps`, then start the stack. Linux and macOS show a different message for the same cause. |
-| `FAIL  token for bob: token endpoint answered 400: Invalid user credentials` | The password is wrong (the script reads `SMOKE_BOB_PASSWORD` if set). | Unset the variable or use `bob-local-fake`. Five wrong tries lock the account for 60 seconds (brute-force protection). |
+| `FAIL  token for bob: token endpoint answered 401: Invalid user credentials` | The password is wrong (the script reads `SMOKE_BOB_PASSWORD` if set). Keycloak answers a wrong password to the password grant with HTTP 401 and `invalid_grant`. | Unset the variable or use `bob-local-fake`. Five wrong tries lock the account for 60 seconds (brute-force protection). |
 | Changed the realm JSON, nothing changed | Keycloak imports the file only when the realm does not exist. | `docker compose -p platform down -v`, then `up -d --wait`. |
 | The container exits at once | A typo made the realm JSON invalid, or the port is taken. | Read `docker compose -p platform logs keycloak` and validate the JSON. |
+| `up --wait` ends with `container platform-keycloak-1 is unhealthy` (typical) | Keycloak needs longer on a cold start, or Docker has too little memory. | `docker compose -p platform logs keycloak`; give Docker at least 4 GB; run `docker compose -p platform up -d --wait` again. |
+| `error during connect: ... dockerDesktopLinuxEngine ...` (Windows, typical) or `Cannot connect to the Docker daemon` | Docker is not running. | Start Docker Desktop, wait for "Engine running", repeat the command. |
 
 ## Best practice
 Use the authorization code flow with PKCE for every browser and mobile app, keep redirect URIs exact, and give access tokens a short life. Source: [RFC 9700: Best Current Practice for OAuth 2.0 Security](https://www.rfc-editor.org/info/rfc9700), [RFC 7636: PKCE](https://www.rfc-editor.org/info/rfc7636), [Keycloak documentation](https://www.keycloak.org/documentation).

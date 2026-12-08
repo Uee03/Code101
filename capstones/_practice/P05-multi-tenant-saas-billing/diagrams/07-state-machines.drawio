@@ -1,0 +1,88 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="p05-states" name="P05 lifecycles">
+    <mxGraphModel dx="1000" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1200" pageHeight="520" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="g_tenant" value="Tenant (starts active)" style="swimlane;startSize=30;fillColor=#f5f5f5;strokeColor=#666666;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="360" height="340" as="geometry"/>
+        </mxCell>
+        <mxCell id="t_active" value="active" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="g_tenant">
+          <mxGeometry x="30" y="60" width="120" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="t_past_due" value="past_due" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="g_tenant">
+          <mxGeometry x="210" y="60" width="120" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="t_suspended" value="suspended" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="g_tenant">
+          <mxGeometry x="120" y="240" width="120" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="g_invoice" value="Invoice (starts open, or paid when the total is 0)" style="swimlane;startSize=30;fillColor=#f5f5f5;strokeColor=#666666;html=1;" vertex="1" parent="1">
+          <mxGeometry x="440" y="40" width="340" height="340" as="geometry"/>
+        </mxCell>
+        <mxCell id="i_open" value="open" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="g_invoice">
+          <mxGeometry x="110" y="60" width="120" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="i_paid" value="paid" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="g_invoice">
+          <mxGeometry x="30" y="240" width="120" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="i_uncollectible" value="uncollectible" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="g_invoice">
+          <mxGeometry x="190" y="240" width="120" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="g_payment" value="Payment (starts created)" style="swimlane;startSize=30;fillColor=#f5f5f5;strokeColor=#666666;html=1;" vertex="1" parent="1">
+          <mxGeometry x="820" y="40" width="360" height="340" as="geometry"/>
+        </mxCell>
+        <mxCell id="p_created" value="created" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="g_payment">
+          <mxGeometry x="120" y="60" width="120" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="p_pending" value="pending" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="g_payment">
+          <mxGeometry x="120" y="150" width="120" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="p_succeeded" value="succeeded" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="g_payment">
+          <mxGeometry x="20" y="260" width="120" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="p_failed" value="failed" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="g_payment">
+          <mxGeometry x="220" y="260" width="120" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="legend" value="Legend: swimlane = one state machine; arrow = allowed transition labelled with its trigger; dashed arrow = rare path; a state without an outgoing arrow is final; every transition not drawn is forbidden." style="text;whiteSpace=wrap;html=1;align=left;" vertex="1" parent="1">
+          <mxGeometry x="40" y="420" width="1100" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="t1" value="first failure" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="t_active" target="t_past_due" parent="g_tenant">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="t2" value="payment succeeded" style="edgeStyle=elbowEdgeStyle;elbow=vertical;rounded=1;html=1;" edge="1" source="t_past_due" target="t_active" parent="g_tenant">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="t3" value="operator, 3rd failure" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="t_active" target="t_suspended" parent="g_tenant">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="t4" value="operator, 3rd failure" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="t_past_due" target="t_suspended" parent="g_tenant">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="t5" value="operator resume" style="edgeStyle=elbowEdgeStyle;elbow=horizontal;rounded=1;html=1;" edge="1" source="t_suspended" target="t_active" parent="g_tenant">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="i1" value="payment succeeded" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="i_open" target="i_paid" parent="g_invoice">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="i2" value="third failure" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="i_open" target="i_uncollectible" parent="g_invoice">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="p1" value="PayFake accepted" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="p_created" target="p_pending" parent="g_payment">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="p2" value="succeeded event" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="p_pending" target="p_succeeded" parent="g_payment">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="p3" value="failed event" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="p_pending" target="p_failed" parent="g_payment">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="p4" value="dispatch failure" style="edgeStyle=orthogonalEdgeStyle;rounded=1;dashed=1;html=1;" edge="1" source="p_created" target="p_failed" parent="g_payment">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="p5" value="early success" style="edgeStyle=orthogonalEdgeStyle;rounded=1;dashed=1;html=1;" edge="1" source="p_created" target="p_succeeded" parent="g_payment">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

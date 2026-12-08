@@ -20,7 +20,7 @@ Source pack for lessons 01 to 03 of **C# 301 (Super Hero to Legendary)**. The op
 
 ## How to run
 1. Install the .NET SDK **11.0.100** (any later 11.0.1xx patch works with the `rollForward` setting). Lesson 01 of C# 101 explains installation. Each project targets `net11.0`; `code/global.json` (lesson 01) pins the SDK.
-2. Unzip the pack (Windows: right-click, Extract All; macOS: double-click; Linux: `unzip`).
+2. Unzip `packs/csharp.zip` (this pack is the folder `csharp/301-super-hero-to-legendary/phase-1-architecture/` inside it, or the same folder in the repository; Windows: right-click, Extract All; macOS: double-click; Linux: `unzip`).
 3. Open a terminal in the lesson's `code` folder and follow the lesson's **Run it** section. Lesson 01 uses `dotnet build src/Orders.Api`, then `dotnet run --project src/Orders.Api --no-build`, and `curl` against `http://127.0.0.1:5301`. Lessons 02 and 03 use `dotnet run --project . --nologo`.
 4. For an exercise, copy your finished lesson folder, add or replace the starter files in the copy, and run the same command there. Never copy `bin` or `obj`.
 

@@ -8,14 +8,13 @@ title: Accessibility and performance basics
 time: 75-90 min
 prerequisites: [201-03, 201-08]
 versions: { compose-bom: "2026.11.01", kotlin: "2.4.21", compileSdk: "37" }
-verified: not yet run
+verified: 2026-12-07 on Windows 11, Gradle 9.6.0, JDK 25
 source: source/kotlin/201-hero-to-super-hero/phase-3-offline-and-quality/09-accessibility-and-performance/
 assets: []
 ---
 
 # 09. Accessibility and performance basics
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 - test a screen with TalkBack, the Accessibility Scanner and a 200 percent font size, and record what you find;
@@ -28,31 +27,38 @@ assets: []
 2. Why is sync state shown in words as well as in an error colour? <details><summary>Answer</summary>Colour alone fails for colour-blind users and screen readers.</details>
 
 ## Why it matters
-A staircase is useful for most people, but a building without a ramp, a handrail or readable signs locks some people out. Roughly speaking, accessibility is the ramp of an app: screen-reader users, people with low vision, motor difficulties or large-text settings can only use what you built if the screen *says* what it contains and can be *operated* by touch targets they can hit. Performance is the same kind of invisible quality: nobody praises a smooth list, everybody leaves a jerky one. The capstone makes accessibility a requirement (M-22: TalkBack order, 48 x 48 dp targets, 200 percent font, 4.5:1 contrast, status never by colour alone).
+A staircase is useful for most people, but a building without a ramp, a handrail or readable signs locks some people out. Roughly speaking, accessibility is the ramp of an app: screen-reader users, people with low vision, motor difficulties or large-text settings can only use what you built if the screen *says* what it contains and can be *operated* by touch targets they can hit. Performance is the same kind of invisible quality: nobody praises a smooth list, everybody leaves a jerky one. A good app makes accessibility a requirement: TalkBack order, 48 x 48 dp targets, 200 percent font, 4.5:1 contrast, status never by colour alone.
 
 ## What you will build
 Small, targeted fixes to Tasks Mini: tasks and teams read as single, clearly labelled items; the banner has correct singular and plural text; the add button's enabled state is computed without extra recomposition; lazy lists declare a `contentType`. You also run the three manual checks and write down the results (we do not invent any numbers: measure on your own device).
 
 ## Before you start
-- The project from lesson 08. Time: about 75 to 90 minutes.
-- An emulator or phone. TalkBack: **Settings > Accessibility > TalkBack**. Font size: **Settings > Display > Font size**, plus **Display size** (some devices also offer a larger scale in **Developer options**). The Accessibility Scanner is a free Google app on Google Play (it needs a device or emulator image with Google Play).
-- Source pack (optional): https://github.com/Uee03/Code101 under `source/kotlin/201-hero-to-super-hero/phase-3-offline-and-quality/09-accessibility-and-performance/` (**Code, Download ZIP**, or `git clone https://github.com/Uee03/Code101.git`).
+- **Lessons:** 01 to 08 done. You work in the project `tasks-mini` (folder `Documents/code101/tasks-mini`) as it was at the end of [lesson 08](08-workmanager-offline-sync.md) (its `code` folder in the source pack). Time: about 75 to 90 minutes.
+- **Tools:** the same as in [lesson 07](07-room.md#before-you-start) (Android Studio, JDK 17 or newer, an emulator with `adb`); no new library is added. The sign-in and the data of the checks need the backend: start it as in [lesson 07, Start the backend](07-room.md#start-the-backend) (`docker compose up -d --build --wait` in the backend folder, then `adb reverse tcp:8180 tcp:8180` after each emulator start; stop it later with `docker compose down -v --remove-orphans`). Sign in as `carol` / `carol-local-fake`.
+- **For the three manual checks** you need an emulator or phone with Google Play, because TalkBack and the Accessibility Scanner come from Google's accessibility apps:
+  - In Android Studio **Device Manager** a device with Google Play shows a Play Store icon. If yours has none, press **+ > Create Virtual Device**, pick a phone model with the Play Store icon, choose a system image marked "Google Play" and finish the wizard (101 lesson 05 shows the steps); or use a real phone.
+  - **TalkBack:** device **Settings > Accessibility > TalkBack** (on some devices under **Installed apps** or **Downloaded apps**); switch it on and accept the prompt. With TalkBack on, swipe right to go to the next item and double-tap to activate. Turn it off in the same place.
+  - **Font size:** **Settings > Display > Font size** to the largest value (and **Display size** to the largest, since some devices also have a larger scale in **Developer options**).
+  - **Accessibility Scanner:** install **Accessibility Scanner** from Google Play (free), switch it on under **Settings > Accessibility > Accessibility Scanner**; a floating check-mark button appears over every app.
+- **Source pack (optional):** https://github.com/Uee03/Code101 under `source/kotlin/201-hero-to-super-hero/phase-3-offline-and-quality/09-accessibility-and-performance/` (**Code, Download ZIP**, or `git clone https://github.com/Uee03/Code101.git`). Every file you need is shown below.
 
-**Files that stay as in lesson 08:** everything not listed. Changed: `TasksScreen.kt`, `OfflineBanner.kt`, `strings.xml` (region), `TeamsScreen.kt` (region). New: `TaskRow.kt`, `plurals.xml`.
+**What changes in this lesson:** new files `TaskRow.kt` and `plurals.xml`; replaced in full: `TasksScreen.kt` and `OfflineBanner.kt`; a few lines in `strings.xml` and `TeamsScreen.kt`. Every other file stays as in lesson 08.
 
 New words: semantics, merged semantics, content description, click label, touch target, live region, contrast ratio, font scale, recomposition, skipping, `derivedStateOf`, baseline profile.
 
 ## Steps
 
 ### Step 1. Measure first: three manual checks
-Do this *before* you change code and write down what you hear and see.
+Do this *before* you change code and write down what you hear and see. First run the app from Android Studio (green **Run** button), sign in as `carol` and open Teams, **Mobile Team**, its project and its tasks once so that data exists; then, with the settings from **Before you start**:
 1. **TalkBack.** Turn it on, open Teams. Swipe right through the screen. Does each team read as *one* item ("Platform Team, Services and tooling, 4 members")? Does the title read as a heading? Is the connection line announced when it changes? On Tasks: how many swipes does one task take? (Lesson 08 has three stops per task.)
-2. **Font scale.** Set the font to the largest setting (200 percent in the capstone's target). Open Tasks. Is any text cut off or overlapping? Can you still reach the Add button?
+2. **Font scale.** Set the font to the largest setting (200 percent is the target of this lesson). Open Tasks. Is any text cut off or overlapping? Can you still reach the Add button?
 3. **Accessibility Scanner.** Enable it, open each screen and press its button. It lists touch targets smaller than 48 x 48 dp, low contrast text and missing labels.
 
 Write the findings in three bullet lines per screen. The fixes below address the likeliest ones.
 
 ### Step 2. One row, one TalkBack item
+Create the new file `TaskRow.kt` in the existing folder `app/src/main/kotlin/com/code101/tasks/ui/tasks` (right-click that folder, **New > File**, type `TaskRow.kt`, paste, Ctrl+S):
+
 **File: `app/src/main/kotlin/com/code101/tasks/ui/tasks/TaskRow.kt`**
 ```kotlin
 package com.code101.tasks.ui.tasks
@@ -104,6 +110,8 @@ fun TaskRow(task: TaskItem, modifier: Modifier = Modifier) {
 - The state is **words** ("To do", "Waiting to sync") and an error colour for failure: never colour alone.
 
 ### Step 3. The screen uses the row and computes less
+Replace the whole content of the existing `TasksScreen.kt` (same folder). The changes against lesson 08: the new import `derivedStateOf`, the line `val canAdd by remember { ... }`, and the list item, which now calls `TaskRow`; the imports that only the old inline card used are gone.
+
 **File: `app/src/main/kotlin/com/code101/tasks/ui/tasks/TasksScreen.kt`**
 ```kotlin
 package com.code101.tasks.ui.tasks
@@ -240,6 +248,8 @@ fun TasksScreen(
 - The `key` from lesson 08 of this level stays: stable identity keeps state with the right row when the list changes.
 
 ### Step 4. Correct singular and plural text
+Create the new file `plurals.xml` next to `strings.xml` (right-click `app/src/main/res/values`, **New > File**, type `plurals.xml`):
+
 **File: `app/src/main/res/values/plurals.xml`**
 ```xml
 <resources>
@@ -249,6 +259,8 @@ fun TasksScreen(
     </plurals>
 </resources>
 ```
+Then replace the whole content of the existing `OfflineBanner.kt` (in `ui/components`):
+
 **File: `app/src/main/kotlin/com/code101/tasks/ui/components/OfflineBanner.kt`**
 ```kotlin
 package com.code101.tasks.ui.components
@@ -305,9 +317,10 @@ fun OfflineBanner(
 ```
 - A **plural resource** picks the right sentence for the number and the language ("1 change is", "2 changes are"). Languages like Polish or Arabic have more plural forms; hard-coded "changes" would be wrong. `pluralStringResource(id, count, formatArgs)` takes the count twice: once to choose the form, once as the `%1$d` argument.
 - `contentColor = onSecondaryContainer` pairs text with its container colour as the Material theme defines, which keeps contrast within the theme's design (check with the Scanner after changing colours).
-- Delete the old `pending_banner` `<string>` from `strings.xml` (a string and a plural may share a name, but keep one).
 
-**File: `app/src/main/res/values/strings.xml`** (changed lines: the old `pending_banner` string is gone; two new lines are added next to `sync_now`)
+Now edit `app/src/main/res/values/strings.xml`: **replace** the line `<string name="pending_banner">%1$d changes are waiting to sync</string>` (it sits right before the `sync_now` line) with the two lines `open_team` and `open_project`. The plural now carries the banner text; a string and a plural may share a name, but keep only one.
+
+**File: `app/src/main/res/values/strings.xml`** (changed lines; the neighbouring lines are unchanged)
 ```xml
     <string name="open_team">Open team</string>
     <string name="open_project">Open project</string>
@@ -315,7 +328,9 @@ fun OfflineBanner(
 ```
 
 ### Step 5. A click label for the team card
-**File: `app/src/main/kotlin/com/code101/tasks/ui/teams/TeamsScreen.kt`** (changed region)
+Open `app/src/main/kotlin/com/code101/tasks/ui/teams/TeamsScreen.kt` and find the `LazyColumn` that lists the teams (the line `items(teams, key = { it.id }) { team ->` is at about line 92). Make exactly three changes inside the lines shown below: (1) `items(...)` gets `contentType = { "team" }`; (2) a new line `val openLabel = stringResource(R.string.open_team)` is inserted as the first line of the item; (3) `.clickable { onOpenTeam(team.id) }` becomes `.clickable(onClickLabel = openLabel) { onOpenTeam(team.id) }`. The imports `clickable`, `stringResource` and `R` are already in the file.
+
+**File: `app/src/main/kotlin/com/code101/tasks/ui/teams/TeamsScreen.kt`** (changed region; the lines above and below it stay as they are)
 ```kotlin
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),
@@ -335,14 +350,16 @@ Without a label, TalkBack says "double tap to activate". With `onClickLabel` it 
 Predict before you run: with TalkBack on, how many swipes does it take to move from the first task to the second, now compared with lesson 08? And with the font at 200 percent, does the row get taller or does the text get cut?
 
 ## Run it
-Rerun the three checks of Step 1 and compare with your notes.
+1. Press the green **Run** button (Shift+F10; macOS: Ctrl+R) and sign in as `carol`. Expected: the build succeeds (typical failure: `Unresolved reference: TaskRow` means `TaskRow.kt` is missing or its package line is wrong; `Unresolved reference: pending_banner` under `R.plurals` means `plurals.xml` is missing).
+2. Repeat the three checks of Step 1 with the same settings and compare with your notes.
+3. To see the plural for one item: turn on airplane mode, add one task, then add a second. Expected (derived from the code): the banner reads "1 change is waiting to sync" after the first and "2 changes are waiting to sync" after the second. Turn airplane mode off again.
 
-Expected result (described, not yet seen): on Tasks each task is one TalkBack stop that reads title, status and sync note together; the banner reads "1 change is waiting to sync" for one item and "2 changes ..." for two; Teams cards announce "double tap to open team"; at the largest font the rows grow in height and nothing is cut off; the Accessibility Scanner should list no target-size or label items for the screens you changed (it may still report others, such as contrast of a theme colour; record them).
+Expected result: on Tasks each task is one TalkBack stop that reads title, status and sync note together; Teams cards announce "double tap to open team"; at the largest font the rows grow in height and nothing is cut off; the Accessibility Scanner should list no target-size or label items for the screens you changed (it may still report others, such as the contrast of a theme colour: record them).
 
 ### Optional: check the build from a terminal
-Android Studio creates the Gradle wrapper with the project. To build the debug app without running it, open a terminal in the project root. Windows: `gradlew.bat assembleDebug --console=plain`; macOS and Linux: `./gradlew assembleDebug --console=plain`.
+Open a terminal in the project root `Documents/code101/tasks-mini` (Android Studio: **View > Tool Windows > Terminal**). Windows (PowerShell): `.\gradlew.bat assembleDebug --console=plain`. macOS and Linux: `./gradlew assembleDebug --console=plain`.
 
-Expected output (typical; not yet run), the end of it:
+Expected output (typical), the end of it:
 ```text
 > Task :app:assembleDebug
 
@@ -378,10 +395,14 @@ The generated client in `app/src/main/kotlin-generated` is not retyped in this l
 | Manual TalkBack pass + Scanner | rely on the Scanner alone | the Scanner finds mechanical issues; only listening finds confusing order or wording |
 | Measure with Layout Inspector or Macrobenchmark | optimise by instinct | most Compose slowness is somewhere else than where you expect |
 
-**Where this reappears.** Capstone requirement M-22, chapter 03 (labels on controls, 48 dp, status not by colour) and chapter 04 (the banner live region). The 301 level covers modularisation and measured performance budgets.
+**Where to go next.** Lesson 10 applies these rules (labels on controls, 48 dp, status not by colour, the banner live region) to a new screen.
 
 ## Try it
-1. **Guided:** make the project card one TalkBack item with a click label. The starter has two TODOs (merge the semantics, make the card clickable with `onClickLabel = stringResource(R.string.open_project)`); then use `ProjectCard` in `ProjectsScreen` instead of the inline `Card`.
+1. **Guided:** make the project card one TalkBack item with a click label.
+   1. Create `ProjectCard.kt` in the existing folder `app/src/main/kotlin/com/code101/tasks/ui/projects` (right-click it, **New > File**, `ProjectCard.kt`) with the starter below.
+   2. Replace the two TODOs: merge the descendants' semantics, and make the card clickable with `onClickLabel = stringResource(R.string.open_project)` (the string exists since Step 4).
+   3. In `ProjectsScreen.kt` replace the whole inline `Card( ... ) { ... }` block inside `items(projects, key = { it.id }) { project ->` (lines 47 to 56) with the single line `ProjectCard(project, onOpen = { onOpenProject(project.id) })`. `ProjectCard` is in the same package, so no import is needed; imports that are no longer used only produce warnings.
+   4. Run the app and check with TalkBack as in Step 1.
 
 **File: `app/src/main/kotlin/com/code101/tasks/ui/projects/ProjectCard.kt`**
 ```kotlin
@@ -482,4 +503,4 @@ Test with a screen reader and large fonts as part of every screen's definition o
 - You applied `contentType`, `derivedStateOf` and the measure-first rule, and know how a baseline profile is made.
 
 ## Next lesson
-10. Project: a task app against the platform contract: complete tasks with `If-Match`, a settings screen, and where to go next.
+10. Project: a task app against the platform contract: complete tasks with `If-Match`, an account screen, and where to go next.

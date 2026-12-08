@@ -9,7 +9,7 @@
 | Chapters 01 to 07 (lesson, `code`, exercise starter and solution, `verify.json`) | written (not run) |
 | `PACK-README.md` for 7 phases | written |
 | README (with the monolith-or-microservices decision guide), GLOSSARY, VERSIONS, CONTRACT-NOTES, _BRIEF, _STATE | written |
-| Zips in `packs/` | **not built** (`python scripts/build_packs.py backend-microservices` is for the maintainer) |
+| Project zip `packs/backend-microservices.zip` | built (one zip per project; rebuild with `python scripts/build_packs.py backend-microservices`) |
 | Links check (`scripts/check_links.py`) | not run |
 
 ## First-run checklist (in this order; stop after two failed fixes per item and record it)
@@ -39,7 +39,7 @@
 | 8 | Compose merge lists `<<: [*auth, *rabbit, *otel]` of YAML anchors | `docker-compose.yml` | write the keys out |
 | 9 | The `.env` rewrite in chapter 7 relies on exact lines `COMPOSE_PROFILES=` and `OTEL_EXPORTER_OTLP_ENDPOINT=` | `verify.json`, lesson | edit `.env` by hand |
 | 10 | Jaeger 2 default OTLP receiver bind address inside the container, and the shape of its query API (`/api/traces`, `processes`, `spans`) used by `observe.py` | `docker-compose.yml`, `scripts/observe.py` | give Jaeger a config file with `0.0.0.0:4317`; use the UI instead of the script |
-| 11 | Prometheus metric names derived by the OpenTelemetry naming rules (`outbox_published_total`, `saga_finished_total`, `outbox_publish_lag_seconds`, `resilience_polly_strategy_events_total`) and the label `service_name` from `resource_to_telemetry_conversion` | lesson 07, `verify.json` | read the real names at `http://127.0.0.1:9090/graph` |
+| 11 | Prometheus metric names derived by the OpenTelemetry naming rules (`outbox_published_total`, `saga_finished_total`, `outbox_publish_lag_seconds`, `resilience_polly_strategy_events_total`) and the label `service_name` set by a `transform` processor in the collector (the exporter's `resource_to_telemetry_conversion` is disabled by a feature gate in collector 0.166) | lesson 07, `verify.json` | read the real names at `http://127.0.0.1:9090/graph` |
 | 12 | Referencing three Web SDK projects from the test project may copy colliding `appsettings.json` files into the test output; xunit v2 with the current `Microsoft.NET.Test.Sdk` prints `Passed!` | `tests/ContractTests` | reference the projects with `ReferenceOutputAssembly` and extract the payload records into a small contracts project |
 | 13 | The saga has known gaps by design (see lesson 06, "What this saga does not guarantee"): a project can still be created while `holding`; ETags of held projects change; a replayed `team.deletion-requested` after a cancellation would hold again | chapter 6 | store the saga id on the hold; make `204` a `202` (CONTRACT-NOTES.md, 2) |
 | 14 | Unfiltered `GET /v1/audit-log` is answered by teams-service only | CONTRACT-NOTES.md, 1 | the audit service (exercise 3 of chapter 7) |

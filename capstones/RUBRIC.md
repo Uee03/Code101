@@ -14,14 +14,14 @@ For every row mark **Met**, **Partly** or **Not yet**. A capstone is **done** wh
 2. no row in the **Security** group is "Not yet",
 3. you have written the **reflection** (last section).
 
-Choose the section for your capstone: [Backend](#backend-capstones), [Web client](#web-clients-angular-and-react), [Mobile client](#mobile-clients-flutter-and-kotlin), [Desktop client](#desktop-clients-c-and-c). Everything in [All capstones](#all-capstones) applies to every section.
+Choose the section for your capstone: [Backend](#backend-capstones), [Web client](#web-clients-angular-and-react), [Mobile client](#mobile-client-flutter), [Desktop client](#desktop-clients-c-and-c). Everything in [All capstones](#all-capstones) applies to every section.
 
 ## All capstones
 
 | Criterion | What good looks like | How to check |
 |-----------|----------------------|--------------|
 | README and run instructions | A new reader can start the project from a clean checkout with copy-paste commands for Windows PowerShell and macOS/Linux: prerequisites with versions, `.env.example` copied to `.env`, start, check, stop. States which backend and client it was run against. | Ask someone, or yourself on a clean folder, to follow only the README. Every command works as written, in order. |
-| Identity provider | Keycloak (platform) or Authentik (platform-authentik): the rubric rows below say "Keycloak"; with Authentik read "Authentik" and use the Authentik capstone TDD requirement ids (`A-xx`) and its `conformance_authentik.py`. The target is the same `18 passed, 0 failed`. | Run the matching conformance script; compare the token claims (`iss`, `aud`, `roles`) with the capstone README. | platform-authentik A-xx |
+| Identity provider | Keycloak (the `platform` capstone): the rubric rows below say "Keycloak". If you swap in Authentik (see the standalone [Authentik 101](../tutorials/authentik/GUIDE.md) guide), read "Authentik" and the target is still `18 passed, 0 failed`. | Run the conformance script; compare the token claims (`iss`, `aud`, `roles`) with the capstone README. |
 | Diagram | A Mermaid (or draw.io) diagram in the README shows the parts and how they talk: client, backend, Keycloak, Postgres, ports. | The diagram renders on GitHub; ports match the course table (8000 backend, 8180 Keycloak, 5432 Postgres, 4200 Angular, 5173 React). |
 | Docker Compose clean up | The README ends with the clean-up command and it removes everything the project started. Compose uses a project name and loopback-only published ports. | Run `docker compose -p <name> down -v --remove-orphans`; then `docker ps -a`, `docker volume ls` and `docker network ls` list nothing of the project. |
 | Secrets | No real secret in Git. Only `.env.example` with fake demo values; `.env` is git-ignored. Demo passwords are labelled demo only. | `git status` and `git log -p` show no `.env`, key or token. `git ls-files` lists `.env.example` and not `.env`. |
@@ -75,17 +75,17 @@ Python (`R-xx` in `capstones/backend-python/TDD.md`), ASP.NET, Go and Rust. Requ
 | Docker Compose clean up | The image builds, runs on container port 8080, and leaves no container, image or network behind after clean up. | `docker ps -a` and `docker images` show nothing of the project after `docker compose down -v --remove-orphans`. | W-31, W-32 |
 | Observability basics | Offline state is shown in words (banner), failed requests show the problem `traceId`, and nothing secret is written to the console. | Stop the backend: the offline banner appears and writes are disabled; the console has no tokens. | W-27, W-25 |
 
-## Mobile clients (Flutter and Kotlin)
+## Mobile client (Flutter)
 
-`M-xx` in `capstones/mobile-flutter/TDD.md` and `capstones/mobile-kotlin/TDD.md`. The ids below are the same in both. Client unit tests are excluded on purpose; manual checks are marked `[manual]` in the TDD.
+`M-xx` in `capstones/mobile-flutter/TDD.md`. Client unit tests are excluded on purpose; manual checks are marked `[manual]` in the TDD.
 
 | Criterion | What good looks like | How to check | Ids |
 |-----------|----------------------|--------------|-----|
 | Contract fidelity | A typed client is generated from the platform `openapi.yaml` by one command and never edited; the app uses only operations of the contract; it behaves the same on the ASP.NET, Python and Go backends. | Run the generation command twice: no diff. Switch backends in Settings (presets and custom URL) and repeat the main flow. | M-02, M-15 |
 | Security: sign-in and storage | Authorization code with PKCE `S256` in the system browser (Custom Tab) with client `tasks-mobile`; tokens only in Keystore-backed storage, never in logs or databases; one shared token refresh; requested scopes are only `openid profile email offline_access tasks:read tasks:write`; no client secret. | Read the log (`flutter logs` or `adb logcat`) while signing in: no token text. The auth code shows the scope list exactly once. | M-05, M-06, M-07, M-26 |
-| Security: network | Cleartext HTTP only in debug builds and only to `10.0.2.2`, `localhost` and `127.0.0.1`; release builds allow none; keystore passwords are git-ignored. | Read the network security config; `git status` shows no `*.jks`, `*.keystore`, `key.properties` or `keystore.properties`. | M-03 (Kotlin M-24 for signing) |
+| Security: network | Cleartext HTTP only in debug builds and only to `10.0.2.2`, `localhost` and `127.0.0.1`; release builds allow none; keystore passwords are git-ignored. | Read the network security config; `git status` shows no `*.jks`, `*.keystore`, `key.properties` or `keystore.properties`. | M-03 |
 | Error handling (RFC 9457) | Every problem `type` maps to one user message; 422 pointers show next to fields; a 412 opens a conflict sheet with "mine" and "theirs". | Edit a task on the phone and in another client: the sheet appears. Disconnect the backend: a clear message, no crash. | M-16, M-17 |
-| Accessibility | TalkBack reads every control in order; touch targets at least 48 x 48 dp; layouts survive 200 percent font size; contrast at least 4.5:1; all text in resource files. | Turn on TalkBack and swipe through the main screens; set the system font to the largest size and check nothing is cut off. | M-22, M-23 (Kotlin M-23: strings in resource files) |
+| Accessibility | TalkBack reads every control in order; touch targets at least 48 x 48 dp; layouts survive 200 percent font size; contrast at least 4.5:1; all text in resource files. | Turn on TalkBack and swipe through the main screens; set the system font to the largest size and check nothing is cut off. | M-22, M-23 |
 | Offline basics | Screens render from the local cache; writes wait in a durable outbox; the offline banner is announced to screen readers and offers "Sync now". | Airplane mode: create a task, see the pending count, turn the network on, watch it sync. | M-18, M-19, M-20 |
 | Tests | None required (client unit tests are excluded on purpose). | The README lists the manual checks you ran. | see TDD |
 | README and run guide | Explains the emulator alias `10.0.2.2` for the API, `adb reverse tcp:8180 tcp:8180` for Keycloak (the issuer must stay `localhost:8180`), the USB phone variant, and how to undo with `adb reverse --remove tcp:8180`. | A new reader reaches the sign-in screen using only the README. | M-25 |
@@ -124,4 +124,4 @@ Honest gaps are fine; unwritten ones are not.
 
 ## Requirement ids of the newer backend capstones
 
-Use the criteria above with these ids: S-xx (backend-supabase), M-xx (backend-monolith), X-xx (backend-microservices) and A-xx (platform-authentik). The conformance target is the same 18 passed, 0 failed.
+Use the criteria above with these ids: S-xx (backend-supabase), M-xx (backend-monolith), and X-xx (backend-microservices). The conformance target is the same 18 passed, 0 failed.

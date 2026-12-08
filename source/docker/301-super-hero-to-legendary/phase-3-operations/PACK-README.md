@@ -14,7 +14,7 @@ Source pack for lessons 07 to 09 of **Docker 301 (Super Hero to Legendary)**. St
 - `verify.json`: maintainer specification for a later verification run. The lessons were **not executed** when they were written.
 
 ## Unzip and run
-1. Windows: right-click the zip > **Extract All**; macOS: double-click; Linux: `unzip <pack>.zip`.
+1. Windows: right-click `packs/docker.zip` > **Extract All**; macOS: double-click; Linux: `unzip docker.zip`. This pack is the folder `docker/301-super-hero-to-legendary/phase-3-operations/` inside it (or the same folder in the repository).
 2. Open a terminal in the lesson's `code` folder. Copy `.env.example` to `.env` where the lesson says so; the pack never contains a `.env`.
 3. Follow the Steps in order. Lesson 08's Kubernetes steps also need `kubectl` and `kind` (see Docker 301 lesson 05).
 

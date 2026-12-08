@@ -17,21 +17,24 @@ Use [reference/tdd-template.md](reference/tdd-template.md) (built capstones) or
 |------|------|
 | Platform contract TDD | `capstones/platform/TDD.md` |
 | Built capstone TDD | `capstones/<id>/TDD.md` |
-| Practice capstone TDD | `capstones/_practice/<NN-slug>/TDD.md` (plus optional `diagrams/*.mmd`) |
+| Practice capstone TDD | `capstones/_practice/<NN-slug>/TDD.md` (plus `diagrams/*.drawio`) |
 
 Built capstones: `platform`, `backend-python`, `backend-dotnet`, `backend-go`, `backend-rust`, `web-angular`, `web-react`,
-`mobile-flutter`, `mobile-kotlin`. All implement the platform contract and the domain "Tasks and Teams".
+`mobile-flutter`. All implement the platform contract and the domain "Tasks and Teams".
 
 ## Rules
 
 1. **Spec first, then code.** A built capstone's TDD is written before its source and the source must match it (requirement ids `R-xx` trace to
    a phase and a smoke check). Practice TDDs never ship source.
-2. **Be concrete.** Real endpoint tables, real entity fields and types, real status codes, real diagrams (Mermaid, valid syntax). No "TBD".
+2. **Be concrete.** Real endpoint tables, real entity fields and types, real status codes, real diagrams. No "TBD", no "etc.", no "appropriate",
+   no "reasonable", no open question: every design decision is made in the TDD and the reason recorded in one sentence.
+   Diagrams: draw.io (`diagrams/NN-name.drawio`) for structure (context, containers, ERD, deployment, layers, route maps); Mermaid only for sequence and small state diagrams.
 3. **Traceability.** Every requirement has an id, a priority (MoSCoW) and an acceptance check. Every phase lists the requirement ids it delivers.
 4. **Security and identity are designed here**: auth flows as sequence diagrams, roles and scopes tables, data protection, OWASP API Top 10 mapping.
 5. **Cite Tier 1 sources** from `docs/LINKS.md` / official docs for every standard claimed (OIDC, RFC 9457, OpenAPI, Keycloak, Postgres).
 6. **Verification plan = smoke test only** (environment starts, one request works), Docker temporary and cleaned up (see `verifying-labs`).
-7. **Practice TDDs** state the sprint length (1 to 3 months), split into weekly phases with exit criteria, give a grading rubric, stack options
-   and hints, and list stretch goals. They never include a solution, only enough design hints to start.
-8. Diagram syntax must render: check Mermaid with the `writing-mermaid` rules (quote labels with special characters, no tabs).
-9. Keep each TDD between about 150 and 400 lines; link to the platform contract instead of repeating it.
+7. **Practice TDDs** state the sprint length (1 to 3 months), split into weekly phases with exit criteria, give a grading rubric, pinned stack options
+   with install and config, and list stretch goals. They never include a solution, but they DO specify the whole design (data model, interfaces, state machines,
+   rules with worked numbers, security matrix, acceptance tests, traceability matrix): the learner writes the code, never guesses the design.
+8. Diagram files must validate (`validate-drawio.ps1`); Mermaid must render (quote labels with special characters, no tabs). Names in diagrams equal names in the tables.
+9. Built-capstone TDDs stay about 150 to 450 lines and link to the platform contract instead of repeating it. A practice TDD is as long as completeness needs.

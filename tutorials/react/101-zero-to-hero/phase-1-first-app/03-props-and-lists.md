@@ -8,14 +8,13 @@ title: "Props and rendering lists"
 time: 60 min
 prerequisites: [react.101.1.02]
 versions: { node: "26.13.1", npm: "11.20.0", react: "19.3.1", vite: "8.3.8", typescript: "5.9.3" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Node 26.13.1 (run by the maintainer)
 source: source/react/101-zero-to-hero/phase-1-first-app/03-props-and-lists/
 assets: []
 ---
 
 # 03. Props and rendering lists
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 - describe a component's inputs with a TypeScript type and pass them as props;
@@ -34,10 +33,8 @@ A rubber stamp makes the same card shape every time; only the words you write on
 A page that shows four book cards from an array. Each card shows the title, the author and number of pages, and a "Read" label or "Not read yet".
 
 ## Before you start
-- Time: 60 minutes. Project `react-app` after lesson 02, dev server running.
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
-  course repository https://github.com/Uee03/Code101 under `source/react/101-zero-to-hero/phase-1-first-app/03-props-and-lists/` (on that page choose **Code, Download ZIP**, or run
-  `git clone https://github.com/Uee03/Code101.git`).
+- Time: 60 minutes. Project `react-app` after lesson 02, dev server running (if it is not, open a terminal in `react-app` and run `npm run dev`; see lesson 01, Step 8).
+- Source pack (optional): every file is shown in full, see [How to get the source](../../README.md#how-to-get-the-source-optional). This lesson's folder is `source/react/101-zero-to-hero/phase-1-first-app/03-props-and-lists/`.
 - Unchanged: all config files, `index.html`, `src/main.tsx`, `src/components/Header.tsx` and `src/components/Footer.tsx`.
 
 ## Steps

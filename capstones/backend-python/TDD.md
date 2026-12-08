@@ -4,10 +4,10 @@
 |-------|-------|
 | Id | backend-python |
 | Level | 201 |
-| Status | Verified (all five chapters pass `verify_labs.py`; the final pack passes 18 of 18 conformance checks, 2026-11-23) |
+| Status | Built and run on 2026-11-23: the finished project passes 18 of 18 conformance checks |
 | Depends on | [platform](../platform/TDD.md) (contract, schema, realm, Compose, conformance script) |
-| Stack | Python 3.12 or newer on your computer (author run: 3.15.2) and 3.14.10 in the container (`python:3.14.10-slim-trixie`); FastAPI 0.165.0, Starlette 1.10.0, Uvicorn 0.54.0, Pydantic 2.14.4, pydantic-settings 2.16.3, SQLAlchemy 2.1.9 (Core), psycopg 3.3.9, PyJWT 2.15.1 (with `cryptography` 50.0.2). Versions and APIs checked against the official docs and by running them on 2026-11-23 |
-| Estimated learner time | 5 chapters, about 9 hours in total (90 + 180 + 90 + 60 + 75 minutes) |
+| Stack | Python 3.12 or newer on your computer (author run: 3.15.2) and 3.14.10 in the container (`python:3.14.10-slim-trixie`); FastAPI 0.165.0, Starlette 1.10.0, Uvicorn 0.54.0, Pydantic 2.14.4, pydantic-settings 2.16.3, SQLAlchemy 2.1.9 (Core), psycopg 3.3.9, PyJWT 2.15.1 (with `cryptography` 50.0.2); PostgreSQL 17 and Keycloak 26.8.2 from the platform Compose file |
+| Estimated learner time | 5 chapters, 8 hours 15 minutes in total (90 + 180 + 90 + 60 + 75 minutes) |
 | Last updated | 2026-11-23 |
 
 ## 1. Purpose and learning goals
@@ -23,10 +23,10 @@ Skills gained:
 7. Harden it: rate limits, security headers, CORS, request size limit, security logging, OWASP API Top 10 mapping, backup and restore.
 
 ## 2. Scope
-**In scope:** one FastAPI application with all 27 operations of `openapi.yaml`, its Dockerfile and Compose override, five phased chapters with packs, offline token-rule demo scripts.
+**In scope:** one FastAPI application with all 27 operations of `openapi.yaml`, its Dockerfile and Compose override, five phased chapters with source packs, offline token-rule demo scripts (`scripts/forge_token.py`, `scripts/token_rules.py`).
 **Out of scope:** Alembic migrations (the platform schema is the baseline; see decision D4), an ORM layer, background jobs, a cache server, TLS termination, a shared rate-limit store, async database access.
-**Assumptions:** Docker with Compose v2, Python 3.12 or newer on the host, the platform stack from `capstones/platform` (copied into every pack), one backend on port 8000.
-**Constraints:** SQL only through bound parameters; the API connects as the limited role `tasks_app`; no secrets in the repository (fake local values only); smoke verification only.
+**Assumptions:** Docker with Compose v2 or newer, Python 3.12 or newer on the host, the platform files from `capstones/platform` (copied unchanged into every pack), one backend at a time on port 8000.
+**Constraints:** SQL only through bound parameters; the API connects as the limited role `tasks_app`; no secrets in the repository (fake local values only).
 
 ## 3. Requirements
 `P R-nn` is a requirement of the [platform TDD](../platform/TDD.md). The acceptance check is a conformance check name or a shown command.
@@ -55,117 +55,38 @@ Skills gained:
 | R-20 | Security headers, CORS allow-list, 1 MB body limit (413), docs off in the container | Must | header listing, 413 demo | P R-20 | 5 |
 | R-21 | Refusals (401, 403, 429) are logged as security events without tokens, bodies or secrets | Should | log lines shown | - | 5 |
 | R-22 | Read-only root file system, no capabilities, memory and process limits; backup and restore documented and run | Should | `touch` fails, restore count matches | P R-21 | 5 |
-| R-23 | The finished pack passes all 18 conformance checks | Must | `python scripts/conformance.py` prints `18 passed, 0 failed` | P R-22, R-24 | 5 |
-| R-24 | Every chapter has a pack, a `verify.json` and lesson text that matches the code | Must | `python scripts/verify_labs.py capstones/backend-python` | P R-24 | 1-5 |
+| R-23 | The finished project passes all 18 conformance checks | Must | `python scripts/conformance.py` prints `18 passed, 0 failed` | P R-22 | 5 |
 
 | Non-functional requirement | Target |
 |----------------------------|--------|
-| Latency | p95 under 200 ms for list and read on the seed data with 25 sequential requests (measured result in chapter 05) |
-| Start time | container healthy within 15 seconds of `up` once images are cached |
+| Latency | p95 under 200 ms for list and read on the seed data with 25 sequential requests (`python scripts/measure.py`, chapter 05 step 5) |
+| Start time | the `api` container reports `healthy` within 30 seconds of `docker compose up` once the images are cached |
 | Image | under 350 MB, no compiler, no pip cache |
 | Robustness | database or Keycloak down gives 503 problem details, never a stack trace |
 | Portability | commands shown for Windows PowerShell, macOS and Linux |
 
 ## 4. Architecture
-Context and containers (the platform stack plus this API; one backend at a time):
+**Diagram 1: system context and containers.** Open [diagrams/01-system-context.drawio](diagrams/01-system-context.drawio) (VS Code extension "Draw.io Integration", id `hediet.vscode-drawio`, or drag the file onto https://app.diagrams.net).
 
-```mermaid
-flowchart LR
-    client["Client: curl, web or mobile app"] -->|"HTTP + bearer token, port 8000"| api
-    subgraph stack["Compose project, network tasksteams-net"]
-        api["api: FastAPI + Uvicorn (this capstone)"]
-        db[("db: PostgreSQL 17")]
-        kc["keycloak: realm tasksteams"]
-    end
-    api -->|"SQL as tasks_app (psycopg 3)"| db
-    api -->|"GET JWKS, cached 5 min"| kc
-    client -->|"sign in, port 8180"| kc
-```
+How to read it:
+- Dashed box: the callers (curl, `scripts/call.py`, `scripts/conformance.py`, the Angular, React and Flutter clients). They send HTTP with a bearer token to `api` on port 8000 and sign in at Keycloak on port 8180.
+- Grey box: the Compose project on the Docker network `tasksteams-net` with three containers: `api` (this capstone, blue), `db` (PostgreSQL 17, green) and `keycloak` (realm `tasksteams`, yellow). Only one backend uses port 8000 at a time.
+- Arrows inside the box: `api` runs SQL against `db` as the role `tasks_app` (psycopg 3) and fetches the Keycloak signing keys (JWKS, cached 5 minutes).
 
-Modules and the direction of dependencies (arrows point at what a module uses; nothing in a lower layer imports an upper one):
+**Diagram 2: modules and the direction of dependencies.** Open [diagrams/02-modules.drawio](diagrams/02-modules.drawio).
 
-```mermaid
-flowchart TB
-    subgraph http["HTTP layer"]
-        main["main.py: app factory, lifespan"]
-        mw["middleware.py"]
-        routers["routers/*: one file per resource"]
-        schemas["schemas.py: DTOs"]
-        errors["errors.py, db_errors.py"]
-        httpx["http.py, pagination.py"]
-    end
-    subgraph policy["Policy layer"]
-        auth["auth.py: Principal, authenticate"]
-        tokens["tokens.py: TokenVerifier, JwksKeys"]
-        access["access.py: team access"]
-        idem["idempotency.py"]
-        rate["ratelimit.py"]
-    end
-    subgraph data["Data layer"]
-        db["db.py: Database, transaction"]
-        repos["repositories/*: SQL"]
-    end
-    main --> mw
-    main --> routers
-    routers --> schemas
-    routers --> httpx
-    routers --> auth
-    routers --> access
-    routers --> idem
-    auth --> tokens
-    auth --> rate
-    access --> repos
-    idem --> db
-    repos --> db
-    routers --> repos
-    errors --> schemas
-```
+How to read it:
+- Three grey bands are the layers: HTTP layer (`main.py`, `middleware.py`, `errors.py` with `db_errors.py`, `http.py` with `pagination.py`, `routers/*`, `schemas.py`), policy layer (`auth.py`, `tokens.py`, `ratelimit.py`, `access.py`, `idempotency.py`) and data layer (`repositories/*`, `db.py`).
+- An arrow points from a module to the module it imports or calls; the label says why. Apart from `errors.py` (the shared `ProblemError`, which every layer imports), nothing in a lower layer imports an upper one.
+- `dependencies.py` (typed handles such as `Db`, `Limiter`, `Verifier` and `AppSettings` that read `app.state`), `config.py`, `logging_config.py` and `errors.py` are used by many modules and are not drawn.
 
-Main types:
+**Diagram 3: main types.** Open [diagrams/03-classes.drawio](diagrams/03-classes.drawio).
 
-```mermaid
-classDiagram
-    class Principal {
-        +UUID user_id
-        +str username
-        +frozenset roles
-        +frozenset scopes
-        +is_admin() bool
-    }
-    class Access {
-        +UUID team_id
-        +str level
-        +can_manage() bool
-        +require_manage(action)
-    }
-    class TokenVerifier {
-        +str issuer
-        +str audience
-        +verify(token) dict
-    }
-    class JwksKeys {
-        +call(token) key
-    }
-    class Database {
-        +transaction(actor_id) Connection
-        +ping() bool
-    }
-    class FixedWindowLimiter {
-        +hit(key, limit) Decision
-    }
-    class ProblemError {
-        +int status
-        +str detail
-        +str code
-        +list errors
-    }
-    TokenVerifier --> JwksKeys : key_for
-    Principal ..> TokenVerifier : built from verified claims
-    Access ..> Principal : decided for
-    Database ..> ProblemError : errors become problems
-```
+How to read it:
+- Each box is a class with its fields above the line and its methods below it: `Principal` (who is calling), `Access` (what the caller may do in one team: `admin`, `lead` or `member`), `ProblemError` (an HTTP error carrying a status and detail), `TokenVerifier`, `JwksKeys` and `TokenRejected` (token checks), `FixedWindowLimiter` and `Decision` (rate limiting), `Database` (pool and transaction).
+- A solid arrow is a field that holds another object (`TokenVerifier` holds `key_for`, a `JwksKeys`); a dashed arrow means "creates or raises" (`TokenVerifier` raises `TokenRejected`, `FixedWindowLimiter.hit` returns a `Decision`, `Access` is decided for a `Principal` and raises 403 as a `ProblemError`).
 
-Decisions (ADR style):
+Design decisions:
 
 | Id | Decision | Alternatives | Consequences |
 |----|----------|--------------|--------------|
@@ -194,12 +115,26 @@ The data model is owned by the platform ([section 5](../platform/TDD.md)); this 
 
 DTO names are camelCase (`dueDate`), columns snake_case (`due_date`); `PatchModel.model_dump(exclude_unset=True)` yields exactly the column names. Seed data and users come from the platform seed.
 
+**Diagram 4: data model.** Open [diagrams/04-data-model.drawio](diagrams/04-data-model.drawio).
+
+How to read it:
+- Each box is one table of the platform schema (`db/schema.sql`) with its columns: `PK` primary key, `FK` foreign key, `null` means the column may be empty. Blue tables are read and written by the repositories; the two yellow ones are special: `audit_log` is written only by triggers and `idempotency_keys` only by `run_idempotent`.
+- A solid line is a foreign key; the crow's foot sits on the table that holds the foreign key (the "many" side) and the single bar on the table it points at. Labels are the column names (for example `project_id` on `tasks` points at `projects.id`).
+- A dashed line is a plain `uuid` column with no foreign key (`audit_log.actor_id`, `idempotency_keys.user_id`). `teams.created_by` and `projects.created_by` also reference `users` (those two lines are not drawn).
+- Deleting a team removes its members and projects, deleting a project removes its tasks, and deleting a task removes its comments (`ON DELETE CASCADE`); deleting a user sets `tasks.assignee_id` to null.
+
 ## 6. API design
-The 27 operations, paths, DTOs, status codes and error format are those of the platform ([section 6](../platform/TDD.md), `openapi.yaml`). Implementation details that the contract leaves open:
+The 27 operations, paths, DTOs, status codes and error format are those of the platform ([section 6](../platform/TDD.md), `openapi.yaml`). Implementation details that the contract leaves open. First, what every router function does for one request:
+
+**Diagram 7: the path of one request.** Open [diagrams/07-request-path.drawio](diagrams/07-request-path.drawio).
+
+How to read it:
+- The request enters a function in `routers/*`; the four numbered arrows are its steps in order: (1) `authenticate()` turns the bearer token into a `Principal`, (2) `Database.transaction(actor)` opens a transaction and sets `app.current_user_id`, (3) `access.py` decides whether the caller may see or change the team, (4) `repositories/*` run SQL with bound parameters against Postgres.
+- Postgres answers with rows or with a SQLSTATE; `db_errors.py` turns a SQLSTATE into problem details (table below). A failed step raises `ProblemError` and the transaction is rolled back.
 
 | Topic | Decision in this backend |
 |-------|--------------------------|
-| Route order of checks | token (401) then rate limit (429) then scope (403) then body validation (400, 422) then handler: header presence (428), team access (404 or 403), version (412), rules (409) |
+| Route order of checks | token (401) then rate limit (429) then scope (403) then body validation (400, 422) then handler: header presence (428), team access (404 or 403), version (412), rules (409). A request without a valid token is counted per client address (limit 30) before its 401 |
 | 400 versus 422 | malformed JSON, bad query/path/header value, bad cursor: 400. A bad body field or an assignee outside the team: 422 with `errors[]` |
 | `Location` | `PUBLIC_BASE_URL` + `/v1/<resource>/<id>`, never the `Host` header |
 | `PATCH` | JSON Merge Patch: only sent fields change; `null` allowed for `assigneeId` and `dueDate`; empty body is 422 |
@@ -219,6 +154,7 @@ SQLSTATE to problem mapping (`app/db_errors.py`):
 | `23503`, `23514` | foreign key, check constraint | 422 | `validation-error` | fixed text |
 | `22P02` | bad text representation | 400 | `bad-request` | fixed text |
 | class `08`, `53`, `57` or none | database unreachable or overloaded | 503 | `service-unavailable` | fixed text, `Retry-After: 5` |
+| `PoolTimeoutError` (no pooled connection within 5 s) | all 20 connections busy | 503 | `service-unavailable` | fixed text, `Retry-After: 2` |
 | anything else | unexpected | 500 | `internal-error` | fixed text; details only in the log |
 
 ## 7. Identity and security design
@@ -247,6 +183,13 @@ sequenceDiagram
     D-->>H: rows or SQLSTATE
     H-->>C: 2xx with ETag, or problem+json
 ```
+
+**Diagram 8: checks on a bearer token.** Open [diagrams/08-token-checks.drawio](diagrams/08-token-checks.drawio).
+
+How to read it:
+- Read left to right along the top row: the bearer token arrives, the header `alg` must be `RS256`, the key for the token's `kid` is taken from the cached JWKS, then signature, `iss`, `aud`, `exp`, `nbf` and the required claims are checked, the `Principal` is built, and the route's scopes must be present.
+- Yellow diamonds are decisions; a green box means "continue"; a red box ends the request: 401 `invalid_token` (wrong algorithm or any failed check), 503 with `Retry-After` (no cached key and Keycloak unreachable), 403 (a scope of the route is missing).
+- The rate limit (429) is counted after the token is accepted and before the scope check; the role and team checks come after the last box.
 
 Token validation rules (all in `app/tokens.py`):
 
@@ -289,13 +232,14 @@ Threat model summary. **Assets:** tokens, task data, audit trail. **Entry points
 ## 8. Project structure
 ```text
 capstones/backend-python/
-  README.md  TDD.md
+  README.md  TDD.md  GLOSSARY.md
+  diagrams/NN-name.drawio                                  eight draw.io diagrams
   tutorials/phase-N-slug/NN-slug.md                        five chapters
   source/phase-N-slug/PACK-README.md
   source/phase-N-slug/NN-slug/{code, exercise/{starter,solution}, verify.json}
     code/
       pyproject.toml  requirements.txt  .env.example  .gitignore
-      Dockerfile  .dockerignore  docker-compose.override.yml      (phase 4)
+      Dockerfile  .dockerignore  docker-compose.override.yml      (from phase 4)
       docker-compose.yml  db/  keycloak/  scripts/conformance.py  (copied from the platform, unchanged)
       app/
         main.py  config.py  logging_config.py  middleware.py  errors.py  db_errors.py
@@ -303,38 +247,61 @@ capstones/backend-python/
         auth.py  tokens.py  access.py  db.py  dependencies.py
         repositories/{sql,users,teams,members,projects,tasks,comments,audit}.py
         routers/{health,me,users,teams,members,projects,tasks,comments,audit}.py
-      scripts/{get_token,forge_token,token_rules}.py  requests/*.json
+      scripts/{call,forge_token,token_rules,measure}.py  requests/*.json
 ```
-Layering rules: routers may import everything below them; `repositories` import only `sql.py` helpers and SQLAlchemy; `schemas.py` and `errors.py` import nothing from the application. Names: Python `snake_case`, JSON `camelCase`, one router module per resource, one repository module per table family. Settings (environment variables, defaults in `app/config.py`):
+Layering rules: routers may import everything below them; `repositories/*` import only `repositories/sql.py` (which imports `errors.py`) and SQLAlchemy; `schemas.py` imports nothing from the application; `errors.py` imports only `logging_config.py`. Names: Python `snake_case`, JSON `camelCase`, one router module per resource, one repository module per table family. Settings (environment variables, defaults in `app/config.py`; `.env.example` shows the values):
 
 | Variable | Default / example | Phase |
 |----------|-------------------|-------|
-| `DATABASE_URL` | `postgresql+psycopg://tasks_app:tasks_app_local_only@127.0.0.1:5432/tasksteams` (host `db` in Compose) | 2 |
-| `TOKEN_ISSUER`, `TOKEN_AUDIENCE`, `JWKS_URL`, `TOKEN_LEEWAY_SECONDS` | `http://localhost:8180/realms/tasksteams`, `tasks-api`, Keycloak `.../protocol/openid-connect/certs`, `30` | 3 |
-| `PUBLIC_BASE_URL`, `LOG_LEVEL`, `ENABLE_DOCS` | `http://localhost:8000`, `INFO`, `true` (`false` in Compose) | 1 |
+| `SERVICE_VERSION`, `PUBLIC_BASE_URL`, `LOG_LEVEL`, `ENABLE_DOCS` | `1.0.0`, `http://localhost:8000`, `INFO`, `true` (`false` in Compose) | 1 |
+| `DATABASE_URL` (required), `DB_POOL_SIZE`, `DB_MAX_OVERFLOW` | `postgresql+psycopg://tasks_app:tasks_app_local_only@127.0.0.1:5432/tasksteams` (host `db` in Compose), `10`, `10` | 2 |
+| `TOKEN_ISSUER` (required), `TOKEN_AUDIENCE`, `JWKS_URL` (required), `TOKEN_LEEWAY_SECONDS` | `http://localhost:8180/realms/tasksteams`, `tasks-api`, `http://127.0.0.1:8180/realms/tasksteams/protocol/openid-connect/certs` (host `keycloak:8080` in Compose), `30` | 3 |
 | `RATE_LIMIT_USER`, `RATE_LIMIT_ANONYMOUS`, `RATE_LIMIT_WINDOW_SECONDS` | `100`, `30`, `60` | 5 |
 | `MAX_BODY_BYTES`, `CORS_ORIGINS`, `ENABLE_HSTS` | `1048576`, `http://localhost:4200,http://localhost:5173`, `false` | 5 |
 
+Compose reads `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_PORT`, `KEYCLOAK_ADMIN`, `KEYCLOAK_ADMIN_PASSWORD`, `KEYCLOAK_PORT`, `TASKS_NETWORK` (platform) and `TASKS_APP_PASSWORD` (the override file) from the same `.env`; the README lists every variable with its meaning.
+
 ## 9. Delivery plan (phases)
-| Phase | Title | Chapter | Requirement ids | Exit check (smoke) | Source pack |
+Everything is in one zip, `packs/backend-python.zip`; unzip it once and open the phase folder (README, "Get the code").
+
+| Phase | Title | Chapter | Requirement ids | Exit check (smoke) | Pack folder (in the zip) |
 |-------|-------|---------|-----------------|--------------------|-------------|
-| 1 | Skeleton | 01 Project layout, problem details, DTOs | R-01, R-02, R-03 | `/health` answers; invalid team body gives a 422 problem | `backend-python-phase-1-skeleton.zip` |
-| 2 | Data | 02 Repositories, stored functions, ETag, cursors, idempotency | R-04 to R-14 | conformance: 17 passed, 1 failed (`me` lacks RateLimit headers) | `backend-python-phase-2-data.zip` |
-| 3 | Identity | 03 Keycloak token validation, scopes and roles | R-15, R-16 | token rules script; forged token gives 401; conformance 17 and 1 | `backend-python-phase-3-identity.zip` |
-| 4 | Run and ship | 04 Dockerfile, Compose override, health check | R-17, R-18 | `docker compose up --build --wait`, conformance 17 and 1 | `backend-python-phase-4-run-and-ship.zip` |
-| 5 | Hardening | 05 Limits, headers, logging, OWASP walk-through, backup | R-19 to R-23 | conformance `18 passed, 0 failed` | `backend-python-phase-5-hardening.zip` |
+| 1 | Skeleton | 01 Project layout, problem details, DTOs | R-01, R-02, R-03 | `/health` answers; invalid team body gives a 422 problem | `backend-python/phase-1-skeleton/` |
+| 2 | Data | 02 Repositories, stored functions, ETag, cursors, idempotency | R-04 to R-14 | conformance: 17 passed, 1 failed (`me` lacks RateLimit headers) | `backend-python/phase-2-data/` |
+| 3 | Identity | 03 Keycloak token validation, scopes and roles | R-15, R-16 | token rules script; forged token gives 401; conformance 17 and 1 | `backend-python/phase-3-identity/` |
+| 4 | Run and ship | 04 Dockerfile, Compose override, health check | R-17, R-18 | `docker compose up --build --wait`, conformance 17 and 1 | `backend-python/phase-4-run-and-ship/` |
+| 5 | Hardening | 05 Limits, headers, logging, OWASP walk-through, backup | R-19 to R-23 | conformance `18 passed, 0 failed` | `backend-python/phase-5-hardening/` |
 
 Chapter 01 needs no Docker. Chapters 02 and 03 run Postgres and Keycloak in Compose and the API on the host; chapters 04 and 05 run all three in Compose.
 
 ## 10. Verification plan
-Smoke only, Docker temporary, `"exclusive": "tasksteams"` (ports 8000, 8180, 5432 are shared with the other backends). Per chapter, `python scripts/verify_labs.py capstones/backend-python`:
-1. **01**: install the four packages into a throwaway folder, start Uvicorn, `GET /health`, `POST` an invalid team (422), run the exercise solution. No Docker.
-2. **02, 03**: `docker compose -p {project} up -d --wait` (Postgres, Keycloak), start the API on the host, run `scripts/conformance.py` once and compare the pass and fail lines (chapter 03 also runs `token_rules.py` and a forged-token request).
-3. **04, 05**: `docker compose -p {project} up -d --build --wait` (adds the API container), run the conformance script (chapter 05 also checks headers, 429, a backup and restore).
-4. Every chapter: `cleanup` runs `docker compose -p {project} down -v --remove-orphans --rmi local` and removes the image it built. No unit-test suite is run.
-Conformance with the contract: chapter 05 prints `18 passed, 0 failed`; chapters 02 to 04 print `17 passed, 1 failed` and the one failure is named in the text.
+Every check below is a command the chapter shows with its expected output. The stack is temporary: each chapter ends with `docker compose down -v --remove-orphans --rmi local`. Ports 8000, 8180 and 5432 are shared with the other backends, so run one backend at a time.
+
+| Chapter | Check | Expected |
+|---------|-------|----------|
+| 01 | `python -m uvicorn app.main:app --port 8000`, then `curl` `GET /health`, a valid and an invalid `POST /v1/teams`, a malformed body | 200, 201 with `Location` and `ETag`, 422 with `errors[].pointer`, 400; the exercise `problem.py` prints two problem objects. No Docker |
+| 02 | `docker compose up -d --wait` (Postgres, Keycloak), the API on the host, the calls of "Run it", `python scripts/conformance.py` | each call answers as shown; `17 passed, 1 failed` (the failure is `me`, RateLimit headers) |
+| 03 | the forged token against the chapter 02 code (200) and the chapter 03 code (401), `python scripts/token_rules.py`, `python scripts/conformance.py` | `all rules hold`; `17 passed, 1 failed` |
+| 04 | `docker compose up -d --build --wait`, `docker compose ps`, `docker compose exec -T api id`, `python scripts/conformance.py` | three `healthy` services, `uid=10001(app)`, `17 passed, 1 failed` |
+| 05 | `docker compose up -d --build --wait`, `python scripts/conformance.py`, the header, CORS, 429, 413, container-lock, log and backup checks of "Run it" | `18 passed, 0 failed`; the three counts printed for the restored database equal those of the source database |
+
+No unit-test suite ships with this capstone: the contract is verified from outside by the platform conformance script.
 
 ## 11. Deployment and operations
+**Diagram 5: deployment.** Open [diagrams/05-deployment.drawio](diagrams/05-deployment.drawio).
+
+How to read it:
+- The big grey box is your computer running Docker; the three dashed boxes on its left are the ports published on `127.0.0.1` (5432, 8000, 8180). Each arrow labelled "published" points at the container that answers on that port.
+- The inner grey box is the Docker network `tasksteams-net` with the containers `db` (green), `api` (blue) and `keycloak` (yellow). `api` reaches `db` as `db:5432` and Keycloak as `keycloak:8080` by service name.
+- On the right: the volume `pg_data` that keeps the Postgres data, and the files mounted read-only into the containers: `db/schema.sql` and `db/seed.sql` (run once, on an empty volume) and `keycloak/realm-tasksteams.json` (imported when Keycloak starts).
+- The `api` box lists its restrictions (user 10001, read-only root file system, `tmpfs` `/tmp`, `mem_limit` 256m, `pids_limit` 200, `cpus` 1.0).
+
+**Diagram 6: the image build.** Open [diagrams/06-image-build.drawio](diagrams/06-image-build.drawio).
+
+How to read it:
+- Top band (red): stage 1, `builder`, creates `/opt/venv` and installs the pinned packages with `pip install --only-binary=:all:`. It is thrown away.
+- Bottom band (green): stage 2, `runtime`, starts again from the same base image, adds the user `app` (uid 10001), copies only `/opt/venv` from stage 1 (the dashed arrow), then copies `app/`, and starts Uvicorn with a `HEALTHCHECK`. This is the image that ships.
+
 | Item | Value |
 |------|-------|
 | Compose files | `docker-compose.yml` (platform, unchanged) plus `docker-compose.override.yml` (service `api`), merged automatically |
@@ -342,11 +309,11 @@ Conformance with the contract: chapter 05 prints `18 passed, 0 failed`; chapters
 | Network | `tasksteams-net`, service names `db` and `keycloak` |
 | Health | image `HEALTHCHECK` calls `GET /health` every 10 seconds; Compose `--wait` waits for it |
 | Logs | JSON lines on stdout: `docker compose logs -f api`; fields `time`, `level`, `logger`, `message`, `traceId`, plus `method`, `path`, `status`, `durationMs`, `userId` |
-| Backup | `docker compose exec -T db pg_dump -U tasks_admin --no-owner tasksteams > backup.sql`; restore into an empty database with `psql -f -` (chapter 05) |
+| Backup | `docker compose exec -T db pg_dump -U tasks_admin --no-owner -f /tmp/backup.sql tasksteams`, then `docker compose cp db:/tmp/backup.sql backup.sql`; restore into a new empty database with `createdb` and `psql -f` (chapter 05; a shell redirect `>` is avoided because Windows PowerShell 5.1 writes UTF-16) |
 | Scaling | stateless except the rate limiter; with more replicas use a shared limiter |
 | Upgrades | rebuild the image (`up -d --build`); schema changes are numbered SQL migrations applied before the new image starts |
 
-## 12. Risks, open questions, decisions
+## 12. Risks and open questions
 | Risk or question | Impact | Mitigation / decision |
 |------------------|--------|-----------------------|
 | Newest library majors (FastAPI 0.165, Starlette 1.x, SQLAlchemy 2.1) change quickly | Learners on other versions see different messages | Everything is pinned in `requirements.txt`; the chapter says which versions were run |
@@ -355,7 +322,14 @@ Conformance with the contract: chapter 05 prints `18 passed, 0 failed`; chapters
 | JWKS refetch cooldown of 30 s | A freshly rotated key is unknown for up to 30 s | Acceptable for the 5 minute token life; shown in chapter 03 |
 | `tasks_app` password is in the schema file | Fine for local practice only | Chapter 04 says to create the role from a secret store in real systems |
 | Windows and Linux differ in the venv path and quoting | Copy-paste mistakes | Every command is shown in both forms; JSON bodies are sent from files |
-| Platform defects (reported, not edited) | The conformance script's `PASSWORDS` has no `carol`, and `openapi.yaml` declares no `413` (although the platform TDD sets a 1 MB body limit) and no `503` for `/v1` routes when the database is down | Worked around: our probes add carol's password; the API answers 413 and 503 as problem details anyway. The platform owner should add both responses to the contract |
+
+### 12.1 Contract notes reported to the platform (open, not requirements of this backend)
+The platform owner has not applied these yet; this backend works around them.
+
+| Note | Workaround here |
+|------|-----------------|
+| The conformance script's `PASSWORDS` has no `carol` | `scripts/call.py` carries carol's password |
+| `openapi.yaml` declares no `413` (the platform TDD sets a 1 MB body limit) and no `503` for `/v1` routes when the database is down | The API answers 413 and 503 as problem details anyway |
 
 ## 13. References
 - FastAPI documentation (security scopes, dependencies, lifespan): https://fastapi.tiangolo.com/

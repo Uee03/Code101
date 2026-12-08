@@ -23,15 +23,10 @@ An order calculator with one reusable function for multiplying a price by a quan
 
 ## Before you start
 - Time: 30 minutes, including typing and the exercise.
-- Finish lesson 05; use Python 3.12 or newer and VS Code from lesson 01.
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
-  course repository https://github.com/Uee03/Code101 under `source/python/101-zero-to-hero/phase-2-building-blocks/06-functions/` (on that page choose **Code, Download ZIP**, or run
-  `git clone https://github.com/Uee03/Code101.git`).
-- In this lesson Windows commands use PowerShell 5.1-compatible syntax. macOS/Linux commands use `python3`.
-
-If using a ZIP, extract it first: Windows, right-click the ZIP, **Extract All**, then **Extract**; macOS, double-click it;
-Linux, open it in your archive manager and choose **Extract**. In the repository ZIP, open `Code101-main`, then the
-`source` path listed above. You can also type every file below without downloading anything.
+- Prerequisite: lesson 05 done.
+- Tools (installed in [lesson 01](../phase-1-foundations/01-hello-python.md#what-to-install)): Python 3.12 or newer and VS Code. Check: `python --version` (macOS and Linux: `python3 --version`) prints `Python 3.12.0` or higher.
+- Work in: `~/code101/lesson06` (Step 1 creates it). Windows commands use PowerShell (5.1 or 7); macOS and Linux commands use `python3`.
+- Source pack (optional): finished code, exercise starter and solution are in https://github.com/Uee03/Code101 under `source/python/101-zero-to-hero/phase-2-building-blocks/06-functions/`; download and unzip steps are in [lesson 01](../phase-1-foundations/01-hello-python.md#before-you-start). You can also type every file below without downloading anything.
 
 ## Steps
 
@@ -125,7 +120,7 @@ to this function call, not to the code below it. Each call gets its own local na
 names because the caller keeps it in a different variable. Pass inputs in and return results instead of reaching into a
 function's locals. These floats are practice calculations; lesson 12 stores money as whole cents.
 
-New terms (also in the [course glossary](https://github.com/Uee03/Code101/blob/main/tutorials/python/GLOSSARY.md)): **parameter**, **argument**, **call**, **caller**, **body**, **positional argument**, **return value**, **scope**, **local variable**.
+New terms (also in the [course glossary](../../GLOSSARY.md)): **parameter**, **argument**, **call**, **caller**, **body**, **positional argument**, **return value**, **scope**, **local variable**.
 
 ## Try it
 **Sale price.** Write `discounted_price(price, percent)` so it returns the price after a percentage discount.

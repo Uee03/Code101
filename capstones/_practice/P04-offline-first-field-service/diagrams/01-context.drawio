@@ -1,0 +1,52 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="p04-context" name="01 System context">
+    <mxGraphModel dx="1000" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1100" pageHeight="620" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="marta" value="Marta&lt;br&gt;(technician)" style="rounded=1;dashed=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="jonas" value="Jonas&lt;br&gt;(dispatcher)" style="rounded=1;dashed=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="160" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="ellen" value="Ellen&lt;br&gt;(auditor)" style="rounded=1;dashed=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="280" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="priya" value="Priya&lt;br&gt;(admin)" style="rounded=1;dashed=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="400" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="system" value="Field Service System&lt;br&gt;(Field Service App + FieldService.Api)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="420" y="200" width="220" height="120" as="geometry"/>
+        </mxCell>
+        <mxCell id="keycloak" value="Keycloak&lt;br&gt;(identity provider)" style="rounded=1;dashed=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="860" y="120" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="android" value="Android system services&lt;br&gt;(camera, WorkManager, Keystore)" style="rounded=1;dashed=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="840" y="340" width="180" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="legend" value="Legend: dashed = person or outside system; blue = built by you" style="text;whiteSpace=wrap;html=1;align=left;" vertex="1" parent="1">
+          <mxGeometry x="420" y="500" width="360" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="e1" value="uses app" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="marta" target="system" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" value="dispatch scripts" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="jonas" target="system" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" value="reads jobs" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="ellen" target="system" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e4" value="revokes devices" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="priya" target="system" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e5" value="OIDC sign-in" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="system" target="keycloak" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e6" value="OS services" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="system" target="android" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

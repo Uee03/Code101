@@ -1,0 +1,88 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="refactored-checkout" name="Refactored checkout">
+    <mxGraphModel dx="1000" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1520" pageHeight="620" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="checkout" value="&lt;b&gt;Checkout&lt;/b&gt;&lt;br&gt;&lt;i&gt;Facade&lt;/i&gt;&lt;br&gt;+ place(order) list" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="697" y="40" width="200" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="rule" value="&lt;b&gt;Rule&lt;/b&gt;&lt;br&gt;&lt;i&gt;abstract class, Chain of Responsibility&lt;/i&gt;&lt;br&gt;+ set_next(rule) Rule&lt;br&gt;+ check(order) str" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="170" y="190" width="230" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell id="discount" value="&lt;b&gt;Discount&lt;/b&gt;&lt;br&gt;&lt;i&gt;interface, Strategy&lt;/i&gt;&lt;br&gt;+ amount(subtotal) int" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="635" y="190" width="210" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell id="shipping" value="&lt;b&gt;Shipping&lt;/b&gt;&lt;br&gt;&lt;i&gt;interface, Strategy&lt;/i&gt;&lt;br&gt;+ cost() int" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="925" y="190" width="200" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell id="listener" value="&lt;b&gt;Listener&lt;/b&gt;&lt;br&gt;&lt;i&gt;interface, Observer&lt;/i&gt;&lt;br&gt;+ order_placed(email, total) str" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="1">
+          <mxGeometry x="1195" y="190" width="230" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell id="notempty" value="&lt;b&gt;NotEmpty&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="40" y="380" width="150" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="posqty" value="&lt;b&gt;PositiveQuantities&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="210" y="380" width="150" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="knownship" value="&lt;b&gt;KnownShipping&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="380" y="380" width="150" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="percent" value="&lt;b&gt;PercentOff&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="580" y="380" width="150" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="flatoff" value="&lt;b&gt;FlatOff&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="750" y="380" width="150" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="flatship" value="&lt;b&gt;FlatShipping&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="950" y="380" width="150" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="email" value="&lt;b&gt;EmailNotice&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="1">
+          <mxGeometry x="1150" y="380" width="150" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="audit" value="&lt;b&gt;AuditLog&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="1">
+          <mxGeometry x="1320" y="380" width="150" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="u1" value="validates with" style="endArrow=open;endSize=12;html=1;" edge="1" source="checkout" target="rule" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="u2" value="picks by coupon" style="endArrow=open;endSize=12;html=1;" edge="1" source="checkout" target="discount" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="u3" value="picks by name" style="endArrow=open;endSize=12;html=1;" edge="1" source="checkout" target="shipping" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="u4" value="notifies" style="endArrow=open;endSize=12;html=1;" edge="1" source="checkout" target="listener" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="h1" value="extends" style="endArrow=block;endSize=16;endFill=0;html=1;" edge="1" source="notempty" target="rule" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="h2" value="extends" style="endArrow=block;endSize=16;endFill=0;html=1;" edge="1" source="posqty" target="rule" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="h3" value="extends" style="endArrow=block;endSize=16;endFill=0;html=1;" edge="1" source="knownship" target="rule" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="h4" value="implements" style="endArrow=block;endSize=16;endFill=0;dashed=1;html=1;" edge="1" source="percent" target="discount" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="h5" value="implements" style="endArrow=block;endSize=16;endFill=0;dashed=1;html=1;" edge="1" source="flatoff" target="discount" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="h6" value="implements" style="endArrow=block;endSize=16;endFill=0;dashed=1;html=1;" edge="1" source="flatship" target="shipping" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="h7" value="implements" style="endArrow=block;endSize=16;endFill=0;dashed=1;html=1;" edge="1" source="email" target="listener" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="h8" value="implements" style="endArrow=block;endSize=16;endFill=0;dashed=1;html=1;" edge="1" source="audit" target="listener" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="legend" value="&lt;b&gt;Legend&lt;/b&gt;&lt;br&gt;Blue: the Facade. Yellow: the validation chain. Green: the two Strategy families. Purple: the Observer listeners.&lt;br&gt;Solid line with open arrow: uses. Solid line with hollow triangle: extends (subclass). Dashed line with hollow triangle: implements (interface)." style="text;html=1;align=left;verticalAlign=top;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="40" y="490" width="900" height="70" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

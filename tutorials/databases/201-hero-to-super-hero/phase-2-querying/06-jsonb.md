@@ -8,14 +8,13 @@ title: "JSONB without abandoning a schema"
 time: 45 min
 prerequisites: [201.2.05]
 versions: { postgres_image: "17-alpine", postgresql: "17", compose: "5.7.0", docker: "29.9.3" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Docker 29.9.3 (run by the maintainer)
 source: source/databases/201-hero-to-super-hero/phase-2-querying/06-jsonb/
 assets: []
 ---
 
 # 06. JSONB without abandoning a schema
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 - Choose relational columns versus optional JSONB attributes.
@@ -36,16 +35,26 @@ Three products with optional metadata, a missing-versus-JSON-null check, typed p
 
 ## Before you start
 - Finished [Databases 101](../../101-zero-to-hero/phase-3-designing/12-library-project.md): Docker PostgreSQL, psql/IDE connections, joins, transactions and basic indexes. No host PostgreSQL or psql install is needed.
-- Docker in Linux-container mode with Compose, a text editor, and the same `postgres:17-alpine` image as 101. Docker/Compose versions above are the inherited authoring baseline, not a new runtime check. The tag pins major version/flavour, not a patch digest.
+- Tools: nothing new to install. Docker, Compose and the PostgreSQL image `postgres:17-alpine` are the same as in Databases 101 ([lesson 01, "What to install"](../../101-zero-to-hero/phase-1-first-queries/01-what-a-database-is.md#what-to-install)); a text editor is the only other tool. JSONB and GIN indexes are built into PostgreSQL 17, so no extension is needed. The lessons use Docker 29.9.3 and Compose 5.7.0 (newer releases work). On Linux put `sudo` before every `docker` command in this lesson.
 - Time: 45 minutes including reading, typing and exercise. Allow extra time if retyping files.
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the course repository https://github.com/Uee03/Code101 under `source/databases/201-hero-to-super-hero/phase-2-querying/06-jsonb/` (on that page choose **Code, Download ZIP**, or run `git clone https://github.com/Uee03/Code101.git`). Generated phase pack: `databases-201-phase-2-querying.zip`.
+- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the course repository https://github.com/Uee03/Code101 under `source/databases/201-hero-to-super-hero/phase-2-querying/06-jsonb/` (on that page choose **Code, Download ZIP**, or run `git clone https://github.com/Uee03/Code101.git`). The same folder is in `packs/databases.zip` at `databases/201-hero-to-super-hero/phase-2-querying/`.
 - **One database lab at a time:** stop the previous 101/201 or capstone lab before using 127.0.0.1:5432. Do not stop unrelated services. These lessons are independent; do not carry a schema forward.
 - All reset scripts/passwords are disposable local examples. Never aim them at work data. `learner` is the official image's initial administrative user, not an application login design.
-- SQL, Docker, negative cases and IDE steps have not been run for this lesson. Result rows are derived by hand; variable tool output is described, not invented.
+
+**Check your tools before Step 1.** Open a terminal in any folder (Docker Desktop must be running on Windows and macOS) and run:
+
+**Terminal (PowerShell or shell; folder: any)**
+```powershell
+docker --version
+docker compose version
+docker info --format "{{.ServerVersion}} | {{.OSType}}"
+```
+
+Expected output: `Docker version 29.9.3, build ...`, `Docker Compose version v5.7.0` and `29.9.3 | linux` (your numbers may be higher; the last word must be `linux`). If the third command cannot connect to the Docker daemon, start Docker Desktop and wait for **Engine running**; if a command is not found, install Docker with the 101 lesson linked above.
 
 ## Steps
 ### Step 1. Prepare the lesson workspace
-1. In your home folder create `code101` with your file manager. Obtain the source folder from the repository link above, or extract the phase ZIP: Windows **right-click > Extract All**; macOS double-click; Linux use your archive manager's **Extract Here**. Move `databases-201-phase-2-querying` into `code101`. Keep `06-jsonb/code` and its sibling `exercise` together.
+1. In your home folder create `code101` with your file manager. Obtain the source folder from the repository link above, or extract `packs/databases.zip`: Windows **right-click > Extract All**; macOS double-click; Linux use your archive manager's **Extract Here**. Move the phase folder `databases/201-hero-to-super-hero/phase-2-querying` into `code101` and rename it `databases-201-phase-2-querying`. Keep `06-jsonb/code` and its sibling `exercise` together.
 2. Without a pack, create the same `databases-201-phase-2-querying/06-jsonb/code` structure and sibling `exercise/starter` and `exercise/solution` folders using **New Folder**. You will create every file shown below. Leave the finished solution unopened until you try the exercise.
 3. Open a terminal (Windows: type `powershell` in File Explorer's address bar in the code folder; macOS/Linux: open Terminal). Do not type a prompt's `>` or `$`. The text before the prompt shows your current directory. Recover to this exact folder if needed:
 
@@ -59,7 +68,7 @@ Set-Location "$HOME\code101\databases-201-phase-2-querying\06-jsonb\code"
 cd "$HOME/code101/databases-201-phase-2-querying/06-jsonb/code"
 ```
 
-Expected result, not yet run: the prompt is in this lesson code folder; Set-Location/cd normally print no text. Using the repository directly is also fine: open its matching source code folder and use the same subsequent relative commands.
+Expected result (typical): the prompt is in this lesson code folder; Set-Location/cd normally print no text. Using the repository directly is also fine: open its matching source code folder and use the same subsequent relative commands.
 
 4. Open that folder in your editor. For each file caption choose **File > New File > Save As** at the shown path relative to the lesson root (`code/` is where your terminal is). If supplied, open and compare instead of creating duplicates. Create displayed subfolders first. Save as UTF-8 without BOM; use LF for shell files. On Windows enable **View > Show > File name extensions** so `.sql.txt` cannot hide. Save with Ctrl+S (Cmd+S on macOS); an editor-tab dot often means unsaved changes.
 
@@ -131,7 +140,7 @@ Copy-Item .env.example .env
 cp .env.example .env
 ```
 
-Expected output, not yet run: a successful copy prints no text. The complete generated local file is:
+Expected output (typical): a successful copy prints no text. The complete generated local file is:
 
 **File: `code/.env`** (local copy, not shipped)
 ```dotenv
@@ -207,14 +216,14 @@ From this code folder use project `code101-db201-06` consistently. `-p` isolates
 docker compose -p code101-db201-06 up -d --wait
 ```
 
-Expected output, not yet run: Compose creates the network, volume and db container, then reports healthy readiness. Progress order, IDs and timings vary; no startup transcript is claimed.
+Expected output: Compose creates the network, volume and `db` container, then reports the container healthy. The line order and IDs vary. If port 5432 is already taken, see Common mistakes.
 
 **Terminal (all OS; folder: this lesson `code/`)**
 ```powershell
 docker compose -p code101-db201-06 ps --format "{{.Service}} {{.State}} {{.Health}}"
 ```
 
-**Expected output, not yet run:**
+**Expected output (typical):**
 
 ```text
 db running healthy
@@ -225,28 +234,31 @@ db running healthy
 docker compose -p code101-db201-06 logs --no-log-prefix --tail 10 db
 ```
 
-Expected output, not yet run: timestamped PostgreSQL log lines indicating readiness to accept connections. Exact timestamps/process IDs are unpredictable. Read real logs if startup fails.
+Expected output: timestamped PostgreSQL log lines, the last ones saying the database system is ready to accept connections. Timestamps and process IDs differ on your machine. If startup failed, the log names the reason.
 
-### Step 6. Connect using the existing 101 IDE pattern (optional)
-The psql command below is sufficient. Repeat [101 lesson 02's IDE steps](../../101-zero-to-hero/phase-1-first-queries/02-connect-with-a-tool.md) with these fields; the differences are this lesson workspace and display name. No server install or Azure sign-in is needed for local access.
+Confirm the server version:
+
+**Terminal (all OS; folder: this lesson `code/`)**
+```powershell
+docker compose -p code101-db201-06 exec -T db postgres --version
+```
+
+Expected output: `postgres (PostgreSQL) 17.x` (any 17 patch release).
+
+### Step 6. Connect from an IDE (optional)
+The psql commands in this lesson are enough; skip this step if you do not use an IDE. To connect an IDE, follow [Databases 101 lesson 02, Step 6](../../101-zero-to-hero/phase-1-first-queries/02-connect-with-a-tool.md) (JetBrains and VS Code extension `ms-ossdata.vscode-pgsql`) with these field values:
 
 | Field | Value |
 |---|---|
-| Host / Server | `127.0.0.1` (IPv4 localhost) |
+| Host / Server | `127.0.0.1` |
 | Port | `5432` |
 | Database | `code101` |
 | User | `learner` |
-| Password | `learn_local_only` (local only) |
-| Authentication | Password / User & Password |
-| SSL mode | Disable, only for this loopback lab |
-| SSH tunnel | off |
+| Password | `learn_local_only` |
+| SSL mode | Disable (only for this loopback lab) |
 | Display name | `Code101 DB201 06` |
 
-- JetBrains: **Database / Database Explorer > + > Data Source > PostgreSQL**; enter General fields, **Download missing driver files** if offered, then **SSH/SSL** off for this local lab, **Test Connection > OK > New Query Console**. Run selected SQL with Ctrl+Enter (Cmd+Enter on macOS).
-- VS Code: Microsoft's **PostgreSQL** extension (`ms-ossdata.vscode-pgsql`), **PostgreSQL > Connections > + / Add New Connection > Parameters**; enter fields, **Advanced** port/SSL, then **Test Connection > Save & Connect > New Query**. Run selected SQL with Ctrl+Shift+E (Cmd+Shift+E on macOS). UI labels may vary; 101 links the vendor directions.
-- Visual Studio is not VS Code. Built-in SQL Server Object Explorer is not a PostgreSQL tool; Npgsql alone does not install a Server Explorer provider. Use the existing provider if available, or the terminal/IDE routes above.
-
-Run only selected queries after setup; do not casually reapply destructive setup. A socket connection inside db does not prove a host-network password works. Require TLS for remote production connections; disabling SSL is only for local practice.
+Run only selected server SQL in an IDE, never the backslash lines; run whole `.sql` files with psql. Require TLS for any remote production connection.
 
 ## Run it
 **Predict first:** For N2, does gift_note exist? Is attributes -> gift_note SQL NULL? Contrast N1, which has no gift_note key.
@@ -259,7 +271,7 @@ From this code folder run the entry file. `exec -T` runs the container client wi
 docker compose -p code101-db201-06 exec -T db psql -X -q -v ON_ERROR_STOP=1 -U learner -d code101 -f /scripts/lesson.sql
 ```
 
-**Expected output, not yet run:**
+**Expected output (typical):**
 
 ```text
 sku|color|note_missing|has_note_key
@@ -275,7 +287,7 @@ N2|40
 
 N2 has an explicit JSON null: its key exists and -> does not return SQL NULL. N1/P1 lack the key. Only N1 contains the gift tag. Only N1/N2 have pages, cast from text to integers 80/40.
 
-These are hand-derived unaligned result tables, not captured output. Missing-schema/dependency notices may appear on stderr; they are not data rows. An unexpected error means stop and inspect the first failing file/statement before continuing.
+On the first run psql may also print `NOTICE:  schema "app" does not exist, skipping` on stderr: it is a notice, not a data row. If an error appears instead, fix the first failing statement before continuing (see Common mistakes).
 
 ## How it works
 The seed gives all documents an object shape. The first result deliberately uses -> for the note check and ->> for color. The second uses containment on the entire indexed document, matching the default GIN operator class. A **GIN index** is an inverted lookup structure that maps document components to rows. It is useful for containment/existence, not an automatic accelerator for every expression.
@@ -285,7 +297,7 @@ The B-tree expression index matches `attributes ->> 'color'` text equality; a wh
 **Why this, not that:** use JSONB for optional, coherent attributes, not foreign keys hidden inside documents. Promote frequently validated fields to columns. The pages cast is safe for this seed, not proof all external JSON has an integer there. Validate inputs before casting; a schema-on-read convention is not a data-quality guarantee.
 
 ## Try it
-Keep db running after Run it. The starter resets the disposable schema, except lesson 03 which expects the already-applied migrations and rolls back its trial column.
+Keep db running after Run it. The starter includes `setup.sql`, so it resets the disposable schema itself.
 
 1. **Guided:** Find the blue-ink pen with whole-document containment. The result should contain only P1.
 2. Copy the single starter file into your code folder. This is a file copy, not a folder copy; setup includes use the absolute container /scripts path. Without a pack create the file from the complete starter listing. Edit only your working copy and save it.
@@ -300,7 +312,7 @@ Copy-Item ..\exercise\starter\exercise.sql .\exercise.sql
 cp ../exercise/starter/exercise.sql ./exercise.sql
 ```
 
-Expected output, not yet run: no text after a successful copy.
+Expected output (typical): no text after a successful copy.
 
 **File: `exercise/starter/exercise.sql`** (copy to `code/exercise.sql`)
 ```sql
@@ -323,7 +335,7 @@ docker compose -p code101-db201-06 exec -T db psql -X -q -v ON_ERROR_STOP=1 -U l
 
 Target after completing the TODOs:
 
-**Expected output, not yet run:**
+**Expected output (typical):**
 
 ```text
 sku
@@ -332,8 +344,13 @@ P1
 
 The target is for the completed program, not the untouched starter, which deliberately may return no rows or an uncorrected value.
 
-4. **Change:** Find products whose color text equals blue and explain why the expression index, not necessarily GIN, matches that predicate.
-5. **Stretch (optional):** Choose which notebook attribute to promote to a typed column if it becomes a required reporting dimension; describe a compatible migration.
+4. **Change:** Find products whose color text equals blue. In your working `code/exercise.sql` replace the final `SELECT` with the query below, save, and run it with the step 3 command. Expected output is `sku` then `N1`. The expression index `ix_products_color` is built on exactly `attributes ->> 'color'`, so this predicate matches it; the whole-document GIN index `ix_products_attributes` supports `@>` and `?`, not this `->>` equality.
+
+```sql
+SELECT sku FROM app.products WHERE attributes ->> 'color' = 'blue' ORDER BY product_id;
+```
+
+5. **Stretch (optional):** Choose which notebook attribute to promote to a typed column if it becomes a required reporting dimension, and describe a compatible migration. The answer is in the solution section.
 
 <details><summary>Solution (open after trying)</summary>
 
@@ -360,6 +377,8 @@ Copy-Item ..\exercise\solution\exercise.sql .\exercise.sql
 cp ../exercise/solution/exercise.sql ./exercise.sql
 ```
 
+Stretch answer: promote `pages`. Expand: `ALTER TABLE app.products ADD COLUMN pages integer;`. Backfill: `UPDATE app.products SET pages = (attributes ->> 'pages')::integer WHERE attributes ? 'pages';`. Then make the application write the column, add `CHECK (pages > 0)`, and only after every reader uses the column remove the old key with `UPDATE app.products SET attributes = attributes - 'pages';` (contract).
+
 </details>
 
 ### Stop and clean up before the next lab
@@ -371,7 +390,7 @@ docker compose -p code101-db201-06 stop
 docker compose -p code101-db201-06 ps -a --format "{{.Service}} {{.State}}"
 ```
 
-Expected output, not yet run: variable stop progress, then:
+Expected output (typical): variable stop progress, then:
 
 ```text
 db exited
@@ -382,14 +401,14 @@ db exited
 docker compose -p code101-db201-06 down -v --remove-orphans
 ```
 
-Expected output, not yet run: Compose removes this project container/network and saved volume; exact progress text varies. **-v destroys saved database data**, including the restored target in lesson 11. It does not erase other projects or the host dump file. Never use it on valuable data.
+Expected output: Compose removes this project's container, network and volume; the progress text varies. **-v destroys the saved database data** of this disposable lab. It does not touch other projects. Never use it on valuable data.
 
 **Terminal (all OS; folder: this lesson `code/`)**
 ```powershell
 docker compose -p code101-db201-06 ps -a --format "{{.Service}} {{.State}}"
 ```
 
-Expected output, not yet run: no service rows; port 5432 is no longer held by this project.
+Expected output (typical): no service rows; port 5432 is no longer held by this project.
 
 ## Check yourself
 1. Should customer_id be hidden in JSONB?
@@ -400,13 +419,13 @@ Expected output, not yet run: no service rows; port 5432 is no longer held by th
    <details><summary>Answer</summary>No. Default jsonb_ops does; choose according to actual predicates.</details>
 
 ## Common mistakes
-No new error transcript has been captured. These are symptoms; wording marked typical message is illustrative, not observed output.
+Real messages are quoted; "(typical message)" means the wording varies by version.
 
 | Symptom | Cause | Fix |
 |---|---|---|
-| Compose cannot find its configuration (typical message) | Terminal is in the wrong folder | Recover to code using Step 1; keep code/exercise siblings. |
+| `no configuration file provided: not found` | Terminal is in the wrong folder | Run the Step 1 `Set-Location`/`cd` command; keep `code` and `exercise` as siblings. |
 | Old behavior persists | Unsaved file, hidden .sql.txt extension or wrong project | Save, check filename extensions and use the exact -p name in every command. |
-| Startup cannot claim 5432 (typical message) | Another lab owns the host port | Stop the previous lab from its own code folder; never kill unrelated processes. |
+| `Bind for 127.0.0.1:5432 failed: port is already allocated` (typical message) | Another lab owns the host port | Run `docker ps --filter publish=5432`, then stop that lab with `down -v --remove-orphans` from its own code folder. For a non-Docker owner see [101 lesson 01, Step 5](../../101-zero-to-hero/phase-1-first-queries/01-what-a-database-is.md). Never kill unrelated processes. |
 | A missing key and JSON null look identical | ->> converts both to SQL NULL | Use ? to test existence or -> to distinguish the JSON null value. |
 | An index exists but a color query still scans | Wrong expression/operator match, or tiny data | Match the predicate to the expression index and inspect a plan; do not force index use. |
 | An IDE rejects a backslash line (typical message) | psql meta-commands were sent as SQL | Use psql for whole scripts; select only server SQL in an IDE. |
@@ -415,17 +434,14 @@ No new error transcript has been captured. These are symptoms; wording marked ty
 Keep JSON documents reasonably predictable and choose indexes for the operators you actually query. Source: [PostgreSQL 17: JSON types and indexing](https://www.postgresql.org/docs/17/datatype-json.html).
 
 ## Going further
-Official PostgreSQL **17** references checked for this draft:
+Official PostgreSQL **17** references:
 - [PostgreSQL 17: JSON types and indexing](https://www.postgresql.org/docs/17/datatype-json.html)
 - [JSON operators](https://www.postgresql.org/docs/17/functions-json.html)
-
-This returns in [lesson 11](../phase-4-operations-and-security/11-roles-rls-backup-and-pooling.md): every schema/query/routine decision also needs a permission and recovery story.
 
 ## Summary
 - You worked through how to choose relational columns versus optional JSONB attributes.
 - You worked through how to use extraction, containment and existence with correct NULL semantics.
 - You worked through how to match a JSONB predicate to a GIN or expression index.
-- The code and derived output remain written but not run; the draft notice is intentional.
 
 ## Next lesson
 [07. Indexes in depth and reading EXPLAIN](../phase-2-querying/07-indexes-and-explain.md): Match B-tree, partial, covering and GIN indexes to predicates.

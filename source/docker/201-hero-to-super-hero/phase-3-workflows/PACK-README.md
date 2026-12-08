@@ -2,8 +2,6 @@
 
 Source pack for lessons 08 to 10 of **Docker 201 (Hero to Super Hero)**. You need Docker 101 and phases 1 and 2 first.
 
-> **Status: written but not yet run.** The code in this pack was prepared by reading it and the official documentation. It has not been executed yet. If something does not behave as described, trust your tool's real output and report it.
-
 | Folder | What you build |
 |---|---|
 | `08-dev-containers` | A `.devcontainer/devcontainer.json`, a dev Dockerfile, a `compose watch` loop and a bind-mount loop |
@@ -17,8 +15,8 @@ Source pack for lessons 08 to 10 of **Docker 201 (Hero to Super Hero)**. You nee
 
 ## Unzip and run
 1. Docker 29.9.3 and Compose v5.7.0 (or newer) must be running.
-2. Extract the zip and open a terminal in the lesson's `code` folder.
-3. Lessons 08 and 10 need local settings: Windows PowerShell `Copy-Item .env.example .env` (lesson 10), macOS/Linux `cp .env.example .env`.
+2. Extract `packs/docker.zip` (this pack is the folder `docker/201-hero-to-super-hero/phase-3-workflows/` inside it, or the same folder in the repository) and open a terminal in the lesson's `code` folder.
+3. Lesson 10 needs local settings: Windows PowerShell `Copy-Item .env.example .env`, macOS/Linux `cp .env.example .env` (run in the lesson's `code` folder). Lesson 08 needs none.
 4. Lesson 08's dev container needs VS Code with the Dev Containers extension; every other step needs only Docker.
 5. Lesson 09's workflow runs on GitHub: it needs a GitHub account and an empty practice repository. No password or token is stored: the workflow uses the temporary `GITHUB_TOKEN`.
 6. Exercises: work in a `practice` copy, never in the pack originals.

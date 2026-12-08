@@ -8,14 +8,13 @@ title: "Goroutines and channels"
 time: 45 min
 prerequisites: [go.201.1.01]
 versions: { go: "1.22.0 or newer" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Go 1.27.4 (run by the maintainer)
 source: source/go/201-hero-to-super-hero/phase-1-core-skills/02-goroutines-and-channels/
 assets: []
 ---
 
 # 02. Goroutines and channels
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -49,17 +48,29 @@ flowchart LR
 ```
 
 ## Before you start
-- Lesson 01 finished (any folder habits are in the [level 201 guide](../README.md#how-every-201-lesson-works)). Go 1.22.0 or newer: the code uses `for range workers` over an integer, which needs `go 1.22` in `go.mod`.
-- Time: 45 minutes.
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
-  course repository https://github.com/Uee03/Code101 under `source/go/201-hero-to-super-hero/phase-1-core-skills/02-goroutines-and-channels/` (on that page choose **Code, Download ZIP**, or run
-  `git clone https://github.com/Uee03/Code101.git`).
-- No external packages.
+- Prerequisites: lesson 01 finished. Time: 45 minutes.
+- Tool: **Go 1.22.0 or newer** (installed in [Go 101 lesson 01, Step 2](../../101-zero-to-hero/phase-1-foundations/01-hello-go.md#step-2-install-go-for-your-os)); check with `go version`, which prints a line such as `go version go1.27.4 windows/amd64` (any release from `go1.22.0` up works). The code uses `for range workers` over an integer, which needs `go 1.22` or newer in `go.mod`.
+- Folder: `$HOME/code101/go201/lesson02`, created in Step 1 (conventions: [level 201 guide](../README.md)).
+- No external packages, no Docker. Source pack (optional): [level 201 guide, "Get the optional source"](../README.md#get-the-optional-source).
 
 ## Steps
 
 ### Step 1. Create the folder and the module
-Same steps as [Step 1 of lesson 01](01-interfaces-and-embedding.md#step-1-create-the-folder-and-the-module) with two differences: the folder is `lesson02` and the module is `example.com/code101/go201/lesson02`. Expected output of `go mod init`:
+Same as [Step 1 of lesson 01](01-interfaces-and-embedding.md#step-1-create-the-folder-and-the-module); only the folder name (`lesson02`) and the module name change.
+
+PowerShell (Windows):
+```powershell
+New-Item -ItemType Directory -Force -Path "$HOME/code101/go201/lesson02" | Out-Null
+Set-Location "$HOME/code101/go201/lesson02"
+go mod init example.com/code101/go201/lesson02
+```
+macOS and Linux:
+```bash
+mkdir -p "$HOME/code101/go201/lesson02"
+cd "$HOME/code101/go201/lesson02"
+go mod init example.com/code101/go201/lesson02
+```
+Expected output of `go mod init`:
 ```text
 go: creating new go.mod: module example.com/code101/go201/lesson02
 ```
@@ -233,7 +244,7 @@ In `lesson02`, on every OS:
 ```text
 go run .
 ```
-Expected output (derived by reading the code, not yet run):
+Expected output (typical):
 ```text
 channel CHANNEL 7
 gopher GOPHER 6
@@ -316,10 +327,22 @@ Run in `lesson02`:
 ```text
 go test ./...
 ```
-It should end with a line starting `ok`. Also try the race detector: `go test -race ./...`. The race detector instruments memory accesses and reports a `WARNING: DATA RACE` when two goroutines touch the same variable without synchronisation. It can need a C compiler on some platforms; if `-race` is refused, run the plain command and read the [race detector article](https://go.dev/doc/articles/race_detector) for your platform.
+It should end with a line starting `ok`. Also try the race detector: `go test -race ./...`. The race detector instruments memory accesses and reports a `WARNING: DATA RACE` when two goroutines touch the same variable without synchronisation. It can need a C compiler on some platforms; if `-race` is refused (typical message: `go: -race requires cgo; enable cgo by setting CGO_ENABLED=1`), skip it: the plain `go test ./...` is enough for this lesson.
 
 ## Try it
-Work in a copy of the starter: [exercise folders](../README.md#exercise-folders). Name the folder `try02`.
+Work in a separate folder `try02` with its own module (conventions: [exercise folders](../README.md#exercise-folders)).
+
+PowerShell (Windows):
+```powershell
+New-Item -ItemType Directory -Force -Path "$HOME/code101/go201/try02" | Out-Null
+Set-Location "$HOME/code101/go201/try02"
+```
+macOS and Linux:
+```bash
+mkdir -p "$HOME/code101/go201/try02"
+cd "$HOME/code101/go201/try02"
+```
+Create the three starter files below in it (`go.mod` is complete: do not run `go mod init`), or copy `exercise/starter` from the source download to `try02`.
 
 1. **Guided.** `parallelSquares` must return the squares of the numbers **in input order**, using the given number of workers. Think first: if workers send results on a channel, the order is lost. How can each worker put its answer in the right place without a lock?
 2. **Change.** Write `waitOrTimeout`: it returns the next string from a channel, or the text `timeout` if nothing arrives within the duration. Use a timer you stop when you are done.

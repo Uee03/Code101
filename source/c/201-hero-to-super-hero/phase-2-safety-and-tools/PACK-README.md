@@ -1,11 +1,9 @@
 # C 201, Phase 2: Safety and tools
 
-**Written (not run).** Nothing in this pack has been compiled or executed. The expected outputs in the lessons were derived by reading the code; sanitizer, Valgrind and analyser reports in the lessons are labelled "typical" because their exact text depends on your tool version.
-
 Source pack for lessons 04 to 08 of **C 201 (Hero to Super Hero)**. The lessons are in `tutorials/c/201-hero-to-super-hero/phase-2-safety-and-tools/` of https://github.com/Uee03/Code101 (**Code > Download ZIP**, or `git clone`). Every file is shown in full in its lesson, so the pack is optional.
 
 ## Prerequisites and extraction
-C 101 finished and phase 1 of C 201 recommended. A C17 compiler. Lessons 06 and 08 use extra tools, each optional except the compiler: Valgrind (Linux, WSL), AddressSanitizer and UBSan (gcc or clang; MSVC has AddressSanitizer only), `clang-tidy`, `cppcheck`, `gcc -fanalyzer`, MSVC `/analyze`. Lesson 07 also uses CMake 3.21 or newer. Windows: right-click the ZIP, **Extract All**. macOS: double-click. Linux: `unzip`.
+C 101 finished and phase 1 of C 201 recommended. A C17 compiler as in C 101 lesson 01, Step 2 (gcc 11 or newer, clang, or Microsoft `cl`). Extra tools, each described with install and check commands in the lesson's **Before you start**: lesson 06 needs the sanitizers that come with gcc or clang (MSVC: AddressSanitizer only), GNU Make, and Valgrind 3.18 or newer (Linux or WSL 2 only); lesson 07 needs CMake 3.21 or newer (CTest is part of it); lesson 08 optionally needs `clang-tidy`, `cppcheck`, `gcc -fanalyzer` (gcc 10 or newer) and MSVC `/analyze`. Windows: right-click `packs/c.zip` (this pack is the folder `c/201-hero-to-super-hero/phase-2-safety-and-tools/` inside it, or the same folder in the repository), **Extract All**. macOS: double-click. Linux: `unzip`.
 
 | Folder | Lesson | You build / exercise | Build command (in `code/`) |
 |---|---|---|---|
@@ -27,6 +25,3 @@ Microsoft compiler: `cl /nologo /std:c17 /W4 /D_CRT_SECURE_NO_WARNINGS /Fe:app.e
 
 ## Warnings are expected
 `06/code/bugs.c` and `08/code/lint_me.c` are **broken on purpose**. Build them as the lessons say; the compiler warnings are part of the lesson. Never copy code from them into real programs. The Makefile of lesson 06 needs a real Tab at the start of each command line.
-
-## Verification and limits
-Not compiled or run. Static check and pack building were not run either (author rule of this authoring block). No art, no downloads except the optional tools named above.

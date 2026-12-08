@@ -1,0 +1,52 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="lab-topology" name="Lab topology">
+    <mxGraphModel dx="1000" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1000" pageHeight="460" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="browser" value="Your browser and&lt;br&gt;check-authentik script" style="rounded=1;dashed=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="110" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="host" value="Docker on your computer: Compose project code101-authentik (network code101-authentik_default)" style="swimlane;startSize=30;fillColor=#f5f5f5;strokeColor=#666666;html=1;" vertex="1" parent="1">
+          <mxGeometry x="240" y="20" width="700" height="400" as="geometry"/>
+        </mxCell>
+        <mxCell id="server" value="server&lt;br&gt;authentik 2026.8.7&lt;br&gt;port 9000" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="host">
+          <mxGeometry x="20" y="80" width="140" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="worker" value="worker&lt;br&gt;authentik 2026.8.7&lt;br&gt;background jobs" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="host">
+          <mxGeometry x="20" y="280" width="140" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="postgresql" value="postgresql&lt;br&gt;postgres:16-alpine" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="host">
+          <mxGeometry x="260" y="80" width="140" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="media" value="media&lt;br&gt;(volume at /data)" style="shape=cylinder3;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="host">
+          <mxGeometry x="280" y="270" width="100" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="database" value="database&lt;br&gt;(volume)" style="shape=cylinder3;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="host">
+          <mxGeometry x="520" y="75" width="100" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="e1" value="127.0.0.1:9000" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="browser" target="server" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" value="SQL" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="server" target="postgresql" parent="host">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" value="SQL" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="worker" target="postgresql" parent="host">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e4" value="stores data" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="postgresql" target="database" parent="host">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e5" value="mounts" style="edgeStyle=orthogonalEdgeStyle;rounded=1;dashed=1;html=1;" edge="1" source="worker" target="media" parent="host">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e6" value="mounts" style="edgeStyle=orthogonalEdgeStyle;rounded=1;dashed=1;html=1;" edge="1" source="server" target="media" parent="host">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="legend" value="Blue: authentik containers. Green: database container. Yellow: named volumes (removed by down -v). Solid arrow: network call. Dashed arrow: volume mount." style="text;html=1;align=left;verticalAlign=top;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="40" y="250" width="180" height="120" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

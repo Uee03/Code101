@@ -8,14 +8,13 @@ title: "Connection pooling: PgBouncer concepts and pool sizing by reasoning"
 time: 75 min
 prerequisites: [301.2.04]
 versions: { postgres_image: "17-alpine", postgresql: "17", compose: "5.7.0", docker: "29.9.3" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Docker 29.9.3 (run by the maintainer)
 source: source/databases/301-super-hero-to-legendary/phase-2-concurrency-and-integrity/05-connection-pooling/
 assets: []
 ---
 
 # 05. Connection pooling: PgBouncer concepts and pool sizing by reasoning
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 - Explain why PostgreSQL connections are expensive and why "more connections" does not mean more throughput.
@@ -36,27 +35,39 @@ Every PostgreSQL connection is a separate server process with its own memory and
 A small table of services (instances times pool size per instance), SQL that computes the connection budget and when it breaks, the pool-size reasoning with Little's law, and a demonstration of why session-level `SET` is unsafe behind a pooler. A complete example `pgbouncer.ini` is explained line by line but **not started**: no pooler is run in this lesson.
 
 ## Before you start
-- **Prerequisites:** [Databases 301 lesson 04, transactions, isolation and locking](04-transactions-isolation-and-locking.md).
-- Finished lesson 04 and 201 lesson 11. No host PostgreSQL needed.
-- Docker with Compose and `postgres:17-alpine`; same Compose file as lessons 02 to 04.
-- Time: 75 minutes.
-- Source pack (optional): every file is shown here. Finished code, starter and solution: https://github.com/Uee03/Code101 under `source/databases/301-super-hero-to-legendary/phase-2-concurrency-and-integrity/05-connection-pooling/` (**Code, Download ZIP**, or `git clone https://github.com/Uee03/Code101.git`). Generated phase pack: `databases-301-phase-2-concurrency-and-integrity.zip`.
-- **One database lab at a time:** stop other labs before using `127.0.0.1:5432`.
-- Disposable local credentials only. Nothing here has been run; results are derived by hand.
+- **Prerequisite lessons:** [Databases 301 lesson 04, transactions, isolation and locking](04-transactions-isolation-and-locking.md) and Databases 201 lesson 11. No host PostgreSQL needed.
+- **Tools** (installed once; steps in [301 lesson 01, Before you start](../phase-1-performance/01-query-tuning-method.md#before-you-start)): Docker Engine 29.9.3 (`docker --version` prints `Docker version 29.9.3, build ...`), Docker Compose v5.7.0 (`docker compose version` prints `Docker Compose version v5.7.0`), image `postgres:17-alpine` (Step 5 prints `postgres (PostgreSQL) 17.x`). Newer Docker releases work.
+- **Tools named but not run in this lab:**
+
+| Tool | Version | Why | Install | Check |
+|---|---|---|---|---|
+| PgBouncer | 1.26.1 (latest release on https://www.pgbouncer.org/downloads/ when written; `max_prepared_statements` needs 1.21 or newer) | The server-side pooler that `pgbouncer.ini` configures | Not installed by this lesson. On Debian/Ubuntu: `sudo apt install pgbouncer`; other systems: packages and source on https://www.pgbouncer.org/install.html. The lab never starts it | `pgbouncer --version`; the first line starts with `PgBouncer 1.` |
+| `pgbench` | 17.x (ships in the `postgres:17-alpine` image) | Load test for pool sizing (named in How it works) | Nothing to install | `docker compose -p code101-db301-05 exec -T db pgbench --version` (after Step 5) prints `pgbench (PostgreSQL) 17.x` |
+
+- **Folder:** `$HOME/code101/databases-301-phase-2-concurrency-and-integrity/05-connection-pooling/code` (created in Step 1).
+- **Time:** 75 minutes.
+- **Source pack (optional):** every file is shown here. Finished code, starter and solution: https://github.com/Uee03/Code101 under `source/databases/301-super-hero-to-legendary/phase-2-concurrency-and-integrity/05-connection-pooling/` (**Code, Download ZIP**) and `packs/databases.zip` under `databases/301-super-hero-to-legendary/phase-2-concurrency-and-integrity/`.
+- **One database lab at a time:** finish or clean up other labs before using `127.0.0.1:5432` (port conflict: [101 lesson 01, Step 5](../../101-zero-to-hero/phase-1-first-queries/01-what-a-database-is.md#step-5-start-and-inspect-postgresql)). Credentials are disposable local examples.
 
 ## Steps
 ### Step 1. Prepare the workspace
-Follow [lesson 04, Step 1](04-transactions-isolation-and-locking.md#step-1-prepare-the-workspace) (genuinely identical) with the lesson folder `05-connection-pooling`. To get back:
+Same steps as [lesson 04, Step 1](04-transactions-isolation-and-locking.md#step-1-prepare-the-workspace); only the lesson folder differs. Run:
 
-**Terminal (PowerShell; folder: this lesson `code/`)**
+**Terminal (PowerShell; folder: any)**
 ```powershell
-Set-Location "$HOME\code101\databases-301-phase-2-concurrency-and-integrity\05-connection-pooling\code"
+$lesson = "$HOME\code101\databases-301-phase-2-concurrency-and-integrity\05-connection-pooling"
+New-Item -ItemType Directory -Force "$lesson\code", "$lesson\exercise\starter", "$lesson\exercise\solution" | Out-Null
+Set-Location "$lesson\code"
 ```
 
-**Terminal (macOS/Linux; folder: this lesson `code/`)**
+**Terminal (macOS/Linux; folder: any)**
 ```bash
-cd "$HOME/code101/databases-301-phase-2-concurrency-and-integrity/05-connection-pooling/code"
+lesson="$HOME/code101/databases-301-phase-2-concurrency-and-integrity/05-connection-pooling"
+mkdir -p "$lesson/code" "$lesson/exercise/starter" "$lesson/exercise/solution"
+cd "$lesson/code"
 ```
+
+Expected output: nothing printed. To return to the `code` folder later, run the `Set-Location` (or `cd`) line again with the same path. Save every file below as UTF-8 without BOM.
 
 ### Step 2. Save the complete Compose configuration
 **File: `code/docker-compose.yml`**
@@ -86,7 +97,7 @@ volumes:
   pg_data:
 ```
 
-Identical to [lesson 02, Step 2](../phase-1-performance/02-statistics-vacuum-and-bloat.md#step-2-save-the-complete-compose-configuration); the line-by-line table is in [lesson 01, Step 2](../phase-1-performance/01-query-tuning-method.md#step-2-save-the-complete-compose-configuration). No Dockerfile; no art (`assets: []`).
+Identical to [lesson 02, Step 2](../phase-1-performance/02-statistics-vacuum-and-bloat.md#step-2-save-the-complete-compose-configuration); the line-by-line table is in [lesson 01, Step 2](../phase-1-performance/01-query-tuning-method.md#step-2-save-the-complete-compose-configuration). Change nothing in it.
 
 ### Step 3. Create the environment files
 **File: `code/.env.example`**
@@ -113,7 +124,7 @@ Copy-Item .env.example .env
 cp .env.example .env
 ```
 
-Expected output, not yet run: nothing printed.
+Expected output (typical): nothing printed.
 
 ### Step 4. Model the budget, then save the files
 New terms. **Connection budget**: the connections the server allows minus those reserved, which every client pool must share. **Pool**: a bounded set of reusable connections. **Application pool** lives inside each application instance; a **server-side pooler** such as PgBouncer sits between all clients and the database. **Pool mode**: when a server connection returns to the pool: **session** (when the client disconnects), **transaction** (after each transaction) or **statement** (after each statement; no multi-statement transactions). **Little's law**: the average number of busy servers equals arrival rate times average time in the system.
@@ -180,7 +191,7 @@ SELECT nullif(current_setting('app.tenant_id', true), '') AS after_reset;
 
 Reading the script. The first query reads the server limits (a default Docker image has `max_connections` 100). The second shows what each service asks for. The third compares total demand with the budget. The fourth is the failure story: keep the `api` pool at 10 and let autoscaling add instances (4, 6, 8, 10). The fifth is Little's law: 500 requests per second, each holding a connection 20 ms, keeps 500 x 0.020 = 10 connections busy on average; sizing for 70 percent utilisation gives about 14.3, rounded up to 15. The last block shows session state: a plain `SET` survives the transaction (and would be inherited by the next client that gets this connection), while `SET LOCAL` disappears at commit. `app.tenant_id` is a custom setting name (any `prefix.name` is allowed); lesson 06 uses it for row-level security.
 
-**File: `code/pgbouncer.ini`** (an example that is explained but never started in this lesson)
+**File: `code/pgbouncer.ini`** (an example that is explained but never started in this lesson; to start it yourself you need the PgBouncer install from "Before you start", plus a `userlist.txt` that you create from your own database roles)
 ```ini
 ; Example only. This file is NOT started by the lesson's Compose file; nothing in the lab reads it.
 [databases]
@@ -229,18 +240,28 @@ All values are illustrations to reason about, not tuned recommendations; the fil
 docker compose -p code101-db301-05 up -d --wait
 ```
 
-Expected output, not yet run: network, volume and `db` container created, then healthy; progress text varies.
+Expected output (typical): network, volume and `db` container created, then healthy; progress text varies.
 
 **Terminal (all OS; folder: this lesson `code/`)**
 ```powershell
 docker compose -p code101-db301-05 ps --format "{{.Service}} {{.State}} {{.Health}}"
 ```
 
-**Expected output, not yet run:**
+**Expected output (typical):**
 
 ```text
 db running healthy
 ```
+
+Check the server version and that `pgbench` is present:
+
+**Terminal (all OS; folder: this lesson `code/`)**
+```powershell
+docker compose -p code101-db301-05 exec -T db postgres --version
+docker compose -p code101-db301-05 exec -T db pgbench --version
+```
+
+Expected output: `postgres (PostgreSQL) 17.x` and `pgbench (PostgreSQL) 17.x`.
 
 Optional IDE connection: as in [201 lesson 07, Step 6](../../201-hero-to-super-hero/phase-2-querying/07-indexes-and-explain.md), display name `Code101 DB301 05`.
 
@@ -252,7 +273,7 @@ Optional IDE connection: as in [201 lesson 07, Step 6](../../201-hero-to-super-h
 docker compose -p code101-db301-05 exec -T db psql -X -q -v ON_ERROR_STOP=1 -U learner -d code101 -f /scripts/lesson.sql
 ```
 
-**Expected output, not yet run (hand-derived):**
+**Expected output (typical):**
 
 ```text
 max_connections|superuser_reserved|reserved
@@ -357,7 +378,7 @@ docker compose -p code101-db301-05 exec -T db psql -X -q -v ON_ERROR_STOP=1 -U l
 
 Target, derived by hand: 83 + 2 x 8 = 99, which is more than 87.
 
-**Expected output, not yet run:**
+**Expected output (typical):**
 
 ```text
 demand|fits
@@ -405,7 +426,7 @@ docker compose -p code101-db301-05 stop
 docker compose -p code101-db301-05 down -v --remove-orphans
 ```
 
-Expected output, not yet run: variable stop and removal progress. `down -v` deletes this disposable project's data.
+Expected output (typical): variable stop and removal progress. `down -v` deletes this disposable project's data.
 
 ## Check yourself
 1. Eight `api` instances with a pool of 10, plus 23 other connections, on a server with 97 usable connections and a 10-connection reserve: does it fit? <details><summary>Answer</summary>No: demand is 103, the budget is 87.</details>

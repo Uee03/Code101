@@ -2,8 +2,6 @@
 
 Source pack for lessons 08 and 09 of **C# 201 (Hero to Super Hero)**. The optional originals are at https://github.com/Uee03/Code101 under `source/csharp/201-hero-to-super-hero/phase-3-data/` (Code > Download ZIP, or `git clone`). Every lesson shows all its code and configuration, so downloading is optional.
 
-> **Draft status.** These lessons and their code were written by reading the code and the official documentation; they have not been executed yet. If something behaves differently from the text, trust your tool's real output and report it.
-
 | Folder | Lesson | You build |
 |---|---|---|
 | `08-ef-core-and-postgres` | EF Core and PostgreSQL | PostgreSQL in Docker (`docker-compose.yml` + `.env.example`), a code-first model with one-to-many and many-to-many relations, a migration, tracking vs no-tracking queries and bulk updates. Exercise: add a column with a second migration. |
@@ -21,7 +19,7 @@ Source pack for lessons 08 and 09 of **C# 201 (Hero to Super Hero)**. The option
 1. You need the **.NET SDK 11.0.100**, an editor and **Docker** with Compose v2 (Docker Desktop on Windows/macOS, Docker Engine on Linux). `docker --version` and `docker compose version` must both work, and Docker must be running.
 2. In the lesson's `code` folder copy `.env.example` to `.env` (`Copy-Item .env.example .env` in PowerShell, `cp .env.example .env` in bash). The values are disposable practice values; `.env` is ignored by Git.
 3. Start the database: `docker compose up -d --wait`. Set the connection string in your terminal as the lesson shows (`NOTES_CONNECTION`), then `dotnet run --project . --nologo`. Lesson 08 first needs the EF Core tool: `dotnet tool restore`, then `dotnet ef migrations add InitialCreate`.
-4. Clean up: `docker compose down -v` stops the database and deletes its data.
+4. Clean up: `docker compose down -v --remove-orphans` stops the database and deletes its container, network and data. Run it in each lesson folder you started.
 
 **Folder: the extracted repository root `Code101` (contains `source` and `tutorials`)**
 ```text

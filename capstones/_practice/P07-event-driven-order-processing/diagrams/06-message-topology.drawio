@@ -1,0 +1,94 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="p07-message-topology" name="Message topology">
+    <mxGraphModel dx="1000" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1200" pageHeight="700" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="events" value="saltmarsh.events&lt;br&gt;(topic exchange)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="40" y="290" width="160" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="qorders" value="orders.events" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="380" y="40" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="qinventory" value="inventory.events" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="380" y="160" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="qpayments" value="payments.events" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="380" y="280" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="qfulfilment" value="fulfilment.events" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="380" y="400" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="qview" value="order-view.events&lt;br&gt;(stream)" style="rounded=1;dashed=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="380" y="520" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="dlx" value="saltmarsh.dlx&lt;br&gt;(direct exchange)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1">
+          <mxGeometry x="720" y="290" width="160" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="dorders" value="orders.events.dlq" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="1000" y="40" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="dinventory" value="inventory.events.dlq" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="1000" y="160" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="dpayments" value="payments.events.dlq" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="1000" y="280" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="dfulfilment" value="fulfilment.events.dlq" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="1000" y="400" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="dview" value="order-view.events.dlq" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="1000" y="520" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="legend" value="Legend: blue = topic exchange; red = direct exchange; green = quorum queue; green dashed = stream; grey = dead-letter queue" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="40" y="630" width="900" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="b1" value="10 routing keys" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="events" target="qorders" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="b2" value="2 routing keys" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="events" target="qinventory" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="b3" value="2 routing keys" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="events" target="qpayments" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="b4" value="3 routing keys" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="events" target="qfulfilment" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="b5" value="2 routing keys" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="events" target="qview" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="d1" value="dead-letter" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="qorders" target="dlx" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="d2" value="dead-letter" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="qinventory" target="dlx" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="d3" value="dead-letter" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="qpayments" target="dlx" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="d4" value="dead-letter" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="qfulfilment" target="dlx" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="d5" value="app publishes" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="qview" target="dlx" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="k1" value="key = queue name" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="dlx" target="dorders" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="k2" value="key = queue name" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="dlx" target="dinventory" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="k3" value="key = queue name" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="dlx" target="dpayments" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="k4" value="key = queue name" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="dlx" target="dfulfilment" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="k5" value="key = queue name" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="dlx" target="dview" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

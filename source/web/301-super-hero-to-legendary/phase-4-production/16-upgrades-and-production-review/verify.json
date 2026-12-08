@@ -1,0 +1,127 @@
+{
+  "requires": [
+    "node",
+    "npm",
+    "python"
+  ],
+  "steps": [
+    {
+      "name": "angular-upgrade: install code",
+      "cwd": "code/angular/upgrade",
+      "cmd": "npm install --no-audit --no-fund",
+      "timeout": 900
+    },
+    {
+      "name": "angular-upgrade: version alignment check",
+      "cwd": "code/angular/upgrade",
+      "cmd": "npm run check:versions",
+      "expect_contains": [
+        "Angular packages are aligned at 22.3.0 (8 packages)."
+      ]
+    },
+    {
+      "name": "angular-upgrade: build code",
+      "cwd": "code/angular/upgrade",
+      "cmd": "npm run build",
+      "timeout": 900
+    },
+    {
+      "name": "angular-upgrade: copy for the migration run",
+      "cmd": "{python} -c \"import shutil; ig=shutil.ignore_patterns('node_modules','.angular','dist'); shutil.copytree('code/angular/upgrade','angular-upgrade-mig',ignore=ig)\"",
+      "expect_stdout": ""
+    },
+    {
+      "name": "angular-upgrade: install the copy",
+      "cwd": "angular-upgrade-mig",
+      "cmd": "npm install --no-audit --no-fund",
+      "timeout": 900
+    },
+    {
+      "name": "angular-upgrade: run the migration on the copy",
+      "cwd": "angular-upgrade-mig",
+      "cmd": "npx ng update @code101/ui-kit-migrations --migrate-only --from=1.0.0 --to=2.0.0 --allow-dirty",
+      "timeout": 900
+    },
+    {
+      "name": "angular-upgrade: templates now use state",
+      "cwd": "angular-upgrade-mig",
+      "cmd": "{python} -c \"import pathlib,sys; t=pathlib.Path('src/app/app.html').read_text(encoding='utf-8'); sys.exit(0 if 'status' not in t else 1)\""
+    },
+    {
+      "name": "angular-review: install code (creates package-lock.json)",
+      "cwd": "code/angular/review",
+      "cmd": "npm install --no-audit --no-fund",
+      "timeout": 900
+    },
+    {
+      "name": "angular-review: release gate on the finished project",
+      "cwd": "code/angular/review",
+      "cmd": "npm run gate",
+      "expect_contains": [
+        "Release gate: 12 passed, 0 failed, 1 skipped."
+      ]
+    },
+    {
+      "name": "angular-review: build code (runs the gate first)",
+      "cwd": "code/angular/review",
+      "cmd": "npm run build",
+      "timeout": 900
+    },
+    {
+      "name": "angular-review: overlay starter",
+      "cmd": "{python} -c \"import shutil; ig=shutil.ignore_patterns('node_modules','.angular','dist'); shutil.copytree('code/angular/review','angular-review-st',ignore=ig); shutil.copytree('exercise/starter/angular/review','angular-review-st',dirs_exist_ok=True); shutil.copy('code/angular/review/package-lock.json','angular-review-st/package-lock.json')\"",
+      "expect_stdout": ""
+    },
+    {
+      "name": "angular-review: the flawed starter must fail the gate",
+      "cwd": "angular-review-st",
+      "cmd": "node tools/release-gate.mjs",
+      "expect_exit": 1
+    },
+    {
+      "name": "angular-review: overlay solution",
+      "cmd": "{python} -c \"import shutil; ig=shutil.ignore_patterns('node_modules','.angular','dist'); shutil.copytree('code/angular/review','angular-review-sol',ignore=ig); shutil.copytree('exercise/solution/angular/review','angular-review-sol',dirs_exist_ok=True); shutil.copy('code/angular/review/package-lock.json','angular-review-sol/package-lock.json')\"",
+      "expect_stdout": ""
+    },
+    {
+      "name": "angular-review: the solution passes the gate",
+      "cwd": "angular-review-sol",
+      "cmd": "node tools/release-gate.mjs",
+      "expect_contains": [
+        "Release gate: 12 passed, 0 failed, 1 skipped."
+      ]
+    },
+    {
+      "name": "react: scan legacy samples",
+      "cwd": "code/react",
+      "cmd": "node scripts/scan.mjs samples/legacy --rules upgrade",
+      "expect_exit": 1,
+      "expect_stdout": "FancyInput.jsx:3 [info] react19-forward-ref: ref is a normal prop in React 19: forwardRef still works, plan to remove it\nFocus.jsx:6 [error] react19-find-dom-node: findDOMNode was removed: use a ref\nFocus.jsx:10 [error] react19-string-ref: String refs were removed: use a ref object or a callback ref\nGreeting.jsx:2 [error] react19-prop-types: propTypes are ignored in React 19: use TypeScript types\nGreeting.jsx:8 [error] react19-prop-types: propTypes are ignored in React 19: use TypeScript types\nGreeting.jsx:9 [error] react19-default-props: defaultProps on function components was removed: use default parameter values\nflush.js:1 [error] react19-test-utils: act moved: import { act } from 'react' (the other test-utils functions were removed)\nindex.jsx:5 [error] react19-render: ReactDOM.render and ReactDOM.hydrate were removed in React 19: use createRoot or hydrateRoot\n8 findings in 5 files (error: 7, info: 1)"
+    },
+    {
+      "name": "react: scan flawed samples",
+      "cwd": "code/react",
+      "cmd": "node scripts/scan.mjs samples/flawed --rules review",
+      "expect_exit": 1,
+      "expect_stdout": "package.json:5 [error] L13-unpinned-dependency: Dependencies must be exact versions (lesson 13)\npackage.json:7 [error] L13-unpinned-dependency: Dependencies must be exact versions (lesson 13)\nsrc/Notes.tsx:2 [error] L13-raw-html: dangerouslySetInnerHTML without a sanitizer in the file (lesson 13)\nsrc/Row.tsx:3 [error] L11-clickable-div: A div with onClick is not keyboard accessible: use a button (lesson 11)\nsrc/Row.tsx:5 [error] L11-img-alt: An img needs an alt attribute, empty if decorative (lesson 11)\nsrc/auth.ts:2 [error] L13-token-storage: A token in web storage can be read by any injected script (lesson 13)\nsrc/auth.ts:6 [error] L13-token-in-url: A token in a URL ends up in history and logs (lesson 13)\nsrc/config.ts:1 [error] L13-secret-in-env: VITE_ variables are shipped to every visitor: no secrets (lesson 13)\nsrc/features/tasks/TaskList.tsx:1 [error] L07-deep-import: Import a feature only through its index.ts (lesson 07)\nsrc/features/tasks/TaskList.tsx:1 [error] L07-cross-feature: Features must not import each other (lesson 07)\nsrc/swallow.ts:5 [warn] L12-swallowed-error: An empty catch hides errors: report or handle them (lesson 12)\nvite.config.ts:1 [error] L13-unsafe-inline: A CSP with 'unsafe-inline' or 'unsafe-eval' weakens script protection (lesson 13)\n12 findings in 8 files (error: 11, warn: 1)"
+    },
+    {
+      "name": "react: overlay solution",
+      "cmd": "{python} -c \"import shutil; shutil.copytree('code/react','react-sol'); shutil.copytree('exercise/solution/react','react-sol',dirs_exist_ok=True)\"",
+      "expect_stdout": ""
+    },
+    {
+      "name": "react: scan legacy samples with the extra rule",
+      "cwd": "react-sol",
+      "cmd": "node scripts/scan.mjs samples/legacy --rules upgrade",
+      "expect_exit": 1,
+      "expect_contains": [
+        "Factory.jsx:3 [error] react19-create-factory: createFactory was removed: use JSX",
+        "9 findings in 6 files (error: 8, info: 1)"
+      ]
+    }
+  ],
+  "skip_lesson_check": [
+    "code/react/.gitignore"
+  ]
+}

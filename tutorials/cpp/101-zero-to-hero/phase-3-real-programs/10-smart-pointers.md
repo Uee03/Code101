@@ -8,14 +8,13 @@ title: "Smart pointers"
 time: 50 min
 prerequisites: [101.2.08, 101.3.09]
 versions: { cmake: "3.28 or newer", cxx: "C++20" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, MSVC 19.52, CMake 4.3.1 (run by the maintainer)
 source: source/cpp/101-zero-to-hero/phase-3-real-programs/10-smart-pointers/
 assets: []
 ---
 
 # 10. Smart pointers
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -41,17 +40,36 @@ A `Document` class that announces when it opens and closes, owned by a `unique_p
 ## Before you start
 - Recommended: lessons 08 (pointers) and 09 (classes and RAII). Compiler and CMake from lesson 01.
 - Time: 50 minutes.
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
-  course repository https://github.com/Uee03/Code101 under `source/cpp/101-zero-to-hero/phase-3-real-programs/10-smart-pointers/` (on that page choose **Code, Download ZIP**, or run
-  `git clone https://github.com/Uee03/Code101.git`).
-- [How every lesson works](../../README.md#how-every-lesson-works) explains folders, saving, building and running.
+- Tools: [lesson 01 Step 2](../phase-1-foundations/01-hello-cpp.md#step-2-install-a-compiler-and-cmake) installs them. Check before you start: `cmake --version` prints 3.28 or higher.
+- Folder you work in: `$HOME/code101/cpp/lesson10` (Step 1 creates it).
+- Source (optional): every file is shown in full, so no download is needed. The finished code, starter and solution are in `source/cpp/101-zero-to-hero/phase-3-real-programs/10-smart-pointers/` of the downloaded repository ([Get the optional source](../../README.md#get-the-optional-source)).
+- [How every lesson works](../../README.md#how-every-lesson-works) explains saving, building and running.
 
 ## Steps
 
 ### Step 1. Create a separate working folder
-Repeat the [working-folder steps](../../README.md#working-folder) with these exact differences: folder `lesson10`, full path `$HOME/code101/cpp/lesson10`. Open only `lesson10` in VS Code, then **Terminal > New Terminal**.
+In any terminal run the commands for your system (the same as lesson 01 Step 5; only the folder name differs).
 
-To recover: PowerShell `Set-Location "$HOME/code101/cpp/lesson10"`; macOS/Linux `cd "$HOME/code101/cpp/lesson10"`.
+**Windows PowerShell:**
+
+**File: terminal (not a saved file)**
+```powershell
+New-Item -ItemType Directory -Force -Path "$HOME/code101/cpp/lesson10" | Out-Null
+Set-Location "$HOME/code101/cpp/lesson10"
+Get-Location
+```
+
+**macOS and Linux:**
+
+**File: terminal (not a saved file)**
+```bash
+mkdir -p "$HOME/code101/cpp/lesson10"
+cd "$HOME/code101/cpp/lesson10"
+pwd
+```
+Expected result: one line, a path ending in `lesson10`. Open only that folder in VS Code (type `code .`, or choose **File > Open Folder** and select `lesson10`), then **Terminal > New Terminal**; the new terminal starts in `lesson10`.
+
+To recover if you are in the wrong folder: PowerShell `Set-Location "$HOME/code101/cpp/lesson10"`; macOS/Linux `cd "$HOME/code101/cpp/lesson10"`.
 
 ### Step 2. Write the build recipe
 `CMakeLists.txt` is the lesson 01 file with one difference: the program is called `smartptr`.
@@ -144,7 +162,7 @@ In `lesson10`:
 cmake -S . -B build
 cmake --build build
 ```
-(MSYS2 users add `-G Ninja` to the first command.) Run it: Windows PowerShell `.\build\out\smartptr.exe`; macOS/Linux `./build/out/smartptr`. Expected output (not yet run):
+Configure ends with `-- Build files have been written to: ...`; build ends with no line containing `error` (otherwise see the Common mistakes table in lesson 01). MSYS2 users add `-G Ninja` to the first command. Run it: Windows PowerShell `.\build\out\smartptr.exe`; macOS/Linux `./build/out/smartptr`. Expected output (typical):
 
 **File: terminal output (not a saved file)**
 ```text
@@ -170,7 +188,7 @@ end of main
 8. Misconception: "after `std::move(report)` the variable still holds the document". It is empty; do not use `*report` afterwards without checking it.
 
 ## Try it
-**Rung 1, guided.** Copy `exercise/starter` and rename it `try10` next to `lesson10` (see [Exercise folders](../../README.md#exercise-folders)), or create `try10` and type these files. `CMakeLists.txt` is the Step 2 file again.
+**Rung 1, guided.** Copy `exercise/starter` and rename it `try10` next to `lesson10` (see [Exercise folders](../../README.md#exercise-folders)), or create `try10` and type these files. `CMakeLists.txt` is the Step 2 file again. Open `try10` alone in VS Code and build and run inside it with the same commands as in Run it.
 
 **File: `CMakeLists.txt (starter)`**
 ```cmake

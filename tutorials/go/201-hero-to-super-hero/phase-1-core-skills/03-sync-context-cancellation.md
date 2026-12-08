@@ -8,14 +8,13 @@ title: "sync, context and cancellation"
 time: 45 min
 prerequisites: [go.201.1.02]
 versions: { go: "1.22.0 or newer" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Go 1.27.4 (run by the maintainer)
 source: source/go/201-hero-to-super-hero/phase-1-core-skills/03-sync-context-cancellation/
 assets: []
 ---
 
 # 03. sync, context and cancellation
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -52,17 +51,29 @@ sequenceDiagram
 ```
 
 ## Before you start
-- Lessons 01 and 02 finished. Go 1.22.0 or newer. The [level 201 guide](../README.md#how-every-201-lesson-works) explains the folder and exercise conventions.
-- Time: 45 minutes.
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
-  course repository https://github.com/Uee03/Code101 under `source/go/201-hero-to-super-hero/phase-1-core-skills/03-sync-context-cancellation/` (on that page choose **Code, Download ZIP**, or run
-  `git clone https://github.com/Uee03/Code101.git`).
-- No external packages.
+- Prerequisites: lessons 01 and 02 finished. Time: 45 minutes.
+- Tool: **Go 1.22.0 or newer** (installed in [Go 101 lesson 01, Step 2](../../101-zero-to-hero/phase-1-foundations/01-hello-go.md#step-2-install-go-for-your-os)); check with `go version`, which prints a line such as `go version go1.27.4 windows/amd64` (any release from `go1.22.0` up works).
+- Folder: `$HOME/code101/go201/lesson03`, created in Step 1 (conventions: [level 201 guide](../README.md)).
+- No external packages, no Docker. Source pack (optional): [level 201 guide, "Get the optional source"](../README.md#get-the-optional-source).
 
 ## Steps
 
 ### Step 1. Create the folder and the module
-As in [lesson 01, Step 1](01-interfaces-and-embedding.md#step-1-create-the-folder-and-the-module), with folder `lesson03` and module `example.com/code101/go201/lesson03`. Expected output of `go mod init`:
+Same as [lesson 01, Step 1](01-interfaces-and-embedding.md#step-1-create-the-folder-and-the-module); only the folder name (`lesson03`) and the module name change.
+
+PowerShell (Windows):
+```powershell
+New-Item -ItemType Directory -Force -Path "$HOME/code101/go201/lesson03" | Out-Null
+Set-Location "$HOME/code101/go201/lesson03"
+go mod init example.com/code101/go201/lesson03
+```
+macOS and Linux:
+```bash
+mkdir -p "$HOME/code101/go201/lesson03"
+cd "$HOME/code101/go201/lesson03"
+go mod init example.com/code101/go201/lesson03
+```
+Expected output of `go mod init`:
 ```text
 go: creating new go.mod: module example.com/code101/go201/lesson03
 ```
@@ -220,7 +231,7 @@ In `lesson03`, on every OS:
 ```text
 go run .
 ```
-Expected output (derived by reading the code, not yet run):
+Expected output (typical):
 ```text
 hits: 1000
 slowCall: context deadline exceeded
@@ -316,10 +327,22 @@ Run in `lesson03`:
 ```text
 go test ./...
 ```
-It should end with a line starting `ok`. If your platform supports it, also run `go test -race ./...`; the counter test is the one that would fail without the mutex.
+It should end with a line starting `ok`. Then run the race detector: `go test -race ./...`; the counter test is the one that would fail without the mutex. The race detector needs a C compiler on some platforms; if it is refused (typical message: `go: -race requires cgo; enable cgo by setting CGO_ENABLED=1`), skip it.
 
 ## Try it
-Use the [exercise folders](../README.md#exercise-folders) steps and name the copy `try03`.
+Work in a separate folder `try03` with its own module (conventions: [exercise folders](../README.md#exercise-folders)).
+
+PowerShell (Windows):
+```powershell
+New-Item -ItemType Directory -Force -Path "$HOME/code101/go201/try03" | Out-Null
+Set-Location "$HOME/code101/go201/try03"
+```
+macOS and Linux:
+```bash
+mkdir -p "$HOME/code101/go201/try03"
+cd "$HOME/code101/go201/try03"
+```
+Create the four starter files below in it (`go.mod` is complete: do not run `go mod init`), or copy `exercise/starter` from the source download to `try03`.
 
 1. **Guided.** Give `Cache` its fields and make `Get` and `Set` safe for concurrent use. Reads should not block each other.
 2. **Change.** Implement `waitAll`: it waits for a `WaitGroup`, but gives up with the context's error if the context finishes first. `sync.WaitGroup.Wait` has no timeout of its own, so think about what you can wait on instead.

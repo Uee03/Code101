@@ -1,6 +1,6 @@
 # Angular 101, Phase 1: First app
 
-Source pack for lessons 01 to 04. **Status: written, not yet run.** The code was prepared by reading the code and the official documentation; no install, build or browser check has been executed (see `tutorials/angular/_STATE-101.md`). If something behaves differently from the lesson, trust what you see and report it.
+Source pack for lessons 01 to 04. Whether a lesson's labs have been run is recorded in `docs/VERIFY-STATUS.md`; if your tool prints something different from the lesson text, trust your tool and report it.
 
 | Folder | Lesson | You build |
 |--------|--------|-----------|
@@ -13,17 +13,22 @@ Source pack for lessons 01 to 04. **Status: written, not yet run.** The code was
 | Folder or file | What it is |
 |----------------|------------|
 | `code/` | The whole project at the end of the lesson. No `package-lock.json`: `npm install` creates it. |
-| `exercise/starter/` | **Overlay files** for the Try it exercise (copy them over your project, same relative paths). |
+| `exercise/starter/` | **Overlay files** for the Try it exercise (copy them over your project, same relative paths; commands in the [track README](../../../../tutorials/angular/README.md#apply-an-exercise-starter)). |
 | `exercise/solution/` | The same files, completed. Try the exercise first. |
-| `verify.json` | How the lesson would be checked later (install, build). Not run yet. |
+| `verify.json` | The install and build steps the verifier runs. |
 
 ## Needs
-Node 22.22.3, 24.15 or 26.x (course target 26.13.1), npm 11.20.0, a current browser. Angular 22.3.0, TypeScript 6.0.3, RxJS 7.8.2, pinned exactly. The Angular CLI is not installed globally: lesson 01 runs it with `npx -p @angular/cli@22.3.0 ng`. Windows PowerShell: use `npm.cmd` if `npm.ps1` is blocked.
+Install Node first (lesson 01 has the commands for Windows, macOS and Linux): Node 26.13.1 (or 22.22.3+, 24.15+, any 26.x), npm 11.x, a current browser. Angular 22.3.0, TypeScript 6.0.3 and RxJS 7.8.2 are pinned in `package.json`. The Angular CLI is not installed globally: lesson 01 runs it with `npx -p @angular/cli@22.3.0 ng`. Windows PowerShell: if `npm.ps1` is blocked, run `Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned` once, or use `npm.cmd`.
 
 ## How to run
-In the project folder: `npm install --no-audit --no-fund`, then `npm start` and open http://localhost:4200/. `npm run build` makes a production build.
+To run a finished lesson, open a terminal in that lesson's `code/` folder and run:
+```text
+npm install --no-audit --no-fund
+npm start
+```
+Wait for `Local:   http://localhost:4200/`, then open http://localhost:4200/. Stop with Ctrl+C. `npm run build` makes a production build.
 
 ## Where to get the optional files
-https://github.com/Uee03/Code101, **Code > Download ZIP**, then `source/angular/101-zero-to-hero/phase-1-first-app/`; or `git clone https://github.com/Uee03/Code101.git`. Prebuilt archives, if supplied, are `angular-101-phase-1-first-app.zip` and `angular-101-all.zip`.
+https://github.com/Uee03/Code101, **Code > Download ZIP**, then `source/angular/101-zero-to-hero/phase-1-first-app/`; or `git clone https://github.com/Uee03/Code101.git`. The same folder is inside the project zip `packs/angular.zip` (path `angular/101-zero-to-hero/phase-1-first-app/`). Details: [Get the optional source](../../../../tutorials/angular/README.md#get-the-optional-source).
 
 Next: Phase 2, building (lessons 05 to 08).

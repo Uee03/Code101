@@ -8,14 +8,13 @@ title: "Performance fundamentals"
 time: 70-90 min
 prerequisites: [csharp 301.1.01, csharp 201.1.03, csharp 201.1.04]
 versions: { dotnet_sdk: "11.0.100", target_framework: "net11.0", BenchmarkDotNet: "0.15.8" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, .NET SDK 11.0.100
 source: source/csharp/301-super-hero-to-legendary/phase-2-performance/04-performance-fundamentals/
 assets: []
 ---
 
 # 04. Performance fundamentals
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -38,9 +37,27 @@ A small console project, `Perf`, with: two functions that sum a comma-separated 
 
 ## Before you start
 - **Prerequisites:** [C# 301 lesson 01, clean architecture and vertical slices](../phase-1-architecture/01-clean-architecture-and-vertical-slices.md); C# 201 lessons [03, LINQ](../../201-hero-to-super-hero/phase-1-core-skills/03-linq.md) and [04, async/await and Task](../../201-hero-to-super-hero/phase-1-core-skills/04-async-await-and-task.md).
-- Tools: .NET SDK **11.0.100**; a terminal; a machine that is **plugged in**, with other heavy programs closed (laptops on battery saver give noisy results).
+- **Tools:** the .NET SDK, installed once in [C# 101 lesson 01, Steps 2 and 3](../../101-zero-to-hero/phase-1-foundations/01-hello-csharp.md) (check: `dotnet --version` prints `11.0.100` or a later `11.0.1xx`). A machine that is **plugged in**, with other heavy programs closed (laptops on battery saver give noisy results).
+
+  | New in this lesson | Version | Why | Install | Check |
+  |---|---|---|---|---|
+  | BenchmarkDotNet (NuGet) | 0.15.8 | measures time and allocations | nothing to type: `dotnet build` restores it from the `PackageReference` in Step 1 (internet needed once). To add it to another project: `dotnet add package BenchmarkDotNet --version 0.15.8` | `dotnet list package` run in `lesson04` shows `BenchmarkDotNet` `0.15.8` |
+
+  `dotnet-counters` and `dotnet-trace` appear only in "Measurements to take" as tools for your own production work. You do not need them for any step here; if you later want them: `dotnet tool install --global dotnet-counters` and `dotnet tool install --global dotnet-trace` (check: `dotnet-counters --version`). No Docker image or database is used.
 - Time: 70-90 minutes. Benchmark runs take minutes; plan the wait.
-- Folder: create `lesson04` as in lesson 01 Step 1 (only `lesson04`, files directly inside) and copy `global.json` from lesson 01 Step 2.
+- **Folder:** create `lesson04` next to `lesson01` and work in it; all files go directly in `lesson04`. From `$HOME\code101\csharp301` (Windows PowerShell):
+  ```powershell
+  mkdir lesson04
+  Copy-Item lesson01\global.json lesson04\global.json
+  cd lesson04
+  ```
+  macOS and Linux, from `~/code101/csharp301`:
+  ```bash
+  mkdir -p lesson04
+  cp lesson01/global.json lesson04/global.json
+  cd lesson04
+  ```
+  If you skipped lesson 01, create `global.json` with the content shown in [lesson 01, Step 2](../phase-1-architecture/01-clean-architecture-and-vertical-slices.md). Create every file below in `lesson04` with your editor.
 - Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
   course repository https://github.com/Uee03/Code101 under `source/csharp/301-super-hero-to-legendary/phase-2-performance/04-performance-fundamentals/` (on that page choose **Code, Download ZIP**, or run
   `git clone https://github.com/Uee03/Code101.git`).
@@ -64,7 +81,7 @@ A small console project, `Perf`, with: two functions that sum a comma-separated 
 
 </Project>
 ```
-`BenchmarkDotNet` 0.15.8 was the newest stable release when this lesson was written. Packages restore from NuGet on the first build, so you need internet access once. There is no lockfile to copy: it is created by the first `dotnet restore` if you enable `RestorePackagesWithLockFile` (lesson 10 discusses this).
+`BenchmarkDotNet` 0.15.8 is the version this lesson uses. Packages restore from NuGet on the first build, so you need internet access once. There is no lockfile to copy: it is created by the first `dotnet restore` if you enable `RestorePackagesWithLockFile` (lesson 10 discusses this).
 
 ### Step 2. Two implementations of the same job
 **File: `LineSum.cs`**
@@ -214,7 +231,7 @@ All commands run in `lesson04`. **Always use `-c Release`** for anything you mea
 ```text
 dotnet run --project . -c Release --nologo -- --check
 ```
-The `--` separates `dotnet run` options from your program's arguments. Expected output (not yet run; derived from the code):
+The `--` separates `dotnet run` options from your program's arguments. Expected output (typical):
 ```text
 Split: 60
 Span: 60
@@ -308,7 +325,19 @@ Also take these, in production, before you optimize anything:
 
 ## Try it
 Compare two ways to build a long comma-separated string.
-1. **Guided.** Copy your finished `lesson04` to `exercise04`. Add the starter file below, complete the TODO in `Builder`, then run `--filter "*JoinBenchmarks*"`.
+1. **Guided.** Copy your finished folder without build output, add the starter file below, complete the TODO in `Builder`, then run `--filter "*JoinBenchmarks*"`. From `$HOME\code101\csharp301` (PowerShell):
+```powershell
+Copy-Item lesson04 exercise04 -Recurse
+Remove-Item exercise04\bin, exercise04\obj, exercise04\BenchmarkDotNet.Artifacts -Recurse -Force -ErrorAction SilentlyContinue
+cd exercise04
+```
+macOS and Linux, from `~/code101/csharp301`:
+```bash
+cp -r lesson04 exercise04
+rm -rf exercise04/bin exercise04/obj exercise04/BenchmarkDotNet.Artifacts
+cd exercise04
+```
+Run it with `dotnet run --project . -c Release --nologo -- --filter "*JoinBenchmarks*"`.
 
 **File: `JoinBenchmarks.cs`**
 ```csharp
@@ -343,7 +372,11 @@ public class JoinBenchmarks
     }
 }
 ```
-Goal: fill the results table above for both `Count` values. Do both versions return the same text? Add a `--check`-style line to `Program.cs` that proves it before you trust the benchmark.
+Goal: fill the results table above for both `Count` values. Do both versions return the same text? Prove it before you trust the benchmark: in `Program.cs`, inside the `if (args.Contains("--check"))` block, insert these two lines directly above its `return;`, then run `dotnet run --project . -c Release --nologo -- --check` and expect `Same text: True`:
+```csharp
+    var join = new JoinBenchmarks { Count = 10 };
+    Console.WriteLine($"Same text: {join.PlusEquals() == join.Builder()}");
+```
 
 2. **Change.** Add a third benchmark, `JoinWithString`, that uses `string.Join(',', Enumerable.Range(0, Count))` (note: no trailing comma, so adjust your equivalence check). Which of the three would you pick for a hot path, and what evidence did you use?
 3. **Stretch.** Pick one function from your own code that you suspect is slow. Before benchmarking, write down the expected answer and the metric. After measuring, was your guess right? What does that tell you about guessing?

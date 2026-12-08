@@ -1,0 +1,61 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="deployment" name="Deployment and ports">
+    <mxGraphModel dx="1000" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1100" pageHeight="620" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="host" value="Your computer (Windows, macOS or Linux); every port is bound to 127.0.0.1" style="swimlane;startSize=30;fillColor=#f5f5f5;strokeColor=#666666;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="1000" height="470" as="geometry"/>
+        </mxCell>
+        <mxCell id="browser" value="Browser&lt;br&gt;http://localhost:4200" style="rounded=1;dashed=1;whiteSpace=wrap;html=1;" vertex="1" parent="host">
+          <mxGeometry x="20" y="60" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="dev" value="Angular dev server&lt;br&gt;npm start, port 4200" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="host">
+          <mxGeometry x="20" y="260" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="docker" value="Docker Desktop (Linux containers)" style="swimlane;startSize=30;fillColor=#f5f5f5;strokeColor=#666666;html=1;" vertex="1" parent="host">
+          <mxGeometry x="240" y="40" width="740" height="410" as="geometry"/>
+        </mxCell>
+        <mxCell id="compose" value="Compose project angular-manual, network tasksteams-net" style="swimlane;startSize=30;fillColor=#ffffff;strokeColor=#666666;html=1;" vertex="1" parent="docker">
+          <mxGeometry x="20" y="50" width="460" height="340" as="geometry"/>
+        </mxCell>
+        <mxCell id="api" value="api (Python, FastAPI)&lt;br&gt;host 8000 to container 8000" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="compose">
+          <mxGeometry x="20" y="60" width="180" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="kc" value="keycloak 26.8.2&lt;br&gt;host 8180 to container 8080" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="compose">
+          <mxGeometry x="250" y="60" width="190" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="db" value="db: postgres:17-alpine&lt;br&gt;host 5432" style="shape=cylinder3;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="compose">
+          <mxGeometry x="40" y="220" width="140" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="prod" value="Chapter 05 only: production image check" style="swimlane;startSize=30;fillColor=#ffffff;strokeColor=#666666;html=1;" vertex="1" parent="docker">
+          <mxGeometry x="500" y="50" width="220" height="340" as="geometry"/>
+        </mxCell>
+        <mxCell id="web" value="web: nginx-unprivileged 1.30-alpine&lt;br&gt;host 8200 (smoke) or 4200 (sign-in) to container 8080" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="prod">
+          <mxGeometry x="20" y="100" width="180" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell id="e1" value="serves the app" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="browser" target="dev" parent="host">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" value="API calls" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="browser" target="api" parent="host">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" value="sign in" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="browser" target="kc" parent="host">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e4" value="SQL" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="api" target="db" parent="compose">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e5" value="JWKS keys" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="api" target="kc" parent="compose">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e6" value="static files" style="edgeStyle=orthogonalEdgeStyle;rounded=1;dashed=1;html=1;" edge="1" source="browser" target="web" parent="host">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="legend" value="Legend: solid arrow = runtime call; dashed arrow = chapter 05 check only. Dev server and nginx container never run on port 4200 at the same time." style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="40" y="540" width="900" height="30" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

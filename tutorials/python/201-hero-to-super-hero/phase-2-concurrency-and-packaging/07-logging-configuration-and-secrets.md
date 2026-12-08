@@ -8,14 +8,12 @@ title: "Logging, configuration and secrets"
 time: "70 min"
 prerequisites: [201.2.06]
 versions: { python: "3.12", dependencies: "exact direct pins in source manifests" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Python 3.15.2
 source: source/python/201-hero-to-super-hero/phase-2-concurrency-and-packaging/07-logging-configuration-and-secrets/
 assets: []
 ---
 
 # 07. Logging, configuration and secrets
-
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 - Load validated settings from environment variables and a local dotenv file.
@@ -37,16 +35,20 @@ A startup report with a validated batch size and redacted API-key representation
 ## Before you start
 - **Prerequisites:** [Python 201 lesson 06, packaging with uv](06-packaging-with-uv.md).
 - Time: 70 min, including typing, reasoning and the exercise.
-- Python **3.12** installed using the setup from Python 101 lesson 01; a code editor and terminal from that track. Windows commands select it with `py -3.12`; macOS/Linux commands use `python3.12`. If necessary, Windows install-manager users can run `py install 3.12` from any folder, then reopen the terminal. Other platforms: [official Python setup](https://docs.python.org/3.12/using/index.html). Do not point the dependency snapshots at an arbitrary newer interpreter and assume compatibility.
-- Source pack (optional): every new file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the course repository https://github.com/Uee03/Code101 under `source/python/201-hero-to-super-hero/phase-2-concurrency-and-packaging/07-logging-configuration-and-secrets/` (on that page choose **Code, Download ZIP**, or run `git clone https://github.com/Uee03/Code101.git`).
-- Extract ZIPs before using them: Windows **Extract All > Extract**; macOS double-click; Linux use your archive manager's **Extract**. A repository ZIP contains `Code101-main` followed by the source path above. Phase ZIPs contain this lesson's `code` and `exercise` folders. Work in a copy, not inside the ZIP.
-- Third-party versions below are teaching snapshots, **not a claim of current security support**. Direct requirements are pinned, transitive dependencies are not locked; review supported releases and resolve a lock before deployment. All output below is unrun.
+- Tools: Python 3.12, VS Code and a terminal, installed in [Python 201 lesson 01, What to install](../phase-1-core-skills/01-classes-in-depth.md#what-to-install). Check: `py -3.12 --version` (Windows) or `python3.12 --version` (macOS, Linux) prints `Python 3.12.` and a patch number.
+- Source pack (optional): every new file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the course repository https://github.com/Uee03/Code101 under `source/python/201-hero-to-super-hero/phase-2-concurrency-and-packaging/07-logging-configuration-and-secrets/` (on that page choose **Code, Download ZIP**, or run `git clone https://github.com/Uee03/Code101.git`). Extract a ZIP first and work in a copy; the extraction steps are in lesson 01.
 
-Finish lesson 06. `pydantic-settings` loads sources; Pydantic validates values. A **dotenv file** is a local text file of environment-like assignments, not encryption. A **secret** is data whose disclosure grants access or exposes protected information.
+### New in this lesson
+| Package | Version | Why you need it | Install command | Check command | Expected output |
+|---|---|---|---|---|---|
+| pydantic | 2.11.3 | Validates values and converts types (`"7"` becomes `7`) | Step 2 installs it into this lesson's `.venv` | Windows: `& ./.venv/Scripts/python.exe -m pip show pydantic`<br>macOS, Linux: `.venv/bin/python -m pip show pydantic` | A block whose second line is `Version: 2.11.3` |
+| pydantic-settings | 2.8.1 | Loads settings from environment variables and a dotenv file into a pydantic model | Same `requirements.txt` | same command with `pydantic-settings` | `Version: 2.8.1` |
+
+`pydantic-settings` loads sources; Pydantic validates values. A **dotenv file** is a local text file of environment-like assignments, not encryption. A **secret** is data whose disclosure grants access or exposes protected information. Official docs: https://docs.pydantic.dev/latest/concepts/pydantic_settings/.
 
 ## Steps
 ### Step 1. Create the workspace
-Open **Terminal > New Terminal** in VS Code. The path before `>` or `$` is the current folder. From anywhere:
+Open a terminal (VS Code **Terminal > New Terminal**, or any terminal). From anywhere:
 
 **PowerShell - folder: anywhere**
 ```powershell
@@ -61,9 +63,9 @@ mkdir -p ~/code101/python201/lesson07
 cd ~/code101/python201/lesson07
 code .
 ```
-Expected result, not yet run: the folder exists and the editor opens it. If `code` is unavailable, choose **File > Open Folder** instead. In that window open a new terminal; it must show this lesson folder. If asked, trust your own folder.
+Expected result: no output; VS Code opens the new folder. If `code` is not recognised, use **File > Open Folder** in VS Code. Open **Terminal > New Terminal** there; the prompt must end with `lesson07`.
 
-For every file below use **Explorer > New File** (create named subfolders first), enter the exact filename, paste/type its complete content and save. **Ctrl+S**, or **Cmd+S** on macOS, removes the unsaved dot on the tab. Enable filename extensions in your file manager so `.py` does not become `.py.txt`. Paths below are relative to this lesson folder. If lost, `cd ~/code101/python201/lesson07` returns here on all three platforms.
+Create every file below with **Explorer > New File** (create subfolders first), enter the exact filename, paste or type the content and save with **Ctrl+S** (**Cmd+S** on macOS). Paths are relative to this lesson folder; `cd ~/code101/python201/lesson07` returns you here on all three platforms.
 
 ### Step 2. Isolate the settings libraries
 **File: `~/code101/python201/lesson07/requirements.txt`**
@@ -71,7 +73,7 @@ For every file below use **Explorer > New File** (create named subfolders first)
 pydantic==2.11.3
 pydantic-settings==2.8.1
 ```
-Use the requirements file above in an isolated environment. No activation is needed, so PowerShell's Restricted script policy cannot block these commands.
+The commands below create an isolated environment in the `.venv` folder and install into it. Calling the environment's own `python` means nothing has to be activated, so PowerShell's Restricted script policy cannot block them.
 
 **PowerShell - folder: `~/code101/python201/lesson07`**
 ```powershell
@@ -84,7 +86,7 @@ py -3.12 -m venv .venv
 python3.12 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
 ```
-Expected result, not yet run: `.venv` is created and the requirements install successfully. Package download lines and resolved transitive versions vary; no installer transcript is claimed. If installation fails, stop and read the first error rather than proceeding with a partially prepared environment. The Python 101 virtual-environment lesson covers a missing `venv` component. Always use this lesson's interpreter, not a global `pip`.
+Expected result: the first command prints nothing and creates `.venv`; the second ends with a line starting `Successfully installed` that lists `pydantic-2.11.3` and `pydantic-settings-2.8.1` (other packages vary). If installation fails, read the first error: a network error means retry when online; on Debian/Ubuntu `ensurepip is not available` means `sudo apt install python3.12-venv`. Always use this lesson's `.venv` interpreter, not a global `pip`.
 
 ### Step 3. Declare typed settings and constraints
 **File: `~/code101/python201/lesson07/settings.py`**
@@ -115,7 +117,7 @@ NOTES_API_KEY=replace-locally-with-a-generated-value
 NOTES_BATCH_SIZE=10
 NOTES_LOG_LEVEL=INFO
 ```
-Line 1 names the demonstration API key and is a placeholder, not a credential to reuse. Line 2 selects the batch size (1-100); changing it changes the startup report. Line 3 chooses the logging threshold; DEBUG is noisier and WARNING hides the informational startup event.
+Line 1 names the demonstration API key and is a placeholder, not a credential to reuse. Line 2 selects the batch size (1-100); changing it changes the startup report. Line 3 chooses the logging threshold (`DEBUG`, `INFO` or `WARNING`); DEBUG is noisier and WARNING hides the informational startup event. You do not edit this template and you do not copy it by hand: `configure.py` below creates `.env` from it. Only `.env.example` is meant to be shared; `.env` stays on your machine.
 
 **File: `~/code101/python201/lesson07/.gitignore`**
 ```text
@@ -148,11 +150,11 @@ if __name__ == "__main__":
 ```bash
 .venv/bin/python configure.py
 ```
-Expected output, not yet run:
+Expected output:
 ```text
 Created .env; keep it private.
 ```
-The generated `.env` has the same three assignments as `.env.example`, with only the placeholder replaced by a private random value. Its value is intentionally not shown or fabricated. Do not paste the example placeholder into a real service.
+The generated `.env` has the same three assignments as `.env.example`, with only the placeholder replaced by a private random value. Check that it exists: `Get-ChildItem .env -Force` (Windows) or `ls -a` (macOS, Linux) lists `.env`; open it in VS Code to see the random value, and do not show it to anyone. If the script prints `FileExistsError`, a `.env` already exists; keep it.
 
 ### Step 5. Configure logging only at the entry point
 A **logger** emits events with severity levels. A **logging threshold** chooses which levels are visible; a **formatter** chooses the displayed fields.
@@ -238,7 +240,7 @@ Will printing `settings.api_key` reveal the random key? Will a batch size of zer
 ```bash
 .venv/bin/python main.py
 ```
-Expected output, not yet run, with the freshly generated file and no overriding environment variables:
+Expected output, with the freshly generated file and no overriding environment variables:
 ```text
 INFO notes startup batch_size=10
 secret redacted: **********
@@ -256,12 +258,12 @@ Remove-Item Env:NOTES_BATCH_SIZE
 ```bash
 NOTES_BATCH_SIZE=7 .venv/bin/python main.py
 ```
-Expected output, not yet run:
+Expected output:
 ```text
 INFO notes startup batch_size=7
 secret redacted: **********
 ```
-The Unix assignment applies to one process; PowerShell needs the explicit removal. If you already had a deliberate shell value, save it before the experiment and restore it instead of discarding it.
+The Unix assignment applies to one process; PowerShell needs the explicit removal. (If you set `NOTES_BATCH_SIZE` yourself before this lesson, note its value first and restore it.)
 **PowerShell - folder: `~/code101/python201/lesson07`**
 ```powershell
 & ./.venv/Scripts/python.exe -m unittest -v
@@ -271,7 +273,7 @@ The Unix assignment applies to one process; PowerShell needs the explicit remova
 ```bash
 .venv/bin/python -m unittest -v
 ```
-Expected outcome, not yet run: four tests should pass, ending with `OK`; timing varies.
+Expected outcome: four tests listed with `ok`, then `Ran 4 tests in` and a time, and `OK`.
 
 ## How it works
 Settings resolve input sources and validate before logging is configured. The program fails at startup if a required value is absent or unacceptable. Only safe operational fields reach the logger; a demonstration print shows the redacted representation. Environment variables still exist in process memory and may be exposed by debugging/container inspection. A deployment secret store is stronger than committing a dotenv file.
@@ -293,7 +295,7 @@ Common misconception: a masked representation secures the stored secret. It only
 
 ## Try it
 1. **Guided:** constrain retry count to 1-5 and retain the failing-input check.
-Without the pack, create `try07` inside this lesson folder and create the starter below there. With the pack, **instead** copy the `exercise/starter` folder itself into this lesson folder and rename the copy `try07`. Do not copy it *into* an existing `try07`: the file must be `lesson07/try07/exercise.py`, not `try07/starter/exercise.py`. Keep the original starter unchanged. Run from the lesson root with the command below. Its checks intentionally fail until the TODOs are finished.
+Without the pack, create `try07` inside this lesson folder and create the starter below there. With the pack, **instead** copy the `exercise/starter` folder itself into this lesson folder and rename the copy `try07`. Do not copy it *into* an existing `try07`: the file must be `lesson07/try07/exercise.py`, not `try07/starter/exercise.py`. Keep the original starter unchanged. Run from the lesson root with the command below. Until you finish the TODO it stops with `AssertionError: zero retries was accepted`.
 **File: `~/code101/python201/lesson07/try07/exercise.py`**
 ```python
 from pydantic import Field, ValidationError
@@ -323,7 +325,7 @@ else:
 ```bash
 .venv/bin/python try07/exercise.py
 ```
-Expected completed output, not yet run:
+Expected completed output:
 ```text
 invalid retries rejected
 ```
@@ -363,10 +365,10 @@ The constraint is part of the settings boundary, not a duplicated check at every
    <details><summary>Answer</summary>Tests should not depend on a developer's real credentials or unrelated shell configuration.</details>
 
 ## Common mistakes
-| Symptom or typical message (not captured) | Cause | Fix |
+| Symptom or typical message | Cause | Fix |
 |---|---|---|
-| Required API key missing | Wrong working folder or no local config | Return to the root, run `configure.py` once and check that `.env` exists. |
-| File already exists while configuring | Exclusive creation protected the private file | Keep the existing file; do not regenerate credentials casually. |
+| `ValidationError ... api_key Field required` | Wrong working folder or no local config | Return to the root, run `configure.py` once and check that `.env` exists. |
+| `FileExistsError` while configuring | Exclusive creation protected the private file | Keep the existing file; do not regenerate credentials casually. |
 | A supposedly changed batch size stays unchanged | A process variable overrides dotenv | Inspect/remove only your test override, then rerun. |
 | Startup information is absent | Threshold is WARNING or logging already configured by a host | Run the fresh standalone entry point and verify its validated level. |
 
@@ -379,7 +381,7 @@ Keep settings validation at startup and keep secrets out of logs. Source: Pydant
 
 ### Phase 2 mixed review
 1. Can putting a blocking HTTP call inside `async def` make it cooperative?
-   <details><summary>Answer</summary>No. The operation must cooperate with the event loop or be moved to an appropriate blocking-work boundary.</details>
+   <details><summary>Answer</summary>No. The operation must cooperate with the event loop (an async library) or run in a worker thread (`asyncio.to_thread`).</details>
 2. Does `uv.lock` store your application's dotenv credentials?
    <details><summary>Answer</summary>No. A dependency lock and runtime configuration solve different problems; neither belongs inside the other.</details>
 3. Why should a database password not be part of a decorator's tracing output?

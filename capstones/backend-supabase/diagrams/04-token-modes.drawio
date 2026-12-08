@@ -1,0 +1,58 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="token-modes" name="Token modes">
+    <mxGraphModel dx="1000" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1100" pageHeight="560" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="script" value="curl, scripts, your own supabase-js client" style="rounded=1;dashed=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="clients" value="Angular, React, Flutter, C and C++ clients" style="rounded=1;dashed=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="280" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="auth" value="Supabase Auth&lt;br&gt;ES256 key, token hook&lt;br&gt;aud authenticated" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="300" y="40" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="keycloak" value="Keycloak or Authentik&lt;br&gt;RS256 key&lt;br&gt;aud tasks-api" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="300" y="280" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="roles" value="Table app_roles&lt;br&gt;admin or member" style="shape=cylinder3;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="330" y="150" width="100" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="fn" value="Edge Function api&lt;br&gt;auth.ts verifyBearer&lt;br&gt;iss, aud, exp, algorithm list" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="600" y="160" width="180" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="principal" value="Principal&lt;br&gt;sub, roles, scopes" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="880" y="165" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="legend" value="Blue: AUTH_MODE=supabase (self-contained). Yellow: AUTH_MODE=oidc (the clients stay unchanged). The function reads one mode at start and never asks which client calls." style="text;whiteSpace=wrap;html=1;align=left;" vertex="1" parent="1">
+          <mxGeometry x="40" y="420" width="520" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="e1" value="password grant" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="script" target="auth" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" value="PKCE sign-in" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="clients" target="keycloak" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" value="hook reads role" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="auth" target="roles" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e4" value="JWKS, supabase" style="edgeStyle=orthogonalEdgeStyle;rounded=1;dashed=1;html=1;" edge="1" source="fn" target="auth" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e5" value="JWKS, oidc" style="edgeStyle=orthogonalEdgeStyle;rounded=1;dashed=1;html=1;" edge="1" source="fn" target="keycloak" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e6" value="bearer token" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="script" target="fn" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e7" value="bearer token" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="clients" target="fn" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e8" value="verified claims" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="fn" target="principal" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

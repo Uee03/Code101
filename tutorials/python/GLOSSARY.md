@@ -9,12 +9,14 @@ Terms are grouped by the lesson that introduces them, including optional Going f
 | code editor | A notepad made for writing code (VS Code) | 101.01 |
 | command | A written instruction typed in the terminal | 101.01 |
 | comment | A note for humans starting with `#`, ignored by Python | 101.01 |
+| extension | An add-on that gives VS Code a new feature, such as the Python extension | 101.01 |
 | folder (directory) | A container that holds files | 101.01 |
 | function | A named helper that does one job, e.g. `print` | 101.01 |
 | interpreter | The part of Python that reads your file and follows it line by line | 101.01 |
 | parentheses | Round brackets `( )` enclosing a function's inputs | 101.01 |
 | program | A list of instructions a computer follows exactly, in order | 101.01 |
 | py | The Windows Python manager command that selects an installed Python | 101.01 |
+| Python install manager | The python.org installer for Windows; it provides the `python`, `py` and `pymanager` commands | 101.01 |
 | python3-venv | The Debian/Ubuntu component enabling isolated Python environments | 101.01 |
 | script | A file of Python instructions you run | 101.01 |
 | statement | One instruction on one line | 101.01 |
@@ -22,6 +24,7 @@ Terms are grouped by the lesson that introduces them, including optional Going f
 | sudo | A Linux command asking to run another command with administrator permission | 101.01 |
 | terminal | A window where you type commands | 101.01 |
 | TODO | A reminder in a comment to replace or finish something | 101.01 |
+| winget | The Windows package installer; installs a program from PowerShell by its id | 101.01 |
 | boolean (`bool`) | A yes/no value: `True` or `False` | 101.02 |
 | concatenate | Join text with `+` | 101.02 |
 | curly brackets (braces) | The `{ }` symbols enclosing expressions to insert in an f-string | 101.02 |

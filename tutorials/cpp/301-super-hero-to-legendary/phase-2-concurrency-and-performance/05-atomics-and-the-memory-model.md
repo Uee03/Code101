@@ -8,14 +8,13 @@ title: "Atomics, the memory model and ThreadSanitizer"
 time: 100 min (two sittings, break after Run it)
 prerequisites: [cpp-301-04]
 versions: { cmake: "3.28 or newer", cxx: "C++20", compilers: "Visual Studio 2022 or newer, GCC 11+, Clang 14+; ThreadSanitizer needs GCC or Clang on Linux or macOS" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, MSVC 19.52, CMake 4.3.1 (run by the maintainer)
 source: source/cpp/301-super-hero-to-legendary/phase-2-concurrency-and-performance/05-atomics-and-the-memory-model/
 assets: []
 ---
 
 # 05. Atomics, the memory model and ThreadSanitizer
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -39,11 +38,32 @@ Two cooks write on a shared whiteboard. Without a rule, one reads "ready" before
 A program `atomics` with five experiments (publication with release/acquire, a relaxed counter, a spin lock, a compare-and-swap maximum, and two counters in one cache line against two on separate lines) and an optional program `racy` with a deliberate data race for ThreadSanitizer. `atomics` prints six lines; with the argument `--time` it adds two lines with elapsed milliseconds, which are not shown here because they depend on your machine.
 
 ## Before you start
-- Recommended: lesson 04. A C++20 compiler (Visual Studio 2022 or newer, GCC 11+, Clang 14+) and CMake 3.28 or newer. ThreadSanitizer needs GCC or Clang on Linux (for example Ubuntu in WSL 2) or macOS; **it is not available for MSVC**, and the Windows build of this lesson cannot run it. Everything marked "not run on this OS" below was not run by the author.
-- Time: 100 minutes: two sittings. Break after "Run it".
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
-  course repository https://github.com/Uee03/Code101 under `source/cpp/301-super-hero-to-legendary/phase-2-concurrency-and-performance/05-atomics-and-the-memory-model/` (on that page choose **Code, Download ZIP**, or run
-  `git clone https://github.com/Uee03/Code101.git`).
+- **Folder:** `$HOME/code101/cpp301/lesson05` (Step 1 creates it).
+- **Lessons first (recommended):** lesson 04.
+- **Time:** 100 minutes, in two sittings. Break after "Run it".
+- **Tools.** The compiler and CMake are the ones of [lesson 01](../phase-1-advanced-language/01-compile-time-programming.md#before-you-start) (installed in [C++ 101 lesson 01, Step 2](../../101-zero-to-hero/phase-1-foundations/01-hello-cpp.md#step-2-install-a-compiler-and-cmake)). **New in this lesson: ThreadSanitizer** (needs GCC or Clang on Linux or macOS; on Windows: Ubuntu in WSL 2).
+
+| Tool | Version | Why you need it | Install | Check | Expected result |
+|---|---|---|---|---|---|
+| C++20 compiler | Course machine: MSVC 19.52. Minimum: Visual Studio 2022, GCC 11, Clang 14 | Builds `atomics` (the plain build, every system) | See lesson 01 | Windows: **Developer PowerShell for VS**, then `cl`; Linux: `g++ --version`; macOS: `clang++ --version` | Windows: `Microsoft (R) C/C++ Optimizing Compiler Version 19.xx` (typical); Linux: GCC major version 11 or higher |
+| CMake | Course machine: 4.3.1. Minimum: 3.28 | Reads `CMakeLists.txt` | See lesson 01 | `cmake --version` | `cmake version 3.28.x` or higher |
+| ThreadSanitizer (TSan) | Built into the compiler, no separate version: GCC 11 or newer (runtime library `libtsan`), Clang 14 or newer. **Not available for MSVC** | Finds data races at run time in the `racy` program | Linux (Debian/Ubuntu): `sudo apt install build-essential` (includes `libtsan`); Fedora: `sudo dnf install gcc-c++ libtsan`; macOS: `xcode-select --install`; **Windows: Ubuntu in WSL 2, see "Windows with WSL" in the section "ThreadSanitizer on Linux, macOS or WSL"** | The check program below | No compiler message, then `0` |
+| WSL 2 with Ubuntu (Windows only) | WSL 2, Ubuntu LTS | Gives Windows a GCC for TSan | In an **administrator** PowerShell: `wsl --install -d Ubuntu`, restart if asked, create the Linux user name and password when Ubuntu starts | `wsl --list --verbose` | A row `Ubuntu` with `VERSION` `2` |
+| `perf c2c` (Linux, optional) | the version of your kernel's `perf` | Shows cache-line contention in "Measurements to take" | See the `perf` row of the profiler table in [lesson 04](04-threads-and-synchronisation.md#measurements-to-take) | `perf --version` | `perf version ...` |
+
+  TSan check (Linux, macOS, or inside the Ubuntu of WSL; it compiles one empty program in your home folder):
+
+  **File: terminal (not a saved file), Linux or macOS or Ubuntu in WSL**
+  ```bash
+  cd ~
+  printf 'int main() { return 0; }\n' > tsan_check.cpp
+  c++ -fsanitize=thread tsan_check.cpp -o tsan_check
+  ./tsan_check
+  echo $?
+  rm tsan_check tsan_check.cpp
+  ```
+  What you see: no compiler message, then `0`. If the compiler or linker complains about a missing `libtsan`, install the compiler packages of your distribution as in the table. If the program prints `FATAL: ThreadSanitizer: unexpected memory mapping` (typical, on some new Linux kernels with older compilers), run `sudo sysctl vm.mmap_rnd_bits=28` (it lasts until you restart) and run the check again. Official page: https://clang.llvm.org/docs/ThreadSanitizer.html. Everything marked "not run on this OS" below was not run by the author.
+- **Source pack (optional):** every file is shown in full in this lesson. The finished code, the exercise starter and the solution are in the course repository https://github.com/Uee03/Code101 under `source/cpp/301-super-hero-to-legendary/phase-2-concurrency-and-performance/05-atomics-and-the-memory-model/` (on that page choose **Code, Download ZIP**, or run `git clone https://github.com/Uee03/Code101.git`).
 
 ## Steps
 
@@ -59,9 +79,10 @@ Set-Location "$HOME/code101/cpp301/lesson05"
 mkdir -p "$HOME/code101/cpp301/lesson05"
 cd "$HOME/code101/cpp301/lesson05"
 ```
-Open only this folder in VS Code.
+Open only this folder in VS Code (**File > Open Folder...**). What you see: no output; `Get-Location` (PowerShell) or `pwd` prints a path ending in `cpp301/lesson05`.
 
 ### Step 2. Write the build recipe
+Create a file `CMakeLists.txt` in this folder, paste the content below and save it.
 **File: `CMakeLists.txt`**
 ```cmake
 cmake_minimum_required(VERSION 3.28)
@@ -104,6 +125,8 @@ endif()
 `option(NAME "help" default)` creates a switch (`-DNAME=ON`). An `INTERFACE` library has no code; it carries options to every target that links it. `-fsanitize=thread` must be given to the compiler *and* the linker; `-O1` and `-g` are what the sanitizer documentation recommends (speed and readable file and line numbers).
 
 ### Step 3. Write the program
+Create a file `main.cpp` in the same folder and type the content below.
+
 **Predict before you run:** in `message_passing`, the consumer waits for `ready`, then reads `payload`. If the store used `std::memory_order_relaxed` and the load too, which values of `seen` would the C++ standard allow, and would an x86 PC probably show the wrong one?
 
 **File: `main.cpp`**
@@ -266,7 +289,7 @@ int main(int argc, char** argv) {
 ```
 
 ### Step 4. Write the program with the deliberate race
-This second program exists only to give ThreadSanitizer something to find. It is built only with `-DBUILD_RACY_DEMO=ON`. Two threads increment one plain `long`: `++counter` is a read, an add and a write, so the updates can overwrite each other, and the standard calls the program undefined.
+This second program exists only to give ThreadSanitizer something to find. Create a file `racy.cpp` in the same folder and type the content below. It is built only with `-DBUILD_RACY_DEMO=ON`. Two threads increment one plain `long`: `++counter` is a read, an add and a write, so the updates can overwrite each other, and the standard calls the program undefined.
 
 **File: `racy.cpp`**
 ```cpp
@@ -294,6 +317,8 @@ int main() {
 ```
 
 ## Run it
+Run these commands in the lesson folder (Step 1). This is the plain build; the sanitizer build follows below.
+
 **File: terminal (not a saved file), Windows PowerShell, in `$HOME/code101/cpp301/lesson05`**
 ```powershell
 cmake -S . -B build
@@ -306,7 +331,7 @@ cmake -S . -B build
 cmake --build build
 ./build/out/atomics
 ```
-Expected output, derived by reading the code (not yet run):
+What you see: configure ends with `-- Build files have been written to: ...`; the build prints a line such as `atomics.vcxproj -> ...\build\out\atomics.exe` (typical). Expected output of the program (typical):
 ```text
 message payload: 42
 relaxed counter: 400000
@@ -319,17 +344,24 @@ padded: a=2000000 b=2000000
 
 **Do not run `racy` as a test of correctness.** Its output `counter: ...` may or may not be 200000; the program has undefined behaviour. On Linux or macOS the next section builds it with the sanitizer. Break here if you like.
 
-### ThreadSanitizer on Linux or macOS (not run on this OS)
-ThreadSanitizer (TSan) is a compiler feature of GCC and Clang that watches every memory access at run time and reports two threads touching the same location without a happens-before relation, at least one of them writing. Clang's documentation lists support for Linux (x86-64 and AArch64 among others) and macOS; it does not list Windows.
+### ThreadSanitizer on Linux, macOS or WSL (not run on this OS)
+ThreadSanitizer (TSan) is a compiler feature of GCC and Clang that watches every memory access at run time and reports two threads touching the same location without a happens-before relation, at least one of them writing. Clang's documentation lists support for Linux (x86-64 and AArch64 among others) and macOS; it does not list Windows. Do the TSan check of "Before you start" first.
 
-**File: terminal (not a saved file), Linux or macOS, in `$HOME/code101/cpp301/lesson05`**
+**Windows with WSL.** Install Ubuntu once (the `wsl --install -d Ubuntu` row of the table; administrator PowerShell, restart if asked). Then:
+1. Open a normal PowerShell in the lesson folder: `Set-Location "$HOME/code101/cpp301/lesson05"`.
+2. Type `wsl` and press Enter. The prompt changes to `<user>@<computer>:/mnt/c/Users/<you>/code101/cpp301/lesson05$` (the Windows folder seen from Linux; the drive letter may differ). Check with `pwd`.
+3. Install the build tools inside Ubuntu: `sudo apt update && sudo apt install -y build-essential cmake`. Then run `cmake --version`: if it prints a version below 3.28, install a newer one from https://cmake.org/download/ or with `pip install cmake` (Ubuntu 24.04 ships 3.28).
+4. Run the commands below at that Ubuntu prompt. Type `exit` to return to PowerShell.
+
+**File: terminal (not a saved file), Linux or macOS or Ubuntu in WSL, in the lesson folder (`$HOME/code101/cpp301/lesson05`; in WSL the `/mnt/c/...` folder of step 2)**
 ```bash
 cmake -S . -B build-tsan -DSANITIZE_THREAD=ON -DBUILD_RACY_DEMO=ON -DCMAKE_BUILD_TYPE=RelWithDebInfo
 cmake --build build-tsan
 ./build-tsan/out/racy
+echo "exit status: $?"
 ./build-tsan/out/atomics
 ```
-Expected, from the sanitizer's documentation and not yet run: `racy` prints a report that starts with `WARNING: ThreadSanitizer: data race (pid=...)` followed by the two conflicting accesses with the source lines, the thread that created each of them, and a summary line. `atomics` should print the six lines of output and **no** report: every shared access is atomic or ordered by a join. TSan cannot be combined with AddressSanitizer in one build (choose one per build folder). On **Windows**: use Ubuntu in WSL 2 with the same commands, a Linux machine, or a CI job; do not trust a Windows run to tell you that code is race-free.
+What you should see, from the sanitizer's documentation (not yet run by the author): `racy` prints a report that starts with `WARNING: ThreadSanitizer: data race (pid=...)`, then the two conflicting accesses with their source lines, the thread that created each, and a final `SUMMARY: ThreadSanitizer: data race ...` line; the program then ends with the exit status `66` (the TSan default after a report). Then `atomics` should print the six lines of output and **no** report: every shared access is atomic or ordered by a join. The separate folder `build-tsan` keeps the sanitizer build away from the plain `build` of "Run it". TSan cannot be combined with AddressSanitizer in one build (choose one per build folder). Do not trust a Windows (MSVC) run to tell you that code is race-free.
 
 ## How it works
 **Data race.** The standard defines it precisely: two conflicting accesses (same memory location, at least one a write) that are not both atomic and not ordered by *happens-before* are a data race, and a data race is undefined behaviour. The compiler is then free to assume it never happens, which is why "it prints the right number on my machine" proves nothing.
@@ -397,13 +429,26 @@ flowchart LR
 - Code verified only on x86: weaker processors (ARM) show the bugs.
 
 ### Measurements to take
-- **False sharing:** run `atomics --time` at least 10 times on a quiet machine and keep the median of each layout; vary the number of threads. The difference between `packed` and `padded` is your measurement; none is claimed here. On Linux, `perf c2c` reports cache-line contention directly.
+- **False sharing:** run `atomics --time` at least 10 times on a quiet machine and keep the median of each layout; vary the number of threads. The difference between `packed` and `padded` is your measurement; none is claimed here. On Linux, `perf c2c` reports cache-line contention directly (install and check: the `perf` row of the profiler table in [lesson 04](04-threads-and-synchronisation.md#measurements-to-take)).
 - **Lock versus atomic:** replace the spin lock with `std::mutex` in `spin_lock_demo` and compare, at your real thread count and critical-section length.
 - **Correctness:** ThreadSanitizer on every concurrent test on Linux or macOS (CI), and a stress test that runs the concurrent parts thousands of times; for ARM behaviour, run on real ARM hardware.
 - **Hardware facts:** record the CPU model and the number of cores next to every number.
 
 ## Try it
-Copy the `starter` folder from `exercise` and rename the copy `try05` next to `lesson05` (the folder must directly contain `CMakeLists.txt`), or type the two files below into a new folder `try05`.
+All three rungs use a second folder, `try05`, next to `lesson05`. Create it and save the two files of Rung 1 in it (type them from this page; the same files are in the course repository under `exercise/starter/`).
+
+**File: terminal (not a saved file), Windows PowerShell**
+```powershell
+New-Item -ItemType Directory -Force -Path "$HOME/code101/cpp301/try05" | Out-Null
+Set-Location "$HOME/code101/cpp301/try05"
+```
+
+**File: terminal (not a saved file), macOS/Linux**
+```bash
+mkdir -p "$HOME/code101/cpp301/try05"
+cd "$HOME/code101/cpp301/try05"
+```
+The folder must directly contain `CMakeLists.txt`.
 
 ### Rung 1. Guided practice
 Write `update_min`, the mirror of `update_max`, with a compare-and-swap loop.
@@ -465,9 +510,18 @@ The untouched starter prints `smallest value seen: 1000000`. Target output:
 ```text
 smallest value seen: 1001
 ```
+Build and run in `try05` (first with the untouched starter, then after you fill the TODO and save):
+
+**File: terminal (not a saved file), Windows PowerShell, in `$HOME/code101/cpp301/try05`**
+```powershell
+cmake -S . -B build
+cmake --build build
+.\build\out\minimum.exe
+```
+**macOS/Linux** (not run on this OS): the same two `cmake` lines, then `./build/out/minimum`.
 
 ### Rung 2. Change the behaviour
-In the finished `lesson05` program change the `ready` store and load in `message_passing` to `std::memory_order_relaxed`, rebuild and run it ten times. Explain, without guessing, why seeing 42 every time proves nothing, and which tool from this lesson would complain on Linux. Then restore `release` and `acquire`.
+In the finished `lesson05` program (`$HOME/code101/cpp301/lesson05/main.cpp`) change the `ready` store and load in `message_passing` to `std::memory_order_relaxed`, save, and rebuild with `cmake --build build`. Run it ten times: PowerShell `1..10 | ForEach-Object { .\build\out\atomics.exe | Select-String "message payload" }`; bash `for i in $(seq 10); do ./build/out/atomics | grep "message payload"; done`. Explain, without guessing, why seeing 42 every time proves nothing, and which tool from this lesson would complain on Linux. Then restore `release` and `acquire` and rebuild.
 
 ### Rung 3. Stretch (optional)
 Design a single-producer, single-consumer ring buffer of 8 integers with two atomic indices. Write down, for each of the four index operations (producer reads tail, producer writes head, consumer reads head, consumer writes tail), which memory order you choose and why. Do not implement it unless you will also run ThreadSanitizer on it.
@@ -528,6 +582,8 @@ int main() {
 |---|---|---|
 | Typical message from CMake: "MSVC has no ThreadSanitizer. Use GCC or Clang on Linux or macOS ..." | `-DSANITIZE_THREAD=ON` on Windows with Visual Studio | Run the sanitizer build on Linux, macOS or WSL |
 | Typical message from the compiler: "invalid argument '-fsanitize=address' not allowed with '-fsanitize=thread'" | Both sanitizers in one build | Use a separate build folder for each |
+| `FATAL: ThreadSanitizer: unexpected memory mapping ...` when a TSan program starts (typical, new Linux kernels with older compilers) | The kernel's address randomisation is wider than the sanitizer runtime expects | Update GCC or Clang, or run `sudo sysctl vm.mmap_rnd_bits=28` and start the program again |
+| PowerShell: `wsl` is not recognized, or `wsl --list --verbose` shows no `Ubuntu` row | WSL or Ubuntu is not installed | Administrator PowerShell: `wsl --install -d Ubuntu`, restart, create the Linux user, check again |
 | ThreadSanitizer prints `data race` for code that uses `std::atomic_thread_fence` | TSan does not model standalone fences | Prefer operations with memory orders, or suppress after a review |
 | A counter ends below the expected total | A plain `long` or non-atomic update shared between threads | `std::atomic` with `fetch_add`, or a mutex |
 | Typical message: "alignment specifier ... padded" warning C4324 on MSVC | `alignas` on a member pads the structure | Expected here; the pragma in the lesson silences it |

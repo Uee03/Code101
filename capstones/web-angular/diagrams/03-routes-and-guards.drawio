@@ -1,0 +1,76 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="routes" name="Routes and guards">
+    <mxGraphModel dx="1000" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1100" pageHeight="520" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="pub" value="Public routes (no guard)" style="swimlane;startSize=30;fillColor=#f5f5f5;strokeColor=#666666;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="360" height="250" as="geometry"/>
+        </mxCell>
+        <mxCell id="login" value="/login&lt;br&gt;Login" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="pub">
+          <mxGeometry x="20" y="50" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="callback" value="/auth/callback&lt;br&gt;Callback" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="pub">
+          <mxGeometry x="200" y="50" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="forbidden" value="/forbidden&lt;br&gt;You do not have access" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="pub">
+          <mxGeometry x="20" y="150" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="notfound" value="**&lt;br&gt;Not found" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="pub">
+          <mxGeometry x="200" y="150" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="signed" value="authGuard: signed-in users" style="swimlane;startSize=30;fillColor=#f5f5f5;strokeColor=#666666;html=1;" vertex="1" parent="1">
+          <mxGeometry x="480" y="40" width="560" height="250" as="geometry"/>
+        </mxCell>
+        <mxCell id="dash" value="/&lt;br&gt;Dashboard" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="signed">
+          <mxGeometry x="20" y="50" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="teams" value="/teams&lt;br&gt;Teams" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="signed">
+          <mxGeometry x="200" y="50" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="team" value="/teams/:teamId&lt;br&gt;Team detail" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="signed">
+          <mxGeometry x="380" y="50" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="projects" value="/teams/:teamId/projects&lt;br&gt;Projects" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="signed">
+          <mxGeometry x="380" y="150" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="tasks" value="/projects/:projectId&lt;br&gt;Tasks" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="signed">
+          <mxGeometry x="200" y="150" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="task" value="/tasks/:taskId&lt;br&gt;Task detail" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="signed">
+          <mxGeometry x="20" y="150" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="admin" value="authGuard + adminGuard: role admin" style="swimlane;startSize=30;fillColor=#f5f5f5;strokeColor=#666666;html=1;" vertex="1" parent="1">
+          <mxGeometry x="480" y="330" width="340" height="130" as="geometry"/>
+        </mxCell>
+        <mxCell id="audit" value="/admin/audit&lt;br&gt;Audit log" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="admin">
+          <mxGeometry x="20" y="50" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="e1" value="Keycloak returns" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="login" target="callback" parent="pub">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" value="return route" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="callback" target="dash" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" value="Teams nav" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="dash" target="teams" parent="signed">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e4" value="open team" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="teams" target="team" parent="signed">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e5" value="Projects link" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="team" target="projects" parent="signed">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e6" value="open project" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="projects" target="tasks" parent="signed">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e7" value="open task" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="tasks" target="task" parent="signed">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="legend" value="Legend: blue = sign-in routes, green = signed-in screens, yellow = admin screen, red = error screens. Every route is lazy-loaded. A guard failure goes to /login (authGuard) or /forbidden (adminGuard)." style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="40" y="480" width="900" height="30" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

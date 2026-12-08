@@ -33,39 +33,77 @@ A native program is a promise: it runs on a stranger's machine, with that person
 ## What you will build
 A window titled "Tasks and Teams" that shows the three configuration values (API address, identity issuer, client id), a counter of drawn frames and a text field that echoes what you type. There is no network code yet. Requirements: D-01 to D-04 of the [design](../../TDD.md).
 
-```mermaid
-flowchart TD
-    A["main: SDL_Init, window, renderer"] --> B["Nuklear context and font"]
-    B --> C["ts_store_init: read configuration"]
-    C --> D{"window closed?"}
-    D -->|"no"| E["poll events into Nuklear"]
-    E --> F["ts_store_pump"]
-    F --> G["ts_ui_frame: describe the widgets"]
-    G --> H["nk_sdl_render and present"]
-    H --> D
-    D -->|"yes"| I["ts_store_shutdown, Nuklear, renderer, window, SDL_Quit"]
-```
+**Diagram 1: The main loop.** Open [../../diagrams/06-main-loop.drawio](../../diagrams/06-main-loop.drawio) (VS Code extension "Draw.io Integration", id `hediet.vscode-drawio`, or drag the file onto https://app.diagrams.net).
+
+How to read it:
+- Blue boxes are set-up and clean-up, run once: `main` starts SDL, a window and a renderer, makes the Nuklear context and font, and calls `ts_store_init` (reads the configuration). The last blue box is the clean-up in reverse order of creation.
+- The diamond asks "window closed?". While the answer is no, the green boxes run once per frame, in this order: poll events into Nuklear, `ts_store_pump`, `ts_ui_frame` (describes the widgets), `nk_sdl_render` and present; then the arrow "next frame" returns to the diamond.
+- Arrows are labelled with what happens next; "yes" leaves the loop for the clean-up.
 
 ## Before you start
-- **Time:** about 90 minutes; the first configure builds SDL3, curl and OpenSSL and can take much longer (a coffee break, not an error).
-- **C 101 lesson 01** done: a C compiler and CMake work in your terminal. On Windows use route B of that lesson (Build Tools for Visual Studio, workload "Desktop development with C++") because vcpkg targets the Microsoft compiler best; run these commands from a normal PowerShell, CMake finds Visual Studio itself. MinGW with vcpkg is possible but untested here.
-- **Git** installed (platform primer 01). Network access: vcpkg and CMake download sources.
-- **vcpkg**, a C library manager. It lives outside the project. Windows PowerShell:
+- **Time:** about 90 minutes of work, plus the first configure: it builds SDL3, curl and OpenSSL and took about 22 minutes on a shared Windows machine (a coffee break, not an error).
+- **Background:** C 101 lessons 01, 06, 07, 09 and 10 (compiler, strings, pointers, headers, memory) and platform primer 01 (Git). You need internet access (vcpkg and CMake download sources) and about 3 GB of free disk space. The platform and a backend are **not** needed in this chapter.
+- **Editor:** any text editor that saves UTF-8 files. Save every file with Ctrl+S (Cmd+S on macOS).
 
-**File: terminal (not a saved file)**
-```powershell
-git clone https://github.com/microsoft/vcpkg.git "$HOME\vcpkg"
-& "$HOME\vcpkg\bootstrap-vcpkg.bat" -disableMetrics
-$env:VCPKG_ROOT = "$HOME\vcpkg"
-```
-Linux or macOS:
-```bash
-git clone https://github.com/microsoft/vcpkg.git "$HOME/vcpkg"
-"$HOME/vcpkg/bootstrap-vcpkg.sh" -disableMetrics
-export VCPKG_ROOT="$HOME/vcpkg"
-```
-`VCPKG_ROOT` is set for this terminal only; reopen it and you must set it again (or add it to your user environment). On Linux vcpkg builds SDL3 and may stop with a message that lists operating-system packages it needs (typically X11, Wayland or audio development packages and `pkg-config`); install them with your package manager and run the command again.
-- **Working folder.** Every file is shown in full below, so you can type them yourself. The finished code is in the repository under `capstones/desktop-c/source/phase-1-setup/01-setup-and-window/code`. Create a folder and open it in your editor:
+Install and check the tools once. Do the steps in order; every step ends with a check.
+
+1. **Open a terminal.** Windows: Start menu, type `PowerShell`, open **Windows PowerShell** (a normal window, not "as administrator"). macOS: Cmd+Space, type `Terminal`. Linux: your terminal program. All commands below are typed there; the folder is named in each step.
+2. **Install a C compiler, CMake (3.21 or newer; on Windows 4.2 or newer) and Git.**
+   Windows PowerShell (accept the administrator prompt of the Build Tools installer; it downloads several GB):
+   ```powershell
+   winget install --id Microsoft.VisualStudio.BuildTools -e --override "--passive --wait --add Microsoft.VisualStudio.Workload.VCTools --includeRecommended"
+   winget install --id Kitware.CMake -e
+   winget install --id Git.Git -e --source winget
+   ```
+   If `winget` is not found, install "App Installer" from the Microsoft Store and try again. This is the Microsoft C compiler (MSVC), chosen because vcpkg builds SDL3 best with it; MinGW with vcpkg is untested here. You do not need a "Developer" prompt: CMake finds Visual Studio itself.
+   macOS (Homebrew from https://brew.sh is needed for the second line):
+   ```bash
+   xcode-select --install
+   brew install cmake git
+   ```
+   `xcode-select --install` opens a dialog; click **Install** and wait for it to finish.
+   Debian and Ubuntu:
+   ```bash
+   sudo apt update
+   sudo apt install -y build-essential cmake git
+   ```
+   Close the terminal and open a new one (old terminals do not see new programs), then check. Windows PowerShell:
+   ```powershell
+   & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+   cmake --version
+   git --version
+   ```
+   macOS and Linux:
+   ```bash
+   cc --version
+   cmake --version
+   git --version
+   ```
+   Expected: on Windows the first command prints a folder such as `C:\Program Files (x86)\Microsoft Visual Studio\...\BuildTools` (if it prints nothing, the C++ workload is missing: open **Visual Studio Installer**, choose **Modify** on Build Tools and tick **Desktop development with C++**); `cmake --version` prints `cmake version 3.21.0` or higher on macOS and Linux, and `cmake version 4.2.0` or higher on Windows (the winget Build Tools install today is Visual Studio 2026, "Visual Studio 18", which only CMake 4.2 and newer can generate project files for; the real run used 4.3.1, and `winget install --id Kitware.CMake -e` installs the newest release); `git --version` prints `git version 2.` and more. On macOS and Linux `cc --version` prints the compiler name (Apple clang or gcc). If Linux prints a CMake older than 3.21, install a newer one from https://cmake.org/download/.
+3. **macOS and Linux only: the helper tools and system libraries vcpkg needs.** Windows: nothing to do in this step.
+   macOS: `brew install pkg-config`.
+   Debian and Ubuntu (one command; SDL3 needs the X11 and Wayland development headers, vcpkg needs the download tools, and the X11 libraries build with Autotools):
+   ```bash
+   sudo apt install -y curl zip unzip tar pkg-config autoconf automake libtool python3 libx11-dev libxext-dev libxcursor-dev libxi-dev libxfixes-dev libxrandr-dev libxrender-dev libxtst-dev libwayland-dev libxkbcommon-dev libegl-dev libudev-dev
+   ```
+   On another Linux distribution install the equivalent development packages (names differ). Check: `pkg-config --version` prints a version number. If a later vcpkg build stops with a message that says a port "currently requires the following ... from the system package manager" and prints a `sudo apt install ...` line, run exactly that line and repeat the failed command.
+4. **Install vcpkg, a C library manager, and set `VCPKG_ROOT`.** vcpkg lives outside your project, in your home folder, and must be a full clone (with Git history) so that Step 2 can write a baseline.
+   Windows PowerShell:
+   ```powershell
+   git clone https://github.com/microsoft/vcpkg.git "$HOME\vcpkg"
+   & "$HOME\vcpkg\bootstrap-vcpkg.bat" -disableMetrics
+   [Environment]::SetEnvironmentVariable("VCPKG_ROOT", "$HOME\vcpkg", "User")
+   $env:VCPKG_ROOT = "$HOME\vcpkg"
+   ```
+   macOS and Linux (bash; on macOS the default shell is zsh, so write `~/.zshrc` instead of `~/.bashrc`):
+   ```bash
+   git clone https://github.com/microsoft/vcpkg.git "$HOME/vcpkg"
+   "$HOME/vcpkg/bootstrap-vcpkg.sh" -disableMetrics
+   echo 'export VCPKG_ROOT="$HOME/vcpkg"' >> ~/.bashrc
+   export VCPKG_ROOT="$HOME/vcpkg"
+   ```
+   The `SetEnvironmentVariable` line and the `~/.bashrc` line make `VCPKG_ROOT` permanent for new terminals; the next line sets it for the terminal you are in. If `VCPKG_ROOT` already pointed to another vcpkg (for example the copy bundled with Visual Studio, which has no Git history), this replaces it. Check. Windows PowerShell: `& "$env:VCPKG_ROOT\vcpkg.exe" version`. macOS and Linux: `"$VCPKG_ROOT/vcpkg" version`. Expected: a line starting `vcpkg package management program version`. Always call vcpkg by this full path: a `vcpkg` found on the PATH can be another copy and prints `warning: ... ignoring mismatched VCPKG_ROOT environment value`.
+5. **Working folder.** Every file is shown in full below, so you can type them yourself. The finished code is in the repository under `capstones/desktop-c/source/phase-1-setup/01-setup-and-window/code`. Create the folder and go into it:
 
 **File: terminal (not a saved file)**
 ```powershell
@@ -73,7 +111,7 @@ New-Item -ItemType Directory -Force -Path "$HOME/code101/desktop-c/app/src" | Ou
 Set-Location "$HOME/code101/desktop-c/app"
 Get-Location
 ```
-Expected result: the location ends in `app`. On Linux or macOS use `mkdir -p "$HOME/code101/desktop-c/app/src"` and `cd "$HOME/code101/desktop-c/app"`. Save every file with Ctrl+S (Cmd+S on macOS).
+Expected result: the location ends in `app`. On Linux or macOS use `mkdir -p "$HOME/code101/desktop-c/app/src"` and `cd "$HOME/code101/desktop-c/app"`, then `pwd`. Open this `app` folder in your editor. Every later chapter keeps using this same folder.
 
 ## Steps
 ### Step 1. `vcpkg.json`, the dependency list
@@ -107,7 +145,7 @@ Where: `app/`. vcpkg is in **manifest mode**: this file names the libraries, and
 ```bash
 "$VCPKG_ROOT/vcpkg" x-update-baseline --add-initial-baseline
 ```
-Expected result: `vcpkg.json` now ends with an extra `"builtin-baseline"` line of 40 hexadecimal characters (on 2026-12-01 it was `ed403b337098c6dab8fbdf4dfdba9ec89612eb27`; yours will differ). Commit that line to Git; never type it by hand. If you ran this from a Visual Studio developer prompt, `vcpkg` on the PATH can be the copy that ships with Visual Studio and prints `warning: ... ignoring mismatched VCPKG_ROOT environment value`: always call `"$env:VCPKG_ROOT\vcpkg.exe"` with the full path as shown.
+Expected result: `vcpkg.json` now contains an extra `"builtin-baseline"` line of 40 hexadecimal characters (on 2026-12-01 it was `ed403b337098c6dab8fbdf4dfdba9ec89612eb27`; yours will differ). Commit that line to Git; never type it by hand. If you ran this from a Visual Studio developer prompt, `vcpkg` on the PATH can be the copy that ships with Visual Studio and prints `warning: ... ignoring mismatched VCPKG_ROOT environment value`: always call `"$env:VCPKG_ROOT\vcpkg.exe"` with the full path as shown.
 
 ### Step 3. `CMakePresets.json`, the build recipe
 A **preset** stores configure options in a file so everybody types the same two short commands.
@@ -715,12 +753,12 @@ cleanup:
 ```
 
 ### Step 13. Configure, build and run
-**Command (from `app/`, Windows or Linux or macOS):**
+**Command (from `app/`, Windows or Linux or macOS; the terminal must know `VCPKG_ROOT`: Windows `echo $env:VCPKG_ROOT`, macOS and Linux `echo $VCPKG_ROOT` print the vcpkg folder, otherwise repeat the last line of Before you start, step 4):**
 ```powershell
 cmake --preset default
 cmake --build --preset default
 ```
-The first command downloads Nuklear, then lets vcpkg build the four libraries (long the first time) and generates the build files. The second compiles our eight `.c` files and links. Expected result (real run, Windows 11, MSVC 19.52, CMake 4.3.1, Visual Studio 18 generator): the first `cmake --preset default` took about 22 minutes on a shared machine (vcpkg built zlib, cJSON, curl, OpenSSL and SDL3 once; OpenSSL alone about 7 minutes) and ends with `-- Build files have been written to: .../build/default`; every later configure took about 12 seconds because vcpkg reuses its binary cache. The build took about 3 seconds and ends with `tasksteams.vcxproj -> ...\build\default\Debug\tasksteams.exe`, after `main.c`, `util.c`, `config.c`, `store.c` and `ui.c` compiled without a single warning at `/W4`. The only warning line is `cl : command line warning D9025: overriding '/W4' with '/w'` for `nk_impl.c`: it is the target-wide `/W4` being replaced by `/w` for Nuklear's file, it is harmless and it is expected.
+The first command downloads Nuklear, then lets vcpkg build the four libraries (long the first time) and generates the build files. The second compiles our six `.c` files and links. Expected result (real run, Windows 11, MSVC 19.52, CMake 4.3.1, Visual Studio 18 generator): the first `cmake --preset default` took about 22 minutes on a shared machine (vcpkg built zlib, cJSON, curl, OpenSSL and SDL3 once; OpenSSL alone about 7 minutes) and ends with `-- Build files have been written to: .../build/default`; every later configure took about 12 seconds because vcpkg reuses its binary cache. The build took about 3 seconds and ends with `tasksteams.vcxproj -> ...\build\default\Debug\tasksteams.exe`, after `main.c`, `util.c`, `config.c`, `store.c` and `ui.c` compiled without a single warning at `/W4`. The only warning line is `cl : command line warning D9025: overriding '/W4' with '/w'` for `nk_impl.c`: it is the target-wide `/W4` being replaced by `/w` for Nuklear's file, it is harmless and it is expected.
 
 **Command (Windows):**
 ```powershell
@@ -742,7 +780,13 @@ Now run it with another API address. Windows PowerShell:
 $env:TASKS_API_BASE = "http://localhost:9000/"
 .\build\default\Debug\tasksteams.exe
 ```
-The API line shows `http://localhost:9000` (the trailing slash is removed). Clear it afterwards with `Remove-Item Env:TASKS_API_BASE`.
+macOS and Linux: `TASKS_API_BASE=http://localhost:9000/ ./build/default/tasksteams`.
+The API line shows `http://localhost:9000` (the trailing slash is removed). Windows: clear the variable afterwards with `Remove-Item Env:TASKS_API_BASE`.
+
+**Check it works.**
+1. `cmake --build --preset default` printed no `error` and no warning from a file in `src/` (the one `D9025` line for `nk_impl.c` on Windows is expected).
+2. The window titled **Tasks and Teams** opened and the "Frames drawn" number grows.
+3. After you closed the window the prompt came back. Check the exit code: Windows PowerShell `echo $LASTEXITCODE`, macOS and Linux `echo $?`. Expected: `0`.
 
 ## How it works
 1. **`main`** follows the diagram at the top: initialise SDL, create a window and a renderer, make a Nuklear context, bake a font, then loop until the user closes the window. The `goto cleanup` pattern is the C idiom for "every exit path runs the same cleanup in reverse order of creation"; each resource is `NULL` or `false` until it exists, so the cleanup code can test it.
@@ -755,11 +799,11 @@ The API line shows `http://localhost:9000` (the trailing slash is removed). Clea
 
 ## Try it
 Starter and solution are in `exercise/starter/exercise.c` and `exercise/solution/exercise.c`; they use only the standard library.
-1. **Guided.** Open `exercise/starter/exercise.c` and complete the four TODOs of `join_path`. Compile and run: `gcc -std=c17 -Wall -Wextra -o exercise exercise.c` (MSVC: `cl /W4 /std:c17 exercise.c` from a Developer PowerShell). The starter prints `join failed` and `BUG: truncated text accepted`; your version must print the two lines of the expected output below.
+1. **Guided.** Open `exercise/starter/exercise.c` and complete the four TODOs of `join_path`. Compile and run. macOS and Linux (folder with the file): `cc -std=c17 -Wall -Wextra -o exercise exercise.c` then `./exercise`. Windows has no `gcc` after Before you start: open **Developer PowerShell for VS** from the Start menu (installed with Build Tools), go to the folder with the file and run `cl /W4 /std:c17 exercise.c` then `.\exercise.exe`. The starter prints `join failed` and `BUG: truncated text accepted`; your version must print the two lines of the expected output below.
 2. **Change.** In `ui.c` add `nk_labelf(nk, NK_TEXT_LEFT, "Allocations outstanding: %ld", ts_alloc_outstanding());` (add `#include "util.h"`). Predict the number before you run. <details><summary>Answer</summary>0: nothing in this chapter calls `ts_malloc`; Nuklear and SDL use their own allocator.</details>
 3. **Stretch.** Our `ts_copy` returns `false` and leaves a *cut* string when the text is too long, while the exercise's `join_path` leaves an *empty* string. Which is the safer default for a file path, and which for a window title? Write down your rule and apply it to one function.
 
-Expected output of the exercise solution (derived from the code):
+Expected output of the exercise solution (typical):
 ```text
 join ok: api/tasks
 join too long: rejected, dst is empty
@@ -818,10 +862,12 @@ int main(void) {
 ## Common mistakes
 | Symptom or error text | Cause | Fix |
 |---|---|---|
+| `cmake : The term 'cmake' is not recognized` (Windows) or `cmake: command not found` | the terminal was opened before the install | close it, open a new terminal, run `cmake --version` again |
+| `No CMAKE_C_COMPILER could be found` | no C compiler, or on Windows the "Desktop development with C++" workload is missing | repeat Before you start, step 2 and its check (the `vswhere` command must print a folder) |
 | `cl : command line warning D9025: overriding '/W4' with '/w'` (seen) | `/W4` is set for the whole target and `nk_impl.c` replaces it with `/w` | Nothing: harmless, only Nuklear's file is affected |
 | The first click on the window does nothing, the second works (seen while testing) | SDL ignores the click that merely gives a window the keyboard focus | Click again; in chapter 04 the same applies after the browser has taken the focus |
-| CMake says it could not find a package configuration file for SDL3 | `VCPKG_ROOT` is not set in this terminal, so the toolchain file was not used | Set `VCPKG_ROOT`, delete the `build` folder, run `cmake --preset default` again |
-| Configure stops with a long vcpkg message listing packages | Linux system packages for SDL3 are missing | Install what the message names, run the same command again |
+| CMake says it could not find a package configuration file for SDL3 | `VCPKG_ROOT` is not set in this terminal, so the toolchain file was not used | Set `VCPKG_ROOT` (Before you start, step 4), delete the `build` folder, run `cmake --preset default` again |
+| Configure stops with a long vcpkg message listing packages | Linux system packages for SDL3 are missing | Install what the message names (Before you start, step 3), run the same command again |
 | Configure fails inside `FetchContent` about a missing `CMakeLists.txt` in `no-cmake-here` | A CMake version that insists on a file there | Replace the `FetchContent_MakeAvailable` call with `FetchContent_Populate(nuklear)` or download the tag by hand and set `-DFETCHCONTENT_SOURCE_DIR_NUKLEAR=<folder>` |
 | Compile error: `nuklear_sdl3_renderer.h: No such file` | The `demo/sdl3_renderer` include path is missing or the download failed | Check the second path in `target_include_directories` and the `build/default/_deps/nuklear-src` folder |
 | The program starts and a window does not appear on Linux over SSH or in a container | No display available | Run it on the desktop session; SDL3 needs a window system |

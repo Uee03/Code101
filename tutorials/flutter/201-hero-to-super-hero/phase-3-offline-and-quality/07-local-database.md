@@ -8,14 +8,13 @@ title: "A local database"
 time: "100-120 min"
 prerequisites: ["flutter-201-06"]
 versions: { flutter: "3.50.1", dart: "3.14.0", drift: "2.35.4", drift_dev: "2.35.3", drift_flutter: "0.3.1", flutter_riverpod: "3.5.0" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Flutter 3.50.1
 source: source/flutter/201-hero-to-super-hero/phase-3-offline-and-quality/07-local-database/
 assets: [ui/list, ui/settings]
 ---
 
 # 07. A local database
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 - Explain why screens should read a local database and let the network only update it.
@@ -46,8 +45,28 @@ flowchart LR
 ```
 
 ## Before you start
-- Lesson 06 finished: continue in `tasks_app`. The app signs in, so the platform and one backend must run for the refresh (see lesson 06, "Before you start"). The screens also work without them: they show the saved tasks.
+- Lesson 06 finished. This lesson and lessons 08 to 10 continue in the project folder `tasks_app` that lesson 01 of this level created (Windows `$HOME\code101\flutter201\tasks_app`, macOS and Linux `~/code101/flutter201/tasks_app`).
 - Time: 100-120 minutes. The first `build_runner` run for drift takes a while.
+
+**What you need.** Nothing new is installed for lessons 07 to 10 except the optional live-data row. Run each check in a terminal; if a check fails, use the install step named in the row.
+
+| Tool | Version this lesson uses | Why you need it | Install | Check and expected result |
+|---|---|---|---|---|
+| Flutter SDK (includes Dart) | Flutter 3.50.1, Dart 3.14.0 | Builds and runs the app; `dart run build_runner` generates the drift code | [Flutter 101 lesson 01, Steps 2 to 5](../../101-zero-to-hero/phase-1-first-app/01-install-and-first-app.md) | `flutter --version`: the first line starts `Flutter 3.50.1` and a later line shows `Dart 3.14.0` |
+| Android Studio with the Android SDK | current stable | The Android build (Gradle) and the emulator | Same lesson, Steps 3 and 5 | `flutter doctor`: `[✓]` in front of **Flutter** and **Android toolchain** |
+| An emulator with a **Google APIs** image, or a USB phone | any recent Pixel-type image | Runs the app; the image brings Chrome, which the sign-in of lesson 06 needs; you switch airplane mode on it in lessons 07 and 08 | Same lesson, Step 6 (when you pick the image, choose one whose name says **Google APIs**) | `flutter devices`: a line with `emulator-5554` (or your phone) |
+| `adb` (Android Debug Bridge) | the one inside Android's `platform-tools` | `adb reverse` lets the phone reach Keycloak on your computer | Installed with the Android SDK by Android Studio | `adb --version`: the first line starts `Android Debug Bridge version` |
+| Optional, for live data: Docker Desktop, Python 3 and a clone of the course repository | current Docker Desktop; any current Python 3 | They run the platform (Keycloak on port 8180) and one backend (port 8000) | [docs/SETUP.md](../../../../docs/SETUP.md), rows Docker Desktop, Python and Git; clone with `git clone https://github.com/Uee03/Code101.git` | `docker --version` and `docker compose version` print versions; `python --version` prints `Python 3.x` |
+
+If `adb --version` says the command is not found, add the SDK's `platform-tools` folder to your PATH, then open a new terminal. Windows (PowerShell, changes only your user PATH): `[Environment]::SetEnvironmentVariable('Path', [Environment]::GetEnvironmentVariable('Path','User') + ";$env:LOCALAPPDATA\Android\Sdk\platform-tools", 'User')`. macOS: `echo 'export PATH="$HOME/Library/Android/sdk/platform-tools:$PATH"' >> ~/.zshrc`. Linux: `echo 'export PATH="$HOME/Android/Sdk/platform-tools:$PATH"' >> ~/.bashrc`. These are Android Studio's default SDK folders; if you chose another one, find it in Android Studio under **Settings > Languages & Frameworks > Android SDK** (field **Android SDK Location**).
+
+**Open the project (do this at the start of every lesson in this phase).**
+1. Open a terminal and go to the project. Windows (PowerShell): `Set-Location "$HOME\code101\flutter201\tasks_app"`. macOS and Linux: `cd ~/code101/flutter201/tasks_app`.
+2. Check you are in the right folder. Windows: `Get-Content pubspec.yaml -TotalCount 1`. macOS and Linux: `head -n 1 pubspec.yaml`. Expected: `name: tasks`.
+3. Check the generated API client from lesson 04 exists. Windows: `Test-Path lib\data\generated\tasks_api.dart` prints `True`. macOS and Linux: `ls lib/data/generated/tasks_api.dart` prints the path. If it is missing, run `dart run swagger_parser` (lesson 04) and check again.
+4. Open the same folder in your editor (Android Studio: **File > Open**, choose `tasks_app`).
+
+**Live data is optional for this lesson.** The screens read the database, so with no server they show the saved tasks and the line "Could not refresh". To see real tasks you need the platform and one backend running; "Run it" below has the exact steps, in the section "Start the run environment", and lessons 08 to 10 reuse them.
 - Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
   course repository https://github.com/Uee03/Code101 under `source/flutter/201-hero-to-super-hero/phase-3-offline-and-quality/07-local-database/` (on that page choose **Code, Download ZIP**, or run
   `git clone https://github.com/Uee03/Code101.git`).
@@ -66,7 +85,28 @@ The capstone design (section 4, decisions) names **drift**. The reasons, and wha
 | shared_preferences | Key and value (lesson 101/10) | Fine for a few settings, not for lists you query and order |
 
 ### Step 2. `pubspec.yaml`
-Replace the file. `drift` is the runtime, `drift_flutter` opens the database file in the right folder on Android, `drift_dev` (a dev dependency) is the code generator that `build_runner` runs. Then run `flutter pub get`.
+First, the list of every file this lesson touches. "New" means the file does not exist yet (create it, and create its folder if needed); "Replace" means open the existing file, select all, paste the new content, save. Each step below shows the whole file.
+
+| File | Action | Step |
+|---|---|---|
+| `pubspec.yaml` | Replace | 2 |
+| `lib/data/local/tables.dart` | New (folder `lib/data/local`) | 3 |
+| `lib/data/local/database.dart` | New | 4 |
+| `lib/data/models/sync_state.dart` | New | 5 |
+| `lib/data/models/task.dart` | Replace | 5 |
+| `lib/data/services/task_local_service.dart` | New | 6 |
+| `lib/data/repositories/task_repository.dart` | Replace | 7 |
+| `lib/app/providers.dart` | Replace | 8 |
+| `lib/features/tasks/view_model/tasks_view_model.dart` | Replace | 9 |
+| `lib/features/tasks/view/tasks_screen.dart` | Replace | 10 |
+| `lib/features/task_detail/view_model/task_detail_view_model.dart` | Replace | 11 |
+| `lib/features/task_detail/view/task_detail_screen.dart` | Replace | 11 |
+| `lib/features/settings/view_model/settings_view_model.dart` | Replace | 12 |
+| `lib/features/settings/view/settings_screen.dart` | Replace | 12 |
+
+In the terminal, in `tasks_app`, create the new folder now. Windows (PowerShell): `New-Item -ItemType Directory -Force lib\data\local`. macOS and Linux: `mkdir -p lib/data/local`.
+
+Replace `pubspec.yaml` (in the root of `tasks_app`). `drift` is the runtime, `drift_flutter` opens the database file in the right folder on Android, `drift_dev` (a dev dependency) is the code generator that `build_runner` runs. After saving, run `flutter pub get` in the terminal (folder `tasks_app`).
 
 **File: `pubspec.yaml`**
 ```yaml
@@ -107,16 +147,17 @@ flutter:
     - assets/icons/settings.svg
 ```
 
-Expected output of `flutter pub get` (typical; not yet run):
+Expected output of `flutter pub get` (typical):
 ```text
 Resolving dependencies...
 Got dependencies!
 ```
+If it prints `version solving failed`, the usual cause is a pasted line with a tab or a wrong indent (YAML allows spaces only); compare your file with the block above.
 
 ### Step 3. The table
 A drift table is a Dart class. Each getter is one column; the last `()` call finishes the column definition. `@DataClassName('TaskRow')` names the generated row class (otherwise drift would singularise `Tasks` to `Task`, which is already our domain model). `@TableIndex` makes lookups by project and date fast, which is exactly how the list is read.
 
-`syncState` is a text column holding `synced`, `pending`, `conflict` or `failed`. Today every row is `synced`; lesson 08 uses the others. A column that exists from day one costs nothing, a column added later needs a migration.
+`syncState` is a text column holding `synced`, `pending`, `conflict` or `failed`. Today every row is `synced`; lesson 08 uses the others. A column that exists from day one costs nothing, a column added later needs a migration. Create the file `lib/data/local/tables.dart` with this content.
 
 **File: `lib/data/local/tables.dart`**
 ```dart
@@ -144,7 +185,7 @@ class Tasks extends Table {
 ### Step 4. The database class and code generation
 `@DriftDatabase(tables: [Tasks])` tells the generator which tables belong to the database. `part 'database.g.dart'` is the file the generator writes; `_$AppDatabase` is the class it creates (it holds the table accessors `tasks`, the `select`, `into` and `transaction` helpers). `driftDatabase(name: 'tasksteams')` opens (or creates) the file `tasksteams.sqlite` in the app's documents folder. The optional `executor` parameter lets a test hand in an in-memory database later.
 
-`schemaVersion` is the version of the layout. It is **1** now; every change of the layout later raises it and adds a numbered step (lesson 08 does this once).
+`schemaVersion` is the version of the layout. It is **1** now; every change of the layout later raises it and adds a numbered step (lesson 08 does this once). Create the file `lib/data/local/database.dart` with this content.
 
 **File: `lib/data/local/database.dart`**
 ```dart
@@ -174,16 +215,16 @@ class AppDatabase extends _$AppDatabase {
 }
 ```
 
-Generate the code (run it again every time a table changes):
+Generate the code in the terminal (folder `tasks_app`; run it again every time a table changes):
 
 **File: `terminal (folder tasks_app)`**
 ```text
 dart run build_runner build --delete-conflicting-outputs
 ```
-Expected result (typical, timings differ): the command ends with a message that it succeeded and lists the outputs; `lib/data/local/database.g.dart` exists. Until then the editor shows errors on `_$AppDatabase` and `part`; that is expected. The `.g.dart` file is generated: never edit it, and the source pack does not ship it.
+Expected result (typical, timings differ): after a minute or more the command ends with a line that starts `Succeeded after` (typical wording) and `lib/data/local/database.g.dart` now exists. Until then the editor shows errors on `_$AppDatabase` and `part`; that is expected. If the command prints errors instead, read the first one: it usually names a file of this lesson that is missing or mistyped. The `.g.dart` file is generated: never edit it, and the source pack does not ship it.
 
 ### Step 5. A sync state for the domain model
-`SyncState` is the Dart side of that text column. `Task` gets a `syncState` field (default `synced`), so a screen can say "waiting to sync" in lesson 08.
+`SyncState` is the Dart side of that text column. `Task` gets a `syncState` field (default `synced`), so a screen can say "waiting to sync" in lesson 08. Create `lib/data/models/sync_state.dart`, then replace `lib/data/models/task.dart`.
 
 **File: `lib/data/models/sync_state.dart`**
 ```dart
@@ -296,7 +337,7 @@ class Task {
 `TaskLocalService` is the only file that runs queries on the `tasks` table, like `ApiService` is the only one that talks HTTP. It returns drift's `TaskRow`, never a domain `Task`: converting is the repository's job.
 
 - `watchProject` returns a **stream**: it emits the current rows at once and again every time something in the table changes. Ordering is newest first with the id as a tie-break, so the order is stable.
-- `replaceSynced` implements the refresh rule of the design: inside **one transaction** it remembers which rows wait to sync, deletes the project's synced rows, and inserts the fresh page *except* rows that wait. A refresh can never destroy work the user has not sent yet. Today no row waits, so the rule is dormant, but writing it now means lesson 08 does not have to touch this method.
+- `replaceSynced` implements the refresh rule of the design: inside **one transaction** it remembers which rows wait to sync, deletes the project's synced rows, and inserts the fresh page *except* rows that wait. A refresh can never destroy work the user has not sent yet. Today no row waits, so the rule is dormant, but writing it now means lesson 08 does not have to touch this method. Create `lib/data/services/task_local_service.dart`.
 
 **File: `lib/data/services/task_local_service.dart`**
 ```dart
@@ -627,7 +668,7 @@ class TasksViewModel extends StreamNotifier<List<Task>> {
 ```
 
 ### Step 10. The tasks screen
-The screen watches both providers. A thin progress bar shows a running refresh; a failed refresh shows one line with **Try again** and leaves the saved list alone. The list branch is as before.
+The screen watches both providers. A thin progress bar shows a running refresh; a failed refresh shows one line with **Try again** and leaves the saved list alone. The list part (the `ListView.builder`, the empty text and the error text) works as in lesson 06.
 
 **File: `lib/features/tasks/view/tasks_screen.dart`**
 ```dart
@@ -968,15 +1009,17 @@ class SettingsScreen extends ConsumerWidget {
 ```
 
 ## Run it
-Check the project before you run it (the lab check runs the same commands):
+### A. Check the project (no server needed)
+1. Make sure the code is generated (Step 4); `lib/data/local/database.g.dart` must exist.
+2. In the terminal, folder `tasks_app`, run the analyzer and a debug build (the lab check runs the same two commands):
 
-**File: `terminal (folder tasks)`**
+**File: `terminal (folder tasks_app)`**
 ```text
 flutter analyze --no-pub
 flutter build apk --debug --no-pub --dart-define-from-file=config/dev.json
 ```
 
-Expected output (typical; not yet run; timings and paths differ on your machine):
+Expected output (typical; timings and paths differ on your machine):
 ```text
 Analyzing tasks...
 No issues found! (ran in 2.1s)
@@ -984,19 +1027,30 @@ No issues found! (ran in 2.1s)
 Running Gradle task 'assembleDebug'...
 ✓ Built build\app\outputs\flutter-apk\app-debug.apk
 ```
+If the analyzer says `Target of URI hasn't been generated: 'database.g.dart'`, repeat Step 4. The first Gradle build downloads a lot and can take several minutes.
 
-Generate the code (Step 4), then run:
+### B. Start the run environment (once per work session; lessons 08 to 10 reuse these steps)
+1. **Platform and backend (skip this for the offline-only check; the screens then show the saved tasks and the line "Could not refresh").** Open [mobile-flutter chapter 05, section "Start a disposable backend session"](../../../../capstones/mobile-flutter/tutorials/phase-5-ship/05-build-run-ship.md) and run its commands unchanged (it gives a PowerShell and a Bash version; its first terminal holds a lock and must stay open). Check from a second terminal. Windows (PowerShell) `curl.exe -s http://localhost:8000/health`; macOS and Linux `curl -s http://localhost:8000/health`. Expected: a JSON text with `"status":"ok"` and `"database":"up"`. Then Windows `curl.exe -s -o NUL -w "%{http_code}" http://localhost:8180/realms/tasksteams/.well-known/openid-configuration`; macOS and Linux the same with `-o /dev/null`. Expected: `200`. If a port is busy: Windows `Get-NetTCPConnection -LocalPort 8000 | Select-Object OwningProcess`, macOS and Linux `lsof -i :8000`; stop that program or finish its session first.
+2. **Emulator.** In Android Studio open **Device Manager** (see Flutter 101 lesson 01, Step 6) and press the play button of your **Google APIs** device. Wait for the home screen. Check in a terminal: `adb devices` prints a line `emulator-5554` followed by `device`. (A USB phone shows its serial number; if it says `unauthorized`, accept the prompt on the phone.)
+3. **Forward Keycloak into the phone.** In any terminal: `adb reverse tcp:8180 tcp:8180`. Check: `adb reverse --list` prints a line that ends with `tcp:8180 tcp:8180`. This is needed because the realm's issuer is fixed to `localhost` (lesson 06). A USB phone also needs `adb reverse tcp:8000 tcp:8000` and a copy of `config/dev.json` with `http://localhost:8000` (lesson 06, "Run it").
+
+### C. Run the app
+1. In the terminal, folder `tasks_app`:
 
 **File: `terminal (folder tasks_app)`**
 ```text
 flutter run --dart-define-from-file=config/dev.json
 ```
-Expected behaviour (described from the code, not yet seen):
-1. Sign in as `carol`. The Tasks tab shows a thin progress bar for a moment, then the tasks of the project.
-2. Close the app completely, switch the phone to airplane mode, open the app again. The login page does not appear (the session is stored), the Tasks tab shows the **saved** tasks and the line "Could not refresh. No connection. Check your network and try again." with **Try again**.
-3. Tap a task: its details appear at once from the database.
-4. Turn the network on and tap **Try again**: the line disappears.
-5. Settings > **Delete** next to Offline data: a message says the data was deleted. Open the Tasks tab again while offline: the list is empty and says "No tasks yet."
+If `flutter devices` lists more than one device, Flutter asks which one: type its number and press Enter. The first build is slow. Expected: Gradle builds, the app **Tasks and Teams** opens on the emulator, and the terminal prints `Flutter run key commands.`
+
+2. Work through this list (described from the code, not yet seen). To switch airplane mode on the emulator, drag from the top edge of its screen down to open the quick settings and tap the **Airplane mode** tile; tap it again to switch it off.
+   1. Sign in as `carol` (password `carol-local-fake`, typed in the browser only). The Tasks tab shows a thin progress bar for a moment, then the tasks of the project.
+   2. Close the app completely: press `q` in the `flutter run` terminal, then switch airplane mode on, then tap the **Tasks and Teams** icon in the emulator's app list. The login page does not appear (the session is stored), the Tasks tab shows the **saved** tasks and the line "Could not refresh. No connection. Check your network and try again." with **Try again**.
+   3. Tap a task: its details appear at once from the database.
+   4. Switch airplane mode off and tap **Try again**: the line disappears.
+   5. Settings > **Delete** next to Offline data: a message says the data was deleted. Open the Tasks tab again while offline: the list is empty and says "No tasks yet."
+
+3. Stop everything. In the `flutter run` terminal press `q`. Then `adb reverse --remove tcp:8180`. Then, in the terminal that holds the lock, run the cleanup of [chapter 05, section "Always clean up the manual session"](../../../../capstones/mobile-flutter/tutorials/phase-5-ship/05-build-run-ship.md) (it runs `docker compose -p $project down -v --remove-orphans`, deletes the `.env` file and ends with `exit`). Expected afterwards: `docker ps -a` shows no container of the project `mobile-flutter-manual`.
 
 In Android Studio, **App Inspection > Database Inspector** can open the running app's `tasksteams` database and show the `tasks` table (the exact menu names may differ between Studio versions).
 
@@ -1023,7 +1077,7 @@ In Android Studio, **App Inspection > Database Inspector** can open the running 
 Common misconception: "A cache needs invalidation logic." Here the rule is tiny: every open of a screen refreshes it, and a refresh replaces what the server owns. More refined rules (ETags, time to live) are optimisations, not a requirement.
 
 ## Try it
-The exercise has no database; it rehearses the two ideas of this lesson in plain Dart: a cache that **tells its listeners** (a stream), and the **replace-synced rule**. Make a folder `try07`, save the starter as `main.dart` and run `dart run main.dart`.
+The exercise has no database; it rehearses the two ideas of this lesson in plain Dart: a cache that **tells its listeners** (a stream), and the **replace-synced rule**. It needs only Dart, which came with Flutter (`dart --version` prints a line that starts `Dart SDK version: 3.14.0`). Create a folder outside the app. Windows (PowerShell): `New-Item -ItemType Directory -Force "$HOME\code101\flutter201\try07"; Set-Location "$HOME\code101\flutter201\try07"`. macOS and Linux: `mkdir -p ~/code101/flutter201/try07 && cd ~/code101/flutter201/try07`. Save the starter below as `main.dart` in that folder and run `dart run main.dart`.
 
 **File: `exercise/starter/main.dart`**
 ```dart
@@ -1172,6 +1226,8 @@ Future<void> main() async {
 
 The set of waiting ids is read before the synced rows are removed. Then only server items whose id is not waiting are added, so a waiting item is never overwritten.
 
+Task 2: with the id `local-1` in the server list, the waiting item still wins, because its id is in the `waiting` set; the server copy is skipped until the item is sent. Task 3: in `TaskLocalService.replaceSynced` the three steps are the `waiting` query, the `delete` of the project's synced rows, and the `batch` insert that skips waiting ids. Calling it twice with the same page is safe because the delete removes what the first call inserted, so the second call ends in the same state.
+
 </details>
 
 ## Check yourself
@@ -1189,14 +1245,15 @@ The set of waiting ids is read before the synced rows are removed. Then only ser
 | The list shows a spinner forever offline | The view model waits for the network | The list reads the stream only; the refresh is a separate provider |
 | A task from a screen vanishes after a refresh | A refresh replaced a row that waited to sync | Keep rows whose `syncState` is not `synced`, as `replaceSynced` does |
 | `Task` and `Task$Response` or drift `Task` are confused | The generated row class has the same name as the domain model | `@DataClassName('TaskRow')` gives the row its own name |
+| `flutter run` says no devices are connected (typical wording) | The emulator is not started, or the phone is not authorised | Run B2 of "Run it": start the emulator, check `adb devices` shows `device` |
+| The browser tab of the sign-in cannot connect (typical: connection refused to `localhost:8180`) | The `adb reverse` mapping is missing (it is lost when the emulator restarts) or the platform is not running | Repeat B3 and B1 of "Run it" |
 
 ## Best practice
 Read screens from a local database, update the database from the network, and change many rows in one transaction. Source: [Flutter architecture: offline-first](https://docs.flutter.dev/app-architecture/design-patterns/offline-first), [drift setup](https://drift.simonbinder.eu/setup/), [drift_flutter 0.3.1](https://pub.dev/packages/drift_flutter/versions/0.3.1) and [drift 2.35.4](https://pub.dev/packages/drift/versions/2.35.4)
 
 ## Going further
 - Read the drift page on [streams](https://drift.simonbinder.eu/dart_api/streams/) to see how table updates trigger re-runs.
-- Pagination: this lesson caches page 1 only; the capstone appends later pages. Think about what `replaceSynced` would need to know.
-- Pull-to-refresh with `RefreshIndicator` calls `ref.invalidate(tasksRefreshProvider(projectId))`; the capstone adds it.
+- Pull-to-refresh: wrap the `ListView.builder` of `TasksScreen` in a `RefreshIndicator` whose `onRefresh` calls `ref.invalidate(tasksRefreshProvider(projectId))` (the capstone does this).
 
 ## Summary
 - You made the local database the single source of truth for the task screens.

@@ -8,14 +8,13 @@ title: "Control flow (@if, @for, @switch) and signals basics"
 time: 70 min
 prerequisites: [angular-101.1.03]
 versions: { node: "26.13.1", angular: "22.3.0", typescript: "6.0.3" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Node 26.13.1
 source: source/angular/101-zero-to-hero/phase-1-first-app/04-control-flow-and-signals-basics/
 assets: []
 ---
 
 # 04. Control flow (@if, @for, @switch) and signals basics
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -36,17 +35,17 @@ A restaurant menu changes by the hour: dishes appear, sell out, or the whole pag
 A small task list: a status line ("2 tasks left."), three filter buttons (all, todo, done), a list of tasks with checkboxes, a message when the list is empty and a hint that depends on the filter. The task data lives in one signal.
 
 ## Before you start
-- Lesson 03 done and `npm start` running in `tasks-first`. Time: about 70 minutes.
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
-  course repository https://github.com/Uee03/Code101 under `source/angular/101-zero-to-hero/phase-1-first-app/04-control-flow-and-signals-basics/` (on that page choose **Code, Download ZIP**, or run
-  `git clone https://github.com/Uee03/Code101.git`).
-- The `greeting` component from lesson 02 is removed in this lesson to keep the page focused: delete the folder `src/app/greeting`. Nothing else uses it.
-- The files `package.json`, `angular.json`, `tsconfig.json`, `tsconfig.app.json`, `src/index.html`, `src/main.ts`, `src/app/app.config.ts` and `src/app/app.routes.ts` are the ones you created in lesson 01 and have not changed; the source pack contains them.
+- **Lesson 03 done.** You work in the `tasks-first` project from [lesson 01](01-install-node-and-first-app.md). Time: about 70 minutes.
+- **Tools:** Node and npm from lesson 01 (check: `node --version` prints `v26.13.1` and `npm --version` prints `11.20.0`; any Node 22.22.3+, 24.15+ or 26.x works). Nothing new to install.
+- **Dev server:** in a terminal in `tasks-first` run `npm start`, wait for `Local:   http://localhost:4200/`, keep it open; use a second terminal for other commands. Stop with Ctrl+C.
+- **Source pack (optional):** only needed for the Try it starter files; see [Get the optional source](../../README.md#get-the-optional-source). This lesson's folder: `source/angular/101-zero-to-hero/phase-1-first-app/04-control-flow-and-signals-basics/`.
+- **Clean-up:** the `greeting` component from lesson 02 is removed in this lesson to keep the page focused. Delete the folder `src/app/greeting` (VS Code Explorer: right-click `greeting`, **Delete**; or in a second terminal in `tasks-first`: `Remove-Item -Recurse src\app\greeting` on Windows PowerShell, `rm -r src/app/greeting` on macOS and Linux). Nothing else uses it. The terminal running `npm start` may print an error until Step 3 replaces `app.ts`; that is expected.
+- Files from lesson 01 that stay unchanged: `package.json`, `angular.json`, `tsconfig.json`, `tsconfig.app.json`, `src/index.html`, `src/main.ts`, `src/app/app.config.ts`, `src/app/app.routes.ts`.
 
 ## Steps
 
 ### Step 1. Describe a task with a type
-In Web 101 you wrote TypeScript `interface`s. Put the shape of a task and the three filter names in their own file.
+In Web 101 you wrote TypeScript `interface`s. Put the shape of a task and the three filter names in their own file (right-click the `app` folder, **New File**, type `task.ts`).
 
 **File: `src/app/task.ts`**
 ```ts
@@ -210,7 +209,7 @@ button.active {
 `text-transform: capitalize` shows "all" as "All" without changing the data.
 
 ## Run it
-Save everything and open http://localhost:4200/.
+**Where: the `tasks-first` folder, terminal 1** (`npm start` running; if not, start it and wait for `Local:   http://localhost:4200/`). Save all files and open http://localhost:4200/.
 
 **Predict:** how many tasks are listed, what does the status line say, and which filter button is highlighted?
 
@@ -227,7 +226,7 @@ Expected behaviour (described from the code, not yet seen in a browser):
 **Misconception:** "I can just `push` into the array." The signal only changes when you set a *new* value. Copy, then change the copy: `list.map(...)`, `list.filter(...)`, `[...list, item]`.
 
 ## Try it
-Starter files are in `exercise/starter/src/app/` (`app.ts`, `app.html`).
+Starter files are in `exercise/starter/src/app/` (`app.ts`, `app.html`); apply them with the [starter recipe](../../README.md#apply-an-exercise-starter) (the source folder is named in Before you start).
 1. **Guided:** add `doneCount`, `clearDone()` and the "Clear finished" button (TODOs 1 to 3). Predict whether the button is enabled at first.
 2. **Change:** add a fourth task "Ship it" to the initial array, and give each task a `priority` of `'normal'` or `'high'` in `task.ts`. Show "(high)" after high-priority titles with an `@if` inside the `@for`.
 3. **Stretch (optional):** add an `@switch`-based icon or word in front of each task ("open", "done"). Decide whether that belongs in the template or in a computed signal.

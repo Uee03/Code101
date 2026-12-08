@@ -1,0 +1,73 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="concepts" name="Flows, providers and applications">
+    <mxGraphModel dx="1000" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1000" pageHeight="560" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="user" value="User in a browser" style="rounded=1;dashed=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="50" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="authflow" value="Authentication flow" style="swimlane;startSize=30;fillColor=#f5f5f5;strokeColor=#666666;html=1;" vertex="1" parent="1">
+          <mxGeometry x="220" y="20" width="560" height="120" as="geometry"/>
+        </mxCell>
+        <mxCell id="ident" value="Identification stage" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="authflow">
+          <mxGeometry x="20" y="45" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="passw" value="Password stage" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="authflow">
+          <mxGeometry x="210" y="45" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="login" value="User login stage" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="authflow">
+          <mxGeometry x="400" y="45" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="authz" value="Authorization flow of the provider" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="600" y="220" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="provider" value="OAuth2 provider&lt;br&gt;tasks-clients" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="400" y="220" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="app" value="Application&lt;br&gt;tasks-teams" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="220" y="220" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="groups" value="Groups&lt;br&gt;tasks-admins and tasks-members" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="20" y="380" width="180" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="binding" value="Policy binding" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="220" y="380" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="mappings" value="Scope mappings&lt;br&gt;roles and tasks scopes" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="400" y="380" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="legend" value="Blue: the sign-in path at run time. Yellow: the provider and application. Green: what you configure and bind. Dashed box: a person." style="text;html=1;align=left;verticalAlign=top;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="600" y="380" width="260" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="e1" value="signs in" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="user" target="authflow" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" value="next" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="ident" target="passw" parent="authflow">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" value="next" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="passw" target="login" parent="authflow">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e4" value="then" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="login" target="authz" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e5" value="decides" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="authz" target="provider" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e6" value="serves" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="provider" target="app" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e7" value="bound by" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="groups" target="binding" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e8" value="gates access" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="binding" target="app" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e9" value="adds claims" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="mappings" target="provider" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

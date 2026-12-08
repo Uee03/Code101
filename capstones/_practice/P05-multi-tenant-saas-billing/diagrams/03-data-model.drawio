@@ -1,0 +1,76 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="p05-data-model" name="P05 data model: tenancy, plans, usage">
+    <mxGraphModel dx="1000" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1000" pageHeight="640" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="tax_rate" value="&lt;b&gt;tax_rate&lt;/b&gt;&lt;br&gt;country PK&lt;br&gt;rate_bps" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="190" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell id="tenant" value="&lt;b&gt;tenant&lt;/b&gt;&lt;br&gt;id PK&lt;br&gt;name&lt;br&gt;country FK&lt;br&gt;currency (EUR)&lt;br&gt;billing_email&lt;br&gt;status, suspension_reason" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="270" y="40" width="190" height="130" as="geometry"/>
+        </mxCell>
+        <mxCell id="app_user" value="&lt;b&gt;app_user&lt;/b&gt;&lt;br&gt;id PK (token sub)&lt;br&gt;email&lt;br&gt;display_name" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="500" y="40" width="190" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell id="plan" value="&lt;b&gt;plan&lt;/b&gt;&lt;br&gt;id PK&lt;br&gt;code, version (unique)&lt;br&gt;flat_price_minor&lt;br&gt;included_units&lt;br&gt;overage_unit_minor&lt;br&gt;is_current" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="730" y="40" width="190" height="130" as="geometry"/>
+        </mxCell>
+        <mxCell id="invitation" value="&lt;b&gt;invitation&lt;/b&gt;&lt;br&gt;id PK&lt;br&gt;tenant_id FK, tenant_name&lt;br&gt;email, role&lt;br&gt;invited_by FK&lt;br&gt;expires_at, accepted_at" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="40" y="230" width="190" height="120" as="geometry"/>
+        </mxCell>
+        <mxCell id="usage_event" value="&lt;b&gt;usage_event&lt;/b&gt;&lt;br&gt;id PK&lt;br&gt;tenant_id FK&lt;br&gt;metric, quantity&lt;br&gt;occurred_at&lt;br&gt;created_by FK" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="270" y="230" width="190" height="120" as="geometry"/>
+        </mxCell>
+        <mxCell id="membership" value="&lt;b&gt;membership&lt;/b&gt;&lt;br&gt;id PK&lt;br&gt;tenant_id FK&lt;br&gt;user_id FK (unique)&lt;br&gt;role" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="500" y="230" width="190" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell id="subscription" value="&lt;b&gt;subscription&lt;/b&gt;&lt;br&gt;id PK&lt;br&gt;tenant_id FK (unique)&lt;br&gt;plan_id FK&lt;br&gt;period_start_plan_id FK&lt;br&gt;pending_plan_id FK&lt;br&gt;current_period_start, end&lt;br&gt;version" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="730" y="230" width="190" height="150" as="geometry"/>
+        </mxCell>
+        <mxCell id="idempotency_record" value="&lt;b&gt;idempotency_record&lt;/b&gt;&lt;br&gt;PK tenant_id, key&lt;br&gt;endpoint, request_hash&lt;br&gt;response_status&lt;br&gt;response_body" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="40" y="430" width="190" height="110" as="geometry"/>
+        </mxCell>
+        <mxCell id="usage_rollup" value="&lt;b&gt;usage_rollup&lt;/b&gt;&lt;br&gt;PK tenant_id, metric, day&lt;br&gt;quantity" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="270" y="430" width="190" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="proration_item" value="&lt;b&gt;proration_item&lt;/b&gt;&lt;br&gt;id PK&lt;br&gt;tenant_id, subscription_id FK&lt;br&gt;from_plan_id, to_plan_id FK&lt;br&gt;credit_minor, charge_minor&lt;br&gt;invoice_id FK (null until billed)" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="730" y="430" width="190" height="130" as="geometry"/>
+        </mxCell>
+        <mxCell id="legend" value="Legend: blue = RLS table; grey = global reference table. Edge label = parent to child cardinality." style="text;whiteSpace=wrap;html=1;align=left;" vertex="1" parent="1">
+          <mxGeometry x="40" y="590" width="700" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="e1" value="1..*" style="edgeStyle=entityRelationEdgeStyle;html=1;" edge="1" source="tax_rate" target="tenant" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" value="1..*" style="edgeStyle=entityRelationEdgeStyle;html=1;" edge="1" source="tenant" target="membership" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" value="0..1" style="edgeStyle=entityRelationEdgeStyle;html=1;" edge="1" source="app_user" target="membership" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e4" value="1..*" style="edgeStyle=entityRelationEdgeStyle;html=1;" edge="1" source="tenant" target="invitation" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e5" value="1..1" style="edgeStyle=entityRelationEdgeStyle;html=1;" edge="1" source="tenant" target="subscription" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e6" value="1..*" style="edgeStyle=entityRelationEdgeStyle;html=1;" edge="1" source="plan" target="subscription" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e7" value="1..*" style="edgeStyle=entityRelationEdgeStyle;html=1;" edge="1" source="tenant" target="usage_event" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e8" value="1..*" style="edgeStyle=entityRelationEdgeStyle;html=1;" edge="1" source="tenant" target="usage_rollup" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e9" value="1..*" style="edgeStyle=entityRelationEdgeStyle;html=1;" edge="1" source="tenant" target="idempotency_record" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e10" value="1..*" style="edgeStyle=entityRelationEdgeStyle;html=1;" edge="1" source="subscription" target="proration_item" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

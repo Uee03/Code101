@@ -17,7 +17,7 @@ Chapter 04 packages the API as a multi-stage, non-root container image on a pinn
   code/                  the whole project; new here: Dockerfile, .dockerignore, docker-compose.override.yml
   exercise/starter/      check_dockerfile.py with TODOs
   exercise/solution/     check_dockerfile.py finished (reads ../../code/Dockerfile)
-  verify.json            what scripts/verify_labs.py runs
+  verify.json            maintainer check list; you can ignore it
 ```
 
 ## Run it

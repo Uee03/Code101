@@ -63,14 +63,15 @@ sequenceDiagram
 ```
 
 ## Before you start
-- **Chapters 01 and 02 done.** This chapter replaces `CMakeLists.txt`, `src/store.h`, `src/store.c` and `src/ui.c`, and adds six `.c`/`.h` pairs and one JSON file. Every other file stays byte for byte as it was after chapter 02: `vcpkg.json`, `CMakePresets.json`, `.gitignore`, `src/util.*`, `src/config.*`, `src/nk_api.h`, `src/nk_impl.c`, `src/main.c`, `src/ui.h`, `src/http.*`, `src/model.*`, `src/api.*`, `src/jobs.*`.
-- **The platform running** (Keycloak on port 8180) and one backend on 8000, as in chapter 02. Keycloak starts with the realm `tasksteams`; the test users are alice, bob and carol with the fake passwords listed in the platform TDD, section 7 (local practice only).
+- **Chapters 01 and 02 done.** This chapter replaces `CMakeLists.txt`, `src/store.h`, `src/store.c` and `src/ui.c`, and adds three `.c`/`.h` pairs (`pkce`, `loopback`, `auth`) and one JSON file. Every other file stays byte for byte as it was after chapter 02: `vcpkg.json`, `CMakePresets.json`, `.gitignore`, `src/util.*`, `src/config.*`, `src/nk_api.h`, `src/nk_impl.c`, `src/main.c`, `src/ui.h`, `src/http.*`, `src/model.*`, `src/api.*`, `src/jobs.*`.
+- **Tools:** nothing new to install (C compiler, CMake 3.21 or newer, vcpkg with `VCPKG_ROOT` set, chapter 01). OpenSSL arrives through `vcpkg.json`, which has listed it since chapter 01. A default web browser must be set.
+- **The platform and a backend running** for Step 11 (Steps 1 to 10 need nothing running). Start them as in chapter 02: in `capstones/backend-python/source/phase-5-hardening/05-hardening/code` run `docker compose up -d --build --wait` (after copying `.env.example` to `.env`; commands in chapter 02, Before you start) and check `python scripts/conformance.py` prints `18 passed, 0 failed`. Keycloak then listens on `http://localhost:8180` and the realm `tasksteams` is imported with the test users `alice` / `alice-local-fake`, `bob` / `bob-local-fake` and `carol` / `carol-local-fake` (fake, local practice only). If port 8180 is taken, see README section 3.
 - **Time:** about 150 minutes, two sittings (break after Step 6). The browser part (Step 11) needs the platform.
 - Finished code: `capstones/desktop-c/source/phase-3-auth/03-auth-pkce/code`.
 
 ## Steps
 ### Step 1. Why a new Keycloak client, and the file that creates it
-The platform realm contains `tasks-web` (redirects to `localhost:4200` and `5173`) and `tasks-mobile` (a custom scheme), but **no client for a loopback redirect**. We do not edit the platform: this capstone ships the missing client as an importable file. Create the folder `keycloak` next to `src` and add:
+The platform realm contains `tasks-web` (redirects to `localhost:4200` and `5173`) and `tasks-mobile` (a custom scheme), but **no client for a loopback redirect**. We do not edit the platform: this capstone ships the missing client as an importable file. From `app/`, create the folder `keycloak` next to `src` (Windows PowerShell: `New-Item -ItemType Directory -Force keycloak | Out-Null`; macOS and Linux: `mkdir -p keycloak`) and add:
 
 **File: `keycloak/tasks-desktop-client.json`**
 ```json
@@ -103,11 +104,13 @@ Line by line:
 - `pkce.code.challenge.method: S256` makes Keycloak require PKCE with SHA-256 for this client. The plain method is refused.
 - `defaultClientScopes` mirrors `tasks-mobile`: the profile and roles information, `tasks:read`, `tasks:write` and the audience scope `tasks-api-audience` that puts `tasks-api` into the token's `aud` (the backend rejects tokens without it). `optionalClientScopes` lists scopes the app may ask for; the app asks for none of them.
 
-### Step 2. Import the client (once)
-1. Open `http://localhost:8180`, choose **Administration Console** and sign in with the platform's `.env` values for `KEYCLOAK_ADMIN` and `KEYCLOAK_ADMIN_PASSWORD` (the example file uses `kcadmin` and `kcadmin_local_only`, disposable local values).
-2. Pick the realm **tasksteams** in the top-left realm selector. Open **Clients**, then **Import client**.
-3. Choose **Browse**, select `keycloak/tasks-desktop-client.json`, check that the fields are filled in, then **Save**.
-Expected result (typical): the client `tasks-desktop` appears in the client list. If you start the platform again with `down -v` the realm is re-imported from its own file and your client is gone: import it again.
+### Step 2. Import the client (once per platform start)
+Run this once after every `docker compose up` that follows a `down -v` (a fresh start re-imports the realm from its own file, without your client).
+1. Check that Keycloak answers. Windows PowerShell: `curl.exe -s http://localhost:8180/realms/tasksteams/.well-known/openid-configuration`; macOS and Linux: `curl -s http://localhost:8180/realms/tasksteams/.well-known/openid-configuration`. Expected: one line of JSON that contains `"issuer":"http://localhost:8180/realms/tasksteams"`. If the connection is refused, the stack is not running or is still starting (README section 7).
+2. Open `http://localhost:8180` in your browser, choose **Administration Console** and sign in with the `.env` values `KEYCLOAK_ADMIN` and `KEYCLOAK_ADMIN_PASSWORD` of the backend folder (the example file uses `kcadmin` and `kcadmin_local_only`, disposable local values).
+3. Pick the realm **tasksteams** in the top-left realm selector (the default realm is `master`; importing there would be wrong). In the left menu open **Clients**, then **Import client**.
+4. Choose **Browse**, select the file `app/keycloak/tasks-desktop-client.json` you just created (the text area shows its JSON; `clientId` reads `tasks-desktop`), then **Save**.
+Expected result (typical; button labels can differ slightly between Keycloak 26.x releases): the page of the client `tasks-desktop` opens and the client is in the client list. If `docker compose down -v` was run, repeat these steps.
 
 ### Step 3. `CMakeLists.txt`
 Changes: OpenSSL, three new source files, the Windows socket library, and a per-file POSIX feature macro for `loopback.c`.
@@ -1367,7 +1370,7 @@ void ts_ui_frame(struct nk_context *nk, ts_store *st, float w, float h) {
 ```
 
 ### Step 10. Build
-**Command (from `app/`):**
+**Command (from `app/`, with `VCPKG_ROOT` set):**
 ```powershell
 cmake --preset default
 cmake --build --preset default
@@ -1375,18 +1378,20 @@ cmake --build --preset default
 Expected result (typical): CMake finds OpenSSL (already installed by vcpkg in chapter 01), the build ends without errors and without warnings from `src/`.
 
 ### Step 11. Sign in
-Start the platform and a backend, import the client (Step 2), then run the app (`.\build\default\Debug\tasksteams.exe`).
+With the platform and a backend running and the client imported (Step 2), start the app. Windows: `.\build\default\Debug\tasksteams.exe`. macOS and Linux: `./build/default/tasksteams`. Then follow "Run it" below.
 
 ## Run it
 Predict first: which address does the app print under "Listening for the answer on", and will it be the same next time? <details><summary>Answer</summary>`http://127.0.0.1:` followed by a port the operating system chose, then `/callback`. The port differs between attempts: that is why the Keycloak client registers `http://127.0.0.1/*` without a port.</details>
 
 1. Click **Sign in with the browser**. The status passes "Contacting the identity server..." and then "Waiting for you to finish in the browser." Your default browser opens the Keycloak login page of the realm `tasksteams`.
-2. Sign in as `carol` (fake password from the platform TDD, section 7). The browser lands on a plain page that says (typical) "Sign-in finished. You can close this tab and return to the application." Close the tab.
+2. Sign in as `carol` with the password `carol-local-fake` (fake, local practice only). The browser lands on a plain page that says (exact text in `loopback.c`) "Sign-in finished. You can close this tab and return to the application." Close the tab.
 3. The app shows "Signed in as ..." with carol's display name and her roles. Click **Ask GET /v1/me again**: the line "The API says you are ..." appears, which proves the bearer token is accepted by the backend.
 4. Click **Sign out**: the panel returns to "You are signed out." at once. Keycloak's session for the app is ended in the background.
 5. Negative test: sign in again, but this time copy the address with **Copy the sign-in address**, press **Cancel**, and open the copied address in the browser anyway, then log in. Expected: the browser shows an error page or a refused connection page, because the listener is closed; the app stays signed out.
 6. Negative test: while the app is waiting, open `http://127.0.0.1:<port>/callback?code=x&state=y` yourself (use the port shown in the window). Expected: the browser shows the "Sign-in finished" page, and the app shows `The answer did not belong to this sign-in attempt (state mismatch). Nothing was sent.` The wrong `state` was rejected before any request to Keycloak.
 7. If the Keycloak page says the redirect URI is invalid (typical text: "Invalid parameter: redirect_uri"), the client was not imported or its redirect list differs; see Common mistakes.
+
+**Check it works.** After step 3 the window shows `Signed in as <display name> (carol), roles: ...` and, after **Ask GET /v1/me again**, `The API says you are ...`; after step 4 it shows `You are signed out.`; after step 6 it shows the state-mismatch sentence and no request reached Keycloak. Closing the window returns the prompt with exit code 0 (Windows `echo $LASTEXITCODE`, macOS and Linux `echo $?`).
 
 ## How it works
 1. **Why the browser.** The login page is shown by Keycloak in a program the user already trusts, with the user's saved passwords and second factor. The app never handles a password, and a compromised app cannot add a fake login page without the user noticing the address bar. RFC 8252 forbids embedded web views for this reason.
@@ -1402,7 +1407,7 @@ Predict first: which address does the app print under "Listening for the answer 
 
 ## Try it
 The exercise is standard-library only.
-1. **Guided.** `exercise/starter/exercise.c`: implement `base64url` (the encoder used for the verifier, the challenge and the state) and check it against the known values in `main`. Compile: `gcc -std=c17 -Wall -Wextra -o exercise exercise.c`.
+1. **Guided.** `exercise/starter/exercise.c`: implement `base64url` (the encoder used for the verifier, the challenge and the state) and check it against the known values in `main`. Compile and run in the folder with the file. macOS and Linux: `cc -std=c17 -Wall -Wextra -o exercise exercise.c` then `./exercise`. Windows (Developer PowerShell for VS): `cl /W4 /std:c17 exercise.c` then `.\exercise.exe`.
 2. **Change.** Make the sign-in timeout 60 seconds: which constant do you change and what else must you update so the message stays true? <details><summary>Answer</summary>`OVERALL_TIMEOUT_MS` in `loopback.c` and the text "after 3 minutes" in `auth.c`; better, make the text from the constant.</details>
 3. **Stretch.** Add a `nonce` to the authorization request and write down exactly what else you would have to implement before it protects anything. (Hint: it only helps if the id token is validated.)
 

@@ -16,56 +16,109 @@ assets: []
 # 01. Hello, Rust
 
 ## Why it matters
-A recipe is useful because another person can follow it exactly. A program is a recipe for a computer; Rust checks the recipe before it runs. Today you will set up the tools and make the computer greet you.
+A recipe is useful because another person can follow it exactly. A program is a recipe for a computer; Rust checks the recipe before it runs. Today you will install the tools and make the computer greet you.
 
 ## What you will build
-A greeting printed in a terminal (a window for typed commands and text replies), followed by a three-line recipe card in the exercise. This is the only lesson that installs Rust; allow 60-90 minutes, longer if Windows needs build tools.
+A greeting printed in a terminal (a window for typed commands and text replies), followed by a three-line recipe card in the exercise. This is the only lesson that installs Rust and the editor; allow 60-90 minutes, longer if Windows needs the C++ build tools (Step 2).
 
 ## Before you start
-- No programming experience needed. You need internet access for installation, a browser and permission to install software.
+- No programming experience needed. You need internet access, a browser, permission to install software and free disk space (the Windows C++ build tools alone are several gigabytes).
 - Time: 60-90 min.
-- Author environment: Windows 11, rustc 1.100.0 stable MSVC, Cargo 1.100.0, default edition 2024. No additional libraries to install.
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
-  course repository https://github.com/Uee03/Code101 under `source/rust/101-zero-to-hero/phase-1-foundations/01-hello-rust/` (on that page choose **Code, Download ZIP**, or run
-  `git clone https://github.com/Uee03/Code101.git`).
-- If using the repository ZIP: Windows, right-click it and choose **Extract All**; macOS, double-click it; Linux, use your file manager's **Extract** action. Open the extracted `Code101-main` folder, then the source path above. This is optional; the typed exercise route below needs no download.
-- Editor paths: `$HOME` is terminal syntax. In a Windows Notepad Open/Save dialog, use `%USERPROFILE%\code101\lesson01` for the project folder (and the `src` subfolder for main.rs). In macOS dialogs press Cmd+Shift+G and enter `~/code101/lesson01`; on Linux browse to that folder under Home. The exercise folder adds `-exercise` to its name.
-- Type commands in the terminal, not inside main.rs. `$HOME` means your user home folder. Forward slashes in these paths work in PowerShell too. Use Ctrl+S after every editor change; an unsaved tab dot means Cargo will still read the older file.
+- Prerequisite lessons: none. Every later lesson in this track sends you back here for installation problems.
+- Work in `$HOME/code101` (created in Step 6). `$HOME` is terminal syntax for your user folder: `C:\Users\<you>` on Windows, `/Users/<you>` on macOS, `/home/<you>` on Linux. Forward slashes in these paths also work in PowerShell.
+- Optional source: every file is shown in full in this lesson, so no download is needed. If you want the finished files anyway, open https://github.com/Uee03/Code101, choose **Code > Download ZIP** (or run `git clone https://github.com/Uee03/Code101.git`), extract the ZIP (Windows: right-click **Extract All**; macOS: double-click; Linux: your file manager's **Extract**) and open `Code101-main/source/rust/101-zero-to-hero/phase-1-foundations/01-hello-rust/`. Each lesson names its own source folder the same way.
 
-**Standard output** is the program's normal text output; **standard error** carries diagnostic messages. Rust's **standard library** is the set of tools shipped with Rust. You do not install extra libraries in these lessons.
+### What to install
+| Tool | Version the lessons use | Why you need it | Check command | Expected output | Official download |
+|---|---|---|---|---|---|
+| Rust toolchain via **rustup** (brings `rustc`, `cargo`) | 1.100.0 stable, edition 2024 (any newer stable also works; edition 2024 needs 1.85 or newer) | `rustc` compiles your code, `cargo` creates, builds and runs projects | `rustc --version` and `cargo --version` | `rustc 1.100.0 (...)` and `cargo 1.100.0 (...)` | https://www.rust-lang.org/tools/install |
+| Windows only: Microsoft C++ build tools with a Windows SDK (MSVC) | any current Visual Studio 2022 or later build tools | Rust on Windows uses Microsoft's linker to produce `.exe` files | Step 2 check | a table row for the Visual Studio package | https://rust-lang.github.io/rustup/installation/windows-msvc.html |
+| macOS only: Xcode Command Line Tools | any current | provide the linker `cc` | `xcode-select -p` | a path such as `/Library/Developer/CommandLineTools` | built into macOS (`xcode-select --install`) |
+| Linux only: a C compiler and linker (Debian/Ubuntu package `build-essential`) | any current | Rust calls `cc` to link programs | `cc --version` | a version line (gcc or clang) | your distribution's package manager |
+| Visual Studio Code | any current | the editor used in every lesson | `code --version` | three lines: a version number, a commit hash, an architecture | https://code.visualstudio.com/Download |
+| VS Code extension `rust-lang.rust-analyzer` | current | underlines mistakes as you type and shows types | `code --list-extensions` | a list that includes `rust-lang.rust-analyzer` | VS Code Marketplace |
+
+No Rust libraries (crates) are installed in the 101 lessons: **standard output** is the program's normal text output, **standard error** carries diagnostic messages, and Rust's **standard library** is the set of tools shipped with Rust.
 
 ## Steps
 ### Step 1. Open a terminal before installing anything
-On Windows press the Windows key, type **PowerShell**, then press Enter. A **terminal** is a window for typing commands and seeing text replies. Its **shell** interprets those commands; use Windows PowerShell, not the Python window or a browser search box. The **prompt** is the text before your cursor; it normally shows the **current folder**, the starting location for commands. Type only the commands below, not the prompt or the Markdown fences.
+A **terminal** is a window for typing commands and seeing text replies. Its **shell** is the program that interprets those commands. The **prompt** is the text before your cursor; it normally shows the **current folder**, the starting location for commands. Type only the commands, never the prompt or the Markdown fences (the lines that start with three backticks).
 
-On macOS open **Applications > Utilities > Terminal**. On a typical Linux desktop open **Terminal** from the applications menu (often Ctrl+Alt+T). The PowerShell commands in this course are Windows PowerShell 5.1 compatible; a separate shell block appears when macOS/Linux needs different commands.
+1. **Windows:** press the Windows key, type **PowerShell**, then press Enter. A window with a prompt like `PS C:\Users\you>` opens. Use Windows PowerShell (or PowerShell 7), not Command Prompt and not a browser search box.
+2. **macOS:** open **Applications > Utilities > Terminal**. A window with a prompt ending in `%` or `$` opens.
+3. **Linux:** open **Terminal** from the applications menu (often Ctrl+Alt+T).
 
-### Step 2. Install Rust with rustup
-If Rust is already installed, go to Step 3. **rustup** installs and manages the **toolchain**, the compiler and supporting tools. Follow the [official Rust installation page](https://www.rust-lang.org/tools/install); these routes were checked against it on 2026-11-23.
+Every PowerShell command in this course works in Windows PowerShell 5.1 and PowerShell 7. A separate block is shown whenever macOS/Linux needs different commands.
 
-**Windows (64-bit Intel/AMD, the author machine):**
-For a 64-bit Intel/AMD PC choose x64; ARM64 is for ARM hardware. This walkthrough uses native 64-bit Windows, not WSL (Windows Subsystem for Linux). For 32-bit Windows or WSL, use the alternatives on the official installation page.
-1. Open that page in a browser. In its Windows section click **Download rustup-init.exe (x64)**. If the site shows only the Unix command, use this [official x64 Windows download](https://static.rust-lang.org/rustup/dist/x86_64-pc-windows-msvc/rustup-init.exe). For ARM64 hardware choose the matching ARM64 download instead.
-2. Open the downloaded rustup-init.exe from your Downloads folder. If Windows asks whether to run it, confirm only after checking that you downloaded it from rust-lang.org.
-3. Rust's Windows MSVC toolchain also needs Microsoft C++ build tools and a Windows SDK. **MSVC** means Microsoft Visual C++; its **linker** combines compiled pieces with system libraries. An **SDK** is a platform's software development kit. If rustup offers to install the Visual Studio prerequisites, follow that setup. In the Visual Studio Installer select **Desktop development with C++**, keep the MSVC C++ x64/x86 tools and Windows SDK selected, select English under **Language packs**, then click **Install**. Wait until installation finishes, then continue rustup (or reopen rustup-init.exe if it closed). Organizations should check which Visual Studio license is appropriate before accepting the automatic Community installation. [Official prerequisites and Build Tools alternative](https://rust-lang.github.io/rustup/installation/windows-msvc.html).
-4. rustup-init opens a console window (often black) with numbered choices. At the Rust installation menu choose **1) Proceed with standard installation**: type `1` and press Enter, or press Enter for that default. Keep the stable MSVC toolchain. Wait for the success message and follow any final Enter prompt; the installer window may then close. Open your own new PowerShell window for Step 3.
-5. Close **all** terminal windows and open a **new PowerShell window**. The installer updates **PATH**, the list of folders searched for commands; an old terminal may not see the change.
+### Step 2. Install the linker prerequisites for your system
+Rust turns your code into a program with a **linker**, a tool that joins compiled pieces with system libraries. Rust does not ship a linker; your system must provide one. Do the block for your system only.
 
-**macOS/Linux:** in your terminal, in your home folder, run the official rustup command below. Read the installer and choose its default standard installation. On macOS, if prompted for Apple command-line development tools, click **Install** and complete that dialog. Linux also needs a C linker; on Ubuntu/Debian install build-essential using the second block if it is missing. Other distributions need their equivalent development-tools package. Close the terminal and open a new one after installation. These installation commands are not part of the smoke check and may download large files.
+**Windows.** Rust needs the Microsoft C++ build tools (**MSVC**, Microsoft Visual C++) and a Windows SDK (**SDK**, a platform's software development kit). Choose the first option; it is one command with no menus to get wrong.
 
-**File: `terminal in your home folder (macOS/Linux)`**
+1. In your PowerShell window run this single line (the official command from the [rustup MSVC page](https://rust-lang.github.io/rustup/installation/windows-msvc.html)). It installs Visual Studio 2022 Community, which is free for individuals, academic and open-source use. If you need it for proprietary company work, ask your organisation which edition is licensed and replace `Community` with `BuildTools` if you already hold a Visual Studio licence.
+
+**File: `PowerShell, any folder (Windows)`**
+```powershell
+winget install --id Microsoft.VisualStudio.2022.Community --source winget --force --override "--add Microsoft.VisualStudio.Component.VC.Tools.x86.x64 --add Microsoft.VisualStudio.Component.VC.Tools.ARM64 --add Microsoft.VisualStudio.Component.Windows11SDK.22621 --addProductLang En-us"
+```
+
+2. Windows asks for permission to make changes: click **Yes**. The download and installation take many minutes and show progress in the window. Wait until the prompt `PS C:\Users\you>` returns.
+3. Check that it installed:
+
+**File: `PowerShell, any folder (Windows)`**
+```powershell
+winget list --id Microsoft.VisualStudio.2022.Community
+```
+
+Expected: a table with one row whose **Id** is `Microsoft.VisualStudio.2022.Community`. (Typical failures: `winget` is not recognized, which means you must install **App Installer** from the Microsoft Store and reopen PowerShell; or "No package found", which means the package name changed, so use the manual route in the next list.)
+
+**Manual route if winget does not work:** download the installer from https://visualstudio.microsoft.com/downloads/, run it, on the **Workloads** tab select **Desktop development with C++** (it includes the MSVC x64/x86 build tools and a Windows SDK), on the **Language packs** tab also tick **English**, then click **Install** and wait for it to finish. The rustup page recommends the English pack so compiler messages match the ones in these lessons.
+
+A third route also exists: if you skip this step, rustup-init (Step 3) detects the missing tools and offers to install them itself; choose its option to install the Visual Studio prerequisites. This lesson uses the explicit command so that the result is known before Rust is installed.
+
+**macOS.** Run this in Terminal. A dialog appears; click **Install**, accept the licence and wait for it to finish. If it says the software is already installed, nothing more is needed.
+
+**File: `Terminal, any folder (macOS)`**
+```bash
+xcode-select --install
+```
+
+Check: `xcode-select -p` prints a folder path; typical output is `/Library/Developer/CommandLineTools`.
+
+**Linux.** You need a C compiler (which also acts as the linker) and `curl` for Step 3. Run the line for your distribution; Debian and Ubuntu are shown first because this is the most common case.
+
+**File: `Terminal, any folder (Debian/Ubuntu)`**
+```bash
+sudo apt update
+sudo apt install build-essential curl
+```
+
+**File: `Terminal, any folder (Fedora)`**
+```bash
+sudo dnf install gcc curl
+```
+
+On other distributions install the package that provides `gcc` (or `clang`) and `curl` with your package manager. Check: `cc --version` prints a version line (for gcc the first line starts with `cc (` ).
+
+### Step 3. Install Rust with rustup
+**rustup** installs and manages the **toolchain**, the compiler and its supporting tools. The official page is https://www.rust-lang.org/tools/install. If `rustc --version` already prints a version, skip to Step 4.
+
+**Windows (64-bit Intel/AMD).** This walkthrough uses native Windows, not WSL (Windows Subsystem for Linux). For ARM64 Windows pick the **ARM64** download on the official page instead of x64; for WSL follow the macOS/Linux instructions inside the WSL terminal.
+1. Download [rustup-init.exe (x64)](https://static.rust-lang.org/rustup/dist/x86_64-pc-windows-msvc/rustup-init.exe) from the official page. The file lands in your **Downloads** folder.
+2. Double-click `rustup-init.exe`. If Windows SmartScreen says "Windows protected your PC", click **More info**, confirm the publisher/source is rust-lang.org, then **Run anyway**.
+3. A console window opens and prints a numbered menu. Type `1` and press Enter (the choice **1) Proceed with standard installation**; pressing Enter alone selects the same default). Keep the stable MSVC toolchain.
+4. Wait while it downloads and installs. A successful run ends with the message `Rust is installed now. Great!` (typical wording) and `Press the Enter key to continue.` Press Enter; the window closes.
+5. Close **every** open PowerShell window and open a **new** one. The installer adds `%USERPROFILE%\.cargo\bin` to **PATH**, the list of folders searched for commands; windows opened earlier do not see the change.
+
+**macOS and Linux.** In your terminal, in any folder, run the official command below. It downloads and starts the installer; at its menu press Enter to choose the default **1) Proceed with standard installation**. It ends with `Rust is installed now. Great!` (typical wording). Then either close the terminal and open a new one, or run `. "$HOME/.cargo/env"` in the same terminal so it finds the new commands.
+
+**File: `terminal in any folder (macOS/Linux)`**
 ```bash
 curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
 ```
 
-**File: `terminal in your home folder (Ubuntu/Debian only, if a linker is missing)`**
-```bash
-sudo apt update
-sudo apt install build-essential
-```
-
-### Step 3. Check the tools and choose an editor
-A **compiler** translates **source code** (the text you write) into an **executable** (a program your computer can run). `rustc` is the compiler. **Cargo** manages the project, asks rustc to build it and can run the result. In the newly opened terminal, any current folder is fine:
+### Step 4. Check the tools
+A **compiler** translates **source code** (the text you write) into an **executable** (a program your computer can run). `rustc` is the compiler. **Cargo** manages the project, asks rustc to build it and can run the result. In the **new** terminal from Step 3, any current folder is fine:
 
 **File: `terminal in any folder`**
 ```powershell
@@ -73,7 +126,7 @@ rustc --version
 cargo --version
 ```
 
-The author captured the version lines below. A newer stable patch or release may show different dates; the examples use the locally confirmed default **edition 2024**, a named set of language rules selected by the manifest.
+The author captured the version lines below. Your numbers and dates may be newer; any stable release from 1.85 on works with **edition 2024**, a named set of language rules selected by the manifest.
 
 **File: `terminal version output`**
 ```text
@@ -81,9 +134,44 @@ rustc 1.100.0 (0ef1bc386 2026-11-09)
 cargo 1.100.0 (3acc79c0c 2026-11-05)
 ```
 
-Use a plain-text editor. On Windows, open **Notepad** from Start. To edit an existing file choose **File > Open**, select **All files**, and open the exact file path named in the lesson. To create a file choose **File > Save as**, set **Save as type: All files**, use the exact filename (not main.rs.txt), and choose **UTF-8**. Save with Ctrl+S. A dot or star on an editor tab means unsaved changes; Cargo cannot read those until you save. On macOS use TextEdit with **Format > Make Plain Text** and disable automatically adding .txt; on Linux use your desktop's plain-text editor. Never use a word processor or rich-text format. In Windows 11 File Explorer choose **View > Show > File name extensions** (Windows 10: **View > File name extensions**) so main.rs.txt cannot hide behind main.rs.
+If PowerShell says `cargo : The term 'cargo' is not recognized as the name of a cmdlet, function, script file, or operable program`, close every terminal and open a new one (PATH was not reloaded). If it still fails, run `Test-Path "$HOME\.cargo\bin\cargo.exe"`; `False` means Step 3 did not finish, so run `rustup-init.exe` again. On macOS/Linux the equivalent message is `cargo: command not found`; run `. "$HOME/.cargo/env"` or open a new terminal, then check `ls "$HOME/.cargo/bin"`.
 
-### Step 4. Create your project folder
+### Step 5. Install the editor Visual Studio Code
+You need an editor for **plain text**: the files you write must contain only characters, with no fonts or formatting. This track uses Visual Studio Code (VS Code) because it is free, works on all three systems and, with the rust-analyzer extension, underlines mistakes before you run anything. Any other plain-text editor also works if you save files as UTF-8 text with the exact names shown (never `main.rs.txt`).
+
+1. Install VS Code:
+   - **Windows**, in PowerShell: `winget install --id Microsoft.VisualStudioCode`. Alternatively download the installer from https://code.visualstudio.com/Download and keep **Add to PATH** ticked.
+   - **macOS**: download from https://code.visualstudio.com/Download, unzip it and drag **Visual Studio Code** into **Applications**; or, if you use Homebrew, run `brew install --cask visual-studio-code`.
+   - **Linux**: download the `.deb` or `.rpm` package from https://code.visualstudio.com/Download and install it with your package manager, or run `sudo snap install code --classic` on a system that has snap.
+2. **Close the terminal and open a new one.** On macOS also open VS Code once, press Cmd+Shift+P, type `Shell Command: Install 'code' command in PATH` and press Enter; this makes the `code` command available in new terminals.
+3. Check, in any folder:
+
+**File: `terminal in any folder`**
+```powershell
+code --version
+```
+
+Expected: three lines (a version number such as `1.9x.x`, a commit hash, an architecture such as `x64`). If `code` is not found, close and reopen the terminal; on macOS repeat the Shell Command step.
+
+4. Install the Rust extension (id `rust-lang.rust-analyzer`), then list your extensions:
+
+**File: `terminal in any folder`**
+```powershell
+code --install-extension rust-lang.rust-analyzer
+code --list-extensions
+```
+
+Expected: the first command reports that the extension was successfully installed (typical wording: `Extension 'rust-lang.rust-analyzer' v... was successfully installed.`); the second prints a list that includes `rust-lang.rust-analyzer`. If you prefer menus: in VS Code click the **Extensions** icon on the left (Ctrl+Shift+X), search `rust-analyzer`, and click **Install** on the one published by `rust-lang`.
+
+How you will work in every lesson (read once):
+- **Open a project:** in the terminal, `cd` into its folder and run `code .` (the dot means "this folder"). VS Code opens with the **Explorer** panel on the left listing the project's files. If VS Code asks "Do you trust the authors of the files in this folder?", click **Yes, I trust the authors**. A message such as "rust-analyzer" loading at the bottom is normal; wait until it stops. Without the `code` command, use **File > Open Folder** instead.
+- **Open a file:** click its name in the Explorer panel.
+- **Replace a file's content** (the lessons say "replace src/main.rs with..."): click the file, press Ctrl+A (Cmd+A on macOS) to select all, paste or type the new text, then press Ctrl+S (Cmd+S).
+- **Create a file** (for example a `.csv` data file): hover over the project name in the Explorer panel, click the **New File** icon, type the exact file name and press Enter, type the content, then save.
+- **Save before every run.** A white dot on the file's tab means unsaved changes, which Cargo cannot see. Save with Ctrl+S (Cmd+S).
+- **Terminal:** commands go in your terminal window, never inside a `.rs` file. (VS Code also has its own terminal: **Terminal > New Terminal**; it starts in the folder you opened.)
+
+### Step 6. Create your project folder
 Start in your home folder. Create `code101` if it is missing, then make a new Cargo project in `lesson01`. If that lesson folder already exists, keep your work: use it instead of rerunning cargo new. Do not run these commands inside another lesson.
 
 **File: `terminal in your home folder (Windows)`**
@@ -92,6 +180,7 @@ New-Item -ItemType Directory -Force "$HOME/code101"
 cd "$HOME/code101"
 cargo new --vcs none --name hello_rust lesson01
 cd lesson01
+code .
 ```
 
 **File: `terminal in your home folder (macOS/Linux)`**
@@ -100,14 +189,15 @@ mkdir -p "$HOME/code101"
 cd "$HOME/code101"
 cargo new --vcs none --name hello_rust lesson01
 cd lesson01
+code .
 ```
 
-Check the prompt ends in `lesson01`. To recover from a wrong folder later, run `cd "$HOME/code101/lesson01"` in either shell. On Windows the directory-creation command may print a folder table; Cargo prints creation notes. The project is created before the final cd.
+What you see: on Windows the first command prints a small table naming the folder; `cargo new` prints a creation line (typical: ``Creating binary (application) `hello_rust` package``) and the prompt ends in `lesson01` after `cd`. `code .` opens VS Code showing `Cargo.toml` and a `src` folder. To recover from a wrong folder later, run `cd "$HOME/code101/lesson01"` in either shell.
 
 `cargo new` creates a **package**, a project with a **manifest** (Cargo.toml, its configuration) and src/main.rs (the program). `--name` fixes the package name regardless of the folder name. `--vcs none` avoids creating a hidden version-control database or .gitignore file; there are exactly two initial files here. A version-control system records changes, but is not needed in this track.
 
-### Step 5. Inspect the complete Cargo.toml
-In your editor open `$HOME/code101/lesson01/Cargo.toml`. Leave it exactly as shown. **TOML** is the configuration format Cargo reads. This is the locally generated manifest, including the default edition, not a guessed configuration.
+### Step 7. Inspect the complete Cargo.toml
+In VS Code click `Cargo.toml` in the Explorer panel (its path is `$HOME/code101/lesson01/Cargo.toml`). Compare it with the file below and leave it unchanged. **TOML** is the configuration format Cargo reads. This is the manifest Cargo generated, including the default edition.
 
 **File: `lesson01/Cargo.toml`**
 ```toml
@@ -125,10 +215,10 @@ edition = "2024"
 - `edition = "2024"` selects the Rust language edition. Keep it unchanged for these examples.
 - `[dependencies]` starts the list of external packages. It is empty because every tool used here comes with Rust's standard library. A **dependency** is another package your code uses.
 
-### Step 6. Read the generated program
-The project will contain a recipe file for Cargo and one Rust source file. Do not create a second main.rs beside Cargo.toml: the source belongs in src/main.rs.
+### Step 8. Read the generated program
+The project contains the manifest and one Rust source file. Do not create a second main.rs beside Cargo.toml: the source belongs in src/main.rs.
 
-Open the generated src/main.rs. It already contains the full greeting below; no replacement is needed. Read it, then save it without changing the punctuation.
+In VS Code click `src/main.rs` (open the `src` folder first). It already contains the full greeting below; no replacement is needed. Read it, then close the tab or leave it as it is.
 
 **File: `lesson01/src/main.rs`**
 ```rust
@@ -138,14 +228,14 @@ fn main() {
 ```
 
 ## Run it
-In `$HOME/code101/lesson01`, save all files and run:
+In `$HOME/code101/lesson01`, save all files (Ctrl+S) and run:
 
 **File: `terminal in $HOME/code101/lesson01`**
 ```powershell
 cargo run
 ```
 
-Cargo first reports its build and run steps (paths and timings vary). The program itself prints the exact captured output below. Later lessons use `cargo run --quiet` to hide Cargo progress, not the program output.
+Cargo first reports its build and run steps; the first run takes a few seconds. Typical lines: `Compiling hello_rust v0.1.0 (...)`, `Finished` with a profile and time, then `Running` with the path of the program. Paths and timings vary. The program itself prints the exact captured output below. Later lessons use `cargo run --quiet` to hide Cargo progress, not the program output.
 
 This example does not ask for keyboard input.
 
@@ -177,8 +267,7 @@ Cargo also creates `target/` with platform-specific compiled build artifacts (th
 2. `{` and `}` enclose a **block**, a group of instructions. Four spaces of **indentation** make nesting readable; Rust uses braces, not spaces, to find the block.
 3. `println!` is a **macro**, a tool that expands into Rust code. Here it prints the text between double quotes, then moves to a new line. The exclamation mark is part of its name.
 4. A quoted piece of text is a **string literal**. The semicolon `;` ends this instruction.
-5. A **compiler** translates source code (the text you write) into an executable (a program the operating system can run). `rustc` is Rust's compiler; **Cargo** manages a project and invokes that compiler for you.
-6. `cargo run` builds and runs. It rebuilds when saved source changes. The `target` folder is replaceable build output, not a source file to type or ship.
+5. `cargo run` builds and runs. It rebuilds when saved source changes. The `target` folder is replaceable build output, not a source file to type or ship.
 
 ## Try it
 Print a recipe card with the recipe name Tea and two numbered instructions: Boil water. and Add tea. Match the three-line expected output below; do not display TODO.
@@ -193,12 +282,12 @@ cargo new --vcs none --name hello_rust lesson01-exercise
 cd lesson01-exercise
 ```
 
-Cargo reports creation of the exercise project. Open its generated Cargo.toml and src/main.rs, then use the complete starter files in the next section. Cargo.lock is generated on the first run; it is shown for reference, not for typing.
+Cargo reports creation of the exercise project. Open it in VS Code: run `code .` in this terminal (or choose **File > Open Folder** and pick `lesson01-exercise`). Step 2 gives the file contents.
 
 **Optional copy route instead:** in the downloaded/cloned repository, open `source/rust/101-zero-to-hero/phase-1-foundations/01-hello-rust/exercise`. Copy the `starter` folder into your existing `$HOME/code101` folder and rename the copied folder `lesson01-exercise`. Do not create the destination first or put starter *inside* it. Use this route only if that destination does not already exist. Then run `cd "$HOME/code101/lesson01-exercise"`.
 
 ### 2. Open the full starter files
-The starter files are shown below. The manifest is identical to the lesson project. Save the shown src/main.rs (and any data file) in this exercise folder; do not hand-edit Cargo.lock. Work on the TODO goals before opening the solution.
+`cargo new` already created a Cargo.toml identical to the manifest below, so leave it unchanged. Replace the content of `src/main.rs` with the starter file shown last in this step (click it in the Explorer panel, Ctrl+A, paste, Ctrl+S). Cargo.lock appears on the first run; it is shown for reference only, never type it. Work on the TODO comment before opening the solution.
 
 **File: `lesson01-exercise/Cargo.toml (starter)`**
 ```toml
@@ -337,7 +426,8 @@ The `let name = "Tea"` line shown at line 2 has no semicolon. Here let gives a n
 | Symptom or error text | Cause | Fix |
 |---|---|---|
 | error: expected `;`, found `println` | The let declaration for name is missing its semicolon. | Add `;` after the closing quote on line 2. |
-| cargo : The term 'cargo' is not recognized as the name of a cmdlet, function, script file, or operable program. | This terminal cannot find the installed Cargo command. | Close all terminals and open a new PowerShell window; check the installation in Step 2 if it still fails. |
+| cargo : The term 'cargo' is not recognized as the name of a cmdlet, function, script file, or operable program. | This terminal cannot find the installed Cargo command (macOS/Linux: `cargo: command not found`). | Close all terminals and open a new one; if it still fails, repeat Steps 3 and 4. |
+| error: linker `link.exe` not found (Windows), or error: linker `cc` not found (macOS/Linux) | The linker prerequisites from Step 2 are missing. | Do Step 2 for your system, then run `cargo run` again. |
 | error: could not find `Cargo.toml` in `<project>` or any parent directory | The terminal is outside any Cargo project. | Run `cd "$HOME/code101/lesson01"`, then cargo run again. |
 | Old output still appears after an edit | The source was not saved, or another project is running. | Save src/main.rs with Ctrl+S; check the prompt ends in lesson01 (or its exercise folder). |
 

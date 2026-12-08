@@ -8,14 +8,13 @@ title: "Reactive forms and validation"
 time: 90 min
 prerequisites: [angular-201.2.05, angular-101.2.06]
 versions: { node: "26.13.1", angular: "22.3.0", typescript: "6.0.3", rxjs: "7.8.2", ng-openapi-gen: "1.1.0" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Node 26.13.1
 source: source/angular/201-hero-to-super-hero/phase-3-architecture-and-quality/07-reactive-forms-and-validation/
 assets: []
 ---
 
 # 07. Reactive forms and validation
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -48,17 +47,50 @@ flowchart TD
 ```
 
 ## Before you start
-- Lessons 04 and 05 done. Time: about 90 minutes (break after Step 3).
-- **Which project?** Phase 3 continues from the project **as it was after lesson 05** (generated client, no sign-in), so you need only the mock API. If your folder already contains the sign-in code of lesson 06, rename it `task-board-auth` and make a fresh `task-board` from the lesson 05 files (the course repository has them under `source/angular/201-hero-to-super-hero/phase-2-http-and-auth/05-typed-api-client-from-openapi/code/`), then apply this lesson on top. Lesson 10 brings sign-in back as an option.
-- Source pack (optional): every file is shown in this lesson. The finished code, the exercise starter and the solution are in the
-  course repository https://github.com/Uee03/Code101 under `source/angular/201-hero-to-super-hero/phase-3-architecture-and-quality/07-reactive-forms-and-validation/` (**Code, Download ZIP**, or `git clone https://github.com/Uee03/Code101.git`).
-- Not repeated here because it did not change: `server/mock-api.mjs` (lesson 04) and `contract/openapi.yaml` (lesson 05: the mini copy of the platform contract; the full contract is `capstones/platform/source/phase-1-contract/01-openapi-contract/code/openapi.yaml`). The source pack contains both. Other unchanged files are listed at the end.
-- Two terminals: `npm run mock` and `npm start`.
+- **Prerequisites:** lessons 04 and 05 (the `task-board` project with the mock API, three interceptors and the generated client) and 101 lesson 06 (a first reactive form). Time: about 90 minutes (break after Step 3).
+- **Tools.** Nothing new: they were installed in [101 lesson 01](../../101-zero-to-hero/phase-1-first-app/01-install-node-and-first-app.md#what-to-install). Check them in any terminal. No Docker, database or account is needed in lessons 07 to 09.
+
+| Tool | Version | Check | You see |
+|---|---|---|---|
+| Node.js | 26.13.1 (Angular 22 also accepts `22.x` from 22.22.3, `24.x` from 24.15.0, any `26.x`) | `node --version` | `v26.13.1` |
+| npm | 11.x (the lessons used 11.20.0) | `npm --version` | `11.20.0` |
+| Angular CLI | 22.3.0, **not installed globally**: it comes from the project's `node_modules` | `npm run ng -- version` in the project folder | a banner and a line `Angular CLI: 22.3.0` (typical) |
+| Browser | Chrome, Edge or Firefox | open http://localhost:4200/ while `npm start` runs | the app |
+
+- **Folder.** Every command runs in the project folder: `code101/angular/task-board` (`$HOME\code101\angular\task-board` on Windows). It is the folder that contains `package.json`, `angular.json` and `server/`. Paths in this lesson are relative to it. A heading **File: `path`** means: create the file (or open it), replace its whole content with the block below, and save it (Ctrl+S).
+- **Ports.** The mock API uses 8000, the dev server 4200. If a start fails with "port in use", find the holder and stop it. Windows (PowerShell): `Get-NetTCPConnection -LocalPort 8000 | Select-Object OwningProcess`, then `Stop-Process -Id <number>`. macOS and Linux: `lsof -i :8000`, then `kill <number>`. Use 4200 in place of 8000 for the dev server.
+- **Source pack (optional).** Every file is shown in this lesson. The finished code, the exercise starter and the solution are in the course repository https://github.com/Uee03/Code101 under `source/angular/201-hero-to-super-hero/phase-3-architecture-and-quality/07-reactive-forms-and-validation/`.
+
+**Get the starting project (the project as it was after lesson 05: generated client, no sign-in).** Phase 3 needs only the mock API.
+1. Open a terminal in `code101/angular` and test your project. Windows (PowerShell): `Test-Path task-board\contract\openapi.yaml` prints `True` and `Test-Path task-board\src\app\api-client.ts` prints `False`. macOS and Linux: `ls task-board/contract/openapi.yaml` lists the file and `ls task-board/src/app/api-client.ts` prints `No such file or directory`. If both are right, go to step 4.
+2. If you also did lesson 06 (the folder has `src/app/auth/`), keep that work under another name. Windows: `Rename-Item task-board task-board-auth`. macOS and Linux: `mv task-board task-board-auth`. Lesson 10 reads its files from there.
+3. Make a fresh `task-board` from the lesson 05 files. Get the repository once: `cd ~/code101` (Windows: `cd $HOME\code101`), then `git clone https://github.com/Uee03/Code101.git` (without Git: download the ZIP from the repository page, **Code > Download ZIP**, and unzip it to `code101/Code101`). Then copy the finished lesson 05 project; the target folder must not exist yet. Windows (PowerShell, in `$HOME\code101`):
+   ```powershell
+   Copy-Item -Recurse Code101\source\angular\201-hero-to-super-hero\phase-2-http-and-auth\05-typed-api-client-from-openapi\code angular\task-board
+   ```
+   macOS and Linux (in `~/code101`):
+   ```bash
+   cp -R Code101/source/angular/201-hero-to-super-hero/phase-2-http-and-auth/05-typed-api-client-from-openapi/code angular/task-board
+   ```
+   Then `cd angular/task-board` (Windows: `cd angular\task-board`) and run `npm install --no-audit --no-fund`. It ends with a line such as `added <number> packages` (typical) and creates `node_modules/` and `package-lock.json`.
+4. Check the mock API. In the project folder run `npm run mock`. You see `Mock API on http://localhost:8000`. Stop it with Ctrl+C. If you get the message `Error: listen EADDRINUSE`, port 8000 is busy: see **Ports** above.
+
+Files this lesson does not change (`server/mock-api.mjs`, `contract/openapi.yaml`, and the files listed at the end of the page) are already in your project.
 
 ## Steps
 
 ### Step 1. A service owns the API calls
 Until now the explorer page called `Api` directly. A page that creates tasks needs the same "first project" logic, so it moves into a service.
+
+First create the three new folders. In the project folder, Windows (PowerShell):
+```powershell
+New-Item -ItemType Directory -Force src\app\core, src\app\forms, src\app\features\new-task | Out-Null
+```
+macOS and Linux:
+```bash
+mkdir -p src/app/core src/app/forms src/app/features/new-task
+```
+The command prints nothing. Then create the file below.
 
 **File: `src/app/core/task-service.ts`**
 ```ts
@@ -155,7 +187,7 @@ export function titleAvailable(exists: (title: string) => Promise<boolean>, dela
 ```
 
 - `noAngleBrackets` is the contract's rule for titles.
-- `notInPast` compares the `YYYY-MM-DD` text of a date input with today's local date. The parameter `today` defaults to the real date and exists so the function can be given another date later (for example in a test). It returns the minimum date so the message can say it.
+- `notInPast` compares the `YYYY-MM-DD` text of a date input with today's local date. The parameter `today` defaults to the real date; a caller can pass another function to use a fixed date. It returns the minimum date so the message can say it.
 - `titleAvailable` is **asynchronous**: it returns an Observable. `timer(400)` waits; if the user types again within 400 ms, Angular unsubscribes from the old run and the timer never fires. That is a **debounce** for free. `catchError(() => of(null))` treats a network failure as "valid": the server decides at submit time, so a broken check must not block the user.
 - Async validators run **only when all synchronous validators of that control pass**. Typing `a<b` shows the bracket error and sends no request.
 
@@ -271,10 +303,10 @@ Read the parts that matter:
 - **One key per user action**: a new key is made when there is none yet or when the content changed. If the request fails and the user presses the button again with the same content, the same key is sent: if the first request had in fact succeeded, the server replays its answer instead of creating a second task. After a success the key is dropped.
 - `showServerErrors` walks `problem.errors`, converts each pointer with `fieldName` and calls `control.setErrors({ server: detail })`. A control's errors are recomputed when its value changes, so the server message disappears as soon as the user edits that field.
 
-**Take a break here.**
+**Take a break here.** Do not start `npm start` yet: the component class points to a template and a style file that you create in Step 4.
 
 ### Step 4. The template
-**File: `src/app/features/new-task/new-task.html`**
+**File: `src/app/features/new-task/new-task.html`** (new)
 ```html
 <h1>New task</h1>
 
@@ -392,7 +424,7 @@ What makes it accessible (more in lesson 09):
 - `novalidate` on the form turns off the browser's own bubbles; Angular's messages replace them. The submit button stays enabled so a keyboard user can press it and learn what is wrong; the form refuses in `submit()`.
 - `role="status"` marks a live region: "Checking whether the title is free..." and "Created: ..." are announced politely. Note that the live region element (`<div role="status">`) is always in the page and only its content changes; that is what makes announcements reliable.
 
-**File: `src/app/features/new-task/new-task.css`**
+**File: `src/app/features/new-task/new-task.css`** (new)
 ```css
 .errors p {
   margin: 0;
@@ -410,7 +442,7 @@ textarea {
 ```
 
 ### Step 5. Global form styles
-**File: `src/styles.css`**
+**File: `src/styles.css`** (replaces the whole file)
 ```css
 body {
   font-family: system-ui, sans-serif;
@@ -458,6 +490,8 @@ button {
 Border and text colours were chosen for contrast: the error red `#b42318` and the hint grey `#4b5563` both have more than 4.5:1 contrast on white, the WCAG 2.2 minimum for normal text. The red border of an invalid field is 2 px thick, so the state does not rely on colour alone (there is also text).
 
 ### Step 6. Routes and shell
+These four files and `explorer.html` already exist from lesson 05: replace the whole content of each.
+
 **File: `src/app/app.routes.ts`**
 ```ts
 import { Routes } from '@angular/router';
@@ -567,18 +601,21 @@ nav a.active {
 The shell now has a router outlet and two links; the explorer is the home route. The explorer's heading became an `<h1>` because the shell no longer has one: every page needs exactly one `h1`.
 
 ## Run it
-Terminal 1: `npm run mock`. Terminal 2: `npm start`. Open http://localhost:4200/tasks/new (or use the **New task** link).
+1. **Terminal 1** (project folder): `npm run mock`. You see `Mock API on http://localhost:8000`. Leave it running.
+2. **Terminal 2** (a second terminal; in VS Code **Terminal > New Terminal**; `cd` to the project folder): `npm start`. The first lines come from `ng-openapi-gen` (`prestart`); then the build runs and the terminal shows a line such as `Local: http://localhost:4200/` (typical). Leave it running. A red error here means a typo in a file: the message names the file and line.
+3. Open http://localhost:4200/tasks/new (or open http://localhost:4200/ and click **New task**).
+4. When you are finished, stop both programs with Ctrl+C in their terminals.
 
 **Predict:** you type three spaces in the title and press **Create task**. Is the form valid for the browser? What does the server say, and where do you see it?
 
-Expected behaviour (derived by reading the code and the mock; not yet seen in a browser):
+Expected behaviour (derived by reading the code and the mock; not yet seen in a browser). Open DevTools (F12) and the **Network** tab for items 1 to 3 and 5:
 1. Press **Create task** with an empty form: no request is sent (Network tab), the Title field turns red-bordered and shows "Enter a title.".
 2. Type `Seed the database` (an existing task): about 0.4 s after you stop typing, "Checking whether the title is free..." appears briefly, then "A task with this title exists already. Choose another title.". While you type quickly, only one request is made: a GET to `/v1/projects/.../tasks` with `q=Seed the database`.
 3. Replace it by `a<b`: "Remove the characters < and > from the title." and **no** request.
-4. Type a past date in **Due date**: "The due date must be YYYY-MM-DD or later." with today's date in place of `YYYY-MM-DD`.
+4. Click the **Due date** field, type a past date (the field order follows your browser language, for example `01012020` in a US setup), then press Tab. The message is "The due date must be YYYY-MM-DD or later." with today's date in place of `YYYY-MM-DD`; it shows after the field was left (touched).
 5. Fill in `Prepare the demo`, priority `high`, leave the date empty, press the button: the button reads "Saving...", a POST with an `Idempotency-Key` header goes out, and the page shows "Created: Prepare the demo" and, under "Created in this session", `Prepare the demo (high, version 1)`. The form is empty again.
 6. Three spaces in the title, press the button: the browser-side rules pass (`required` only checks for an empty string), the body is sent with `title: ""` (after trimming) and the mock answers 422. You see the red `ProblemView` ("Validation failed (422)", "Field **title**: must be between 1 and 200 characters") **and** the same sentence under the Title input. Typing one more character removes the sentence under the input; the box above stays until the next submit.
-7. Stop the mock, create a task: "Request failed (0)". Start the mock again and press the button once more with the same content: the task is created once.
+7. Stop the mock (Ctrl+C in terminal 1) and create a task: "Request failed (0)". Start the mock again (`npm run mock`) and press the button once more with the same content: the task is created once.
 
 ## How it works
 1. A `FormControl` holds a value and a status: `VALID`, `INVALID`, `PENDING` (an async validator is running) or `DISABLED`.
@@ -588,7 +625,7 @@ Expected behaviour (derived by reading the code and the mock; not yet seen in a 
 
 **Why this, not that.**
 - *Reactive forms* versus *template-driven*: validators and rules live in TypeScript where you can reuse and combine them; the template only displays. Template-driven forms are fine for tiny forms (101 lesson 06).
-- *Reactive forms* versus *Signal Forms*: Angular 22 also has an experimental or newly stable signal-based forms API (check https://angular.dev before you use it; its status was not verified for this lesson). Reactive forms are stable, widely documented and used in the capstone, so they are the safe choice here.
+- *Reactive forms* versus *Signal Forms*: Angular 22 also ships Signal Forms (`@angular/forms/signals`; guide: https://angular.dev/guide/forms/signals/overview). That guide says reactive forms remain a solid choice for existing applications. This lesson uses reactive forms because they are what the capstone uses and what most existing code has.
 - *Async validator on every keystroke* versus *check on blur* (`updateOn: 'blur'`): blur means fewer requests but later feedback. The debounce keeps instant feedback and still limits requests.
 - *Client rules* versus *server rules*: both. The client rules save time; the server rules are the only ones you can trust.
 
@@ -597,9 +634,20 @@ Expected behaviour (derived by reading the code and the mock; not yet seen in a 
 **Misconception:** "if the form is valid, the server will accept it." The server may know more (a title that is taken at the very moment, a role that changed). Always handle a 422 or 409 answer.
 
 ## Try it
-Starter file: `exercise/starter/src/app/forms/validators.ts` (the lesson's file plus a `maxWords` stub).
-1. **Guided:** write `maxWords(limit)` (the TODOs). Predict the result for `''`, for `'one two three'` with limit 2, and for `'  one   two '` with limit 2.
-2. **Change:** use it on the description: `Validators.maxLength(10000)` becomes `[Validators.maxLength(10000), maxWords(50)]` in `new-task.ts`, and add a message to `new-task.html` for `description.getError('maxWords')` that says how many words were typed and how many are allowed.
+Starter file: `exercise/starter/src/app/forms/validators.ts` in the repository. You do not need to copy it: it is your `src/app/forms/validators.ts` plus the stub below. Append this stub at the end of your `src/app/forms/validators.ts` and save:
+```ts
+// TODO 1: return a validator that is valid for an empty value and for at most `limit` words.
+// A word is a run of characters without spaces: split the trimmed text on /\s+/.
+// TODO 2: when there are too many words, return { maxWords: { limit, actual } }, otherwise null.
+export function maxWords(limit: number): ValidatorFn {
+  void limit;
+  return () => {
+    throw new Error('TODO: write maxWords');
+  };
+}
+```
+1. **Guided:** replace the stub body (the TODOs). Predict the result for `''`, for `'one two three'` with limit 2, and for `'  one   two '` with limit 2.
+2. **Change:** use it on the description: `Validators.maxLength(10000)` becomes `[Validators.maxLength(10000), maxWords(50)]` in `new-task.ts` (add `maxWords` to the import from `'../../forms/validators'`), and add a message to `new-task.html` for `description.getError('maxWords')` that says how many words were typed and how many are allowed. Check it: type 51 words into the description and press Tab.
 3. **Stretch (optional):** write a **group-level** validator: "an urgent task needs a due date". Attach it to the whole group (the second argument of `builder.group`). Where must the message be shown, since the error belongs to the group and not to one control?
 
 <details><summary>Solution for rung 1</summary>
@@ -868,7 +916,7 @@ src/app/api/
 
 ```ts
 import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
-import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/http';
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { provideRouter } from '@angular/router';
 
 import { ApiConfiguration } from './api/api-configuration';
@@ -881,7 +929,7 @@ import { timingInterceptor } from './http/timing.interceptor';
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
-    provideHttpClient(withFetch(), withInterceptors([timingInterceptor, problemInterceptor, retryAfterInterceptor])),
+    provideHttpClient(withInterceptors([timingInterceptor, problemInterceptor, retryAfterInterceptor])),
     provideRouter(routes),
     { provide: ApiConfiguration, useValue: { rootUrl: environment.apiBaseUrl } }
   ]

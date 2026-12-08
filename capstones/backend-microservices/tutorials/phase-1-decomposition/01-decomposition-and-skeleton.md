@@ -27,9 +27,9 @@ By the end of this chapter you will be able to:
 ## Recap
 1. (Platform chapter 04) What must a backend print to claim the contract? <details><summary>Answer</summary><code>18 passed, 0 failed</code> from <code>python scripts/conformance.py</code>.</details>
 2. (Monolith capstone) What is a module boundary and what enforces it there? <details><summary>Answer</summary>A public contract per module and architecture tests that fail the build; here processes and networks enforce it instead.</details>
-3. (C# 301 lesson 09 or Architecture 301 lesson 07) Name one reason **not** to split a monolith. <details><summary>Answer</summary>One small team, unclear boundaries, no operations capacity, or the pain is code quality (fix with modules, not services).</details>
+3. (C# 301 lesson 09 or Design 301 lesson 17) Name one reason **not** to split a monolith. <details><summary>Answer</summary>One small team, unclear boundaries, no operations capacity, or the pain is code quality (fix with modules, not services).</details>
 
-Recommended before you start (nothing is required): [C# 301 06 Resilience with Polly](../../../../tutorials/csharp/301-super-hero-to-legendary/phase-3-resilience-and-messaging/06-resilience-with-polly.md), [07 Background services, the outbox pattern and sagas](../../../../tutorials/csharp/301-super-hero-to-legendary/phase-3-resilience-and-messaging/07-background-services-outbox-and-sagas.md), [08 Observability with OpenTelemetry](../../../../tutorials/csharp/301-super-hero-to-legendary/phase-3-resilience-and-messaging/08-observability-with-opentelemetry.md), [09 Modular monolith to microservices](../../../../tutorials/csharp/301-super-hero-to-legendary/phase-4-production/09-modular-monolith-to-microservices.md); [Architecture 301 03 Events, outbox and saga](../../../../tutorials/architecture/301-super-hero-to-legendary/phase-1-scale/03-events-outbox-saga.md), [04 Failure modes and resilience](../../../../tutorials/architecture/301-super-hero-to-legendary/phase-2-resilience-and-operations/04-failure-modes-resilience.md), [07 Monolith, modular monolith and microservices](../../../../tutorials/architecture/301-super-hero-to-legendary/phase-3-evolution/07-monolith-to-microservices.md); [Docker 301 07 Observability for containers](../../../../tutorials/docker/301-super-hero-to-legendary/phase-3-operations/07-observability-for-containers.md); [Patterns 301 05 Domain events, outbox and saga](../../../../tutorials/patterns/301-super-hero-to-legendary/phase-1-application-patterns/05-domain-events-outbox-and-saga.md).
+Recommended before you start (nothing is required): [C# 301 06 Resilience with Polly](../../../../tutorials/csharp/301-super-hero-to-legendary/phase-3-resilience-and-messaging/06-resilience-with-polly.md), [07 Background services, the outbox pattern and sagas](../../../../tutorials/csharp/301-super-hero-to-legendary/phase-3-resilience-and-messaging/07-background-services-outbox-and-sagas.md), [08 Observability with OpenTelemetry](../../../../tutorials/csharp/301-super-hero-to-legendary/phase-3-resilience-and-messaging/08-observability-with-opentelemetry.md), [09 Modular monolith to microservices](../../../../tutorials/csharp/301-super-hero-to-legendary/phase-4-production/09-modular-monolith-to-microservices.md); [Design 301 13 Events, outbox and saga](../../../../tutorials/design/301-super-hero-to-legendary/phase-4-scale/13-events-outbox-saga.md), [14 Failure modes and resilience](../../../../tutorials/design/301-super-hero-to-legendary/phase-5-resilience-and-operations/14-failure-modes-resilience.md), [17 Monolith, modular monolith and microservices](../../../../tutorials/design/301-super-hero-to-legendary/phase-6-evolution/17-monolith-to-microservices.md); [Docker 301 07 Observability for containers](../../../../tutorials/docker/301-super-hero-to-legendary/phase-3-operations/07-observability-for-containers.md); [Design 301 05 Domain events, outbox and saga](../../../../tutorials/design/301-super-hero-to-legendary/phase-1-application-patterns/05-domain-events-outbox-and-saga.md).
 
 ## Why it matters
 A city can be one big building or many small shops on a street. The big building is simpler to heat and to walk through. The shops can open, close, expand and burn down independently, but now you need roads, signs, a post office and a plan for when a road is closed. Splitting a program works the same way: the price is paid on every call that used to be a method call.
@@ -50,12 +50,12 @@ flowchart LR
 Conformance so far: no check of the 18 can pass yet (they need Keycloak); `health` is answered by hand with `curl`. **0 of 18 checks run; `GET /health` answers correctly.**
 
 ## Before you start
-- .NET SDK 11.0.100 or newer 11.0.x (`dotnet --version`) to build the exercise on the host; Docker with Linux containers (`docker version`); Python 3.10+ is only needed in later chapters. Host port 8000 must be free.
-- Time: 90 minutes. Two sittings are fine: stop after Step 7.
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
-  course repository https://github.com/Uee03/Code101 under `capstones/backend-microservices/source/phase-1-decomposition/01-decomposition-and-skeleton/` (on that page choose **Code, Download ZIP**, or run
-  `git clone https://github.com/Uee03/Code101.git`). The zip `backend-microservices-phase-1-decomposition.zip` is in the repository's `packs/` folder.
-- Read the [TDD](../../TDD.md) sections 4.1 and 4.2 (about 10 minutes).
+- **Tools.** The install table (version, why, command per operating system, check, download) is in the [README, section 2](../../README.md#2-what-to-install). This chapter needs: Docker Desktop with Linux containers, running (`docker version` prints a `Client:` and a `Server:` section; `docker compose version` prints a line starting `Docker Compose version v`); Git (`git --version`); the .NET SDK 11.0.100 or a newer 11.0.x (`dotnet --version`), used only for the build check at the end of Step 8 and for the exercise. Python 3.10 or newer is first used in chapter 2.
+- **Host port 8000 must be free.** If it is not, the README (section 4, table "Ports") shows how to find the program that uses it.
+- **Folders.** You work in a new folder `microservices` that sits next to a clone of the course repository. Create both once (folder: your home directory). Windows (PowerShell): `cd $HOME ; mkdir code101 ; cd code101 ; git clone https://github.com/Uee03/Code101.git`. macOS and Linux: `cd ~ && mkdir -p code101 && cd code101 && git clone https://github.com/Uee03/Code101.git`. You see `Cloning into 'Code101'...` and `done.`. The clone `code101/Code101` holds the platform files that Step 7 copies; Step 1 creates `code101/microservices`. If you already ran the clone in README section 3, skip this command (`mkdir` would report that the folder exists).
+- **Files.** Every file is shown in full, so type or paste them. The finished code of this chapter, the exercise starter and the solution are in the clone: `code101/Code101/capstones/backend-microservices/source/phase-1-decomposition/01-decomposition-and-skeleton/` (the same folder is in `packs/backend-microservices.zip` under `backend-microservices/phase-1-decomposition/01-decomposition-and-skeleton/`).
+- **Time:** 90 minutes. Two sittings are fine: stop after Step 7.
+- Read the [TDD](../../TDD.md) sections 4.1 and 4.2 first (about 10 minutes).
 
 New terms (also in the [glossary](../../GLOSSARY.md)): **microservice** (a small program that owns its data and is deployed on its own), **API gateway** (the single public door in front of the services), **walking skeleton** (the thinnest end-to-end slice that already has the final shape), **data ownership** (exactly one service writes a given table), **readiness vs liveness** (can it do its job now, versus is the process alive), **correlation id** (one id that follows a request through every service).
 
@@ -74,14 +74,15 @@ Ask yourself what would break if the boundary were drawn one table over. That qu
 
 ## Steps
 ### Step 1. Create the folder and the build files
-Folder: anywhere you keep code, for example `~/code101`. All commands below run in the new folder `microservices` unless a step says otherwise (the text before `>` or `$` in your terminal shows the current folder; to get back, `cd ~/code101/microservices`).
+Folder: `code101` in your home directory (Before you start made it). Create the project folder and its three sub-folders, then stay in `microservices` for every step unless a step names another folder (to get back later: `cd $HOME\code101\microservices` on Windows, `cd ~/code101/microservices` on macOS and Linux).
 
 ```powershell
+cd $HOME\code101
 mkdir microservices
 cd microservices
 mkdir src, contract, scripts
 ```
-On macOS and Linux: `mkdir -p microservices/src microservices/contract microservices/scripts` and `cd microservices`.
+On macOS and Linux: `cd ~/code101 && mkdir -p microservices/src microservices/contract microservices/scripts && cd microservices`. Check: `dir` (macOS and Linux: `ls`) lists `contract`, `scripts` and `src`. Every later `mkdir a, b, c` line of this lesson is PowerShell; on macOS and Linux write `mkdir -p a b c` (spaces, no commas).
 
 **File: `global.json`** pins the SDK so everyone (and the Docker build) uses the same compiler. `latestFeature` accepts a newer 11.0 feature band but never another major or minor version.
 ```json
@@ -155,7 +156,7 @@ bin/
 obj/
 .env
 ```
-**File: `.gitattributes`** keeps shell scripts on Unix line endings even when Git on Windows converts the rest (a script with `\r\n` fails inside Linux containers; chapter 2 meets one).
+**File: `.gitattributes`** keeps shell scripts on Unix line endings when the folder is a Git repository and Git on Windows converts the rest (a script with `\r\n` fails inside Linux containers; chapter 2 meets one and shows how to set the line ending in your editor).
 ```text
 * text=auto
 *.sh text eol=lf
@@ -495,6 +496,8 @@ public static class HealthEndpoints
 
 **File: `src/Kit/Observability/Telemetry.cs`**: OpenTelemetry is switched on from day one, but exports nothing until the environment variable `OTEL_EXPORTER_OTLP_ENDPOINT` exists (chapter 7). `AddSource("Code101.*")` and `AddMeter("Code101.*")` listen to everything our own code will emit, with a wildcard, so later chapters add no registration. The health endpoints are filtered out of traces, otherwise Compose's checks every 5 seconds would drown the real requests.
 ```csharp
+using Npgsql;
+using OpenTelemetry;
 using OpenTelemetry.Metrics;
 using OpenTelemetry.Resources;
 using OpenTelemetry.Trace;
@@ -503,7 +506,7 @@ namespace Code101.Kit;
 
 public static class Telemetry
 {
-    // Traces, metrics and logs through OpenTelemetry. Nothing leaves the process until OTEL_EXPORTER_OTLP_ENDPOINT is set
+    // Traces and metrics through OpenTelemetry (logs stay as JSON on standard output). Nothing leaves the process until OTEL_EXPORTER_OTLP_ENDPOINT is set
     // (chapter 7 sets it for the observability profile), so this is safe to switch on from the first chapter.
     public static WebApplicationBuilder AddKitTelemetry(this WebApplicationBuilder builder, string serviceName)
     {
@@ -915,12 +918,12 @@ networks:
 The health check runs *inside* the container with `wget` (part of Alpine's BusyBox), so it needs no published port.
 
 ### Step 7. The platform files, copied byte for byte
-The contract and the conformance script are **never edited** here. Copy them from the platform capstone (adjust the path to where you cloned the repository):
+The contract and the conformance script are **never edited** here. Copy them from the clone of the course repository, which is the sibling folder `Code101` of `microservices` (Before you start). Folder: `microservices`.
 ```powershell
 Copy-Item ..\Code101\capstones\platform\source\phase-4-conformance\04-conformance-script\code\openapi.yaml contract\openapi.yaml
 Copy-Item ..\Code101\capstones\platform\source\phase-4-conformance\04-conformance-script\code\scripts\conformance.py scripts\conformance.py
 ```
-On macOS and Linux use `cp` with the same paths. These two files are 47 KB and 14 KB; they are not repeated here (the platform chapters 01 and 04 show them). Check the copy: `Get-FileHash` (Windows) or `shasum -a 256` (macOS and Linux) must give the same hash for the original and the copy. This is the check from the capstone rubric, "the contract is the source of truth".
+On macOS and Linux: `cp ../Code101/capstones/platform/source/phase-4-conformance/04-conformance-script/code/openapi.yaml contract/openapi.yaml` and `cp ../Code101/capstones/platform/source/phase-4-conformance/04-conformance-script/code/scripts/conformance.py scripts/conformance.py`. These two files are 47 KB and 14 KB; they are not repeated here (the platform chapters 01 and 04 show them). Check that each copy is identical to its original: on Windows run `Get-FileHash contract\openapi.yaml, ..\Code101\capstones\platform\source\phase-4-conformance\04-conformance-script\code\openapi.yaml -Algorithm SHA256` and `Get-FileHash scripts\conformance.py, ..\Code101\capstones\platform\source\phase-4-conformance\04-conformance-script\code\scripts\conformance.py -Algorithm SHA256`; on macOS and Linux run `shasum -a 256` with the same two paths of each pair (forward slashes). You see two lines with the **same** hash for each pair. If the hashes differ, copy again. This is the rule "the contract is the source of truth".
 
 ### Step 8. Predict, then run
 Before you start anything, **predict**: what will `curl.exe -i http://127.0.0.1:8000/v1/nothing` print for the status line, the content type and the body? (Hint: the gateway has no route for it, and `UseStatusCodePages` writes the body.) Write your guess down.
@@ -961,7 +964,9 @@ docker compose -p code101-ms logs gateway --no-log-prefix --tail 5
 ```
 `ps` lists a published port only for the gateway (`127.0.0.1:8000->8000/tcp`); `teams-service` shows none. The log lines are JSON objects; the request line contains `"GET /v1/nothing 404"` and the scope has `"correlationId":"demo-123"`.
 
-Finally break something on purpose: `docker compose -p code101-ms stop teams-service`, then `curl.exe -s -i http://127.0.0.1:8000/v1/teams` and `curl.exe -s -i http://127.0.0.1:8000/health`. Expected: a `502` or `503`-class answer for the route (YARP answers 502 when the destination refuses the connection; the contract wants a 503 problem, which chapter 4 adds at the edge) and `503` with `"database":"down"` for `/health`. Start it again with `docker compose -p code101-ms start teams-service`.
+Finally break something on purpose (folder `microservices`): `docker compose -p code101-ms stop teams-service`, then `curl.exe -s -i http://127.0.0.1:8000/v1/teams` and `curl.exe -s -i http://127.0.0.1:8000/health`. Expected: `HTTP/1.1 502 Bad Gateway` for the route (YARP answers 502 when the destination refuses the connection; the contract wants a 503 problem, which chapter 4 adds at the edge) and `HTTP/1.1 503 Service Unavailable` with `"database":"down"` for `/health`. Start it again with `docker compose -p code101-ms start teams-service`; `docker compose -p code101-ms ps` shows it `healthy` again after a few seconds.
+
+**Clean up when you stop for the day.** Docker is temporary: `docker compose -p code101-ms down -v --remove-orphans` removes the containers, the network and the volumes (chapter 2 starts with `up` again, so nothing is lost). To also delete the images this chapter built: `docker image rm code101/ms-gateway:1.0 code101/ms-teams-service:1.0`.
 
 **Expected output of the checks in detail (not yet run).** `docker compose -p code101-ms ps --format "{{.Service}} {{.Ports}}"` prints one line per container, and only the gateway has a published port:
 ```text
@@ -978,7 +983,7 @@ After you copy the solution of the exercise over the project, `dotnet build src/
 5. **Misconception to correct.** "Microservices means many repositories or many languages." No: it means independently *deployable* units that own their data. Here one repository and one language make the first chapters teachable; the boundaries are what count.
 
 ## Try it
-The exercise is in three rungs. Starter: `exercise/starter/src/TeamsService/Program.cs` (copy the `starter` folder over your `src/TeamsService`, keeping other files). Solution: `exercise/solution/`.
+The exercise is in three rungs. Starter: `exercise/starter/src/TeamsService/Program.cs`, which is your `src/TeamsService/Program.cs` from Step 3 plus two `TODO` comments, so edit your own file (folder `microservices`) and add your code where the comments are. Solution: `exercise/solution/src/TeamsService/Program.cs`; to compare, copy it over yours (Windows: `Copy-Item ..\Code101\capstones\backend-microservices\source\phase-1-decomposition\01-decomposition-and-skeleton\exercise\solution\src\TeamsService\Program.cs src\TeamsService\Program.cs`; macOS and Linux: the same with `cp` and forward slashes).
 1. **Guided.** Make `GET /v1/users` answer the same empty page as `/v1/teams` (TODO 1 in the starter). The gateway already routes it. Check with `curl.exe -s http://127.0.0.1:8000/v1/users` after `docker compose -p code101-ms up -d --build --wait teams-service`.
 2. **Change.** Make `GET /v1/me` answer a `501` problem details body whose `detail` is `Arrives in chapter 2.` by throwing a `ProblemException` (TODO 2). Predict the exact `title` and `type` before you look (see `Describe`).
 3. **Stretch (design, no code).** The platform has `GET /v1/users`. It lives in `teams-service` here. Write down, in five lines, what changes if tasks-service needed the display name of an assignee on every task (an extra field in the contract is not allowed): which of the three options (call, replica, token claim) would you pick, and what would you measure to know you were wrong? No answer is given; chapter 3 shows the choice made for comments.
@@ -1036,6 +1041,8 @@ The handler throws, `ProblemExceptionHandler` catches it, and `Describe(501)` fa
 | `The Compose file ... is invalid` or `yaml: line N: mapping values are not allowed` (typical) | A tab or wrong indentation in YAML | YAML allows spaces only; compare with the file above |
 | `System.FormatException: Could not parse the JSON file` (typical) in the gateway log, container restarts | A comma or brace missing in `routes.teams.json` | Validate the JSON; the gateway stops at start |
 | `curl` gives `Connection refused` right after `up` | You ran `up -d` without `--wait` and the gateway is still starting | Use `--wait`, or retry after a few seconds |
+| `error during connect` ... `dockerDesktopLinuxEngine` or `Cannot connect to the Docker daemon` (typical) | Docker Desktop is not running | Start Docker Desktop, wait for "Engine running", check `docker version` |
+| `Copy-Item : Cannot find path '...\Code101\capstones\platform\...'` (Step 7) | The repository clone is not the sibling folder `Code101` of `microservices` | Clone it as shown in Before you start, or use the full path of your clone in the command |
 | `docker compose ... --build` fails with `COPY failed: file not found` | You ran it in the wrong folder | Run it where `docker-compose.yml` and `Dockerfile` are |
 | `/v1/teams` works but a route you added returns 404 | Route file not loaded or not copied | Check `AddJsonFile` in `Program.cs` and the `Content Update` line in `Gateway.csproj` |
 

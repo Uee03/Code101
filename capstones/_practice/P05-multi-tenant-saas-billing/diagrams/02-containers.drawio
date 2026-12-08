@@ -1,0 +1,55 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="p05-containers" name="P05 containers">
+    <mxGraphModel dx="1000" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1100" pageHeight="520" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="web" value="Web client&lt;br&gt;(port 5105)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="160" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="api" value="Billing API&lt;br&gt;(port 8105)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="400" y="40" width="160" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="pg" value="Postgres&lt;br&gt;(port 55432)" style="shape=cylinder3;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="780" y="30" width="120" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="kc" value="Keycloak&lt;br&gt;(port 8185)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="40" y="280" width="160" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="worker" value="Billing worker&lt;br&gt;(no port)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="400" y="280" width="160" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="payfake" value="PayFake&lt;br&gt;(port 8106)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="760" y="280" width="160" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="legend" value="Legend: blue = processes you write; green = datastore; yellow = identity provider. Ports are on 127.0.0.1. Dashed arrow = callback." style="text;whiteSpace=wrap;html=1;align=left;" vertex="1" parent="1">
+          <mxGeometry x="40" y="420" width="860" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="e1" value="HTTP JSON" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="web" target="api" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" value="OIDC login" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="web" target="kc" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" value="JWKS fetch" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="api" target="kc" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e4" value="SQL p05_app" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="api" target="pg" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e5" value="SQL p05_system" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="worker" target="pg" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e6" value="creates payments" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="worker" target="payfake" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e7" value="signed webhooks" style="edgeStyle=orthogonalEdgeStyle;rounded=1;dashed=1;html=1;" edge="1" source="payfake" target="api" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e8" value="webhook SQL p05_system" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="api" target="pg" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

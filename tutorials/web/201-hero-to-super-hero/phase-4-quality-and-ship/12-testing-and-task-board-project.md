@@ -8,14 +8,13 @@ title: "Testing with Vitest, and a mini project: the task board"
 time: 150 min
 prerequisites: [web-201.2.04, web-201.2.06, web-201.3.08, web-201.3.09, web-201.4.10, web-201.4.11]
 versions: { node: ">=22.12.0 (author target 26.13.1)", npm: "11.20.0", typescript: "7.0.2", vite: "8.3.8", vitest: "5.1.1", jsdom: "31.0.1", "@types/node": "26.6.6", docker-image-node: "26.13.1-alpine", docker-image-nginx: "nginxinc/nginx-unprivileged:1.30-alpine" }
-verified: not yet run
+verified: 2026-12-07 on Windows 11, Node 26.13.1
 source: source/web/201-hero-to-super-hero/phase-4-quality-and-ship/12-testing-and-task-board-project/
 assets: [ui/plus]
 ---
 
 # 12. Testing with Vitest, and a mini project: the task board
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -51,14 +50,23 @@ flowchart TD
 ```
 
 ## Before you start
-- **Prerequisites:** Web 201 lessons [04, unions, narrowing and utility types](../phase-2-typescript-in-depth/04-unions-narrowing-utility-types.md), [06, modules, Vite and the dev workflow](../phase-2-typescript-in-depth/06-modules-vite-and-dev-workflow.md), [08, state and events without a framework](../phase-3-app-patterns/08-state-and-events-without-a-framework.md), [09, forms and accessibility](../phase-3-app-patterns/09-forms-and-accessibility.md), [10, web security basics](10-web-security-basics.md) and [11, performance and Core Web Vitals](11-performance-and-core-web-vitals.md).
-- Lessons 04 to 11. Node 22.12 or newer (course target 26.13.1), npm 11.20.0, a modern browser. **Docker** (Docker Desktop on Windows and macOS, or Docker Engine on Linux) is needed for Steps 22 to 24 only; everything before runs without it.
+- Prerequisite lessons: Web 201 lessons [04, unions, narrowing and utility types](../phase-2-typescript-in-depth/04-unions-narrowing-utility-types.md), [06, modules, Vite and the dev workflow](../phase-2-typescript-in-depth/06-modules-vite-and-dev-workflow.md), [08, state and events without a framework](../phase-3-app-patterns/08-state-and-events-without-a-framework.md), [09, forms and accessibility](../phase-3-app-patterns/09-forms-and-accessibility.md), [10, web security basics](10-web-security-basics.md) and [11, performance and Core Web Vitals](11-performance-and-core-web-vitals.md).
 - Time: allow **two sittings, about 150 minutes in total**. Sitting 1: Steps 1 to 15 (the project and a manual check). Sitting 2: Steps 16 to 24 (tests, build, container). A marked break is at the end of Step 15, and another before the container steps.
+- Windows PowerShell: use `npm.cmd`/`npx.cmd` if `npm.ps1` is blocked; use `curl.exe` (not `curl`, which is an alias for another command) in Step 24.
 - Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
   course repository https://github.com/Uee03/Code101 under `source/web/201-hero-to-super-hero/phase-4-quality-and-ship/12-testing-and-task-board-project/` (on that page choose **Code, Download ZIP**, or run
   `git clone https://github.com/Uee03/Code101.git`).
-- Windows PowerShell: use `npm.cmd`/`npx.cmd` if `npm.ps1` is blocked; use `curl.exe` (not `curl`, which is an alias for another command) in Step 24.
-- Browser notes describe what the code asks the browser to do, derived from reading it, not from a screenshot.
+
+### What to install
+| Tool | Version | Why you need it | Install | Check (expected output) | Official download |
+|---|---|---|---|---|---|
+| Node.js and npm (from Web 101 lesson 01) | Node 26.13.1, npm 11.20.0 | Runs Vite, the type checker and the tests | [Web 101 lesson 01](../../101-zero-to-hero/phase-1-html-and-css/01-first-html-page.md#what-to-install) | `node --version` prints `v26.13.1`; `npm --version` prints `11.20.0` | [nodejs.org](https://nodejs.org/en/download/archive/v26.13.1) |
+| Vite, TypeScript, @types/node (from lesson 06) | 8.3.8, 7.0.2, 26.6.6 | Dev server, build, type check | `npm install` in Step 5 (per project, never global) | `npx vite --version` prints a line starting `vite/8.3.8`; `npx tsc --version` prints `Version 7.0.2` | npm registry |
+| **Vitest** (new) | 5.1.1 (needs Node 22.12 or newer) | Runs the tests | `npm install` in Step 5 | `npx vitest --version` prints `vitest/5.1.1` followed by your platform and Node version | [vitest.dev/guide](https://vitest.dev/guide/) |
+| **jsdom** (new) | 31.0.1 | A simulated browser document for the DOM tests | `npm install` in Step 5 | `npm ls jsdom` lists `jsdom@31.0.1` | [npmjs.com/package/jsdom](https://www.npmjs.com/package/jsdom) |
+| **Docker Desktop** (new; Steps 22 to 24 only) | Docker 29.9.3 (Desktop 4.99.0) | Builds and runs the container image | Windows PowerShell: `winget install -e --id Docker.DockerDesktop`; macOS: `brew install --cask docker-desktop`; Linux: Docker Engine from [docs.docker.com/engine/install](https://docs.docker.com/engine/install/). Full walk-through with WSL 2: [Docker 101 lesson 01](../../../docker/101-zero-to-hero/phase-1-containers/01-what-is-a-container.md) | `docker --version` prints `Docker version 29.9.3, build 5457199`; `docker info` prints a `Server:` section (if it says it cannot connect to the daemon, start Docker Desktop and wait until it reports it is running) | [docs.docker.com/get-started/get-docker](https://docs.docker.com/get-started/get-docker/) |
+
+Everything before Step 22 works without Docker. A new terminal is needed after installing Docker so that `docker` is on the PATH. Ports used: 5173 (dev server), 4173 (preview) and 8080 (container); if one is busy see lesson 06 Common mistakes (use the port number in place of 5173).
 
 ## Steps
 
@@ -70,7 +78,7 @@ mkdir code101\web201\task-board\src
 ```bash
 mkdir -p ~/code101/web201/task-board/src
 ```
-Open `task-board` in VS Code and open a terminal; its prompt must end in `task-board`.
+Open `task-board` in VS Code (**File > Open Folder**), then **Terminal > New Terminal**; the prompt must end in `task-board`. Every file below is created inside this folder.
 
 ### Step 2. Write package.json
 Compared with lesson 06 it adds `vitest` (the test runner) and `jsdom` (a simulated browser document for DOM tests) with exact versions, plus the `test` scripts. `vitest run` runs once and exits (right for CI and Docker); `vitest` alone stays in watch mode and reruns when you save.
@@ -170,9 +178,16 @@ dist/
 ```bash
 npm install --no-audit --no-fund
 ```
-Expected result: an install summary, a `node_modules` folder and a new `package-lock.json`. **Keep the lockfile**: the Docker build in Step 22 uses `npm ci`, which installs exactly the versions it records and fails if it is missing or out of date.
+Expected result: an install summary such as `added N packages`, a `node_modules` folder and a new `package-lock.json`. **Keep the lockfile**: the Docker build in Step 22 uses `npm ci`, which installs exactly the versions it records and fails if it is missing or out of date. Check the tools: `npx vite --version`, `npx tsc --version` (prints `Version 7.0.2`) and `npx vitest --version` (starts with `vitest/5.1.1`).
 
 ### Step 6. Write the model and the reducer: src/board.ts
+**Diagram 1: Task board modules.** Open [diagrams/201-12-task-board-modules.drawio](../../diagrams/201-12-task-board-modules.drawio) (VS Code extension "Draw.io Integration", id `hediet.vscode-drawio`, or drag the file onto https://app.diagrams.net). It is the map of the files you write in Steps 6 to 12 and the tests of Steps 16 to 19.
+
+How to read it:
+- Each box is one file in `src/`; an arrow points from the file that imports to the file it imports. `main.ts` (blue) is the entry point loaded by `index.html`; it creates the store, loads and saves through `storage.ts`, mounts the board with `mount.ts` and finds page elements with `dom.ts`.
+- `mount.ts` and `render.ts` (yellow) touch the page. `store.ts` and `storage.ts` (green) hold and persist state. `board.ts` (red) holds every rule of the board and never touches the DOM, so it is the file the tests check first.
+- Dashed boxes are outside the code (`index.html` and the browser's `localStorage`). The grey Tests box shows the four test files and how many tests each holds (6 + 3 + 7 + 5 = 21); they import the modules above them.
+
 All rules of the board live in this one file with no DOM: statuses, the task shape, the actions and `reduceBoard`. It uses lesson 04 (union types, `satisfies`) and lesson 08 (reducer). The reducer returns the **same** state object for anything that changes nothing (blank title, a move past the last column, an unknown id), which the store uses to skip repainting and the tests use to check "no change".
 
 **File: `src/board.ts`**
@@ -1237,13 +1252,18 @@ Expected result: `docker build` prints each stage's steps and ends without an er
 Open `http://localhost:8080/`: the same board, now served by nginx from the container.
 
 ### Step 24. Check the headers, read the logs, clean up
-**Folder: any** (Windows PowerShell: write `curl.exe` so it is not the alias)
+**Folder: any** (Windows PowerShell: write `curl.exe` instead of `curl` so the command is not the alias)
+```powershell
+curl.exe -I http://localhost:8080/
+docker logs task-board
+docker stop task-board
+```
 ```bash
 curl -I http://localhost:8080/
 docker logs task-board
 docker stop task-board
 ```
-Expected result of `curl -I` (an excerpt derived from `nginx.conf`; the order and some extra lines such as `Date`, `Content-Length`, `Last-Modified`, `ETag` and `Expires` will also appear):
+Expected result of `curl -I` (typical; an excerpt derived from `nginx.conf`; the order and some extra lines such as `Date`; `Content-Length`; `Last-Modified`; `ETag` and `Expires` will also appear):
 ```text
 HTTP/1.1 200 OK
 Server: nginx
@@ -1253,7 +1273,14 @@ Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'
 X-Content-Type-Options: nosniff
 Referrer-Policy: strict-origin-when-cross-origin
 ```
-Then look at your build output for the hashed file name (view the page source, or `curl http://localhost:8080/`) and request it with `curl -I http://localhost:8080/assets/<that-file>`: you should see `Cache-Control: public, max-age=31536000, immutable`. Add `-H "Accept-Encoding: gzip"` to see `Content-Encoding: gzip` on a text asset. `docker logs task-board` shows nginx's access log: one line per request you made. `docker stop task-board` stops and (because of `--rm`) removes the container. To remove the image as well: `docker rmi task-board:1.0`.
+Then look at your build output for the hashed file name (view the page source, or `curl http://localhost:8080/`) and request it with `curl -I http://localhost:8080/assets/<that-file>`: you should see `Cache-Control: public, max-age=31536000, immutable`. Add `-H "Accept-Encoding: gzip"` to see `Content-Encoding: gzip` on a text asset. `docker logs task-board` shows nginx's access log: one line per request you made. `docker stop task-board` stops and (because of `--rm`) removes the container.
+
+**Clean up Docker** (the container and image are temporary). **Folder: any**
+```bash
+docker ps -a --filter name=task-board
+docker rmi task-board:1.0
+```
+Expected result: the first command lists no container (only the header line); the second prints `Untagged: task-board:1.0` and `Deleted: sha256:...`. The Node and nginx base images stay cached on your machine; `docker image prune -a` removes all unused images if you want the disk space back (it asks for confirmation).
 
 ## Run it
 The whole gate, in the order a pipeline runs it:
@@ -1290,7 +1317,18 @@ Each command must succeed before the next is worth running.
 | Hashed file names with `immutable` | Short cache times on everything | The browser never re-downloads unchanged files, and a deploy still takes effect immediately for the HTML |
 
 ## Try it
-Copy `task-board` to `task-board-try` (without `node_modules` and `dist`), run `npm install`, and add the starter test file below as `src/storage.extra.test.ts` (pack: `exercise/starter/src/storage.extra.test.ts`).
+Work in a copy. Stop the dev server first. **Folder: `code101/web201`**:
+```powershell
+Copy-Item task-board task-board-try -Recurse
+Set-Location task-board-try
+npm install --no-audit --no-fund
+```
+```bash
+cp -r task-board task-board-try
+cd task-board-try
+npm install --no-audit --no-fund
+```
+Open `task-board-try` in VS Code and add the starter test file below as `src/storage.extra.test.ts` (pack: `exercise/starter/src/storage.extra.test.ts`). Run it with `npm test`.
 
 **File: `src/storage.extra.test.ts`** (starter)
 ```ts
@@ -1365,7 +1403,7 @@ The fix in `src/storage.ts` (the solution folder has the full file) adds one che
     return false;
   }
 ```
-Expected summary after the fix (not yet run):
+Expected summary after the fix:
 ```text
 Test Files  5 passed (5)
      Tests  25 passed (25)

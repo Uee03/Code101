@@ -49,7 +49,7 @@ jobs:
       - name: Scan the image for critical findings that have a fix
         run: |
           docker save code101-ci:test -o image.tar
-          docker run --rm -v "$PWD:/work:ro" aquasec/trivy:latest image --input /work/image.tar --severity CRITICAL --ignore-unfixed --exit-code 1
+          docker run --rm -v "$PWD:/work:ro" aquasec/trivy:0.77.0 image --input /work/image.tar --severity CRITICAL --ignore-unfixed --exit-code 1
 
       - name: Log in to the registry
         if: github.event_name != 'pull_request'

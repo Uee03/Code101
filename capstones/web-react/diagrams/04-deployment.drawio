@@ -1,0 +1,52 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="deployment" name="Deployment and ports">
+    <mxGraphModel dx="1000" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="900" pageHeight="520" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="browser" value="Browser&lt;br&gt;(http://localhost only)" style="rounded=1;dashed=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="200" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="host" value="Your computer (localhost)" style="swimlane;startSize=30;fillColor=#f5f5f5;strokeColor=#666666;html=1;" vertex="1" parent="1">
+          <mxGeometry x="240" y="20" width="620" height="460" as="geometry"/>
+        </mxCell>
+        <mxCell id="vite" value="Vite dev server&lt;br&gt;npm run dev&lt;br&gt;host port 5173" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="host">
+          <mxGeometry x="20" y="60" width="160" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="web" value="nginx container&lt;br&gt;compose.web.yml, port 8080&lt;br&gt;host 8201 or 5173" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="host">
+          <mxGeometry x="20" y="220" width="160" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="net" value="Docker network tasksteams-net (backend fixture)" style="swimlane;startSize=30;fillColor=#fff2cc;strokeColor=#d6b656;html=1;" vertex="1" parent="host">
+          <mxGeometry x="260" y="50" width="340" height="380" as="geometry"/>
+        </mxCell>
+        <mxCell id="api" value="api container&lt;br&gt;Python backend, host 8000" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="net">
+          <mxGeometry x="90" y="50" width="160" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="kc" value="keycloak container&lt;br&gt;host 8180 to 8080" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="net">
+          <mxGeometry x="90" y="170" width="160" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="db" value="db container&lt;br&gt;PostgreSQL, host 5432" style="shape=cylinder3;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="net">
+          <mxGeometry x="100" y="290" width="140" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="e1" value="page, 5173" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="browser" target="vite" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" value="page, 8201 or 5173" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="browser" target="web" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" value="sign in, 8180" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="browser" target="kc" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e4" value="JSON, 8000" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="browser" target="api" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e5" value="JWKS keys" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="api" target="kc" parent="net">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e6" value="SQL" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="api" target="db" parent="net">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

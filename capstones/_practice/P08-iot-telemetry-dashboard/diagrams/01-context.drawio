@@ -1,0 +1,55 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="p08-context" name="P08 system context">
+    <mxGraphModel dx="1000" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1100" pageHeight="500" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="viewers" value="Greta and Mei&lt;br&gt;(role viewer)" style="rounded=1;dashed=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="technician" value="Joao&lt;br&gt;(role technician)" style="rounded=1;dashed=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="40" y="160" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="admin" value="Adam&lt;br&gt;(role admin)" style="rounded=1;dashed=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="40" y="280" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="platform" value="P08 telemetry platform&lt;br&gt;(broker, ingest, db, worker, api, dashboard)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="400" y="160" width="220" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="keycloak" value="Keycloak&lt;br&gt;(identity provider)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="760" y="40" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="simulator" value="Device simulator&lt;br&gt;(stands in for 300 sensor nodes)" style="rounded=1;dashed=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="760" y="280" width="180" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="e1" value="view dashboards" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="viewers" target="platform" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" value="acknowledge alerts" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="technician" target="platform" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" value="manage devices, rules" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="admin" target="platform" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e4" value="OIDC login, keys" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="platform" target="keycloak" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e5" value="publish readings (MQTT)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="simulator" target="platform" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="legend" value="Legend" style="swimlane;startSize=24;fillColor=#f5f5f5;strokeColor=#666666;html=1;" vertex="1" parent="1">
+          <mxGeometry x="400" y="320" width="220" height="130" as="geometry"/>
+        </mxCell>
+        <mxCell id="lg1" value="person or machine client" style="rounded=1;dashed=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="legend">
+          <mxGeometry x="10" y="32" width="200" height="26" as="geometry"/>
+        </mxCell>
+        <mxCell id="lg2" value="system you build" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="legend">
+          <mxGeometry x="10" y="64" width="200" height="26" as="geometry"/>
+        </mxCell>
+        <mxCell id="lg3" value="external system you run" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="legend">
+          <mxGeometry x="10" y="96" width="200" height="26" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -22,40 +22,22 @@ A bank does not trust every teller to remember the rules: the vault itself refus
 A Postgres 17 container that, on its first start, creates eight tables, the triggers that version, time-stamp and audit every change, four stored functions and a demo data set (3 users, 2 teams, 3 projects, 8 tasks, 3 comments), then runs a demo script that completes and reassigns a task in one transaction and rolls it back.
 
 ## Before you start
-- Docker running in Linux-container mode (Docker Desktop on Windows and macOS). Check with `docker info`. Author baseline: Docker 29.9.3, Compose 5.7.0.
+- **Docker Desktop running in Linux-container mode** (install it with the table in the [platform README](../../README.md#what-to-install)). Check from any terminal: `docker info --format "{{.ServerVersion}} | {{.OSType}}"`. Expected: `29.9.3 | linux` (a newer version number is fine; the second value must be `linux`). Author baseline: Docker 29.9.3, Compose 5.7.0 (`docker compose version` prints `Docker Compose version v5.7.0`). If the command prints an error, start Docker Desktop and wait until it says the engine is running.
 - Chapter 01 done or its pack unzipped. This chapter's `code` folder contains the whole project so far (the contract from chapter 01 plus the new `db/` folder).
-- **Host port 5432 must be free.** The Databases track labs also use 5432: finish their `docker compose down -v` first. Only one platform stack runs at a time (the Compose network has the fixed name `tasksteams-net`).
-- Source pack: unzip `platform-phase-2-data.zip`, open folder `02-database-and-procedures/code`. Keep the `exercise` folder next to it.
+- **Host port 5432 must be free.** The Databases track labs also use 5432: finish their `docker compose down -v` first. To see what holds the port, use the commands under "Fix a port conflict" in the [README](../../README.md#configure). Only one platform stack runs at a time (the Compose network has the fixed name `tasksteams-net`).
+- **Folder:** unzip `packs/platform.zip` as the README's "Get the code" shows and open `platform/phase-2-data/02-database-and-procedures/code` (in a clone: `capstones/platform/source/phase-2-data/02-database-and-procedures/code`). Keep the `exercise` folder next to it.
 - The passwords in this chapter are public, fake and local only. Never reuse them.
 
 ## Steps
 ### Step 1. Open the code folder and see the data model
-Open a terminal in `02-database-and-procedures/code`. Everything below is run from this folder. The model:
+Open a terminal in `02-database-and-procedures/code`. Everything below is run from this folder.
 
-```mermaid
-erDiagram
-    USERS ||--o{ TEAM_MEMBERS : "belongs to"
-    TEAMS ||--o{ TEAM_MEMBERS : has
-    TEAMS ||--o{ PROJECTS : owns
-    PROJECTS ||--o{ TASKS : contains
-    USERS |o--o{ TASKS : "assigned to"
-    TASKS ||--o{ COMMENTS : has
-    USERS ||--o{ COMMENTS : writes
-    AUDIT_LOG {
-        bigint id
-        uuid actor_id
-        text action
-        text entity_type
-        uuid entity_id
-        jsonb details
-    }
-    IDEMPOTENCY_KEYS {
-        uuid user_id
-        text key
-        text request_hash
-        int status_code
-    }
-```
+**Diagram 2: the data model.** Open [diagrams/02-data-model.drawio](../../diagrams/02-data-model.drawio) (VS Code extension "Draw.io Integration", id `hediet.vscode-drawio`, or drag the file onto https://app.diagrams.net).
+
+How to read it:
+- Each box is a table with all its columns; `PK` is the primary key, `FK` a foreign key. The crow's foot marks the "many" side of a relationship.
+- `users` own the memberships (`team_members`, the link between users and teams), may be assigned tasks (`assignee_id`, optional) and write `comments`. A team owns projects, a project contains tasks, a task has comments.
+- The two grey dashed tables, `audit_log` and `idempotency_keys`, have no foreign keys on purpose.
 
 `users.id` is the Keycloak `sub` claim, so the database never stores passwords. `audit_log` and `idempotency_keys` stand alone on purpose: an audit entry must survive the deletion of the thing it describes.
 
@@ -535,7 +517,7 @@ INSERT INTO team_members (team_id, user_id, role) VALUES
 INSERT INTO projects (id, team_id, key, name, description, created_by) VALUES
     ('9a000000-0000-4000-8000-000000000001', '7ea00000-0000-4000-8000-000000000001', 'PLAT', 'Platform Launch', 'Get the first release out.', 'a11ce000-0000-4000-8000-000000000001'),
     ('9a000000-0000-4000-8000-000000000002', '7ea00000-0000-4000-8000-000000000001', 'DOCS', 'Documentation', 'Guides and API reference.', 'a11ce000-0000-4000-8000-000000000001'),
-    ('9a000000-0000-4000-8000-000000000003', '7ea00000-0000-4000-8000-000000000002', 'MOB', 'Mobile App', 'The Flutter and Kotlin clients.', 'ca401000-0000-4000-8000-000000000003');
+    ('9a000000-0000-4000-8000-000000000003', '7ea00000-0000-4000-8000-000000000002', 'MOB', 'Mobile App', 'The Flutter client.', 'ca401000-0000-4000-8000-000000000003');
 
 INSERT INTO tasks (id, project_id, title, description, status, priority, assignee_id, due_date, created_by) VALUES
     ('7a500000-0000-4000-8000-000000000001', '9a000000-0000-4000-8000-000000000001', 'Write the OpenAPI contract', 'Every endpoint and schema.', 'done', 'high', 'a11ce000-0000-4000-8000-000000000001', '2027-01-15', 'a11ce000-0000-4000-8000-000000000001'),
@@ -751,9 +733,10 @@ Expected output:
 | `git status` lists `.env`, `.venv/` or `__pycache__/` as new files, or a password appears in a commit | `.gitignore` is missing, or it was created after the files were already tracked | Create the `.gitignore` shown above; for files already tracked run `git rm --cached .env` (and `git rm -r --cached .venv`), commit, and replace any real secret that was ever committed |
 | `psql:/docker-entrypoint-initdb.d/01-schema.sql: error: could not read from input file: Is a directory` and the container exits | The file `db/schema.sql` was not found next to `docker-compose.yml` (wrong folder or missing file), so Docker created a folder with that name. | Run the command in the `code` folder, make sure `db/schema.sql` exists, delete the stray folder, then `docker compose -p platform down -v` and start again. |
 | `ERROR:  permission denied for table audit_log` | You connected as `tasks_app` and tried to change the audit log. | That is the intended behaviour. Use `tasks_admin` only for administration. |
-| `ERROR:  a done task cannot be reassigned` | The demo script ran `complete_task` before `reassign_task`; the rule `TS409` forbids reassigning a finished task. | Keep the order of the script: reassign first, then complete. |
+| `ERROR:  a done task cannot be reassigned` | `reassign_task` was called for a task whose status is `done` or `cancelled` (for example the seed task `7a500000-0000-4000-8000-000000000001`, which is done); the rule `TS409` forbids it. | Use an open task, such as `7a500000-0000-4000-8000-000000000004` in the script. |
 | Changed `schema.sql` but nothing changed | Init scripts run only on an empty data volume. | `docker compose -p platform down -v` and `up -d --wait` again. |
-| `up` fails and mentions port 5432 | Another Postgres (for example a Databases track lab) already uses the port. | Stop it with its own `down -v`, or set `POSTGRES_PORT=5433` in `.env`. |
+| `up` fails and mentions port 5432 (typical: `Bind for 127.0.0.1:5432 failed: port is already allocated`) | Another Postgres (for example a Databases track lab) already uses the port. | Find and stop it (see "Fix a port conflict" in the [README](../../README.md#configure)), or set `POSTGRES_PORT=5433` in `.env` and start again; the `docker compose exec` commands of this chapter keep working because they run inside the container. |
+| `error during connect: ... open //./pipe/dockerDesktopLinuxEngine: The system cannot find the file specified` (Windows, typical) or `Cannot connect to the Docker daemon` (macOS, Linux) | Docker is not running. | Start Docker Desktop, wait for "Engine running", repeat the command. |
 
 ## Best practice
 Give the application its own database role with only the rights it needs, never the administrator, and protect audit data from the application itself. Source: [PostgreSQL documentation: Privileges](https://www.postgresql.org/docs/17/ddl-priv.html).

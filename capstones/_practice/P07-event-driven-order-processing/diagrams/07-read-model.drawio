@@ -1,0 +1,73 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="p07-read-model" name="Read model">
+    <mxGraphModel dx="1000" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1200" pageHeight="700" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="orders" value="orders&lt;br&gt;(outbox_message)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="40" y="160" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="events" value="saltmarsh.events" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="240" y="160" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="stream" value="order-view.events&lt;br&gt;(stream)" style="rounded=1;dashed=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="440" y="160" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="orderview" value="order-view&lt;br&gt;(projection)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="640" y="160" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="order_summary" value="order_summary" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="900" y="40" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="order_timeline_entry" value="order_timeline_entry" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="900" y="160" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="projection_checkpoint" value="projection_checkpoint" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="900" y="280" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="inbox_message" value="inbox_message" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="900" y="400" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="gateway" value="gateway" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="640" y="300" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="client" value="Client&lt;br&gt;(scripts)" style="rounded=1;dashed=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="640" y="440" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="note" value="Rebuild: stop order-view, truncate its four tables, start it again. It replays the stream from the first message." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="240" y="340" width="300" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="legend" value="Legend: blue = you build it; green = table or stream; dashed box = client or stream; yellow = note" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="40" y="560" width="700" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="f1" value="publishes" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="orders" target="events" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="f2" value="2 routing keys" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="events" target="stream" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="f3" value="consumes" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="orderview" target="stream" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="f4" value="upserts" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="orderview" target="order_summary" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="f5" value="inserts" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="orderview" target="order_timeline_entry" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="f6" value="stores offset" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="orderview" target="projection_checkpoint" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="f7" value="dedupes" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="orderview" target="inbox_message" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="q1" value="GET orders" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="client" target="gateway" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="q2" value="HTTP queries" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="gateway" target="orderview" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

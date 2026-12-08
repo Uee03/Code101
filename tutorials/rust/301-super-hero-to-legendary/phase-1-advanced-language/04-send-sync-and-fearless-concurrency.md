@@ -8,14 +8,13 @@ title: "Send, Sync and fearless concurrency"
 time: "65-85 min"
 prerequisites: ["rust-301-02", "rust-201-05"]
 versions: { rust: "1.100.0 (target)", cargo: "1.100.0 (target)", edition: "2024" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Rust 1.100.0 (run by the maintainer)
 source: source/rust/301-super-hero-to-legendary/phase-1-advanced-language/04-send-sync-and-fearless-concurrency/
 assets: []
 ---
 
 # 04. Send, Sync and fearless concurrency
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 - Explain `Send` and `Sync` and predict which types have them.
@@ -36,9 +35,15 @@ Most languages let you share mutable data between threads and leave correctness 
 A library `fearless` that sums squares with scoped threads, collects results over a channel, and counts to 4000 with an `Arc<Mutex<usize>>` and with an `AtomicUsize`, plus two compile-time helpers that prove a type is `Send` or `Sync`.
 
 ## Before you start
-- Audience: finished lesson 02 and [Rust 201 lesson 05](../../201-hero-to-super-hero/phase-2-async-and-web/05-async-rust-and-tokio.md).
-- Target Rust/Cargo 1.100.0, edition 2024. No crates are needed: `std` only.
+- Prerequisites: Rust 301 [lesson 02](02-unsafe-rust-and-ffi.md) and [Rust 201 lesson 05, async Rust and Tokio](../../201-hero-to-super-hero/phase-2-async-and-web/05-async-rust-and-tokio.md).
+- Work in `$HOME/code101/rust301/lesson04` (Step 1 creates it).
 - Time: 65-85 min.
+
+**What to install.** Nothing new: the lesson uses only `std`, so Cargo downloads no crates and needs no network.
+
+| Tool | Version | Why | Install | Check | Expected output |
+|---|---|---|---|---|---|
+| Rust toolchain | 1.100.0 stable | compiles and tests the crate | [Rust 101 lesson 01, Steps 3 and 4](../../101-zero-to-hero/phase-1-foundations/01-hello-rust.md) | `cargo --version` | `cargo 1.100.0 (...)` |
 - Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
   course repository https://github.com/Uee03/Code101 under `source/rust/301-super-hero-to-legendary/phase-1-advanced-language/04-send-sync-and-fearless-concurrency/` (on that page choose **Code, Download ZIP**, or run
   `git clone https://github.com/Uee03/Code101.git`).
@@ -243,7 +248,7 @@ fn main() {
 ```powershell
 cargo run --quiet
 ```
-Expected output, not yet run (the sum is `100*101*201/6`; every line is deterministic even though thread scheduling is not):
+Expected output (typical; the sum is `100*101*201/6`; every line is deterministic even though thread scheduling is not):
 ```text
 sum of squares 1..=100 with 4 workers: 338350
 squares via channel: [1, 4, 9]
@@ -256,7 +261,7 @@ Then the tests, including the `compile_fail` doc test:
 ```powershell
 cargo test
 ```
-Expected result, not yet run: six unit tests and one doc test pass. The poisoning test prints a panic message to the test's captured output; that is intended.
+Expected result (typical wording): `test result: ok. 6 passed` for the unit tests and `test result: ok. 1 passed` under `Doc-tests fearless` (the `compile_fail` doc test passes because its code does not compile). The poisoning test prints a panic message (`worker failed while holding the lock`) into the test's captured output; that is intended and the test still passes.
 
 ## How it works
 **`Send`** means "a value of this type can be moved to another thread". **`Sync`** means "a shared reference `&T` can be used from several threads at once"; formally `T: Sync` exactly when `&T: Send`. Both are **auto traits**: the compiler implements them for your struct when all fields have them, and you never write `impl Send` in normal code. Typical members and non-members:
@@ -322,8 +327,16 @@ A common production shape combines both: an async server that hands CPU-heavy wo
 ### Measurements to take
 - Scaling: run the same job with 1, 2, 4, 8 and N workers on your hardware and plot elapsed time. Stop adding threads where the curve flattens. Use the Criterion setup from lesson 06 so the numbers are statistically meaningful.
 - Lock contention: compare the mutex counter against the atomic counter with your real thread count and critical-section length; for deeper analysis use an OS profiler (`perf` on Linux, Windows Performance Recorder, Instruments on macOS) and look for time spent waiting on locks.
-- For async services, `tokio-console` (a separate tool) shows tasks that are busy or never yield.
-- For correctness: run tests under `loom` (a crate that explores thread interleavings; concept) and, on nightly, under ThreadSanitizer.
+- For correctness: run tests under `loom` and, on nightly, under ThreadSanitizer.
+
+**Optional tools and crates, not needed for any step.** Add a crate to the `[dependencies]` (or `[dev-dependencies]`) table of a crate you own with the exact `=` pin shown, then run `cargo build`; Cargo downloads it. Check that `Cargo.lock` contains the `name = "..."` and `version = "..."` lines.
+
+| Tool or crate | Version | Install | Use |
+|---|---|---|---|
+| crate `rayon` | 1.12.0 (`rayon = "=1.12.0"`) | the manifest line shown | a thread pool with parallel iterators, the alternative to hand-written scoped threads |
+| crate `loom` | 0.7.3 (`loom = "=0.7.3"` under `[dev-dependencies]`) | the manifest line shown | runs a test under every thread interleaving; see its README for the `cfg(loom)` pattern |
+| `tokio-console` | 0.1.14 | `cargo install tokio-console --version 0.1.14 --locked` (check: `cargo install --list` shows `tokio-console v0.1.14:`) | shows busy Tokio tasks; the async program must also use the `console-subscriber` crate, see the [tokio-console docs](https://docs.rs/tokio-console/0.1.14/tokio_console/) |
+| ThreadSanitizer | nightly toolchain | `rustup toolchain install nightly --profile minimal` | Linux and macOS only; follow the sanitizer chapter of the [Unstable Book](https://doc.rust-lang.org/nightly/unstable-book/compiler-flags/sanitizer.html) for the exact flags |
 
 ## Try it
 ### Rung 1. Guided practice
@@ -384,7 +397,11 @@ empty: None
 ```
 
 ### Rung 2. Change the behaviour
-Add a variant that sends each chunk's maximum over a channel instead of joining handles. Which version is simpler to read, and which would you pick if chunks arrived from different stages?
+In `try04/src/main.rs` add `parallel_max_channel(values: &[i32], workers: usize) -> Option<i32>` next to `parallel_max`:
+1. Create the channel with `let (tx, rx) = std::sync::mpsc::channel();`.
+2. Compute `chunk` as in `parallel_max`. Inside `thread::scope`, loop over `values.chunks(chunk)`; for each part make `let tx = tx.clone();` and spawn a `move` closure that sends `part.iter().copied().max()`.
+3. After the scope ends, call `drop(tx)` (the lesson explains why), then return `rx.iter().flatten().max()`.
+4. Call it from `main` with the same two inputs and expect `Some(25)` and `None`. Then answer in a comment: which version is simpler to read, and which would you pick if chunks arrived from different stages?
 
 ### Rung 3. Stretch (optional)
 Write a design note for a service that must resize 10,000 uploaded images per hour, with image metadata in Postgres. Decide threads, async or both, name the bounded resources (queue length, pool size) and list the three measurements you would take before shipping.

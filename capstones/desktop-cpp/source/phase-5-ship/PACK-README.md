@@ -1,15 +1,13 @@
 # Desktop C++ phase 5: Hardening and packaging
 
-Status: written (not run). No verification claim applies to this snapshot.
-
 ## Open
-Extract the zip. Open `05-hardening-and-packaging/code`. This is the finished app, with tests and release presets.
+Extract `packs/desktop-cpp.zip` (this pack is the folder `desktop-cpp/phase-5-ship/` inside it). Open `05-hardening-and-packaging/code`. This is the finished app, with tests and release presets.
 Read `tutorials/phase-5-ship/05-hardening-and-packaging.md` in the capstone repository.
 
 ## Prerequisites
 Everything from phase 4 for the manual checks. The unit tests need no server.
 
-## Later commands (not executed during this writing-only block)
+## Commands
 ```powershell
 cmake --preset windows
 cmake --build --preset windows-debug

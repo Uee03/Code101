@@ -1,0 +1,121 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="classes" name="Main types">
+    <mxGraphModel dx="1000" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="800" pageHeight="640" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="principal" value="Principal (auth.py)" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="200" height="153" as="geometry"/>
+        </mxCell>
+        <mxCell id="principal-f" value="+ user_id: UUID&lt;br&gt;+ username: str&lt;br&gt;+ email: str&lt;br&gt;+ display_name: str&lt;br&gt;+ roles: frozenset[str]&lt;br&gt;+ scopes: frozenset[str]" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;" vertex="1" parent="principal">
+          <mxGeometry y="26" width="200" height="102" as="geometry"/>
+        </mxCell>
+        <mxCell id="principal-s" value="" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=inherit;" vertex="1" parent="principal">
+          <mxGeometry y="128" width="200" height="8" as="geometry"/>
+        </mxCell>
+        <mxCell id="principal-m" value="+ is_admin: bool" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;" vertex="1" parent="principal">
+          <mxGeometry y="136" width="200" height="17" as="geometry"/>
+        </mxCell>
+        <mxCell id="access" value="Access (access.py)" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;" vertex="1" parent="1">
+          <mxGeometry x="300" y="40" width="200" height="128" as="geometry"/>
+        </mxCell>
+        <mxCell id="access-f" value="+ team_id: UUID&lt;br&gt;+ level: str (admin, lead, member)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;" vertex="1" parent="access">
+          <mxGeometry y="26" width="200" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="access-s" value="" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=inherit;" vertex="1" parent="access">
+          <mxGeometry y="60" width="200" height="8" as="geometry"/>
+        </mxCell>
+        <mxCell id="access-m" value="+ can_manage: bool&lt;br&gt;+ require_manage(action): None" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;" vertex="1" parent="access">
+          <mxGeometry y="68" width="200" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="problem" value="ProblemError (errors.py)" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;" vertex="1" parent="1">
+          <mxGeometry x="560" y="40" width="200" height="111" as="geometry"/>
+        </mxCell>
+        <mxCell id="problem-f" value="+ status: int&lt;br&gt;+ detail: str&lt;br&gt;+ code: str or None&lt;br&gt;+ errors: list or None&lt;br&gt;+ headers: dict or None" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;" vertex="1" parent="problem">
+          <mxGeometry y="26" width="200" height="85" as="geometry"/>
+        </mxCell>
+        <mxCell id="jwks" value="JwksKeys (tokens.py)" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="260" width="200" height="68" as="geometry"/>
+        </mxCell>
+        <mxCell id="jwks-f" value="- _client: PyJWKClient" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;" vertex="1" parent="jwks">
+          <mxGeometry y="26" width="200" height="17" as="geometry"/>
+        </mxCell>
+        <mxCell id="jwks-s" value="" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=inherit;" vertex="1" parent="jwks">
+          <mxGeometry y="43" width="200" height="8" as="geometry"/>
+        </mxCell>
+        <mxCell id="jwks-m" value="+ __call__(token): key" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;" vertex="1" parent="jwks">
+          <mxGeometry y="51" width="200" height="17" as="geometry"/>
+        </mxCell>
+        <mxCell id="verifier" value="TokenVerifier (tokens.py)" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;" vertex="1" parent="1">
+          <mxGeometry x="300" y="260" width="200" height="119" as="geometry"/>
+        </mxCell>
+        <mxCell id="verifier-f" value="+ issuer: str&lt;br&gt;+ audience: str&lt;br&gt;+ key_for: callable&lt;br&gt;+ leeway: int" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;" vertex="1" parent="verifier">
+          <mxGeometry y="26" width="200" height="68" as="geometry"/>
+        </mxCell>
+        <mxCell id="verifier-s" value="" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=inherit;" vertex="1" parent="verifier">
+          <mxGeometry y="94" width="200" height="8" as="geometry"/>
+        </mxCell>
+        <mxCell id="verifier-m" value="+ verify(token): dict" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;" vertex="1" parent="verifier">
+          <mxGeometry y="102" width="200" height="17" as="geometry"/>
+        </mxCell>
+        <mxCell id="rejected" value="TokenRejected (tokens.py)" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;" vertex="1" parent="1">
+          <mxGeometry x="560" y="260" width="200" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="rejected-f" value="+ reason: str (for the log)&lt;br&gt;+ public: str (for the caller)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;" vertex="1" parent="rejected">
+          <mxGeometry y="26" width="200" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="limiter" value="FixedWindowLimiter (ratelimit.py)" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="450" width="200" height="68" as="geometry"/>
+        </mxCell>
+        <mxCell id="limiter-f" value="+ window: int" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;" vertex="1" parent="limiter">
+          <mxGeometry y="26" width="200" height="17" as="geometry"/>
+        </mxCell>
+        <mxCell id="limiter-s" value="" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=inherit;" vertex="1" parent="limiter">
+          <mxGeometry y="43" width="200" height="8" as="geometry"/>
+        </mxCell>
+        <mxCell id="limiter-m" value="+ hit(key, limit): Decision" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;" vertex="1" parent="limiter">
+          <mxGeometry y="51" width="200" height="17" as="geometry"/>
+        </mxCell>
+        <mxCell id="decision" value="Decision (ratelimit.py)" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;" vertex="1" parent="1">
+          <mxGeometry x="300" y="450" width="200" height="119" as="geometry"/>
+        </mxCell>
+        <mxCell id="decision-f" value="+ allowed: bool&lt;br&gt;+ limit: int&lt;br&gt;+ remaining: int&lt;br&gt;+ reset_seconds: int" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;" vertex="1" parent="decision">
+          <mxGeometry y="26" width="200" height="68" as="geometry"/>
+        </mxCell>
+        <mxCell id="decision-s" value="" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=inherit;" vertex="1" parent="decision">
+          <mxGeometry y="94" width="200" height="8" as="geometry"/>
+        </mxCell>
+        <mxCell id="decision-m" value="+ headers(): dict" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;" vertex="1" parent="decision">
+          <mxGeometry y="102" width="200" height="17" as="geometry"/>
+        </mxCell>
+        <mxCell id="database" value="Database (db.py)" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;" vertex="1" parent="1">
+          <mxGeometry x="560" y="450" width="200" height="102" as="geometry"/>
+        </mxCell>
+        <mxCell id="database-f" value="+ engine: Engine" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;" vertex="1" parent="database">
+          <mxGeometry y="26" width="200" height="17" as="geometry"/>
+        </mxCell>
+        <mxCell id="database-s" value="" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=inherit;" vertex="1" parent="database">
+          <mxGeometry y="43" width="200" height="8" as="geometry"/>
+        </mxCell>
+        <mxCell id="database-m" value="+ transaction(actor_id): Connection&lt;br&gt;+ ping(): bool&lt;br&gt;+ dispose(): None" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;" vertex="1" parent="database">
+          <mxGeometry y="51" width="200" height="51" as="geometry"/>
+        </mxCell>
+        <mxCell id="e1" value="decided for" style="endArrow=open;endSize=12;dashed=1;html=1;" edge="1" source="access" target="principal" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" value="raises 403" style="endArrow=open;endSize=12;dashed=1;html=1;" edge="1" source="access" target="problem" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" value="key_for" style="endArrow=open;endSize=12;html=1;" edge="1" source="verifier" target="jwks" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e4" value="raises" style="endArrow=open;endSize=12;dashed=1;html=1;" edge="1" source="verifier" target="rejected" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e5" value="returns" style="endArrow=open;endSize=12;dashed=1;html=1;" edge="1" source="limiter" target="decision" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

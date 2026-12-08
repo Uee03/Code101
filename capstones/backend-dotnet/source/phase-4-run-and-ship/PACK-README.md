@@ -8,7 +8,7 @@ A multi-stage Dockerfile with pinned images and a non-root user, a `.dockerignor
 
 ## Prerequisites and extraction
 - Docker running in Linux-container mode (the first build downloads about 1 GB of base images); Python 3.10+; host ports 5432, 8180, 8000 free. The .NET SDK is not needed on the host in this phase.
-- Extract the zip as in phase 1 and open `04-run-and-ship/code`.
+- Extract `packs/backend-dotnet.zip` as in phase 1 (this pack is the folder `backend-dotnet/phase-4-run-and-ship/` inside it) and open `04-run-and-ship/code`.
 
 ## Run
 **Terminal (PowerShell; folder: `04-run-and-ship/code`)**
@@ -26,6 +26,4 @@ python scripts/conformance.py
 docker compose -p backend down -v --remove-orphans
 docker image rm code101/tasksteams-backend-dotnet:1.0
 ```
-
-## For maintainers
-`verify.json` builds the image under a throwaway project, checks health, the user id and the conformance result, validates the exercise solution with `docker compose config`, and always removes containers, network, volume and the image it built. Base images `mcr.microsoft.com/dotnet/sdk:11.0.100-alpine3.24` and `aspnet:11.0.0-alpine3.24` stay in the Docker cache.
+The base images `mcr.microsoft.com/dotnet/sdk:11.0.100-alpine3.24` and `aspnet:11.0.0-alpine3.24` stay in the Docker cache.

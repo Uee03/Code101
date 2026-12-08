@@ -8,14 +8,13 @@ title: "Async Rust and Tokio"
 time: "50-65 min"
 prerequisites: ["rust-201-04"]
 versions: { rust: "1.100.0 (target)", cargo: "1.100.0 (target)", edition: "2024" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Rust 1.100.0 (run by the maintainer)
 source: source/rust/201-hero-to-super-hero/phase-2-async-and-web/05-async-rust-and-tokio/
 assets: []
 ---
 
 # 05. Async Rust and Tokio
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 - Drive async functions with a Tokio runtime.
@@ -37,18 +36,24 @@ Two waiting jobs joined concurrently, an independently scheduled owned job, and 
 
 ## Before you start
 - Audience: finished [Rust 101](../../101-zero-to-hero/phase-3-real-programs/12-expense-tracker.md), with 1-2 years of practice. Finish lesson 04 first.
-- Target Rust/Cargo 1.100.0, edition 2024. Reuse the Rust 101 installation and editor. No tools were installed for this draft. Exact direct crate versions/features are in the full manifest, checked in official documentation; this is not a claim they are the latest releases.
-- Time: 50-65 min. Allow extra time for the first future dependency download.
+- Tools (installed once in [Rust 101 lesson 01](../../101-zero-to-hero/phase-1-foundations/01-hello-rust.md), Steps 2 to 5): Rust toolchain 1.100.0 stable (any newer stable works; edition 2024 needs 1.85 or newer) and Visual Studio Code with the `rust-lang.rust-analyzer` extension. Check in any terminal: `cargo --version` prints `cargo 1.100.0 (...)`. If the command is not found, redo Step 3 of that lesson; if the version is older than 1.85, run `rustup update stable`.
+- Crates (you run no install command; Cargo downloads them from crates.io the first time you build, so you need internet access then):
+
+  | Crate | Exact version | Why it is here | Check after the first build, in the project root |
+  |---|---|---|---|
+  | `tokio` | 1.48.0, features `macros`, `rt-multi-thread`, `time` | async runtime, `join!`, `spawn`, `timeout`, `#[tokio::main]` | `cargo tree --depth 1` lists `tokio v1.48.0` |
+  | `anyhow` | 1.0.100 (already used in lesson 04) | `Result` for `main` | `cargo tree --depth 1` lists `anyhow v1.0.100` |
+- Time: 50-65 min. The first build downloads and compiles Tokio, which takes longer than later builds.
 - Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
   course repository https://github.com/Uee03/Code101 under `source/rust/201-hero-to-super-hero/phase-2-async-and-web/05-async-rust-and-tokio/` (on that page choose **Code, Download ZIP**, or run
   `git clone https://github.com/Uee03/Code101.git`).
 - Extract a ZIP: Windows right-click **Extract All**; macOS double-click; Linux use your file manager's **Extract** action. Open the source path above. If copying instead of typing, copy code directly into `$HOME/code101/rust201`, rename the copy lesson05, and do not nest it inside an already-created destination.
-- Save as UTF-8. On Windows enable **View, Show, File name extensions** so main.rs does not become main.rs.txt. Save every editor tab; a dot marks unsaved edits. Commands below are future learner instructions, not observed results.
-- No Cargo.lock is supplied: Cargo creates it on the first build. Keep/review the generated application lock. Exact direct pins alone do not lock transitive dependencies.
+- Save as UTF-8. On Windows enable **View, Show, File name extensions** so main.rs does not become main.rs.txt. Save every editor tab; a dot marks unsaved edits.
+- No Cargo.lock is supplied: Cargo creates it on the first build, and you keep it in version control for an application.
 
 ## Steps
 ### Step 1. Create your project folders
-Use the typed route below or the optional copy route, not both. Start in any terminal folder; these home-relative absolute paths recover from the wrong working directory. `$HOME` is your user home on all platforms.
+Use the typed route below or the optional copy route, not both. Run these in any terminal (PowerShell on Windows, a shell on macOS/Linux); the paths start at `$HOME`, your user home folder, so the current folder does not matter.
 
 **File: `terminal in any folder (Windows)`**
 ```powershell
@@ -62,7 +67,7 @@ mkdir -p "$HOME/code101/rust201/lesson05/src"
 cd "$HOME/code101/rust201/lesson05"
 ```
 
-Expected result: the prompt ends in lesson05; src and the listed subfolders exist. PowerShell may print directory tables, not program output. Do not overwrite existing work; choose a different local folder name if needed.
+Expected result: the prompt ends in `lesson05` and the folder `src` exists inside it. PowerShell may print a directory table; that is normal. If `lesson05` already holds your work, use another folder name instead of overwriting it.
 
 ### Step 2. Create the complete manifest
 In the project root create Cargo.toml in your editor.
@@ -79,11 +84,11 @@ anyhow = "=1.0.100"
 tokio = { version = "=1.48.0", features = ["macros", "rt-multi-thread", "time"] }
 ```
 
-[package] names the package; 0.1.0 is its learning-project version and edition 2024 selects language rules. Cargo discovers src/lib.rs as the library and src/main.rs as the binary. [dependencies] lists external crates; an empty table uses std only. Exact = versions pin direct crates and features enable capabilities. No cargo add command is needed.
+`[package]` names the package; `0.1.0` is its learning-project version and edition 2024 selects the language rules. Cargo finds `src/lib.rs` as the library and `src/main.rs` as the binary. Under `[dependencies]`, the leading `=` in `"=1.0.100"` and `"=1.48.0"` pins exactly that version. Tokio's `features` list switches on only what this lesson uses: `macros` for `#[tokio::main]`, `#[tokio::test]` and `join!`, `rt-multi-thread` for the multi-threaded runtime, `time` for `sleep` and `timeout`. You change nothing here; Cargo downloads both crates on the first build.
 
 **Predict before you run:** Can the waits finish in either order while printed results remain ordered? Predict all three lines, but not elapsed milliseconds.
 
-Tests below use assert_eq for exact values, assert for conditions and matches for enum patterns. #[cfg(test)] includes a child test module for tests only; #[test] marks a normal test; #[tokio::test] supplies an async runtime where used. These are taught, not executed here. Lesson 09 explains unit, documentation and integration boundaries.
+The tests in Step 3 use `assert_eq!` for exact values and `assert!` for conditions. `#[cfg(test)]` compiles the child module `tests` only for `cargo test`; `#[test]` marks a normal test and `#[tokio::test]` marks an async test and starts a Tokio runtime for it. Lesson 09 explains unit, documentation and integration tests.
 
 ### Step 3. Create `src/lib.rs`
 Create this exact file under $HOME/code101/rust201/lesson05; save the entire content, not a fragment.
@@ -153,14 +158,14 @@ async fn main() -> Result<()> {
 The binary imports the library using its package name. It owns startup, demonstration output and top-level errors at the application boundary.
 
 ## Run it
-Save every file. This command runs in the project root on Windows/macOS/Linux. It is for a future walk-through; no author runtime result is claimed.
+Save every file (Ctrl+S in each tab), then run this in the project root, the folder that holds `Cargo.toml`, on Windows, macOS and Linux. The first run downloads Tokio and `anyhow`; `--quiet` hides Cargo's own progress lines.
 
 **File: `terminal in $HOME/code101/rust201/lesson05`**
 ```powershell
 cargo run --quiet
 ```
 
-Expected output, not yet run (derived from source; Cargo download/build messages omitted):
+Expected output (typical; Cargo download/build messages omitted):
 
 **File: `terminal standard output`**
 ```text
@@ -169,7 +174,7 @@ owned ready
 deadline expired: true
 ```
 
-### Check the supplied feature tests later
+### Run the tests
 From this same project root, on all platforms:
 
 **File: `terminal in $HOME/code101/rust201/lesson05`**
@@ -177,7 +182,7 @@ From this same project root, on all platforms:
 cargo test
 ```
 
-Expected result, not yet run: the finished example's assertions pass. Harness paths, timings and test order are not assumed. No test suite was run while authoring.
+Expected result: Cargo runs the library tests, then the binary (no tests), then the doc-tests (none). The library block shows `running 2 tests`, both test names with `ok`, and `test result: ok. 2 passed; 0 failed`. Paths and timings differ per machine.
 
 
 ## How it works
@@ -290,7 +295,7 @@ async fn main() -> Result<()> {
 }
 ```
 
-Save the TODO changes, then use these commands in the exercise root (all platforms):
+Open `src/lib.rs` in the exercise root, replace the `// TODO` comment and the line below it with `format!("{} ready", name.to_uppercase())`, save every file, then run these commands in the exercise root (all platforms):
 
 **File: `terminal in $HOME/code101/rust201/try05`**
 ```powershell
@@ -298,7 +303,7 @@ cargo run --quiet
 cargo test
 ```
 
-Expected output, not yet run (derived from source; Cargo download/build messages omitted):
+Expected output (typical; Cargo download/build messages omitted):
 
 **File: `terminal standard output`**
 ```text
@@ -397,7 +402,7 @@ async fn main() -> Result<()> {
    <details><summary>Answer</summary>No. It detaches the task; cancellation and external effects need separate reasoning.</details>
 
 ## Common mistakes
-These are symptoms and fixes, not fabricated compiler transcripts. Read your tool's actual diagnostic and file/line first.
+Read the compiler's own message and file/line first.
 
 | Symptom | Cause | Fix |
 |---|---|---|
@@ -410,16 +415,10 @@ These are symptoms and fixes, not fabricated compiler transcripts. Read your too
 ## Best practice
 Keep waits non-blocking and make task ownership and completion explicit. Source: [Tokio tutorial](https://tokio.rs/tokio/tutorial); [Tokio join](https://docs.rs/tokio/1.48.0/tokio/macro.join.html); [Tokio spawn](https://docs.rs/tokio/1.48.0/tokio/task/fn.spawn.html); [Tokio timeout](https://docs.rs/tokio/1.48.0/tokio/time/fn.timeout.html).
 
-## Going further
-- [Tokio tutorial](https://tokio.rs/tokio/tutorial) (official; version checked where applicable).
-- [Tokio join](https://docs.rs/tokio/1.48.0/tokio/macro.join.html) (official; version checked where applicable).
-- [Tokio spawn](https://docs.rs/tokio/1.48.0/tokio/task/fn.spawn.html) (official; version checked where applicable).
-- [Tokio timeout](https://docs.rs/tokio/1.48.0/tokio/time/fn.timeout.html) (official; version checked where applicable).
 ## Summary
 - You practiced how to drive async functions with a Tokio runtime.
 - You practiced how to compare joined futures with an owned spawned task.
 - You practiced how to apply a deadline and explain what cancellation does not guarantee.
-- You distinguished expected draft behavior from observed runtime evidence.
 
 ## Next lesson
 [06. A web API with Axum](06-a-web-api-with-axum.md): turn futures into typed HTTP handlers.

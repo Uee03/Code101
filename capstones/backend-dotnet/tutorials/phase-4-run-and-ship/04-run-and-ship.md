@@ -22,10 +22,22 @@ A food truck serves from a clean, standard kitchen that fits in the truck: it do
 A `Dockerfile` with two stages and pinned images, a `.dockerignore`, a Compose **override file** that adds an `api` service to the platform stack (same network `tasksteams-net`, published on `127.0.0.1:8000`, health check, read-only file system, no Linux capabilities), and an extended `.env.example`. After this chapter `docker compose up -d --build --wait` starts Postgres, Keycloak and the API, and the conformance script runs against the container: **17 passed, 1 failed** (the `me` headers arrive in chapter 5). The API code is unchanged except one logging setting.
 
 ## Before you start
-- Chapter 03 done or its pack unzipped. The .NET SDK is not needed on the host in this chapter: the build happens in the image.
-- Docker running in Linux-container mode. The first build downloads about 1 GB of base images (the SDK image is large; it is not part of what you ship).
-- Host ports 5432, 8180 and 8000 free.
-- Source pack: unzip `backend-dotnet-phase-4-run-and-ship.zip` and open `04-run-and-ship/code`.
+- Chapter 03 done (your folder `tasksteams-api`) or its pack unzipped. The .NET SDK is not needed on the host in this chapter: the build happens in the image.
+- Remove what chapter 03 left running, because it holds the same ports and network. Stop the API from chapter 03 with Ctrl+C in its terminal, then, in the solution folder:
+  ```powershell
+  docker compose -p bdn down -v --remove-orphans
+  ```
+  Expected output: lines ending in `Removed` (or nothing, if the stack is already gone). No error either way.
+- Tools (full install table with every OS: [README](../../README.md#what-to-install)):
+
+| Tool | Version | Install | Check (expected output) |
+|------|---------|---------|-------------------------|
+| Docker Desktop with Compose v2, Linux containers, **running** | Docker 29.9.3, Compose 5.7.0 or newer | Windows: `winget install -e --id Docker.DockerDesktop`; macOS: `brew install --cask docker-desktop` | `docker compose version` prints `Docker Compose version v5.7.0` (or newer); `docker info --format "{{.OSType}}"` prints `linux` |
+| Python | 3.10 or newer | see chapter 02 | `python --version` prints `Python 3.10.0` or higher (macOS and Linux: `python3`) |
+
+- The first build downloads about 1 GB of base images (the SDK image is large; it is not part of what you ship).
+- Host ports 5432, 8180 and 8000 free. To find what uses a port: Windows `Get-NetTCPConnection -LocalPort 8000 -State Listen`; macOS and Linux `lsof -i :8000`.
+- Source pack (optional): unzip `packs/backend-dotnet.zip` as the [README](../../README.md#get-the-code) says (`<unzipped>` below is the folder you unzipped into) and open `<unzipped>/backend-dotnet/phase-4-run-and-ship/04-run-and-ship/code`.
 
 New terms (see the [glossary](../../GLOSSARY.md)): **multi-stage build**, **non-root user**.
 
@@ -34,7 +46,7 @@ New terms (see the [glossary](../../GLOSSARY.md)): **multi-stage build**, **non-
 Never guess a tag. On 2026-11-23 the Microsoft Artifact Registry lists `mcr.microsoft.com/dotnet/sdk:11.0.100-alpine3.24` and `mcr.microsoft.com/dotnet/aspnet:11.0.0-alpine3.24` (the tag lists are at `https://mcr.microsoft.com/v2/dotnet/sdk/tags/list` and `.../aspnet/tags/list`). We pin the exact patch version, so a build next year produces the same result, and choose **Alpine**, a Linux with a tiny base (the final image is about 195 MB). The SDK `11.0.100` matches `global.json`; the runtime `11.0.0` is the matching ASP.NET Core 11 release. Update both numbers together, deliberately, when a new patch is out ([.NET container images](https://learn.microsoft.com/dotnet/core/docker/introduction)).
 
 ### Step 2. `.dockerignore`
-The build sends the folder `code` to Docker as the "build context". The file `.dockerignore` lists what must not be sent: build output (it would shadow the container's own), the local secrets file `.env`, Git data, and everything the image does not need (the database scripts, the realm, the docs). A smaller context builds faster and keeps `.env` out of the image. (`appsettings.json` still goes in and holds the fake local database password: in real use the password comes from a secret store through an environment variable.)
+The build sends the folder `code` to Docker as the "build context". Folder for steps 2 to 6: the solution folder (the one with `global.json`). The file `.dockerignore` lists what must not be sent: build output (it would shadow the container's own), the local secrets file `.env`, Git data, and everything the image does not need (the database scripts, the realm, the docs). A smaller context builds faster and keeps `.env` out of the image. (`appsettings.json` still goes in and holds the fake local database password: in real use the password comes from a secret store through an environment variable.)
 
 **File: `.dockerignore`**
 ```text
@@ -103,7 +115,7 @@ Line by line:
 | `ENTRYPOINT ["dotnet", "TasksApi.dll"]` | the command the container runs; the JSON array form makes `dotnet` the main process (PID 1) so it receives stop signals | the shell form would put a shell in front |
 
 ### Step 4. The environment template
-`.env.example` gains two lines: the port the API is published on and the password of the database role `tasks_app` (the fake one that `db/schema.sql` creates). Replace the file; the first nine lines (a comment and eight settings) are the platform's.
+`.env.example` gains two lines: `API_PORT`, the host port the API is published on (`127.0.0.1:8000`, used by the Compose override), and `TASKS_APP_PASSWORD`, the password of the database role `tasks_app`. Do **not** change `TASKS_APP_PASSWORD`: `db/schema.sql` creates the role with exactly `tasks_app_local_only`, and the API container logs in with this value. Replace the file; the first nine lines (a comment and eight settings) are the platform's, explained in chapter 02, step 1.
 
 **File: `.env.example`**
 ```text
@@ -163,7 +175,7 @@ services:
 | Key | Meaning |
 |-----|---------|
 | `build.context: .` | build the image from this folder with the `Dockerfile` |
-| `image:` | the name and tag of the built image, so the verification can remove it again |
+| `image:` | the name and tag of the built image, so you can remove it again by name |
 | `environment` | settings by the same names as `appsettings.json` (`__` stands for `:`): the database host is `db`, the metadata address is `keycloak:8080` (Docker's own network), the issuer stays `localhost:8180` as in the token |
 | `ports: 127.0.0.1:8000:8000` | published on the loopback address only: other computers cannot reach it |
 | `depends_on ... service_healthy` | start the API after Postgres and Keycloak are healthy |
@@ -276,7 +288,7 @@ curl.exe -s http://127.0.0.1:8000/health
 docker image ls code101/tasksteams-backend-dotnet --format "table {{.Repository}}:{{.Tag}}\t{{.Size}}"
 docker network inspect tasksteams-net --format "{{range .Containers}}{{.Name}} {{end}}"
 ```
-Expected output:
+Expected output (the last line lists the three container names; the order may differ):
 ```text
 {"status":"ok","version":"1.0.0","database":"up"}
 ```
@@ -370,8 +382,8 @@ The base images (`sdk` and `aspnet`) stay in Docker's cache so the next build is
 ## Try it
 Limit what a runaway or compromised API container may use: 256 MB of memory and 200 processes. The starter is the override file with a TODO comment; the solution adds two lines.
 
-1. Copy `exercise/starter/docker-compose.override.yml` over your override file and follow the TODO.
-2. Check the merged result with `docker compose -p backend config`: it must contain `mem_limit` and `pids_limit: 200`.
+1. Get the starter file. Either copy `exercise/starter/docker-compose.override.yml` from the pack folder `<unzipped>/backend-dotnet/phase-4-run-and-ship/04-run-and-ship/` over `docker-compose.override.yml` in your solution folder, or replace the content of your file with the starter shown below. Then follow the TODO.
+2. Folder: the solution folder. Check the merged result with `docker compose -p backend config`: it must contain `mem_limit` and `pids_limit: 200`.
 
 Starter:
 

@@ -8,14 +8,12 @@ title: "API clients generated from OpenAPI"
 time: 150 min
 prerequisites: [web-201.05, web-201.07, web-301.01, web-301.02]
 versions: { node: "26.13.1", npm: "11.20.0", typescript: "5.9.3", "openapi-typescript": "7.13.0", "openapi-fetch": "0.17.0", zod: "4.6.7", "@types/node": "26.6.6" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Node 26.13.1
 source: source/web/301-super-hero-to-legendary/phase-2-systems/06-openapi-clients/
 assets: []
 ---
 
 # 06. API clients generated from OpenAPI
-
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -44,28 +42,47 @@ A small client for three operations of the Tasks and Teams platform contract (`l
 5. A scripted fake server so you can watch every outcome without a network, and a CI workflow that fails when the committed types are out of date.
 
 ## Before you start
-- Lessons 01 to 05 finished (Node 26.13.1, npm 11.20.0).
-- **Compiler version: TypeScript 5.9.3 in this lesson, not 7.0.2.** `openapi-typescript` 7.13.0 declares `typescript ^5.x` as a peer dependency and uses the TypeScript compiler API to produce its output. TypeScript 7.0 ships no programmatic API, so the generator cannot run on it. This is a real example of a tool pinning your toolchain: the React capstone pins 5.9.3 for the same reason. Two alternatives exist (an npm alias that installs the TypeScript 6 compatibility package under the name `typescript`, described in the TypeScript 7.0 announcement, or running the generator in a separate package with its own compiler); this lesson takes the simplest, a pinned 5.9.3, and the ADR below says why.
-- Builds on Web 201 lessons [05 Generics and type-safe API clients](../../201-hero-to-super-hero/phase-2-typescript-in-depth/05-generics-and-typed-api-clients.md) (a hand-written `Result` and a validating parser) and [07 Fetching data](../../201-hero-to-super-hero/phase-3-app-patterns/07-fetching-data.md) (timeouts, load states). Here the types come from a contract instead of being written by hand.
+- Prerequisite lessons: Web 301 [lesson 01](../phase-1-type-level-typescript/01-advanced-generics.md) and [02](../phase-1-type-level-typescript/02-template-literal-types.md); Web 201 lessons [05 Generics and type-safe API clients](../../201-hero-to-super-hero/phase-2-typescript-in-depth/05-generics-and-typed-api-clients.md) (a hand-written `Result` and a validating parser) and [07 Fetching data](../../201-hero-to-super-hero/phase-3-app-patterns/07-fetching-data.md) (timeouts, load states). Here the types come from a contract instead of being written by hand.
+- Folder: you create `api-client-lab` in step 1. Use the VS Code terminal (**Terminal > New Terminal**); commands are identical on Windows PowerShell, macOS and Linux unless a line says otherwise.
 - Time: 120 to 150 minutes. Break after step 7.
 - Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
   course repository https://github.com/Uee03/Code101 under `source/web/301-super-hero-to-legendary/phase-2-systems/06-openapi-clients/` (on that page choose **Code, Download ZIP**, or run
   `git clone https://github.com/Uee03/Code101.git`).
 - No `package-lock.json` and no generated `schema.d.ts` are shipped: `npm install` creates the first and `npm run generate` the second. In your own repository you commit **both** (see "Failure modes").
 
+### What to install
+Node and npm come from [Web 301 lesson 01, What to install](../phase-1-type-level-typescript/01-advanced-generics.md#what-to-install). **Everything else is installed per project by step 2, with exact versions; install nothing globally.**
+
+| Tool | Version | Why you need it | Check | Expected output |
+|---|---|---|---|---|
+| Node.js with npm | 26.13.1 / 11.20.0 | Runs the generator, the compiler and the demo | `node --version`, `npm --version` | `v26.13.1`, `11.20.0` |
+| TypeScript | **5.9.3** (not 7.0.2, see below) | Compiles the project; the generator needs its compiler API | `npx tsc --version` after step 2 | a line containing `5.9.3` |
+| `openapi-typescript` | 7.13.0 | Generates `src/api/schema.d.ts` from the YAML | `npm ls openapi-typescript` after step 2 | a tree line ending in `openapi-typescript@7.13.0` |
+| `openapi-fetch` and `zod` | 0.17.0 / 4.6.7 | The typed client and runtime validation | `npm ls openapi-fetch zod` after step 2 | tree lines ending in `openapi-fetch@0.17.0` and `zod@4.6.7` |
+
+If PowerShell prints `npm.ps1 cannot be loaded`, write `npm.cmd` and `npx.cmd` instead of `npm` and `npx`.
+
+**Compiler version: TypeScript 5.9.3 in this lesson, not 7.0.2.** `openapi-typescript` 7.13.0 declares `typescript ^5.x` as a peer dependency and uses the TypeScript compiler API to produce its output. TypeScript 7.0 ships no programmatic API, so the generator cannot run on it. This is a real example of a tool pinning your toolchain: the React capstone pins 5.9.3 for the same reason. Two alternatives exist (an npm alias that installs the TypeScript 6 compatibility package under the name `typescript`, described in the TypeScript 7.0 announcement, or running the generator in a separate package with its own compiler); this lesson takes the simplest, a pinned 5.9.3, and the ADR below says why.
+
 ## Steps
 
-### Step 1. Create the project
+### Step 1. Create the project and open it in VS Code
+In a terminal in the folder where you keep projects:
 ```text
 mkdir api-client-lab
 cd api-client-lab
 mkdir src
 mkdir src/api
 mkdir openapi
+code .
 ```
-Expected result: an `api-client-lab` folder with `src/api` and `openapi` inside. Forward slashes work in Windows PowerShell and in macOS/Linux shells.
+Forward slashes work in Windows PowerShell and in macOS/Linux shells. `code .` opens the folder in VS Code (if the `code` command is not found, use **File > Open Folder...**); open **Terminal > New Terminal** inside VS Code and use it from now on. To create a file, click the **New File** icon in the Explorer on the right folder, type the name, paste the content, and save with **Ctrl+S** (macOS: **Cmd+S**).
+
+Expected result: an `api-client-lab` folder with `src/api` and `openapi` inside.
 
 ### Step 2. Write package.json and tsconfig.json
+Create both files directly in `api-client-lab`.
+
 **File: `package.json`**
 ```json
 {
@@ -124,13 +141,16 @@ Expected result: an `api-client-lab` folder with `src/api` and `openapi` inside.
 ```
 Compared with lesson 01: `lib` adds `DOM`, so `Request`, `Response` and `crypto` have the same types in Node and in a browser, which is where this client will run. **`exactOptionalPropertyTypes` is deliberately off.** Zod writes an optional field as `detail?: string | undefined` while the generator writes `detail?: string`; with the flag on, TypeScript treats those as different types and the drift check below reports a difference that is not real. You can turn the flag on if you also pass the generator's own `--exact-optional-property-types` option; treat the two settings as a pair.
 
-Install:
+Install, in the VS Code terminal, folder `api-client-lab`:
 ```text
 npm install --no-audit --no-fund
+npx tsc --version
 ```
-Expected result: `node_modules` and `package-lock.json`. If npm reports a peer dependency conflict (`ERESOLVE`) mentioning `typescript`, you installed a TypeScript version outside the generator's range: use exactly `5.9.3`.
+Expected result: `node_modules` and `package-lock.json` appear and `tsc --version` prints a line containing `5.9.3`. If npm reports a peer dependency conflict (`ERESOLVE`) mentioning `typescript`, you installed a TypeScript version outside the generator's range: use exactly `5.9.3`.
 
 ### Step 3. Write the contract
+Create `openapi/tasks.openapi.yaml` (inside the `openapi` folder). YAML is indentation-sensitive: use spaces, never tabs, and keep the indentation exactly as shown.
+
 **File: `openapi/tasks.openapi.yaml`**
 ```yaml
 openapi: 3.1.0
@@ -307,10 +327,11 @@ This is a subset of the platform contract in `capstones/platform` (three operati
 - `If-Match` is a **required header parameter** on `PATCH`, so the generated client refuses to compile a call that omits it.
 
 ### Step 4. Generate the types
+In the VS Code terminal, folder `api-client-lab`:
 ```text
 npm run generate
 ```
-Expected result: a file `src/api/schema.d.ts` appears. I cannot print its exact content before running the generator, but its documented shape is an `export interface paths` (one entry per URL path, with the HTTP methods inside), an `export interface components` (with `schemas`, `responses`, `parameters`, `headers`), and an `export interface operations`. An **excerpt of the kind of output to expect** (names follow your contract; spacing and comments may differ):
+Expected result: a file `src/api/schema.d.ts` appears (the generator prints its own progress lines; their wording is not important). The exact content is not reproduced here because it is generated, but its documented shape is an `export interface paths` (one entry per URL path, with the HTTP methods inside), an `export interface components` (with `schemas`, `responses`, `parameters`, `headers`), and an `export interface operations`. An **excerpt of the kind of output to expect** (names follow your contract; spacing and comments may differ):
 ```ts
 export interface paths {
     "/v1/tasks/{taskId}": {
@@ -333,6 +354,8 @@ export interface components {
 Open the generated file once and read its first screen; you will recognise your contract. **Never edit it by hand**: the next generation overwrites it. In a real repository, commit it (reviewers see exactly how a contract change alters the types) and add a CI check that regenerating produces no difference (step 8).
 
 ### Step 5. Write the runtime schemas and the drift check
+Create `src/api/compat.ts` and `src/api/schemas.ts` (inside `src/api`).
+
 **File: `src/api/compat.ts`**
 ```ts
 // Mutual assignability: the two types describe the same set of values.
@@ -395,6 +418,8 @@ Why write schemas by hand when the generator already knows the contract? Because
 Details worth knowing: in Zod 4, `z.uuid()`, `z.iso.date()` and `z.iso.datetime()` are top-level validators (the older `z.string().uuid()` style is deprecated). `z.uuid()` checks the RFC 9562 version and variant bits, so a made-up id such as `11111111-1111-1111-1111-111111111111` is **rejected**; the demo uses well-formed version 4 ids.
 
 ### Step 6. Write the client
+Create `src/api/client.ts` and `src/api/tasks.ts` (inside `src/api`).
+
 **File: `src/api/client.ts`**
 ```ts
 import createClient, { type Middleware } from 'openapi-fetch';
@@ -449,7 +474,7 @@ export type TasksClient = ReturnType<typeof createTasksClient>;
 ```
 How it works:
 - `createClient<paths>` gives an object whose `GET`, `PATCH` and so on accept **only** the paths that exist for that method, with the parameters the contract demands. A typo in `'/v1/tasks/{taskId}'` is a compile error.
-- The access token comes from a **callback** (`getToken`) rather than a value, so it is read at request time and a refreshed token is picked up without recreating the client. Where that token is stored is a security decision (lesson 08).
+- The access token comes from a **callback** (`getToken`) rather than a value, so it is read at request time and a refreshed token is picked up without recreating the client. Where that token is stored is a security decision (lesson 13).
 - The `X-Request-Id` header gives each request an id that the server can log, so one failing user request can be found in the back-end logs.
 - The `onResponse` hook watches for the `Deprecation` header and prints the date from `Sunset`. A client that says "this endpoint disappears on 31 October" months ahead is a deprecation policy that works.
 - `fetch` is injectable. In production you pass nothing and the global `fetch` is used; here the demo passes a scripted stand-in so no network is needed. The same seam is how you test the client.
@@ -520,6 +545,8 @@ The four-way `ApiResult` is the point of the file. Most clients return "data or 
 Notice how few lines it takes to make an unlisted case impossible: callers `switch` on `kind` and lesson 02's exhaustive check applies.
 
 ### Step 7. Write the fake server and the demo
+Create `src/fake-server.ts` and `src/demo.ts` (inside `src`, not `src/api`).
+
 **File: `src/fake-server.ts`**
 ```ts
 import type { FetchLike } from './api/client.js';
@@ -633,11 +660,12 @@ The six scripted responses are the six situations a real client meets: a good re
 2. In which order do the `WARN` line and the first `ok` line appear, and why?
 3. What is the `auth=` part of the last request line?
 
+In the VS Code terminal, folder `api-client-lab`:
 ```text
 npm run build
 npm start
 ```
-Expected output (not yet run):
+Expected output (typical; npm also prints its own `> ...` header lines and the generator's progress lines before the program's lines):
 ```text
 WARN Deprecated API in use. Sunset: 2027-10-31
 ok Write the ADR (etag "3", version 3)
@@ -659,6 +687,8 @@ Answers: (1) the second call, at path `priority`; (2) `WARN` first, because the 
 **Break it on purpose.** (a) In `demo.ts` change `getTask(client, TASK_ID)` to `getTask(client, 42)` and read the compile error (a number is not a string). (b) Change the path `'/v1/tasks/{taskId}'` in `tasks.ts` to `'/v1/task/{taskId}'` and read the error; the typical message says the argument is not assignable to the union of known paths. (c) Delete `header: { 'If-Match': etag }` from `updateTask`: the compiler now says a required property is missing. Undo each change.
 
 ### Step 8. Write the CI check for generated code (do this after you have run the demo)
+Create the folders (repository root `api-client-lab`): `mkdir .github` then `mkdir .github/workflows`, then create `.github/workflows/contract.yml`. The workflow runs only on GitHub, in a Git repository with this project committed (including `package-lock.json` and `src/api/schema.d.ts`); locally you can skip running it, and the folder and file are all this step needs.
+
 **File: `.github/workflows/contract.yml`**
 ```yaml
 name: contract
@@ -698,7 +728,7 @@ jobs:
       - name: Type-check the hand-written schemas against the generated types
         run: npx tsc --noEmit
 ```
-Create the folder `.github/workflows` first. Line by line: it runs only when the contract, the client code or `package.json` change (`paths`), has read-only permissions, regenerates the types, **fails if the regenerated file differs from the committed one** (`git diff --exit-code` exits with 1 when there is a difference), and finally type-checks everything, which includes the drift check from step 5. The result: nobody can change the YAML without the generated file, and nobody can change the generated file without the YAML.
+Line by line: it runs only when the contract, the client code or `package.json` change (`paths`), has read-only permissions, regenerates the types, **fails if the regenerated file differs from the committed one** (`git diff --exit-code` exits with 1 when there is a difference), and finally type-checks everything, which includes the drift check from step 5. The result: nobody can change the YAML without the generated file, and nobody can change the generated file without the YAML.
 
 ## How it works
 1. **Contract to types.** `openapi-typescript` parses the YAML and writes `paths`, `components` and `operations` as TypeScript interfaces. Types only: no runtime code.
@@ -735,7 +765,7 @@ Versioning styles compared: **URL** (`/v1/...`, used by the platform contract) i
 **Failure modes**
 - **Strict enums turn a harmless addition into an outage.** In the demo, one unknown `priority` makes the whole `getTask` a `contract-violation`. For display-only fields use a fallback (`TaskPrioritySchema.catch('low')` returns `'low'` instead of failing, which hides the problem; log it) and keep strict validation for fields your logic depends on.
 - **Generated file drifts from the contract.** Someone edits the YAML and forgets to regenerate. The CI check in step 8 fails the pull request.
-- **Validation cost.** A schema runs on every response. Measure it for your largest list: in DevTools, use the Performance panel and look at the time spent in your validation function for a realistic response, and use the Network panel to see response size. Zod adds to the bundle too; check the number with your bundler's report (lesson 07). Write down your measurements.
+- **Validation cost.** A schema runs on every response. Measure it for your largest list: in DevTools, use the Performance panel and look at the time spent in your validation function for a realistic response, and use the Network panel to see response size. Zod adds to the bundle too; check the number with your bundler's report (lesson 08). Write down your measurements.
 - **Server errors that are not JSON.** Gateways and proxies answer with HTML or plain text. The `unexpected` outcome and the check of the media type handle this; a client that always calls `response.json()` would throw.
 - **Retries that cause duplicates.** Only retry requests that are safe to repeat (GET, and updates guarded by `If-Match`). Never auto-retry a `POST` that creates something unless the server supports idempotency keys.
 - **Leaking tokens.** The `Authorization` header must go only to your own origin. The base URL is fixed in `createClient`; never build absolute URLs from server-provided values and send the token along.
@@ -747,14 +777,65 @@ Versioning styles compared: **URL** (`/v1/...`, used by the platform contract) i
 - When the server team will not commit to a contract and changes shapes weekly. Add contract tests on the server first.
 
 ## Try it
-Copy your project to `api-client-lab-try`. The starter is in `exercise/starter`.
-1. **Guided.** Copy the starter's `src/api/retry.ts` and `src/exercise.ts` into your project. `updateWithRetry` does one attempt and gives up. Make it do what the TODOs say: on a 412, fetch the task again with `getTask`, take its new ETag, and retry up to `maxRetries` times. Expected output after `npm run build` and `node dist/exercise.js`:
+Copy your project: in a terminal in the folder that contains `api-client-lab`, run (Windows PowerShell) `Copy-Item -Recurse api-client-lab api-client-lab-try` or (macOS and Linux) `cp -R api-client-lab api-client-lab-try`, then `cd api-client-lab-try` and `code .`. Run every command below in that folder. (The optional source pack has the starter in `exercise/starter`; the files are also shown here in full.)
+1. **Guided.** Create `src/api/retry.ts` and `src/exercise.ts` with the starter content below. `updateWithRetry` does one attempt and gives up. Make it do what the TODOs say: on a 412, fetch the task again with `getTask`, take its new ETag, and retry up to `maxRetries` times. In the terminal run `npm run build` and then `node dist/exercise.js`. Expected output:
 ```text
 ok after 1 retry(ies)
 PATCH /v1/tasks/3f2b1c5e-8a41-4d3b-9c6e-1a2b3c4d5e6f auth=none
 GET /v1/tasks/3f2b1c5e-8a41-4d3b-9c6e-1a2b3c4d5e6f auth=none
 PATCH /v1/tasks/3f2b1c5e-8a41-4d3b-9c6e-1a2b3c4d5e6f auth=none
 ```
+
+**Starter file: `src/api/retry.ts`**
+```ts
+import type { TasksClient } from './client.js';
+import type { Task, TaskUpdate } from './schemas.js';
+import { updateTask, type ApiResult } from './tasks.js';
+
+export interface RetryOutcome {
+  result: ApiResult<Task>;
+  retries: number;
+}
+
+// TODO 1: when the server answers 412 (the task changed since you read it), fetch the task again with
+//         getTask, take its new ETag and try once more, at most maxRetries times.
+// TODO 2: decide what to return when that refetch fails. Do not hide the failure.
+// Today this does a single attempt and gives up.
+export async function updateWithRetry(
+  client: TasksClient,
+  taskId: string,
+  etag: string,
+  changes: TaskUpdate,
+  maxRetries = 1,
+): Promise<RetryOutcome> {
+  void maxRetries;
+  return { result: await updateTask(client, taskId, etag, changes), retries: 0 };
+}
+```
+**Starter file: `src/exercise.ts`**
+```ts
+import { createTasksClient } from './api/client.js';
+import { updateWithRetry } from './api/retry.js';
+import { PROBLEM_JSON, scriptedFetch, TASK, TASK_ID, type Scripted } from './fake-server.js';
+
+const queue: Scripted[] = [
+  { status: 412, contentType: PROBLEM_JSON, body: { type: 'urn:problem:conflict', title: 'Version conflict', status: 412 } },
+  { status: 200, body: { ...TASK, version: 4 }, headers: { ETag: '"4"' } },
+  { status: 200, body: { ...TASK, title: 'New title', version: 5 }, headers: { ETag: '"5"' } },
+];
+const calls: string[] = [];
+
+const client = createTasksClient({
+  baseUrl: 'http://localhost:8000',
+  getToken: () => undefined,
+  fetch: scriptedFetch(queue, calls),
+});
+
+const outcome = await updateWithRetry(client, TASK_ID, '"3"', { title: 'New title' });
+console.log(`${outcome.result.kind} after ${outcome.retries} retry(ies)`);
+console.log(calls.join('\n'));
+```
+(Before you implement anything, the starter prints `problem after 0 retry(ies)` followed by one `PATCH` line: that is the bug you fix.)
 2. **Change.** Make `priority` tolerant: an unknown value becomes `'medium'` and a warning is logged, while every other field stays strict. Which function should log: the schema, `interpret`, or the caller? Add a demo case that proves it.
 3. **Stretch (no single answer).** Retrying a 412 blindly can overwrite someone else's change (a "lost update"). Write down which kinds of change are safe to re-apply automatically (for example, adding a label) and which need a human decision (for example, changing the title) and how your API would express that.
 
@@ -844,4 +925,4 @@ Treat the contract as the source of truth, generate types from it, and validate 
 - You applied versioning rules, deprecation headers and optimistic concurrency, and listed the failure modes of each.
 
 ## Next lesson
-07. Performance budgets and browser internals: measure what the user feels, and put a limit on it in CI.
+07. Feature slices and boundaries: split an application into slices and enforce the dependency rules with a check, in Angular or React.

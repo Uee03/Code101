@@ -1,0 +1,82 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="p10-containers" name="02 Containers">
+    <mxGraphModel dx="1000" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1100" pageHeight="460" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="sys" value="Hot Folder Archiver (no network ports; every arrow is a Win32 file call or a function call)" style="swimlane;startSize=30;fillColor=#f5f5f5;strokeColor=#666666;html=1;" vertex="1" parent="1">
+          <mxGeometry x="20" y="20" width="1040" height="400" as="geometry"/>
+        </mxCell>
+        <mxCell id="ui" value="bwarch UI thread&lt;br&gt;(SDL3 loop)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="sys">
+          <mxGeometry x="20" y="60" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="evq" value="Event queue&lt;br&gt;(bww_evq)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="sys">
+          <mxGeometry x="200" y="60" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="worker" value="bwarch worker thread&lt;br&gt;(bw_watcher)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="sys">
+          <mxGeometry x="380" y="60" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="lib" value="Archive library&lt;br&gt;(bw_archive)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="sys">
+          <mxGeometry x="620" y="60" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="cli" value="bwa.exe&lt;br&gt;(CLI)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="sys">
+          <mxGeometry x="860" y="60" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="inbox" value="Inbox" style="shape=cylinder3;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="sys">
+          <mxGeometry x="20" y="280" width="100" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="processed" value="Processed&lt;br&gt;YYYY-MM-DD" style="shape=cylinder3;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="sys">
+          <mxGeometry x="160" y="280" width="100" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="rejected" value="Rejected" style="shape=cylinder3;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="sys">
+          <mxGeometry x="300" y="280" width="100" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="journal" value="journal.log" style="shape=cylinder3;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="sys">
+          <mxGeometry x="440" y="280" width="100" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="conf" value="bwarch.conf" style="shape=cylinder3;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="sys">
+          <mxGeometry x="580" y="280" width="100" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="archive" value="Archive&lt;br&gt;YYYY-MM-DD.bwa" style="shape=cylinder3;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="sys">
+          <mxGeometry x="720" y="280" width="100" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="e1" value="pops events" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="ui" target="evq" parent="sys">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" value="posts events" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="worker" target="evq" parent="sys">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" value="pause, pack, stop" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="ui" target="worker" parent="sys">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e4" value="watches" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="worker" target="inbox" parent="sys">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e5" value="moves" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="worker" target="processed" parent="sys">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e6" value="moves" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="worker" target="rejected" parent="sys">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e7" value="appends" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="worker" target="journal" parent="sys">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e8" value="reads at start" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="ui" target="conf" parent="sys">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e9" value="packs today" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="worker" target="lib" parent="sys">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e10" value="writes .bwa" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="lib" target="archive" parent="sys">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e11" value="calls" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="cli" target="lib" parent="sys">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e12" value="reads files" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="lib" target="processed" parent="sys">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

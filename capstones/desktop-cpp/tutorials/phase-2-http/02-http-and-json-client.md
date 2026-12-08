@@ -34,12 +34,24 @@ With the backend running and no sign-in: what does `GET /health` show, and what 
 - **`std::stop_token`** is passed through every call in this chapter; chapter 03 and 04 explain what it does. Here only know: if someone requests a stop, a running request is aborted.
 
 ## Before you start
-- Finish chapter 01 or extract `desktop-cpp-phase-2-http.zip` and open `02-http-and-json-client/code`.
-- Start the platform and a backend (any one): see [platform README](../../../platform/README.md) and the backend capstone's run command. The backend must answer `http://localhost:8000/health`. Check with `curl http://localhost:8000/health`.
+- **Tools:** the ones from chapter 01 (C++20 compiler, CMake 3.28 or newer, Git, vcpkg with `VCPKG_ROOT` set; check with `cmake --version` and `& "$env:VCPKG_ROOT\vcpkg.exe" version`, macOS and Linux `"$VCPKG_ROOT/vcpkg" version`), plus **Docker** for the platform (`docker info` must print a `Server:` section).
+- **Folder.** Continue in the `code` folder of chapter 01 (the folder that holds `CMakeLists.txt`). Create the new source folders from there:
+
+  **Windows (PowerShell):**
+  ```powershell
+  New-Item -ItemType Directory -Force src\core, src\net, src\api | Out-Null
+  ```
+  **macOS and Linux:**
+  ```bash
+  mkdir -p src/core src/net src/api
+  ```
+  Or start from the finished chapter: unzip `packs/desktop-cpp.zip` (README, [Get the code](../../README.md#get-the-code)) and use `desktop-cpp/phase-2-http/02-http-and-json-client/code` as the `code` folder; it already holds every file, so read the steps and go to "Run it".
+- **Start the platform and a backend** (any one backend; the Python one is the default). The exact commands, with the expected output, are in the README, section [Run it](../../README.md#run-it) step 1. In short, from the backend folder (`C:\code101\backend-python\phase-5-hardening\05-hardening\code` after README [Get the code](../../README.md#get-the-code); macOS and Linux `~/code101/backend-python/phase-5-hardening/05-hardening/code`): copy `.env.example` to `.env` (`Copy-Item .env.example .env` or `cp .env.example .env`), then `docker compose -p platform up -d --build --wait`. Check that it answers: `curl.exe http://localhost:8000/health` (Windows PowerShell; macOS and Linux `curl http://localhost:8000/health`) must print JSON containing `"status":"ok"` and `"database":"up"`. If the port is busy or Docker is not running, the README troubleshooting table has the fix.
 - Read platform primer 02 (HTTP and REST) if status codes and headers are new.
+- This chapter adds the libraries `cpr` (with libcurl), `nlohmann-json` and `tl-expected`, so the first configure after Step 1 compiles a few more packages (a few minutes).
 
 ## What is new, what is unchanged
-Unchanged from chapter 01 (copy them from the pack or from chapter 01, where they are shown in full): `CMakePresets.json`, `.gitignore`, `src/app/Platform.hpp`, `src/app/Theme.hpp`. New files: `src/core/Result.hpp`, `src/core/Util.hpp`, `src/core/Config.hpp`, `src/net/Transport.hpp`, `src/net/CprTransport.hpp`, `src/net/CprTransport.cpp`, `src/api/Models.hpp`, `src/api/ApiClient.hpp`, `src/api/ApiClient.cpp`. Changed: `vcpkg.json`, `CMakeLists.txt`, `src/main.cpp`, `src/app/App.hpp`, `src/app/App.cpp`.
+Unchanged from chapter 01 (shown in full there; they are already in place if you continued in your chapter 01 folder, otherwise take them from the pack): `CMakePresets.json`, `.gitignore`, `src/app/Platform.hpp`, `src/app/Theme.hpp`. New files: `src/core/Result.hpp`, `src/core/Util.hpp`, `src/core/Config.hpp`, `src/net/Transport.hpp`, `src/net/CprTransport.hpp`, `src/net/CprTransport.cpp`, `src/api/Models.hpp`, `src/api/ApiClient.hpp`, `src/api/ApiClient.cpp`. Changed: `vcpkg.json`, `CMakeLists.txt`, `src/main.cpp`, `src/app/App.hpp`, `src/app/App.cpp`.
 
 ## Steps
 ### Step 1. Replace `vcpkg.json`
@@ -1019,7 +1031,7 @@ int main() {
 `spdlog::cfg::load_env_levels()` reads the `SPDLOG_LEVEL` environment variable, so `SPDLOG_LEVEL=debug` shows the request lines from `CprTransport`.
 
 ## Run it
-**For a later session only; this snapshot has not been run.** From the `code` folder, with the platform and a backend running.
+Not yet run against a live backend (see the front matter). Folder: the `code` folder. The platform and a backend must be running (Before you start).
 
 **Command (Windows, PowerShell):**
 ```powershell
@@ -1028,7 +1040,21 @@ cmake --build --preset windows-debug
 $env:SPDLOG_LEVEL = "debug"
 .\build\windows\out\tasks_desktop.exe
 ```
-**Command (Linux and macOS):** the same with the `linux` or `macos` presets, `export SPDLOG_LEVEL=debug` and `./build/<preset>/out/tasks_desktop`.
+**Command (Linux):**
+```bash
+cmake --preset linux
+cmake --build --preset linux-debug
+export SPDLOG_LEVEL=debug
+./build/linux/out/tasks_desktop
+```
+**Command (macOS):**
+```bash
+cmake --preset macos
+cmake --build --preset macos-debug
+export SPDLOG_LEVEL=debug
+./build/macos/out/tasks_desktop
+```
+In the window, under "Probe the API", click **GET /health** and read the text that appears below the buttons; then click **GET /v1/me without a token** and read that text. Close the window with **Quit**. When you finish, remove the variable: `Remove-Item Env:SPDLOG_LEVEL` (PowerShell) or `unset SPDLOG_LEVEL`.
 
 **Checked on 2026-12-01 (Windows 11), backend stopped:** the snapshot builds without warnings at `/W4 /permissive-` (13 seconds after the packages were restored), the window opens and closes with exit code 0, and the transport returned `kind: network`, title `Cannot reach the server`, detail `Failed to connect to localhost:8099 after 0 ms: Could not connect to server` (port 8099 was closed; yours is 8000). A refused connection answers at once, so the window freezes only when the host does not answer at all (a firewall that drops packets): then for the 3 second connect timeout, or 10 seconds in total (`Operation timed out after 10003 milliseconds with 0 bytes received`, seen against a server that never replied). A wrong address policy, a body over 4 MiB (`The answer is too large`) and a redirect (`HTTP 302`, not followed) were checked against small local test servers. **Not run:** the two buttons against a running backend; the paragraph below about `status: ok` and the `401` problem is still derived from the contract.
 
@@ -1045,7 +1071,7 @@ Expected, typical, backend running: after "GET /health" the text area shows `sta
 ## Try it
 Extend `QueryBuilder` (one file, `src/core/Util.hpp`).
 
-Where: the `code` folder.
+Where: the `code` folder. As in chapter 01, if you typed the project in your own folder, replace `..\exercise` (macOS and Linux `../exercise`) with the full path of the pack's `exercise` folder, for example `C:\code101\desktop-cpp\phase-2-http\02-http-and-json-client\exercise`.
 
 **Command (Windows, PowerShell):**
 ```powershell
@@ -1164,7 +1190,8 @@ Each new method returns `*this`, like `add`, so calls can be chained. `addAll` r
 |---|---|---|
 | `Could not find a package configuration file provided by "tl-expected"` | wrong package name in `find_package` | it is `tl-expected` with a hyphen; the target is `tl::expected` |
 | Compile error about `from_json` ambiguity | a `from_json` declared in the wrong namespace | keep it in `namespace tt`, next to the type |
-| `kind: network`, "Could not connect to server" | backend not started, wrong port or `API_BASE_URL` | start the backend; check `curl http://localhost:8000/health` |
+| `kind: network`, "Could not connect to server" | backend not started, wrong port or `API_BASE_URL` | start the backend; check `curl.exe http://localhost:8000/health` (macOS and Linux: `curl`) |
+| In Windows PowerShell 5.1, `curl http://localhost:8000/health` prints a "Security Warning: Script Execution Risk" prompt or a table instead of JSON | plain `curl` is an alias of `Invoke-WebRequest` | type `curl.exe`, with the extension |
 | Window frozen for a few seconds on a click | expected in this chapter (blocking call on the UI thread) | chapter 04 |
 | Link error about `cpr::` symbols | `cpr::cpr` missing from `tasks_core` | restore Step 2 |
 | `kind: parse` after a successful reply | the server sent a field of another type | read the `detail` text; it names the JSON member |

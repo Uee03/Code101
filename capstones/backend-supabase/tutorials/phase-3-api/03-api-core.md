@@ -41,14 +41,15 @@ Imagine a hotel. The rooms (the database) have strict locks, but guests do not w
 Expected end state (expected output, not yet run): `curl http://127.0.0.1:8000/health` answers `{"status":"ok","version":"1.0.0","database":"up"}`, and `curl -i http://127.0.0.1:8000/v1/me` answers 401 with `application/problem+json`.
 
 ## Before you start
-- Chapter 02 done (stack configured, migrations 0100 to 0400 applied, fixture users created), or unzip `backend-supabase-phase-3-api.zip` and open `03-api-core/code`.
-- Docker running. **Deno** is only needed for the exercise (`deno --version`; install from https://docs.deno.com/runtime/getting_started/installation/). The function itself runs inside the Supabase Edge Runtime, so you do not install Deno for it.
+- Chapter 02 done (stack configured, migrations 0100 to 0400 applied, fixture users created, folder `tasksteams-supabase`), or unzip `packs/backend-supabase.zip` and open `backend-supabase/phase-3-api/03-api-core/code` (README, "Get the code").
+- Tools, checked in a terminal: Docker Desktop running (`docker compose version` prints `Docker Compose version v2...`); `supabase --version` prints `3.5.0`; `python --version` prints `Python 3.10` or newer (Windows: `py --version`); `curl.exe --version` (macOS and Linux: `curl --version`) prints `curl 8...`. **Deno** is only needed for the exercise (`deno --version` prints `deno 2...`; install: README, "What to install"). The function itself runs inside the Supabase Edge Runtime, so you do not install Deno for it.
+- Ports 8000 (proxy) and 54321 to 54323 free (README, "Ports").
 - Time: 120 minutes. Two sittings: stop after Step 7 (all TypeScript written), continue with the proxy and the runs.
-- Source pack (optional): every new file is shown in full. The finished code, the exercise starter and the solution are in the course repository https://github.com/Uee03/Code101 under `capstones/backend-supabase/source/phase-3-api/03-api-core/` (on that page choose **Code, Download ZIP**, or run `git clone https://github.com/Uee03/Code101.git`). Files unchanged from chapter 02 are not repeated.
+- Source pack (optional): every new file is shown in full. The finished code, the exercise starter and the solution are in your clone under `capstones/backend-supabase/source/phase-3-api/03-api-core/`. Files unchanged from chapter 02 are not repeated.
 
 ## Steps
 ### Step 1. Register the function in `config.toml`
-In `supabase/config.toml` replace the last block (`[auth.hook.custom_access_token]`) by these blocks; everything above it stays as in chapter 02.
+Open `supabase/config.toml`. Select the last block, `[auth.hook.custom_access_token]` (the last block of chapter 02, three lines with `enabled` and `uri`), and replace it with the text below. The text repeats that block unchanged and adds the two new blocks after it; everything above it stays as in chapter 02.
 
 **File: `supabase/config.toml` (end of the file)**
 ```toml
@@ -66,8 +67,10 @@ deno_version = 2
 [functions.api]
 verify_jwt = false
 ```
-- `[edge_runtime]` is the container that runs functions. `policy = "per_worker"` keeps a worker alive between requests and reloads it when you save a file (hot reload); `"oneshot"` starts a worker per request. `deno_version = 2` selects Deno 2.
+- `[edge_runtime]` is the container that runs functions. `policy = "per_worker"` is the value the CLI's own `config.toml` template writes: a worker stays alive between requests. The CLI reference recommends `"oneshot"` (a worker per request) for development with hot reload and `per_worker` for load tests, so **after you save a change to a function file, restart with `supabase stop` and `supabase start`** instead of relying on a reload. `deno_version = 2` selects Deno 2.
 - `[functions.api] verify_jwt = false`: by default the platform rejects a request without a valid user JWT **before** your code runs, with its own error format. Our contract needs problem details, a public `/health`, and tokens that may come from Keycloak. So the check is off and `auth.ts` does it (never turn it off without such a check).
+
+Check the file: run `supabase config validate` in the folder `tasksteams-supabase`. Expected: no problem reported, exit code `0` (typical). The function folder does not exist yet; the next step creates it.
 
 ### Step 2. The function's folder and `deno.json`
 **PowerShell**
@@ -118,6 +121,8 @@ function databaseUrl(): string {
   if (explicit) return explicit
   // Local stack: reuse the host and database of SUPABASE_DB_URL, but connect as the limited role tasks_app.
   const url = new URL(required('SUPABASE_DB_URL'))
+  // Under `supabase start` the host is supabase_db_<project>, which postgres.js cannot resolve; the container's network alias is `db`.
+  if (url.hostname.startsWith('supabase_db_')) url.hostname = 'db'
   url.username = 'tasks_app'
   url.password = required('TASKS_APP_PASSWORD')
   return url.toString()
@@ -147,7 +152,7 @@ export const config = {
 ```
 - `Deno.env.get(name)` reads an environment variable. Supabase injects some (`SUPABASE_URL`, `SUPABASE_DB_URL`, `SUPABASE_JWKS`); the rest come from `supabase/functions/.env` (Step 8).
 - **Two token modes.** `AUTH_MODE=supabase`: tokens from Supabase Auth, algorithms `ES256` or `RS256`. `AUTH_MODE=oidc`: tokens from Keycloak or Authentik, `RS256` only, and the key address `JWKS_URL` is required. The mode decides where roles come from (`auth.ts`).
-- **`databaseUrl()`.** The function must **not** use `SUPABASE_DB_URL` as it is: that URL logs in as `postgres`, the all-powerful owner. The code keeps its host and database and swaps the user for `tasks_app`. `url.password = ...` percent-encodes special characters for you. Hosted setups set `TASKS_APP_DATABASE_URL` instead (chapter 06).
+- **`databaseUrl()`.** The function must **not** use `SUPABASE_DB_URL` as it is: that URL logs in as `postgres`, the all-powerful owner. The code keeps its host and database and swaps the user for `tasks_app`. Under `supabase start` the host is a container name that starts with `supabase_db_`, which postgres.js cannot resolve (Supabase's [development environment guide](https://supabase.com/docs/guides/functions/development-environment#reach-the-local-supabase-services) says to use `db` instead), so the `if` line replaces it. `url.password = ...` percent-encodes special characters for you. Hosted setups set `TASKS_APP_DATABASE_URL` instead (chapter 06).
 - `localJwks`: in Supabase mode Supabase injects the public key set as `SUPABASE_JWKS`, so no network call is needed. Setting `JWKS_URL` forces the remote fetch (better in production: a key rotation needs no redeploy).
 - `publicBaseUrl` is the address clients use. It goes into `Location` headers: inside the function, the request URL is an internal address, which clients must never see.
 
@@ -1062,7 +1067,7 @@ export default { fetch: app.fetch }
 `new Hono().basePath('/api')` is required because the Edge Runtime keeps the function name in the path (the gateway strips only `/functions/v1/`). `app.use('*', ...)` registers the four middleware for every path; `app.route('/', platform)` mounts a group of routes; `onError` and `notFound` route every failure through `errorResponse`. `export default { fetch: app.fetch }` is the Edge Function entry point (the form shown in Supabase's routing guide).
 
 ### Step 8. The environment for the function
-Two templates, one per token mode. You copy one to `supabase/functions/.env` (git-ignored), which the local stack reads on `supabase start`.
+Two templates, one per token mode. You copy one to `supabase/functions/.env` (git-ignored), which the local stack reads on `supabase start`. Create both template files in the folder `supabase/functions/` (next to the folder `api`), each with exactly the text shown. **You change no value in them for the lessons**; the variables are explained in the [README, "Configure"](../../README.md#configure).
 
 **File: `supabase/functions/.env.supabase.example`**
 ```text
@@ -1089,7 +1094,7 @@ TOKEN_ISSUER=http://localhost:8180/realms/tasksteams
 TOKEN_AUDIENCE=tasks-api
 # The function runs in a container: it reaches Keycloak on the host through host.docker.internal.
 JWKS_URL=http://host.docker.internal:8180/realms/tasksteams/protocol/openid-connect/certs
-# Authentik instead (platform-authentik capstone):
+# Authentik instead (see tutorials/authentik/GUIDE.md):
 #   TOKEN_ISSUER=http://localhost:9000/application/o/tasks-teams/
 #   JWKS_URL=http://host.docker.internal:9000/application/o/tasks-teams/jwks/
 TASKS_APP_PASSWORD=tasks_app_local_only
@@ -1098,7 +1103,7 @@ CORS_ORIGINS=http://localhost:4200,http://localhost:5173
 RATE_LIMIT_PER_MINUTE=100
 RATE_LIMIT_ANONYMOUS_PER_MINUTE=30
 ```
-Why the issuer is `localhost:8180` but the keys come from `host.docker.internal:8180`: the **issuer** is just a name compared as text (it is what Keycloak writes into tokens, the address your browser uses); the **key address** is where the function actually connects, and from inside a container `localhost` means the container itself. A secret name may not start with `SUPABASE_` (reserved), which is why none of ours do.
+Why the issuer is `localhost:8180` but the keys come from `host.docker.internal:8180`: the **issuer** is a name compared as text (it is what Keycloak writes into tokens, the address your browser uses); the **key address** is where the function actually connects, and from inside a container `localhost` means the container itself. A secret name may not start with `SUPABASE_` (reserved), which is why none of ours do.
 
 **File: `scripts/use_mode.py`**
 ```python
@@ -1131,9 +1136,10 @@ def main(argv):
 if __name__ == "__main__":
     sys.exit(main(sys.argv))
 ```
+The script only copies one file over another. By hand that is PowerShell `Copy-Item supabase\functions\.env.supabase.example supabase\functions\.env` and bash `cp supabase/functions/.env.supabase.example supabase/functions/.env` (use `.env.oidc.example` for mode `oidc`).
 
 ### Step 9. The proxy for the contract's base URL
-Supabase serves the function at `http://127.0.0.1:54321/functions/v1/api/...`. The contract, the clients and the conformance script use `http://localhost:8000/health` and `http://localhost:8000/v1/...`. One small container bridges the two.
+Supabase serves the function at `http://127.0.0.1:54321/functions/v1/api/...`. The contract, the clients and the conformance script use `http://localhost:8000/health` and `http://localhost:8000/v1/...`. One small container bridges the two. Create the folder `proxy` in the project root (PowerShell `New-Item -ItemType Directory -Force -Path proxy | Out-Null`, bash `mkdir -p proxy`), then these two files: `docker-compose.yml` in the project root, `Caddyfile` inside `proxy`.
 
 **File: `docker-compose.yml`**
 ```yaml
@@ -1166,7 +1172,7 @@ services:
       retries: 10
 ```
 - `name:` is the Compose project name (containers are called `tasksteams-supabase-proxy-1`).
-- `image: caddy:2.11.9-alpine` is the pinned version of the small web server **Caddy** (check that the tag exists on Docker Hub if the pull fails).
+- `image: caddy:2.11.9-alpine` is the pinned version of the small web server **Caddy** (the tag exists on Docker Hub).
 - `user: "65532:65532"` runs it as a non-root user; `read_only: true` makes its file system read-only except the two `tmpfs` (memory) folders Caddy needs; `cap_drop: [ALL]` and `no-new-privileges` remove Linux capabilities and the ability to gain more.
 - `ports: "127.0.0.1:8000:8000"` publishes the port to your machine **only** (not to the network).
 - `extra_hosts: host.docker.internal:host-gateway` makes the name `host.docker.internal` point at your machine from inside the container (Docker Desktop does it already; Linux needs this line). The Supabase gateway runs on your machine at port 54321, so the proxy goes through that name.
@@ -1218,7 +1224,7 @@ services:
 	}
 }
 ```
-(The Caddyfile uses tab indentation.) Line by line:
+(The Caddyfile uses tab indentation: keep the tabs; if your editor turned them into spaces Caddy still reads the file, only `caddy fmt` would complain.) Line by line:
 - The first block (global options): `admin off` closes Caddy's admin API, `auto_https off` stops it from trying to get certificates (it serves plain HTTP on a local port).
 - `:8000 { ... }` serves everything on port 8000. `respond /_proxy/health "ok" 200` is the proxy's own health answer.
 - `@allowed_origin` and `@preflight` are **matchers**: the first matches a request whose `Origin` header is exactly `http://localhost:4200` or `:5173`; the second adds `method OPTIONS`.
@@ -1229,13 +1235,14 @@ services:
 ### Step 10. Start everything and predict
 **Terminal (folder `tasksteams-supabase`)**
 ```bash
+python scripts/make_signing_key.py
 python scripts/use_mode.py supabase
 supabase stop
 supabase start
 python scripts/create_fixture_users.py
 docker compose -p tasksteams-supabase up -d --wait
 ```
-(`supabase start` reads `supabase/functions/.env` and serves the function.) Expected: the last command ends with the proxy `Healthy`. The two scripts print (typical; the key line appears only the first time, later it says `kept supabase/signing_keys.json (it already exists)`; on Windows the path has a backslash):
+(Windows: `py` instead of `python` if needed.) The first command only matters on a clean folder (the pack): the config points at `signing_keys.json`, and the script keeps an existing key. `supabase start` reads `supabase/functions/.env` and serves the function. Expected: `supabase start` ends with `Started supabase local development setup.`; the last command pulls `caddy:2.11.9-alpine` the first time and ends with the proxy container `Healthy` (typical wording: `Container tasksteams-supabase-proxy-1  Healthy`). The three scripts print (typical; on Windows the path has a backslash; when you continue from chapter 02 the key line says `kept supabase/signing_keys.json (it already exists)` and the user lines say `exists  alice (...)`):
 ```text
 wrote supabase/signing_keys.json with 1 ES256 key (git-ignored, never commit it)
 mode supabase: copied .env.supabase.example to .env; restart the stack (supabase stop, supabase start)
@@ -1244,11 +1251,18 @@ created bob (b0b00000-0000-4000-8000-000000000002)
 created carol (ca401000-0000-4000-8000-000000000003)
 fixture users ready: 3
 ```
-(`make_signing_key.py` is the first line, `use_mode.py` the second, `create_fixture_users.py` the rest. If you start from the pack in a clean folder, run `python scripts/make_signing_key.py` first.)
+(In the order of the commands: `make_signing_key.py`, `use_mode.py`, then `create_fixture_users.py`.)
 
 **Predict before you run.** Without any token: what does `GET /health` return? What does `GET /v1/me` return? And `PUT /v1/me`? Write down status codes and (for the last two) the `type` of the problem.
 
 ## Run it
+**PowerShell** (folder `tasksteams-supabase`)
+```powershell
+curl.exe -s http://127.0.0.1:8000/health
+curl.exe -s -i http://127.0.0.1:8000/v1/me
+curl.exe -s -i -X PUT http://127.0.0.1:8000/v1/me
+```
+**bash**
 ```bash
 curl -s http://127.0.0.1:8000/health
 curl -s -i http://127.0.0.1:8000/v1/me
@@ -1275,9 +1289,17 @@ Content-Type: application/problem+json
 ```
 **Answers:** `/health` is public (200); `/v1/me` without a token is a 401 problem; `PUT /v1/me` is a 405 with `Allow: GET` (the path exists, the method does not). The anonymous rate-limit numbers start at 30 because no token means the per-address budget.
 
-Now with a token (bash; in PowerShell use `Invoke-RestMethod` for the sign-in; `<PUBLISHABLE_KEY>` from `supabase status -o env`):
+Now with a token. Run the token block of the [README, "Get a token and call the API by hand"](../../README.md#get-a-token-and-call-the-api-by-hand) (it sets `$KEY` and bob's `$TOKEN`), then:
+
+**PowerShell**
+```powershell
+curl.exe -s http://127.0.0.1:8000/v1/me -H "Authorization: Bearer $TOKEN"
+curl.exe -s "http://127.0.0.1:8000/v1/teams?limit=1" -H "Authorization: Bearer $TOKEN"
+'{"name":"Not allowed"}' | curl.exe -s -i -X POST http://127.0.0.1:8000/v1/teams -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" --data-binary "@-"
+curl.exe -s -i http://127.0.0.1:8000/v1/me -H "Authorization: Bearer not.a.token"
+```
+**bash**
 ```bash
-TOKEN=$(curl -s "http://127.0.0.1:54321/auth/v1/token?grant_type=password" -H "apikey: <PUBLISHABLE_KEY>" -H "Content-Type: application/json" -d '{"email":"bob@tasksteams.test","password":"bob-local-fake"}' | python -c "import sys,json;print(json.load(sys.stdin)['access_token'])")
 curl -s http://127.0.0.1:8000/v1/me -H "Authorization: Bearer $TOKEN"
 curl -s "http://127.0.0.1:8000/v1/teams?limit=1" -H "Authorization: Bearer $TOKEN"
 curl -s -i -X POST http://127.0.0.1:8000/v1/teams -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" -d '{"name":"Not allowed"}'
@@ -1296,7 +1318,7 @@ HTTP/1.1 401 Unauthorized
 ```
 The two teams have the same `created_at` (one `INSERT`), so the tie-break `id DESC` puts the Mobile Team first. Bob (a plain member) cannot create a team: the scope `tasks:write` is fine, the **role** is not.
 
-If the function does not start, read its log: `docker logs` of the container whose name contains `edge_runtime` (typical name `supabase_edge_runtime_tasksteams-supabase`). A message `missing environment variable ...` names the setting.
+If the function does not start, read its log: `docker logs supabase_edge_runtime_tasksteams-supabase` (typical container name; list the names with `docker ps --format "{{.Names}}"` and pick the one that contains `edge_runtime`). A message `missing environment variable ...` names the setting.
 
 ## How it works
 1. A request to `http://localhost:8000/v1/me` reaches Caddy, which adds `/functions/v1/api` and forwards to the Supabase gateway on 54321. The gateway sends `/api/v1/me` to the Edge Runtime, which runs `index.ts` in a worker.
@@ -1306,7 +1328,7 @@ If the function does not start, read its log: `docker logs` of the container who
 5. **Misconception:** "turning off `verify_jwt` makes the function public". It only turns off the platform's check; `authenticate` and `need()` still protect every route except `/health`.
 
 ## Try it
-**Rung 1, guided.** The ETag rules as two small functions, run with Deno. Copy the `starter` folder, rename the copy `try03` and fill the four TODOs.
+**Rung 1, guided.** The ETag rules as two small functions, run with Deno. Create a folder `try03` next to `tasksteams-supabase`, save the file below in it as `etag.ts` (or copy `exercise/starter/etag.ts` from your clone), and fill the four TODOs. Run it inside `try03` with `deno run etag.ts`.
 
 **File: `exercise/starter/etag.ts`**
 ```ts
@@ -1394,7 +1416,7 @@ Expected output:
 Verify every token yourself against the issuer's public keys, check issuer, audience, expiry and the algorithm list, and keep the database role of an API as small as the API's job. Source: RFC 8725, "JSON Web Token Best Current Practices" https://www.rfc-editor.org/info/rfc8725 and Supabase, "JSON Web Token (JWT)" https://supabase.com/docs/guides/auth/jwts
 
 ## Going further
-- Supabase 201 lesson [07 Edge Functions](../../../../tutorials/supabase/201-hero-to-super-hero/phase-3-functions-realtime-and-ship/07-edge-functions.md) covers the runtime, secrets and limits.
+- Supabase docs: [Edge Functions](https://supabase.com/docs/guides/functions) cover the runtime, secrets and limits.
 - The platform [chapter 01](../../../platform/tutorials/phase-1-contract/01-openapi-contract.md) is the contract these routes implement.
 - Chapter 04 adds projects, tasks, comments and the audit log.
 

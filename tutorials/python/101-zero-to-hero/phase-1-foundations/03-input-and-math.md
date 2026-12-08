@@ -25,14 +25,10 @@ A **tip calculator**. You type a bill and a tip percentage; it prints the tip an
 
 ## Before you start
 - Time: 35 minutes, including typing and the exercise.
-- Lessons 01 and 02 done.
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
-  course repository https://github.com/Uee03/Code101 under `source/python/101-zero-to-hero/phase-1-foundations/03-input-and-math/` (on that page choose **Code, Download ZIP**, or run
-  `git clone https://github.com/Uee03/Code101.git`).
-
-If using a ZIP, extract it first: Windows, right-click the ZIP, **Extract All**, then **Extract**; macOS, double-click it;
-Linux, open it in your archive manager and choose **Extract**. In the repository ZIP, open `Code101-main`, then the
-`source` path listed above. You can also type every file below without downloading anything.
+- Prerequisites: lessons 01 and 02 done.
+- Tools (installed in [lesson 01](01-hello-python.md#what-to-install)): Python 3.12 or newer and VS Code. Check: `python --version` (macOS and Linux: `python3 --version`) prints `Python 3.12.0` or higher.
+- Work in: `~/code101/lesson03` (Step 1 creates it).
+- Source pack (optional): finished code, exercise starter and solution are in https://github.com/Uee03/Code101 under `source/python/101-zero-to-hero/phase-1-foundations/03-input-and-math/`; download and unzip steps are in [lesson 01](01-hello-python.md#before-you-start). You can also type every file below without downloading anything.
 
 ## Steps
 
@@ -44,6 +40,7 @@ cd lesson03
 code .
 ```
 Expected result: VS Code opens an empty folder named `lesson03`. In that window choose **Terminal > New Terminal**.
+If `code` is not recognised, open VS Code yourself, choose **File > Open Folder** and pick `lesson03` inside `code101` in your user folder.
 The terminal folder must end in `lesson03`; recover with `cd ~/code101/lesson03`. Save each file before running it.
 If asked about folder trust, choose **Yes, I trust the authors** for your own folder.
 
@@ -91,7 +88,7 @@ Expected output:
 Python does multiplication before addition. More fully, the order is: `**` first, then `*` `/` `//` `%`, then `+` `-`. Use brackets to be clear: `(2 + 3) * 4` is `20`.
 
 ### Step 3. Ask the user for input
-Create a new file `tip_calculator.py`. First type just the two questions:
+Create a new file `tip_calculator.py`. First type only the two questions:
 
 **File: `tip_calculator.py`**
 ```python
@@ -164,7 +161,7 @@ Total: 92.00
 3. `bill * tip_percent / 100` is `80 * 15 / 100`, which is `12.0`.
 4. The f-string inserts the numbers into the sentences, rounded to two decimal places.
 
-New terms (also in the [course glossary](https://github.com/Uee03/Code101/blob/main/tutorials/python/GLOSSARY.md)): **operator**, **input**, **type conversion**.
+New terms (also in the [course glossary](../../GLOSSARY.md)): **operator**, **input**, **type conversion**.
 
 ## Try it
 **Split the bill.** Ask for the bill and the number of people, then print what each person pays.
@@ -228,10 +225,7 @@ Start with the last error line, then find your file and line number above it.
 |---|---|---|
 | `can't open file '<project>\\tip_calculator.py': [Errno 2] No such file or directory` | The terminal is not in the folder holding this file | Run `cd ~/code101/lesson03` (PowerShell accepts this too), then rerun the command. |
 | Old output, such as `Total: 92.00` | The editor change has not been saved; Python ran the old file | Save with Ctrl+S (macOS: Cmd+S), check that the tab's dot disappears, then rerun. |
-| `ValueError: could not convert string to float: 'abc'` | Typed letters for the bill | Type numbers such as `80`, `15` or `12.5`, with no `$` or `%`. Lesson 09 (Phase 3) teaches recovery from bad input. |
-| `ValueError: could not convert string to float: '$80'` | Included a currency sign | Type numbers such as `80`, `15` or `12.5`, with no `$` or `%`. Lesson 09 (Phase 3) teaches recovery from bad input. |
-| `ValueError: could not convert string to float: '15%'` | Included a percent sign | Type numbers such as `80`, `15` or `12.5`, with no `$` or `%`. Lesson 09 (Phase 3) teaches recovery from bad input. |
-| `ValueError: could not convert string to float: '12,5'` | Used a decimal comma | Type numbers such as `80`, `15` or `12.5`, with no `$` or `%`. Lesson 09 (Phase 3) teaches recovery from bad input. |
+| `ValueError: could not convert string to float: 'abc'`<br>`ValueError: could not convert string to float: '$80'`<br>`ValueError: could not convert string to float: '15%'`<br>`ValueError: could not convert string to float: '12,5'` | Typed letters, a currency sign, a percent sign or a decimal comma instead of a plain number (the text after `float:` is what you typed) | Type numbers such as `80`, `15` or `12.5`, with no `$` or `%`. Lesson 09 (Phase 3) teaches recovery from bad input. |
 | `TypeError: can't multiply sequence by non-int of type 'float'` | Calculated with the unconverted text `bill_text` | Use the number `bill` after `float(bill_text)`. |
 | `ZeroDivisionError: division by zero` | Entered zero people in the bill-splitting exercise | Use at least one person; lesson 09 adds a check before division. |
 

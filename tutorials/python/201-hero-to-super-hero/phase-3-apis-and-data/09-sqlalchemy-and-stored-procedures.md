@@ -8,14 +8,12 @@ title: "Data with SQLAlchemy 2 and a stored procedure"
 time: "105 min"
 prerequisites: [201.3.08]
 versions: { python: "3.12", dependencies: "exact direct pins in source manifests" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Python 3.15.2
 source: source/python/201-hero-to-super-hero/phase-3-apis-and-data/09-sqlalchemy-and-stored-procedures/
 assets: []
 ---
 
 # 09. Data with SQLAlchemy 2 and a stored procedure
-
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 - Map a table with SQLAlchemy 2 typed ORM models and a short-lived session.
@@ -37,18 +35,26 @@ A local PostgreSQL database, an actual procedure invoked by `CALL`, and a SQLAlc
 ## Before you start
 - **Prerequisites:** [Python 201 lesson 08, your first FastAPI service](08-your-first-fastapi-service.md).
 - Time: 105 min, including typing, reasoning and the exercise.
-- Python **3.12** installed using the setup from Python 101 lesson 01; a code editor and terminal from that track. Windows commands select it with `py -3.12`; macOS/Linux commands use `python3.12`. If necessary, Windows install-manager users can run `py install 3.12` from any folder, then reopen the terminal. Other platforms: [official Python setup](https://docs.python.org/3.12/using/index.html). Do not point the dependency snapshots at an arbitrary newer interpreter and assume compatibility.
-- Source pack (optional): every new file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the course repository https://github.com/Uee03/Code101 under `source/python/201-hero-to-super-hero/phase-3-apis-and-data/09-sqlalchemy-and-stored-procedures/` (on that page choose **Code, Download ZIP**, or run `git clone https://github.com/Uee03/Code101.git`).
-- Extract ZIPs before using them: Windows **Extract All > Extract**; macOS double-click; Linux use your archive manager's **Extract**. A repository ZIP contains `Code101-main` followed by the source path above. Phase ZIPs contain this lesson's `code` and `exercise` folders. Work in a copy, not inside the ZIP.
-- Third-party versions below are teaching snapshots, **not a claim of current security support**. Direct requirements are pinned, transitive dependencies are not locked; review supported releases and resolve a lock before deployment. All output below is unrun.
+- Tools: Python 3.12, VS Code and a terminal, installed in [Python 201 lesson 01, What to install](../phase-1-core-skills/01-classes-in-depth.md#what-to-install), and Docker (below). A web browser is not needed. You do not need uv or a PostgreSQL client on your computer; `psql` runs inside the container.
+- Source pack (optional): every new file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the course repository https://github.com/Uee03/Code101 under `source/python/201-hero-to-super-hero/phase-3-apis-and-data/09-sqlalchemy-and-stored-procedures/` (on that page choose **Code, Download ZIP**, or run `git clone https://github.com/Uee03/Code101.git`). Extract a ZIP first and work in a copy; the extraction steps are in lesson 01.
+- Ports: the database is published on `127.0.0.1:5542` (not the usual 5432, so it does not clash with a PostgreSQL you may already run). If 5542 is busy, stop and see "Common mistakes"; do not stop another project's container.
 
-Finish lesson 08. Also complete the PostgreSQL-in-Docker setup in [Databases 101](https://github.com/Uee03/Code101/tree/main/tutorials/databases/101-zero-to-hero) and the [Docker 101](https://github.com/Uee03/Code101/tree/main/tutorials/docker/101-zero-to-hero) setup; Docker Desktop with Linux containers (Windows/macOS) or Docker Engine with Compose v2 (Linux) must be installed. Start the engine using that setup before the learner commands below. We use host port **5542**, not the earlier course's 5432, and a distinct Compose project. Stop if that port is in use rather than stopping another project. Two sittings: pause before Step 6.
+### New in this lesson
+| Tool or package | Version | Why you need it | Install command | Check command | Expected output |
+|---|---|---|---|---|---|
+| Docker (Docker Desktop on Windows and macOS, Docker Engine on Linux) | Engine 29.x, Compose v5.x (Desktop 4.x). Any newer release works if `docker compose` works | Runs the PostgreSQL server in a throw-away container | Windows (PowerShell): `winget install -e --id Docker.DockerDesktop`<br>macOS (Terminal): `brew install --cask docker-desktop`<br>Linux: follow https://docs.docker.com/engine/install/ | `docker --version`, then `docker compose version`, then `docker info` | `Docker version 29.` and a number; `Docker Compose version v5.` and a number; `docker info` prints a `Server:` section without an error |
+| PostgreSQL image `postgres:17-alpine` | PostgreSQL 17 | The database server | Downloaded automatically by `docker compose up` in "Run it" (first run needs internet and may take a minute) | `docker compose -p python201-data exec -T db psql -U notes -d notes -Atc "SHOW server_version"` after Step 8 | a line starting `17.` |
+| SQLAlchemy | 2.0.40 | ORM and SQL toolkit | Step 2 installs it into this lesson's `.venv` | Windows: `& ./.venv/Scripts/python.exe -m pip show sqlalchemy`<br>macOS, Linux: `.venv/bin/python -m pip show sqlalchemy` | `Version: 2.0.40` |
+| psycopg[binary] | 3.2.6 | PostgreSQL driver | same `requirements.txt` | same command with `psycopg` | `Version: 3.2.6` |
+| pydantic, pydantic-settings | 2.11.3, 2.8.1 | Settings loading (as in lesson 07) | same `requirements.txt` | same command with the package name | `Version: 2.11.3`, `Version: 2.8.1` |
+
+Docker install in full (Docker Desktop on Windows needs WSL 2 and a restart; Docker Desktop must be **running**, whale icon steady, before any `docker` command works): [Docker 101 lesson 01, What to install](../../../docker/101-zero-to-hero/phase-1-containers/01-what-is-a-container.md). Two sittings: pause before Step 6.
 
 An **ORM** maps objects to relational tables. An **engine** manages database connectivity/pooling; a **session** tracks one unit of ORM/database work. A **transaction** groups changes for commit or rollback. A **stored procedure** is a named database operation invoked with `CALL`, unlike a function used in a `SELECT` expression.
 
 ## Steps
 ### Step 1. Create the workspace
-Open **Terminal > New Terminal** in VS Code. The path before `>` or `$` is the current folder. From anywhere:
+Open a terminal (VS Code **Terminal > New Terminal**, or any terminal). From anywhere:
 
 **PowerShell - folder: anywhere**
 ```powershell
@@ -63,9 +69,9 @@ mkdir -p ~/code101/python201/lesson09
 cd ~/code101/python201/lesson09
 code .
 ```
-Expected result, not yet run: the folder exists and the editor opens it. If `code` is unavailable, choose **File > Open Folder** instead. In that window open a new terminal; it must show this lesson folder. If asked, trust your own folder.
+Expected result: no output; VS Code opens the new folder. If `code` is not recognised, use **File > Open Folder** in VS Code. Open **Terminal > New Terminal** there; the prompt must end with `lesson09`.
 
-For every file below use **Explorer > New File** (create named subfolders first), enter the exact filename, paste/type its complete content and save. **Ctrl+S**, or **Cmd+S** on macOS, removes the unsaved dot on the tab. Enable filename extensions in your file manager so `.py` does not become `.py.txt`. Paths below are relative to this lesson folder. If lost, `cd ~/code101/python201/lesson09` returns here on all three platforms.
+Create every file below with **Explorer > New File** (create subfolders first), enter the exact filename, paste or type the content and save with **Ctrl+S** (**Cmd+S** on macOS). Paths are relative to this lesson folder; `cd ~/code101/python201/lesson09` returns you here on all three platforms.
 
 ### Step 2. Install the ORM, driver and configuration libraries
 **File: `~/code101/python201/lesson09/requirements.txt`**
@@ -75,7 +81,7 @@ psycopg[binary]==3.2.6
 pydantic==2.11.3
 pydantic-settings==2.8.1
 ```
-Use the requirements file above in an isolated environment. No activation is needed, so PowerShell's Restricted script policy cannot block these commands.
+The commands below create an isolated environment in the `.venv` folder and install into it. Calling the environment's own `python` means nothing has to be activated, so PowerShell's Restricted script policy cannot block them.
 
 **PowerShell - folder: `~/code101/python201/lesson09`**
 ```powershell
@@ -88,7 +94,8 @@ py -3.12 -m venv .venv
 python3.12 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
 ```
-Expected result, not yet run: `.venv` is created and the requirements install successfully. Package download lines and resolved transitive versions vary; no installer transcript is claimed. If installation fails, stop and read the first error rather than proceeding with a partially prepared environment. The Python 101 virtual-environment lesson covers a missing `venv` component. Always use this lesson's interpreter, not a global `pip`.
+Expected result: the first command prints nothing and creates `.venv`; the second ends with a line starting `Successfully installed` that lists `sqlalchemy-2.0.40`, `psycopg-3.2.6` and `pydantic-settings-2.8.1` (other packages vary). If installation fails, read the first error: a network error means retry when online; on Debian/Ubuntu `ensurepip is not available` means `sudo apt install python3.12-venv`. Always use this lesson's `.venv` interpreter, not a global `pip`.
+
 The `psycopg` driver carries PostgreSQL communication. Its `binary` extra is convenient for this local lab; review driver deployment choices before shipping. `postgresql+psycopg` explicitly selects the SQLAlchemy dialect and driver.
 
 ### Step 3. Create all local configuration files
@@ -107,6 +114,8 @@ DB_PORT=5542
 | 3 | Database name. Change client and initialization settings together. |
 | 4 | Host-side address: loopback for a Python program outside Docker. |
 | 5 | Host-side port; changing it also requires changing the Compose port mapping. |
+
+Nothing in this file needs editing by hand: `configure.py` (below) creates `.env` and fills line 1 with a random password. Keep lines 2 to 5 as shown; the later steps and commands assume `notes`, `notes`, `127.0.0.1` and `5542`.
 
 **File: `~/code101/python201/lesson09/.gitignore`**
 ```text
@@ -138,11 +147,11 @@ This is the same exclusive-creation workflow as lesson 07, with a different temp
 ```bash
 .venv/bin/python configure.py
 ```
-Expected output, not yet run:
+Expected output:
 ```text
 Created .env; keep it private.
 ```
-The generated `.env` contains the complete five-line template with only the password placeholder replaced by a private random value. Do not share it. The two clients (Compose and Pydantic) read the same file for different purposes; Compose does not magically export every value to your host Python process.
+The generated `.env` contains the complete five-line template with only the password placeholder replaced by a private random value. Do not share it. If the script prints `FileExistsError`, a `.env` already exists; keep it. The two clients (Compose and Pydantic) read the same file for different purposes; Compose does not magically export every value to your host Python process.
 
 **File: `~/code101/python201/lesson09/compose.yml`**
 ```yaml
@@ -189,7 +198,15 @@ Every nonblank line, top to bottom:
 | 18 | Declares top-level named volumes, not more service mounts. |
 | 19 | Creates the project-scoped `pgdata` volume. |
 
-No Dockerfile is needed: the official database image already supplies the server and initialization mechanism. Never use `POSTGRES_HOST_AUTH_METHOD=trust` to bypass a password problem. The image's initialization role has elevated powers: this is a local disposable lab, not a least-privilege production role design. Source for image initialization: [Docker Official PostgreSQL image](https://hub.docker.com/_/postgres).
+Compose reads the `.env` file in the folder it is run from automatically; that is where the `${...}` values come from. No Dockerfile is needed: the official database image already supplies the server and initialization mechanism. Never use `POSTGRES_HOST_AUTH_METHOD=trust` to bypass a password problem. The image's initialization role has elevated powers: this is a local disposable lab, not a least-privilege production role design. Source for image initialization: [Docker Official PostgreSQL image](https://hub.docker.com/_/postgres).
+
+Check that Compose accepts the file and finds the password. Run this after `init.sql` exists (Step 4) or now; it does not start anything:
+
+**PowerShell or macOS/Linux - folder: `~/code101/python201/lesson09`**
+```shell
+docker compose -p python201-data config --quiet
+```
+Expected output: nothing, and the prompt returns. `required variable POSTGRES_PASSWORD is missing a value: generate .env first` means `.env` is missing or you are in the wrong folder; `yaml: ...` errors point to a line of `compose.yml` with wrong indentation (use spaces, two per level). `Cannot connect to the Docker daemon` does not affect this check; it only matters at "Run it".
 
 ### Step 4. Define the table and actual stored procedure
 **File: `~/code101/python201/lesson09/init.sql`**
@@ -341,11 +358,11 @@ docker compose -p python201-data ps
 docker compose -p python201-data logs --tail 20 db
 docker compose -p python201-data exec -T db psql -U notes -d notes -Atc "SELECT current_database()"
 ```
-Expected results, not yet run: `up --wait` finishes successfully once the database is healthy; `ps` shows one running healthy database; logs show initialization/readiness information with variable timestamps and IDs. The last command prints the deterministic database name:
+Expected results: `up --wait` downloads the `postgres:17-alpine` image on first use, starts the container and returns only when it is healthy; its last lines name the container and the status `Healthy`. `ps` lists one `db` service whose status contains `(healthy)`. The logs show initialization lines (creating the database, running `/docker-entrypoint-initdb.d/001-notes.sql`) and `database system is ready to accept connections`, with variable timestamps. The last command prints the database name:
 ```text
 notes
 ```
-If you deliberately changed DB_USER/DB_NAME, replace both `-U notes` and `-d notes` with your chosen values. A failed initialization should be diagnosed in the real logs, not hidden by repeated restarts.
+`Cannot connect to the Docker daemon` (Linux) or `error during connect ... dockerDesktopLinuxEngine` (Windows) means the engine is not running: start Docker Desktop, wait until it says it is running, and repeat. A failed initialization is diagnosed from the real logs, not hidden by repeated restarts.
 
 **PowerShell - folder: `~/code101/python201/lesson09`**
 ```powershell
@@ -356,11 +373,11 @@ If you deliberately changed DB_USER/DB_NAME, replace both `-U notes` and `-d not
 ```bash
 .venv/bin/python main.py
 ```
-Expected output, not yet run:
+Expected output:
 ```text
 saved: True
 ```
-The script inserts **one new note on every run**. It queries by title rather than printing a database-generated ID, so the demo output remains stable even after repeated runs. It does not erase existing notes.
+The script inserts **one new note on every run**. It queries by title rather than printing a database-generated ID, so the demo output remains stable even after repeated runs. It does not erase existing notes. To see the stored rows: `docker compose -p python201-data exec -T db psql -U notes -d notes -c "SELECT * FROM notes"`.
 **PowerShell - folder: `~/code101/python201/lesson09`**
 ```powershell
 & ./.venv/Scripts/python.exe -m unittest -v
@@ -370,18 +387,18 @@ The script inserts **one new note on every run**. It queries by title rather tha
 ```bash
 .venv/bin/python -m unittest -v
 ```
-Expected outcome, not yet run: two PostgreSQL integration tests should pass, ending with `OK`. They roll back their own writes. They do not prove every production migration or server setting.
+Expected outcome: two PostgreSQL integration tests listed with `ok`, then `Ran 2 tests in` and a time, and `OK`. They roll back their own writes. They do not prove every production migration or server setting.
 
-Optional database-editor connection settings (UI fields, not another config file): host `127.0.0.1`, port `5542`, database `notes`, user `notes`, password from your private `.env`, SSL disabled **only for this loopback learning container**. Match changed names if you edited them. Do not save an exported connection profile with the password in the repository. The psql command above is sufficient; installing an IDE is not required.
+Optional database-editor connection settings (UI fields, not another config file): host `127.0.0.1`, port `5542`, database `notes`, user `notes`, password from your private `.env`, SSL disabled **only for this loopback learning container**. Do not save an exported connection profile with the password in the repository. The psql command above is sufficient; installing an editor is not required.
 
-When finished, preserve data or deliberately destroy the lab:
+When finished, destroy the lab. Docker resources are temporary:
 
 **PowerShell or macOS/Linux - folder: `~/code101/python201/lesson09`**
 ```shell
 docker compose -p python201-data stop
 docker compose -p python201-data down -v --remove-orphans
 ```
-Expected results, not yet run: `stop` stops the database without removing its data; `down -v` then removes this project's containers, network and named volume. The second command is **destructive to this lab's notes**. Omit `-v` if you want to preserve its volume. IDs, timing and removal text vary; no exact Docker transcript is asserted.
+Expected results: `stop` stops the database without removing its data; `down -v --remove-orphans` then removes this project's container, network and named volume `pgdata` (output lines such as `Container ... Removed`, `Volume ... Removed`). The second command is **destructive to this lab's notes**; omit `-v` if you want to keep them for a later session. Check with `docker compose -p python201-data ps -a`: it lists no services. The downloaded `postgres:17-alpine` image stays as a cache; remove it with `docker image rm postgres:17-alpine` if you need the disk space.
 
 ## How it works
 The official image initializes a table and procedure in an empty data volume. A host-side engine connects using validated settings, a short-lived session executes `CALL` with a bound value, and a transaction commits. SQLAlchemy's SELECT reads mapped data through the same engine. The database, not the DTO, is the last line of defense for persisted constraints.
@@ -402,7 +419,7 @@ Common misconception: every stored routine returns query rows. This procedure ha
 
 ## Try it
 1. **Guided:** practice the same bound-parameter boundary on a disposable SQLite database. This exercise intentionally needs no PostgreSQL server; the main lesson's integration tests still cover the real procedure.
-Without the pack, create `try09` inside this lesson folder and create the starter below there. With the pack, **instead** copy the `exercise/starter` folder itself into this lesson folder and rename the copy `try09`. Do not copy it *into* an existing `try09`: the file must be `lesson09/try09/exercise.py`, not `try09/starter/exercise.py`. Keep the original starter unchanged. Run from the lesson root with the command below. Its checks intentionally fail until the TODOs are finished.
+Without the pack, create `try09` inside this lesson folder and create the starter below there. With the pack, **instead** copy the `exercise/starter` folder itself into this lesson folder and rename the copy `try09`. Do not copy it *into* an existing `try09`: the file must be `lesson09/try09/exercise.py`, not `try09/starter/exercise.py`. Keep the original starter unchanged. Run from the lesson root with the command below. Until you finish the TODO it stops with `AssertionError` at `assert saved == title`.
 **File: `~/code101/python201/lesson09/try09/exercise.py`**
 ```python
 from sqlalchemy import create_engine, text
@@ -426,7 +443,7 @@ engine.dispose()
 ```bash
 .venv/bin/python try09/exercise.py
 ```
-Expected completed output, not yet run:
+Expected completed output:
 ```text
 Ada's note
 ```
@@ -461,10 +478,11 @@ engine.dispose()
    <details><summary>Answer</summary>SQLite cannot prove PostgreSQL procedure syntax, driver behavior or PostgreSQL's actual constraint/transaction semantics.</details>
 
 ## Common mistakes
-| Symptom or typical message (not captured) | Cause | Fix |
+| Symptom or typical message | Cause | Fix |
 |---|---|---|
-| Connection refused | Engine stopped, database unhealthy or wrong host-side port | Inspect `ps` and logs; keep 5542 on the host and 5432 inside Docker. |
-| Table/procedure missing after editing init.sql | Existing volume skipped initialization | Use migrations for real data; only reset this explicitly disposable lab volume if appropriate. |
+| `connection refused` / `OperationalError` | Engine stopped, database unhealthy or wrong host-side port | Inspect `ps` and logs; keep 5542 on the host and 5432 inside Docker. |
+| `Bind for 127.0.0.1:5542 failed: port is already allocated` | Another container or program owns host port 5542 | Find it: `docker ps` (any container), `Get-NetTCPConnection -LocalPort 5542` (PowerShell) or `lsof -i :5542` (macOS, Linux). Stop your own earlier copy of this lab with the `down` command above; do not stop an unrelated project. |
+| Table/procedure missing after editing init.sql | Existing volume skipped initialization | Use migrations for real data; only reset this disposable lab volume with `down -v --remove-orphans` (it deletes the lab's data). |
 | Password authentication fails after changing dotenv | Existing database keeps its initialized password | Restore the correct private value or deliberately rotate the database role password; an env edit alone does not rotate it. |
 | Transaction remains failed after a constraint error | PostgreSQL requires rollback before more statements | Roll back, then start a new unit of work. |
 

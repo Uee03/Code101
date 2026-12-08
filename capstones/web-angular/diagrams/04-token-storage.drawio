@@ -1,0 +1,67 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="token-storage" name="Sign-in and token storage">
+    <mxGraphModel dx="1000" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1000" pageHeight="520" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="icp" value="authInterceptor&lt;br&gt;http/auth.interceptor.ts" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="auth" value="AuthService&lt;br&gt;auth/auth.service.ts" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="280" y="40" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="oauth" value="OAuthService&lt;br&gt;angular-oauth2-oidc 22.0.2" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="520" y="40" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="kc" value="Keycloak&lt;br&gt;:8180, client tasks-web" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="760" y="40" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="backend" value="Backend&lt;br&gt;:8000" style="rounded=1;dashed=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="180" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="split" value="SplitStorage&lt;br&gt;auth/split-storage.ts" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="520" y="180" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="ls" value="localStorage&lt;br&gt;ts.hint = 1 (flag, no token)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="40" y="320" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="ss" value="sessionStorage&lt;br&gt;nonce, PKCE_verifier,&lt;br&gt;ts.return, ts.adminStep" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="280" y="320" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="mem" value="Memory Map&lt;br&gt;access, refresh, id token,&lt;br&gt;expiry, claims" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1">
+          <mxGeometry x="520" y="320" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="e1" value="token(), renew()" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="icp" target="auth" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" value="Bearer header" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="icp" target="backend" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" value="initCodeFlow, refresh" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="auth" target="oauth" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e4" value="authorize, token, logout" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="oauth" target="kc" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e5" value="OAuthStorage" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="oauth" target="split" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e6" value="all other keys" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="split" target="mem" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e7" value="nonce, PKCE_verifier" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="split" target="ss" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e8" value="return route, step-up" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="auth" target="ss" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e9" value="re-entry flag" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="auth" target="ls" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="legend" value="Legend: red = holds secrets (memory only, gone on reload), green = browser storage with no token, blue = code, yellow = identity provider, dashed = outside the SPA" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="40" y="430" width="880" height="30" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

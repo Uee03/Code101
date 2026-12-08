@@ -1,0 +1,106 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="modules" name="Modules of the app package">
+    <mxGraphModel dx="1000" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1250" pageHeight="700" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="http" value="HTTP layer (app/)" style="swimlane;startSize=30;fillColor=#f5f5f5;strokeColor=#666666;html=1;" vertex="1" parent="1">
+          <mxGeometry x="20" y="20" width="1150" height="210" as="geometry"/>
+        </mxCell>
+        <mxCell id="middleware" value="middleware.py&lt;br&gt;trace id, headers, limits" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="http">
+          <mxGeometry x="400" y="50" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="main" value="main.py&lt;br&gt;app factory, lifespan" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="http">
+          <mxGeometry x="590" y="50" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="errors" value="errors.py, db_errors.py&lt;br&gt;problem details" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="http">
+          <mxGeometry x="780" y="50" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="httpmod" value="http.py, pagination.py&lt;br&gt;ETag, cursors" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="http">
+          <mxGeometry x="400" y="130" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="routers" value="routers/*&lt;br&gt;one file per resource" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="http">
+          <mxGeometry x="590" y="130" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="schemas" value="schemas.py&lt;br&gt;DTOs" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="http">
+          <mxGeometry x="780" y="130" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="policy" value="Policy layer (app/)" style="swimlane;startSize=30;fillColor=#f5f5f5;strokeColor=#666666;html=1;" vertex="1" parent="1">
+          <mxGeometry x="20" y="260" width="1150" height="210" as="geometry"/>
+        </mxCell>
+        <mxCell id="tokens" value="tokens.py&lt;br&gt;TokenVerifier, JwksKeys" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="policy">
+          <mxGeometry x="210" y="50" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="auth" value="auth.py&lt;br&gt;Principal, authenticate" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="policy">
+          <mxGeometry x="400" y="50" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="access" value="access.py&lt;br&gt;team access" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="policy">
+          <mxGeometry x="780" y="50" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="idem" value="idempotency.py&lt;br&gt;replay of creates" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="policy">
+          <mxGeometry x="970" y="50" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="rate" value="ratelimit.py&lt;br&gt;FixedWindowLimiter" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="policy">
+          <mxGeometry x="210" y="130" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="data" value="Data layer (app/)" style="swimlane;startSize=30;fillColor=#f5f5f5;strokeColor=#666666;html=1;" vertex="1" parent="1">
+          <mxGeometry x="20" y="500" width="1150" height="130" as="geometry"/>
+        </mxCell>
+        <mxCell id="repos" value="repositories/*&lt;br&gt;SQL per table family" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="data">
+          <mxGeometry x="590" y="50" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="dbmod" value="db.py&lt;br&gt;Database, transaction" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="data">
+          <mxGeometry x="780" y="50" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="legend" value="Arrows point at the module that is used. Apart from errors.py (the shared ProblemError, imported by every layer), nothing in a lower layer imports an upper one. dependencies.py (typed handles to the objects in app.state), config.py, logging_config.py and errors.py are used by many modules and are not drawn." style="text;whiteSpace=wrap;html=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="20" y="645" width="1150" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="e1" value="adds" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="main" target="middleware" parent="http">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" value="registers handlers" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="main" target="errors" parent="http">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" value="includes" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="main" target="routers" parent="http">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e4" value="uses" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="routers" target="httpmod" parent="http">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e5" value="uses DTOs" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="routers" target="schemas" parent="http">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e6" value="requires" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="routers" target="auth" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e7" value="checks team" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="routers" target="access" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e8" value="wraps creates" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="routers" target="idem" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e9" value="runs SQL" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="routers" target="repos" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e10" value="opens transaction" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="routers" target="dbmod" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e11" value="verifies" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="auth" target="tokens" parent="policy">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e12" value="counts" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="auth" target="rate" parent="policy">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e13" value="loads user" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="auth" target="repos" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e14" value="reads" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="access" target="repos" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e15" value="uses Principal" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="access" target="auth" parent="policy">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

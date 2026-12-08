@@ -8,14 +8,13 @@ title: "Lists, forms and input"
 time: "75-90 min"
 prerequisites: ["flutter-101-05"]
 versions: { flutter: "3.50.1", dart: "3.14.0", material_ui: "1.11.1" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Flutter 3.50.1
 source: source/flutter/101-zero-to-hero/phase-2-building/06-lists-forms-and-input/
 assets: []
 ---
 
 # 06. Lists, forms and input
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 - Show a long list efficiently with `ListView.builder`.
@@ -60,6 +59,8 @@ rm -rf test
 ```
 
 ### Step 2. Replace `pubspec.yaml`, then run `flutter pub get`
+Open the `shopping_list` folder in your editor, open `pubspec.yaml`, select everything, delete it, type this file and save:
+
 **File: `pubspec.yaml`**
 ```yaml
 name: shopping_list
@@ -82,14 +83,21 @@ flutter:
   uses-material-design: true
 ```
 
-Expected output of `flutter pub get` (typical; not yet run):
+Then, in the terminal in the `shopping_list` folder:
+
+**File: `terminal (folder shopping_list)`**
+```text
+flutter pub get
+```
+
+Expected output of `flutter pub get` (typical):
 ```text
 Resolving dependencies...
 Got dependencies!
 ```
 
 ### Step 3. Create the item model
-Create a new file `lib/shopping_item.dart`. A **model** is a class that describes one thing of your app's world. This one is **immutable**: its fields are `final`, so an item never changes after creation. To "change" it we make a modified copy with `copyWith`.
+In the `shopping_list` folder create a new file `lib/shopping_item.dart` (in the editor: right-click the `lib` folder, **New > File**, name it `shopping_item.dart`). A **model** is a class that describes one thing of your app's world. This one is **immutable**: its fields are `final`, so an item never changes after creation. To "change" it we make a modified copy with `copyWith`.
 
 **File: `lib/shopping_item.dart`**
 ```dart
@@ -118,7 +126,7 @@ class ShoppingItem {
 ```
 
 ### Step 4. Write the screen
-Replace `lib/main.dart`.
+Open `lib/main.dart`, select everything, delete it, type this file and save:
 
 **File: `lib/main.dart`**
 ```dart
@@ -300,7 +308,7 @@ class _ShoppingListScreenState extends State<ShoppingListScreen> {
 ```
 
 ## Run it
-Check the project before you run it (the lab check runs the same commands):
+Check the project before you run it:
 
 **File: `terminal (folder shopping_list)`**
 ```text
@@ -308,7 +316,7 @@ flutter analyze --no-pub
 flutter build apk --debug --no-pub
 ```
 
-Expected output (typical; not yet run; timings and paths differ on your machine):
+Expected output (typical; timings and paths differ on your machine):
 ```text
 Analyzing shopping_list...
 No issues found! (ran in 2.1s)
@@ -317,11 +325,13 @@ Running Gradle task 'assembleDebug'...
 ✓ Built build\app\outputs\flutter-apk\app-debug.apk
 ```
 
+Start the emulator (or connect the phone); if `flutter run` asks you to choose a device, type its number.
+
 **File: `terminal (folder shopping_list)`**
 ```text
 flutter run
 ```
-Expected behaviour (described from the code, not yet seen): the title says "Shopping list (0 left)" and the body says "Nothing to buy yet." Typing `Milk` with quantity `2` and tapping **Add** adds a row "Milk / Quantity: 2" and the title changes to "(1 left)". Ticking the box strikes the name through and the title returns to "(0 left)". Swiping a row to the left deletes it. Tapping **Add** with an empty name shows the red message "Enter a name" under the field; the quantity `0` or `abc` shows "Use 1 to 99".
+Expected behaviour: the title says "Shopping list (0 left)" and the body says "Nothing to buy yet." Typing `Milk` with quantity `2` and tapping **Add** adds a row "Milk / Quantity: 2" and the title changes to "(1 left)". Ticking the box strikes the name through and the title returns to "(0 left)". Swiping a row to the left deletes it. Tapping **Add** with an empty name shows the red message "Enter a name" under the field; the quantity `0` or `abc` shows "Use 1 to 99".
 
 ## How it works
 **ListView.builder.** It builds rows only for the part of the list on screen. `itemCount` tells how many items exist; `itemBuilder` is a function that Flutter calls with an `index` to build row number `index`. A list with thousands of rows stays fast. A `Column` would build all rows at once and cannot scroll.
@@ -341,7 +351,25 @@ Expected behaviour (described from the code, not yet seen): the title says "Shop
 Common misconception: "I can change the list and the screen follows." Only `setState` triggers a rebuild, so every change to `_items` is inside a `setState`.
 
 ## Try it
-Make a project `try06` as in Step 1 (use this lesson's `pubspec.yaml` with `name: try06`), delete nothing else, and replace `lib/main.dart` with the starter:
+Make a project `try06` next to `shopping_list`:
+
+**File: `terminal (any folder, Windows PowerShell)`**
+```powershell
+Set-Location "$HOME\code101\flutter101"
+flutter create --platforms=android try06
+Set-Location try06
+Remove-Item -Recurse -Force test
+```
+
+**File: `terminal (any folder, macOS or Linux)`**
+```bash
+cd ~/code101/flutter101
+flutter create --platforms=android try06
+cd try06
+rm -rf test
+```
+
+Replace `pubspec.yaml` with the file from Step 2 but with `name: try06` on the first line, run `flutter pub get` in the `try06` folder, and replace `lib/main.dart` with the starter (no other file is needed):
 
 **File: `exercise/starter/lib/main.dart`**
 ```dart

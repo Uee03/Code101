@@ -8,14 +8,13 @@ title: "pgvector and search: embeddings, ivfflat and hnsw indexes, full-text sea
 time: 105 min
 prerequisites: [301.1.01, 301.3.07]
 versions: { postgres_image: "pgvector/pgvector:0.8.7-pg17-trixie", postgresql: "17", pgvector: "0.8.7", compose: "5.7.0", docker: "29.9.3" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Docker 29.9.3 (run by the maintainer)
 source: source/databases/301-super-hero-to-legendary/phase-4-scale-and-operations/09-pgvector-and-search/
 assets: []
 ---
 
 # 09. pgvector and search: embeddings, ivfflat and hnsw indexes, full-text search
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 - Store embeddings in a `vector` column, choose a distance operator, and predict the nearest-neighbour order for a tiny hand-computed example.
@@ -26,36 +25,49 @@ assets: []
 ## Recap
 - Lesson 01: why is an index a hypothesis rather than a guaranteed speedup?
   <details><summary>Answer</summary>It helps only for predicates and volumes where it is selective, and costs writes, space and maintenance.</details>
-- Ollama 101 lesson 07: what is an embedding?
-  <details><summary>Answer</summary>A list of numbers representing meaning, so that similar texts have nearby vectors; see the [Ollama embeddings lesson](../../../ollama/101-zero-to-hero/phase-2-building-with-ollama/07-embeddings-search.md).</details>
+- Before you start: what is an embedding?
+  <details><summary>Answer</summary>A list of numbers representing meaning, so that similar texts have nearby vectors; the lesson works with tiny hand-made examples, so no embedding model is needed.</details>
 
 ## Why it matters
 Search is where "just add a column" turns into a product feature. Keyword search finds the words you typed, vector search finds meaning, and users expect both. Keeping them inside PostgreSQL gives transactions, joins, permissions and backups for free, at the cost of competing with your OLTP workload for memory and CPU. The skill is knowing the limits: approximate indexes return approximate answers, filters interact badly with them, and embeddings tie you to a model.
 
 ## What you will build
-Four articles with hand-chosen three-dimensional "embeddings" so you can compute distances yourself, a generated `tsvector` column for full-text search, a report of distances and matches derived by hand, and a separate script that creates `hnsw`, `ivfflat` and GIN indexes so you can read the plans. Real embeddings come from a model such as the one in the Ollama track: they have hundreds of dimensions, and the lab says so rather than pretending otherwise.
+Four articles with hand-chosen three-dimensional "embeddings" so you can compute distances yourself, a generated `tsvector` column for full-text search, a report of distances and matches derived by hand, and a separate script that creates `hnsw`, `ivfflat` and GIN indexes so you can read the plans. Real embeddings come from an embedding model of your choice: they have hundreds of dimensions, and the lab says so rather than pretending otherwise.
 
 ## Before you start
-- Finished lessons 01 and 07 of this level (plans, tenants) and the [Ollama 101 embeddings lesson](../../../ollama/101-zero-to-hero/phase-2-building-with-ollama/07-embeddings-search.md) (optional but recommended). No Ollama install is needed for this lab.
-- Docker with Compose. **This lesson uses a different image**: the official `postgres:17-alpine` image does not include pgvector, so the Compose file names `pgvector/pgvector:0.8.7-pg17-trixie`, the image published by the pgvector project (PostgreSQL 17 on Debian "trixie"). Check the tags on the [pgvector README](https://github.com/pgvector/pgvector#docker) (which documents the floating `pg17` tag) and Docker Hub before you rely on this exact tag; pinning a version keeps behaviour repeatable. The first start downloads a larger image than the Alpine one.
-- Time: 105 minutes. Two sittings: break after Step 4.
-- Source pack (optional): every file is shown here. Finished code, starter and solution: https://github.com/Uee03/Code101 under `source/databases/301-super-hero-to-legendary/phase-4-scale-and-operations/09-pgvector-and-search/` (**Code, Download ZIP**, or `git clone https://github.com/Uee03/Code101.git`). Generated phase pack: `databases-301-phase-4-scale-and-operations.zip`.
-- **One database lab at a time:** stop other labs before using `127.0.0.1:5432`.
-- Disposable local credentials only. Nothing here has been run; distances are computed by hand and rounded to three decimals.
+- **Prerequisite lessons:** Databases 301 lessons 01 ([query tuning](../phase-1-performance/01-query-tuning-method.md)) and 07 ([multi-tenant designs](../phase-3-security-and-multitenancy/07-multi-tenant-designs.md)). No embedding model is needed: the lab ships its own precomputed vectors.
+- **Tools** (installed once; steps in [301 lesson 01, Before you start](../phase-1-performance/01-query-tuning-method.md#before-you-start)): Docker Engine 29.9.3 (`docker --version` prints `Docker version 29.9.3, build ...`) and Docker Compose v5.7.0 (`docker compose version` prints `Docker Compose version v5.7.0`). Newer Docker releases work. **This lesson uses a different image** from lessons 01 to 08: the official `postgres:17-alpine` image does not include pgvector.
+
+| New tool | Version | Why | Install | Enable | Check |
+|---|---|---|---|---|---|
+| pgvector (PostgreSQL extension `vector`) | 0.8.7 | Stores embeddings in a `vector` column and provides distance operators and `hnsw`/`ivfflat` indexes | Nothing to build: the Docker image `pgvector/pgvector:0.8.7-pg17-trixie` (published by the pgvector project: PostgreSQL 17 on Debian "trixie" plus the extension files) is pulled automatically by `docker compose up` in Step 5. To pull it ahead of time: `docker pull pgvector/pgvector:0.8.7-pg17-trixie`. The tag exists on Docker Hub (https://hub.docker.com/r/pgvector/pgvector/tags; checked 2026-12-08); the pgvector README also documents a floating `pg17` tag | `CREATE EXTENSION IF NOT EXISTS vector;` once per database (the first line of `setup.sql` does it) | After Run it: `docker compose -p code101-db301-09 exec -T db psql -X -A -t -U learner -d code101 -c "SELECT extversion FROM pg_extension WHERE extname = 'vector'"` prints `0.8.7` |
+| `pg_trgm` (named in How it works, not used by the lab) | 1.6 (contrib module bundled with PostgreSQL 17, also in this image) | Substring and typo-tolerant matching | Nothing to download | `CREATE EXTENSION IF NOT EXISTS pg_trgm;` | `SELECT extversion FROM pg_extension WHERE extname = 'pg_trgm';` prints `1.6` |
+
+  Pin the exact tag: a floating tag changes under you and breaks repeatable results. The first start downloads a larger image than the Alpine one (several hundred MB) and needs an internet connection.
+- **Folder:** `$HOME/code101/databases-301-phase-4-scale-and-operations/09-pgvector-and-search/code` (created in Step 1).
+- **Time:** 105 minutes. Two sittings: break after Step 4.
+- **Source pack (optional):** every file is shown here. Finished code, starter and solution: https://github.com/Uee03/Code101 under `source/databases/301-super-hero-to-legendary/phase-4-scale-and-operations/09-pgvector-and-search/` (**Code, Download ZIP**) and `packs/databases.zip` under `databases/301-super-hero-to-legendary/phase-4-scale-and-operations/`.
+- **One database lab at a time:** finish or clean up other labs before using `127.0.0.1:5432` (port conflict: [101 lesson 01, Step 5](../../101-zero-to-hero/phase-1-first-queries/01-what-a-database-is.md#step-5-start-and-inspect-postgresql)). Credentials are disposable local examples. Distances are computed by hand and rounded to three decimals.
 
 ## Steps
 ### Step 1. Prepare the workspace
-Follow [lesson 08, Step 1](08-replication-and-high-availability.md#step-1-prepare-the-workspace) (genuinely identical) with the lesson folder `09-pgvector-and-search`. To get back:
+Same steps as [lesson 08, Step 1](08-replication-and-high-availability.md#step-1-prepare-the-workspace); only the lesson folder differs. Run:
 
-**Terminal (PowerShell; folder: this lesson `code/`)**
+**Terminal (PowerShell; folder: any)**
 ```powershell
-Set-Location "$HOME\code101\databases-301-phase-4-scale-and-operations\09-pgvector-and-search\code"
+$lesson = "$HOME\code101\databases-301-phase-4-scale-and-operations\09-pgvector-and-search"
+New-Item -ItemType Directory -Force "$lesson\code", "$lesson\exercise\starter", "$lesson\exercise\solution" | Out-Null
+Set-Location "$lesson\code"
 ```
 
-**Terminal (macOS/Linux; folder: this lesson `code/`)**
+**Terminal (macOS/Linux; folder: any)**
 ```bash
-cd "$HOME/code101/databases-301-phase-4-scale-and-operations/09-pgvector-and-search/code"
+lesson="$HOME/code101/databases-301-phase-4-scale-and-operations/09-pgvector-and-search"
+mkdir -p "$lesson/code" "$lesson/exercise/starter" "$lesson/exercise/solution"
+cd "$lesson/code"
 ```
+
+Expected output: nothing printed. To return to the `code` folder later, run the `Set-Location` (or `cd`) line again with the same path. Save every file below as UTF-8 without BOM.
 
 ### Step 2. Save the complete Compose configuration
 This file differs from the other 301 Compose files in exactly one line: the `image`.
@@ -92,7 +104,7 @@ volumes:
 | `image: pgvector/pgvector:0.8.7-pg17-trixie` | The pgvector project's image: the official PostgreSQL 17 image plus the extension files. The tag encodes the pgvector version, the PostgreSQL major version and the Debian release. Moving to another PostgreSQL major version needs a dump and restore or an upgrade, not just a tag change. |
 | Everything else | Identical to [lesson 02, Step 2](../phase-1-performance/02-statistics-vacuum-and-bloat.md#step-2-save-the-complete-compose-configuration); the line-by-line table is in [lesson 01, Step 2](../phase-1-performance/01-query-tuning-method.md#step-2-save-the-complete-compose-configuration). |
 
-The extension is **available** in the image but not **enabled**: each database needs `CREATE EXTENSION vector;` once (the setup script does it). No Dockerfile; no art (`assets: []`).
+The extension is **available** in the image but not **enabled**: each database needs `CREATE EXTENSION vector;` once (the setup script does it). Change nothing else in the file.
 
 ### Step 3. Create the environment files
 **File: `code/.env.example`**
@@ -119,7 +131,7 @@ Copy-Item .env.example .env
 cp .env.example .env
 ```
 
-Expected output, not yet run: nothing printed.
+Expected output (typical): nothing printed.
 
 ### Step 4. Learn the model, then save the files
 New terms. An **embedding** is a vector (an ordered list of numbers) that a model produces for a piece of text, so that texts with similar meaning get nearby vectors. **Dimension** is the length of the vector. **Distance operators** in pgvector: `<->` L2 (straight-line) distance, `<=>` cosine distance (one minus the cosine of the angle; ignores length), `<#>` **negative** inner product (negative because PostgreSQL index scans only go in ascending order). **Nearest-neighbour search** orders rows by distance to a query vector and takes the first *k*. **Exact search** compares the query with every row (perfect **recall**, the fraction of true neighbours found). **Approximate nearest-neighbour (ANN)** indexes trade recall for speed. **`hnsw`** builds a multi-layer graph; **`ivfflat`** clusters vectors into **lists** and searches only the nearest lists (**probes**). **Full-text search** matches words after **stemming** (reducing words to a root) using a **`tsvector`** (the processed document) and a **`tsquery`** (the processed query). **Hybrid search** combines keyword and vector signals.
@@ -221,18 +233,27 @@ This script only creates indexes and prints plans; nothing is asserted, because 
 docker compose -p code101-db301-09 up -d --wait
 ```
 
-Expected output, not yet run: image pulled on first use (larger than Alpine), network, volume and `db` container created, then healthy; progress text varies.
+Expected output (typical): image pulled on first use (larger than Alpine), network, volume and `db` container created, then healthy; progress text varies.
 
 **Terminal (all OS; folder: this lesson `code/`)**
 ```powershell
 docker compose -p code101-db301-09 ps --format "{{.Service}} {{.State}} {{.Health}}"
 ```
 
-**Expected output, not yet run:**
+**Expected output (typical):**
 
 ```text
 db running healthy
 ```
+
+Check the server version:
+
+**Terminal (all OS; folder: this lesson `code/`)**
+```powershell
+docker compose -p code101-db301-09 exec -T db postgres --version
+```
+
+Expected output: `postgres (PostgreSQL) 17.x (Debian ...)` (the Debian suffix differs from the Alpine image). The pgvector version check is in the next section, after the first script has run.
 
 Optional IDE connection: as in [201 lesson 07, Step 6](../../201-hero-to-super-hero/phase-2-querying/07-indexes-and-explain.md), display name `Code101 DB301 09`.
 
@@ -244,7 +265,7 @@ Optional IDE connection: as in [201 lesson 07, Step 6](../../201-hero-to-super-h
 docker compose -p code101-db301-09 exec -T db psql -X -q -v ON_ERROR_STOP=1 -U learner -d code101 -f /scripts/lesson.sql
 ```
 
-**Expected output, not yet run (hand-derived):**
+**Expected output (typical):**
 
 ```text
 article_id|l2|cosine
@@ -271,6 +292,16 @@ article_id
 
 Why: distances follow the arithmetic above, rounded to three decimals; the tie between articles 3 and 4 is broken by id. The wrong-dimension insert fails with SQLSTATE `22000` (data exception; the pgvector message says it expected 3 dimensions, not 2). `dead rows` is an AND of the stems `dead` and `row`, found only in article 1. `indexing` stems to `index`, matching article 2 through both `Index` and `indexes`. `missing` matches nothing, shown as `(null)` because `string_agg` over zero rows is null. `the log` becomes just `log` after stop-word removal, matching article 3. In the hybrid query the keyword filter keeps articles 2 and 3, and vector order puts 2 first.
 
+### Check the extension version
+`setup.sql` has run `CREATE EXTENSION`, so you can confirm the installed pgvector version.
+
+**Terminal (all OS; folder: this lesson `code/`)**
+```powershell
+docker compose -p code101-db301-09 exec -T db psql -X -A -t -U learner -d code101 -c "SELECT extversion FROM pg_extension WHERE extname = 'vector'"
+```
+
+Expected output: `0.8.7`. If psql says `extension "vector" is not available` earlier, the container is not the pgvector image: run `docker compose -p code101-db301-09 ps` and check that `docker-compose.yml` has the `image:` line from Step 2, then `docker compose -p code101-db301-09 up -d --force-recreate --wait`.
+
 ### Read the plans (not asserted)
 After Run it:
 
@@ -279,7 +310,7 @@ After Run it:
 docker compose -p code101-db301-09 exec -T db psql -X -q -v ON_ERROR_STOP=1 -U learner -d code101 -f /scripts/indexes.sql
 ```
 
-Expected output, not yet run: three plans, whose text is not predicted. Look for: an index scan on the `hnsw` or `ivfflat` index versus a sequential scan with a sort; a bitmap scan on the GIN index; and notices from the server when you create an `ivfflat` index on very little data (typically a notice that few rows give poor recall). On four rows a sequential scan is the right plan; repeat on tens of thousands of real embeddings before judging an index.
+Expected output (typical): three plans, whose text is not predicted. Look for: an index scan on the `hnsw` or `ivfflat` index versus a sequential scan with a sort; a bitmap scan on the GIN index; and notices from the server when you create an `ivfflat` index on very little data (typically a notice that few rows give poor recall). On four rows a sequential scan is the right plan; repeat on tens of thousands of real embeddings before judging an index.
 
 ## How it works
 **Exact first.** Without an ANN index pgvector scans every vector: perfect recall and cost proportional to rows times dimensions. For up to tens of thousands of rows (measure it), exact search with a good filter is often fast enough and has no tuning. Add an ANN index when exact search misses your latency budget.
@@ -299,7 +330,7 @@ Expected output, not yet run: three plans, whose text is not predicted. Look for
 
 **Measure recall, not just speed.** Take a sample of queries, compute the exact top *k* with the index disabled for the transaction (for example `BEGIN; SET LOCAL enable_indexscan = off; ...; COMMIT;`), run the same queries with the index, and report the overlap (recall at *k*) with latency at several `ef_search` or `probes` values. Pick the cheapest setting that meets your quality target on **your** data. Use a representative sample: the toy vectors here say nothing about real recall.
 
-**Embeddings are an operational dependency.** The vectors depend on the model and its version: store the model name and dimension beside them, never compare vectors from different models, and plan a re-embedding job (and a cutover) for every model change. Chunk long documents (a single vector per book is useless) and store the chunk text or a reference. Keep a hash of the source text so you re-embed only what changed. Producing embeddings is a call to a model server (for example Ollama locally, as in the Ollama track) or a hosted API: handle timeouts, batching and failures outside the database transaction. Treat embeddings as sensitive as the text they represent: they can leak information about it.
+**Embeddings are an operational dependency.** The vectors depend on the model and its version: store the model name and dimension beside them, never compare vectors from different models, and plan a re-embedding job (and a cutover) for every model change. Chunk long documents (a single vector per book is useless) and store the chunk text or a reference. Keep a hash of the source text so you re-embed only what changed. Producing embeddings is a call to an embedding model (a local model server or a hosted API): handle timeouts, batching and failures outside the database transaction. Treat embeddings as sensitive as the text they represent: they can leak information about it.
 
 **Size.** A 1,536-dimension `vector` is 6,152 bytes; `halfvec` (half precision) uses 2 bytes per dimension and indexes more dimensions; binary quantisation and re-ranking shrink indexes further at a recall cost. Large vectors are stored out of line (TOAST); the pgvector documentation recommends storage settings for the best performance. Index and table size should be compared to **memory**: an ANN index that does not fit in RAM can be slow.
 
@@ -362,7 +393,7 @@ docker compose -p code101-db301-09 exec -T db psql -X -q -v ON_ERROR_STOP=1 -U l
 
 Target for the completed program, derived by hand. The query points almost straight along the second axis. Article 3 `[0,1,0]` is nearly parallel (cosine distance about 0.006); article 2 has cosine distance about 0.78; article 1 about 0.89; article 4 is orthogonal (distance 1). The untouched starter prints the ids in numeric order.
 
-**Expected output, not yet run:**
+**Expected output (typical):**
 
 ```text
 by_cosine
@@ -370,7 +401,7 @@ by_cosine
 ```
 
 3. **Change:** Run the same ordering with the L2 operator `<->`. Predict first whether the order changes, then compare. Explain in a sentence when L2 and cosine disagree (vectors of different lengths).
-4. **Stretch (optional, no single answer):** You have 3 million 768-dimension chunk embeddings from the Ollama model in the Ollama track, a `tenant_id` filter on every query, and a p95 target of 50 ms. Choose exact versus `hnsw` versus `ivfflat`, how you handle the tenant filter, and the experiment (sizes, recall measurement, memory) that decides it.
+4. **Stretch (optional, no single answer):** You have 3 million 768-dimension chunk embeddings from an embedding model of your choice, a `tenant_id` filter on every query, and a p95 target of 50 ms. Choose exact versus `hnsw` versus `ivfflat`, how you handle the tenant filter, and the experiment (sizes, recall measurement, memory) that decides it.
 
 <details><summary>Solution (open after trying)</summary>
 
@@ -408,7 +439,7 @@ docker compose -p code101-db301-09 stop
 docker compose -p code101-db301-09 down -v --remove-orphans
 ```
 
-Expected output, not yet run: variable stop and removal progress. `down -v` deletes this disposable project's data. The pulled `pgvector` image stays in Docker's cache until you remove it with `docker image rm`.
+Expected output (typical): variable stop and removal progress. `down -v` deletes this disposable project's data. The pulled `pgvector` image stays in Docker's cache until you remove it with `docker image rm`.
 
 ## Check yourself
 1. Which distance operator returns the **negative** inner product, and why negative? <details><summary>Answer</summary>`<#>`; PostgreSQL index scans only support ascending order, so the sign is flipped to make "largest inner product" sort first.</details>
@@ -432,7 +463,6 @@ Start with exact search, measure recall and latency on representative data befor
 
 ## Going further
 - [PostgreSQL 17: Text Search Controls](https://www.postgresql.org/docs/17/textsearch-controls.html) and [GIN indexes](https://www.postgresql.org/docs/17/gin.html).
-- The Ollama track: [embeddings and a tiny semantic search](../../../ollama/101-zero-to-hero/phase-2-building-with-ollama/07-embeddings-search.md), which produces the vectors you would store here.
 - [Supabase: performance guidance](https://supabase.com/docs/guides/platform/performance) for a hosted view of pgvector workloads (Tier 2).
 - Capstone: the platform's `tasks.title` uses a `pg_trgm` GIN index for substring search: see [capstone platform, database and procedures](../../../../capstones/platform/tutorials/phase-2-data/02-database-and-procedures.md).
 

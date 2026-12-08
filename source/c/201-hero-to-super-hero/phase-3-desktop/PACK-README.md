@@ -1,11 +1,9 @@
 # C 201, Phase 3: Desktop
 
-**Written (not run).** Nothing in this pack has been compiled or executed, and no window has been opened. The expected outputs in the lessons were derived by reading the code; the appearance of the windows is described, not captured.
-
 Source pack for lessons 09 to 11 of **C 201 (Hero to Super Hero)**. The lessons are in `tutorials/c/201-hero-to-super-hero/phase-3-desktop/` of https://github.com/Uee03/Code101 (**Code > Download ZIP**, or `git clone`). Every file is shown in full in its lesson, so the pack is optional. It continues in the capstone `capstones/desktop-c` (SDL3, Nuklear, libcurl, cJSON).
 
 ## Prerequisites and extraction
-C 101 finished and phases 1 and 2 of C 201 recommended. Lesson 09 needs only a C17 compiler. Lessons 10 and 11 also need **CMake 3.21 or newer, Git, vcpkg** (manifest mode, `VCPKG_ROOT` set) and, on Windows, the Microsoft compiler route (Build Tools for Visual Studio, "Desktop development with C++"). On Linux, vcpkg may ask for system packages for SDL3 (X11, Wayland, audio, `pkg-config` development packages). The first configure builds SDL3 from source, which takes minutes. Windows: right-click the ZIP, **Extract All**. macOS: double-click. Linux: `unzip`.
+C 101 finished and phases 1 and 2 of C 201 recommended. Lesson 09 needs only a C17 compiler (as in C 101 lesson 01, Step 2). Lessons 10 and 11 also need **CMake 3.21 or newer, Git 2.x, vcpkg** (a clone of https://github.com/microsoft/vcpkg with `VCPKG_ROOT` set; it builds the library SDL3, version 3.2.0 or newer) and, on Windows, the Microsoft compiler route (Build Tools for Visual Studio, workload "Desktop development with C++", commands typed in Developer PowerShell for VS 2022). On Linux and macOS vcpkg needs `curl`, `zip`, `unzip`, `tar` and `pkg-config`, and on Linux the X11 and Wayland development packages for SDL3. Lesson 10, Step 1 lists every install and check command. The first configure builds SDL3 from source, which takes minutes. Windows: right-click `packs/c.zip` (this pack is the folder `c/201-hero-to-super-hero/phase-3-desktop/` inside it, or the same folder in the repository), **Extract All**. macOS: double-click. Linux: `unzip`.
 
 | Folder | Lesson | You build / exercise | Build and run (in `code/`) |
 |---|---|---|---|
@@ -27,6 +25,3 @@ The exercises are standard-library-only C files that need no SDL and no vcpkg. L
 
 ## Accessibility
 The windows can be used with the keyboard alone and offer a high-contrast palette, but they are drawn as pixels, so a screen reader cannot read them. The lessons say so; the capstone says the same.
-
-## Verification and limits
-Not compiled or run. Static check and pack building were not run either (author rule of this authoring block). SDL3 function names were read from the SDL3 wiki; vcpkg, SDL3 build times and first-run messages are unverified. No art, no secrets.

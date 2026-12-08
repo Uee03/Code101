@@ -8,14 +8,13 @@ title: Non-root users, read-only filesystems, capabilities and hardening
 time: 30 min
 prerequisites: [201.1.01, 101.2.06]
 versions: { docker: "29.9.3", compose: "5.7.0" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Docker 29.9.3
 source: source/docker/201-hero-to-super-hero/phase-1-better-images/03-non-root-and-hardening/
 assets: []
 ---
 
 # 03. Non-root users, read-only filesystems, capabilities and hardening
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -52,7 +51,8 @@ flowchart TD
 - Lessons 01 and 02 finished; Docker 29.9.3 running. Time: 30 minutes.
 - Windows: PowerShell 5.1, `curl.exe`. macOS/Linux: `curl`. Ubuntu Engine: prefix Docker commands with `sudo`.
 - Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the course repository https://github.com/Uee03/Code101 under `source/docker/201-hero-to-super-hero/phase-1-better-images/03-non-root-and-hardening/` (on that page choose **Code, Download ZIP**, or run `git clone https://github.com/Uee03/Code101.git`).
-- Port 8080 on your computer must be free (stop earlier lesson containers).
+- Port 8080 on your computer must be free. Find what uses it: Windows PowerShell `Get-NetTCPConnection -LocalPort 8080 -State Listen` (no output means free); macOS/Linux `lsof -i :8080` (no output means free). If it is one of your containers, `docker ps` shows it and `docker stop <name>` frees the port.
+- No new tools or images: this lesson reuses `python:3.13-slim` (pull and check commands in [lesson 02](02-build-cache-and-buildkit.md), Before you start).
 
 ## Steps
 
@@ -166,7 +166,7 @@ Keeps history, local settings, caches and the Docker/Compose files out of the bu
 ```powershell
 docker build -t code101-hardened:201 .
 ```
-Expected result: the build finishes with `naming to docker.io/library/code101-hardened:201` (not yet run).
+Expected result: the build finishes with `naming to docker.io/library/code101-hardened:201`.
 
 **Predict before you run:** the next four commands run the same image. For each, write the JSON you expect.
 1. Default settings.
@@ -182,7 +182,7 @@ docker run --rm --read-only code101-hardened:201 python app.py --once
 docker run --rm --read-only --tmpfs /tmp code101-hardened:201 python app.py --once
 docker run --rm --user 0:0 code101-hardened:201 python app.py --once
 ```
-Expected output (one line per command, derived by reading the program; not yet run):
+Expected output (typical; one line per command):
 ```text
 {"uid": 10001, "gid": 10001, "write_app": false, "write_data": true, "write_tmp": true}
 {"uid": 10001, "gid": 10001, "write_app": false, "write_data": false, "write_tmp": false}
@@ -261,7 +261,7 @@ docker inspect --format "{{.HostConfig.ReadonlyRootfs}} {{.HostConfig.CapDrop}} 
 docker compose down -v --remove-orphans
 docker image rm code101-hardened:201
 ```
-Expected output (macOS/Linux: `curl`; not yet run):
+Expected output (typical; macOS/Linux: `curl`):
 ```text
 {"uid": 10001, "gid": 10001, "write_app": false, "write_data": true, "write_tmp": true}
 true [ALL] [no-new-privileges:true]
@@ -284,10 +284,30 @@ Hardening is **layers of least privilege**: who the process is (`USER`), what it
 Also avoid mounting `/var/run/docker.sock` into containers: whoever controls that socket controls the host's Docker.
 
 ## Try it
-Copy `exercise/starter/compose.yaml` over your `compose.yaml` (or copy the lesson folder to `practice` and replace the file there).
+Prepare the exercise. The image `code101-hardened:201` was removed at the end of Run it, so rebuild it first. From `lesson03`:
 
-1. **Guided:** complete `TODO 1` to `TODO 5` in the starter so it matches the finished file, then run it as in Run it.
-2. **Change:** run `docker run --rm --read-only --user 0:0 code101-hardened:201 python app.py --once` and `docker run --rm --user 0:0 --cap-drop ALL code101-hardened:201 python app.py --once`. Predict each JSON first (three writes each), then explain the differences. Hint for the second: who owns `/app` and who owns `/data`?
+**Commands: folder `lesson03`**
+```powershell
+docker build -t code101-hardened:201 .
+```
+Create the practice folder. Windows PowerShell:
+
+**Commands: folder `lesson03`**
+```powershell
+Copy-Item -Recurse "$HOME\code101\docker201\lesson03" "$HOME\code101\docker201\practice03"
+Set-Location "$HOME\code101\docker201\practice03"
+```
+macOS/Linux:
+
+**Commands: folder `lesson03`**
+```bash
+cp -r ~/code101/docker201/lesson03 ~/code101/docker201/practice03
+cd ~/code101/docker201/practice03
+```
+Replace the content of `practice03/compose.yaml` with the starter shown below.
+
+1. **Guided:** complete `TODO 1` to `TODO 5` in the starter so it matches the finished file. The finished file has one more line the starter omits: under `security_opt` add `pids_limit: 100` (same indentation as `security_opt`). Then run `docker compose up -d --build` and `curl.exe -fsS http://127.0.0.1:8080/` (macOS/Linux: `curl`). Success: the same JSON as in Run it. Clean up with `docker compose down -v --remove-orphans`.
+2. **Change:** run `docker run --rm --read-only --user 0:0 code101-hardened:201 python app.py --once` and `docker run --rm --user 0:0 --cap-drop ALL code101-hardened:201 python app.py --once`. Predict each JSON first (three writes each), then explain the differences. Hint for the second: who owns `/app` and who owns `/data`? When done: `docker image rm code101-hardened:201`.
 3. **Stretch:** a service must listen on port 80 inside the container. Decide whether to add `NET_BIND_SERVICE` or change the listening port, and write down why you prefer one.
 
 **File: `exercise/starter/compose.yaml`**

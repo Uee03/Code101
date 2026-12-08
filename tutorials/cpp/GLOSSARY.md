@@ -20,6 +20,9 @@ Definitions follow the first introduction in the 101 lessons.
 - **string literal:** Text between double quotes in the source.
 - **statement:** An instruction that ends with a semicolon.
 - **warning:** A compiler message that does not stop the build but points at something probably wrong.
+- **generator (CMake):** The part of CMake that writes the files for one build system, such as Visual Studio, Ninja or Unix Makefiles; `-G` chooses it.
+- **Build Tools (Visual Studio):** Microsoft's compiler and linker installed without the Visual Studio editor.
+- **winget:** Windows' command-line package installer.
 
 ## 02. Types and output
 

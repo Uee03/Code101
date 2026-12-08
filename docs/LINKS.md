@@ -1,8 +1,9 @@
 # Link register
 
 Ranked by importance and relevance. Of the 142 entries you supplied (141 URLs plus one LinkedIn entry
-with no URL), **72 are kept** (26 Tier 1, 26 Tier 2, 20 Tier 3) and **70 are dropped** (every Medium
+with no URL), 72 were kept at first and 70 were dropped (every Medium
 post, dev.to duplicate, paywalled or dated page, and the 8 WebGL/Three.js links after WebGL was dropped as a track).
+The register lists **69** links (26 Tier 1, 25 Tier 2, 18 Tier 3), counted from the tables below; the Kotlin and Compose links are in it again because the Kotlin track was restored on 2026-12-07.
 
 - **Tier 1** = official or standards-body docs. Authoritative; cite in lessons; feed agent/skill rules.
 - **Tier 2** = respected secondary sources. Use for explanations, examples and cross-checking.
@@ -29,19 +30,19 @@ post, dev.to duplicate, paywalled or dated page, and the 8 WebGL/Three.js links 
 | React | https://github.com/vercel-labs/agent-skills/tree/main/skills/react-best-practices | ok | React 201/301, React skill |
 | Kotlin | https://kotlinlang.org/docs/coding-conventions.html | ok | Kotlin 101/201 |
 | Kotlin | https://developer.android.com/kotlin/style-guide | ok | Kotlin 101 |
-| Android | https://developer.android.com/topic/architecture/recommendations | ok | Compose 201 |
-| Android | https://source.android.com/docs/security/best-practices | ok | Compose 301 |
-| Compose | https://developer.android.com/develop/ui/compose/performance/bestpractices | ok | Compose 301 |
-| Compose | https://developer.android.com/develop/ui/compose/api-guidelines | ok | Compose 201/301 |
+| Android | https://developer.android.com/topic/architecture/recommendations | ok | Compose 201, P04 offline-first practice TDD |
+| Android | https://source.android.com/docs/security/best-practices | ok | Compose 201, P04 practice TDD, Flutter capstone |
+| Compose | https://developer.android.com/develop/ui/compose/performance/bestpractices | ok | Compose 201 |
+| Compose | https://developer.android.com/develop/ui/compose/api-guidelines | ok | Compose 201 |
 | Keycloak | https://www.keycloak.org/securing-apps/overview | ok | Identity 201 |
 | Keycloak | https://www.keycloak.org/server/configuration-production | ok | Identity 301 |
 | Authentik | https://docs.goauthentik.io/install-config/first-steps/ | ok | Identity 201 |
 | Authentik | https://docs.goauthentik.io/security/security-hardening/ | ok | Identity 301 |
-| Supabase | https://supabase.com/kb/troubleshooting/rls-performance-and-best-practices-Z5Jjwv | ok | Supabase 201 |
+| Supabase | https://supabase.com/kb/troubleshooting/rls-performance-and-best-practices-Z5Jjwv | ok | backend-supabase capstone |
 | Supabase | https://supabase.com/docs/guides/platform/performance | ok | Supabase 301 |
 | Supabase | https://github.com/supabase/agent-skills/tree/main/skills/supabase-postgres-best-practices | ok | Supabase + Databases skills |
 | Supabase | https://supabase.com/blog/postgres-best-practices-for-ai-agents | ok | Databases 201 |
-| Design patterns | https://refactoring.guru/design-patterns/catalog | ok | Design Patterns (primary catalog) |
+| Design patterns | https://refactoring.guru/design-patterns/catalog | ok | Design 201 (primary patterns catalog) |
 
 ## Tier 2: strong supporting sources
 
@@ -55,23 +56,23 @@ post, dev.to duplicate, paywalled or dated page, and the 8 WebGL/Three.js links 
 | Keycloak | https://documentation.cloud-iam.com/resources/keycloak-best-practices-guide.html | ok | Identity 301 |
 | Keycloak | https://inero-software.com/best-keycloak-practices/ | ok | Identity 201 |
 | Rust security | https://corgea.com/learn/rust-security-best-practices | ok | Rust 301 |
-| Supabase | https://supabase.com/blog/the-vibe-coders-guide-to-supabase-environments | ok | Supabase 201 |
-| Design patterns | https://sourcemaking.com/design_patterns | ok | Design Patterns cross-check |
-| SOLID | https://www.digitalocean.com/community/conceptual-articles/s-o-l-i-d-the-first-five-principles-of-object-oriented-design | ok | Design Patterns 101 |
-| SOLID (Python) | https://realpython.com/solid-principles-python/ | bot | Design Patterns 101, Python 301 |
-| SOLID | https://blog.bytebytego.com/p/mastering-design-principles-solid | ok | Design Patterns 101 |
+| Supabase | https://supabase.com/blog/the-vibe-coders-guide-to-supabase-environments | ok | backend-supabase capstone |
+| Design patterns | https://sourcemaking.com/design_patterns | ok | Design 201 (patterns cross-check) |
+| SOLID | https://www.digitalocean.com/community/conceptual-articles/s-o-l-i-d-the-first-five-principles-of-object-oriented-design | ok | Design 101 |
+| SOLID (Python) | https://realpython.com/solid-principles-python/ | bot | Design 101, Python 301 |
+| SOLID | https://blog.bytebytego.com/p/mastering-design-principles-solid | ok | Design 101 |
 | Angular | https://github.com/alfredoperez/angular-best-practices | ok | Angular skill |
-| Angular | https://nx.dev/blog/architecting-angular-applications | ok | Angular 301 |
+| Angular | https://nx.dev/blog/architecting-angular-applications | ok | Web 301 (Angular parts) |
 | Angular signals | https://blog.angular-university.io/angular-signals/ | ok | Angular 201 |
 | RxJS | https://www.infoq.com/articles/rxjs-angular16-best-practices/ | ok | Angular 201 |
 | RxJS | https://angularexperts.io/blog/the-most-impactful-rx-js-best-practice-of-all-time | ok | Angular 201 |
 | React | https://vercel.com/blog/introducing-react-best-practices | ok | React 201 |
 | React | https://www.freecodecamp.org/news/best-practices-for-react/ | ok | React 101/201 |
-| Architecture | https://bytebytego.com/guides/software-architecture/ | ok | Architecture 201 |
-| Architecture | https://bytebytego.com/courses/system-design-interview/scale-from-zero-to-millions-of-users | ok | Architecture 301 |
-| Architecture docs | https://www.freecodecamp.org/news/system-architecture-documentation-best-practices-and-tools/ | ok | Architecture 101/201 |
+| Architecture | https://bytebytego.com/guides/software-architecture/ | ok | Design 201 |
+| Architecture | https://bytebytego.com/courses/system-design-interview/scale-from-zero-to-millions-of-users | ok | Design 301 |
+| Architecture docs | https://www.freecodecamp.org/news/system-architecture-documentation-best-practices-and-tools/ | ok | Design 101/201 |
 | CSS/JS teams | https://gomakethings.com/articles/best-practices-for-writing-css-and-javascript-with-a-team/ | ok | Web 201 |
-| Compose perf | https://github.com/skydoves/compose-performance | ok | Compose 301 |
+| Compose perf | https://github.com/skydoves/compose-performance | ok | Compose 201 |
 
 ## Tier 3: optional
 
@@ -83,11 +84,11 @@ post, dev.to duplicate, paywalled or dated page, and the 8 WebGL/Three.js links 
 | Go | https://github.com/smallnest/go-best-practices | ok | Go link hunting only |
 | Flutter structure | https://fluttera.de/learn/index.html | ok | Flutter 201 folder structure alternatives |
 | Postgres beginners | https://dev.to/hackmamba/6-common-postgres-beginner-mistakes-and-best-practices-2ag0 | ok | Databases 101 "common mistakes" |
-| Angular | https://takdevs.com/angular-best-practices/ | ok | Angular 301 enterprise checklist |
+| Angular | https://takdevs.com/angular-best-practices/ | ok | Web 301 enterprise checklist (Angular) |
 | Angular | https://github.com/Bouabidi/Angular-RxJS-Observable-best-practices | ok | RxJS exercises |
 | React | https://trio.dev/react-best-practices/ | ok | React 201 ranked rules |
-| Architecture | https://www.systemdesignhandbook.com/guides/system-architecture-design/ | bot | Architecture 201 |
-| Architecture | https://dev.to/navinder/system-architecture-best-practices-designing-robust-and-scalable-systems-3m61 | ok | Architecture 101 |
+| Architecture | https://www.systemdesignhandbook.com/guides/system-architecture-design/ | bot | Design 201 |
+| Architecture | https://dev.to/navinder/system-architecture-best-practices-designing-robust-and-scalable-systems-3m61 | ok | Design 101 |
 | TypeScript | https://github.com/andredesousa/typescript-best-practices | ok | Web 201 |
 | HTML/CSS | https://heyreliable.com/best-html-css-practices-for-maximizing-front-end-efficiency/ | bot | Web 101 |
 | HTML/CSS | https://netgen.io/blog/html-and-css-best-practices | ok | Web 101 |
@@ -119,7 +120,7 @@ Official docs are the backbone of accurate tutorials, and your list had none for
 Python docs + PEP 8/257 + typing; FastAPI, Pydantic, SQLAlchemy, Alembic, Uvicorn docs; .NET docs, C# language
 reference, EF Core, FastEndpoints docs; The Rust Book, Rust by Example, Axum, SQLx, Tokio; A Tour of Go, Go
 spec, pgx, sqlc; Dart + Flutter docs, Riverpod; Kotlin docs, Compose docs, Room, Hilt; TypeScript handbook,
-MDN (HTML/CSS/JS), React docs, Vite; PostgreSQL manual; Docker docs; Ollama docs; OAuth 2.0 / OIDC / PKCE RFCs, OWASP Top 10 and ASVS; RFC 9457 (problem
+MDN (HTML/CSS/JS), React docs, Vite; PostgreSQL manual; Docker docs; OAuth 2.0 / OIDC / PKCE RFCs, OWASP Top 10 and ASVS; RFC 9457 (problem
 details); OpenAPI spec; Mermaid docs; C4 model (c4model.com); GoF book chapter list for pattern naming.
 
 ## Maintenance rules

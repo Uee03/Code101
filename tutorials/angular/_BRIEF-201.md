@@ -2,7 +2,7 @@
 
 ## Audience and outcome
 **201 Hero to Super Hero:** learners who finished 101 (1 to 2 years of experience). Outcome: the skills `capstones/web-angular` assumes: signals in depth, RxJS and interop, store services, interceptors and problem+json, a typed client generated from OpenAPI, OIDC sign-in with PKCE and guards, reactive forms, lazy routes and resolvers, accessibility and i18n.
-No tests, linters or unit-test lessons (user rule 2026-11-23); `verify.json` files only describe an install and a build. The 101 plan is in [_BRIEF-101.md](_BRIEF-101.md); the 301 plan is in [_BRIEF-301.md](_BRIEF-301.md).
+No tests, linters or unit-test lessons (user rule 2026-11-23); `verify.json` files only describe an install and a build. The 101 plan is in [_BRIEF-101.md](_BRIEF-101.md); the Angular tracks of level 301 are in the [Web 301 plan](../web/_BRIEF-301.md).
 
 ## Versions (checked 2026-11-23 against angular.dev and the web-angular capstone)
 Angular and CLI 22.3.0, TypeScript 6.0.3 (Angular 22 accepts `>=6.0.0 <6.1.0`), RxJS 7.8.2, tslib 2.8.1, Node 26.13.1 (Angular 22 accepts `^22.22.3`, `^24.15.0`, `^26.0.0`), npm 11.20.0. Used in lessons 05 to 10: `ng-openapi-gen` 1.1.0 (05), `angular-oauth2-oidc` 22.0.2 (06 and 10), `@angular/localize` 22.3.0 (09 and 10). The CLI is never installed globally: `npx --yes -p @angular/cli@22.3.0 ng new ...`. Angular 22 makes OnPush the default; 201 writes it explicitly.

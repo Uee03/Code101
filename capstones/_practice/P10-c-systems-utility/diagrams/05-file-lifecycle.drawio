@@ -1,0 +1,58 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="p10-file-lifecycle" name="05 File lifecycle">
+    <mxGraphModel dx="1000" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1100" pageHeight="420" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="nottracked" value="Not tracked" style="rounded=1;dashed=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="waiting" value="WAITING&lt;br&gt;(timer restarts on change)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="220" y="40" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="settled" value="SETTLED&lt;br&gt;(waits while paused)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="400" y="40" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="moved" value="Moved to Processed&lt;br&gt;(end)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="580" y="40" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="gone" value="Gone&lt;br&gt;(slot freed)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="220" y="160" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="parked" value="PARKED&lt;br&gt;(error reported)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1">
+          <mxGeometry x="400" y="160" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="rejected" value="Moved to Rejected&lt;br&gt;(end)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="580" y="160" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="legend" value="Legend: blue = waiting states; green = accepted; yellow = rejected; red = needs attention; grey = freed. A removed file leaves WAITING or PARKED for Gone; WAITING also loops on itself when the file changes or the exclusive probe fails." style="text;html=1;align=left;verticalAlign=top;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="40" y="280" width="680" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="e1" value="notification or rescan" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="nottracked" target="waiting" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" value="stable, probe ok" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="waiting" target="settled" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" value="valid, journaled" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="settled" target="moved" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e4" value="invalid, journaled" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="settled" target="rejected" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e5" value="journal/move failed" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="settled" target="parked" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e6" value="file changed" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="parked" target="waiting" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e7" value="file removed" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="waiting" target="gone" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e8" value="file removed" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="parked" target="gone" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

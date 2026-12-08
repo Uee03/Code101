@@ -39,7 +39,7 @@ PACK-README.md exists for all three 201 phases. No 301 level is planned for this
 ## Known uncertainties for the first verification run
 - Android Studio menu names (Vector Asset, Device Manager, SDK Manager) and the exact Run-window wording were written from documentation, not seen.
 - Gradle opening of a plain Kotlin project without the wrapper jar (101 lessons 01 to 04) relies on the IDE using the wrapper properties.
-- Version pins are copied from the capstone (`VERSIONS.md`); the Hilt/KSP/AGP 9 combination and the Room schema, `toRoute` in `SavedStateHandle` and `repeatOnLifecycle` imports have not been compiled.
+- Version pins are listed in `_BRIEF-101.md` and the lessons' front matter; the Hilt/KSP/AGP 9 combination and the Room schema, `toRoute` in `SavedStateHandle` and `repeatOnLifecycle` imports have not been compiled.
 - `verify.json` files need the wrapper files copied in (see each `note`) and an Android SDK.
 - 201: 07's exercise (`description` column, version 2) conflicts with 08's migration; the pack README says to start 08 from 07's `code/`. The hand-written `MIGRATION_1_2` must equal the exported `2.json` schema. `Modifier.semantics(mergeDescendants)` with a nested button (201-10) and the `LocalLifecycleOwner` import from `androidx.lifecycle.compose` are unverified.
 - 201-10's manual session needs the backend and Keycloak; expected results are described, not seen.

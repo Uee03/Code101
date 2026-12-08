@@ -1,0 +1,64 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="service-layers" name="Service layers">
+    <mxGraphModel dx="1000" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1000" pageHeight="560" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="main" value="cmd/api&lt;br&gt;main, wiring, graceful shutdown, healthcheck" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="300" y="40" width="240" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="http" value="internal/http (package httpapi)&lt;br&gt;routes, middleware, DTOs, handlers" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="40" y="200" width="240" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="auth" value="internal/auth&lt;br&gt;Principal, JWT validator, JWKS cache" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="320" y="200" width="200" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="store" value="internal/store&lt;br&gt;pgxpool, queries, keyset pages, error mapping" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="560" y="200" width="240" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="cfg" value="internal/config&lt;br&gt;environment to Config" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="820" y="200" width="160" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="prob" value="internal/problem&lt;br&gt;RFC 9457 documents, trace id" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="40" y="380" width="240" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="kc" value="Keycloak&lt;br&gt;JWKS endpoint" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="340" y="380" width="160" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="pg" value="PostgreSQL 17" style="shape=cylinder3;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="630" y="370" width="100" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="legend" value="Arrows point from the importing package to the imported one; nothing imports cmd/api. internal/auth, internal/store, internal/config and internal/problem import no other package of the project. Blue: packages. Yellow: the program. Green: external systems." style="text;whiteSpace=wrap;html=1;align=left;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="40" y="480" width="900" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="e1" value="wires" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="main" target="http" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" value="builds" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="main" target="auth" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" value="opens" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="main" target="store" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e4" value="loads" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="main" target="cfg" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e5" value="Principal" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="http" target="auth" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e6" value="queries" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="http" target="store" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e7" value="errors" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="http" target="prob" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e8" value="downloads keys" style="edgeStyle=orthogonalEdgeStyle;rounded=1;dashed=1;html=1;" edge="1" source="auth" target="kc" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e9" value="SQL" style="edgeStyle=orthogonalEdgeStyle;rounded=1;dashed=1;html=1;" edge="1" source="store" target="pg" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

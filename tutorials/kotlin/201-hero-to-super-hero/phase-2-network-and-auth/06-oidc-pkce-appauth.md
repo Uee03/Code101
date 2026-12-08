@@ -8,14 +8,13 @@ title: OIDC PKCE login with AppAuth and secure token storage
 time: 90-120 min
 prerequisites: [201-04, 201-05]
 versions: { appauth: "0.11.1", datastore-preferences: "1.3.0", hilt: "2.60.1", okhttp: "5.5.1", keycloak-realm: "tasksteams" }
-verified: not yet run
+verified: 2026-12-07 on Windows 11, Gradle 9.6.0, JDK 25
 source: source/kotlin/201-hero-to-super-hero/phase-2-network-and-auth/06-oidc-pkce-appauth/
 assets: []
 ---
 
 # 06. OIDC PKCE login with AppAuth and secure token storage
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 - explain the authorization code flow with PKCE and why a phone app uses the system browser (RFC 8252);
@@ -28,7 +27,7 @@ assets: []
 2. Why is `ApiFailure` not an `IOException`? <details><summary>Answer</summary>Server answers and missing connections need different handling.</details>
 
 ## Why it matters
-A hotel key card opens your room without the hotel telling you the master code. OIDC works the same: the app never sees your password; the identity provider (Keycloak) checks you in *its* browser page and gives the app a short-lived **access token** (the key card) and a **refresh token** (to get a new card). **PKCE** makes sure a stolen redirect cannot be turned into a token: the app invents a secret (`code_verifier`), sends only its hash (`code_challenge`), and proves it later. Getting this right is the largest security task of the mobile client (capstone M-05 to M-09, M-26, MASVS AUTH and STORAGE).
+A hotel key card opens your room without the hotel telling you the master code. OIDC works the same: the app never sees your password; the identity provider (Keycloak) checks you in *its* browser page and gives the app a short-lived **access token** (the key card) and a **refresh token** (to get a new card). **PKCE** makes sure a stolen redirect cannot be turned into a token: the app invents a secret (`code_verifier`), sends only its hash (`code_challenge`), and proves it later. Getting this right is the largest security task of a mobile client (MASVS AUTH and STORAGE).
 
 ## What you will build
 A Login screen with **Sign in**, the browser round trip, an encrypted `TokenVault`, an `AuthStateManager` that exposes a `Session`, an OkHttp interceptor and authenticator that add and renew the token, and **Sign out** on the Teams screen. After this lesson Teams, Projects and Tasks show real data for the seeded users (alice, bob, carol).
@@ -57,10 +56,15 @@ sequenceDiagram
 ```
 
 ## Before you start
-- The project from lesson 05. Time: about 90 to 120 minutes.
-- To run it you need the platform (Keycloak on port 8180 and the API on 8000) and the emulator reverse rule for Keycloak, as in the capstone TDD section 4 and `capstones/mobile-kotlin/tutorials/phase-5-ship/05-build-run-ship.md`: run `adb reverse tcp:8180 tcp:8180` once per emulator boot. Why: the platform fixes the issuer to `http://localhost:8180/realms/tasksteams`, so the emulator must reach *its own* `localhost:8180`; `10.0.2.2:8180` would produce endpoints the emulator cannot open.
-- Source pack (optional): https://github.com/Uee03/Code101 under `source/kotlin/201-hero-to-super-hero/phase-2-network-and-auth/06-oidc-pkce-appauth/` (**Code, Download ZIP**, or `git clone https://github.com/Uee03/Code101.git`).
-- Install **one** Kotlin app at a time on the device: the realm allows exactly one redirect URI, `com.code101.tasks:/oauth2redirect`, so this app and the capstone app both claim the scheme `com.code101.tasks` and Android would show a chooser after sign-in.
+- Prerequisite lessons: 201-04 and 201-05 (the app shows "Sign in again" for the Teams list).
+- No new tools: JDK, Android Studio, SDK platform and emulator are those of [lesson 01, "What to install"](../phase-1-architecture/01-mvvm-and-clean-layers.md#what-to-install); Docker and the backend are started as in [lesson 04, "Start and stop the platform"](04-generated-api-client.md#start-and-stop-the-platform). `adb` (Android Debug Bridge) comes with the SDK Platform-Tools you installed in 101 lesson 01.
+- The platform must run for *Run it*: the Python backend stack starts Postgres, Keycloak on port 8180 (realm `tasksteams`, public client `tasks-mobile`, PKCE `S256`, the one redirect URI `com.code101.tasks:/oauth2redirect`) and the API on port 8000. Keycloak's access tokens live 300 seconds and refresh tokens rotate (one use each); that is why the lesson has a refresh rule.
+- Test users of the realm (fake, local only): `alice` / `alice-local-fake` (admin), `bob` / `bob-local-fake` (member), `carol` / `carol-local-fake` (member). The lesson signs in as `carol`.
+- Folder you work in: `code101/tasks-mini` (open it with **File > Open** if it is not open). You edit the lesson 05 files in place. Files shown in full are new, or replace an old one with select all (**Ctrl+A**; macOS **Cmd+A**), paste, save. Files shown as "changed regions" say exactly which lines to replace or where to insert.
+- New folders (create each with right-click on the parent > **New > Directory**, typing the relative path): `app/src/main/kotlin/com/code101/tasks/data/auth`, `app/src/main/kotlin/com/code101/tasks/ui/login` and `app/src/main/res/xml`.
+- Time: about 90 to 120 minutes.
+- Source pack (optional): `source/kotlin/201-hero-to-super-hero/phase-2-network-and-auth/06-oidc-pkce-appauth/` in https://github.com/Uee03/Code101 (**Code, Download ZIP**).
+- One app at a time: the realm allows exactly one redirect URI, `com.code101.tasks:/oauth2redirect`, so this app and the Flutter capstone app (`capstones/mobile-flutter`, application id `com.code101.tasks.flutter`) both claim the scheme `com.code101.tasks`; install only one of them on a device, or Android shows a chooser after sign-in.
 
 **Files that stay as in lesson 05:** `settings.gradle.kts`, `build.gradle.kts` (root), `gradle.properties`, the wrapper properties, `.gitignore`, the debug manifest and network config, the generator files, the generated client, `TasksApplication.kt`, `Theme.kt`, `Models.kt`, `ApiProblem.kt`, `Routes.kt`, `TasksRepository.kt`, `RemoteTasksRepository.kt`, `RepositoryModule.kt`, `DispatchersModule.kt`, `WireJson.kt`, `HttpUrlPolicy.kt`, `QueryEnums.kt`, `ProblemParser.kt`, `RemoteDataSource.kt`, `UiState.kt`, `ProblemMessages.kt`, `Components.kt`, the Projects and Tasks screens and ViewModels, `TeamsViewModel.kt`, `ConnectionViewModel.kt`. **Changed files are shown as changed regions** (the line before and after is the context): `libs.versions.toml`, `app/build.gradle.kts`, the manifest, `NetworkModule.kt`, `MainActivity.kt`, `AppGraph.kt`, `TeamsScreen.kt`, `strings.xml`. New files are shown in full.
 
@@ -69,7 +73,9 @@ New words: OIDC, authorization code, PKCE, code verifier, access token, refresh 
 ## Steps
 
 ### Step 1. Libraries and build configuration
-**File: `gradle/libs.versions.toml`** (changed lines)
+**File: `gradle/libs.versions.toml`** (two insertions)
+
+Insertion 1, in `[versions]`: directly after the line `okhttp = "5.5.1"` insert the two lines `appauth` and `datastore` (the snippet shows them with the `okhttp` line before and the `[libraries]` header after as landmarks; do not duplicate those two).
 ```toml
 okhttp = "5.5.1"
 appauth = "0.11.1"
@@ -77,12 +83,15 @@ datastore = "1.3.0"
 
 [libraries]
 ```
+Insertion 2, in `[libraries]`: directly after the line `okhttp-logging = ...` (the first line of the next snippet) insert the `appauth` and `datastore` lines.
 ```toml
 okhttp-logging = { module = "com.squareup.okhttp3:logging-interceptor", version.ref = "okhttp" }
 appauth = { module = "net.openid:appauth", version.ref = "appauth" }
 datastore = { module = "androidx.datastore:datastore-preferences", version.ref = "datastore" }
 ```
-**File: `app/build.gradle.kts`** (changed regions)
+**File: `app/build.gradle.kts`** (two replacements)
+
+Replacement 1: select the lines from `versionName = "1.0"` down to and including the closing `    }` of the `buildTypes { ... }` block (the line just before `sourceSets.named("main") {`) and replace them with this block. New lines compared with lesson 05: the four lines after `versionName`, the `OIDC_ISSUER` line in `debug`, and the second `buildConfigField(...)` call in `release`.
 ```kotlin
         versionName = "1.0"
         manifestPlaceholders["appAuthRedirectScheme"] = "com.code101.tasks"
@@ -114,17 +123,19 @@ datastore = { module = "androidx.datastore:datastore-preferences", version.ref =
         }
     }
 ```
+Replacement 2: in the `dependencies { ... }` block replace the single line `implementation(libs.okhttp.logging)` with these three lines.
 ```kotlin
     implementation(libs.okhttp.logging)
     implementation(libs.appauth)
     implementation(libs.datastore)
 ```
+After both files are saved press **Sync Now**; expected: the sync ends without red errors (it downloads AppAuth and DataStore).
 - `appAuthRedirectScheme` is a **manifest placeholder**: the AppAuth library's own manifest declares a `RedirectUriReceiverActivity` with an intent filter for `${appAuthRedirectScheme}`; Gradle fills in `com.code101.tasks`. That is how Android knows to hand `com.code101.tasks:/oauth2redirect` to AppAuth.
-- The client id and URIs are build constants; they are **public** values, not secrets. A mobile app is a *public client*: it cannot keep a secret, which is exactly why PKCE exists. There is **no client secret** and no password grant anywhere in this app (M-26).
+- The client id and URIs are build constants; they are **public** values, not secrets. A mobile app is a *public client*: it cannot keep a secret, which is exactly why PKCE exists. There is **no client secret** and no password grant anywhere in this app.
 - Release builds take the issuer from `-PoidcIssuer=https://...`, and release must be `https`.
 
 ### Step 2. The manifest and backup rules
-**File: `app/src/main/AndroidManifest.xml`** (changed region)
+**File: `app/src/main/AndroidManifest.xml`** (one replacement): in the `<application` tag, replace the two lines `android:allowBackup="false"` and `android:usesCleartextTraffic="false"` with these three lines (they sit between `android:name=".TasksApplication"` and `android:label=...`):
 ```xml
         android:allowBackup="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
@@ -253,7 +264,7 @@ class TokenVault @Inject constructor(@ApplicationContext private val context: Co
 - **AES-GCM** is authenticated encryption: it hides the data and detects tampering. Each encryption gets a fresh random **IV** (initialisation vector), generated by the cipher and stored in front of the ciphertext (`cipher.iv + ciphertext`). Reusing an IV with the same key would break GCM, so never supply your own.
 - What is encrypted is the AppAuth `AuthState` JSON (tokens, expiry, the id token needed to end the session later). The result, Base64 text, goes into a Preferences DataStore file named `auth`.
 - `require(bytes.size > 28)` rejects a blob that is too short to hold a 12-byte IV and a 16-byte GCM tag. If decryption fails (for example the key vanished after a restore) the caller treats the user as signed out.
-- Why not `EncryptedSharedPreferences`? It is deprecated since security-crypto 1.1.0 (capstone design decision); this uses only platform APIs.
+- Why not `EncryptedSharedPreferences`? It is deprecated since security-crypto 1.1.0 (a design decision of this track); this uses only platform APIs.
 
 ### Step 6. The auth state manager
 **File: `app/src/main/kotlin/com/code101/tasks/data/auth/AuthStateManager.kt`**
@@ -430,7 +441,9 @@ class TokenAuthenticator(private val session: Session) : Authenticator {
 - The **authenticator** runs only when the server answered **401**. It asks the session for a forced refresh and retries the request once with the new token. `priorResponse != null` means "this was already a retry": give up (return `null`) instead of looping.
 - The token is never logged: the logging interceptor from lesson 04 redacts `Authorization`.
 
-Wire it into the client. **File: `app/src/main/kotlin/com/code101/tasks/di/NetworkModule.kt`** (changed regions)
+Wire it into the client. **File: `app/src/main/kotlin/com/code101/tasks/di/NetworkModule.kt`** (two replacements).
+
+Replacement 1: in the import block replace the two lines `import com.code101.tasks.BuildConfig` and `import com.code101.tasks.data.remote.QueryEnums` (they are lines 3 and 4) with these five lines:
 ```kotlin
 import com.code101.tasks.BuildConfig
 import com.code101.tasks.data.remote.AuthInterceptor
@@ -438,6 +451,7 @@ import com.code101.tasks.data.remote.QueryEnums
 import com.code101.tasks.data.remote.TokenAuthenticator
 import com.code101.tasks.domain.repository.Session
 ```
+Replacement 2: replace the function header line `fun okHttpClient(): OkHttpClient = OkHttpClient.Builder()` and the three lines after it (`.followRedirects(false)`, `.followSslRedirects(false)` and `.addInterceptor(UrlPolicyInterceptor())`) with these six lines; the `.apply { ... }` block after them stays unchanged:
 ```kotlin
     fun okHttpClient(session: Session): OkHttpClient = OkHttpClient.Builder()
         .followRedirects(false)
@@ -656,9 +670,9 @@ fun AppRoot(viewModel: SessionViewModel = hiltViewModel()) {
     }
 }
 ```
-`AppRoot` is the **gate**: only `SignedIn` reaches the navigation graph, so a signed-out user can reach nothing but Login (M-09). `rememberLauncherForActivityResult` is the Compose way to start the browser and receive its result.
+`AppRoot` is the **gate**: only `SignedIn` reaches the navigation graph, so a signed-out user can reach nothing but Login. `rememberLauncherForActivityResult` is the Compose way to start the browser and receive its result.
 
-**File: `app/src/main/kotlin/com/code101/tasks/MainActivity.kt`** (changed region)
+**File: `app/src/main/kotlin/com/code101/tasks/MainActivity.kt`** (two one-word changes): in the import `com.code101.tasks.ui.navigation.AppGraph` replace `AppGraph` with `AppRoot`, and inside `TasksTheme { ... }` replace the call `AppGraph()` with `AppRoot()`. The result of the region, from that import to the end of the file:
 ```kotlin
 import com.code101.tasks.ui.navigation.AppRoot
 import com.code101.tasks.ui.theme.TasksTheme
@@ -677,19 +691,21 @@ class MainActivity : ComponentActivity() {
     }
 }
 ```
-**File: `app/src/main/kotlin/com/code101/tasks/ui/navigation/AppGraph.kt`** (changed regions)
+**File: `app/src/main/kotlin/com/code101/tasks/ui/navigation/AppGraph.kt`** (two replacements). Replacement 1: replace the function header `fun AppGraph() {` (the line after `@Composable`) with:
 ```kotlin
 fun AppGraph(onSignOut: () -> Unit) {
 ```
+Replacement 2: in the `composable<TeamsRoute> { ... }` block, replace the line `onCheckConnection = connectionViewModel::check,` inside the `TeamsScreen(` call with these two lines:
 ```kotlin
                 onCheckConnection = connectionViewModel::check,
                 onSignOut = onSignOut,
 ```
-**File: `app/src/main/kotlin/com/code101/tasks/ui/teams/TeamsScreen.kt`** (changed regions)
+**File: `app/src/main/kotlin/com/code101/tasks/ui/teams/TeamsScreen.kt`** (two replacements). Replacement 1: in the parameter list of `fun TeamsScreen(` replace the line `onCheckConnection: () -> Unit,` with these two lines:
 ```kotlin
     onCheckConnection: () -> Unit,
     onSignOut: () -> Unit,
 ```
+Replacement 2: inside the `Row(` that shows the connection text, replace the three-line block `TextButton(onClick = onCheckConnection) { ... }` with these six lines:
 ```kotlin
                 TextButton(onClick = onCheckConnection) {
                     Text(stringResource(R.string.check_connection))
@@ -698,7 +714,7 @@ fun AppGraph(onSignOut: () -> Unit) {
                     Text(stringResource(R.string.sign_out))
                 }
 ```
-**File: `app/src/main/res/values/strings.xml`** (four new lines at the end, after `problem_offline`)
+**File: `app/src/main/res/values/strings.xml`** (insertion): after the line `<string name="problem_offline">...</string>` and before `</resources>` insert these four lines:
 ```xml
     <string name="sign_in">Sign in</string>
     <string name="sign_out">Sign out</string>
@@ -708,14 +724,19 @@ fun AppGraph(onSignOut: () -> Unit) {
 Predict before you run: after you sign in as `carol` and kill the app from the recents screen, then open it again, which screen appears first, and where did the tokens come from?
 
 ## Run it
-With the platform running, `adb reverse tcp:8180 tcp:8180` done and the app installed on the emulator:
+1. Start the platform if it is not running ([lesson 04, "Start and stop the platform"](04-generated-api-client.md#start-and-stop-the-platform), steps 1 to 7).
+2. Give the emulator its reverse rule for Keycloak. Why: the platform fixes the token issuer to `http://localhost:8180/realms/tasksteams`, so the emulator must reach *its own* `localhost:8180`; `10.0.2.2:8180` would produce endpoints the emulator cannot open. Start the emulator first (press the play triangle of your device in **View > Tool Windows > Device Manager**), then run, from any terminal: Windows (PowerShell) `& "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" reverse tcp:8180 tcp:8180`; macOS `~/Library/Android/sdk/platform-tools/adb reverse tcp:8180 tcp:8180`; Linux `~/Android/Sdk/platform-tools/adb reverse tcp:8180 tcp:8180`. Typical output: `8180`. Repeat it after every emulator restart. (The API itself needs no rule: it is reached at `10.0.2.2:8000`.)
+3. Choose the emulator in the device drop-down and press the green **Run** triangle. The emulator needs a browser (Chrome); the Google APIs and Google Play system images include one.
+4. In the app tap **Sign in**. A Chrome tab opens on the Keycloak page. Enter `carol` and `carol-local-fake`, press **Sign In**.
+5. Close the app from the recents screen (swipe it away; on the emulator press the square button, or **Overview**), then open **Tasks Mini** again.
+6. Tap **Sign out** on the Teams screen.
 
-Expected result (described, not yet seen): the Login screen with **Sign in**. Tapping it opens a Chrome Custom Tab on the Keycloak login page of realm `tasksteams`. After entering a seeded user's credentials (see the platform README) the tab closes and the Teams screen appears with that user's teams (carol sees "Mobile Team"). Killing and reopening the app shows Teams again (state restored from the encrypted vault). **Sign out** opens the browser to end the Keycloak session and returns to Login. With the debug logging on, Logcat shows request lines but no `Authorization` value.
+Expected result (derived from the code): step 4 starts at the Login screen with **Sign in**; after the credentials the tab closes and the Teams screen appears with carol's team ("Mobile Team"); open it and its project to see real tasks from the platform. Step 5 shows Teams again at once (state restored from the encrypted vault, no browser). Step 6 opens the browser to end the Keycloak session and returns to Login. With the debug logging on, Logcat (**View > Tool Windows > Logcat**, search `OkHttp`) shows request lines but no `Authorization` value.
 
 ### Optional: check the build from a terminal
-Android Studio creates the Gradle wrapper with the project. To build the debug app without running it, open a terminal in the project root. Windows: `gradlew.bat assembleDebug --console=plain`; macOS and Linux: `./gradlew assembleDebug --console=plain`.
+In the Studio Terminal (project root): Windows (PowerShell) `.\gradlew.bat assembleDebug --console=plain`; macOS and Linux `./gradlew assembleDebug --console=plain`.
 
-Expected output (typical; not yet run), the end of it:
+Expected output (typical), the end of it:
 ```text
 > Task :app:assembleDebug
 
@@ -723,7 +744,7 @@ BUILD SUCCESSFUL in 1m 12s
 ```
 The time and the number of tasks differ on your machine; the last lines must say **BUILD SUCCESSFUL**.
 
-The generated client in `app/src/main/kotlin-generated` is not retyped in this lesson: it is the output of `openApiGenerate` from lesson 04, which explains how it is made and shows an excerpt.
+When you finish lessons 04 to 06 stop the platform: in the backend folder run `docker compose down -v --remove-orphans`.
 
 ## How it works
 **Authorization code with PKCE.** The app asks the browser to authenticate the user and receives only a short-lived **code** through the redirect URI. It exchanges the code for tokens, proving possession of the PKCE verifier. Without PKCE, another app that registered the same custom scheme could steal the code. With PKCE the stolen code is useless without the verifier, which never leaves the app.
@@ -732,7 +753,7 @@ The generated client in `app/src/main/kotlin-generated` is not retyped in this l
 
 **Storage and its limits.** The Keystore key protects the data at rest against file extraction (rooted devices, backups, malware reading files). It does not protect against code running inside your own process while the app is open: nothing can. Encrypting is not the same as being unreachable.
 
-**Token lifetimes.** The access token lives about five minutes (capstone realm), so a leak has little value; the refresh token lets the session survive offline periods. Rotation (one-time refresh tokens) means a stolen refresh token can be used only once and then the thief's next use fails.
+**Token lifetimes.** The access token lives about five minutes (realm `tasksteams`), so a leak has little value; the refresh token lets the session survive offline periods. Rotation (one-time refresh tokens) means a stolen refresh token can be used only once and then the thief's next use fails.
 
 **Why this, not that.**
 
@@ -744,10 +765,10 @@ The generated client in `app/src/main/kotlin-generated` is not retyped in this l
 | Authenticator for 401 | refresh only on a timer | the server is the judge of "expired", clocks differ |
 | Public client + PKCE | client secret in the app | a secret in an APK is not secret |
 
-**Where this reappears.** Capstone chapter 02 (`capstones/mobile-kotlin/tutorials/phase-2-auth/02-auth.md`) uses the same classes and adds the intended-route restoration and the "also delete offline data" sign-out option.
+**Where to go next.** Lesson 07 caches data in Room; a full client also restores the intended route after sign-in and offers "also delete offline data" on sign-out (try both as an extension). The Flutter capstone (`capstones/mobile-flutter/tutorials/phase-2-auth/02-auth.md`) implements the same PKCE flow in another stack.
 
 ## Try it
-1. **Guided:** the refresh rule "more than 60 seconds left" is inline in `accessToken`. Extract it into a pure function `needsRefresh` in the starter file and keep the same meaning (no change to behaviour is needed in this exercise; you may use it in `accessToken` as a stretch).
+1. **Guided:** the refresh rule "more than 60 seconds left" is written inline in `accessToken`. Write it as a pure function `needsRefresh` by replacing the `TODO` in the starter file below.
 
 **File: `app/src/main/kotlin/com/code101/tasks/data/auth/TokenExpiry.kt`**
 ```kotlin
@@ -757,8 +778,8 @@ package com.code101.tasks.data.auth
 // there is no expiry time, or fewer than skewMillis milliseconds remain until it
 fun needsRefresh(expiresAtMillis: Long?, nowMillis: Long, skewMillis: Long = 60_000L): Boolean = false
 ```
-Expected: `needsRefresh(null, 0)` is `true`; `needsRefresh(100_000, 0)` is `false`; `needsRefresh(30_000, 0)` is `true`.
-2. **Change:** use `needsRefresh` inside `accessToken` in place of the inline comparison.
+Expected: **Build > Make Project** ends with **BUILD SUCCESSFUL**; by the rule, `needsRefresh(null, 0)` is `true`, `needsRefresh(100_000, 0)` is `false` and `needsRefresh(30_000, 0)` is `true`.
+2. **Change:** use it in `AuthStateManager.kt`. In `accessToken`, replace the condition line `if (existing != null && expires - System.currentTimeMillis() > 60000L &&` with `if (existing != null && !needsRefresh(expires, System.currentTimeMillis()) &&` (same package, no import). Run the app and sign in again as in *Run it*: Teams must still load.
 3. **Stretch (optional):** the interceptor skips the token only for `/health`. Write down which other endpoints a mobile client could call without a token, and why a path check may be a weak rule (hint: what if a path starts with `/health/`?).
 
 <details><summary>Solution</summary>
@@ -781,9 +802,11 @@ fun needsRefresh(expiresAtMillis: Long?, nowMillis: Long, skewMillis: Long = 60_
 ## Common mistakes
 | Symptom or error text | Cause | Fix |
 |---|---|---|
-| The sign-in page cannot be opened or shows "connection refused" (typical) | `adb reverse tcp:8180 tcp:8180` was not run, or the platform is not running | Run it again after each emulator boot; start the platform |
+| The sign-in page cannot be opened or shows "connection refused" (typical) | `adb reverse tcp:8180 tcp:8180` was not run, or the platform is not running | Run it again after each emulator boot (*Run it*, step 2); start the platform |
+| `adb` is not recognized, or `adb: command not found` | `platform-tools` is not on the PATH | Use the full path shown in *Run it*, step 2 |
+| No browser opens when you tap **Sign in** (typical) | The emulator image has no browser | Create another AVD with a Google Play or Google APIs image (101 lesson 05, Step 8) |
 | After login the app does not come back (typical) | The redirect scheme placeholder or the Keycloak redirect does not match `com.code101.tasks:/oauth2redirect` | Check `manifestPlaceholders` and the realm client |
-| Android shows an app chooser after login (typical) | The capstone Kotlin or Flutter app is installed too | Uninstall the other app that claims the scheme |
+| Android shows an app chooser after login (typical) | The Flutter capstone app is installed too | Uninstall the other app that claims the scheme |
 | An `IllegalArgumentException` from `HttpUrlPolicy` during discovery (typical) | A release build with an `http` issuer, or a host outside the dev list | Use `https` for release; use `localhost` in debug |
 | You are signed out after every refresh (typical) | The new refresh token was not saved, or two refreshes ran in parallel | Keep the single `Mutex` and save before use |
 | `AEADBadTagException` in the log (typical class name) | The ciphertext and the Keystore key no longer match (data restored from a backup, key reset) | Treat as signed out; backup rules prevent it |
@@ -793,7 +816,7 @@ Use the authorization code flow with PKCE in an external user agent, keep tokens
 
 ## Going further
 - AppAuth-Android: https://github.com/openid/AppAuth-Android
-- Capstone TDD section 7 (identity and security design) and requirements M-05 to M-09.
+- The platform's identity design: `capstones/platform/tutorials/phase-3-identity/03-keycloak-identity.md` (realm, clients, roles, scopes).
 
 ## Summary
 - You explained code flow with PKCE and why the system browser is used.

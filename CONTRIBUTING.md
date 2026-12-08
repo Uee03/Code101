@@ -1,6 +1,6 @@
 # Contributing to Code101
 
-Thank you for helping. Code101 is a free tutorial library: every lesson shows every step, and every level has a source pack you can unzip. Most lessons are **drafts** (front matter says `verified: not yet run`). Only the 101 lessons of Python, C#, Web, Go, Rust, Docker and Databases, the platform capstone and the four backend capstones have been run. So a broken step is expected, and your report is the most useful thing you can send.
+Thank you for helping. Code101 is a free tutorial library: every lesson shows every step, and every project has one source-pack zip you can unzip. Most lessons are **drafts** (front matter says `verified: not yet run`). Only the 101 lessons of Python, C#, Web, Go, Rust, Docker and Databases, the platform capstone and the four backend capstones have been run. So a broken step is expected, and your report is the most useful thing you can send.
 
 Please read the [Code of Conduct](CODE_OF_CONDUCT.md) first. To report a security problem, use [SECURITY.md](SECURITY.md), not a public issue.
 
@@ -93,18 +93,36 @@ python scripts/verify_labs.py --static python       compare lesson text with cod
 - A lesson whose `requires` tool is not installed is reported as **UNVERIFIED**, not as a pass.
 - Docker labs are temporary: they start under `code101-verify-<lesson>` and the `cleanup` list in `verify.json` always runs, even when a step fails.
 - Verification is a smoke test (run once with small input), not a test suite.
+- Every non-`--static` run is recorded in `docs/verify-results.json` and summarised in [docs/VERIFY-STATUS.md](docs/VERIFY-STATUS.md): what is failing (with the step and first output line), what is blocked, what passed and was edited since, what never ran, and everything that passed. Commit both files with your change. `python scripts/verify_state.py failing` prints the failures; full output of a failed run is in `verify-logs/` (local, git-ignored).
+
+## Editing the lesson projects
+
+This repository is a library of tutorials, so the editor does **not** load the hundreds of lesson projects under `source/` and `capstones/*/source/`. `.vscode/settings.json` turns off project discovery for C# Dev Kit, Java and Gradle, Dart and Flutter, rust-analyzer, gopls, C/C++ and CMake, the TypeScript task detectors and Python test discovery. Files stay visible, searchable and editable.
+
+To work on one lesson with full IntelliSense, copy or open that lesson's `code` folder on its own (**File > Open Folder**), as a learner would. Do not re-enable discovery for the whole repository: it makes every language server index thousands of projects.
 
 A lesson becomes "verified" only when the full run passes on a real machine. If you ran a draft lesson end to end, say so in your pull request with the operating system and tool versions; a maintainer updates `verified:`.
+
+## Requirements pages and status banners
+
+The `REQUIREMENTS.md` page of every track and capstone and the verification banner in every README are generated. After changing a `verify.json`, a package manifest, a compose file or a `versions:` line, run:
+
+```text
+python scripts/gen_requirements.py            regenerate the requirements pages (--check only reports stale pages)
+python scripts/verify_state.py sync-status    regenerate the verification banners from docs/verify-results.json
+```
+
+Do not edit those pages or banners by hand.
 
 ## Rebuild the source packs
 
 ```text
 python scripts/build_packs.py --list        show what would be built
-python scripts/build_packs.py python        only zips whose name contains "python"
-python scripts/build_packs.py               every pack and the art library
+python scripts/build_packs.py python        only projects whose zip name contains "python"
+python scripts/build_packs.py               every project zip and the art library
 ```
 
-The zips are written to `packs/`: one per phase (for example `python-101-phase-1-foundations.zip`), one per level (`python-101-all.zip`) and `code101-art-assets.zip`. The script leaves out `node_modules`, `bin`, `obj`, `.venv` and `__pycache__`, and copies only the art named in each lesson's `assets:`. Do not edit zips by hand; change the files under `source/` and rebuild. Keep each phase zip small (the source-packs skill sets 25 MB as the limit).
+The zips are written to `packs/`: one zip per project (a track such as `python.zip`, or a capstone such as `backend-go.zip`; 28 projects) plus `code101-art-assets.zip`. A track zip holds `<track>/<level>/<phase>/<lesson>/...`; a capstone zip holds `<capstone>/<phase>/<chapter>/...`. The script leaves out `node_modules`, `bin`, `obj`, `.venv` and `__pycache__`, and copies only the art named in each lesson's `assets:`. Do not edit zips by hand; change the files under `source/` and rebuild. Keep each project zip small (the largest is about 1 MB; GitHub rejects files over 100 MB).
 
 ## Pull request checklist
 

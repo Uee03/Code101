@@ -19,4 +19,4 @@ Layout: `tutorials/react/201-hero-to-super-hero/phase-N-slug/NN-slug.md`, `sourc
 | 201.3.09 | Accessibility | written |
 | 201.3.10 | Project: a task board against the platform contract (then capstones/web-react) | written |
 
-Next level: [React 301](_BRIEF-301.md).
+Next level: the React tracks of [Web 301](../web/_BRIEF-301.md).

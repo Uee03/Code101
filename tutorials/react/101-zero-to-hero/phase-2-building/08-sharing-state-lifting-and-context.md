@@ -8,14 +8,13 @@ title: "Sharing state: lifting up and context"
 time: 75 min
 prerequisites: [react.101.2.07]
 versions: { node: "26.13.1", npm: "11.20.0", react: "19.3.1", vite: "8.3.8", typescript: "5.9.3", react-router: "8.5.2" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Node 26.13.1 (run by the maintainer)
 source: source/react/101-zero-to-hero/phase-2-building/08-sharing-state-lifting-and-context/
 assets: []
 ---
 
 # 08. Sharing state: lifting up and context
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 - decide where a piece of state should live when two components need it;
@@ -35,10 +34,8 @@ A family keeps one calendar on the fridge, not one per person, so everybody sees
 - All books, loading status and the actions to mark and add live in one place, `BooksContext`. The header now shows "2 unread" and the detail page no longer fetches again.
 
 ## Before you start
-- Time: 75 minutes. Project `react-app` after lesson 07, dev server running.
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
-  course repository https://github.com/Uee03/Code101 under `source/react/101-zero-to-hero/phase-2-building/08-sharing-state-lifting-and-context/` (on that page choose **Code, Download ZIP**, or run
-  `git clone https://github.com/Uee03/Code101.git`).
+- Time: 75 minutes. Project `react-app` after lesson 07, dev server running (if it is not, open a terminal in `react-app` and run `npm run dev`; see lesson 01, Step 8).
+- Source pack (optional): every file is shown in full, see [How to get the source](../../README.md#how-to-get-the-source-optional). This lesson's folder is `source/react/101-zero-to-hero/phase-2-building/08-sharing-state-lifting-and-context/`.
 - Unchanged: `package.json`, config files, `index.html`, `.gitignore`, `public/books.json`, `main.tsx`, `books.ts`, `Footer.tsx`, `Panel.tsx`, `AddBookForm.tsx`, `Counter.tsx`, `BookCard.tsx`, `About.tsx` and `NotFound.tsx`.
 
 ## Steps

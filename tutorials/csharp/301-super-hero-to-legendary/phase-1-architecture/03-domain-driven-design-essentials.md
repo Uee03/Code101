@@ -8,14 +8,13 @@ title: "Domain-driven design essentials"
 time: 70-90 min
 prerequisites: [csharp 301.1.01, csharp 301.1.02, csharp 101.3.11]
 versions: { dotnet_sdk: "11.0.100", target_framework: "net11.0" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, .NET SDK 11.0.100
 source: source/csharp/301-super-hero-to-legendary/phase-1-architecture/03-domain-driven-design-essentials/
 assets: []
 ---
 
 # 03. Domain-driven design essentials
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -38,8 +37,20 @@ A console program with a `Money` value object, an `Order` aggregate (with a loca
 
 ## Before you start
 - **Prerequisites:** C# 301 lessons [01, clean architecture and vertical slices](01-clean-architecture-and-vertical-slices.md) and [02, CQRS without ceremony](02-cqrs-without-ceremony.md); [C# 101 lesson 11, null safety and records](../../101-zero-to-hero/phase-3-real-programs/11-null-safety-and-records.md).
-- Tools: .NET SDK **11.0.100**. Time: 70-90 minutes.
-- Folder: create `lesson03` as in lesson 01 Step 1 (only the `lesson03` folder, files directly inside). Copy `global.json` from lesson 01 Step 2.
+- **Tools:** only the .NET SDK, installed once in [C# 101 lesson 01, Steps 2 and 3](../../101-zero-to-hero/phase-1-foundations/01-hello-csharp.md). Check: `dotnet --version` prints `11.0.100` or a later `11.0.1xx`. **New packages in this lesson: none.** Time: 70-90 minutes.
+- **Folder:** create `lesson03` next to `lesson01` and work in it; all files go directly in `lesson03`. From `$HOME\code101\csharp301` (Windows PowerShell):
+  ```powershell
+  mkdir lesson03
+  Copy-Item lesson01\global.json lesson03\global.json
+  cd lesson03
+  ```
+  macOS and Linux, from `~/code101/csharp301`:
+  ```bash
+  mkdir -p lesson03
+  cp lesson01/global.json lesson03/global.json
+  cd lesson03
+  ```
+  If you skipped lesson 01, create `global.json` with the content shown in [lesson 01, Step 2](01-clean-architecture-and-vertical-slices.md). Create every file below in `lesson03` with your editor.
 - Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
   course repository https://github.com/Uee03/Code101 under `source/csharp/301-super-hero-to-legendary/phase-1-architecture/03-domain-driven-design-essentials/` (on that page choose **Code, Download ZIP**, or run
   `git clone https://github.com/Uee03/Code101.git`).
@@ -314,11 +325,11 @@ static void TryRule(string name, Action action)
 ## Run it
 **Predict first.** Which of the four `TryRule` lines will say `allowed (unexpected)`? How many events will the loop print, given that failed calls raise nothing?
 
-In `lesson03`:
+In `lesson03` (the folder that contains `Sales.csproj`):
 ```text
 dotnet run --project . --nologo
 ```
-Expected output (not yet run; derived from the code):
+Expected output (typical):
 ```text
 Total: 40.00 EUR
 USD line: rejected (Prices must be in EUR.)
@@ -334,17 +345,13 @@ event OrderSubmitted: total 40.00 EUR
 None says "allowed". Three events: two lines and the submit; the four rejected calls raised nothing because every rule check runs before the state change and the `Raise` call.
 
 ## How it works
-```mermaid
-flowchart TB
-    subgraph Aggregate["Order aggregate (consistency boundary)"]
-        Root["Order (root, id 1)"] --> L1["OrderLine BOOK"]
-        Root --> L2["OrderLine PEN"]
-        L1 --> M1["Money (value)"]
-        L2 --> M2["Money (value)"]
-    end
-    Outside["Handlers, endpoints, jobs"] -->|"only through the root"| Root
-    Root -. "raises" .-> Ev["OrderSubmitted (event)"]
-```
+**Diagram 1: the aggregate boundary.** Open [diagrams/301-03-order-aggregate.drawio](../../diagrams/301-03-order-aggregate.drawio) (VS Code extension "Draw.io Integration", id `hediet.vscode-drawio`, or drag the file onto https://app.diagrams.net).
+
+How to read it:
+- The large grey box is the consistency boundary of one `Order`: everything inside changes together in one transaction.
+- Blue `Order` is the aggregate root. Outside callers (dashed box on the left) reach the aggregate **only** through it.
+- Green `OrderLine` boxes are entities local to the aggregate; yellow `Money` boxes are value objects (the unit price of each line).
+- The dashed arrow to the red `OrderSubmitted` box means the root records that fact; it is published after a successful save.
 **Aggregate rules of thumb.** (1) One transaction changes one aggregate. (2) Other aggregates are referenced **by id**, never by object (an order holds a `CustomerId`, not a `Customer`). (3) Keep aggregates small: load cost and lock contention grow with size. (4) Cross-aggregate consistency is **eventual**, driven by domain events (lessons 07 and 09).
 
 **Misconception:** "Entities are the classes with an `Id`." Identity is a modeling decision: a `Money` with a database key would stop being a value. Ask "does the business care *which one* it is, or only *what it contains*?"
@@ -388,7 +395,18 @@ flowchart TB
 
 ## Try it
 Remove primitive obsession: make the SKU a value object.
-1. **Guided.** Copy your finished `lesson03` to `exercise03`, add this starter file and complete the TODO.
+1. **Guided.** Copy your finished folder without build output, add this starter file and complete the TODO. From `$HOME\code101\csharp301` (PowerShell):
+```powershell
+Copy-Item lesson03 exercise03 -Recurse
+Remove-Item exercise03\bin, exercise03\obj -Recurse -Force -ErrorAction SilentlyContinue
+cd exercise03
+```
+macOS and Linux, from `~/code101/csharp301`:
+```bash
+cp -r lesson03 exercise03
+rm -rf exercise03/bin exercise03/obj
+cd exercise03
+```
 
 **File: `Sku.cs`**
 ```csharp
@@ -414,12 +432,12 @@ public sealed record Sku
     public override string ToString() => Value;
 }
 ```
-Append to `Program.cs` (before the local function `TryRule`, which must stay last; it is fine to place them just after the `Money equality` line):
+Append to `Program.cs` (the local function `TryRule` stays last):
 ```csharp
 TryRule("bad sku", () => Sku.Of("bad sku"));
 Console.WriteLine($"Sku equality: {Sku.Of("BOOK-1") == Sku.Of("BOOK-1")}");
 ```
-Expected new lines: `bad sku: rejected (A SKU is 3 to 12 upper-case letters, digits or hyphens.)` and `Sku equality: True`.
+Insert the two lines directly after the `Console.WriteLine($"Money equality: ...")` line. Expected new output, between `Money equality: True` and the first `event` line: `bad sku: rejected (A SKU is 3 to 12 upper-case letters, digits or hyphens.)` then `Sku equality: True`. While the TODO is unfinished the first line reads `bad sku: allowed (unexpected)`. Run `dotnet run --project . --nologo` in `exercise03`.
 
 2. **Change.** Make `Order.AddLine` accept a `Sku` instead of a `string` and `OrderLine`, `OrderLineAdded` carry a `Sku`. What does the compiler now prevent that it did not before?
 3. **Stretch.** A `Customer` places many orders and wants a loyalty discount after the fifth. Where does that rule live: in `Order`, in a new `Customer` aggregate, or in a domain service? What events cross the boundary? Write your reasoning in four sentences.

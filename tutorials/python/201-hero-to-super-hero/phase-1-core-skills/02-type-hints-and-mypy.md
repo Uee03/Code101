@@ -8,14 +8,12 @@ title: "Type hints and mypy"
 time: "60 min"
 prerequisites: [201.1.01]
 versions: { python: "3.12", dependencies: "exact direct pins in source manifests" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Python 3.15.2
 source: source/python/201-hero-to-super-hero/phase-1-core-skills/02-type-hints-and-mypy/
 assets: []
 ---
 
 # 02. Type hints and mypy
-
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 - Annotate collection inputs and a result that may be absent.
@@ -37,16 +35,19 @@ A typed note lookup and an uppercase-title formatter that accepts any object wit
 ## Before you start
 - **Prerequisites:** [Python 201 lesson 01, classes in depth](01-classes-in-depth.md).
 - Time: 60 min, including typing, reasoning and the exercise.
-- Python **3.12** installed using the setup from Python 101 lesson 01; a code editor and terminal from that track. Windows commands select it with `py -3.12`; macOS/Linux commands use `python3.12`. If necessary, Windows install-manager users can run `py install 3.12` from any folder, then reopen the terminal. Other platforms: [official Python setup](https://docs.python.org/3.12/using/index.html). Do not point the dependency snapshots at an arbitrary newer interpreter and assume compatibility.
-- Source pack (optional): every new file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the course repository https://github.com/Uee03/Code101 under `source/python/201-hero-to-super-hero/phase-1-core-skills/02-type-hints-and-mypy/` (on that page choose **Code, Download ZIP**, or run `git clone https://github.com/Uee03/Code101.git`).
-- Extract ZIPs before using them: Windows **Extract All > Extract**; macOS double-click; Linux use your archive manager's **Extract**. A repository ZIP contains `Code101-main` followed by the source path above. Phase ZIPs contain this lesson's `code` and `exercise` folders. Work in a copy, not inside the ZIP.
-- Third-party versions below are teaching snapshots, **not a claim of current security support**. Direct requirements are pinned, transitive dependencies are not locked; review supported releases and resolve a lock before deployment. All output below is unrun.
+- Tools: Python 3.12, VS Code and a terminal, installed in [lesson 01, What to install](01-classes-in-depth.md#what-to-install). Check: `py -3.12 --version` (Windows) or `python3.12 --version` (macOS, Linux) prints `Python 3.12.` and a patch number.
+- Source pack (optional): every new file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the course repository https://github.com/Uee03/Code101 under `source/python/201-hero-to-super-hero/phase-1-core-skills/02-type-hints-and-mypy/` (on that page choose **Code, Download ZIP**, or run `git clone https://github.com/Uee03/Code101.git`). Extract a ZIP first and work in a copy; the extraction steps are in lesson 01.
 
-Finish lesson 01. `mypy` is a static type checker: it reads annotations without running the target program.
+### New in this lesson
+| Package | Version | Why you need it | Install command | Check command | Expected output |
+|---|---|---|---|---|---|
+| mypy | 1.15.0 | Static type checker: reads annotations without running the program | Step 2 installs it into this lesson's `.venv` | Windows: `& ./.venv/Scripts/python.exe -m mypy --version`<br>macOS, Linux: `.venv/bin/python -m mypy --version` | `mypy 1.15.0`, possibly followed by `(compiled: yes)` |
+
+`mypy` is a static type checker: it reads annotations without running the target program. Official docs: https://mypy.readthedocs.io/en/stable/getting_started.html.
 
 ## Steps
 ### Step 1. Create the workspace
-Open **Terminal > New Terminal** in VS Code. The path before `>` or `$` is the current folder. From anywhere:
+Open a terminal (VS Code **Terminal > New Terminal**, or any terminal). From anywhere:
 
 **PowerShell - folder: anywhere**
 ```powershell
@@ -61,16 +62,16 @@ mkdir -p ~/code101/python201/lesson02
 cd ~/code101/python201/lesson02
 code .
 ```
-Expected result, not yet run: the folder exists and the editor opens it. If `code` is unavailable, choose **File > Open Folder** instead. In that window open a new terminal; it must show this lesson folder. If asked, trust your own folder.
+Expected result: no output; VS Code opens the new folder. If `code` is not recognised, use **File > Open Folder** in VS Code. Open **Terminal > New Terminal** there; the prompt must end with `lesson02`.
 
-For every file below use **Explorer > New File** (create named subfolders first), enter the exact filename, paste/type its complete content and save. **Ctrl+S**, or **Cmd+S** on macOS, removes the unsaved dot on the tab. Enable filename extensions in your file manager so `.py` does not become `.py.txt`. Paths below are relative to this lesson folder. If lost, `cd ~/code101/python201/lesson02` returns here on all three platforms.
+Create every file below with **Explorer > New File** (create subfolders first), enter the exact filename, paste or type the content and save with **Ctrl+S** (**Cmd+S** on macOS); the dot on the tab disappears. Paths are relative to this lesson folder; `cd ~/code101/python201/lesson02` returns you here on all three platforms.
 
 ### Step 2. Install the checker into this project only
 **File: `~/code101/python201/lesson02/requirements.txt`**
 ```text
 mypy==1.15.0
 ```
-Use the requirements file above in an isolated environment. No activation is needed, so PowerShell's Restricted script policy cannot block these commands.
+`==` pins the exact version. The commands below create an isolated environment in the `.venv` folder and install into it. Calling the environment's own `python` means nothing has to be activated, so PowerShell's Restricted script policy cannot block them.
 
 **PowerShell - folder: `~/code101/python201/lesson02`**
 ```powershell
@@ -83,7 +84,7 @@ py -3.12 -m venv .venv
 python3.12 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
 ```
-Expected result, not yet run: `.venv` is created and the requirements install successfully. Package download lines and resolved transitive versions vary; no installer transcript is claimed. If installation fails, stop and read the first error rather than proceeding with a partially prepared environment. The Python 101 virtual-environment lesson covers a missing `venv` component. Always use this lesson's interpreter, not a global `pip`.
+Expected result: the first command prints nothing and creates `.venv`; the second downloads packages and ends with a line starting `Successfully installed` that includes `mypy-1.15.0`. Other package names and versions in that line vary. Check with the command from "New in this lesson". If installation fails, read the first error: a network error means retry when online; on Debian/Ubuntu `ensurepip is not available` means `sudo apt install python3.12-venv`. Always use this lesson's `.venv` interpreter, not a global `pip`.
 
 ### Step 3. State the smallest useful interface
 An **iterable** can supply an iterator for visiting values. `Iterable[HasTitle]` permits lists, tuples and (in lesson 03) generators. A **union** `Note | None` permits either a note or absence. **Narrowing** uses a condition to eliminate one possibility.
@@ -181,7 +182,7 @@ What happens when ID 2 is absent? Why is calling `upper` inside `titles` safe fo
 ```bash
 .venv/bin/python main.py
 ```
-Expected output, not yet run:
+Expected output:
 ```text
 ['READ DOCS']
 missing
@@ -195,7 +196,7 @@ missing
 ```bash
 .venv/bin/python -m mypy
 ```
-Expected output, not yet run, based on the configured two-file scope:
+Expected output, based on the configured two-file scope:
 ```text
 Success: no issues found in 2 source files
 ```
@@ -208,9 +209,9 @@ Success: no issues found in 2 source files
 ```bash
 .venv/bin/python -m unittest -v
 ```
-Expected outcome, not yet run: three behavior tests should pass, ending with `OK`; timing is variable.
+Expected outcome: three tests listed with `ok`, then `Ran 3 tests in` and a time, and `OK`.
 
-To see narrowing matter, temporarily remove the `None` branch from `describe`, save and rerun mypy from this same folder. It should report accessing `title` on a possible `None` (typical diagnostic, not captured). Restore the branch before continuing. Do not copy a suppression or replace the return type with `Any` merely to make the diagnostic disappear.
+To see narrowing matter, temporarily delete the two lines `if note is None:` and `return "missing"` from `describe`, save and rerun the mypy command from this same folder. It reports an error on the `return note.title` line, typically `Item "None" of "Note | None" has no attribute "title"  [union-attr]`. Put the two lines back and rerun mypy until it prints `Success` again. Do not add a suppression comment or change the return type to `Any` to make the message disappear.
 
 ## How it works
 The checker compares each use to a contract. `titles` promises strings because the protocol promises a readable string title. `find_note` returns `None` on exhaustion, so `describe` must handle absence. The interpreter still runs ordinary Python; it does not insert checks at each function call.
@@ -229,7 +230,7 @@ Common misconception: passing mypy makes untrusted JSON valid. Lesson 08 uses Py
 
 ## Try it
 1. **Guided:** implement a first-title lookup and safely turn its result into an uppercase label. Empty input must produce `empty`.
-Without the pack, create `try02` inside this lesson folder and create the starter below there. With the pack, **instead** copy the `exercise/starter` folder itself into this lesson folder and rename the copy `try02`. Do not copy it *into* an existing `try02`: the file must be `lesson02/try02/exercise.py`, not `try02/starter/exercise.py`. Keep the original starter unchanged. Run from the lesson root with the command below. Its checks intentionally fail until the TODOs are finished.
+Without the pack, create `try02` inside this lesson folder and create the starter below there. With the pack, **instead** copy the `exercise/starter` folder itself into this lesson folder and rename the copy `try02`. Do not copy it *into* an existing `try02`: the file must be `lesson02/try02/exercise.py`, not `try02/starter/exercise.py`. Keep the original starter unchanged. Run from the lesson root with the command below. Until you finish the TODOs it stops with `AssertionError` at `assert label(["Read"]) == "READ"`.
 **File: `~/code101/python201/lesson02/try02/exercise.py`**
 ```python
 def first_title(titles: list[str]) -> str | None:
@@ -256,7 +257,7 @@ print(label([]), label(["Read"]))
 ```bash
 .venv/bin/python try02/exercise.py
 ```
-Expected completed output, not yet run:
+Expected completed output:
 ```text
 empty READ
 ```
@@ -270,8 +271,8 @@ Check that file too:
 ```bash
 .venv/bin/python -m mypy --strict try02/exercise.py
 ```
-Expected outcome, not yet run: no type errors for the completed file. The file-count text may depend on command options.
-2. **Change:** accept a tuple as input by selecting an appropriate read-only input abstraction; add a tuple assertion.
+Expected output: `Success: no issues found in 1 source file`.
+2. **Change:** accept a tuple as input by changing the parameter type to a read-only abstraction (`Sequence[str]` from `collections.abc`); add a tuple assertion such as `assert label(("Read",)) == "READ"`.
 3. **Stretch (optional):** decide whether an absent first title is better represented by `None` or an exception for your caller. Document the contract.
 
 <details><summary>Solution to the guided rung</summary>
@@ -307,9 +308,9 @@ The explicit `is None` branch narrows the value to `str`. It also distinguishes 
    <details><summary>Answer</summary>No. That string is a behavioral contract checked by a test, not a consequence of the return annotation alone.</details>
 
 ## Common mistakes
-| Symptom or typical message (not captured) | Cause | Fix |
+| Symptom or typical message | Cause | Fix |
 |---|---|---|
-| Checker module unavailable | Installed into a different Python | Use the explicit `.venv` interpreter shown above. |
+| `No module named mypy` | Installed into a different Python | Use the explicit `.venv` interpreter shown above. |
 | Possible-`None` attribute diagnostic | Accessing the result without narrowing | Handle absence explicitly before reading attributes. |
 | Checker reports little in an untyped function | Its body has no useful annotated contract | Annotate inputs/returns; keep `strict` enabled. |
 | Old diagnostics persist | File unsaved, wrong root or wrong configuration | Save and run from the folder containing `pyproject.toml`. |

@@ -8,14 +8,13 @@ title: "Statistics, vacuum, autovacuum and bloat"
 time: 90 min
 prerequisites: [301.1.01]
 versions: { postgres_image: "17-alpine", postgresql: "17", compose: "5.7.0", docker: "29.9.3" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Docker 29.9.3 (run by the maintainer)
 source: source/databases/301-super-hero-to-legendary/phase-1-performance/02-statistics-vacuum-and-bloat/
 assets: []
 ---
 
 # 02. Statistics, vacuum, autovacuum and bloat
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 - Explain how the planner turns column statistics into row estimates, and read `pg_stats` for a column.
@@ -36,26 +35,32 @@ The planner never looks at your data when it plans; it looks at a summary. If th
 A 1,000-row table with autovacuum switched off on purpose, so the numbers stay deterministic. You will watch estimates change after `ANALYZE`, repair a two-column misestimate with extended statistics, compute autovacuum trigger points, and watch table size react to `DELETE`, `VACUUM` and `VACUUM FULL`.
 
 ## Before you start
-- Finished lesson 01 of this level and 201 [lesson 07](../../201-hero-to-super-hero/phase-2-querying/07-indexes-and-explain.md). No host PostgreSQL is needed.
-- Docker with Compose and the `postgres:17-alpine` image. Same Compose file as the 201 labs, no changes.
-- Time: 90 minutes. Two sittings are reasonable: break after Step 4.
-- Source pack (optional): every file is shown in full here. The finished code, starter and solution are in https://github.com/Uee03/Code101 under `source/databases/301-super-hero-to-legendary/phase-1-performance/02-statistics-vacuum-and-bloat/` (**Code, Download ZIP**, or `git clone https://github.com/Uee03/Code101.git`). Generated phase pack: `databases-301-phase-1-performance.zip`.
-- **One database lab at a time:** stop other labs before using `127.0.0.1:5432`.
-- Disposable local credentials only. Nothing here has been run; results are derived by hand or described.
+- **Prerequisite lessons:** lesson 01 of this level and Databases 201 [lesson 07](../../201-hero-to-super-hero/phase-2-querying/07-indexes-and-explain.md). No host PostgreSQL is needed.
+- **Tools** (installed once; steps in [301 lesson 01, Before you start](01-query-tuning-method.md#before-you-start)): Docker Engine 29.9.3 (`docker --version` prints `Docker version 29.9.3, build ...`), Docker Compose v5.7.0 (`docker compose version` prints `Docker Compose version v5.7.0`), image `postgres:17-alpine` (Step 5 prints `postgres (PostgreSQL) 17.x`). Newer Docker releases work. This lesson needs no new extension: `ANALYZE`, `VACUUM` and `CREATE STATISTICS` are built into PostgreSQL 17.
+- **Folder:** `$HOME/code101/databases-301-phase-1-performance/02-statistics-vacuum-and-bloat/code` (created in Step 1).
+- **Time:** 90 minutes. Two sittings are reasonable: break after Step 4.
+- **Source pack (optional):** every file is shown in full here. The finished code, starter and solution are in https://github.com/Uee03/Code101 under `source/databases/301-super-hero-to-legendary/phase-1-performance/02-statistics-vacuum-and-bloat/` (**Code, Download ZIP**) and in `packs/databases.zip` under `databases/301-super-hero-to-legendary/phase-1-performance/`.
+- **One database lab at a time:** finish or clean up other labs before using `127.0.0.1:5432` (port conflict: [101 lesson 01, Step 5](../../101-zero-to-hero/phase-1-first-queries/01-what-a-database-is.md#step-5-start-and-inspect-postgresql)). Credentials are disposable local examples.
 
 ## Steps
 ### Step 1. Prepare the workspace
-Follow [lesson 01, Step 1](01-query-tuning-method.md#step-1-prepare-the-lesson-workspace) (genuinely identical), changing the folder to `02-statistics-vacuum-and-bloat`. To get back to the right folder:
+Same steps as [lesson 01, Step 1](01-query-tuning-method.md#step-1-prepare-the-lesson-workspace); only the lesson folder name differs. Run:
 
-**Terminal (PowerShell; folder: this lesson `code/`)**
+**Terminal (PowerShell; folder: any)**
 ```powershell
-Set-Location "$HOME\code101\databases-301-phase-1-performance\02-statistics-vacuum-and-bloat\code"
+$lesson = "$HOME\code101\databases-301-phase-1-performance\02-statistics-vacuum-and-bloat"
+New-Item -ItemType Directory -Force "$lesson\code", "$lesson\exercise\starter", "$lesson\exercise\solution" | Out-Null
+Set-Location "$lesson\code"
 ```
 
-**Terminal (macOS/Linux; folder: this lesson `code/`)**
+**Terminal (macOS/Linux; folder: any)**
 ```bash
-cd "$HOME/code101/databases-301-phase-1-performance/02-statistics-vacuum-and-bloat/code"
+lesson="$HOME/code101/databases-301-phase-1-performance/02-statistics-vacuum-and-bloat"
+mkdir -p "$lesson/code" "$lesson/exercise/starter" "$lesson/exercise/solution"
+cd "$lesson/code"
 ```
+
+Expected output: nothing printed. To return to the `code` folder later, run the `Set-Location` (or `cd`) line again with the same path. Save every file below as UTF-8 without BOM.
 
 ### Step 2. Save the complete Compose configuration
 **File: `code/docker-compose.yml`**
@@ -85,7 +90,7 @@ volumes:
   pg_data:
 ```
 
-This is lesson 01's file without the `command:` block (this lab does not need `pg_stat_statements`). The line-by-line table in [lesson 01, Step 2](01-query-tuning-method.md#step-2-save-the-complete-compose-configuration) applies to every other line. In short: `image` pins the major version, `ports` publishes on loopback only, the two read-only mounts expose your scripts and exercises, and the healthcheck lets `up --wait` return when the server is ready. No Dockerfile; no art (`assets: []`).
+This is lesson 01's file without the `command:` block (this lab does not need `pg_stat_statements`). The line-by-line table in [lesson 01, Step 2](01-query-tuning-method.md#step-2-save-the-complete-compose-configuration) applies to every other line. In short: `image` pins the major version, `ports` publishes on loopback only, the two read-only mounts expose your scripts and exercises, and the healthcheck lets `up --wait` return when the server is ready. Change nothing in it.
 
 ### Step 3. Create the environment files
 **File: `code/.env.example`**
@@ -114,7 +119,7 @@ Copy-Item .env.example .env
 cp .env.example .env
 ```
 
-Expected output, not yet run: nothing printed.
+Expected output (typical): nothing printed.
 
 ### Step 4. Understand the model, then save the files
 **How the planner estimates.** `ANALYZE` reads a random sample of rows (about 300 times `default_statistics_target`, so 30,000 rows at the default of 100; a table smaller than that is read completely) and stores, per column, in `pg_statistic` (readable through the `pg_stats` view): the fraction of NULLs, `n_distinct`, the **most common values** (MCV) with their frequencies, and a **histogram** of the remaining values. For `status = 'open'` the planner looks the value up in the MCV list and multiplies the frequency by the table's row count. For two predicates joined by AND it multiplies the two selectivities, which assumes the columns are **independent**.
@@ -200,18 +205,27 @@ Notes on the script. The first estimate is compared with 750 and expected to be 
 docker compose -p code101-db301-02 up -d --wait
 ```
 
-Expected output, not yet run: network, volume and `db` container created, then reported healthy; progress text varies.
+Expected output (typical): network, volume and `db` container created, then reported healthy; progress text varies.
 
 **Terminal (all OS; folder: this lesson `code/`)**
 ```powershell
 docker compose -p code101-db301-02 ps --format "{{.Service}} {{.State}} {{.Health}}"
 ```
 
-**Expected output, not yet run:**
+**Expected output (typical):**
 
 ```text
 db running healthy
 ```
+
+Check the server version:
+
+**Terminal (all OS; folder: this lesson `code/`)**
+```powershell
+docker compose -p code101-db301-02 exec -T db postgres --version
+```
+
+Expected output: `postgres (PostgreSQL) 17.x`.
 
 Optional IDE connection: as in [201 lesson 07, Step 6](../../201-hero-to-super-hero/phase-2-querying/07-indexes-and-explain.md), display name `Code101 DB301 02`.
 
@@ -223,7 +237,7 @@ Optional IDE connection: as in [201 lesson 07, Step 6](../../201-hero-to-super-h
 docker compose -p code101-db301-02 exec -T db psql -X -q -v ON_ERROR_STOP=1 -U learner -d code101 -f /scripts/lesson.sql
 ```
 
-**Expected output, not yet run (hand-derived):**
+**Expected output (typical):**
 
 ```text
 before_analyze_equals_750
@@ -277,8 +291,15 @@ If a line differs (for example the estimates), trust your server and compare the
 - [ ] `pg_replication_slots`: inactive slots and the WAL each retains (lesson 08).
 - [ ] `age(datfrozenxid)` per database against `autovacuum_freeze_max_age`; page someone well before wraparound protection forces an aggressive vacuum.
 - [ ] `log_autovacuum_min_duration` set so slow or frequent autovacuum runs appear in the log.
-- [ ] Bloat estimated with `pgstattuple` or `pgstattuple_approx` (extensions) on suspect tables, before any rewrite.
+- [ ] Bloat estimated with `pgstattuple` or `pgstattuple_approx` (extension, see below) on suspect tables, before any rewrite.
 - [ ] Row-estimate error (`rows=` against `actual rows`) reviewed for your top statements from lesson 01.
+
+**Optional tools named above (not used by the lab files).**
+
+| Tool | Version | Install / enable | Check |
+|---|---|---|---|
+| `pgstattuple` | 1.5 (contrib module bundled in the `postgres:17-alpine` image) | In a running lab: `docker compose -p code101-db301-02 exec -T db psql -X -U learner -d code101 -c "CREATE EXTENSION IF NOT EXISTS pgstattuple"` | `docker compose -p code101-db301-02 exec -T db psql -X -A -t -U learner -d code101 -c "SELECT extversion FROM pg_extension WHERE extname = 'pgstattuple'"` prints `1.5` |
+| `pg_repack` | Not in the image and not installed by this course | A third-party extension plus client program (https://github.com/reorg/pg_repack); install it only on a server you administer, matching your PostgreSQL major version | `pg_repack --version` |
 
 **When not to do any of this.** A small, mostly static table needs none of it. Do not create extended statistics "just in case" and do not lower `fillfactor` on read-mostly tables.
 
@@ -319,7 +340,7 @@ docker compose -p code101-db301-02 exec -T db psql -X -q -v ON_ERROR_STOP=1 -U l
 
 Target for the completed program, derived by hand: 0.2 x 250,000 = 50,000 plus 50, and 0.01 x 250,000 = 2,500 plus 50.
 
-**Expected output, not yet run:**
+**Expected output (typical):**
 
 ```text
 default_trigger|tuned_trigger
@@ -364,7 +385,7 @@ docker compose -p code101-db301-02 stop
 docker compose -p code101-db301-02 down -v --remove-orphans
 ```
 
-Expected output, not yet run: variable stop and removal progress. `down -v` deletes this disposable project's data.
+Expected output (typical): variable stop and removal progress. `down -v` deletes this disposable project's data.
 
 ## Check yourself
 1. Why can a perfectly analyzed table still get a 2x-wrong estimate for `WHERE zone = 3 AND region = 0`? <details><summary>Answer</summary>The planner multiplies selectivities as if the columns were independent. A functional dependency violates that; extended statistics of kind `dependencies` correct it.</details>

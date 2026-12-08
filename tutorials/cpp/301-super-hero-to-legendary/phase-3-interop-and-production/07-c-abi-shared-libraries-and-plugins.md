@@ -8,14 +8,13 @@ title: "The C ABI, shared libraries and plugins"
 time: 110 min (two sittings, break after Run it)
 prerequisites: [cpp-201-05, cpp-301-04, c-201-04]
 versions: { cmake: "3.28 or newer", cxx: "C++20", python: "3.8 or newer, 64-bit (for the ctypes part)" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, MSVC 19.52, CMake 4.3.1 (run by the maintainer)
 source: source/cpp/301-super-hero-to-legendary/phase-3-interop-and-production/07-c-abi-shared-libraries-and-plugins/
 assets: []
 ---
 
 # 07. The C ABI, shared libraries and plugins
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -39,11 +38,22 @@ Two companies agree on a plug socket: its pin layout is a contract that outlives
 A shared library `wordstat` (a word counter written in C++20) behind a pure C header, a host program `host` that loads the library at run time with `LoadLibraryExW` (Windows) or `dlopen` (Linux, macOS), checks the library's ABI version and calls it, and a Python script that uses the same library through `ctypes`. The host prints eight lines, the script three.
 
 ## Before you start
-- Recommended: C++ 201 lessons 05 and 06, lesson 04 of this level, and the C track lesson [04. Modules and opaque types](../../../c/201-hero-to-super-hero/phase-2-safety-and-tools/04-modules-and-opaque-types.md). A C++20 compiler, CMake 3.28 or newer and (for the last step) Python 3.8 or newer in the **same bitness** as the library (64-bit Python with a 64-bit library). Windows with MSVC 19.52 is the only toolchain known to build this course's projects; the Linux and macOS commands are shown and marked "not run on this OS".
-- Time: 110 minutes. Two sittings; break after "Run it".
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
-  course repository https://github.com/Uee03/Code101 under `source/cpp/301-super-hero-to-legendary/phase-3-interop-and-production/07-c-abi-shared-libraries-and-plugins/` (on that page choose **Code, Download ZIP**, or run
-  `git clone https://github.com/Uee03/Code101.git`).
+- **Folder:** `$HOME/code101/cpp301/lesson07` (Step 1 creates it, with the subfolders `include`, `src`, `host` and `python`).
+- **Lessons first (recommended):** C++ 201 lessons 05 and 06, lesson 04 of this level, and the C track lesson [04. Modules and opaque types](../../../c/201-hero-to-super-hero/phase-2-safety-and-tools/04-modules-and-opaque-types.md).
+- **Time:** 110 minutes, in two sittings. Break after "Run it".
+- **Tools.** The compiler and CMake are the ones of [lesson 01](../phase-1-advanced-language/01-compile-time-programming.md#before-you-start). **New in this lesson: Python** (only for Step 6), and the symbol viewers `dumpbin` (Windows) and `nm` (Linux, macOS). Check everything:
+
+| Tool | Version this lesson uses | Why | Install if missing | Check | Expected result |
+|---|---|---|---|---|---|
+| C++20 compiler | Course machine: MSVC 19.52 (64-bit). Minimum: Visual Studio 2022, GCC 11, Clang 14 | Builds the library and the host | See lesson 01 | Windows: **Developer PowerShell for VS**, then `cl`; Linux: `g++ --version`; macOS: `clang++ --version` | Windows: `Microsoft (R) C/C++ Optimizing Compiler Version 19.xx ... for x64`; Linux: GCC major version 11 or higher |
+| CMake | Course machine: 4.3.1. Minimum: 3.28 | Builds the library and the host | See lesson 01 | `cmake --version` | `cmake version 3.28.x` or higher |
+| Python | 3.8 or newer, **64-bit** (the course machine has 3.15.2; Python 3.12 or newer from [Python 101 lesson 01](../../../python/101-zero-to-hero/phase-1-foundations/01-hello-python.md) is fine). Same bitness as the library | Runs `use_wordstat.py` (module `ctypes` is part of Python) | Windows: `winget install --id Python.PythonInstallManager -e`; macOS: `brew install python`; Linux: `sudo apt install python3` | Windows: `python --version` and `python -c "import struct; print(struct.calcsize('P') * 8)"`; macOS/Linux: `python3 --version` and `python3 -c "import struct; print(struct.calcsize('P') * 8)"` | `Python 3.x.y` (x at least 8), then `64` |
+| `dumpbin` (Windows) | installed with the C++ workload of Visual Studio or Build Tools | Lists what a DLL exports | See lesson 01 | In **Developer PowerShell for VS**: `dumpbin /?` | A usage text starting `Microsoft (R) COFF/PE Dumper` |
+| `nm` (Linux, macOS) | the version of binutils (Linux) or the Xcode command line tools (macOS) | Lists what a `.so` or `.dylib` exports | Linux: `sudo apt install build-essential`; macOS: `xcode-select --install` | `nm --version` | A first line such as `GNU nm (...) 2.x` (macOS: an `LLVM version` line) |
+| `abidiff` from libabigail (Linux, optional, only named in "Measurements to take") | the version of your distribution's package | Compares two library builds for ABI changes | Ubuntu: `sudo apt install abigail-tools` | `abidiff --version` | `abidiff: ...` followed by a version number |
+
+  If `python` opens the Microsoft Store or is not found on Windows, follow the Windows notes of Python 101 lesson 01 (turn off the App execution alias); `py` is the launcher that the Python install manager adds, and `py python\use_wordstat.py ...` works in place of `python ...`. Linux and macOS commands are shown and marked "not run on this OS".
+- **Source pack (optional):** every file is shown in full in this lesson. The finished code, the exercise starter and the solution are in the course repository https://github.com/Uee03/Code101 under `source/cpp/301-super-hero-to-legendary/phase-3-interop-and-production/07-c-abi-shared-libraries-and-plugins/` (on that page choose **Code, Download ZIP**, or run `git clone https://github.com/Uee03/Code101.git`).
 
 ## Steps
 
@@ -59,9 +69,10 @@ Set-Location "$HOME/code101/cpp301/lesson07"
 mkdir -p "$HOME/code101/cpp301/lesson07/include" "$HOME/code101/cpp301/lesson07/src" "$HOME/code101/cpp301/lesson07/host" "$HOME/code101/cpp301/lesson07/python"
 cd "$HOME/code101/cpp301/lesson07"
 ```
-Open only the `lesson07` folder in VS Code.
+Open only the `lesson07` folder in VS Code (**File > Open Folder...**). What you see: no output; `Get-Location` (PowerShell) or `pwd` prints a path ending in `cpp301/lesson07`.
 
 ### Step 2. The build recipe
+Create a file `CMakeLists.txt` directly in `lesson07`, paste the content below and save it.
 **File: `CMakeLists.txt`**
 ```cmake
 cmake_minimum_required(VERSION 3.28)
@@ -96,7 +107,7 @@ add_dependencies(host wordstat)
 What is new: `add_library(wordstat SHARED ...)` builds a DLL (Windows), `.so` (Linux) or `.dylib` (macOS). `CMAKE_LIBRARY_OUTPUT_DIRECTORY` sends the `.so` and `.dylib` to the same folder as the program (on Windows a DLL counts as a "runtime" output). `WORDSTAT_BUILDING` is defined only when compiling the library, to switch the export macro to `dllexport`. `CXX_VISIBILITY_PRESET hidden` compiles with `-fvisibility=hidden` on GCC and Clang, so that **nothing** is exported unless marked: this keeps the interface small and the symbol table clean (MSVC already exports nothing unless marked). `CMAKE_DL_LIBS` is `dl` on older Linux systems and empty elsewhere. `add_dependencies(host wordstat)` builds the library first although the host does not link to it.
 
 ### Step 3. The C header: the contract
-This is the only file a caller needs. It is valid C and C++.
+This is the only file a caller needs. It is valid C and C++. Create it as `include/wordstat.h` (the `include` folder of Step 1).
 
 **Predict before you run:** the header has no `std::string`, no class and no exception, yet the library counts words with an `std::unordered_map<std::string, ...>`. Where does the C++ hide, and what would break if the header exposed it?
 
@@ -172,6 +183,8 @@ Read it as a checklist of the rules of a C boundary:
 - **Export macro:** `__declspec(dllexport)` and `__declspec(dllimport)` on Windows, `visibility("default")` elsewhere, selected by `WORDSTAT_BUILDING`.
 
 ### Step 4. The implementation: C++ behind the wall
+Create the file `src/wordstat.cpp` (the `src` folder of Step 1), paste the content below and save it.
+
 **File: `src/wordstat.cpp`**
 ```cpp
 #include "wordstat.h"
@@ -334,6 +347,8 @@ How it works, in the order of the file:
 - The basic exception guarantee: if `wordstat_add_text` runs out of memory in the middle, words counted so far stay counted. The header does not promise more.
 
 ### Step 5. The host: loading the library at run time
+Create the file `host/host.cpp` (the `host` folder of Step 1), paste the content below and save it.
+
 **File: `host/host.cpp`**
 ```cpp
 #include "wordstat.h"
@@ -499,6 +514,8 @@ The pieces:
 - **Version check first:** if `abi_version()` differs from the version of the header the host was compiled with, it refuses to continue.
 
 ### Step 6. The Python caller
+Create the file `python/use_wordstat.py` (the `python` folder of Step 1), paste the content below and save it.
+
 **File: `python/use_wordstat.py`**
 ```python
 import ctypes
@@ -544,6 +561,8 @@ finally:
 `ctypes.CDLL` loads a library whose functions use the C calling convention (`cdecl`). For **every** function you must declare `argtypes` and `restype`: ctypes cannot read the header, and an undeclared return type defaults to a 32-bit `int`, which silently truncates a 64-bit value or a pointer. The opaque pointer is a `c_void_p`; an output pointer is passed with `byref`. The `try/finally` is the Python version of RAII.
 
 ## Run it
+Run these commands in the lesson folder (Step 1).
+
 **File: terminal (not a saved file), Windows PowerShell, in `$HOME/code101/cpp301/lesson07`**
 ```powershell
 cmake -S . -B build
@@ -556,7 +575,7 @@ cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build
 ./build/out/host ./build/out/libwordstat.so
 ```
-Expected output, derived from the code (not yet run):
+What you see: the build prints lines such as `wordstat.vcxproj -> ...\build\out\wordstat.dll` and `host.vcxproj -> ...\build\out\host.exe` (typical). `host` takes the path of the library as its only argument: it does not link the library, it loads it. Expected output (typical):
 ```text
 library ABI version: 1
 total words: 11
@@ -569,7 +588,7 @@ tiny buffer: buffer too small
 ```
 The text has eleven words: `The cat and the hat` (5), `THE END` (2), `and that is all` (4). `the` is counted three times because the library lowercases ASCII letters (`The`, `the`, `THE`), and `and` twice; every other word appears once, so `the` is the most common word. `tiny buffer` fails because "the" needs four bytes (three letters and the terminating zero) and the buffer has three.
 
-Now the Python caller (Windows PowerShell; on a system where `python` is not found try `py`):
+Now the Python caller, in the same folder (`$HOME/code101/cpp301/lesson07`). On Windows PowerShell (if `python` is not found, use `py` in its place):
 ```powershell
 python python\use_wordstat.py build\out\wordstat.dll
 ```
@@ -582,8 +601,9 @@ python the: 3
 Break here if you like.
 
 ### Look at what the library exports
-A good habit: confirm that the library exports exactly what you intend. **Windows**, in a *Developer PowerShell for VS*:
+A good habit: confirm that the library exports exactly what you intend. **Windows:** open **Developer PowerShell for VS** (Start menu; a normal PowerShell does not find `dumpbin`), go to the lesson folder and run the tool:
 ```powershell
+Set-Location "$HOME/code101/cpp301/lesson07"
 dumpbin /exports build\out\wordstat.dll
 ```
 Expect (typical) a table of eight names, each exactly as written in the header (`wordstat_abi_version`, `wordstat_add_text`, `wordstat_count`, `wordstat_create`, `wordstat_destroy`, `wordstat_most_common`, `wordstat_status_text`, `wordstat_total_words`), with no extra names. **Linux** (not run on this OS): `nm -D --defined-only build/out/libwordstat.so`; **macOS** (not run on this OS): `nm -gU build/out/libwordstat.dylib`. For comparison, a C++ function `void foo();` without `extern "C"` appears as `_Z3foov` with the Itanium ABI (GCC, Clang) and as `?foo@@YAXXZ` with MSVC: the name encodes the namespaces and the parameter types, so two compilers cannot find each other's symbols.
@@ -662,11 +682,23 @@ flowchart LR
 - The export list: `dumpbin /exports` or `nm -D`: no unexpected names.
 - File size and load time of the library with and without `-fvisibility=hidden` (Linux) to see what hiding gains.
 - Cost per call across the boundary versus the work done per call; if the call is cheap and frequent, change the API to batch.
-- ABI check between releases: `abidiff old.so new.so` (libabigail, Linux) and a test that loads yesterday's host against today's library.
-- Memory: run the host under a leak detector (the library allocates, the host frees through it).
+- ABI check between releases: `abidiff old.so new.so` (libabigail, Linux; install and check in "Before you start") and a test that loads yesterday's host against today's library.
+- Memory: run the host under a leak detector (the library allocates, the host frees through it): AddressSanitizer with LeakSanitizer as in [C++ 201 lesson 08](../../201-hero-to-super-hero/phase-2-tools-and-quality/08-unit-tests-and-sanitizers.md).
 
 ## Try it
-Copy the `starter` folder from `exercise` into a folder `try07` next to `lesson07`, or type the file below. The starter calls the library you built; give it the path of your `wordstat` library.
+All three rungs use a second folder, `try07`, next to `lesson07`. Create it and save the Python file of Rung 1 in it (type it from this page; the same file is in the course repository under `exercise/starter/`). The script loads the library you built in `lesson07`, so finish "Run it" first.
+
+**File: terminal (not a saved file), Windows PowerShell**
+```powershell
+New-Item -ItemType Directory -Force -Path "$HOME/code101/cpp301/try07" | Out-Null
+Set-Location "$HOME/code101/cpp301/try07"
+```
+
+**File: terminal (not a saved file), macOS/Linux**
+```bash
+mkdir -p "$HOME/code101/cpp301/try07"
+cd "$HOME/code101/cpp301/try07"
+```
 
 ### Rung 1. Guided practice
 Teach the Python script to call `wordstat_most_common`. The function wants a buffer: create it with `ctypes.create_string_buffer`.
@@ -707,13 +739,19 @@ try:
 finally:
     library.wordstat_destroy(counter)
 ```
-Run `python use_wordstat.py <path of wordstat.dll>` (Windows) or with the `.so`/`.dylib` path. The untouched starter prints `most common: ?`. Target output:
+Run it in `try07` (first with the untouched starter, then after you finish both TODOs and save). The script takes the path of the library as its argument:
+
+**File: terminal (not a saved file), Windows PowerShell, in `$HOME/code101/cpp301/try07`**
+```powershell
+python use_wordstat.py "$HOME/code101/cpp301/lesson07/build/out/wordstat.dll"
+```
+**macOS/Linux** (not run on this OS): `python3 use_wordstat.py "$HOME/code101/cpp301/lesson07/build/out/libwordstat.so"` (`.dylib` on macOS). The untouched starter prints `most common: ?`. Target output:
 ```text
 most common: the (3)
 ```
 
 ### Rung 2. Change the behaviour
-Add a function `wordstat_distinct_words(const wordstat_counter*)` to the library (header and implementation, same style as `wordstat_total_words`), call it from the host through the `Api` table, and print `distinct words: 8` (the words `the`, `cat`, `and`, `hat`, `end`, `that`, `is`, `all`). Does `WORDSTAT_ABI_VERSION` change? Which old callers keep working without a rebuild, and what must a *new* host do when it meets an *old* library?
+Add a function `wordstat_distinct_words(const wordstat_counter*)` to the library in `lesson07` (`include/wordstat.h` and `src/wordstat.cpp`, same style as `wordstat_total_words`), call it from the host through the `Api` table (`host/host.cpp`), rebuild with `cmake --build build --config Release`, run the host as in "Run it" and print `distinct words: 8` (the words `the`, `cat`, `and`, `hat`, `end`, `that`, `is`, `all`). Does `WORDSTAT_ABI_VERSION` change? Which old callers keep working without a rebuild, and what must a *new* host do when it meets an *old* library?
 
 ### Rung 3. Stretch (optional)
 Write the design for ABI version 2 in which `wordstat_add_text` gets a flags argument (for example "case sensitive"). Keep version 1 callers working. Choose between a new function name, a versioned options struct with a `size` field, and a second library file; list the cost of each for callers and for the maintainers.

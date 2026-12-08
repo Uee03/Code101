@@ -16,7 +16,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Install the audit tools
-        run: cargo install --locked cargo-audit cargo-deny
+        run: cargo install --locked --version 0.23.0 cargo-audit && cargo install --locked --version 0.22.3 cargo-deny
       - name: Check that the committed lockfile is complete
         run: cargo metadata --locked --format-version 1 > /dev/null
       - name: Known vulnerabilities (RustSec advisory database)

@@ -21,18 +21,28 @@ A map works only when travelers agree what its symbols mean. The platform OpenAP
 ## What you will build
 An Android-only Flutter project, pinned packages and lockfile, copied read-only contract, regenerated Dio clients, ten CC0 SVGs, define files, a Dart URL allow-list and a debug-only Android network policy. No sign-in or backend call is claimed yet.
 
-Requirements taught: **M-01?M-04**. This chapter is **written (not run)**. Executable verification was stopped at the user's request; a static source/text comparison is not runtime verification. Historical error excerpts below were captured before that stop and are not evidence that these final files were run.
+Requirements taught: **M-01 to M-04**. Error messages in "Common mistakes" are typical; your text can differ slightly. The chapter's final files have not been run on a device.
 
 ## Before you start
-- Flutter 3.50.1 / Dart 3.14.0; Android Studio JBR; SDK platform 36, build-tools 36.0.0 and NDK 28.2.13676358. SDK 37.2 alone does not supply these template requirements. Plugins may also request platform 35/CMake. The earlier Flutter Doctor accepted Android licenses; a desktop Chrome warning does not prevent an Android APK build.
-- A terminal: the prompt tells you its current folder. All app commands run beside `pubspec.yaml`, not in the capstone documentation folder. PowerShell commands are 5.1-compatible; Flutter/Dart commands are identical on macOS/Linux. Use `python3` if `python` is unavailable there.
-- Unzip `mobile-flutter-phase-1-setup.zip` (Windows: right-click ? **Extract All**; macOS: double-click; Linux: `unzip`). Open `01-setup/code` in Android Studio or VS Code. This is a whole phase snapshot, not a patch; do not combine phase folders.
-- A dot on an editor tab means unsaved changes. Save each file before comparing or running later.
-- Exact package pins and sources are in [VERSION-NOTES.md](../../VERSION-NOTES.md). The platform TDD section 12.1 **Decision** column resolves older contract omissions. Do not edit that contract or another capstone as a client workaround.
+1. **Install the tools** listed in the [README, "What to install"](../../README.md#what-to-install): Git, Python 3.12 or newer, Android Studio with SDK platform 36, build-tools 36.0.0 and NDK 28.2.13676358, and Flutter 3.50.1. (SDK 37.x alone does not supply these; plugins may also pull platform 35 and CMake.) You do not need Docker or an emulator for this chapter.
+2. **Check them** in a new terminal (macOS and Linux: `python3` instead of `python`):
+
+**Terminal: any folder, every OS**
+```text
+flutter --version
+flutter doctor -v
+adb --version
+python --version
+```
+
+Expected (typical): `flutter --version` starts with `Flutter 3.50.1` and shows `Dart 3.14.0`; `flutter doctor -v` shows ticked **Flutter**, **Android toolchain** (Android SDK version 36.0.0) and **Android Studio** entries (Chrome and Visual Studio warnings do not matter for an Android APK); `adb --version` prints `Android Debug Bridge version`; `python --version` prints 3.12 or newer. If a command is not found, redo the README's PATH step and open a new terminal.
+3. **Know your folders.** The *app root* is the folder that contains `pubspec.yaml`. Every `flutter`, `dart` and `python tool/...` command in this chapter runs there, never in the capstone documentation folder. The *Code101 folder* contains `README.md`, `capstones` and `packs`. PowerShell commands work in Windows PowerShell 5.1 and PowerShell 7; Flutter and Dart commands are identical on macOS and Linux.
+4. **Get the code.** Use the repository folder `capstones/mobile-flutter/source/phase-1-setup/01-setup/code`, or unzip `packs/mobile-flutter.zip` (README, "Get the code") and use `mobile-flutter/phase-1-setup/01-setup/code`. Open that folder in Android Studio (**File > Open**) or VS Code (**File > Open Folder**; the Flutter extension `Dart-Code.flutter` is optional). It is a complete snapshot of the app at the end of this chapter, not a patch; do not combine folders of different phases. Save every file you edit (an editor tab with a dot has unsaved changes).
+5. Package pins and their sources are in [VERSION-NOTES.md](../../VERSION-NOTES.md). The platform TDD section 12.1 **Decision** column settles older contract gaps. Do not edit the contract or another capstone to work around a client problem.
 
 ## Steps
 ### Step 1. Prepare one app workspace
-Choose **one** route. An extracted phase pack already contains the app workspace: open `01-setup/code` and continue to Step 2. To author from nothing, start in Code101?s root (containing CONTEXT.md) and run these later:
+Choose **one** route. **Route A (recommended):** you opened `01-setup/code` in "Before you start", so the workspace exists; go to Step 2. **Route B (from nothing):** start in the Code101 folder (it contains `README.md`) and run these commands; they need Flutter 3.50.1 on the PATH:
 
 **Terminal: Code101 root, Windows PowerShell**
 ```powershell
@@ -52,7 +62,7 @@ flutter create --platforms=android --org com.code101 --project-name tasks_flutte
 cd "$work"
 ```
 
-The earlier author scaffold command reported `Wrote 34 files.` Your absolute output path will differ. Before adding MainActivity below, remove the template?s default Kotlin package and launcher PNGs, since this app does not reference that art:
+Typical result: `Wrote 34 files.` (your folder path differs). Route B only: before adding MainActivity below, remove the template's default Kotlin package and launcher PNGs, which this app does not use:
 
 **Terminal: app root, Windows PowerShell**
 ```powershell
@@ -66,10 +76,10 @@ rm -r android/app/src/main/kotlin/com/code101/tasks_flutter
 rm -r android/app/src/main/res/mipmap-*
 ```
 
-Those files are already absent from the source pack, so skip the removal commands when using it. Keep the Gradle wrapper JAR/scripts. To regenerate that binary scaffold later, create another empty Flutter project with the same flags and copy only `android/gradle/wrapper/gradle-wrapper.jar`, `android/gradlew` and `android/gradlew.bat` from it. Do not overwrite authored Android configuration.
-If using a pack, set `$repo` in PowerShell (or `repo` in Bash) to your Code101 checkout?s absolute path before the optional repository copy commands below; otherwise keep the copies already in the pack.
+Route A: those files are already absent; skip the two removal commands. Keep the Gradle wrapper JAR and scripts. To regenerate that binary scaffold later, create another empty Flutter project with the same flags and copy only `android/gradle/wrapper/gradle-wrapper.jar`, `android/gradlew` and `android/gradlew.bat` from it. Do not overwrite authored Android configuration.
+Route A: set `$repo` (PowerShell) or `repo` (Bash) to the absolute path of your Code101 folder only if you re-run the optional copy commands in Steps 4 and 5; otherwise keep the copies already in the folder.
 
-The commands in each step create its concrete parent folders. Directory creation and saving are the only genuinely repeated operations: every distinct path and full file is listed. Create new folders first, then create/replace and save each captioned file. No build is run halfway through an incomplete app.
+Route B: each step below starts with the commands that create its folders; then create each captioned file with exactly the content shown and save it. Do not run a build before the last step: the app is incomplete until then.
 
 ### Step 2. Pin packages and public build configuration
 
@@ -77,13 +87,13 @@ Work in the app root. Create or replace these files and save their full contents
 
 #### Read every configuration setting
 - `name`, `description`, `publish_to`, `version`, `environment.sdk` identify the private learning app and SDK range. Runtime `dependencies` differ from `dev_dependencies` (generation/analysis tools). SDK dependencies use this Flutter installation. `assets` paths are app-root relative and case-sensitive on other platforms. `uses-material-design: false` avoids an external icon font.
-- Riverpod supplies state and DI; go_router routes; Dio transports; AppAuth/secure storage wrap native behavior; drift persists; connectivity hints at reachability; WorkManager schedules; flutter_svg draws supplied art; uuid creates retry keys; intl formats values. JSON/build_runner/drift_dev generate parts; swagger_parser generates the contract client. material_ui is Flutter?s extracted official Material package, and path_provider locates the token-free lock file.
+- Riverpod supplies state and DI; go_router routes; Dio transports; AppAuth/secure storage wrap native behavior; drift persists; connectivity hints at reachability; WorkManager schedules; flutter_svg draws supplied art; uuid creates retry keys; intl formats values. JSON/build_runner/drift_dev generate parts; swagger_parser generates the contract client. material_ui is Flutter's extracted official Material package; path_provider (added in chapter 02) locates the token-free lock file.
 - API_BASE_URL is an origin: generated paths already include `/v1`, so do not append it. OIDC_ISSUER contains the exact realm path; OIDC_CLIENT_ID and redirect/logout URIs match the realm. All five define values are public, not secrets.
-- `applicationId` controls installation; `namespace` locates MainActivity. Different twin ids avoid replacing each other, but the shared OAuth scheme still means only one twin should be installed for this exercise. `manifestPlaceholders +=` preserves Flutter?s other placeholders.
+- `applicationId` controls installation; `namespace` locates MainActivity. The OAuth scheme is claimed by this app alone, so keep one build installed for this exercise. `manifestPlaceholders +=` preserves Flutter's other placeholders.
 - `compileSdk`/`targetSdk` come from Flutter, `minSdk=26` is our floor, version code/name come from pubspec. Java/Kotlin bytecode targets are 17 even on a newer JBR runtime; desugaring supplies newer library APIs on supported older devices.
 - Main manifest INTERNET enables API/identity traffic. `allowBackup=false` prevents ciphertext/key restore separation. General cleartext is denied; only debug names the network policy. XML denies by default, then permits the three exact development hosts without subdomains. Dart enforces the same rule for its transport.
-- Flutter recreates local.properties for your machine during a later authorized build. The Gradle wrapper version is pinned; Google/Maven/plugin repositories resolve tooling. Wrapper scripts and JAR are standard scaffold artifacts, not feature code.
-- `org.gradle.jvmargs`, worker limits and daemon settings constrain resources; AndroidX is enabled. Compatibility flags retain the template?s current AGP/Kotlin integration. Do not change flags just to silence a future plugin warning.
+- Flutter recreates `android/local.properties` for your machine on the first build (it holds your SDK paths; never share it). The Gradle wrapper version is pinned; Google, Maven and plugin repositories resolve tooling. Wrapper scripts and JAR are standard scaffold artifacts, not feature code.
+- `org.gradle.jvmargs`, worker limits and daemon settings constrain resources; AndroidX is enabled. Compatibility flags retain the template's current AGP/Kotlin integration. Do not change flags just to silence a future plugin warning.
 
 **Terminal: app root, Windows PowerShell**
 ```powershell
@@ -116,7 +126,7 @@ android/key.properties
 ```
 
 #### `analysis_options.yaml`
-Use Flutter?s maintained lints. Exclude generated/build/platform files, not authored Dart. Do not silence a real authored-code warning.
+Use Flutter's maintained lints. Exclude generated, build and platform files, not authored Dart. Do not silence a real warning in authored code.
 
 Create or replace this file, then save it:
 
@@ -914,7 +924,7 @@ include(":app")
 
 Work in the app root. Create or replace these files and save their full contents.
 
-When authoring from scratch, copy the existing platform file unchanged. `$repo`/`repo` must be your Code101 root (set it in Step 1 or use your checkout?s absolute path). In the pack this exact copy already exists.
+Route A (you opened `01-setup/code`): `contract/openapi.yaml` is already there; skip the two copy commands below. Route B: `$repo` (PowerShell) or `repo` (Bash) must be the absolute path of your Code101 folder (Step 1 set it; set it again in a new terminal) and the copy below creates the file.
 
 **Terminal: app root, Windows PowerShell**
 ```powershell
@@ -928,7 +938,7 @@ mkdir -p contract
 cp "$repo/capstones/platform/source/phase-4-conformance/04-conformance-script/code/openapi.yaml" contract/openapi.yaml
 ```
 
-Its full text below is for comparison, not permission to change a mobile fork. The platform chapter already explains each endpoint/schema; these copy steps are genuinely identical and introduce no mobile-specific contract differences.
+Result: `contract/openapi.yaml` is identical to the platform original. Its full text below is for comparison and for readers without the repository, not permission to change a mobile fork. The platform chapter explains each endpoint and schema; the mobile app adds no contract differences. Then create the folder (skip if the copy above already created it):
 
 **Terminal: app root, Windows PowerShell**
 ```powershell
@@ -2167,7 +2177,7 @@ mkdir -p 'assets'
 mkdir -p 'assets/icons'
 ```
 
-Copy only the repository CC0 originals and retain their license. No external art is needed. The currentColor strokes are recolored by flutter_svg?s ColorFilter, so conversion to another drawing format is unnecessary.
+Route A: the ten SVG files and the license are already in `assets/`; skip the copy commands. Route B: copy only the repository's CC0 originals and keep their license (no other art is needed). The `currentColor` strokes are recolored by flutter_svg's `ColorFilter`, so no conversion is needed.
 
 **Terminal: app root, PowerShell; `$repo` is Code101 root**
 ```powershell
@@ -2513,26 +2523,26 @@ void main(List<String> args) {
 ```
 
 ### Step 9. Regenerate instead of editing generated output
-Supplied generated text is deliberately listed in `skip_lesson_check`: pubspec.lock, every file under lib/data/generated and, from phase 4, lib/data/local/database.g.dart. Every authored text file was displayed above. The Gradle wrapper JAR is supplied binary scaffold tooling, not authored source.
+Three kinds of file are supplied instead of typed: `pubspec.lock`, everything under `lib/data/generated/` and, from phase 4, `lib/data/local/database.g.dart`. They are generated and too long to show; every file you write by hand is shown above. The Gradle wrapper JAR is binary scaffold tooling, not authored source.
 
-**Terminal: app root, every OS; for a later authorized run**
+**Terminal: app root, every OS**
 ```text
 flutter pub get
 dart run swagger_parser
 dart run build_runner build
 ```
 
-Expected output (final chapter not yet run; stable excerpts from earlier author runs):
+Expected output (typical):
 ```text
 Got dependencies!
 Generated 58 files
 Built with build_runner
 ```
 
-The generation line continues with your absolute output folder. build_runner timing/input/output counts vary with caching. Keep the supplied lockfile and direct pins; do not substitute pub upgrade. Recreating a lockfile from nothing at a later date can resolve different transitive versions. build_runner 2.17.1 reports the old --delete-conflicting-outputs option as removed; use the command shown.
+The `Generated ...` line continues with your absolute output folder. build_runner's timing and input/output counts vary with caching. Keep the supplied lockfile and the direct pins; do not run `flutter pub upgrade`, because recreating a lockfile later can resolve different transitive versions. build_runner 2.17.1 rejects the old `--delete-conflicting-outputs` option; use the command shown.
 
 ## Run it
-This is a **future** smoke procedure, not a claim that the final files were run. After generation above, use the app root:
+After Step 9, in the app root:
 
 **Terminal: app root, every OS**
 ```text
@@ -2542,7 +2552,7 @@ python tool/check_artifacts.py
 dart run tool/url_probe.dart
 ```
 
-Expected output (not yet run for the final chapter; omit variable progress/timing):
+Expected output (typical; progress lines and timings vary):
 ```text
 No issues found!
 Built build\app\outputs\flutter-apk\app-debug.apk
@@ -2550,223 +2560,14 @@ Debug APK: application id, redirect scheme and networkSecurityConfig present
 URL allowed: 10.0.2.2
 ```
 
-macOS/Linux use `/` in the built path. Flutter may prepend a success glyph. The scripts above are the source of the manifest/probe messages. Set ANDROID_HOME (or ANDROID_SDK_ROOT) for a nondefault SDK location, especially macOS/Linux.
-The future clean-room verifier has a 1200-second first-build timeout for Gradle/SDK downloads. No unit test, server, Docker, adb or emulator is part of this spec.
+On macOS and Linux the built path uses `/`. Flutter may print a check-mark glyph before `Built`. `tool/check_artifacts.py` finds `aapt2` in `build-tools/36.0.0` of the Android SDK; it reads `ANDROID_HOME` (or `ANDROID_SDK_ROOT`), and on Windows falls back to `%USERPROFILE%\AppData\Local\Android\Sdk`. Set `ANDROID_HOME` as in the README's PATH step if your SDK is elsewhere (always on macOS and Linux). The first build downloads Gradle and Android build tools and can take up to 20 minutes. Nothing in this chapter needs Docker, `adb` or an emulator.
 
-**File: `../verify.json` (beside code and exercise)**
-```json
-{
-  "requires": [
-    "flutter",
-    "dart",
-    "python"
-  ],
-  "steps": [
-    {
-      "name": "restore locked dependencies",
-      "cwd": "code",
-      "cmd": "flutter pub get",
-      "timeout": 600,
-      "expect_contains": [
-        "Got dependencies!"
-      ]
-    },
-    {
-      "name": "generate typed client",
-      "cwd": "code",
-      "cmd": "dart run swagger_parser",
-      "timeout": 300,
-      "expect_contains": [
-        "Generated 58 files"
-      ]
-    },
-    {
-      "name": "generate serializers and database",
-      "cwd": "code",
-      "cmd": "dart run build_runner build",
-      "timeout": 600,
-      "expect_contains": [
-        "Built with build_runner"
-      ]
-    },
-    {
-      "name": "analyze once",
-      "cwd": "code",
-      "cmd": "flutter analyze --no-pub",
-      "timeout": 300,
-      "expect_contains": [
-        "No issues found!"
-      ]
-    },
-    {
-      "name": "build debug APK once",
-      "cwd": "code",
-      "cmd": "flutter build apk --debug --no-pub --dart-define-from-file=config/dev.json",
-      "timeout": 1200,
-      "expect_contains": [
-        "app-debug.apk"
-      ]
-    },
-    {
-      "name": "inspect actual manifests",
-      "cwd": "code",
-      "cmd": "{python} tool/check_artifacts.py",
-      "expect_contains": [
-        "Debug APK: application id, redirect scheme and networkSecurityConfig present"
-      ]
-    },
-    {
-      "name": "run URL policy once",
-      "cwd": "code",
-      "cmd": "dart run tool/url_probe.dart",
-      "timeout": 120,
-      "expect_contains": [
-        "URL allowed: 10.0.2.2"
-      ]
-    },
-    {
-      "name": "run exercise solution once",
-      "cwd": "exercise/solution",
-      "cmd": "dart run main.dart",
-      "timeout": 120,
-      "expect_stdout": "Allowed"
-    }
-  ],
-  "cleanup": [],
-  "skip_lesson_check": [
-    "code/lib/data/generated/.swagger_parser.lock",
-    "code/lib/data/generated/audit/audit_client.dart",
-    "code/lib/data/generated/audit/models/audit_entity_type.dart",
-    "code/lib/data/generated/audit/models/audit_entity_type.g.dart",
-    "code/lib/data/generated/audit/models/audit_entry.dart",
-    "code/lib/data/generated/audit/models/audit_entry.g.dart",
-    "code/lib/data/generated/audit/models/audit_entry_action.dart",
-    "code/lib/data/generated/audit/models/audit_entry_action.g.dart",
-    "code/lib/data/generated/audit/models/audit_page.dart",
-    "code/lib/data/generated/audit/models/audit_page.g.dart",
-    "code/lib/data/generated/comments/comments_client.dart",
-    "code/lib/data/generated/comments/models/comment_create.dart",
-    "code/lib/data/generated/comments/models/comment_create.g.dart",
-    "code/lib/data/generated/comments/models/comment_page_request.dart",
-    "code/lib/data/generated/comments/models/comment_page_request.g.dart",
-    "code/lib/data/generated/comments/models/comment_page_response.dart",
-    "code/lib/data/generated/comments/models/comment_page_response.g.dart",
-    "code/lib/data/generated/comments/models/comment_request.dart",
-    "code/lib/data/generated/comments/models/comment_request.g.dart",
-    "code/lib/data/generated/comments/models/comment_response.dart",
-    "code/lib/data/generated/comments/models/comment_response.g.dart",
-    "code/lib/data/generated/exports.dart",
-    "code/lib/data/generated/members/members_client.dart",
-    "code/lib/data/generated/members/models/member.dart",
-    "code/lib/data/generated/members/models/member.g.dart",
-    "code/lib/data/generated/members/models/member_page.dart",
-    "code/lib/data/generated/members/models/member_page.g.dart",
-    "code/lib/data/generated/members/models/member_put.dart",
-    "code/lib/data/generated/members/models/member_put.g.dart",
-    "code/lib/data/generated/models/create_team_response201_idempotent_replayed.dart",
-    "code/lib/data/generated/models/create_team_response201_idempotent_replayed.g.dart",
-    "code/lib/data/generated/platform/models/health.dart",
-    "code/lib/data/generated/platform/models/health.g.dart",
-    "code/lib/data/generated/platform/models/health_database.dart",
-    "code/lib/data/generated/platform/models/health_database.g.dart",
-    "code/lib/data/generated/platform/models/health_status.dart",
-    "code/lib/data/generated/platform/models/health_status.g.dart",
-    "code/lib/data/generated/platform/models/me.dart",
-    "code/lib/data/generated/platform/models/me.g.dart",
-    "code/lib/data/generated/platform/models/me_teams_item.dart",
-    "code/lib/data/generated/platform/models/me_teams_item.g.dart",
-    "code/lib/data/generated/platform/models/page_info.dart",
-    "code/lib/data/generated/platform/models/page_info.g.dart",
-    "code/lib/data/generated/platform/models/problem.dart",
-    "code/lib/data/generated/platform/models/problem.g.dart",
-    "code/lib/data/generated/platform/models/role.dart",
-    "code/lib/data/generated/platform/models/role.g.dart",
-    "code/lib/data/generated/platform/models/team_role.dart",
-    "code/lib/data/generated/platform/models/team_role.g.dart",
-    "code/lib/data/generated/platform/models/user_page.dart",
-    "code/lib/data/generated/platform/models/user_page.g.dart",
-    "code/lib/data/generated/platform/models/user_summary.dart",
-    "code/lib/data/generated/platform/models/user_summary.g.dart",
-    "code/lib/data/generated/platform/platform_client.dart",
-    "code/lib/data/generated/projects/models/project_create.dart",
-    "code/lib/data/generated/projects/models/project_create.g.dart",
-    "code/lib/data/generated/projects/models/project_page_request.dart",
-    "code/lib/data/generated/projects/models/project_page_request.g.dart",
-    "code/lib/data/generated/projects/models/project_page_response.dart",
-    "code/lib/data/generated/projects/models/project_page_response.g.dart",
-    "code/lib/data/generated/projects/models/project_request.dart",
-    "code/lib/data/generated/projects/models/project_request.g.dart",
-    "code/lib/data/generated/projects/models/project_response.dart",
-    "code/lib/data/generated/projects/models/project_response.g.dart",
-    "code/lib/data/generated/projects/models/project_update.dart",
-    "code/lib/data/generated/projects/models/project_update.g.dart",
-    "code/lib/data/generated/projects/projects_client.dart",
-    "code/lib/data/generated/tasks/models/list_tasks_sort.dart",
-    "code/lib/data/generated/tasks/models/list_tasks_sort.g.dart",
-    "code/lib/data/generated/tasks/models/reassign_request.dart",
-    "code/lib/data/generated/tasks/models/reassign_request.g.dart",
-    "code/lib/data/generated/tasks/models/task_create.dart",
-    "code/lib/data/generated/tasks/models/task_create.g.dart",
-    "code/lib/data/generated/tasks/models/task_page_request.dart",
-    "code/lib/data/generated/tasks/models/task_page_request.g.dart",
-    "code/lib/data/generated/tasks/models/task_page_response.dart",
-    "code/lib/data/generated/tasks/models/task_page_response.g.dart",
-    "code/lib/data/generated/tasks/models/task_priority.dart",
-    "code/lib/data/generated/tasks/models/task_priority.g.dart",
-    "code/lib/data/generated/tasks/models/task_request.dart",
-    "code/lib/data/generated/tasks/models/task_request.g.dart",
-    "code/lib/data/generated/tasks/models/task_response.dart",
-    "code/lib/data/generated/tasks/models/task_response.g.dart",
-    "code/lib/data/generated/tasks/models/task_status.dart",
-    "code/lib/data/generated/tasks/models/task_status.g.dart",
-    "code/lib/data/generated/tasks/models/task_update.dart",
-    "code/lib/data/generated/tasks/models/task_update.g.dart",
-    "code/lib/data/generated/tasks/tasks_client.dart",
-    "code/lib/data/generated/tasks_api.dart",
-    "code/lib/data/generated/teams/models/list_teams_sort.dart",
-    "code/lib/data/generated/teams/models/list_teams_sort.g.dart",
-    "code/lib/data/generated/teams/models/team_create.dart",
-    "code/lib/data/generated/teams/models/team_create.g.dart",
-    "code/lib/data/generated/teams/models/team_page_request.dart",
-    "code/lib/data/generated/teams/models/team_page_request.g.dart",
-    "code/lib/data/generated/teams/models/team_page_response.dart",
-    "code/lib/data/generated/teams/models/team_page_response.g.dart",
-    "code/lib/data/generated/teams/models/team_request.dart",
-    "code/lib/data/generated/teams/models/team_request.g.dart",
-    "code/lib/data/generated/teams/models/team_response.dart",
-    "code/lib/data/generated/teams/models/team_response.g.dart",
-    "code/lib/data/generated/teams/models/team_update.dart",
-    "code/lib/data/generated/teams/models/team_update.g.dart",
-    "code/lib/data/generated/teams/models/validation_problem.dart",
-    "code/lib/data/generated/teams/models/validation_problem.g.dart",
-    "code/lib/data/generated/teams/models/validation_problem_errors_item.dart",
-    "code/lib/data/generated/teams/models/validation_problem_errors_item.g.dart",
-    "code/lib/data/generated/teams/teams_client.dart",
-    "code/pubspec.lock"
-  ]
-}
-```
+To see the app on a device, use an emulator: start it and run `flutter run --dart-define-from-file=config/dev.json` in the app root (README "Run it", steps 4 to 6; the backend is not needed yet). Expected: a screen with the Teams icon and the text `Setup ready: generated client, configuration and icons.`
 
-### Device acceptance is separate
-Browser sign-in, secure storage, UI behavior and accessibility have not been run. Chapter 05 includes the complete [manual checklist](../../MANUAL-CHECKLIST.md), with the locked disposable backend session, emulator/USB URLs and cleanup. Do not start a stack merely to make a build look more verified.
-
-### Captured text-only comparison (not executable verification)
-After these lessons existed, the author ran only `python scripts/verify_labs.py --static capstones/mobile-flutter`. This permitted mode compares files with lesson text and does not execute any verify.json command. Its actual output was:
-
-```text
-[STATIC    ] capstones/mobile-flutter/source/phase-1-setup/01-setup
-[STATIC    ] capstones/mobile-flutter/source/phase-2-auth/02-auth
-[STATIC    ] capstones/mobile-flutter/source/phase-3-screens/03-screens
-[STATIC    ] capstones/mobile-flutter/source/phase-4-offline/04-offline
-[STATIC    ] capstones/mobile-flutter/source/phase-5-ship/05-build-run-ship
-
-0 passed, 5 static-checked (not run), 0 failed, 0 unverified (missing tools)
-```
-
-This is **0 runtime passes**, not five verified apps. Front matter remains `verified: not yet run` and state remains `written (not run)`.
+The sign-in, secure storage, offline and accessibility checks need a device and a backend; they start in chapter 02 and are collected in the [manual checklist](../../MANUAL-CHECKLIST.md).
 
 ## How it works
-flutter pub get restores pinned dependencies. swagger_parser reads the copied contract and writes DTO/client files; build_runner writes JSON parts. Main validates the configured API/issuer before showing setup. Android?s debug overlay adds the host-limited XML policy; release has neither that overlay nor a Dart HTTP exception.
+flutter pub get restores pinned dependencies. swagger_parser reads the copied contract and writes DTO/client files; build_runner writes JSON parts. Main validates the configured API/issuer before showing setup. Android's debug overlay adds the host-limited XML policy; release has neither that overlay nor a Dart HTTP exception. Why `10.0.2.2` in `config/dev.json`: inside the emulator `localhost` is the emulator itself, and `10.0.2.2` is its fixed alias for your computer; Keycloak instead stays `localhost:8180` and is reached through `adb reverse` (README, Diagram 1).
 
 New terms are defined in [GLOSSARY.md](../../GLOSSARY.md). Why Riverpod rather than another DI library too? One approach already supplies both state and injection. Why repositories rather than HTTP in widgets? Replacing the source of truth should not require rewriting every screen.
 
@@ -2798,7 +2599,7 @@ void main() {
 }
 ```
 
-Edit, save, then later run `dart run main.dart` from your copied exercise folder. It uses only Dart?s standard library, not a Flutter engine or a test runner.
+Edit, save, then run `dart run main.dart` from your copied exercise folder (expected output is shown under the solution). It uses only Dart's standard library, not a Flutter engine or a test runner.
 
 <details><summary>Solution</summary>
 
@@ -2811,7 +2612,7 @@ void main() {
 }
 ```
 
-This implements the one requested rule, not platform integration. Expected output (final exercise delivery not yet run):
+This implements the one requested rule, not platform integration. Expected output:
 
 ```text
 Allowed
@@ -2830,27 +2631,32 @@ Allowed
    <details><summary>Answer</summary>Regeneration must reproduce the contract; hand edits disappear.</details>
 
 4. Why not use localhost for the emulator API?
-   <details><summary>Answer</summary>It is the device?s loopback. Use the host alias or adb reverse.</details>
+   <details><summary>Answer</summary>It is the device's loopback. Use the host alias `10.0.2.2` or `adb reverse`.</details>
 
 ## Common mistakes
-These excerpts were **actually captured before executable work was stopped**. Reproduction actions are for a later authorized session, not a new verification claim.
+Messages in this table are typical; the Windows-only entries can differ on your machine.
 
 | Symptom or error text | Cause | Fix |
 |---|---|---|
-| `Expected to find project root in current working directory.` | The author deliberately ran flutter pub get in the capstone documentation folder. | Change to this phase?s code folder or your app workspace; inspect the prompt. |
-| `PathNotFoundException: Cannot open file, path = 'config/missing.json'` | Captured by running `dart run tool/url_probe.dart config/missing.json`. This is a path error, not failed login. | Use the exact shipped configuration path and save it before running. |
-| `FormatException: Use HTTPS, or a debug-only loopback host.` | Captured with `dart run tool/url_probe.dart --release` against dev.json. | Release rejects HTTP deliberately; use a real HTTPS release configuration, not a broader exception. |
-| `Android sdkmanager did not install NDK 28.2.13676358` | Doctor accepted tooling but the template NDK was absent. The legacy shim used incompatible package syntax. | Provision the exact side-by-side NDK with Android Studio SDK Manager or the modern Android CLI command below; never repeat a failing fix indefinitely. |
-| `Could not close incremental caches` | A real Windows Kotlin incremental-cache failure during workmanager compilation across drives. | The shipped Gradle properties set kotlin.incremental=false; do not pack old build caches. |
+| `Expected to find project root in current working directory.` | `flutter pub get` was run in a folder without `pubspec.yaml` (for example the capstone documentation folder). | `cd` to the app root (the folder that contains `pubspec.yaml`); check the prompt. |
+| `PathNotFoundException: Cannot open file, path = 'config/missing.json'` | `dart run tool/url_probe.dart config/missing.json` was given a file that does not exist. This is a path error, not a failed login. | Use the shipped path `config/dev.json` and save the file before running. |
+| `FormatException: Use HTTPS, or a debug-only loopback host.` | `dart run tool/url_probe.dart --release` applies the release rule to `dev.json`, whose addresses are HTTP. | Expected. Release rejects HTTP on purpose; use a real HTTPS release configuration, never a broader exception. |
+| `Android sdkmanager did not install NDK 28.2.13676358` | Flutter Doctor accepted the tooling but the NDK the template needs is missing. | Install the exact side-by-side NDK in Android Studio (SDK Manager > SDK Tools > Show Package Details > NDK (Side by side) > 28.2.13676358) or with the command below. |
+| `Could not close incremental caches` | A Windows Kotlin incremental-cache failure during the `workmanager` build when the project and the Gradle cache are on different drives. | The shipped `android/gradle.properties` sets `kotlin.incremental=false`; do not remove that line, and delete the `build` folder before retrying. |
 
-The failed modern-CLI form `ndk@...` reported `No url for ndk. Ignoring.`. The successful author provisioning command used the slash-separated side-by-side id instead:
+Command-line install of the NDK with the SDK's `sdkmanager` ([reference](https://developer.android.com/tools/sdkmanager); it needs the **Android SDK Command-line Tools (latest)** package from the README):
 
 **Terminal: any folder, Windows PowerShell**
 ```powershell
-& "$env:LOCALAPPDATA/Android/sdk/cmdline-tools/latest/bin/android.exe" sdk install 'ndk/28.2.13676358'
+& "$env:ANDROID_HOME\cmdline-tools\latest\bin\sdkmanager.bat" "ndk;28.2.13676358"
 ```
 
-For another SDK root/OS, use your `cmdline-tools/latest/bin/android` path and the same package argument, or Android Studio **SDK Manager ? SDK Tools ? Show Package Details**. Toolchain installation changes the local SDK, never pack content. Provisioning is not rerun by this delivery.
+**Terminal: any folder, macOS and Linux**
+```bash
+"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;28.2.13676358"
+```
+
+Installing the NDK changes your local SDK only.
 
 ## Best practice
 Keep public config outside features and generated DTOs behind services. Source: [Guide to app architecture](https://docs.flutter.dev/app-architecture/guide) (Tier 1).

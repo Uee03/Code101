@@ -8,14 +8,12 @@ title: "Testing with pytest and a small notes API"
 time: "180 min"
 prerequisites: [201.3.10]
 versions: { python: "3.12", dependencies: "exact direct pins in source manifests" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Python 3.15.2
 source: source/python/201-hero-to-super-hero/phase-4-quality/11-testing-and-notes-api/
 assets: []
 ---
 
 # 11. Testing with pytest and a small notes API
-
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 - Build isolated pytest fixtures and parametrized API contract tests.
@@ -40,16 +38,21 @@ A create/list/read notes API: validated titles, database-owned IDs, authenticate
 ## Before you start
 - **Prerequisites:** [Python 201 lesson 10, authentication basics](../phase-3-apis-and-data/10-authentication-basics.md).
 - Time: 180 min, including typing, reasoning and the exercise.
-- Python **3.12** installed using the setup from Python 101 lesson 01; a code editor and terminal from that track. Windows commands select it with `py -3.12`; macOS/Linux commands use `python3.12`. If necessary, Windows install-manager users can run `py install 3.12` from any folder, then reopen the terminal. Other platforms: [official Python setup](https://docs.python.org/3.12/using/index.html). Do not point the dependency snapshots at an arbitrary newer interpreter and assume compatibility.
-- Source pack (optional): every new file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the course repository https://github.com/Uee03/Code101 under `source/python/201-hero-to-super-hero/phase-4-quality/11-testing-and-notes-api/` (on that page choose **Code, Download ZIP**, or run `git clone https://github.com/Uee03/Code101.git`).
-- Extract ZIPs before using them: Windows **Extract All > Extract**; macOS double-click; Linux use your archive manager's **Extract**. A repository ZIP contains `Code101-main` followed by the source path above. Phase ZIPs contain this lesson's `code` and `exercise` folders. Work in a copy, not inside the ZIP.
-- Third-party versions below are teaching snapshots, **not a claim of current security support**. Direct requirements are pinned, transitive dependencies are not locked; review supported releases and resolve a lock before deployment. All output below is unrun.
+- Tools: Python 3.12, VS Code and a terminal, installed in [Python 201 lesson 01, What to install](../phase-1-core-skills/01-classes-in-depth.md#what-to-install); Docker (Compose v5.x) installed and **running**, as set up in [lesson 09, New in this lesson](../phase-3-apis-and-data/09-sqlalchemy-and-stored-procedures.md#new-in-this-lesson) (check: `docker compose version` prints `Docker Compose version v5.` and a number); a web browser. No uv is needed.
+- Source pack (optional): every new file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the course repository https://github.com/Uee03/Code101 under `source/python/201-hero-to-super-hero/phase-4-quality/11-testing-and-notes-api/` (on that page choose **Code, Download ZIP**, or run `git clone https://github.com/Uee03/Code101.git`). Extract a ZIP first and work in a copy; the extraction steps are in lesson 01.
+- Ports: the API is published on `127.0.0.1:8011` and this lab's PostgreSQL on `127.0.0.1:5543`. Lesson 09's database (5542) can stay running, but stop it first if you are short of memory. If a port is busy, see "Common mistakes".
 
-Finish lessons 08-10. Docker prerequisites are exactly those in lesson 09. Three sittings are realistic: pause **before Step 5** (tests) and **before Step 9** (containers). Port 8011 is the local API; 5543 is this lab's host-side PostgreSQL port. It is a different database/project from lesson 09, not a migration of that schema. Use synthetic notes only. All Docker commands below are learner instructions, not evidence that containers have already been built or started.
+### New in this lesson
+| Tool or package | Version | Why you need it | Install command | Check command | Expected output |
+|---|---|---|---|---|---|
+| pytest | 8.3.5 | Test runner with fixtures and parametrization | Step 2 installs it from `requirements-dev.txt` into this lesson's `.venv` | Windows: `& ./.venv/Scripts/python.exe -m pytest --version`<br>macOS, Linux: `.venv/bin/python -m pytest --version` | `pytest 8.3.5` |
+| Docker images `python:3.12-slim` and `postgres:17-alpine` | Python 3.12 slim, PostgreSQL 17 | Base of the API image; the database server | Downloaded automatically by `docker compose up --build` in "Run it" (internet needed on first use) | `docker image ls` after the first build | rows for `python` tag `3.12-slim` and `postgres` tag `17-alpine` |
+
+Every other package (fastapi 0.115.12, pydantic 2.11.3, pydantic-settings 2.8.1, uvicorn 0.34.2, SQLAlchemy 2.0.40, psycopg 3.2.6, PyJWT 2.10.1, pwdlib 0.2.1, httpx 0.28.1) has the same pin as in lessons 07 to 10; Step 2 installs them all into `.venv`. Three sittings are realistic: pause **before Step 5** (tests) and **before Step 9** (containers). It is a different database and Compose project from lesson 09, not a migration of that schema. Use synthetic notes only.
 
 ## Steps
 ### Step 1. Create a fresh mini-project workspace
-Open **Terminal > New Terminal** in VS Code. The path before `>` or `$` is the current folder. From anywhere:
+Open a terminal (VS Code **Terminal > New Terminal**, or any terminal). From anywhere:
 
 **PowerShell - folder: anywhere**
 ```powershell
@@ -64,9 +67,9 @@ mkdir -p ~/code101/python201/lesson11
 cd ~/code101/python201/lesson11
 code .
 ```
-Expected result, not yet run: the folder exists and the editor opens it. If `code` is unavailable, choose **File > Open Folder** instead. In that window open a new terminal; it must show this lesson folder. If asked, trust your own folder.
+Expected result: no output; VS Code opens the new folder. If `code` is not recognised, use **File > Open Folder** in VS Code. Open **Terminal > New Terminal** there; the prompt must end with `lesson11`.
 
-For every file below use **Explorer > New File** (create named subfolders first), enter the exact filename, paste/type its complete content and save. **Ctrl+S**, or **Cmd+S** on macOS, removes the unsaved dot on the tab. Enable filename extensions in your file manager so `.py` does not become `.py.txt`. Paths below are relative to this lesson folder. If lost, `cd ~/code101/python201/lesson11` returns here on all three platforms.
+Create every file below with **Explorer > New File** (create subfolders first), enter the exact filename, paste or type the content and save with **Ctrl+S** (**Cmd+S** on macOS). Paths are relative to this lesson folder; `cd ~/code101/python201/lesson11` returns you here on all three platforms.
 
 ### Step 2. Separate runtime and test dependencies
 **File: `~/code101/python201/lesson11/requirements.txt`**
@@ -87,7 +90,8 @@ httpx==0.28.1
 pytest==8.3.5
 ```
 The dev file first includes runtime requirements, then adds HTTPX for `TestClient` and pytest for test discovery/assertions. Runtime image installation will use only the first file. `pwdlib` remains with the shared lesson-10 security module; this API has no public password-handling endpoint.
-Use the requirements file above in an isolated environment. No activation is needed, so PowerShell's Restricted script policy cannot block these commands.
+
+The commands below create an isolated environment in the `.venv` folder and install into it. Calling the environment's own `python` means nothing has to be activated, so PowerShell's Restricted script policy cannot block them.
 
 **PowerShell - folder: `~/code101/python201/lesson11`**
 ```powershell
@@ -100,7 +104,7 @@ py -3.12 -m venv .venv
 python3.12 -m venv .venv
 .venv/bin/python -m pip install -r requirements-dev.txt
 ```
-Expected result, not yet run: `.venv` is created and the requirements install successfully. Package download lines and resolved transitive versions vary; no installer transcript is claimed. If installation fails, stop and read the first error rather than proceeding with a partially prepared environment. The Python 101 virtual-environment lesson covers a missing `venv` component. Always use this lesson's interpreter, not a global `pip`.
+Expected result: the first command prints nothing and creates `.venv`; the second ends with a line starting `Successfully installed` that lists `pytest-8.3.5`, `fastapi-0.115.12` and the other pinned packages (transitive packages vary). Check pytest with the command from "New in this lesson". If installation fails, read the first error: a network error means retry when online; on Debian/Ubuntu `ensurepip is not available` means `sudo apt install python3.12-venv`. Always use this lesson's `.venv` interpreter, not a global `pip`.
 
 **File: `~/code101/python201/lesson11/pyproject.toml`**
 ```toml
@@ -494,7 +498,7 @@ POSTGRES_PASSWORD=replace-db-password
 NOTES_JWT_SECRET=replace-jwt-secret
 NOTES_DATABASE_URL=postgresql+psycopg://notes:replace-db-password@127.0.0.1:5543/notes
 ```
-Line 1 supplies Compose's database password placeholder. Line 2 supplies a separate JWT secret placeholder; never reuse database credentials as signing material. Line 3 supplies a host-side SQLAlchemy URL for optional host tools: `127.0.0.1:5543`, not the Docker service name. Changing host port requires changing this URL and the matching Compose mapping. A container-side URL is explicitly supplied by Compose below.
+Line 1 supplies Compose's database password placeholder. Line 2 supplies a separate JWT secret placeholder; never reuse database credentials as signing material. Line 3 supplies a host-side SQLAlchemy URL for optional host tools: `127.0.0.1:5543`, not the Docker service name. Changing host port requires changing this URL and the matching Compose mapping. A container-side URL is explicitly supplied by Compose below. You do not edit this template or copy it by hand: `configure.py` creates `.env` from it, replacing both `replace-db-password` occurrences with one random password and `replace-jwt-secret` with a second random value. Keep the user `notes`, database `notes` and port `5543` as shown.
 
 **File: `~/code101/python201/lesson11/configure.py`**
 ```python
@@ -651,7 +655,7 @@ Every line in order:
 | 33 | Declares top-level named volumes. |
 | 34 | Defines this project's `pgdata`. |
 
-Compose environment variables are convenient for a loopback lab, not a production secret store. A Docker administrator can inspect runtime configuration. The database initialization user is elevated; use separate least-privilege application roles in a production design. No password, JWT, image build or database startup has been performed for this draft.
+Compose environment variables are convenient for a loopback lab, not a production secret store. A Docker administrator can inspect runtime configuration. The database initialization user is elevated; use separate least-privilege application roles in a production design. Compose reads `.env` from the folder it runs in; `configure.py` creates it in "Run it", where the first Docker command also validates these files.
 
 ## Run it
 First inspect the fast application flow; no real database or network service is needed:
@@ -664,7 +668,7 @@ First inspect the fast application flow; no real database or network service is 
 ```bash
 .venv/bin/python probe.py
 ```
-Expected output, not yet run:
+Expected output:
 ```text
 create: 201
 owner: 200
@@ -680,7 +684,7 @@ anonymous: 401
 ```bash
 .venv/bin/python -m pytest -q
 ```
-Expected outcome, not yet run: the source defines **16 collected cases** (including parametrized expansions), all intended to pass. Timing, progress formatting, dependency warnings and plugin output are environment-dependent; no captured pytest transcript is invented. A passing count would not prove PostgreSQL or Docker behavior.
+Expected outcome: pytest collects **16 cases** (parametrized expansions included) and ends with a summary line `16 passed` and a time; dots and the time vary. A passing count does not prove PostgreSQL or Docker behavior.
 
 For the separate container workflow, generate private runtime configuration once:
 **PowerShell - folder: `~/code101/python201/lesson11`**
@@ -692,21 +696,22 @@ For the separate container workflow, generate private runtime configuration once
 ```bash
 .venv/bin/python configure.py
 ```
-Expected output, not yet run:
+Expected output:
 ```text
 Created .env; keep it private.
 ```
-All following Docker commands work in PowerShell and macOS/Linux terminals from the **lesson11 root**:
+If it prints `FileExistsError`, a `.env` already exists; keep it. All following Docker commands work in PowerShell and macOS/Linux terminals from the **lesson11 root**:
 
 **PowerShell or macOS/Linux - folder: `~/code101/python201/lesson11`**
 ```shell
+docker compose -p python201-notes config --quiet
 docker compose -p python201-notes up -d --build --wait
 docker compose -p python201-notes ps
 docker compose -p python201-notes logs --tail 20 api db
 ```
-Expected results, not yet run: the image builds, PostgreSQL initializes on an empty volume, and both services become healthy. `ps` should report two running healthy services; logs contain actual startup information, not a fixed sequence of timestamps/IDs. If either fails, inspect the real logs and correct the cause before trying requests. Never post logs containing credentials publicly.
+Expected results: `config --quiet` validates `compose.yml` and `.env` without starting anything and prints nothing; `required variable POSTGRES_PASSWORD is missing a value: generate .env first` (or the same for `NOTES_JWT_SECRET`) means `.env` is missing or you are in the wrong folder. The `up` command downloads the base images on first use, builds the `api` image (a few minutes the first time), starts both containers and returns when both are healthy, ending with lines such as `Container ... Healthy`. `ps` lists two services, `db` and `api`, whose status contains `(healthy)`. The logs show PostgreSQL's `database system is ready to accept connections` and Uvicorn's `Uvicorn running on http://0.0.0.0:8000`, with variable timestamps. If either fails, read the logs and correct the cause before trying requests. Do not post logs publicly. `Cannot connect to the Docker daemon` (Linux) or `error during connect ... dockerDesktopLinuxEngine` (Windows) means Docker is not running: start Docker Desktop and repeat.
 
-Check health using a second terminal or your browser:
+Check health in a second terminal (VS Code **Terminal > New Terminal**; its prompt must end with `lesson11`) or your browser:
 
 **PowerShell - folder: `~/code101/python201/lesson11`**
 ```powershell
@@ -717,7 +722,7 @@ Invoke-RestMethod http://127.0.0.1:8011/health | ConvertTo-Json -Compress
 ```bash
 curl --fail http://127.0.0.1:8011/health
 ```
-Expected JSON content, not yet run (newline formatting may differ):
+Expected JSON content (newline formatting may differ):
 ```json
 {"status":"ok"}
 ```
@@ -727,34 +732,35 @@ Mint a trusted **local learning** token using the runtime key inside the API con
 ```shell
 docker compose -p python201-notes exec -T api python issue.py ada
 ```
-Expected output, not yet run: one signed five-minute JWT. It depends on time/private key and is not fabricated here. This CLI bypasses any password login on purpose: possession of the issuer key is privileged. Do not deploy it as a public issuer endpoint.
+Expected output: one long line of three dot-separated parts starting `eyJ`: a signed five-minute JWT that differs on every run. This CLI bypasses any password login on purpose: possession of the issuer key is privileged. Do not deploy it as a public issuer endpoint.
 
-Open `http://127.0.0.1:8011/docs`. Choose **Authorize**, paste the raw JWT into the bearer field, authorize and close. Expand **POST /notes > Try it out**, enter this complete request body, then execute:
+Open `http://127.0.0.1:8011/docs`. Choose **Authorize**, paste the raw JWT (no `Bearer ` prefix) into the **Value** field, choose **Authorize**, then **Close**. Expand **POST /notes > Try it out**, enter this complete request body, then **Execute**:
 
 **Request body - Swagger editor for `POST /notes`:**
 ```json
 {"title":"Read docs"}
 ```
-Expected response, not yet run: HTTP 201 with `id` and `title`, never `owner`. On a completely new volume the first ID is 1; on later runs use the ID actually returned. Expand **GET /notes/{note_id}**, enter that ID and execute: expect HTTP 200 and the same public fields. Expand **GET /notes** and execute: expect only Ada's notes, ordered by ID, at most 100.
+Expected response: HTTP 201 with `id` and `title`, never `owner`. On a completely new volume the first ID is 1; on later runs use the ID actually returned. Expand **GET /notes/{note_id}**, enter that ID and execute: expect HTTP 200 and the same public fields. Expand **GET /notes** and execute: expect only Ada's notes, ordered by ID, at most 100.
 
-Repeat the token-mint command with the **only change** `ada` -> `bob`; reauthorize Swagger with Bob's raw JWT using the same dialog steps. Repeating GET with Ada's ID should yield HTTP 404. Bob's list should be empty on this fresh lab. Clear authorization and repeat GET: expect HTTP 401 with a bearer challenge. If a token expires mid-experiment, mint another for the same subject; never disable expiry.
+Repeat the token-mint command with the **only change** `ada` -> `bob`; choose **Authorize > Logout**, then authorize again with Bob's raw JWT. Repeating GET with Ada's ID should yield HTTP 404. Bob's list should be empty on this fresh lab. Log out and repeat GET: expect HTTP 401 with a bearer challenge. If a token expires mid-experiment (after five minutes), mint another for the same subject; never disable expiry.
 
-To observe persistence, mint a fresh Ada token if needed and read her note after this container restart:
+To observe persistence, restart the API container, then read Ada's note again with a fresh Ada token:
 
 **PowerShell or macOS/Linux - folder: `~/code101/python201/lesson11`**
 ```shell
 docker compose -p python201-notes restart api
+docker compose -p python201-notes ps
 ```
-Expected result, not yet run: the API process restarts; allow its health check to become healthy again (`docker compose -p python201-notes ps`). Reading the actual saved ID should still return the note because PostgreSQL data outlives the API process. This is a manual PostgreSQL integration observation, not something the SQLite tests already proved.
+Expected result: the API restarts; repeat `ps` until `api` shows `(healthy)` again (about half a minute at most). Reading the saved ID should still return the note because PostgreSQL data outlives the API process. This is a manual PostgreSQL integration observation, not something the SQLite tests proved.
 
-Finally stop or destroy only this lab:
+Finally destroy this lab. Docker resources are temporary:
 
 **PowerShell or macOS/Linux - folder: `~/code101/python201/lesson11`**
 ```shell
 docker compose -p python201-notes stop
 docker compose -p python201-notes down -v --remove-orphans
 ```
-Expected results, not yet run: services stop, then the project's containers/network/volume are removed. **`-v` deletes this lab's notes.** Omit `-v` to retain the volume. Exact Docker progress messages vary. The built image may remain cached; that is not a running service. Close the docs page and credential-bearing terminal when finished.
+Expected results: `stop` stops both containers, then `down -v --remove-orphans` removes the project's containers, network and volume `pgdata` (lines such as `Container ... Removed`, `Volume ... Removed`). **`-v` deletes this lab's notes**; omit it to keep the volume. Check with `docker compose -p python201-notes ps -a`: it lists no services. The built images stay cached; remove them if you need the space with `docker image rm python:3.12-slim postgres:17-alpine` (and the `python201-notes-api` image shown by `docker image ls`). Close the docs page and any terminal that printed a token.
 
 ## How it works
 Runtime requests cross three distinct boundaries: DTO validation, authenticated identity, and owner-filtered database access. A request owns one session; a write owns an explicit transaction. Tests replace external infrastructure with a fresh engine and settings object, but keep the real routing, validation and JWT verification path.
@@ -774,9 +780,24 @@ flowchart LR
 Common misconception: TestClient starts Uvicorn or a TCP listener. It does not. A passing application test is valuable, but deployment/networking and identity-provider integration still require their own later execution.
 
 ## Try it
-1. **Guided:** add an ownership regression test using the existing fixture names. With the pack, copy the **whole** `exercise/starter` folder into your lesson11 workspace and rename the copy `try11`, not `try11/starter`.
+1. **Guided:** add an ownership regression test using the existing fixture names. Create the exercise project folder `try11` inside `lesson11`, in one of two ways:
+   - **With the pack:** copy the **whole** `exercise/starter` folder into your `lesson11` folder and rename the copy `try11`, so the file is `lesson11/try11/tests/test_exercise.py`, not `try11/starter/tests/...`. It already contains the starter test below; skip to the run command.
+   - **Without the pack:** run these commands from the lesson root. They copy the finished project files (never `.env`, `.venv`, caches or a database) into `try11`:
 
-Without the pack, create `try11` and repeat the **identical file-creation steps** above using identical contents for: `app.py`, `models.py`, `settings.py`, `security.py`, `issue.py`, `probe.py`, `configure.py`, both requirements files, `pyproject.toml`, `init.sql`, `Dockerfile`, `compose.yml`, `.env.example`, `.gitignore`, `.dockerignore`, `tests/conftest.py` and `tests/test_api.py`. You may copy those exact finished files into matching paths instead of retyping. **Do not copy `.env`, `.venv`, caches or a real database.** The sole additional file/difference is the following starter:
+**PowerShell - folder: `~/code101/python201/lesson11`**
+```powershell
+New-Item -ItemType Directory -Path try11/tests -Force | Out-Null
+Copy-Item app.py, models.py, settings.py, security.py, issue.py, probe.py, configure.py, pyproject.toml, requirements.txt, requirements-dev.txt, init.sql, Dockerfile, compose.yml, .env.example, .gitignore, .dockerignore try11
+Copy-Item tests/conftest.py, tests/test_api.py try11/tests
+```
+
+**macOS/Linux - folder: `~/code101/python201/lesson11`**
+```bash
+mkdir -p try11/tests
+cp app.py models.py settings.py security.py issue.py probe.py configure.py pyproject.toml requirements.txt requirements-dev.txt init.sql Dockerfile compose.yml .env.example .gitignore .dockerignore try11/
+cp tests/conftest.py tests/test_api.py try11/tests/
+```
+Expected result: no output; `try11` now holds the 16 project files and `try11/tests` holds the two test files. Then create the one extra file, the starter:
 
 **File: `~/code101/python201/lesson11/try11/tests/test_exercise.py`**
 ```python
@@ -789,7 +810,7 @@ def test_two_owners(client: TestClient, ada_headers: dict[str, str], bob_headers
     # TODO: assert Ada can read this note and Bob receives 404.
     raise NotImplementedError("complete the ownership assertions")
 ```
-Use the already installed parent environment while running from the exercise project:
+Run the exercise with the parent folder's environment:
 
 **PowerShell - starting folder: `~/code101/python201/lesson11`**
 ```powershell
@@ -802,7 +823,7 @@ Set-Location "$HOME/code101/python201/lesson11/try11"
 cd ~/code101/python201/lesson11/try11
 ../.venv/bin/python -m pytest -q
 ```
-Expected completed outcome, not yet run: the original 16 cases plus the new ownership test should pass (17 total). The starter intentionally raises until completed. No exact timing/report transcript is claimed.
+Until you finish the TODO the run reports `1 failed, 16 passed` and the failure is `NotImplementedError: complete the ownership assertions`. Expected completed outcome: `17 passed` (the original 16 cases plus the new ownership test); the time varies.
 2. **Change:** parametrize that test for two different valid titles while preserving the owner/nonowner assertions. Keep each case's database isolated.
 3. **Stretch (optional):** design a PostgreSQL-backed fixture that uses a dedicated test database, rolls back its own data and cannot accidentally target a production URL. Explain what it would prove beyond SQLite before implementing infrastructure.
 
@@ -834,13 +855,15 @@ Use the same fixtures, not a global client or a second unrelated signing key. Th
    <details><summary>Answer</summary>Yes. They do not execute the PostgreSQL initialization SQL, build the image or test external networking/identity.</details>
 
 ## Common mistakes
-| Symptom or typical message (not captured) | Cause | Fix |
+| Symptom or typical message | Cause | Fix |
 |---|---|---|
-| Pytest cannot find fixtures/import the app | Wrong root or misspelled `conftest.py` | Run from the specific project root; keep fixtures under its `tests` folder. |
+| `ModuleNotFoundError: No module named 'app'` or `fixture 'client' not found` | Wrong folder, or `conftest.py` is not inside `tests` | Run `python -m pytest` from the project root (the folder with `app.py`); keep `conftest.py` in its `tests` folder. |
 | Note IDs depend on earlier tests | A global/shared test database leaked state | Keep the function-scoped `tmp_path` engine fixture. |
 | HTTP 401 after copying a valid-looking token | Different issuer key, wrong audience or expiry | Mint a fresh local token against the same runtime; never weaken validation. |
 | HTTP 500 for missing table | Existing volume/schema mismatch or no initialization | Read database logs; use migrations for retained data and only reset explicitly disposable lab volumes. |
 | Compose is healthy but host request fails | Wrong host port or local networking rules | Use 8011 on the host, 8000 inside the container; inspect actual logs/status. |
+| `Bind for 127.0.0.1:8011 failed: port is already allocated` (or `5543`) | Another container or program owns that host port | Find it: `docker ps`, `Get-NetTCPConnection -LocalPort 8011` (PowerShell) or `lsof -i :8011` (macOS, Linux). Stop your own earlier copy of this lab with the `down` command above; do not stop an unrelated project. |
+| `Cannot connect to the Docker daemon` / `dockerDesktopLinuxEngine` | Docker is not running | Start Docker Desktop (or the Docker service on Linux), wait until it reports running, repeat the command. |
 
 ## Best practice
 Make test resources explicit and isolated, parametrize independent boundaries, and test the public HTTP contract rather than implementation details. Source: pytest, [Fixtures](https://docs.pytest.org/en/stable/how-to/fixtures.html) and [Parametrization](https://docs.pytest.org/en/stable/how-to/parametrize.html); FastAPI, [Testing](https://fastapi.tiangolo.com/tutorial/testing/).
@@ -848,15 +871,14 @@ Make test resources explicit and isolated, parametrize independent boundaries, a
 ## Going further
 - [Python backend capstone](https://github.com/Uee03/Code101/tree/main/capstones/backend-python): Keycloak, migrations, the full application contract and deployment hardening.
 - [Dockerfile reference](https://docs.docker.com/reference/dockerfile/) and [Compose services](https://docs.docker.com/reference/compose-file/services/).
-- Add PostgreSQL, migration and real identity-provider execution only in an explicitly authorized later verification session. This draft intentionally records no such pass.
 
 ### Phase 4 mixed review
 1. A response hides `owner`, but its query has no owner predicate. Is the API authorized correctly?
    <details><summary>Answer</summary>No. Output filtering is not resource authorization.</details>
 2. A test signs the wrong-audience token with the wrong key too. What is lost?
    <details><summary>Answer</summary>It can fail for the key alone, so it no longer independently proves audience validation.</details>
-3. Does a source ZIP prove the code, Docker build or tests run?
-   <details><summary>Answer</summary>No. Packaging source and statically checking text are different from executing and observing behavior.</details>
+3. Why does Compose give the API container its own `NOTES_DATABASE_URL` instead of the `127.0.0.1:5543` URL in `.env.example`?
+   <details><summary>Answer</summary>Inside the API container `127.0.0.1` is the container itself. The database is reached through the Compose service name `db` on its container port 5432; the host URL is only for tools running on your computer.</details>
 
 ## Summary
 - You built fixture-driven, parametrized contract tests with disposable data.
@@ -865,4 +887,4 @@ Make test resources explicit and isolated, parametrize independent boundaries, a
 - You separated fast application checks from real database, identity and deployment verification.
 
 ## Next lesson
-Python 201 is complete. Continue with the [backend-python capstone](https://github.com/Uee03/Code101/tree/main/capstones/backend-python) for the full application; Python 301's architecture/performance scope is listed in the [curriculum](https://github.com/Uee03/Code101/blob/main/docs/CURRICULUM.md#python), not an unwritten lesson promised by number.
+Python 201 is complete. Continue with [Python 301, lesson 01: clean and hexagonal architecture](../../301-super-hero-to-legendary/phase-1-architecture/01-clean-and-hexagonal-architecture.md), or with the [backend-python capstone](https://github.com/Uee03/Code101/tree/main/capstones/backend-python) for the full application.

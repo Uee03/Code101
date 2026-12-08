@@ -40,15 +40,7 @@ Last updated: 2026-11-23. All 11 lessons **written (not run)** under the no-smok
 Not yet reviewed or walked through by a learner persona. The intermediate walk-through (`/walkthrough`) is the next step; fix findings through the Tutorial Author.
 
 ## Packs
-`python scripts\build_packs.py csharp-201` built after the static check passed:
-```text
-built csharp-201-phase-1-core-skills.zip (52 files)
-built csharp-201-phase-2-web-apis.zip (66 files)
-built csharp-201-phase-3-data.zip (26 files)
-built csharp-201-phase-4-security-and-quality.zip (42 files)
-built csharp-201-all.zip (4 phases)
-```
-Sizes: all 110,682 bytes; phases 25,270 / 33,076 / 17,680 / 30,630 bytes (limit 25 MB each).
+Packs are now ONE zip per project: `packs/csharp.zip` (all levels), built with `python scripts\build_packs.py csharp`. The earlier per-phase and `-all` zips (csharp-201-phase-1-core-skills and so on) were removed on 2026-12-08.
 
 ## Decisions needed
 None. Art: `assets: []` everywhere.

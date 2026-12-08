@@ -1,0 +1,73 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="client-types" name="Client types">
+    <mxGraphModel dx="1000" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1000" pageHeight="620" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="stores" value="List stores (features/*/*.store.ts)" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="240" height="94" as="geometry"/>
+        </mxCell>
+        <mxCell id="storesa" value="TeamsStore&#xa;ProjectsStore&#xa;TasksStore&#xa;AuditStore" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;" vertex="1" parent="stores">
+          <mxGeometry y="26" width="240" height="68" as="geometry"/>
+        </mxCell>
+        <mxCell id="cursor" value="CursorList&amp;lt;T&amp;gt; (core/state.ts)" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;" vertex="1" parent="1">
+          <mxGeometry x="360" y="40" width="280" height="102" as="geometry"/>
+        </mxCell>
+        <mxCell id="cursora" value="+ state: WritableSignal&amp;lt;ListState&amp;lt;T&amp;gt;&amp;gt;&#xa;- loader, generation" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;" vertex="1" parent="cursor">
+          <mxGeometry y="26" width="280" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="cursors" value="" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=inherit;" vertex="1" parent="cursor">
+          <mxGeometry y="60" width="280" height="8" as="geometry"/>
+        </mxCell>
+        <mxCell id="cursorm" value="+ load(loader): Promise&amp;lt;void&amp;gt;&#xa;+ more(): Promise&amp;lt;void&amp;gt;" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;" vertex="1" parent="cursor">
+          <mxGeometry y="68" width="280" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="list" value="&amp;lt;&amp;lt;interface&amp;gt;&amp;gt;&#xa;ListState&amp;lt;T&amp;gt;" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=40;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;" vertex="1" parent="1">
+          <mxGeometry x="720" y="40" width="240" height="124" as="geometry"/>
+        </mxCell>
+        <mxCell id="lista" value="+ items: T[]&#xa;+ nextCursor: string | null&#xa;+ status: idle | loading | loadingMore | error&#xa;+ error?: unknown" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;" vertex="1" parent="list">
+          <mxGeometry y="40" width="240" height="84" as="geometry"/>
+        </mxCell>
+        <mxCell id="ver" value="&amp;lt;&amp;lt;interface&amp;gt;&amp;gt;&#xa;Versioned&amp;lt;T&amp;gt;" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=40;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="260" width="240" height="74" as="geometry"/>
+        </mxCell>
+        <mxCell id="vera" value="+ value: T&#xa;+ etag: string (exact header value)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;" vertex="1" parent="ver">
+          <mxGeometry y="40" width="240" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="creation" value="Creation (core/state.ts)" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;" vertex="1" parent="1">
+          <mxGeometry x="360" y="260" width="280" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="creationa" value="- pending: { json, key }" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;" vertex="1" parent="creation">
+          <mxGeometry y="26" width="280" height="18" as="geometry"/>
+        </mxCell>
+        <mxCell id="creations" value="" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=inherit;" vertex="1" parent="creation">
+          <mxGeometry y="44" width="280" height="8" as="geometry"/>
+        </mxCell>
+        <mxCell id="creationm" value="+ send(body, submit): Promise&amp;lt;R&amp;gt;" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;" vertex="1" parent="creation">
+          <mxGeometry y="52" width="280" height="18" as="geometry"/>
+        </mxCell>
+        <mxCell id="problem" value="&amp;lt;&amp;lt;interface&amp;gt;&amp;gt;&#xa;ApiProblem (http/problem.ts)" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=40;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;" vertex="1" parent="1">
+          <mxGeometry x="720" y="260" width="240" height="176" as="geometry"/>
+        </mxCell>
+        <mxCell id="problema" value="+ type: string&#xa;+ title: string&#xa;+ status: number&#xa;+ detail?: string&#xa;+ instance?: string&#xa;+ traceId?: string&#xa;+ code?: string&#xa;+ errors?: { pointer, detail }[]&#xa;+ retryAfter?: number" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;" vertex="1" parent="problem">
+          <mxGeometry y="40" width="240" height="136" as="geometry"/>
+        </mxCell>
+        <mxCell id="filter" value="&amp;lt;&amp;lt;type&amp;gt;&amp;gt;&#xa;TaskFilter (tasks.store.ts)" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=40;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="440" width="360" height="74" as="geometry"/>
+        </mxCell>
+        <mxCell id="filtera" value="Omit&amp;lt;ListTasks$Params, 'projectId' | 'limit' | 'cursor'&amp;gt;" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;" vertex="1" parent="filter">
+          <mxGeometry y="40" width="360" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="e1" value="extends" style="endArrow=block;endSize=16;endFill=0;html=1;" edge="1" source="stores" target="cursor" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" value="state" style="endArrow=open;endSize=12;html=1;" edge="1" source="cursor" target="list" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="legend" value="Legend: hollow triangle = inheritance, open arrow = holds a value of that type. Entity types (Team, Task, Comment) are generated models, not drawn here." style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="440" y="470" width="520" height="40" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -8,14 +8,13 @@ title: "Iterators and closures"
 time: "40-50 min"
 prerequisites: ["rust-201-02"]
 versions: { rust: "1.100.0 (target)", cargo: "1.100.0 (target)", edition: "2024" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Rust 1.100.0 (run by the maintainer)
 source: source/rust/201-hero-to-super-hero/phase-1-core-skills/03-iterators-and-closures/
 assets: []
 ---
 
 # 03. Iterators and closures
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 - Trace a lazy filter-map-sum pipeline.
@@ -37,18 +36,19 @@ Filter a borrowed sequence at an inclusive minimum, double retained values and s
 
 ## Before you start
 - Audience: finished [Rust 101](../../101-zero-to-hero/phase-3-real-programs/12-expense-tracker.md), with 1-2 years of practice. Finish lesson 02 first.
-- Target Rust/Cargo 1.100.0, edition 2024. Reuse the Rust 101 installation and editor. No tools were installed for this draft. Exact direct crate versions/features are in the full manifest, checked in official documentation; this is not a claim they are the latest releases.
-- Time: 40-50 min. Allow extra time for the first future dependency download.
+- Tools (installed once in [Rust 101 lesson 01](../../101-zero-to-hero/phase-1-foundations/01-hello-rust.md), Steps 2 to 5): Rust toolchain 1.100.0 stable (any newer stable works; edition 2024 needs 1.85 or newer) and Visual Studio Code with the `rust-lang.rust-analyzer` extension. Check in any terminal: `cargo --version` prints `cargo 1.100.0 (...)`. If the command is not found, redo Step 3 of that lesson; if the version is older than 1.85, run `rustup update stable`.
+- New in this lesson: no new tool and no crate. `[dependencies]` is empty, so Cargo downloads nothing.
+- Time: 40-50 min.
 - Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
   course repository https://github.com/Uee03/Code101 under `source/rust/201-hero-to-super-hero/phase-1-core-skills/03-iterators-and-closures/` (on that page choose **Code, Download ZIP**, or run
   `git clone https://github.com/Uee03/Code101.git`).
 - Extract a ZIP: Windows right-click **Extract All**; macOS double-click; Linux use your file manager's **Extract** action. Open the source path above. If copying instead of typing, copy code directly into `$HOME/code101/rust201`, rename the copy lesson03, and do not nest it inside an already-created destination.
-- Save as UTF-8. On Windows enable **View, Show, File name extensions** so main.rs does not become main.rs.txt. Save every editor tab; a dot marks unsaved edits. Commands below are future learner instructions, not observed results.
-- No Cargo.lock is supplied: Cargo creates it on the first build. Keep/review the generated application lock. Exact direct pins alone do not lock transitive dependencies.
+- Save as UTF-8. On Windows enable **View, Show, File name extensions** so main.rs does not become main.rs.txt. Save every editor tab; a dot marks unsaved edits.
+- No Cargo.lock is supplied: Cargo creates it on the first build, and you keep it in version control for an application.
 
 ## Steps
 ### Step 1. Create your project folders
-Use the typed route below or the optional copy route, not both. Start in any terminal folder; these home-relative absolute paths recover from the wrong working directory. `$HOME` is your user home on all platforms.
+Use the typed route below or the optional copy route, not both. Run these in any terminal (PowerShell on Windows, a shell on macOS/Linux); the paths start at `$HOME`, your user home folder, so the current folder does not matter.
 
 **File: `terminal in any folder (Windows)`**
 ```powershell
@@ -62,7 +62,7 @@ mkdir -p "$HOME/code101/rust201/lesson03/src"
 cd "$HOME/code101/rust201/lesson03"
 ```
 
-Expected result: the prompt ends in lesson03; src and the listed subfolders exist. PowerShell may print directory tables, not program output. Do not overwrite existing work; choose a different local folder name if needed.
+Expected result: the prompt ends in `lesson03` and the folder `src` exists inside it. PowerShell may print a directory table; that is normal. If `lesson03` already holds your work, use another folder name instead of overwriting it.
 
 ### Step 2. Create the complete manifest
 In the project root create Cargo.toml in your editor.
@@ -81,7 +81,7 @@ edition = "2024"
 
 **Predict before you run:** Cross out values below 8 in [3, 8, 12], double the retained values and add them. Will values.len() still work?
 
-Tests below use assert_eq for exact values, assert for conditions and matches for enum patterns. #[cfg(test)] includes a child test module for tests only; #[test] marks a normal test; #[tokio::test] supplies an async runtime where used. These are taught, not executed here. Lesson 09 explains unit, documentation and integration boundaries.
+The tests in Step 3 use `assert_eq!` for exact values. `#[cfg(test)]` compiles the child module `tests` only for `cargo test`; `#[test]` marks one test function. Lesson 09 explains unit, documentation and integration tests.
 
 ### Step 3. Create `src/lib.rs`
 Create this exact file under $HOME/code101/rust201/lesson03; save the entire content, not a fragment.
@@ -134,14 +134,14 @@ fn main() {
 The binary imports the library using its package name. It owns startup, demonstration output and top-level errors at the application boundary.
 
 ## Run it
-Save every file. This command runs in the project root on Windows/macOS/Linux. It is for a future walk-through; no author runtime result is claimed.
+Save every file (Ctrl+S in each tab), then run this in the project root, the folder that holds `Cargo.toml`, on Windows, macOS and Linux.
 
 **File: `terminal in $HOME/code101/rust201/lesson03`**
 ```powershell
 cargo run --quiet
 ```
 
-Expected output, not yet run (derived from source; Cargo download/build messages omitted):
+Expected output (typical; Cargo download/build messages omitted):
 
 **File: `terminal standard output`**
 ```text
@@ -149,7 +149,7 @@ doubled total: 40
 input count: 3
 ```
 
-### Check the supplied feature tests later
+### Run the tests
 From this same project root, on all platforms:
 
 **File: `terminal in $HOME/code101/rust201/lesson03`**
@@ -157,7 +157,7 @@ From this same project root, on all platforms:
 cargo test
 ```
 
-Expected result, not yet run: the finished example's assertions pass. Harness paths, timings and test order are not assumed. No test suite was run while authoring.
+Expected result: Cargo runs the library tests, then the binary (no tests), then the doc-tests (none). The library block shows `running 2 tests`, both test names with `ok`, and `test result: ok. 2 passed; 0 failed`. Paths and timings differ per machine.
 
 
 ## How it works
@@ -251,7 +251,7 @@ fn main() {
 }
 ```
 
-Save the TODO changes, then use these commands in the exercise root (all platforms):
+Open `src/lib.rs` in the exercise root, replace the `.map(|value| value) // TODO` line with `.map(|value| value * 3)`, save every file, then run these commands in the exercise root (all platforms):
 
 **File: `terminal in $HOME/code101/rust201/try03`**
 ```powershell
@@ -259,7 +259,7 @@ cargo run --quiet
 cargo test
 ```
 
-Expected output, not yet run (derived from source; Cargo download/build messages omitted):
+Expected output (typical; Cargo download/build messages omitted):
 
 **File: `terminal standard output`**
 ```text
@@ -340,7 +340,7 @@ fn main() {
    <details><summary>Answer</summary>iter yields borrowed Strings rather than consuming them.</details>
 
 ## Common mistakes
-These are symptoms and fixes, not fabricated compiler transcripts. Read your tool's actual diagnostic and file/line first.
+Read the compiler's own message and file/line first.
 
 | Symptom | Cause | Fix |
 |---|---|---|
@@ -353,14 +353,10 @@ These are symptoms and fixes, not fabricated compiler transcripts. Read your too
 ## Best practice
 Make ownership and the final consumer visible; optimize for a readable transformation. Source: [The Rust Book: iterators](https://doc.rust-lang.org/book/ch13-02-iterators.html); [The Rust Book: closures](https://doc.rust-lang.org/book/ch13-01-closures.html).
 
-## Going further
-- [The Rust Book: iterators](https://doc.rust-lang.org/book/ch13-02-iterators.html) (official; version checked where applicable).
-- [The Rust Book: closures](https://doc.rust-lang.org/book/ch13-01-closures.html) (official; version checked where applicable).
 ## Summary
 - You practiced how to trace a lazy filter-map-sum pipeline.
 - You practiced how to explain the values and references each adapter receives.
 - You practiced how to choose iter, iter_mut or into_iter from ownership needs.
-- You distinguished expected draft behavior from observed runtime evidence.
 
 ## Next lesson
 [04. Error handling in libraries and apps](04-errors-in-libraries-and-apps.md): keep reusable failures typed while adding context.

@@ -1,6 +1,6 @@
 # Verify the code yourself (no AI tokens needed)
 
-This page is for running the real verifier on your own computer. It covers only what is **not yet verified** (see [VERIFIED.md](VERIFIED.md)); it never re-runs the lessons that already passed. Ollama, Supabase and everything written in C are left out on purpose.
+This page is for running the real verifier on your own computer. It covers only what is **not yet verified** (see [VERIFIED.md](VERIFIED.md)); it never re-runs the lessons that already passed. Supabase and everything written in C are left out on purpose.
 
 ## What verification does
 
@@ -17,7 +17,7 @@ It is a **smoke test**: it proves the environment works and the code runs once o
 
 What it **changes on your computer:** it downloads and installs packages into the temporary folder and your normal caches (`npm`, `cargo`, `nuget`, `pip`, vcpkg binary cache, Docker images), and it starts and removes Docker containers. It does not install tools system-wide.
 
-State on 2026-12-01: `python scripts/verify_labs.py --static` reports 572 labs, 0 failed, so lesson text and code agree everywhere. A real run can still fail for real reasons (a command, a version, a missing tool, a port).
+On 2026-12-01 `python scripts/verify_labs.py --static` reported 0 failed, so lesson text and code agreed everywhere. The platform-authentik capstone was removed on 2026-12-07 (the Kotlin track was removed and put back the same day), so the number of labs has changed; run the command for the current count. A real run can still fail for real reasons (a command, a version, a missing tool, a port).
 
 ## Before you start
 
@@ -62,13 +62,12 @@ Run from the repository root. Run one command at a time (several filters in one 
 | Rust 201 | `python scripts/verify_labs.py source/rust/201` | Cargo |
 | Rust 301 | `python scripts/verify_labs.py source/rust/301` | Cargo |
 | Web 201 | `python scripts/verify_labs.py source/web/201` | Node, npm, Python, Docker |
-| Web 301 | `python scripts/verify_labs.py source/web/301` | Node, npm, Python |
-| Design Patterns | `python scripts/verify_labs.py source/patterns/` | .NET SDK, Python |
-| System Architecture | `python scripts/verify_labs.py source/architecture/` | nothing |
-| Angular (101, 201, 301) | `python scripts/verify_labs.py source/angular/` | Node, npm |
-| React (101, 201, 301) | `python scripts/verify_labs.py source/react/` | Node, npm, Python |
+| Web 301 (Angular and React parts) | `python scripts/verify_labs.py source/web/301` | Node, npm, Python |
+| Software Design | `python scripts/verify_labs.py source/design/` | .NET SDK, Python (the diagram lessons need nothing) |
+| Angular (101, 201) | `python scripts/verify_labs.py source/angular/` | Node, npm |
+| React (101, 201) | `python scripts/verify_labs.py source/react/` | Node, npm, Python |
 | Flutter (101, 201) | `python scripts/verify_labs.py source/flutter/` | Flutter, Dart, Python, Android SDK |
-| Kotlin (101, 201) | `python scripts/verify_labs.py source/kotlin/` | JDK, Android SDK |
+| Kotlin (101, 201) | `python scripts/verify_labs.py source/kotlin/` | JDK, Android SDK (the verifier lends the Gradle wrapper from `scripts/gradle-wrapper`) |
 
 ### Docker, databases, identity
 
@@ -86,13 +85,11 @@ These start Docker stacks and share ports, so run them one after another, never 
 
 | Capstone | Command | Needs |
 |---|---|---|
-| platform-authentik | `python scripts/verify_labs.py capstones/platform-authentik/` | Docker, Python |
 | backend-monolith | `python scripts/verify_labs.py capstones/backend-monolith/` | Docker, .NET SDK |
 | backend-microservices | `python scripts/verify_labs.py capstones/backend-microservices/` | Docker, .NET SDK |
 | web-angular | `python scripts/verify_labs.py capstones/web-angular/` | Docker, Node, npm, Python |
 | web-react | `python scripts/verify_labs.py capstones/web-react/` | Docker, Node, npm, Python |
 | mobile-flutter | `python scripts/verify_labs.py capstones/mobile-flutter/` | Flutter, Dart, Python, Android SDK |
-| mobile-kotlin | `python scripts/verify_labs.py capstones/mobile-kotlin/` | JDK, Python, Android SDK |
 | desktop-cpp, chapters 02 to 04 only | `python scripts/verify_labs.py capstones/desktop-cpp/source/phase-2 capstones/desktop-cpp/source/phase-3 capstones/desktop-cpp/source/phase-4` | CMake, vcpkg, Python (chapters 01 and 05 already verified) |
 
 For `desktop-cpp` the verified chapters (01 and 05) stay as they are; that is why that row lists phases instead of the whole capstone. Run the C++ rows from a Visual Studio developer shell, or use the script, which sets that up for you.
@@ -100,7 +97,7 @@ For `desktop-cpp` the verified chapters (01 and 05) stay as they are; that is wh
 ## Not included on purpose
 
 - **Already verified, never re-run:** Python, C#, Web, Go, Rust, Docker and Databases at level 101; the `platform`, `backend-python`, `backend-dotnet`, `backend-go` and `backend-rust` capstones; `desktop-c` chapter 01 and `desktop-cpp` chapters 01 and 05 (see [VERIFIED.md](VERIFIED.md)).
-- **Ollama** (those labs are not required) and **Supabase** (`source/supabase/`, `capstones/backend-supabase/`).
+- **Supabase** (`capstones/backend-supabase/`). The Ollama track was removed on 2026-12-07 and the Supabase tutorial track on 2026-12-08.
 - **Everything written in C:** C 101, C 201 and the `desktop-c` capstone. Their labs call `gcc` by name and we decided not to install a second compiler just for them (see the last section). C++ is not affected.
 
 ## Tools that were missing on this computer

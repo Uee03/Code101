@@ -8,7 +8,7 @@ Real Keycloak sign-in checks: the stand-in identity is gone; the API validates b
 
 ## Prerequisites and extraction
 - Docker running in Linux-container mode; Python 3.10+; .NET SDK 11.0.100 or newer; host ports 5432, 8180, 8000 free.
-- Extract the zip as in phase 1 and open `03-identity/code`.
+- Extract `packs/backend-dotnet.zip` as in phase 1 (this pack is the folder `backend-dotnet/phase-3-identity/` inside it) and open `03-identity/code`.
 
 ## Run
 **Terminal (PowerShell; folder: `03-identity/code`)**
@@ -25,6 +25,3 @@ In a second terminal in `03-identity/code`: `python scripts/conformance.py` (exp
 
 ## Safety and cleanup
 Fake local passwords only. `docker compose -p bdn down -v --remove-orphans` removes the stack.
-
-## For maintainers
-`verify.json` starts Postgres and Keycloak, runs the API on the host and the conformance script once, checks a 401, a 403 and the claims of a token, builds the exercise solution and always cleans up. Files unchanged from chapter 02 are in `skip_lesson_check`.

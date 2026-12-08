@@ -23,7 +23,7 @@ The [glossary](https://github.com/Uee03/Code101/blob/main/tutorials/python/GLOSS
 ## How to run any program
 
 1. Install Python 3.12 or newer (lesson 01).
-2. Unzip this pack: Windows, right-click the zip and choose **Extract All**; macOS, double-click it; Linux, `unzip <file>.zip`.
+2. Unzip the project zip `packs/python.zip` (this pack is the folder `python/101-zero-to-hero/phase-1-foundations/` inside it, or the same folder in the repository): Windows, right-click the zip and choose **Extract All**; macOS, double-click it; Linux, `unzip python.zip`.
 3. Open a terminal **inside** the folder that holds the file (type `cd` followed by the folder path).
 4. Run `python <file>.py` (macOS and Linux: `python3 <file>.py`).
 
@@ -43,5 +43,3 @@ python variables.py
 Python 3.12 or newer. Nothing else to install in this phase.
 
 Next: Phase 2, Building blocks (loops, functions, lists and dictionaries, files).
-
-Updated 2026-11-23: beginner walk-through clarifications, honest timings, exact starter-copy instructions and glossary link.

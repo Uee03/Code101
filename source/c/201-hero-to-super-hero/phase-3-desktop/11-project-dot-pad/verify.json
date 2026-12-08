@@ -1,5 +1,5 @@
 {
-  "requires": ["gcc"],
+  "requires": ["cmake", "gcc"],
   "steps": [
     {
       "name": "build the tests without SDL (no vcpkg needed)",

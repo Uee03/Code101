@@ -3,8 +3,6 @@
 Source pack for lessons 09 to 12 of **Kotlin 101 (Zero to Hero)**: a ViewModel, a network call, local storage and the finished task list app.
 The optional source is also available at https://github.com/Uee03/Code101 under `source/kotlin/101-zero-to-hero/phase-3-data-and-polish/` (**Code > Download ZIP**, then extract the repository). Every file needed is shown in the lessons.
 
-**Status: written (not run).** Nothing in this pack has been built or run yet.
-
 | Folder | Lesson | You build / exercise |
 |---|---|---|
 | `09-viewmodel-and-stateflow` | ViewModel and StateFlow | UI state that survives rotation / `clearDone` |
@@ -23,13 +21,13 @@ The optional source is also available at https://github.com/Uee03/Code101 under 
 
 ## How to run any lesson
 
-1. Android Studio with the Android 37 platform and an emulator or phone (lesson 05).
-2. **File > Open**, choose a lesson's `code` folder, **Trust Project**, wait for the Gradle sync.
+1. Android Studio, a JDK 17 or newer and the SDK pieces (lesson 01, Steps 2 to 5), and an emulator or phone (lesson 05, Step 8).
+2. **File > Open**, choose **one** lesson's `code` folder, **Trust Project**, wait for the Gradle sync.
 3. Press the green **Run** triangle. Lessons 10 and 12 need internet access for the sample tasks (a public practice server, https://jsonplaceholder.typicode.com, called only when you press the button).
 
 ## Not in the pack
 
-`gradlew`, `gradlew.bat`, `gradle/wrapper/gradle-wrapper.jar` and `local.properties` are not shipped; Android Studio creates what it needs. No Room schema files are written (`exportSchema = false`); level 201 turns them on.
+`gradlew`, `gradlew.bat`, `gradle/wrapper/gradle-wrapper.jar` and `local.properties` are not shipped. Studio writes `local.properties` on the first sync; to use `gradlew` in a terminal generate the wrapper once as in lesson 05, Step 7. No Room schema files are written (`exportSchema = false`); level 201 turns them on.
 
 ## Needs
 

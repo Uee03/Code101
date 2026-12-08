@@ -8,14 +8,13 @@ title: "net/http server: ServeMux patterns, handlers and middleware"
 time: 50 min
 prerequisites: [go.201.1.01, go.201.1.03]
 versions: { go: "1.22.0 or newer" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Go 1.27.4 (run by the maintainer)
 source: source/go/201-hero-to-super-hero/phase-2-http-and-json/05-net-http-server/
 assets: []
 ---
 
 # 05. net/http server: ServeMux patterns, handlers and middleware
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -53,18 +52,34 @@ flowchart LR
 ```
 
 ## Before you start
-- Phase 1 finished. Go 1.22.0 or newer is required: the `"GET /books/{id}"` patterns and `r.PathValue` were added in Go 1.22. The [level 201 guide](../README.md#how-every-201-lesson-works) explains folders and exercises.
-- `curl` to call the server. On macOS and Linux it is `curl`. In Windows PowerShell write **`curl.exe`**: plain `curl` is an alias for `Invoke-WebRequest` and behaves differently.
-- Time: 50 minutes.
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
-  course repository https://github.com/Uee03/Code101 under `source/go/201-hero-to-super-hero/phase-2-http-and-json/05-net-http-server/` (on that page choose **Code, Download ZIP**, or run
-  `git clone https://github.com/Uee03/Code101.git`).
-- No external packages.
+- Prerequisites: phase 1 finished (lessons 01 to 04; lesson 03 for the mutex and context). Time: 50 minutes.
+- Tool: **Go 1.22.0 or newer** (installed in [Go 101 lesson 01, Step 2](../../101-zero-to-hero/phase-1-foundations/01-hello-go.md#step-2-install-go-for-your-os)); check with `go version`, which prints a line such as `go version go1.27.4 windows/amd64`. Go 1.22 is required: the `"GET /books/{id}"` patterns and `r.PathValue` were added in that release.
+- Tool: **curl**, to call the server (this and every later HTTP lesson). Windows 10 and 11, macOS and most Linux distributions include it; if the check fails, install it from https://curl.se/download.html. Check it:
+  - Windows PowerShell: `curl.exe --version`. In PowerShell always type **`curl.exe`**: plain `curl` is an alias for `Invoke-WebRequest` and behaves differently.
+  - macOS and Linux: `curl --version`.
+  - Expected: a first line starting `curl ` followed by a version number, then `(...)` and the build details. Any version works.
+- Folder: `$HOME/code101/go201/lesson05`, created in Step 1 (conventions: [level 201 guide](../README.md)). You need two terminals during "Run it": one for the server, one for `curl`.
+- Port: the server uses `127.0.0.1:8080`. If something else uses it, see the first row of "Common mistakes".
+- No external packages, no Docker. Source pack (optional): [level 201 guide, "Get the optional source"](../README.md#get-the-optional-source).
 
 ## Steps
 
 ### Step 1. Create the folder and the module
-As in [lesson 01, Step 1](../phase-1-core-skills/01-interfaces-and-embedding.md#step-1-create-the-folder-and-the-module), with folder `lesson05` and module `example.com/code101/go201/lesson05`. Expected output of `go mod init`:
+Same as [lesson 01, Step 1](../phase-1-core-skills/01-interfaces-and-embedding.md#step-1-create-the-folder-and-the-module); only the folder name (`lesson05`) and the module name change.
+
+PowerShell (Windows):
+```powershell
+New-Item -ItemType Directory -Force -Path "$HOME/code101/go201/lesson05" | Out-Null
+Set-Location "$HOME/code101/go201/lesson05"
+go mod init example.com/code101/go201/lesson05
+```
+macOS and Linux:
+```bash
+mkdir -p "$HOME/code101/go201/lesson05"
+cd "$HOME/code101/go201/lesson05"
+go mod init example.com/code101/go201/lesson05
+```
+Expected output of `go mod init`:
 ```text
 go: creating new go.mod: module example.com/code101/go201/lesson05
 ```
@@ -335,7 +350,7 @@ Expected output; the date and time on your machine differ:
 ```text
 <date> <time> listening on http://127.0.0.1:8080
 ```
-Leave it running. Open a **second terminal** and call it. Each command prints the body and then the status (`-w` is curl's output template).
+Leave it running. Open a **second terminal** (a new PowerShell or Terminal window; any folder works, because `curl` does not need the module) and call it. Each command prints the body and then the status (`-w` is curl's output template).
 
 PowerShell: use `curl.exe`. macOS and Linux: use `curl`.
 ```text
@@ -483,7 +498,19 @@ go test ./...
 It should end with a line starting `ok`. If a case fails, `t.Fatalf` prints the method, path and the status you got.
 
 ## Try it
-Use the [exercise folders](../README.md#exercise-folders) steps; folder name `try05`. This exercise is test-driven: the tests are already written and describe what you must build.
+Work in a separate folder `try05` with its own module (conventions: [exercise folders](../README.md#exercise-folders)). This exercise is test-driven: the tests are already written and describe what you must build.
+
+PowerShell (Windows):
+```powershell
+New-Item -ItemType Directory -Force -Path "$HOME/code101/go201/try05" | Out-Null
+Set-Location "$HOME/code101/go201/try05"
+```
+macOS and Linux:
+```bash
+mkdir -p "$HOME/code101/go201/try05"
+cd "$HOME/code101/go201/try05"
+```
+Create the three starter files below in it (`go.mod` is complete: do not run `go mod init`), or copy `exercise/starter` from the source download to `try05`.
 
 1. **Guided.** Register `GET /hello` (text `hello, world`) and `GET /hello/{name}` (text `hello, ` and the name). Answer as `text/plain; charset=utf-8`. The reason for the explicit content type: the name comes from the URL, and you do not want a browser guessing it is HTML.
 2. **Change.** Write a middleware `nosniff` that sets `X-Content-Type-Options: nosniff` and wrap the mux in it, so even 404 and 405 responses carry it.
@@ -655,7 +682,7 @@ Stretch: a sensible order is `requestLog` (outermost, so every request is logged
 ## Common mistakes
 | Symptom or error text | Cause | Fix |
 |---|---|---|
-| `listen tcp 127.0.0.1:8080: bind: ...` (typical message; wording differs by OS) | Another program already uses port 8080 | Stop it, or change `Addr` |
+| `listen tcp 127.0.0.1:8080: bind: Only one usage of each socket address (protocol/network address/port) is normally permitted.` (Windows) or `listen tcp 127.0.0.1:8080: bind: address already in use` (macOS, Linux) | Another program already uses port 8080 | Find it, then stop it. Windows PowerShell: `Get-NetTCPConnection -LocalPort 8080 \| Select-Object OwningProcess`, then `Get-Process -Id <that number>`, then `Stop-Process -Id <that number>`. macOS and Linux: `lsof -i :8080`, then `kill <PID>`. Or change `Addr` to another port (for example `127.0.0.1:8081`) and use that port in every `curl` |
 | `404 page not found` for `GET /books/` | Trailing slash: the pattern `GET /books` does not match `/books/` | Call `/books`, or register the pattern you want |
 | 405 when you expected a handler to run | Wrong method for that path (for example `POST /books`) | Register the method, or call with the right one |
 | Panic at start-up that mentions `conflicts with pattern` (typical message) | Two patterns overlap and neither is more specific | Make one pattern more specific, or remove one |

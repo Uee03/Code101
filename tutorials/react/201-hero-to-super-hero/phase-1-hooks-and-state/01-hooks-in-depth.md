@@ -8,14 +8,13 @@ title: "Hooks in depth: useReducer, useRef, useMemo and useCallback"
 time: 70 min
 prerequisites: [react.101.3.12]
 versions: { node: "26.13.1", npm: "11.20.0", react: "19.3.1", vite: "8.3.8", typescript: "5.9.3" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Node 26.13.1 (run by the maintainer)
 source: source/react/201-hero-to-super-hero/phase-1-hooks-and-state/01-hooks-in-depth/
 assets: []
 ---
 
 # 01. Hooks in depth: useReducer, useRef, useMemo and useCallback
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 - model related state changes with `useReducer` and a typed, exhaustive reducer;
@@ -35,17 +34,38 @@ Level 101 gave you the tools for small apps. Real apps have state with rules ("a
 A tiny board in a new project `hooks-lab`: add, move and remove tasks through one reducer, with a summary line, and a console that shows exactly which rows redraw when you type in an unrelated field.
 
 ## Before you start
-- Time: 70 minutes. New project folder `code101/hooks-lab`. Node 26.13.1 and npm 11.20.0 (see [101 lesson 01](../../101-zero-to-hero/phase-1-first-app/01-install-node-and-run-a-vite-app.md)).
+- Time: 70 minutes. Prerequisite: [React 101](../../101-zero-to-hero/phase-1-first-app/01-install-node-and-run-a-vite-app.md), at least lessons 01 to 12.
+- Tools: the three tools below, installed once in 101 lesson 01, Step 1. Every 201 lesson uses the same ones.
+
+| Tool | Version | Why you need it | Check in any terminal | Expected output | Install |
+|---|---|---|---|---|---|
+| Node.js (includes npm) | Node 26.13.1, npm 11.20.0 (any 26.x works) | Runs Vite, the TypeScript compiler and npm | `node --version` then `npm --version` | `v26.13.1` then `11.20.0` | 101 lesson 01, Step 1 (Windows `winget`, macOS `.pkg` or `brew`, Linux archive); download page https://nodejs.org/en/download/archive/v26.13.1 |
+| VS Code | any current release | Editor with a built-in terminal | `code --version` | a version number on the first line | https://code.visualstudio.com/download |
+| A browser | current Edge, Chrome or Firefox | Shows the app and the console | open `http://localhost:5173/` after Run it | the lab page | already installed on most machines |
+
+- Folder: every lab is a new folder inside `code101` in your user folder (`%USERPROFILE%\code101` on Windows, `~/code101` on macOS and Linux), the folder you made in 101 lesson 01. This lesson makes `code101/hooks-lab`.
 - Level 201 uses the **capstone's** stricter TypeScript settings (`noUncheckedIndexedAccess` is on): reading `array[0]` gives `T | undefined`.
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
-  course repository https://github.com/Uee03/Code101 under `source/react/201-hero-to-super-hero/phase-1-hooks-and-state/01-hooks-in-depth/` (on that page choose **Code, Download ZIP**, or run
-  `git clone https://github.com/Uee03/Code101.git`).
+- Source pack (optional): `source/react/201-hero-to-super-hero/phase-1-hooks-and-state/01-hooks-in-depth/` in https://github.com/Uee03/Code101 holds the finished code, the exercise starter and the solution (**Code > Download ZIP**, or `git clone https://github.com/Uee03/Code101.git`). You can follow without it: every file is shown in full.
 - No `package-lock.json` is shipped: `npm install` creates it.
 
 ## Steps
 
 ### Step 1. The project files
-Create the folder `hooks-lab`, open it in VS Code and create these files exactly (they follow the capstone). In the 101 track you met most of the settings; the differences are `noUncheckedIndexedAccess` and `allowImportingTsExtensions`.
+1. **Make the folder.** Open PowerShell (Windows) or a terminal (macOS and Linux) and run:
+
+   **Windows PowerShell**
+   ```powershell
+   New-Item -ItemType Directory -Force "$HOME\code101\hooks-lab\src\components" | Out-Null
+   Set-Location "$HOME\code101\hooks-lab"
+   ```
+   **macOS and Linux**
+   ```bash
+   mkdir -p "$HOME/code101/hooks-lab/src/components"
+   cd "$HOME/code101/hooks-lab"
+   ```
+   Check: the prompt ends in `hooks-lab`.
+2. **Open it in VS Code.** Choose **File > Open Folder**, select `hooks-lab` inside `code101` and click **Select Folder** (macOS: **Open**). If VS Code asks whether you trust the authors, choose **Yes, I trust the authors**. Open a terminal with **Terminal > New Terminal**: it starts in `hooks-lab`. Use this terminal for every command of the lesson.
+3. **Create the files below.** In the Explorer panel, hover over `HOOKS-LAB`, click the **New File** icon, type the path exactly as shown after **File:** (for example `src/main.tsx`; VS Code creates missing folders), press Enter, paste the content and save with **Ctrl+S** (macOS **Cmd+S**). They follow the capstone. In the 101 track you met most of the settings; the differences are `noUncheckedIndexedAccess` and `allowImportingTsExtensions`.
 
 **File: `package.json`**
 ```json
@@ -213,7 +233,7 @@ button {
   outline-offset: 2px;
 }
 ```
-Then in the terminal (prompt ends in `hooks-lab`): `npm install`. Expected result: npm prints a summary; `node_modules` and `package-lock.json` appear.
+4. **Install the packages.** In the VS Code terminal (prompt ends in `hooks-lab`), run `npm install`. Expected result: npm prints a summary line such as `added 70 packages` (the number differs), and `node_modules` and `package-lock.json` appear in the Explorer. A notice about `allowScripts` or `npm audit` is not an error; a line starting with `npm error` is (see Common mistakes).
 
 ### Step 2. The model and the reducer
 A **reducer** is a pure function `(state, action) => newState`. `useReducer` keeps the state and gives you `dispatch(action)`. An **action** is a small object that says what happened. Using a discriminated union for actions lets TypeScript check that every kind is handled.
@@ -412,16 +432,19 @@ export default function App() {
 ```
 
 ## Run it
-**Folder: `hooks-lab`**
+**Folder: `hooks-lab`** (the VS Code terminal)
 ```powershell
 npm run dev
 ```
+Expected: a Vite banner with `Local:   http://localhost:5173/`. The terminal stays busy while the server runs; open a second terminal (**Terminal > New Terminal**) for other commands. If it prints `Error: Port 5173 is already in use`, an older lab is still running: stop it with **Ctrl+C** in its terminal (or see [101 lesson 01, Step 8](../../101-zero-to-hero/phase-1-first-app/01-install-node-and-run-a-vite-app.md#step-8-start-the-development-server)).
+
 Open `http://localhost:5173/` and open the browser console (F12, **Console**). Do each experiment and compare. (In development `StrictMode` may run each render twice, so you can see every line doubled; compare *which* lines appear, not how many times.)
 1. Page load. Expected: `render Summary` and `render TaskRow 1` to `render TaskRow 4`. The summary reads "2 to do, 1 doing, 1 done".
 2. Type letters in "Scratch note". Expected: **no new console lines**. `App` redraws on every keystroke, but `Summary` and every `TaskRow` get identical props, so `memo` skips them.
 3. Add a task "Test it". Expected: new lines `render Summary` and `render TaskRow 5` only. The four old rows are not drawn again: their `task` objects are the same references, and the handlers are stable.
 4. Change "Review the code" to `doing`. Expected: `render Summary` and `render TaskRow 3`.
 5. Click Remove on a task. Expected: `render Summary` only (the other rows keep their props).
+6. Stop the server: click in the terminal that runs it and press **Ctrl+C** (on Windows it may ask `Terminate batch job (Y/N)?`: type `y`). The prompt returns.
 
 ## How it works
 ```mermaid
@@ -455,8 +478,14 @@ React also offers an optional build-time tool, the **React Compiler**, that adds
 **Common misconception:** "`useCallback` makes a function run faster." It does not. It only keeps the *same function object* between draws, which matters when something compares it (`memo`, a `useEffect` dependency array).
 
 ## Try it
-Starter: `exercise/starter/src/App.tsx` (the same `App` without the three memo hooks, with two TODOs).
-1. **Guided.** Copy the starter over `src/App.tsx` and repeat experiment 2 from Run it. Expected: every keystroke in the scratch note now prints `render Summary` and four `render TaskRow` lines. Then follow TODO 1 (`useMemo`) and look again: only the `TaskRow` lines remain. Follow TODO 2 (`useCallback`) and they disappear too.
+Starter: `exercise/starter/src/App.tsx` in the source pack (the same `App` without the three memo hooks, with two TODOs). Without the pack, make the starter yourself: in `src/App.tsx` change the first line to `import { useReducer, useState } from 'react';` and replace the three `useCallback` lines and the `useMemo` line by the plain versions:
+```tsx
+  const counts = countByStatus(tasks);
+  const handleAdd = (title: string) => dispatch({ type: 'add', title });
+  const handleMove = (id: number, status: Status) => dispatch({ type: 'move', id, status });
+  const handleRemove = (id: number) => dispatch({ type: 'remove', id });
+```
+1. **Guided.** With `src/App.tsx` in that starter state, save, keep `npm run dev` running (restart it if you stopped it) and repeat experiment 2 from Run it. Expected: every keystroke in the scratch note now prints `render Summary` and four `render TaskRow` lines. Then wrap the counts line as `useMemo(() => countByStatus(tasks), [tasks])` (add `useMemo` to the import) and look again: only the `TaskRow` lines remain. Then wrap each of the three handlers in `useCallback(..., [])` (add `useCallback` to the import) and they disappear too.
 2. **Change.** Add a fourth action `{ type: 'clearDone' }` that removes every done task, and a "Clear done" button. Before you add the `case`, save the file and read the TypeScript error from `assertNever`; that is exhaustiveness checking at work.
 3. **Stretch (optional).** Use a `useRef` to remember the previous value of `tasks.length` and show "(one more than before)" when it grew. Decide whether the previous value should live in a ref or in state, and why.
 
@@ -512,6 +541,7 @@ For rung 2 add `| { type: 'clearDone' }` to `Action` and `case 'clearDone': retu
 | `Argument of type '{ type: string; ... }' is not assignable to parameter of type 'Action'` (typical message) | The literal widened to `string`, or a field is missing | Dispatch an object that matches one union member exactly |
 | `Type '{...}' is not assignable to type 'never'` in `assertNever` (typical message) | A new action kind has no `case` | Add the case |
 | `Cannot read properties of null (reading 'focus')` | Ref read during the draw, or the element is not rendered | Use `inputRef.current?.focus()` in a handler |
+| `npm error` lines during `npm install` (typical) | Wrong folder (no `package.json`), no network, or a typo in `package.json` | Check the prompt ends in `hooks-lab`, check the file text against Step 1, run `npm install` again |
 | Rows redraw although `memo` is present | A prop changes identity each draw | Stabilise it with `useCallback` or `useMemo`, or compare in the Profiler |
 | `React Hook "useMemo" is called conditionally` or the hooks-order error (typical message) | Hook after an early return | Call hooks first |
 | Lines appear twice in the console | `StrictMode` runs renders twice in development | Compare relative differences; it does not happen in a production build |

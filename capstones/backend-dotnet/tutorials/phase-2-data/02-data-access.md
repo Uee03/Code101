@@ -24,17 +24,25 @@ The other 24 operations of the contract (27 endpoint classes in all): teams, mem
 Sign-in does not exist yet. A **stand-in identity** (`DevAuthenticationHandler`) treats every request as alice, the admin; chapter 3 deletes it. That is why the conformance script ends with **15 passed, 3 failed** in this chapter: `me` (rate-limit headers arrive in chapter 5), `401 without token` and `403 for member on admin route` (they need real tokens, chapter 3).
 
 ## Before you start
-- Chapter 01 done or its pack unzipped. This chapter's `code` folder holds the whole project; the files that are new or changed are shown below (steps 1 and 3 to 20); files unchanged from chapter 01 are named at the end of "How it works".
-- Docker running in Linux-container mode; Python 3.10+; host ports 5432 and 8180 free (and 8000 for the API).
-- Source pack: unzip `backend-dotnet-phase-2-data.zip`, open `02-data-access/code`.
+- Chapter 01 done (your folder `tasksteams-api` with the code of chapter 01) or its pack unzipped. "The solution folder" in this chapter is that folder (it is called `code` in the pack): the one that contains `global.json`. This chapter's `code` folder holds the whole project; the files that are new or changed are shown below (steps 1 and 3 to 20); files unchanged from chapter 01 are named at the end of "How it works".
+- Tools (full install table with every OS: [README](../../README.md#what-to-install)):
+
+| Tool | Version | Install | Check (expected output) |
+|------|---------|---------|-------------------------|
+| Docker Desktop with Compose v2, Linux containers, **running** | Docker 29.9.3, Compose 5.7.0 or newer | Windows: `winget install -e --id Docker.DockerDesktop`; macOS: `brew install --cask docker-desktop` | `docker compose version` prints `Docker Compose version v5.7.0` (or newer); `docker info --format "{{.OSType}}"` prints `linux` |
+| Python | 3.10 or newer | Windows: `winget install -e --id Python.Python.3.12`; macOS: `brew install python`; Debian and Ubuntu: `sudo apt install python3` | `python --version` prints `Python 3.10.0` or higher (macOS and Linux: `python3`, and write `python3` for `python` in this chapter) |
+| .NET SDK | 11.0.100 or any later 11.0 SDK | see chapter 01 | `dotnet --version` prints `11.0.100` (or a later `11.0.x`) |
+
+- Host ports 5432 and 8180 free (and 8000 for the API). To find what uses a port: Windows `Get-NetTCPConnection -LocalPort 5432 -State Listen`; macOS and Linux `lsof -i :5432`.
+- Source pack (optional): unzip `packs/backend-dotnet.zip` as the [README](../../README.md#get-the-code) says (`<unzipped>` below is the folder you unzipped into) and open `<unzipped>/backend-dotnet/phase-2-data/02-data-access/code`.
 
 New terms (see the [glossary](../../GLOSSARY.md)): **database first**, **entity**, **DbContext**, **projection**, **stored function**, **SQLSTATE**, **optimistic concurrency**, **ETag and If-Match**, **keyset pagination**, **JSON Merge Patch**, **idempotency key**.
 
 ## Steps
 ### Step 1. Bring in the platform files
-These files are **not written here**. They come from the platform capstone and are copied byte for byte from `capstones/platform/source/phase-4-conformance/04-conformance-script/code/`: the database (`db/schema.sql`, `db/seed.sql`), the Keycloak realm (`keycloak/realm-tasksteams.json`), the infrastructure Compose file (`docker-compose.yml`), the conformance script (`scripts/conformance.py`), the environment template (`.env.example`) and the contract (`openapi.yaml`, already copied in chapter 01). Platform chapters 02, 03 and 04 show each of them line by line; the lesson checker therefore skips them here. Do not edit them: a change to the contract is a change to the platform capstone.
+These files are **not written here**. They come from the platform capstone and are copied byte for byte from `capstones/platform/source/phase-4-conformance/04-conformance-script/code/`: the database (`db/schema.sql`, `db/seed.sql`), the Keycloak realm (`keycloak/realm-tasksteams.json`), the infrastructure Compose file (`docker-compose.yml`), the conformance script (`scripts/conformance.py`), the environment template (`.env.example`) and the contract (`openapi.yaml`, already copied in chapter 01). Platform chapters 02, 03 and 04 show each of them line by line, so they are not repeated here. Do not edit them: a change to the contract is a change to the platform capstone.
 
-Copy them into your solution folder so it looks like this (the pack has them already):
+Copy them into your solution folder (`tasksteams-api`, the one with `global.json`) so it looks like this (the pack has them already):
 ```text
 code/
   .env.example
@@ -43,11 +51,42 @@ code/
   keycloak/realm-tasksteams.json
   scripts/conformance.py
 ```
-Create your own `.env` from the template. It is Git-ignored and holds only fake local values.
+Folder: the solution folder. `<unzipped>` is the folder where you unzipped the pack (see the [README](../../README.md#get-the-code)); in a clone of the repository the source folder is `capstones/platform/source/phase-4-conformance/04-conformance-script/code`.
+
+Windows (PowerShell):
+```powershell
+$src = "<unzipped>\backend-dotnet\phase-2-data\02-data-access\code"
+Copy-Item "$src\.env.example", "$src\docker-compose.yml" .
+Copy-Item -Recurse "$src\db", "$src\keycloak" .
+mkdir scripts
+Copy-Item "$src\scripts\conformance.py" scripts\
+```
+macOS and Linux:
+```bash
+src="<unzipped>/backend-dotnet/phase-2-data/02-data-access/code"
+cp "$src/.env.example" "$src/docker-compose.yml" .
+cp -r "$src/db" "$src/keycloak" .
+mkdir scripts
+cp "$src/scripts/conformance.py" scripts/
+```
+Expected result: no output, and the layout above exists (`Get-ChildItem -Recurse db, keycloak, scripts -Name` lists `schema.sql`, `seed.sql`, `realm-tasksteams.json` and `conformance.py`).
+
+Create your own `.env` from the template. It is Git-ignored (chapter 01, step 10) and holds only fake local values. These are its lines; Compose reads them as variables:
+
+| Line in `.env.example` | Meaning | Change it? |
+|------------------------|---------|------------|
+| `POSTGRES_DB=tasksteams` | database name | no |
+| `POSTGRES_USER=tasks_admin` | database administrator (the API does not use it; `psql` below does) | no |
+| `POSTGRES_PASSWORD=tasks_admin_local_only` | its password, stored when the volume is first created | only before the first start |
+| `POSTGRES_PORT=5432` | host port of Postgres, published on 127.0.0.1 | no |
+| `KEYCLOAK_ADMIN=kcadmin`, `KEYCLOAK_ADMIN_PASSWORD=kcadmin_local_only` | Keycloak admin console login | only before the first start |
+| `KEYCLOAK_PORT=8180` | host port of Keycloak; part of the token issuer | no |
+| `TASKS_NETWORK=tasksteams-net` | Docker network name | no |
+
 ```powershell
 Copy-Item .env.example .env
 ```
-On macOS and Linux: `cp .env.example .env`.
+On macOS and Linux: `cp .env.example .env`. Expected result: the file `.env` exists with the same lines.
 
 ### Step 2. Start Postgres and Keycloak
 Folder: the solution folder (`code`). The project name after `-p` keeps this stack's containers, network and volume together so one command removes them.
@@ -87,7 +126,7 @@ dotnet add package Microsoft.EntityFrameworkCore --version 11.0.0
 dotnet add package Npgsql.EntityFrameworkCore.PostgreSQL --version 11.0.0
 cd ../..
 ```
-Expected result: for each package `info : PackageReference for package '...' version '11.0.0' added to file '...TasksApi.csproj'.` (plus the usual download lines). The project file now lists three packages. There is no `Microsoft.EntityFrameworkCore.Design` and no `dotnet-ef` tool: those exist to create migrations, and we do not (see "How it works").
+Expected result: for each package `info : PackageReference for package '...' version '11.0.0' added to file '...TasksApi.csproj'.` (plus the download lines). The project file now lists three packages. There is no `Microsoft.EntityFrameworkCore.Design` and no `dotnet-ef` tool: those exist to create migrations, and we do not (see "How it works").
 
 **File: `src/TasksApi/TasksApi.csproj`**
 ```xml
@@ -131,7 +170,15 @@ Replace `src/TasksApi/appsettings.json`. `Timeout=5` makes opening a connection 
 ```
 
 ### Step 5. Entities
-Do not build until "Run it": the files of steps 5 to 19 refer to each other, so the compiler reports errors until the last one exists. Create the folder `src/TasksApi/Data`. An entity is a class that mirrors one table; the property names become the column names (`CreatedAt` is `created_at`, see the next step). The classes are plain on purpose: the rules live in the database.
+Do not build until "Run it": the files of steps 5 to 19 refer to each other, so the compiler reports errors until the last one exists. First create every new folder of this chapter in one command (folder: the solution folder). Windows (PowerShell):
+```powershell
+mkdir src/TasksApi/Data, src/TasksApi/Security, src/TasksApi/Features/Members, src/TasksApi/Features/Projects, src/TasksApi/Features/Tasks, src/TasksApi/Features/Comments, src/TasksApi/Features/Audit
+```
+macOS and Linux:
+```bash
+mkdir -p src/TasksApi/Data src/TasksApi/Security src/TasksApi/Features/Members src/TasksApi/Features/Projects src/TasksApi/Features/Tasks src/TasksApi/Features/Comments src/TasksApi/Features/Audit
+```
+Expected result: no error. (`Common`, `Contracts`, `Features/Platform` and `Features/Teams` exist since chapter 01.) An entity is a class that mirrors one table; the property names become the column names (`CreatedAt` is `created_at`, see the next step). The classes are plain on purpose: the rules live in the database. Create the files of this step in `src/TasksApi/Data`.
 
 **File: `src/TasksApi/Data/Entities.cs`**
 ```csharp
@@ -826,7 +873,7 @@ public static class Like
 ```
 
 ### Step 12. The stand-in identity and the current user
-Create the folder `src/TasksApi/Security`. `CurrentUser` reads who is calling from the **claims** of the signed-in principal, using the claim names Keycloak uses (`sub`, `scope`, `realm_access`). The stand-in handler fills those claims for alice, so the rest of the code is already what chapter 3 needs.
+The folder `src/TasksApi/Security` exists since step 5. `CurrentUser` reads who is calling from the **claims** of the signed-in principal, using the claim names Keycloak uses (`sub`, `scope`, `realm_access`). The stand-in handler fills those claims for alice, so the rest of the code is already what chapter 3 needs.
 
 **File: `src/TasksApi/Security/CurrentUser.cs`**
 ```csharp
@@ -1073,7 +1120,7 @@ public sealed class UserProvisioningMiddleware(RequestDelegate next)
 ```
 
 ### Step 16. Platform, teams and members endpoints
-Create the folders `src/TasksApi/Features/Teams`, `Members`, `Projects`, `Tasks`, `Comments` and `Audit` next to `Platform`. Every endpoint follows the same shape: `Configure()` names the route and the policy, `HandleAsync` checks access, does the work, shapes the response.
+The folders `src/TasksApi/Features/Members`, `Projects`, `Tasks`, `Comments` and `Audit` next to `Platform` and `Teams` exist since step 5. Every endpoint follows the same shape: `Configure()` names the route and the policy, `HandleAsync` checks access, does the work, shapes the response.
 
 `Health` now checks the database; a failing `SELECT 1` answers 503 with `"database":"down"`:
 
@@ -2822,7 +2869,7 @@ PASS  audit log (task create and update are in the audit trail)
 PASS  cleanup (team deleted, then 404)
 15 passed, 3 failed
 ```
-Now use the helper to look at what you built. Each block is one command and its real output (ids, times and trace ids differ on your machine; the lab checks the conformance lines, the health answer and the 404 problem, and your own run is the check for the rest). The API is still the stand-in alice, the admin.
+Now use the helper to look at what you built. Each block is one command and its real output (ids, times and trace ids differ on your machine; the conformance lines, the health answer and the 404 problem are the same on every run). The API is still the stand-in alice, the admin.
 
 **Health and the caller**
 ```powershell
@@ -3028,7 +3075,7 @@ INSERT INTO idempotency_keys (user_id, key, request_hash) VALUES (@p0, @p1, @p2)
 ```
 The `UPDATE` is the heart of optimistic concurrency: `AND version = @p2` makes the database refuse the change if anybody changed the row after we read it, and `RETURNING updated_at, version` brings back the two columns the triggers changed. Unset the variable afterwards (`Remove-Item env:Logging__LogLevel__Microsoft.EntityFrameworkCore.Database.Command`).
 
-When you are done, stop the API with Ctrl+C and remove the stack:
+When you are done, stop the API with Ctrl+C in its terminal. Then, in the solution folder (the one with `docker-compose.yml`; in the second terminal, or run `cd ../..` in the first), remove the stack:
 ```powershell
 docker compose -p bdn down -v --remove-orphans
 ```
@@ -3062,13 +3109,13 @@ The other ideas:
 | Idempotency | key row inside the create transaction | The replay returns the stored response; two simultaneous requests with the same key serialize on the primary key |
 | `LIKE` search | `Like.Contains` escapes `%`, `_`, `\`; `ILike(..., "\\")` | Otherwise user text acts as a pattern |
 
-Unchanged on purpose: `Common/ProblemException.cs`, `Common/ProblemResponses.cs`, `Contracts/TeamDto.cs` and `Contracts/MeDto.cs` are exactly as in chapter 01 and are not repeated here; the lesson checker skips them.
+Unchanged on purpose: `Common/ProblemException.cs`, `Common/ProblemResponses.cs`, `Contracts/TeamDto.cs` and `Contracts/MeDto.cs` are exactly as in chapter 01 and are not repeated here.
 
 ## Try it
 Add `GET /v1/teams/{teamId}/task-stats`, which answers how many tasks the team has in each status, for example `{"byStatus":{"blocked":1,"done":2,"in_progress":1,"todo":2}}`, using one `GROUP BY` query. The starter is an endpoint whose methods are empty; the solution is the finished file.
 
-1. Copy `exercise/starter/src/TasksApi/Features/Teams/TeamStatsEndpoint.cs` into your `Features/Teams` folder and follow the TODO comment.
-2. Restart the API and call `python scripts/call.py GET /v1/teams/7ea00000-0000-4000-8000-000000000001/task-stats`. The log must say `Registered 28 endpoints`.
+1. Get the starter file. Either copy `exercise/starter/src/TasksApi/Features/Teams/TeamStatsEndpoint.cs` from the pack folder `<unzipped>/backend-dotnet/phase-2-data/02-data-access/` into your `src/TasksApi/Features/Teams` folder, or create that file and type the starter shown below. Then follow the TODO comment.
+2. Restart the API (Ctrl+C in its terminal, then `dotnet run` in `src/TasksApi`) and call `python scripts/call.py GET /v1/teams/7ea00000-0000-4000-8000-000000000001/task-stats` from the solution folder. The log must say `Registered 28 endpoints`.
 
 Starter:
 
@@ -3151,7 +3198,7 @@ public sealed class TeamStatsEndpoint(TasksDbContext db, TeamAccess access) : En
 ## Common mistakes
 | Symptom or error text | Cause | Fix |
 |---|---|---|
-| `git status` lists `.env`, `bin/` or `obj/` as new files, or a password appears in a commit | `.gitignore` is missing, or it was created after the files were already tracked | Create the `.gitignore` shown above; for files already tracked run `git rm --cached .env` (and `git rm -r --cached bin obj`), commit, and replace any real secret that was ever committed |
+| `git status` lists `.env`, `bin/` or `obj/` as new files, or a password appears in a commit | `.gitignore` is missing, or it was created after the files were already tracked | Create the `.gitignore` of chapter 01 (step 10); for files already tracked run `git rm --cached .env` (and `git rm -r --cached bin obj`), commit, and replace any real secret that was ever committed |
 | `error CS0542: 'Page': member names cannot be the same as their enclosing type` | A record named `Page<T>` with a member `Page`, which the JSON needs | Name the type `Paged<T>`; the property keeps the name `Page` |
 | `error CS1061: 'DatabaseFacade' does not contain a definition for 'ExecuteSqlAsync' and no accessible extension method 'ExecuteSqlAsync' ...` | `ExecuteSqlAsync` is an extension method of EF Core | Add `using Microsoft.EntityFrameworkCore;` |
 | `error CS0411: The type arguments for method 'RelationalQueryableExtensions.FromSql<TEntity>(DbSet<TEntity>, FormattableString)' cannot be inferred from the usage.` | `FromSql` was called after `AsNoTracking()`, which returns a plain query; `FromSql` only exists on a `DbSet` | Call it on the set first: `db.Teams.FromSql(...).AsNoTracking()` |

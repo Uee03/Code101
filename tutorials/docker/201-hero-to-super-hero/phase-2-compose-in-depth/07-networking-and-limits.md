@@ -8,14 +8,13 @@ title: Networking in depth and resource limits
 time: 40 min
 prerequisites: [201.2.05, 101.2.06]
 versions: { docker: "29.9.3", compose: "5.7.0", wsl: "3.0.5" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Docker 29.9.3
 source: source/docker/201-hero-to-super-hero/phase-2-compose-in-depth/07-networking-and-limits/
 assets: []
 ---
 
 # 07. Networking in depth and resource limits
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -55,9 +54,10 @@ flowchart LR
 ## Before you start
 - **Prerequisites:** [Docker 201 lesson 05, Compose profiles, overrides and extension fields](05-profiles-overrides-extensions.md) and [Docker 101 lesson 06, networks and Compose](../../101-zero-to-hero/phase-2-compose/06-networks-and-compose.md).
 - Lessons 05 and 06 done. Docker 29.9.3 and Compose v5.7.0. Time: 40 minutes.
-- Windows: PowerShell 5.1, `curl.exe`. macOS/Linux: `curl`. Ubuntu Engine: prefix Docker commands with `sudo`. Host port 8080 free.
+- Windows: PowerShell 5.1, `curl.exe`. macOS/Linux: `curl`. Ubuntu Engine: prefix Docker commands with `sudo`. Host port 8080 free (check: Windows PowerShell `Get-NetTCPConnection -LocalPort 8080 -State Listen`, macOS/Linux `lsof -i :8080`; no output means free; a leftover container of yours: `docker ps`, then `docker stop <name>`).
 - Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the course repository https://github.com/Uee03/Code101 under `source/docker/201-hero-to-super-hero/phase-2-compose-in-depth/07-networking-and-limits/` (on that page choose **Code, Download ZIP**, or run `git clone https://github.com/Uee03/Code101.git`).
-- Image tags used: `python:3.13-slim`, `postgres:17-alpine`.
+- Images used, all pulled automatically (pull and check commands: `python:3.13-slim` in [lesson 02](../phase-1-better-images/02-build-cache-and-buildkit.md), `postgres:17-alpine` in [lesson 05](05-profiles-overrides-extensions.md), Before you start). The Try it exercise adds `redis:7-alpine` (`docker pull redis:7-alpine`; check: `docker run --rm redis:7-alpine redis-server --version` prints `Redis server v=7.<minor>.<patch> ...`).
+- Windows only, for the optional last step: WSL 2 with Docker Desktop (installed in [Docker 101 lesson 01](../../101-zero-to-hero/phase-1-containers/01-what-is-a-container.md)); check with `wsl --version`, which prints `WSL version: 2.` followed by a number.
 
 ## Steps
 
@@ -139,7 +139,19 @@ POSTGRES_USER=learner
 POSTGRES_PASSWORD=local-demo-only
 POSTGRES_DB=workshop
 ```
-Public demo values. Copy to `.env` (Windows: `Copy-Item .env.example .env`; macOS/Linux: `cp .env.example .env`).
+Public demo values; change nothing. Copy to `.env`. Windows PowerShell, from `lesson07`:
+
+**Commands: folder `lesson07`**
+```powershell
+Copy-Item .env.example .env
+```
+macOS/Linux, from `lesson07`:
+
+**Commands: folder `lesson07`**
+```bash
+cp .env.example .env
+```
+Expected result: no output; `lesson07` now holds `.env`. Compose reads it for the `${...}` values in Step 3.
 
 ### Step 3. The Compose file
 **File: `compose.yaml`**
@@ -160,7 +172,7 @@ services:
         limits:
           cpus: "0.50"
           memory: 256M
-    pids_limit: 100
+          pids: 100
 
   edge:
     build: .
@@ -199,15 +211,14 @@ volumes:
 | `api.build`, `api.image` | Build the Dockerfile here and name the image. |
 | `api.ports` | **Publish** container port 8000 on host port 8080, **bound to `127.0.0.1`**: only programs on your own computer can connect. |
 | `api.networks` | Attach `api` to both networks. A container can be on several; on each one it gets a DNS name (its service name). |
-| `api.deploy.resources.limits` | At most half a CPU (`cpus: "0.50"`) and 256 MB of memory. |
-| `api.pids_limit` | At most 100 processes or threads in this container. |
+| `api.deploy.resources.limits` | At most half a CPU (`cpus: "0.50"`), 256 MB of memory and 100 processes or threads (`pids: 100`). Write the process cap here, not as the older top-level `pids_limit`: Compose 5.7 rejects `pids_limit` together with a `deploy.resources.limits` block ("can't set distinct values on 'pids_limit' and 'deploy.resources.limits.pids'"). |
 | `edge` | A second container built from the same program, kept alive with `sleep infinity`, on the front network only. It plays the part of "something that must not touch the database". |
 | `db` | Postgres, **no `ports:` at all**, on the back network only, with a 256 MB memory limit. |
 | `networks.frontend` | A user-defined bridge network with default settings. |
 | `networks.backend.internal` | An **internal** network: containers on it can talk to each other but have no route to the outside world. |
 | `volumes` | Named volume for the database. |
 
-**Predict before you run:** (a) Can `api` resolve the name `db`? (b) Can `edge`? (c) Can a browser on your computer reach `http://127.0.0.1:5432` for Postgres? Write your three answers down.
+**Predict before you run:** (a) Can `api` resolve the name `db`? (b) Can `edge`? (c) Is Postgres reachable from your computer at `127.0.0.1:5432`? Write your three answers down. Run it checks all three.
 
 ## Run it
 **Commands: folder `lesson07`**
@@ -217,13 +228,21 @@ curl.exe -fsS http://127.0.0.1:8080/
 docker compose exec api python app.py --check db
 docker compose exec edge python app.py --check db
 ```
-Expected output (macOS/Linux: `curl`; not yet run):
+Expected output (typical; macOS/Linux: `curl`):
 ```text
 {"service": "api", "db_resolves": true}
 db resolves
 db does not resolve
 ```
 `api` shares the `backend` network with `db`, so Docker's DNS answers. `edge` shares **no** network with `db`, so DNS does not know the name: Docker's DNS only answers for containers on a network you also belong to.
+
+Answer (c): list the published ports of every service.
+
+**Commands: folder `lesson07`**
+```powershell
+docker compose ps --format "{{.Service}} {{.Ports}}"
+```
+Expected output (typical; order and spacing vary): the `api` line contains `127.0.0.1:8080->8000/tcp`; the `db` line contains only `5432/tcp`, with no `->` part, so Postgres is **not** published and nothing on your computer can connect to `127.0.0.1:5432` through Docker.
 
 Check the networks and the published port:
 
@@ -302,9 +321,14 @@ swap=2GB
 | `processors=4` | Number of logical processors the virtual machine may use. The default is all of them. |
 | `swap=2GB` | Size of the swap file (disk used as slow memory). `0` disables swap. The default is 25% of memory, rounded up. |
 
-Apply it (all WSL distributions restart, so save your work and stop containers first). `<you>` stands for your Windows account name; open File Explorer, type `%USERPROFILE%` in the address bar and press Enter to reach the folder.
-1. If `.wslconfig` already exists there, copy it somewhere safe and **add** these keys instead of replacing the file.
-2. Save the three-line content above as `.wslconfig` (name starts with a dot, no `.txt`).
+Apply it (all WSL distributions restart, so save your work and stop containers first). `<you>` stands for your Windows account name; `%USERPROFILE%` in File Explorer's address bar, or `$HOME` in PowerShell, is that folder.
+1. If `C:\Users\<you>\.wslconfig` already exists, copy it somewhere safe and **add** these keys instead of replacing the file. Check in PowerShell: `Test-Path "$HOME\.wslconfig"` prints `True` if it exists.
+2. If it does not exist, create `wslconfig.example` in `lesson07` with the three lines above, then copy it to the right name (PowerShell, from `lesson07`):
+
+**Commands: folder `lesson07`**
+```powershell
+Copy-Item wslconfig.example "$HOME\.wslconfig"
+```
 3. Quit Docker Desktop from the tray menu (**Quit Docker Desktop**), then in PowerShell:
 
 **Commands: folder `any folder`**
@@ -322,7 +346,7 @@ Expected result: a number of bytes close to, but a little under, 8 GiB (85899345
 ## How it works
 Docker creates a **bridge network** per Compose network: a virtual switch inside the host. The **default bridge** network has no name resolution; **user-defined** networks (what Compose always creates) add an embedded DNS server, which answers with the addresses of containers *on that network*. That is why service names work, and why they stop working across networks. An **internal** network additionally has no gateway, so its containers cannot reach the internet or be reached from outside.
 
-Limits use the Linux kernel's **cgroups** (control groups): `memory` is a hard ceiling (exceed it and the kernel kills the process), `cpus` is a ceiling on CPU time (the process is slowed, never killed), `pids_limit` caps the number of processes.
+Limits use the Linux kernel's **cgroups** (control groups): `memory` is a hard ceiling (exceed it and the kernel kills the process), `cpus` is a ceiling on CPU time (the process is slowed, never killed), `pids` (under `limits`) caps the number of processes.
 
 **Misconception:** "`EXPOSE` opens the port to my browser." It only documents the port. Without `ports:` or `-p`, nothing is reachable from the host.
 
@@ -335,10 +359,24 @@ Limits use the Linux kernel's **cgroups** (control groups): `memory` is a hard c
 | Memory limit | Always for services you run unattended | Too low means OOM kills; measure first |
 
 ## Try it
-Copy `exercise/starter/compose.yaml` over `compose.yaml` in a `practice` copy of the lesson folder (keep `.env`).
+Create the practice copy of the lesson folder (it keeps your `.env`). Windows PowerShell, from any folder:
 
-1. **Guided:** the starter publishes everything to all interfaces, puts the database on the default network and has no limits. Finish the five `TODO` items.
-2. **Change:** add a Redis cache service (`redis:7-alpine`, no ports) reachable by `api` but not by `edge`, and predict `docker compose exec edge python app.py --check cache` before running it.
+**Commands: folder `any folder`**
+```powershell
+Copy-Item -Recurse "$HOME\code101\docker201\lesson07" "$HOME\code101\docker201\practice07"
+Set-Location "$HOME\code101\docker201\practice07"
+```
+macOS/Linux:
+
+**Commands: folder `any folder`**
+```bash
+cp -r ~/code101/docker201/lesson07 ~/code101/docker201/practice07
+cd ~/code101/docker201/practice07
+```
+Replace the content of `practice07/compose.yaml` with the starter shown below (also in the pack at `exercise/starter/compose.yaml`).
+
+1. **Guided:** the starter publishes everything to all interfaces, puts the database on the default network and has no limits. Finish the five `TODO` items so the file matches the finished `compose.yaml`, then run `docker compose up -d --build` and `docker compose exec edge python app.py --check db`. Success: `db does not resolve`. Clean up with `docker compose down -v --remove-orphans`.
+2. **Change:** add a Redis cache service (`redis:7-alpine`, no ports) reachable by `api` but not by `edge`, and predict `docker compose exec edge python app.py --check cache` before running it. When done: `docker compose down -v --remove-orphans`, then `docker image rm code101-net-api:201 code101-net-edge:201`.
 3. **Stretch (no single answer):** choose memory limits for a service that normally uses 120 MB and sometimes spikes to 300 MB. Write down the limit, and what you would measure before trusting it.
 
 **File: `exercise/starter/compose.yaml`**
@@ -418,7 +456,6 @@ Put each service only on the networks it needs, publish only what a user must re
 ## Going further
 - Compose networks reference: https://docs.docker.com/reference/compose-file/networks/
 - Resource constraints: https://docs.docker.com/engine/containers/resource_constraints/
-- A real multi-network stack with an identity provider: `capstones/platform`.
 
 ## Summary
 - You designed a stack with a front network and an internal back network and checked DNS from both sides.

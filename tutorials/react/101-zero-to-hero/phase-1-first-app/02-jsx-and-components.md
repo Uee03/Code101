@@ -8,14 +8,13 @@ title: "JSX and components"
 time: 60 min
 prerequisites: [react.101.1.01]
 versions: { node: "26.13.1", npm: "11.20.0", react: "19.3.1", vite: "8.3.8", typescript: "5.9.3" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Node 26.13.1 (run by the maintainer)
 source: source/react/101-zero-to-hero/phase-1-first-app/02-jsx-and-components/
 assets: []
 ---
 
 # 02. JSX and components
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 - write JSX with the five rules that trip up beginners;
@@ -35,10 +34,8 @@ The same `react-app` project, now a page made of three bricks: `Header`, a welco
 
 ## Before you start
 - Time: 60 minutes. The project `react-app` from lesson 01 with `npm install` already done.
-- Open `react-app` in VS Code, open a terminal whose prompt ends in `react-app` and run `npm run dev` (leave it running; open `http://localhost:5173/`).
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
-  course repository https://github.com/Uee03/Code101 under `source/react/101-zero-to-hero/phase-1-first-app/02-jsx-and-components/` (on that page choose **Code, Download ZIP**, or run
-  `git clone https://github.com/Uee03/Code101.git`).
+- Open the folder `code101/react-app` in VS Code (**File > Open Folder**), open a terminal (**Terminal > New Terminal**) whose prompt ends in `react-app` and run `npm run dev` (leave it running; open `http://localhost:5173/`).
+- Source pack (optional): every file is shown in full, see [How to get the source](../../README.md#how-to-get-the-source-optional). This lesson's folder is `source/react/101-zero-to-hero/phase-1-first-app/02-jsx-and-components/`.
 - Unchanged from lesson 01: `package.json`, `vite.config.ts`, the three `tsconfig` files, `index.html`, `.gitignore` and `src/main.tsx`. Do not touch them.
 
 ## Steps

@@ -8,14 +8,13 @@ title: "StatelessWidget, StatefulWidget and setState"
 time: "60-75 min"
 prerequisites: ["flutter-101-04"]
 versions: { flutter: "3.50.1", dart: "3.14.0", material_ui: "1.11.1" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Flutter 3.50.1
 source: source/flutter/101-zero-to-hero/phase-2-building/05-state-and-setstate/
 assets: []
 ---
 
 # 05. StatelessWidget, StatefulWidget and setState
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 - Choose between a `StatelessWidget` and a `StatefulWidget`.
@@ -59,6 +58,8 @@ rm -rf test
 ```
 
 ### Step 2. Replace `pubspec.yaml`, then run `flutter pub get`
+Open the `state_lab` folder in your editor, open `pubspec.yaml`, select everything, delete it, type this file and save:
+
 **File: `pubspec.yaml`**
 ```yaml
 name: state_lab
@@ -81,13 +82,22 @@ flutter:
   uses-material-design: true
 ```
 
-Expected output of `flutter pub get` (typical; not yet run):
+Then, in the terminal in the `state_lab` folder:
+
+**File: `terminal (folder state_lab)`**
+```text
+flutter pub get
+```
+
+Expected output of `flutter pub get` (typical):
 ```text
 Resolving dependencies...
 Got dependencies!
 ```
 
 ### Step 3. Replace `lib/main.dart`
+Open `lib/main.dart`, select everything, delete it, type this file and save:
+
 **File: `lib/main.dart`**
 ```dart
 import 'package:material_ui/material_ui.dart';
@@ -224,7 +234,7 @@ class CountDisplay extends StatelessWidget {
 ```
 
 ## Run it
-Check the project before you run it (the lab check runs the same commands):
+Check the project before you run it:
 
 **File: `terminal (folder state_lab)`**
 ```text
@@ -232,7 +242,7 @@ flutter analyze --no-pub
 flutter build apk --debug --no-pub
 ```
 
-Expected output (typical; not yet run; timings and paths differ on your machine):
+Expected output (typical; timings and paths differ on your machine):
 ```text
 Analyzing state_lab...
 No issues found! (ran in 2.1s)
@@ -241,11 +251,13 @@ Running Gradle task 'assembleDebug'...
 ✓ Built build\app\outputs\flutter-apk\app-debug.apk
 ```
 
+Start the emulator (or connect the phone); if `flutter run` asks you to choose a device, type its number.
+
 **File: `terminal (folder state_lab)`**
 ```text
 flutter run
 ```
-Predict first: after tapping `+1` three times, what does the screen say? Then check. Expected behaviour (described from the code, not yet seen): the screen starts with "Cups of tea today", a big `0`, the message "Start counting", three buttons and a switch that is on with the hint "Tap +1 after every cup." The `-1` button is greyed out at 0. After one tap on `+1` the number is 1 and the message "Nice and calm"; after three taps it is 3 and "Time for a break". `Reset` returns to 0. Turning the switch off hides the hint line.
+Predict first: after tapping `+1` three times, what does the screen say? Then check. Expected behaviour: the screen starts with "Cups of tea today", a big `0`, the message "Start counting", three buttons and a switch that is on with the hint "Tap +1 after every cup." The `-1` button is greyed out at 0. After one tap on `+1` the number is 1 and the message "Nice and calm"; after three taps it is 3 and "Time for a break". `Reset` returns to 0. Turning the switch off hides the hint line.
 
 ## How it works
 **State** is data that can change while the app runs and that the screen depends on. Here: `_count` and `_showHint`.
@@ -267,7 +279,25 @@ Predict first: after tapping `+1` three times, what does the screen say? Then ch
 Common misconception: "`setState` is slow, so avoid it." It is the normal tool; just keep `build` methods small and do not do slow work inside them.
 
 ## Try it
-Create a project `try05` like Step 1 (with the lesson's `pubspec.yaml`, `name:` changed to `try05`) and replace `lib/main.dart` with the starter:
+Create a project `try05` next to `state_lab` and run the starter in it:
+
+**File: `terminal (any folder, Windows PowerShell)`**
+```powershell
+Set-Location "$HOME\code101\flutter101"
+flutter create --platforms=android try05
+Set-Location try05
+Remove-Item -Recurse -Force test
+```
+
+**File: `terminal (any folder, macOS or Linux)`**
+```bash
+cd ~/code101/flutter101
+flutter create --platforms=android try05
+cd try05
+rm -rf test
+```
+
+Replace `pubspec.yaml` with the file from Step 2 but with `name: try05` on the first line, run `flutter pub get` in the `try05` folder, and replace `lib/main.dart` with the starter:
 
 **File: `exercise/starter/lib/main.dart`**
 ```dart
@@ -436,7 +466,7 @@ class _WaterScreenState extends State<WaterScreen> {
 Keep state as local and small as possible and treat widgets as read-only descriptions of the current state. Source: [Flutter: Adding interactivity](https://docs.flutter.dev/ui/interactivity)
 
 ## Going further
-- [State management introduction](https://docs.flutter.dev/data-and-backend/state-mgmt/intro). Level 201 uses Riverpod for larger apps.
+- [State management introduction](https://docs.flutter.dev/data-and-backend/state-mgmt/intro) (level 201 uses Riverpod for larger apps).
 
 ## Summary
 - You separated stateless from stateful widgets and built both.

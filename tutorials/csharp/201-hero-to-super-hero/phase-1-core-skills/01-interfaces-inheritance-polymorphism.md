@@ -8,14 +8,13 @@ title: "Interfaces, inheritance and polymorphism"
 time: "50-60 min"
 prerequisites: [101.3.10, 101.3.11]
 versions: { dotnet_sdk: "11.0.100 (latestPatch in 11.0.1xx)", target_framework: "net11.0" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, .NET SDK 11.0.100
 source: source/csharp/201-hero-to-super-hero/phase-1-core-skills/01-interfaces-inheritance-polymorphism/
 assets: []
 ---
 
 # 01. Interfaces, inheritance and polymorphism
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -68,21 +67,29 @@ classDiagram
 
 ## Steps
 ### Step 1. Make the lesson folder
-In a new terminal run the command for your system. Level 201 keeps every lesson in `~/code101/csharp201`.
+Open a new terminal (the one from 101 lesson 01 is fine) and check the SDK first:
 
-**Folder: any folder (terminal)**
+**Folder: any folder, Windows PowerShell, macOS/Linux terminal**
+```text
+dotnet --version
+```
+Expected output: `11.0.100` or a later `11.0.1xx` number. If the command is not found or prints another version, do the install steps (Steps 2 and 3) of [C# 101 lesson 01](../../101-zero-to-hero/phase-1-foundations/01-hello-csharp.md) first.
+
+Level 201 keeps every lesson in `code101/csharp201` inside your home folder. Run the block for your system:
+
+**Windows (PowerShell), any folder**
 ```powershell
 New-Item -ItemType Directory -Force "$HOME/code101/csharp201/lesson01" | Out-Null
 Set-Location "$HOME/code101/csharp201/lesson01"
 ```
-**Folder: any folder (terminal)**
+**macOS and Linux (terminal), any folder**
 ```bash
 mkdir -p ~/code101/csharp201/lesson01 && cd ~/code101/csharp201/lesson01
 ```
-Expected result: no printed text. The text before the cursor now ends in `lesson01`. If you get lost, run the `Set-Location` or `cd` line again.
+Expected result: no printed text. The prompt now ends in `lesson01`. If you get lost, run the `Set-Location` or `cd` line again.
 
 ### Step 2. Add the SDK pin and the project file
-Open the folder in your editor (**File > Open Folder**). Create two files beside each other. These two files are the same in every console lesson of this level; later lessons say "same as lesson 01" and list only what differs.
+Open the folder in VS Code: in the same terminal run `code .` (or **File > Open Folder** and choose `lesson01`). Create two files beside each other (**New File** in the Explorer panel, type the name, paste the content, save with Ctrl+S). Every console lesson of this level uses these same two files; later console lessons say "same as lesson 01" and name only what differs.
 
 **File: `global.json`**
 ```json
@@ -162,7 +169,7 @@ public sealed class CappedDiscount(IDiscount inner, decimal maxOff) : IDiscount
     }
 }
 ```
-Expected result: nothing runs yet. Your editor may underline nothing; the types are not used until Step 4.
+Expected result: nothing runs yet; the types are used in Step 4.
 
 ### Step 4. Write the program that uses them
 **File: `Program.cs`**
@@ -204,11 +211,11 @@ Console.WriteLine($"{flat.Describe()} -> {flat.Apply(price):F2}");
 ### Step 5. Predict, then run
 Before you run it, write down on paper (1) the price after each of the three discounts and (2) which one `Best for` prints. Then run:
 
-**Folder: `~/code101/csharp201/lesson01` (terminal)**
-```powershell
+**Folder: `lesson01`, Windows PowerShell and macOS/Linux terminal (same command)**
+```text
 dotnet run --project . --nologo
 ```
-Expected output (not yet run; derived from the code):
+The first run restores and builds, so it takes a few seconds. Expected output:
 ```text
 10% off: 72.00
 15.00 off: 65.00
@@ -238,7 +245,21 @@ Discount: 500.00 off (flat amount) -> 0.00
 ## Try it
 The shop wants a rule "12.00 off, but only when the price is at least 50.00".
 
-1. **Guided.** Copy your `lesson01` folder to `exercise01` (folder named exactly that). Add the file `ThresholdOff.cs` and replace `Program.cs` with the two files below; the `TODO` is the only code you write. Run it and compare with the unchanged-starter output.
+1. **Guided.** Make the folder `exercise01` and copy three files into it (run in the `lesson01` folder):
+
+   **Windows (PowerShell), folder `lesson01`**
+   ```powershell
+   New-Item -ItemType Directory -Force "$HOME/code101/csharp201/exercise01" | Out-Null
+   Copy-Item global.json, Lesson.csproj, Discounts.cs "$HOME/code101/csharp201/exercise01"
+   Set-Location "$HOME/code101/csharp201/exercise01"
+   ```
+   **macOS and Linux (terminal), folder `lesson01`**
+   ```bash
+   mkdir -p ~/code101/csharp201/exercise01
+   cp global.json Lesson.csproj Discounts.cs ~/code101/csharp201/exercise01
+   cd ~/code101/csharp201/exercise01
+   ```
+   Create `ThresholdOff.cs` and `Program.cs` in `exercise01` with the two starter files below; the `TODO` is the only code you write. Run `dotnet run --project . --nologo` in `exercise01` and compare with the starter output.
 2. **Change.** Wrap the rule in `new CappedDiscount(rule, 5m)` and print its name and the price for 80. Predict the number first; check the `Name` text too.
 3. **Stretch (no single answer).** Design `CombinedDiscount` that applies several discounts one after the other. Decide: should it implement `IDiscount` and take `IDiscount[]`? Does the order matter for your numbers? Write one sentence on why you chose composition over a subclass of `Discount`.
 
@@ -265,7 +286,7 @@ IDiscount rule = new ThresholdOff(50m, 12m);
 Console.WriteLine($"{rule.Name}: {rule.Apply(80m):F2}");
 Console.WriteLine($"{rule.Name}: {rule.Apply(30m):F2}");
 ```
-Expected starter output before your change (not yet run):
+Expected starter output before your change:
 ```text
 12.00 off over 50.00: 80.00
 12.00 off over 50.00: 30.00
@@ -298,7 +319,7 @@ Console.WriteLine($"{rule.Name}: {rule.Apply(30m):F2}");
 IDiscount capped = new CappedDiscount(rule, 5m);
 Console.WriteLine($"{capped.Name}: {capped.Apply(80m):F2}");
 ```
-Expected output (not yet run):
+Expected output:
 ```text
 12.00 off over 50.00: 68.00
 12.00 off over 50.00: 30.00

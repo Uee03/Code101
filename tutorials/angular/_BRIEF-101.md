@@ -2,7 +2,7 @@
 
 ## Audience and outcome
 **101 Zero to Hero:** learners who finished Web 101 (HTML, CSS, JavaScript, TypeScript, `npm`). Outcome: install the toolchain, build and run a standalone, signal-based Angular 22 app with components, templates, control flow, forms, routing, services, HttpClient, pipes and accessible styling, ending with a task list project.
-No tests, linters or unit-test lessons (user rule 2026-11-23); `verify.json` files only describe an install and a build. The 201 plan is in [_BRIEF-201.md](_BRIEF-201.md) and the 301 plan in [_BRIEF-301.md](_BRIEF-301.md).
+No tests, linters or unit-test lessons (user rule 2026-11-23); `verify.json` files only describe an install and a build. The 201 plan is in [_BRIEF-201.md](_BRIEF-201.md) and the Angular tracks of level 301 in the [Web 301 plan](../web/_BRIEF-301.md).
 
 ## Versions (checked 2026-11-23 against angular.dev and the web-angular capstone)
 Angular and CLI 22.3.0, TypeScript 6.0.3 (Angular 22 accepts `>=6.0.0 <6.1.0`), RxJS 7.8.2, tslib 2.8.1, Node 26.13.1 (Angular 22 accepts `^22.22.3`, `^24.15.0`, `^26.0.0`), npm 11.20.0. The CLI is never installed globally: `npx --yes -p @angular/cli@22.3.0 ng new ...`. Angular 22 makes OnPush the default.

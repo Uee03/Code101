@@ -8,14 +8,13 @@ title: "Measure first: benchmarks, allocation and caches"
 time: 105 min (two sittings, break after Step 8)
 prerequisites: [cpp-201-07, cpp-201-08, cpp-301-05]
 versions: { cmake: "3.28 or newer", cxx: "C++20", vcpkg-baseline: "9eec002df1cd109f8f104cd966a763daf9751489", catch2: "3.16.0 at that baseline" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, MSVC 19.52, CMake 4.3.1 (run by the maintainer)
 source: source/cpp/301-super-hero-to-legendary/phase-2-concurrency-and-performance/06-measure-first-performance/
 assets: []
 ---
 
 # 06. Measure first: benchmarks, allocation and caches
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -39,11 +38,22 @@ A pit crew does not guess which bolt is slowest; they time the stop. In software
 A small project `perf_lab` (vcpkg, CMake presets, Catch2) with three headers (`CountingResource`, `FlatMap`, matrix sums), a test program with three test cases, and a benchmark program `perf_bench` that asks three questions: how do `std::map`, `std::unordered_map` and a sorted-vector map compare for lookups, how much does the order of memory accesses matter for a matrix sum, and what does an arena allocator change for building strings. The tests print `100% tests passed, 0 tests failed out of 3`; the benchmarks print tables whose numbers are yours.
 
 ## Before you start
-- Recommended: C++ 201 lessons 07 and 08 (vcpkg, presets, Catch2) and lesson 05. This lesson reuses their setup unchanged: a vcpkg checkout with the environment variable `VCPKG_ROOT` set to it, CMake 3.28 or newer and a C++20 compiler. Windows (Visual Studio generator, MSVC 19.52) is the only toolchain known to build such a project; Linux and macOS use Ninja Multi-Config and are marked "not run on this OS".
-- Time: 105 minutes plus the first vcpkg configure (Catch2 only; a few minutes). Two sittings; break after Step 8.
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
-  course repository https://github.com/Uee03/Code101 under `source/cpp/301-super-hero-to-legendary/phase-2-concurrency-and-performance/06-measure-first-performance/` (on that page choose **Code, Download ZIP**, or run
-  `git clone https://github.com/Uee03/Code101.git`).
+- **Folder:** `$HOME/code101/cpp301/lesson06` (Step 1 creates it, with the subfolders `src`, `tests` and `bench`).
+- **Lessons first (recommended):** C++ 201 lessons 07 and 08 (vcpkg, presets, Catch2) and lesson 05. This lesson reuses their setup unchanged.
+- **Time:** 105 minutes plus the first vcpkg configure (Catch2 only; a few minutes). Two sittings; break after Step 8.
+- **Tools.** The compiler and CMake are the ones of [lesson 01](../phase-1-advanced-language/01-compile-time-programming.md#before-you-start). Git, vcpkg and (Linux, macOS) Ninja are installed once in [C++ 201 lesson 07, Step 1](../../201-hero-to-super-hero/phase-2-tools-and-quality/07-vcpkg-and-cmake-presets.md) (full install per operating system). **New in this lesson: Catch2's benchmark macros** (from the same Catch2 package as C++ 201 lesson 08; nothing more to install). Check everything:
+
+| Tool | Version this lesson uses | Why | Install if missing | Check (any folder) | Expected result |
+|---|---|---|---|---|---|
+| C++20 compiler | Course machine: MSVC 19.52. Minimum: Visual Studio 2022, GCC 11, Clang 14 | Builds tests and benchmarks | See lesson 01 | Windows: **Developer PowerShell for VS**, then `cl`; Linux: `g++ --version`; macOS: `clang++ --version` | Windows: `Microsoft (R) C/C++ Optimizing Compiler Version 19.xx` (typical); Linux: GCC major version 11 or higher |
+| CMake (with `ctest`, `cpack`) | Course machine: 4.3.1. Minimum: 3.28 (presets version 6) | Configures, builds, runs the tests | See lesson 01 | `cmake --version` and `ctest --version` | Both print a version `3.28.x` or higher |
+| Git | any recent release | vcpkg is a Git clone | Windows: `winget install --id Git.Git -e`; macOS: `brew install git`; Linux: `sudo apt install git` | `git --version` | `git version 2.x.y` |
+| vcpkg | a full clone that contains the baseline commit `9eec002df1cd109f8f104cd966a763daf9751489` (release 2026.10.16), with the environment variable `VCPKG_ROOT` pointing at it | Downloads and builds Catch2 | C++ 201 lesson 07, Step 1 (`git clone https://github.com/microsoft/vcpkg.git "$HOME/vcpkg"`, then the bootstrap script, then set `VCPKG_ROOT`) | Windows PowerShell: `echo $env:VCPKG_ROOT`, `& "$env:VCPKG_ROOT\vcpkg.exe" version` and `git -C "$env:VCPKG_ROOT" cat-file -t 9eec002df1cd109f8f104cd966a763daf9751489`; macOS/Linux: `echo "$VCPKG_ROOT"`, `"$VCPKG_ROOT/vcpkg" version` and the same `git -C` command | The folder of your clone, a line starting `vcpkg package management program version`, and the word `commit` |
+| Ninja (Linux and macOS only) | any recent release | The generator behind the `linux` and `macos` presets (`Ninja Multi-Config`) | macOS: `brew install ninja`; Linux: `sudo apt install ninja-build` | `ninja --version` | A version such as `1.11.1` |
+| Catch2 (through vcpkg) | 3.16.0 at that baseline | Test framework and the `BENCHMARK` macro | Nothing to install: `"catch2"` in `vcpkg.json` (Step 2) makes vcpkg build it during the first configure | The configure output lists `catch2:<triplet>@3.16.0` (typical) | The line appears once; later configures reuse it |
+
+  Profilers (Visual Studio profiler, `wpr`, `perf`, Instruments) are optional and not used in the Steps; install and check commands: the table in [lesson 04](04-threads-and-synchronisation.md#measurements-to-take) and the table under "How it works" below (Valgrind). Linux and macOS commands are shown and marked "not run on this OS".
+- **Source pack (optional):** every file is shown in full in this lesson. The finished code, the exercise starter and the solution are in the course repository https://github.com/Uee03/Code101 under `source/cpp/301-super-hero-to-legendary/phase-2-concurrency-and-performance/06-measure-first-performance/` (on that page choose **Code, Download ZIP**, or run `git clone https://github.com/Uee03/Code101.git`).
 
 ## Steps
 
@@ -59,9 +69,10 @@ Set-Location "$HOME/code101/cpp301/lesson06"
 mkdir -p "$HOME/code101/cpp301/lesson06/src" "$HOME/code101/cpp301/lesson06/tests" "$HOME/code101/cpp301/lesson06/bench"
 cd "$HOME/code101/cpp301/lesson06"
 ```
-Open only the `lesson06` folder in VS Code. If a command cannot find `CMakePresets.json`, you are in the wrong folder.
+Open only the `lesson06` folder in VS Code (**File > Open Folder...**). What you see: no output; `Get-Location` (PowerShell) or `pwd` prints a path ending in `cpp301/lesson06`. If a command cannot find `CMakePresets.json`, you are in the wrong folder.
 
 ### Step 2. The vcpkg manifest
+Create a file `vcpkg.json` directly in `lesson06` (not in a subfolder), paste the content below and save it.
 **File: `vcpkg.json`**
 ```json
 {
@@ -77,7 +88,7 @@ Open only the `lesson06` folder in VS Code. If a command cannot find `CMakePrese
 The same baseline as the capstone and C++ 201 lesson 07, so the version of Catch2 is whatever that catalogue commit says (3.16.0 when read). No lock file exists or is needed.
 
 ### Step 3. The presets
-**File: `CMakePresets.json`**
+Create a file `CMakePresets.json` directly in `lesson06`, paste the content below and save it.**File: `CMakePresets.json`**
 ```json
 {
   "version": 6,
@@ -134,7 +145,7 @@ The same baseline as the capstone and C++ 201 lesson 07, so the version of Catch
 This is the preset file of the desktop-cpp capstone without the packaging presets; each `-debug` and `-release` name selects the build configuration of the same configure preset. The explanation of every key is in C++ 201 lesson 07 (genuinely identical). The only new idea is the pair of configurations: **measure only a Release build**, run tests in both.
 
 ### Step 4. The build recipe
-**File: `CMakeLists.txt`**
+Create two files directly in `lesson06`: `CMakeLists.txt` and `.gitignore` (a file whose name starts with a dot; in VS Code **New File**, type the name, save), and paste the contents below.**File: `CMakeLists.txt`**
 ```cmake
 cmake_minimum_required(VERSION 3.28)
 project(perf_lab LANGUAGES CXX)
@@ -180,7 +191,7 @@ CMakeUserPresets.json
 Build output, the vcpkg install folder, personal presets and editor folders never go into version control.
 
 ### Step 5. The memory resource that counts
-**File: `src/counting_resource.hpp`**
+Create the file `src/counting_resource.hpp` (inside the `src` folder of Step 1), paste the content below and save it.**File: `src/counting_resource.hpp`**
 ```cpp
 #pragma once
 
@@ -217,7 +228,7 @@ private:
 A `std::pmr::memory_resource` is an abstract class with three virtual functions: allocate, deallocate and "are you the same resource as that one". This one forwards everything to an upstream resource (by default the program's default resource, normally `new` and `delete`) and counts. It is not thread-safe: its counters are plain integers.
 
 ### Step 6. The sorted-vector map and the matrix sums
-**File: `src/flat_map.hpp`**
+Create the two files `src/flat_map.hpp` and `src/traversal.hpp` and paste the contents below.**File: `src/flat_map.hpp`**
 ```cpp
 #pragma once
 
@@ -283,6 +294,8 @@ inline long long sum_by_columns(const std::vector<int>& matrix, std::size_t n) {
 `FlatMap` keeps its entries in one contiguous block and finds a key with a binary search (`std::lower_bound`); `find` returns a pointer to the value or `nullptr`. The matrix functions compute the same number by visiting the same elements in a different order.
 
 ### Step 7. The tests
+Create the file `tests/test_perf.cpp` and paste the content below.
+
 **Predict before you run:** the last test builds a `pmr::vector` of three long strings once on a counting resource and once inside a 4096-byte monotonic arena whose upstream is another counting resource. What should the arena's upstream count be, and why does the other test say "at least 4" and not "exactly 4"?
 
 **File: `tests/test_perf.cpp`**
@@ -353,7 +366,7 @@ TEST_CASE("a monotonic arena keeps small allocations away from its upstream reso
 `12285` is derived by hand: the values `i % 7` for `i` from 0 to 4095 are 585 complete cycles of 0 to 6 (sum 21 each, 585 * 21 = 12285) followed by `4095 % 7 = 0`. The text has 49 characters, longer than the small-string buffer of every common standard library, so each string needs a heap block; `polymorphic_allocator` hands the vector's resource to the strings it constructs (*uses-allocator construction*).
 
 ### Step 8. The benchmarks
-Catch2's `BENCHMARK` runs its body many times and reports statistics. A value that is `return`ed is kept alive so the optimiser cannot delete the work.
+Create the file `bench/bench.cpp` and paste the content below. Catch2's `BENCHMARK` runs its body many times and reports statistics. A value that is `return`ed is kept alive so the optimiser cannot delete the work.
 
 **File: `bench/bench.cpp`**
 ```cpp
@@ -458,6 +471,8 @@ Design decisions, each a lesson in itself: the probe keys are **shuffled** (sequ
 Break here if you like.
 
 ## Run it
+Run these commands in the `lesson06` folder (Step 1), in a terminal opened **after** `VCPKG_ROOT` was set. The first command lets vcpkg download and build Catch2: it can take a few minutes and needs an internet connection.
+
 **File: terminal (not a saved file), Windows PowerShell, in `$HOME/code101/cpp301/lesson06`**
 ```powershell
 cmake --preset windows
@@ -466,7 +481,7 @@ ctest --preset windows-debug
 ```
 **Linux/macOS** (not run on this OS): the same with `linux` or `macos` instead of `windows`.
 
-Expected tail of the `ctest` output, derived from the code (the line format is typical, not captured):
+What you see (typical, not exact): during `cmake --preset windows` vcpkg lines such as `Running vcpkg install` and `catch2:x64-windows-static-md@3.16.0`, then `-- Configuring done` and `-- Generating done`; the build ends without a line containing `error`; `ctest` lists three tests and ends with the line below. Expected tail of the `ctest` output, derived from the code (the line format is typical, not captured):
 ```text
 100% tests passed, 0 tests failed out of 3
 ```
@@ -478,7 +493,7 @@ cmake --build --preset windows-release
 ctest --preset windows-release
 .\build\windows\out\perf_bench.exe --benchmark-samples 20
 ```
-Both configurations write to the same `build/windows/out` folder (the `$<1:out>` trick), so the last build wins: **always build Release last before running the benchmarks.** `--benchmark-samples 20` asks for 20 samples per benchmark (the default is 100; options are in the Catch2 command-line reference). Expected output shape (the numbers are yours; this lesson shows none):
+**Linux/macOS** (not run on this OS): `cmake --build --preset linux-release` (or `macos-release`), `ctest --preset linux-release`, then `./build/linux/out/perf_bench --benchmark-samples 20` (`build/macos/out/perf_bench` on macOS). Both configurations write to the same `build/<preset>/out` folder (the `$<1:out>` trick), so the last build wins: **always build Release last before running the benchmarks.** `--benchmark-samples 20` asks for 20 samples per benchmark (the default is 100; options are in the Catch2 command-line reference). The run takes from a few seconds to a few minutes, depending on your machine; wait for the prompt to return. Expected output shape (the numbers are yours; this lesson shows none):
 
 ```text
 benchmark name                       samples       iterations    est run time
@@ -524,13 +539,14 @@ flowchart TD
     D -->|"no"| P["profile to find where the time really goes"]
 ```
 
-**Profiling tools by operating system** (a profiler shows where a real run spends time; a benchmark compares two ideas):
+**Profiling tools by operating system** (a profiler shows where a real run spends time; a benchmark compares two ideas). None is used in the Steps. Visual Studio Performance Profiler, `wpr` with WPA, `perf` and Instruments are installed and checked in the table of [lesson 04](04-threads-and-synchronisation.md#measurements-to-take); the two additional tools of this lesson are:
 
-| System | Tools (not run on this lesson) |
-|---|---|
-| Windows | Visual Studio Performance Profiler (CPU Usage, Memory Usage); Windows Performance Recorder and Analyzer; build with symbols (`/Zi` and the linker option `/DEBUG`) and optimisations on |
-| Linux | `perf stat` (counters), `perf record -g` and `perf report` (call graph), `perf c2c` (cache-line contention), Valgrind `callgrind` and `massif` (slow but exact); flame graphs |
-| macOS | Instruments (Time Profiler, Allocations), the `sample` command |
+| Tool | Version | Install | Check | What for |
+|---|---|---|---|---|
+| Valgrind (Linux; not supported on Apple silicon macOS) | the version of your distribution's package; record it with the result | Ubuntu: `sudo apt install valgrind` | `valgrind --version` prints `valgrind-3.x.y` | `valgrind --tool=callgrind ./build/linux/out/perf_bench ...` (exact call counts, slow) and `valgrind --tool=massif ...` (heap use over time); build with `-g` |
+| `sample` (macOS) | ships with macOS | nothing to install | `man sample` opens the manual page | `sample <process id> 10` samples a running program for 10 seconds |
+
+Build every profiled program in Release **with symbols** (`/Zi` and the linker option `/DEBUG` for MSVC, `-g` for GCC and Clang), otherwise the report shows addresses instead of function names. Not run by the author on any system.
 
 ### Decision record (ADR-06): no optimisation without a benchmark and a hypothesis in the pull request
 - **Context:** the team keeps proposing "faster" containers and allocators.
@@ -560,10 +576,31 @@ flowchart TD
 - Tail latency (the slowest 1% of runs), not only the mean, for anything interactive.
 
 ## Try it
-The exercise is an **overlay** like those of C++ 201 lessons 07 to 11: you copy the finished project, then copy a few files over it. It is also *test first*: the starter adds a failing test.
+The exercise is an **overlay** like those of C++ 201 lessons 07 to 11: you copy the finished project, then put two files over it. It is also *test first*: the starter adds a failing test.
 
 ### Rung 1. Guided practice
-Copy the finished `lesson06` folder (without `build` and `vcpkg_installed`) next to it and call the copy `try06`. From the course repository's `exercise/starter` folder (or from the files below) put these two files into `try06`: `src/traversal.hpp` (replace) and `tests/test_blocked.cpp` (new). In `try06` run `cmake --preset windows`, `cmake --build --preset windows-debug` and `ctest --preset windows-debug`. The new test fails (starter) until you replace the stub in `sum_blocked` by four nested loops that visit the matrix tile by tile.
+Steps (Windows PowerShell shown; the macOS/Linux equivalents follow):
+1. Copy the finished project without its build output into a new folder `try06`:
+
+   **File: terminal (not a saved file), Windows PowerShell**
+   ```powershell
+   Set-Location "$HOME/code101/cpp301"
+   New-Item -ItemType Directory -Force -Path try06 | Out-Null
+   robocopy lesson06 try06 /E /XD build vcpkg_installed .vs /NFL /NDL /NJH /NJS
+   Set-Location try06
+   ```
+   (`robocopy` prints nothing here because of the quiet options; exit codes 0 to 7 mean success.)
+
+   **File: terminal (not a saved file), macOS/Linux**
+   ```bash
+   cd "$HOME/code101/cpp301"
+   mkdir -p try06
+   rsync -a --exclude build --exclude vcpkg_installed lesson06/ try06/
+   cd try06
+   ```
+2. Replace `try06/src/traversal.hpp` with the starter file below and create the new file `try06/tests/test_blocked.cpp` (type both from this page; the same files are in the course repository under `exercise/starter/`).
+3. Configure, build and test (in `try06`): `cmake --preset windows`, `cmake --build --preset windows-debug`, `ctest --preset windows-debug` (macOS/Linux: `linux` or `macos` instead of `windows`). Run `cmake --preset windows` again after adding a test file if the new test is not listed.
+4. The new test fails (starter) until you replace the stub in `sum_blocked` by four nested loops that visit the matrix tile by tile. Save, then run the build and `ctest` commands again.
 
 **File: `try06/src/traversal.hpp` (starter, replaces the file; new part at the end)**
 ```cpp
@@ -625,10 +662,10 @@ TEST_CASE("blocked traversal gives the same sum as the row traversal") {
     }
 }
 ```
-The starter run reports one failing test out of four (typical summary: `75% tests passed, 1 tests failed out of 4`; not captured). The target is `100% tests passed, 0 tests failed out of 4`. Run `cmake --preset windows` again after adding a test file if the new test is not listed.
+The starter run reports one failing test out of four (typical summary: `75% tests passed, 1 tests failed out of 4`; not captured). The target is `100% tests passed, 0 tests failed out of 4`.
 
 ### Rung 2. Change the behaviour
-Add a benchmark for `sum_blocked` with a block size of 32 to the second test case of `bench/bench.cpp`, state your hypothesis first (faster than columns? faster than rows?), run in Release and write the verdict with the environment record. Then change the block size to 8 and 128 and plot the three results. What does the shape tell you about your cache?
+Add a benchmark for `sum_blocked` with a block size of 32 to the second test case of `try06/bench/bench.cpp` (add `sum_blocked` to the benchmark the same way as `sum_by_columns`; the file includes `traversal.hpp` already), state your hypothesis first (faster than columns? faster than rows?), rebuild Release (`cmake --build --preset windows-release`), run `.\build\windows\out\perf_bench.exe --benchmark-samples 20` and write the verdict with the environment record. Then change the block size to 8 and 128 and plot the three results. What does the shape tell you about your cache?
 
 ### Rung 3. Stretch (optional)
 Write the one-page performance note you would attach to a pull request that replaces a `std::map<int, Record>` by a `FlatMap` in a service: the question, the benchmark with realistic key counts and an insertion rate, the correctness test, the memory effect, and the result that would make you reject your own change.

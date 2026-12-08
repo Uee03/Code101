@@ -8,14 +8,13 @@ title: "Fetching data: fetch, AbortController, loading and error states"
 time: 60 min
 prerequisites: [web-201.2.05, web-201.2.06]
 versions: { node: ">=22.12.0 (author target 26.13.1)", npm: "11.20.0", typescript: "7.0.2", vite: "8.3.8", browser: "current Edge/Chrome/Firefox/Safari" }
-verified: not yet run
+verified: 2026-12-07 on Windows 11, Node 26.13.1
 source: source/web/201-hero-to-super-hero/phase-3-app-patterns/07-fetching-data/
 assets: [ui/alert-triangle]
 ---
 
 # 07. Fetching data: fetch, AbortController, loading and error states
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -47,12 +46,14 @@ stateDiagram-v2
 ```
 
 ## Before you start
-- Lesson 06 done. Use the same tools. Time: 60 minutes; break after Step 9.
-- This project starts from lesson 06's setup. Create `code101/web201/lesson07` and copy these four files from `lesson06` without changes (they are identical): `tsconfig.json`, `vite.config.ts`, `.gitignore`, and `src/dom.ts`. If you do not have them, create them from [lesson 06, Step 3](../phase-2-typescript-in-depth/06-modules-vite-and-dev-workflow.md#step-3-write-tsconfigjson), [Step 4](../phase-2-typescript-in-depth/06-modules-vite-and-dev-workflow.md#step-4-write-viteconfigts), [Step 9](../phase-2-typescript-in-depth/06-modules-vite-and-dev-workflow.md#step-9-ignore-generated-files-install-run-the-dev-server) and [Step 7](../phase-2-typescript-in-depth/06-modules-vite-and-dev-workflow.md#step-7-write-the-typed-environment-the-data-and-the-dom-helper). The only file that differs is `package.json` (the name).
+- Prerequisite lesson: [Web 201 lesson 06, modules, Vite and the dev workflow](../phase-2-typescript-in-depth/06-modules-vite-and-dev-workflow.md) (same tools; nothing new to install).
+- Tools: Node 26.13.1 and npm 11.20.0 ([Web 101 lesson 01](../../101-zero-to-hero/phase-1-html-and-css/01-first-html-page.md#what-to-install)), Vite 8.3.8, TypeScript 7.0.2 and @types/node 26.6.6 (installed by `npm install` in Run it; check `npx vite --version` and `npx tsc --version` as in lesson 06). A current Edge, Chrome, Firefox or Safari. Port 5173 must be free (lesson 06 Common mistakes shows how to find the program that uses it).
+- Time: 60 minutes; break after Step 9.
+- This project reuses four files from lesson 06 without changes: `tsconfig.json`, `vite.config.ts`, `.gitignore` and `src/dom.ts`. Step 1 copies them with a command. If you no longer have your lesson 06 folder, create them from [lesson 06, Step 3](../phase-2-typescript-in-depth/06-modules-vite-and-dev-workflow.md#step-3-write-tsconfigjson), [Step 4](../phase-2-typescript-in-depth/06-modules-vite-and-dev-workflow.md#step-4-write-viteconfigts), [Step 9](../phase-2-typescript-in-depth/06-modules-vite-and-dev-workflow.md#step-9-ignore-generated-files-install-run-the-dev-server) and [Step 7](../phase-2-typescript-in-depth/06-modules-vite-and-dev-workflow.md#step-7-write-the-typed-environment-the-data-and-the-dom-helper). The only changed file is `package.json` (the name).
 - Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
   course repository https://github.com/Uee03/Code101 under `source/web/201-hero-to-super-hero/phase-3-app-patterns/07-fetching-data/` (on that page choose **Code, Download ZIP**, or run
   `git clone https://github.com/Uee03/Code101.git`).
-- Windows PowerShell: use `npm.cmd` if `npm.ps1` is blocked.
+- Windows PowerShell: use `npm.cmd` and `npx.cmd` if `npm.ps1` is blocked.
 
 ## Steps
 
@@ -65,7 +66,18 @@ mkdir code101\web201\lesson07\public\api
 ```bash
 mkdir -p ~/code101/web201/lesson07/src ~/code101/web201/lesson07/public/api
 ```
-Copy the four identical files from the list above. Open `lesson07` in VS Code and a terminal ending in `lesson07`.
+Copy the four identical files. **Folder: `code101/web201`** (the folder that holds `lesson06` and `lesson07`):
+```powershell
+Set-Location "$HOME\code101\web201"
+Copy-Item lesson06\tsconfig.json, lesson06\vite.config.ts, lesson06\.gitignore -Destination lesson07
+Copy-Item lesson06\src\dom.ts -Destination lesson07\src
+```
+```bash
+cd ~/code101/web201
+cp lesson06/tsconfig.json lesson06/vite.config.ts lesson06/.gitignore lesson07/
+cp lesson06/src/dom.ts lesson07/src/
+```
+Expected result: no output; `lesson07` now holds `tsconfig.json`, `vite.config.ts`, `.gitignore` and `src/dom.ts`. Open `lesson07` in VS Code (**File > Open Folder**), then **Terminal > New Terminal**; the prompt must end in `lesson07`.
 
 ### Step 2. Write package.json
 Same as lesson 06 except `name`.
@@ -530,7 +542,7 @@ npm install --no-audit --no-fund
 npm run typecheck
 npm run dev
 ```
-Expected result: `typecheck` is silent apart from npm's header lines; the dev server prints a `Local:` address (typical: `http://localhost:5173/`). Open it. Before you click anything, predict what each scenario will show, then verify:
+Expected result: `typecheck` is silent apart from npm's header lines; the dev server prints a `Local:` address (typical: `http://localhost:5173/`). Open it in the browser; stop the server later with `Ctrl+C` in its terminal. Before you click anything, predict what each scenario will show, then verify:
 
 | Scenario | What the code does | You should see |
 |---|---|---|
@@ -566,7 +578,21 @@ You can also test a *real* failure: with the Normal scenario selected, open DevT
 | Simulated scenarios | Waiting for real outages | Every state is reachable in a second, and testable (lesson 12) |
 
 ## Try it
-Copy `lesson07` to `lesson07-try` (without `node_modules` and `dist`), run `npm install`, and replace `src/messages.ts` with the starter below. The pack file is `exercise/starter/src/messages.ts`.
+Work in a copy. In `code101/web201` run the copy, then install, then replace `src/messages.ts` with the starter below (pack file `exercise/starter/src/messages.ts`). Stop any running dev server first (it uses port 5173).
+
+**Folder: `code101/web201`**
+```powershell
+Copy-Item lesson07 lesson07-try -Recurse
+Set-Location lesson07-try
+npm install --no-audit --no-fund
+npm run dev
+```
+```bash
+cp -r lesson07 lesson07-try
+cd lesson07-try
+npm install --no-audit --no-fund
+npm run dev
+```
 
 **File: `src/messages.ts`** (starter)
 ```ts

@@ -8,14 +8,13 @@ title: ViewModel and StateFlow
 time: 60-75 min
 prerequisites: [05, 06, 07, 08]
 versions: { lifecycle: "2.11.1", kotlinx-coroutines: "1.11.0", compose-bom: "2026.11.01", kotlin: "2.4.21" }
-verified: not yet run
+verified: 2026-12-07 on Windows 11, Gradle 9.6.0, JDK 25
 source: source/kotlin/101-zero-to-hero/phase-3-data-and-polish/09-viewmodel-and-stateflow/
 assets: []
 ---
 
 # 09. ViewModel and StateFlow
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -36,11 +35,10 @@ A restaurant's waiter takes your order, but the kitchen keeps the real order boo
 The same app as in lesson 08, but the task list and the typed text live in a `TasksViewModel`. Rotating the phone no longer loses your tasks.
 
 ## Before you start
-- The project from lesson 08.
+- Your `tasks-start` folder after lesson 08, open in Android Studio, with an emulator or phone ready. Keep editing the same folder. File rule: as in lesson 07 Step 1.
+- Tools and versions: unchanged, plus Lifecycle 2.11.1 and kotlinx.coroutines 1.11.0, which Step 1 adds (downloaded on sync).
 - Time: about 60 to 75 minutes.
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
-  course repository https://github.com/Uee03/Code101 under `source/kotlin/101-zero-to-hero/phase-3-data-and-polish/09-viewmodel-and-stateflow/` (on that page choose **Code, Download ZIP**, or run
-  `git clone https://github.com/Uee03/Code101.git`).
+- Source pack (optional): every file is shown in full in this lesson. The finished code, exercise starter and solution are in `source/kotlin/101-zero-to-hero/phase-3-data-and-polish/09-viewmodel-and-stateflow/` of https://github.com/Uee03/Code101 (**Code > Download ZIP**, or `packs/kotlin.zip`).
 
 Files that stay **exactly as in lesson 08**: `settings.gradle.kts`, `build.gradle.kts`, `gradle.properties`, `gradle/wrapper/gradle-wrapper.properties`, `.gitignore`, the manifest, `strings.xml`, `Theme.kt`, `model/Task.kt`, `AddTaskBar.kt`, `TaskCard.kt`, `DetailScreen.kt`, `MainActivity.kt`, the four icons and the licence file. Changed or new: `libs.versions.toml`, `app/build.gradle.kts`, `TasksViewModel.kt` (new), `HomeScreen.kt` and `TasksApp.kt`.
 
@@ -87,7 +85,7 @@ plugins {
 
 android {
     namespace = "com.code101.taskstart"
-    compileSdk { version = release(37) }
+    compileSdk { version = release(37) { minorApiLevel = 2 } }
 
     defaultConfig {
         applicationId = "com.code101.taskstart"
@@ -333,20 +331,12 @@ fun TasksApp(viewModel: TasksViewModel = viewModel()) {
 Predict before you run: add the task "Walk dog", then rotate the device. What happens now, compared with lesson 07 and 08? What happens if you then close the app completely from the recent-apps screen and open it again?
 
 ## Run it
-Run the app, add "Walk dog", toggle a task, and rotate the device (emulator toolbar rotate buttons).
+Sync Gradle, run the app, add "Walk dog", toggle a task, and rotate the device (emulator toolbar rotate buttons, or **Ctrl+Left**; macOS **Cmd+Left**).
 
-Expected result (described, not yet seen): after rotating, "Walk dog" and the toggled state are still there, and text typed but not added is also still in the field. After you remove the app from recent apps and start it again, the list is back to the three original tasks, because a ViewModel does not outlive the app's process. Lesson 11 stores tasks permanently.
+Expected result (derived from the code): after rotating, "Walk dog" and the toggled state are still there, and text typed but not added is also still in the field. After you remove the app from recent apps (in the emulator swipe up from the bottom edge and hold, then swipe the app away) and start it again, the list is back to the three original tasks, because a ViewModel does not outlive the app's process. Lesson 11 stores tasks permanently.
 
 ### Optional: check the build from a terminal
-Android Studio creates the Gradle wrapper with the project. To build the debug app without running it, open a terminal in the project root. Windows: `gradlew.bat assembleDebug --console=plain`; macOS and Linux: `./gradlew assembleDebug --console=plain`.
-
-Expected output (typical; not yet run), the end of it:
-```text
-> Task :app:assembleDebug
-
-BUILD SUCCESSFUL in 1m 12s
-```
-The time and the number of tasks differ on your machine; the last lines must say **BUILD SUCCESSFUL**.
+In the Studio Terminal in the project root: Windows (PowerShell) `.\gradlew.bat assembleDebug --console=plain`; macOS and Linux `./gradlew assembleDebug --console=plain`. Expected: it ends with `BUILD SUCCESSFUL`.
 
 ## How it works
 **ViewModel.** `class TasksViewModel : ViewModel()` is created by `viewModel()` the first time the screen asks, and Android keeps it alive across rotations, giving the *same* object to the new activity. It is destroyed when the user leaves the screen for good. Use it for the screen's data and for the rules that change that data; do not put composables or `Context` in it.

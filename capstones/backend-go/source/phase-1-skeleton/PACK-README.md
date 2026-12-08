@@ -8,7 +8,7 @@ A Go service that starts, shuts down gracefully, answers `GET /health` and a stu
 
 ## Prerequisites and extraction
 - Go 1.27 and `curl` (Windows PowerShell: `curl.exe`). Port 8000 free. Docker is not needed in this phase.
-- Extract the zip (Windows: right-click, Extract All; macOS: double-click; Linux: `unzip backend-go-phase-1-skeleton.zip`) and open `01-skeleton/code`.
+- Extract `packs/backend-go.zip` once (Windows: right-click, Extract All; macOS: double-click; Linux: `unzip backend-go.zip`). This pack is the folder `backend-go/phase-1-skeleton/` inside it (or the same folder in the repository). Open `01-skeleton/code`.
 
 ## Run
 **Terminal (folder `01-skeleton/code`)**
@@ -19,6 +19,3 @@ In a second terminal: `curl -s http://127.0.0.1:8000/health` prints `{"status":"
 
 ## Exercise
 Copy `01-skeleton/exercise/starter` to your own folder, run `go mod init exercise`, implement `validateProjectKey` and run `go run .`. The solution is in `exercise/solution`.
-
-## For maintainers
-`verify.json` builds the code, starts it in the background, probes five URLs and runs the exercise solution. It takes the exclusive lock `tasksteams` because the API uses port 8000. Every file of `code/` is in the lesson text (no skips).

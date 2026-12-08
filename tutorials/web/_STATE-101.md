@@ -70,22 +70,7 @@ Captured aggregate output:
 ```
 
 ## Packaging
-Ran `python scripts/build_packs.py web-101` after the final 12/12 smoke PASS. Captured builder output:
-```text
-built web-101-phase-1-html-and-css.zip (23 files)
-built web-101-phase-2-layout-and-javascript.zip (29 files)
-built web-101-phase-3-typescript-and-project.zip (62 files)
-built web-101-all.zip (3 phases)
-```
-
-All four archives passed ZIP integrity, lesson-count, generated-output exclusion and under-25-MB checks. Lesson 02 is the only art declaration. Its `assets/icons/ui/search.svg` plus code/starter/solution copies are byte-identical to assets/art in both phase 1 and all archives, with the CC0 license present. Other lessons declare no art.
-
-| Archive | Bytes | Lessons |
-|---|---|---|
-| web-101-all.zip | 86834 | 12 |
-| web-101-phase-1-html-and-css.zip | 14072 | 4 |
-| web-101-phase-2-layout-and-javascript.zip | 16173 | 4 |
-| web-101-phase-3-typescript-and-project.zip | 54777 | 4 |
+`python scripts/build_packs.py web` now builds the one project zip `packs/web.zip` (all levels; the 101 packs are `web/101-zero-to-hero/phase-1-html-and-css`, `phase-2-layout-and-javascript` and `phase-3-typescript-and-project` inside it). The earlier per-phase and `-all` zips listed here were removed on 2026-12-08. Lesson 02 is the only art declaration. Its `assets/icons/ui/search.svg` plus code/starter/solution copies are byte-identical to assets/art in the zip, with the CC0 license present. Other lessons declare no art.
 
 ## Needs a human with a browser
 Original review checklist retained below. For the revised lesson 02, verify the icon is skipped with `alt=""` rather than announced as Search; lesson 08 no longer requests Console pasting, so do not type allow pasting or bypass browser protection. These are manual checks, not smoke PASS claims.

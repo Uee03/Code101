@@ -1,0 +1,97 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="p08-data-alerts" name="P08 data model: alerts and access">
+    <mxGraphModel dx="1000" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1200" pageHeight="900" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="metric" value="metric" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="230" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="metric_c" value="PK id : smallint (see diagram 5)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;" vertex="1" parent="metric">
+          <mxGeometry y="26" width="230" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="alert_rule" value="alert_rule" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="330" y="40" width="230" height="290" as="geometry"/>
+        </mxCell>
+        <mxCell id="alert_rule_c" value="PK id : integer (identity)&lt;br&gt;UQ name : text&lt;br&gt;kind : text&lt;br&gt;FK greenhouse_id : smallint, null&lt;br&gt;FK metric_id : smallint, null&lt;br&gt;operator : text, null&lt;br&gt;threshold : double precision, null&lt;br&gt;hysteresis : double precision, null&lt;br&gt;for_seconds : integer, null&lt;br&gt;recover_seconds : integer, null&lt;br&gt;missed_intervals : smallint, null&lt;br&gt;severity : text&lt;br&gt;enabled : boolean&lt;br&gt;created_at : timestamptz&lt;br&gt;updated_at : timestamptz" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;" vertex="1" parent="alert_rule">
+          <mxGeometry y="26" width="230" height="264" as="geometry"/>
+        </mxCell>
+        <mxCell id="alert_instance" value="alert_instance" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="620" y="40" width="230" height="310" as="geometry"/>
+        </mxCell>
+        <mxCell id="alert_instance_c" value="PK id : bigint (identity)&lt;br&gt;FK rule_id : integer&lt;br&gt;subject_kind : text&lt;br&gt;FK greenhouse_id : smallint&lt;br&gt;FK device_id : integer, null&lt;br&gt;state : text&lt;br&gt;started_at : timestamptz&lt;br&gt;fired_at : timestamptz, null&lt;br&gt;ended_at : timestamptz, null&lt;br&gt;recovering_since : timestamptz, null&lt;br&gt;last_value : double precision, null&lt;br&gt;ack_by_sub : text, null&lt;br&gt;ack_by_name : text, null&lt;br&gt;ack_at : timestamptz, null&lt;br&gt;ack_note : text, null&lt;br&gt;updated_at : timestamptz" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;" vertex="1" parent="alert_instance">
+          <mxGeometry y="26" width="230" height="284" as="geometry"/>
+        </mxCell>
+        <mxCell id="notification" value="notification" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="910" y="40" width="230" height="154" as="geometry"/>
+        </mxCell>
+        <mxCell id="notification_c" value="PK id : bigint (identity)&lt;br&gt;FK instance_id : bigint&lt;br&gt;kind : text&lt;br&gt;channel : text&lt;br&gt;sent_at : timestamptz&lt;br&gt;result : text&lt;br&gt;message : text" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;" vertex="1" parent="notification">
+          <mxGeometry y="26" width="230" height="128" as="geometry"/>
+        </mxCell>
+        <mxCell id="user_greenhouse_access" value="user_greenhouse_access" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="40" y="440" width="230" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="user_greenhouse_access_c" value="PK user_sub : uuid&lt;br&gt;PK,FK greenhouse_id : smallint" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;" vertex="1" parent="user_greenhouse_access">
+          <mxGeometry y="26" width="230" height="44" as="geometry"/>
+        </mxCell>
+        <mxCell id="greenhouse" value="greenhouse" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="330" y="440" width="230" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="greenhouse_c" value="PK id : smallint (see diagram 5)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;" vertex="1" parent="greenhouse">
+          <mxGeometry y="26" width="230" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="device" value="device" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="620" y="440" width="230" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="device_c" value="PK id : integer (see diagram 5)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;" vertex="1" parent="device">
+          <mxGeometry y="26" width="230" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="retention_policy" value="retention_policy" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="910" y="290" width="230" height="104" as="geometry"/>
+        </mxCell>
+        <mxCell id="retention_policy_c" value="PK resolution : text&lt;br&gt;keep_days : integer, null&lt;br&gt;updated_at : timestamptz&lt;br&gt;updated_by : text, null" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;" vertex="1" parent="retention_policy">
+          <mxGeometry y="26" width="230" height="78" as="geometry"/>
+        </mxCell>
+        <mxCell id="audit_log" value="audit_log" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="910" y="440" width="230" height="138" as="geometry"/>
+        </mxCell>
+        <mxCell id="audit_log_c" value="PK id : bigint (identity)&lt;br&gt;at : timestamptz&lt;br&gt;actor_sub : text&lt;br&gt;actor_name : text&lt;br&gt;action : text&lt;br&gt;target : text&lt;br&gt;detail : jsonb" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;" vertex="1" parent="audit_log">
+          <mxGeometry y="26" width="230" height="112" as="geometry"/>
+        </mxCell>
+        <mxCell id="legend" value="Legend" style="swimlane;startSize=24;fillColor=#f5f5f5;strokeColor=#666666;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="600" width="230" height="130" as="geometry"/>
+        </mxCell>
+        <mxCell id="lg1" value="registry or admin table" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="legend">
+          <mxGeometry x="10" y="32" width="210" height="26" as="geometry"/>
+        </mxCell>
+        <mxCell id="lg2" value="alerting table" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="legend">
+          <mxGeometry x="10" y="64" width="210" height="26" as="geometry"/>
+        </mxCell>
+        <mxCell id="lg3" value="user_sub is a Keycloak user id, no FK" style="rounded=1;dashed=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="legend">
+          <mxGeometry x="10" y="96" width="210" height="26" as="geometry"/>
+        </mxCell>
+        <mxCell id="e1" value="1 : 0..* rules" style="edgeStyle=entityRelationEdgeStyle;html=1;" edge="1" source="metric" target="alert_rule" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" value="1 : 0..* episodes" style="edgeStyle=entityRelationEdgeStyle;html=1;" edge="1" source="alert_rule" target="alert_instance" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" value="1 : 0..2 notices" style="edgeStyle=entityRelationEdgeStyle;html=1;" edge="1" source="alert_instance" target="notification" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e4" value="1 : 0..* rules" style="edgeStyle=entityRelationEdgeStyle;html=1;" edge="1" source="greenhouse" target="alert_rule" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e5" value="1 : 0..* episodes" style="edgeStyle=entityRelationEdgeStyle;html=1;" edge="1" source="device" target="alert_instance" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e6" value="1 : 0..* access rows" style="edgeStyle=entityRelationEdgeStyle;html=1;" edge="1" source="greenhouse" target="user_greenhouse_access" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e7" value="1 : 0..* episodes" style="edgeStyle=entityRelationEdgeStyle;html=1;" edge="1" source="greenhouse" target="alert_instance" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

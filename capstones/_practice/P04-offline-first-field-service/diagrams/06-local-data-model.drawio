@@ -1,0 +1,61 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="p04-local-data-model" name="05 Local data model">
+    <mxGraphModel dx="1000" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1200" pageHeight="800" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="checklist" value="&lt;b&gt;local_checklist_item&lt;/b&gt;&lt;br&gt;PK id&lt;br&gt;FK job_id, UNIQUE job_id + position&lt;br&gt;done, done_at" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=6;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="220" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="reading" value="&lt;b&gt;local_reading&lt;/b&gt;&lt;br&gt;PK id&lt;br&gt;FK job_id&lt;br&gt;kind, value, unit" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=6;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="300" y="40" width="220" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="note" value="&lt;b&gt;local_note&lt;/b&gt;&lt;br&gt;PK id&lt;br&gt;FK job_id&lt;br&gt;body, pending" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=6;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="560" y="40" width="220" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="photo" value="&lt;b&gt;local_photo&lt;/b&gt;&lt;br&gt;PK id&lt;br&gt;FK job_id; register_op_id (plain text link, no FK)&lt;br&gt;status, file_path, uploaded_bytes" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=6;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="820" y="40" width="220" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="job" value="&lt;b&gt;local_job&lt;/b&gt;&lt;br&gt;PK id&lt;br&gt;status, version, scheduled_start&lt;br&gt;access_notes" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=6;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1">
+          <mxGeometry x="300" y="240" width="220" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="outbox" value="&lt;b&gt;outbox_op&lt;/b&gt;&lt;br&gt;PK seq (ordering key)&lt;br&gt;UNIQUE op_id, job_id (no FK)&lt;br&gt;type, status, attempts" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=6;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="820" y="240" width="220" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="conflict" value="&lt;b&gt;conflict_record&lt;/b&gt;&lt;br&gt;PK id (server conflict_id)&lt;br&gt;op_id, job_id&lt;br&gt;field, status" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=6;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="820" y="440" width="220" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="syncstate" value="&lt;b&gt;sync_state&lt;/b&gt;&lt;br&gt;PK id (always 1)&lt;br&gt;cursor, lease_until&lt;br&gt;resync_in_progress" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=6;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="40" y="440" width="220" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="resync" value="&lt;b&gt;resync_seen&lt;/b&gt;&lt;br&gt;PK job_id" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=6;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="300" y="440" width="220" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="appsetting" value="&lt;b&gt;app_setting&lt;/b&gt;&lt;br&gt;PK key&lt;br&gt;value" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=6;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="560" y="440" width="220" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="legend" value="Legend: red = job root; green = job children (cascade on delete); yellow = unsynced work; grey = sync bookkeeping and settings. outbox_op has no foreign key to local_job on purpose." style="text;whiteSpace=wrap;html=1;align=left;" vertex="1" parent="1">
+          <mxGeometry x="40" y="600" width="640" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="e1" value="contains" style="edgeStyle=entityRelationEdgeStyle;endArrow=ERmany;startArrow=ERone;html=1;" edge="1" source="job" target="checklist" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" value="records" style="edgeStyle=entityRelationEdgeStyle;endArrow=ERmany;startArrow=ERone;html=1;" edge="1" source="job" target="reading" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" value="has" style="edgeStyle=entityRelationEdgeStyle;endArrow=ERmany;startArrow=ERone;html=1;" edge="1" source="job" target="note" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e4" value="documents" style="edgeStyle=entityRelationEdgeStyle;endArrow=ERmany;startArrow=ERone;html=1;" edge="1" source="job" target="photo" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e5" value="registered by" style="edgeStyle=entityRelationEdgeStyle;endArrow=ERone;startArrow=ERmany;html=1;" edge="1" source="photo" target="outbox" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e6" value="raised by" style="edgeStyle=entityRelationEdgeStyle;endArrow=ERone;startArrow=ERone;html=1;" edge="1" source="conflict" target="outbox" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -1,0 +1,58 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="order-processor" name="OrderProcessor after the refactoring">
+    <mxGraphModel dx="1000" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1000" pageHeight="520" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="nodisc" value="&lt;b&gt;NoDiscount&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="150" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="pctdisc" value="&lt;b&gt;PercentDiscount&lt;/b&gt;&lt;br&gt;- percent" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="220" y="40" width="150" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="emailn" value="&lt;b&gt;EmailNotifier&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="480" y="40" width="150" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="smsn" value="&lt;b&gt;SmsNotifier&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="660" y="40" width="150" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="discrule" value="&lt;i&gt;&amp;lt;&amp;lt;interface&amp;gt;&amp;gt;&lt;/i&gt;&lt;br&gt;&lt;b&gt;DiscountRule&lt;/b&gt;&lt;br&gt;+ apply(total_cents) int" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="110" y="190" width="180" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="notifier" value="&lt;i&gt;&amp;lt;&amp;lt;interface&amp;gt;&amp;gt;&lt;/i&gt;&lt;br&gt;&lt;b&gt;Notifier&lt;/b&gt;&lt;br&gt;+ notify(address, text)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="560" y="190" width="190" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="processor" value="&lt;b&gt;OrderProcessor&lt;/b&gt;&lt;br&gt;- discount&lt;br&gt;- notifier&lt;br&gt;- store&lt;br&gt;+ process(address, items)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="310" y="330" width="200" height="110" as="geometry"/>
+        </mxCell>
+        <mxCell id="store" value="&lt;b&gt;OrderStore&lt;/b&gt;&lt;br&gt;+ save(address)&lt;br&gt;+ count() int" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="730" y="340" width="150" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="r1" value="implements" style="endArrow=block;endSize=16;endFill=0;dashed=1;html=1;" edge="1" source="nodisc" target="discrule" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="r2" value="implements" style="endArrow=block;endSize=16;endFill=0;dashed=1;html=1;" edge="1" source="pctdisc" target="discrule" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="r3" value="implements" style="endArrow=block;endSize=16;endFill=0;dashed=1;html=1;" edge="1" source="emailn" target="notifier" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="r4" value="implements" style="endArrow=block;endSize=16;endFill=0;dashed=1;html=1;" edge="1" source="smsn" target="notifier" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="u1" value="uses" style="endArrow=open;endSize=12;html=1;" edge="1" source="processor" target="discrule" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="u2" value="uses" style="endArrow=open;endSize=12;html=1;" edge="1" source="processor" target="notifier" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="u3" value="uses" style="endArrow=open;endSize=12;html=1;" edge="1" source="processor" target="store" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="legend" value="&lt;b&gt;Legend&lt;/b&gt;&lt;br&gt;Blue: discount parts. Yellow: notifier parts. Green: the class that wires them together. Grey: concrete helper without an interface.&lt;br&gt;Dashed line with hollow triangle: implements. Solid line with open arrow: uses." style="text;html=1;align=left;verticalAlign=top;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="40" y="450" width="560" height="60" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

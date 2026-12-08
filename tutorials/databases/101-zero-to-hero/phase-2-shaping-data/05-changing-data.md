@@ -22,14 +22,11 @@ An eraser can correct one price tag or wipe out the entire price list. UPDATE an
 A targeted price increase, one deleted book, and a final catalogue showing what remains.
 
 ## Before you start
-- Docker installed and running in Linux-container mode. Follow [Docker 101 lesson 01](../../../docker/101-zero-to-hero/phase-1-containers/01-what-is-a-container.md) first if needed. No system-wide PostgreSQL or psql install, and no host programming language needed.
-- Author baseline: Windows 11, Docker CLI/Engine 29.9.3, Compose 5.7.0, official postgres:17-alpine. A plain-text editor is enough (Notepad on Windows works); optional IDE setup is in lesson 02.
-- Time: about 25 minutes (about 5 minutes per new idea plus setup).
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
-  course repository https://github.com/Uee03/Code101 under `source/databases/101-zero-to-hero/phase-2-shaping-data/05-changing-data/` (on that page choose **Code, Download ZIP**, or run
-  `git clone https://github.com/Uee03/Code101.git`). Either way, keep a `code` folder and an `exercise` folder side by side: Compose mounts both.
-- Work on **one database lesson at a time**. Finish the previous lesson's stop/cleanup before starting this one: every lab deliberately uses host port 5432.
-- All data and credentials here are disposable local examples. The SQL reset scripts remove their sample schema; never point them at your own or an employer's data. Do not share the tutorial password with a real service.
+- Docker running with the Linux engine, as set up in [lesson 01, What to install](../phase-1-first-queries/01-what-a-database-is.md#what-to-install). Check: `docker info --format "{{.ServerVersion}} | {{.OSType}}"` prints a version, then `| linux`. On Linux put `sudo` before every `docker` command. Nothing else to install.
+- The previous lesson's `down -v --remove-orphans` cleanup is done, so port 5432 is free (one lab at a time). Connection values: [lesson 01, Step 3](../phase-1-first-queries/01-what-a-database-is.md#step-3-create-the-local-environment-file).
+- Time: about 25 minutes.
+- Source pack (optional): every file is shown in full in this lesson. The finished code, the exercise starter and the solution are in [`packs/databases.zip`](../../../../packs/databases.zip) under `databases/101-zero-to-hero/phase-2-shaping-data/05-changing-data/`, or in https://github.com/Uee03/Code101 under `source/databases/101-zero-to-hero/phase-2-shaping-data/05-changing-data/`. Keep a `code` folder and an `exercise` folder side by side: Compose mounts both.
+- All data and credentials here are disposable local examples. The SQL reset scripts remove their sample schema; never point them at your own or an employer's data.
 
 ## Steps
 ### Step 1. Make your lesson folder and open a terminal
@@ -176,7 +173,7 @@ SELECT book_id, title, price FROM practice.books ORDER BY book_id;
 ```
 
 ### Step 5. Start and inspect PostgreSQL
-In this code folder, keep Docker Desktop open. `-p` chooses a project name; use this same name for all commands in this lesson. `up` creates/starts the service, `-d` leaves it in the background, and `--wait` waits for the healthcheck. The first run downloads the image if necessary.
+In this code folder, with Docker running, run the next command. `-p` chooses a project name; use this same name for all commands in this lesson. `up` creates/starts the service, `-d` leaves it in the background, and `--wait` waits for the healthcheck.
 
 **Terminal (PowerShell; folder: `databases-101-phase-2-shaping-data/05-changing-data/code`)**
 ```powershell
@@ -396,14 +393,14 @@ docker compose -p code101-db05 down -v --remove-orphans
 ## Common mistakes
 | Symptom or real error text | Cause | Fix |
 |---|---|---|
-| `ERROR:  syntax error at or near "SELEC"` | Deliberately typed SELEC rather than SELECT | Correct the keyword, keep text in single quotes, save the file, and rerun. In interactive psql a missing semicolon means it is still waiting; add it. |
+| `ERROR:  syntax error at or near "SELEC"` | A keyword is misspelled, here SELEC instead of SELECT | Correct the keyword, keep text in single quotes, save the file, and rerun. In interactive psql a missing semicolon means it is still waiting; add it. |
 | `ERROR:  relation "missing_books" does not exist` | Asked for a table that does not exist in this database | Use the fully qualified table name shown here and run the complete script, not just its last SELECT; its setup creates the table. |
-| `Bind for 127.0.0.1:5432 failed: port is already allocated` | The previous database lab is still running and owns port 5432 | Run that lab's `down -v --remove-orphans` from its own code folder, then repeat the up command here. Do not kill unrelated programs. |
+| `Bind for 127.0.0.1:5432 failed: port is already allocated` | The previous database lab is still running and owns port 5432 | Find the owner with the port commands at the start of [lesson 01, Step 5](../phase-1-first-queries/01-what-a-database-is.md#step-5-start-and-inspect-postgresql). Run that lab's `down -v --remove-orphans` from its own code folder, then repeat the up command here. Do not kill unrelated programs. |
 | `no configuration file provided: not found` (typical message) | You ran `docker compose` in the wrong folder, one without `docker-compose.yml` | Move to this lesson's `code` folder (the `Set-Location` or `cd` command in Step 1) and run the command again. |
 | `error during connect` or `failed to connect to the docker API` ... `check if the path is correct and if the daemon is running` (typical message) | Docker Desktop is not running | Start Docker Desktop, wait until it says the engine is running, then repeat the command. |
 | `The "POSTGRES_PASSWORD" variable is not set. Defaulting to a blank string.` (typical message), then the container exits | You forgot to copy `.env.example` to `.env` in the code folder | Run the copy command from the `.env` step in the code folder, then `docker compose -p code101-db05 down -v` and the up command again. |
 
-The `SELEC` and `missing_books` strings were deliberately triggered, as was the port message in lesson 01; the three marked typical message were not captured here.
+Rows marked typical message show the usual wording; your Docker version may phrase them slightly differently.
 
 ## Best practice
 Preview a write with a SELECT using the same WHERE, and use RETURNING to inspect affected rows. Source: [PostgreSQL returning data from modified rows](https://www.postgresql.org/docs/17/dml-returning.html).

@@ -1,0 +1,70 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="scaled-platform" name="Scaled platform (proposal)">
+    <mxGraphModel dx="1000" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1000" pageHeight="640" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="users" value="Users" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="40" y="230" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="cdn" value="CDN&lt;br&gt;(static app files)" style="rounded=1;dashed=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="220" y="40" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="lb" value="Load balancer" style="rounded=1;dashed=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="220" y="230" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="apis" value="Stateless backend API instances (proposal)" style="swimlane;startSize=30;dashed=1;fillColor=#fff2cc;strokeColor=#d6b656;html=1;" vertex="1" parent="1">
+          <mxGeometry x="420" y="100" width="200" height="320" as="geometry"/>
+        </mxCell>
+        <mxCell id="a1" value="API instance 1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#d6b656;" vertex="1" parent="apis">
+          <mxGeometry x="30" y="50" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="a2" value="API instance 2" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#d6b656;" vertex="1" parent="apis">
+          <mxGeometry x="30" y="130" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="an" value="API instance N" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#d6b656;" vertex="1" parent="apis">
+          <mxGeometry x="30" y="210" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="pri" value="PostgreSQL primary&lt;br&gt;(all writes)" style="shape=cylinder3;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="740" y="60" width="120" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="rep" value="Read replica&lt;br&gt;(tolerant reads)" style="shape=cylinder3;dashed=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="740" y="220" width="120" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="cache" value="Shared cache&lt;br&gt;(optional)" style="rounded=1;dashed=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="730" y="380" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="kc" value="Keycloak&lt;br&gt;(external)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="450" y="500" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="legend" value="Dashed outline and yellow fill: proposal, not in the platform capstone. Solid outline: exists in the platform (PostgreSQL primary, Keycloak). Grey: external." style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="40" y="590" width="820" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="e1" value="static files" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="users" target="cdn" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" value="API calls" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="users" target="lb" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" value="routes" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="lb" target="apis" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e4" value="writes" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="apis" target="pri" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e5" value="list reads" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="apis" target="rep" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e6" value="cached copies" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="apis" target="cache" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e7" value="async replication" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="pri" target="rep" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e8" value="signing keys" style="edgeStyle=orthogonalEdgeStyle;rounded=1;dashed=1;html=1;" edge="1" source="apis" target="kc" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -1,0 +1,70 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="request-pipeline" name="Request pipeline">
+    <mxGraphModel dx="1000" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1100" pageHeight="420" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="client" value="Client&lt;br&gt;request in, response out" style="rounded=1;dashed=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="140" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="l1" value="1 SetRequestId and PropagateRequestId&lt;br&gt;x-request-id" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="220" y="40" width="140" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="l2" value="2 TraceLayer&lt;br&gt;span with method, path, request_id, user_id" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="400" y="40" width="140" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="l3" value="3 CorsLayer&lt;br&gt;exact origins, answers preflight" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="580" y="40" width="140" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="l4" value="4 Security headers&lt;br&gt;nosniff, no-store, CSP, referrer policy" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="760" y="40" width="140" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="l5" value="5 render_problems&lt;br&gt;errors become problem+json" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="760" y="160" width="140" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="l6" value="6 TimeoutLayer&lt;br&gt;30 seconds" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="580" y="160" width="140" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="l7" value="7 rate_limit&lt;br&gt;verify token once, count, RateLimit headers" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="400" y="160" width="140" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="l8" value="8 DefaultBodyLimit&lt;br&gt;1 MiB" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="220" y="160" width="140" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="l9" value="9 Router&lt;br&gt;extractors, handler, store" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="40" y="160" width="140" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="e0" value="request" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="client" target="l1" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e1" value="inward" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="l1" target="l2" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" value="inward" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="l2" target="l3" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" value="inward" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="l3" target="l4" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e4" value="inward" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="l4" target="l5" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e5" value="inward" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="l5" target="l6" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e6" value="inward" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="l6" target="l7" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e7" value="inward" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="l7" target="l8" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e8" value="inward" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="l8" target="l9" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="legend" value="Legend: the layer stack of src/app.rs, outermost first. A request travels along the arrows; the response travels back through the same layers in reverse order. Yellow = layers that decide about errors and identity, blue = other layers, green = the router with the handlers and the store." style="text;whiteSpace=wrap;html=1;align=left;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="40" y="270" width="860" height="50" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

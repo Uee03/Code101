@@ -1,0 +1,58 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="p08-alert-state" name="P08 alert episode states">
+    <mxGraphModel dx="1000" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1000" pageHeight="500" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="ok" value="ok&lt;br&gt;(no open episode)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="40" y="160" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="pending" value="pending&lt;br&gt;(silent)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="260" y="160" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="firing" value="firing&lt;br&gt;(notification sent)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1">
+          <mxGeometry x="480" y="160" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="resolved" value="resolved&lt;br&gt;(notification sent)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="700" y="160" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="cancelled" value="cancelled&lt;br&gt;(silent)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="260" y="300" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="e1" value="breach" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="ok" target="pending" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" value="held for_seconds" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="pending" target="firing" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" value="no breach, rule off" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="pending" target="cancelled" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e4" value="recovered, data back, rule off" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="firing" target="resolved" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e5" value="no_data silent, or for_seconds 0" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;dashed=1;" edge="1" source="ok" target="firing" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e6" value="next breach: new episode" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="resolved" target="ok" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e7" value="next breach: new episode" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="cancelled" target="ok" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="legend" value="Legend" style="swimlane;startSize=24;fillColor=#f5f5f5;strokeColor=#666666;html=1;" vertex="1" parent="1">
+          <mxGeometry x="480" y="300" width="360" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell id="lg1" value="solid arrow: threshold rule" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;" vertex="1" parent="legend">
+          <mxGeometry x="10" y="32" width="160" height="26" as="geometry"/>
+        </mxCell>
+        <mxCell id="lg2" value="dashed arrow: direct to firing" style="rounded=1;dashed=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;" vertex="1" parent="legend">
+          <mxGeometry x="190" y="32" width="160" height="26" as="geometry"/>
+        </mxCell>
+        <mxCell id="lg3" value="acknowledge keeps state firing" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;" vertex="1" parent="legend">
+          <mxGeometry x="10" y="64" width="340" height="26" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

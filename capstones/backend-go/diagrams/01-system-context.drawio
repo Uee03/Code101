@@ -1,0 +1,49 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="system-context" name="System context">
+    <mxGraphModel dx="1000" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1000" pageHeight="540" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="clients" value="Clients (outside the stack)" style="swimlane;startSize=30;dashed=1;fillColor=#f5f5f5;strokeColor=#666666;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="220" height="400" as="geometry"/>
+        </mxCell>
+        <mxCell id="ang" value="Angular&lt;br&gt;port 4200" style="rounded=1;dashed=1;whiteSpace=wrap;html=1;" vertex="1" parent="clients">
+          <mxGeometry x="30" y="50" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="rea" value="React&lt;br&gt;port 5173" style="rounded=1;dashed=1;whiteSpace=wrap;html=1;" vertex="1" parent="clients">
+          <mxGeometry x="30" y="140" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="flu" value="Flutter app" style="rounded=1;dashed=1;whiteSpace=wrap;html=1;" vertex="1" parent="clients">
+          <mxGeometry x="30" y="230" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="cur" value="curl and&lt;br&gt;scripts/conformance.py" style="rounded=1;dashed=1;whiteSpace=wrap;html=1;" vertex="1" parent="clients">
+          <mxGeometry x="30" y="320" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="api" value="backend-go&lt;br&gt;Go service, port 8000" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="420" y="200" width="180" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="kc" value="Keycloak 26.8.2&lt;br&gt;port 8180, realm tasksteams" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="740" y="60" width="200" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="pg" value="PostgreSQL 17&lt;br&gt;port 5432&lt;br&gt;schema, functions, seed" style="shape=cylinder3;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="760" y="330" width="160" height="110" as="geometry"/>
+        </mxCell>
+        <mxCell id="legend" value="Blue: built in this capstone. Green: platform stack (Docker). Dashed grey: outside the stack. Solid arrow: API or database traffic. Dashed arrow: sign-in against Keycloak." style="text;whiteSpace=wrap;html=1;align=left;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="300" y="460" width="560" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="e1" value="bearer token" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="clients" target="api" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" value="PKCE sign-in" style="edgeStyle=orthogonalEdgeStyle;rounded=1;dashed=1;html=1;" edge="1" source="clients" target="kc" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" value="JWKS keys" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="api" target="kc" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e4" value="SQL as tasks_app" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="api" target="pg" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

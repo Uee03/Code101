@@ -7,15 +7,14 @@ lesson: "10"
 title: "A window and an event loop with SDL3"
 time: "90-120 min (two sittings, break after Step 6)"
 prerequisites: ["c-201-04", "c-201-07", "c-101-12"]
-versions: { c_standard: "C17", cmake: "3.21 or newer", vcpkg: "manifest mode", sdl3: "vcpkg port (3.2 or newer; the capstone read 3.4.x)" }
-verified: not yet run
+versions: { c_standard: "C17", cmake: "3.21 or newer", git: "2.x", vcpkg: "manifest mode", sdl3: "vcpkg port (3.2 or newer; the capstone read 3.4.x)" }
+verified: 2026-12-07 on Windows 11, gcc 16.2.0, CMake 4.3.1
 source: source/c/201-hero-to-super-hero/phase-3-desktop/10-window-and-event-loop-sdl3/
 assets: []
 ---
 
 # 10. A window and an event loop with SDL3
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -47,7 +46,19 @@ flowchart TD
 ```
 
 ## Before you start
-- Lessons 04 and 07 done; C 101 lessons 09 and 12 (several files, CMake). A C17 compiler as in C 101 lesson 01, CMake 3.21 or newer, and **Git** (to get vcpkg). **Windows:** use the Microsoft compiler route (C 101 lesson 01, route B: Build Tools for Visual Studio, "Desktop development with C++"): vcpkg builds libraries best with it. MinGW with vcpkg is untested here.
+- Knowledge: lessons 04 and 07 done; C 101 lessons 09 and 12 (several files, CMake).
+- Tools. Everything in this table is new or must be checked again for this lesson; install what the check does not find, then check. **Windows:** use the Microsoft compiler (C 101 lesson 01, route B) and type every command of lessons 10 and 11 in **Developer PowerShell for VS 2022**; vcpkg builds SDL3 best with it, and MinGW with vcpkg is untested here (if you only did route A, MSYS2, do route B now; both can stay installed). **macOS:** [Homebrew](https://brew.sh) is needed for the `brew` commands.
+
+| Tool | Version | Why | Install | Check and expected output |
+|---|---|---|---|---|
+| C compiler | Windows: Microsoft C++ from Build Tools for Visual Studio 2019 16.8 or newer, workload "Desktop development with C++"; macOS: Apple clang; Linux: gcc 11 or newer | compiles your program and SDL3 | Windows PowerShell: `winget install --id Microsoft.VisualStudio.2022.BuildTools -e --override "--passive --wait --add Microsoft.VisualStudio.Workload.VCTools --includeRecommended"` (accept the administrator prompt; it downloads several GB). macOS: `xcode-select --install`. Debian/Ubuntu: `sudo apt update` then `sudo apt install build-essential` | Windows, in Developer PowerShell for VS 2022: `cl` prints `Microsoft (R) C/C++ Optimizing Compiler Version 19...`. macOS: `clang --version` prints `Apple clang version ...`. Linux: `gcc --version` prints `gcc (...) 11` or newer |
+| CMake | 3.21 or newer (the lessons were checked with 4.3.1) | configures and builds with presets | Windows: `winget install --id Kitware.CMake -e`. macOS: `brew install cmake`. Debian/Ubuntu: `sudo apt install cmake` | `cmake --version` prints `cmake version 3.21.0` or higher (a Linux package older than 3.21: install a newer one from https://cmake.org/download/) |
+| Git | any 2.x | `git clone` fetches vcpkg | Windows: `winget install --id Git.Git -e --source winget`. macOS: `brew install git`. Debian/Ubuntu: `sudo apt install git` | `git --version` prints `git version 2.` and more |
+| vcpkg | no release number: a clone of https://github.com/microsoft/vcpkg ; its tool prints a date as version (the capstone run used the tool of 2026-11-30) | downloads and builds SDL3 | Step 1 below | `vcpkg version` (called by full path, see Step 1) prints a line starting `vcpkg package management program version` |
+| SDL3 | vcpkg port `sdl3`; 3.2.0 or newer is required (`SDL_RenderDebugText`); the vcpkg registry page showed 3.4.20 on 2026-11-23 | window, keyboard, mouse, drawing | nothing to install by hand: `vcpkg.json` (Step 3) makes vcpkg build it during the first configure (Step 7) | Step 7 ends without the word `error` |
+| System libraries and download tools | Linux and macOS only | vcpkg needs `curl`, `zip`, `unzip`, `tar`, `pkg-config`; SDL3 needs X11 and Wayland headers | Step 1 below | `pkg-config --version` prints a version number |
+| A desktop session | any | the program opens a window | log in to the desktop of your computer (not SSH, not a container) | |
+
 - Time: 90 to 120 minutes for a first read, typing and the exercise, **two sittings**. The first build downloads and compiles SDL3, which can take several minutes (time depends on your machine and connection). Break point: after Step 6, when everything is typed and before the first build.
 - Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
   course repository https://github.com/Uee03/Code101 under `source/c/201-hero-to-super-hero/phase-3-desktop/10-window-and-event-loop-sdl3/` (on that page choose **Code, Download ZIP**, or run
@@ -56,24 +67,46 @@ flowchart TD
 
 ## Steps
 
-### Step 1. Install vcpkg once
-**vcpkg** is a library manager for C and C++; it lives outside your project. If you did the [desktop-c chapter 01 setup](../../../../capstones/desktop-c/tutorials/phase-1-setup/01-setup-and-window.md), you have it already: skip to Step 2 after checking that `VCPKG_ROOT` is set. Otherwise, Windows PowerShell:
+### Step 1. Install the helper packages and vcpkg (once)
+**vcpkg** is a library manager for C and C++; it lives outside your project, in your home folder. If `vcpkg version` already works as in item 3, skip to Step 2.
 
-**File: terminal (Windows PowerShell)**
-```powershell
-git clone https://github.com/microsoft/vcpkg.git "$HOME\vcpkg"
-& "$HOME\vcpkg\bootstrap-vcpkg.bat" -disableMetrics
-$env:VCPKG_ROOT = "$HOME\vcpkg"
-```
-Linux or macOS:
+1. **Open the terminal.** Windows: Start menu, type `developer powershell`, open **Developer PowerShell for VS 2022** (a normal window, not "as administrator"). macOS: Cmd+Space, type `Terminal`. Linux: your terminal program.
+2. **macOS and Linux only: the download tools and system libraries.** Windows: nothing to do in this item.
+   macOS: `brew install pkg-config`.
+   Debian and Ubuntu (one command; vcpkg needs the download tools, SDL3 needs the X11 and Wayland development headers, the X11 libraries build with Autotools):
 
-**File: terminal (Linux, macOS)**
-```bash
-git clone https://github.com/microsoft/vcpkg.git "$HOME/vcpkg"
-"$HOME/vcpkg/bootstrap-vcpkg.sh" -disableMetrics
-export VCPKG_ROOT="$HOME/vcpkg"
-```
-`VCPKG_ROOT` is set for this terminal only; in a new terminal set it again (or add it to your user environment). On Linux, vcpkg builds SDL3 and may stop with a message that lists operating-system packages it needs (typically X11, Wayland, audio and `pkg-config` development packages): install what it names with your package manager, then repeat the command.
+   **File: terminal (Debian, Ubuntu)**
+   ```bash
+   sudo apt install -y curl zip unzip tar pkg-config autoconf automake libtool python3 libx11-dev libxext-dev libxcursor-dev libxi-dev libxfixes-dev libxrandr-dev libxrender-dev libxtst-dev libwayland-dev libxkbcommon-dev libegl-dev libudev-dev
+   ```
+   Other Linux distributions: install the equivalent development packages (names differ). Check: `pkg-config --version` prints a version number. If a later vcpkg build stops with a message that says a port "currently requires the following ... from the system package manager" and prints a `sudo apt install ...` line, run exactly that line and repeat the command that failed.
+3. **Install vcpkg and set `VCPKG_ROOT`.** vcpkg must be a full clone (with Git history), because Step 3 writes a baseline.
+
+   **File: terminal (Windows, Developer PowerShell for VS 2022)**
+   ```powershell
+   git clone https://github.com/microsoft/vcpkg.git "$HOME\vcpkg"
+   & "$HOME\vcpkg\bootstrap-vcpkg.bat" -disableMetrics
+   [Environment]::SetEnvironmentVariable("VCPKG_ROOT", "$HOME\vcpkg", "User")
+   $env:VCPKG_ROOT = "$HOME\vcpkg"
+   ```
+   **File: terminal (Linux, macOS; on macOS the default shell is zsh, so write `~/.zshrc` instead of `~/.bashrc`)**
+   ```bash
+   git clone https://github.com/microsoft/vcpkg.git "$HOME/vcpkg"
+   "$HOME/vcpkg/bootstrap-vcpkg.sh" -disableMetrics
+   echo 'export VCPKG_ROOT="$HOME/vcpkg"' >> ~/.bashrc
+   export VCPKG_ROOT="$HOME/vcpkg"
+   ```
+   The `SetEnvironmentVariable` line and the `~/.bashrc` line make `VCPKG_ROOT` permanent for new terminals; the next line sets it in the terminal you are in. If `VCPKG_ROOT` already pointed to another vcpkg (for example the copy bundled with Visual Studio, which has no Git history), this replaces it. Check, always with the full path (a `vcpkg` found on the PATH can be another copy and prints `warning: ... ignoring mismatched VCPKG_ROOT environment value`):
+
+   **File: terminal (Windows)**
+   ```powershell
+   & "$env:VCPKG_ROOT\vcpkg.exe" version
+   ```
+   **File: terminal (Linux, macOS)**
+   ```bash
+   "$VCPKG_ROOT/vcpkg" version
+   ```
+   Expected result: a line starting `vcpkg package management program version`. Open a new terminal later and run the check again: it must still work (that proves `VCPKG_ROOT` is permanent).
 
 ### Step 2. Create the working folder
 **File: terminal (Windows PowerShell)**
@@ -90,7 +123,7 @@ cd "$HOME/code101/c201/lesson10"
 Expected result: no output. Open only `lesson10` in your editor.
 
 ### Step 3. The dependency list: `vcpkg.json`
-In **manifest mode** a file in your project names the libraries you need, and the vcpkg toolchain installs exactly those inside your build folder. `name` must be lowercase letters, digits and hyphens. `dependencies` has one entry, `sdl3`.
+In **manifest mode** a file in your project names the libraries you need, and the vcpkg toolchain installs exactly those inside your build folder.
 
 **File: `vcpkg.json`**
 ```json
@@ -104,9 +137,11 @@ In **manifest mode** a file in your project names the libraries you need, and th
   ]
 }
 ```
-Without a **baseline** vcpkg uses the library versions of your own vcpkg checkout. To pin them, run this once in `lesson10` (it adds a `builtin-baseline` line with a commit hash taken from *your* checkout; never type that value by hand):
+Key by key: `$schema` lets an editor check and complete the file (no effect on the build); `name` is the package name (lowercase letters, digits and hyphens only); `version-string` is your project's version (any text); `description` is free text; `dependencies` lists the libraries to install, here one entry, `sdl3`.
 
-**File: terminal (Windows PowerShell)**
+Now pin the library versions. Without a **baseline**, vcpkg uses the library versions of whatever your vcpkg checkout contains on the day, so two machines can build different SDL3 versions. This command adds a `builtin-baseline` entry that fixes them to the commit of *your* checkout; it needs the full clone of Step 1. Run it once in `lesson10` (never type the hash by hand):
+
+**File: terminal (Windows, Developer PowerShell for VS 2022)**
 ```powershell
 & "$env:VCPKG_ROOT\vcpkg.exe" x-update-baseline --add-initial-baseline
 ```
@@ -114,7 +149,7 @@ Without a **baseline** vcpkg uses the library versions of your own vcpkg checkou
 ```bash
 "$VCPKG_ROOT/vcpkg" x-update-baseline --add-initial-baseline
 ```
-Expected result (typical): `vcpkg.json` has one more line, `"builtin-baseline"`, with 40 hexadecimal characters. You may skip this command for now.
+Expected result (typical): open `vcpkg.json`; it now has one more line, `"builtin-baseline": "..."`, with 40 hexadecimal characters. Your file now differs from the listing above by that one line, and that is correct.
 
 ### Step 4. CMake with a preset
 `CMakePresets.json` stores a named configuration so the commands stay short. `toolchainFile` is how vcpkg plugs into CMake: it reads `vcpkg.json` and installs the libraries before `find_package` runs. `$env{VCPKG_ROOT}` is why that variable matters.
@@ -138,7 +173,7 @@ Expected result (typical): `vcpkg.json` has one more line, `"builtin-baseline"`,
   ]
 }
 ```
-`cmakeMinimumRequired` is the CMake version the preset file needs (3.21 supports preset file version 3). `binaryDir` is where generated files go (never edit them). `CMAKE_BUILD_TYPE` is `Debug`: no optimisation and full debug information. `configuration` in the build preset matters for generators that hold several configurations in one build folder (Visual Studio).
+`cmakeMinimumRequired` is the CMake version the preset file needs (3.21 supports preset file version 3, the `"version": 3` line). `name` is what you type after `--preset`; `displayName` is only a label. `binaryDir` is where generated files go (never edit them). `CMAKE_BUILD_TYPE` is `Debug`: no optimisation and full debug information. `configuration` in the build preset matters for generators that hold several configurations in one build folder (Visual Studio).
 
 **File: `CMakeLists.txt`**
 ```cmake
@@ -273,7 +308,7 @@ int board_remove_last(Board *board) {
     return 1;
 }
 ```
-Notes: a window can briefly report a size of 0 while it is minimised, so width and height never go below 1 (otherwise `width - 1` would be -1 and `clamp` would have an empty range). `board_move_cursor` clamps the step counts first so the multiplication by `BOARD_STEP` cannot overflow (lesson 05). Dots are only accepted inside the board; if the window later shrinks, existing dots simply stay where they are.
+Notes: a window can briefly report a size of 0 while it is minimised, so width and height never go below 1 (otherwise `width - 1` would be -1 and `clamp` would have an empty range). `board_move_cursor` clamps the step counts first so the multiplication by `BOARD_STEP` cannot overflow (lesson 05). Dots are only accepted inside the board; if the window later shrinks, existing dots stay where they are.
 
 ### Step 6. The view and the controller: `src/main.c`
 Create `src/main.c`. Read it from the bottom up: `main` is the loop; `handle_event` and `handle_key` are the controller; `draw` is the view.
@@ -452,14 +487,14 @@ Line by line, the parts that are new:
 - Cleanup runs in reverse order of creation: renderer, window, SDL.
 
 ### Step 7. Configure, build and run
-From `lesson10`. Both commands print a lot the first time (vcpkg downloads and compiles SDL3).
+Where: the `lesson10` folder, in the terminal of Step 1 (Windows: Developer PowerShell for VS 2022). `VCPKG_ROOT` must be set (Step 1, item 3). Both commands print a lot the first time: vcpkg downloads and compiles SDL3, which takes minutes (the capstone, which builds more libraries, took about 22 minutes on a shared Windows machine). Do not interrupt it.
 
 **File: terminal (Windows, Linux, macOS)**
 ```bash
 cmake --preset default
 cmake --build --preset default
 ```
-Expected result (typical): both commands end without the word `error`. The first command may print that vcpkg is building `sdl3`. If you see `Could not find a package configuration file provided by "SDL3"`, `VCPKG_ROOT` is not set in this terminal (see Common mistakes).
+Expected result (typical): the first command ends with `-- Build files have been written to:` and a path ending in `build/default`; the second ends with a line that names `dotboard` (Windows: `dotboard.vcxproj -> ...\build\default\Debug\dotboard.exe`). Neither prints an error. If you see `Could not find a package configuration file provided by "SDL3"`, `VCPKG_ROOT` is not set in this terminal (see Common mistakes).
 
 Run the program. Windows PowerShell (the Visual Studio generator puts the program in a `Debug` folder; the vcpkg toolchain copies the SDL3 DLL next to it):
 
@@ -476,7 +511,7 @@ Linux or macOS:
 A console window may stay open behind the program on Windows; closing the program's window ends it. (If CMake chose a single-configuration generator such as Ninja or Makefiles, the program is `build\default\dotboard.exe` without the `Debug` folder.)
 
 ## Run it
-Expected result (described, not a screenshot; not yet run): a window titled "Dot board", 800 by 600, with a dark background (almost black blue), three lines of text at the top left, and a white square outline in the middle. The first text line reads `dots 0  cursor 400,300  contrast normal`.
+Expected result (typical; described; not a screenshot): a window titled "Dot board", 800 by 600, with a dark background (almost black blue), three lines of text at the top left, and a white square outline in the middle. The first text line reads `dots 0  cursor 400,300  contrast normal`.
 
 Try this sequence and check the first line after each step:
 1. Press Right three times: the square moves right by 20 pixels each press, so the text reads `cursor 460,300`.
@@ -513,7 +548,7 @@ While nothing happens, the program is asleep inside `SDL_WaitEvent`. A key press
 > | Text | the built-in debug font | `SDL_ttf` or another font library for real text, Unicode and sizes |
 
 ## Try it
-Copy the starter into a folder `try10` next to `lesson10` and open only that folder. This exercise needs only a C compiler, not SDL: it is the same loop with a **scripted event queue** instead of a window.
+**Set up the exercise.** Create the folder `try10` next to `lesson10`, and in it the file `exercise.c` with the starter code below (the same file is in the repository at `source/c/201-hero-to-super-hero/phase-3-desktop/10-window-and-event-loop-sdl3/exercise/starter/exercise.c`). Windows PowerShell: `New-Item -ItemType Directory -Force -Path "$HOME/code101/c201/try10" | Out-Null; Set-Location "$HOME/code101/c201/try10"`. macOS/Linux: `mkdir -p "$HOME/code101/c201/try10"; cd "$HOME/code101/c201/try10"`. Open only `try10` in your editor. This exercise needs only a C compiler, not SDL or vcpkg: it is the same loop with a **scripted event queue** instead of a window.
 
 **Rung 1, guided.** Implement `apply_event`: LEFT and RIGHT move the cursor inside `0 .. CELLS - 1` and return 1 only when it moved; ADD sets the mark under the cursor and UNDO clears it (both return 1); QUIT sets `running` to 0 and returns 0; NONE returns 0. The return value is the dirty flag: it tells the loop whether to draw again. Expected output: eight frames, listed below.
 
@@ -595,9 +630,9 @@ int main(void) {
     return EXIT_SUCCESS;
 }
 ```
-Build: `gcc -std=c17 -Wall -Wextra -Wpedantic -o exercise exercise.c` (Microsoft: `cl /nologo /std:c17 /W4 /Fe:exercise.exe exercise.c`). Before you edit, only the first frame is drawn, because no event changes anything, and the program ends after the script: `..... cursor=0` and `frames drawn: 1`.
+Build in `try10`: `gcc -std=c17 -Wall -Wextra -Wpedantic -o exercise exercise.c` (Microsoft: `cl /nologo /std:c17 /W4 /Fe:exercise.exe exercise.c`); run `./exercise` (Windows PowerShell: `.\exercise`). Before you edit, only the first frame is drawn, because no event changes anything, and the program ends after the script: `..... cursor=0` and `frames drawn: 1`.
 
-**Rung 2, change.** In the real program add a text-size key: `+` raises the text scale from 2 to 3 (and `-` goes back), kept in a variable passed to `draw`. (SDL3 key names: `SDLK_PLUS`, `SDLK_MINUS`; on many keyboards `+` is Shift and `=`, so also accept `SDLK_EQUALS`.) Change the status text to show the size. Also: check that the three lines still fit in a 800-pixel-wide window at the larger size, and decide what to do when they do not (shorten the help text, or wrap it on a second line).
+**Rung 2, change.** In the real program add a text-size key: `+` raises the text scale from 2 to 3 (and `-` goes back), kept in a variable passed to `draw`. (SDL3 key names: `SDLK_PLUS`, `SDLK_MINUS`; on many keyboards `+` is Shift and `=`, so also accept `SDLK_EQUALS`.) Change the status text to show the size. Also check that the three text lines still fit in the 800-pixel-wide window at the larger size (the 8-pixel font at scale 3 is 24 pixels per character, so 33 characters fill 800 pixels); if a line is too long, shorten the help text.
 
 **Rung 3, stretch (no single answer).** The event loop sleeps, so nothing can happen "by itself" (a blinking cursor, an autosave every minute). Design how you would add a timer: `SDL_WaitEventTimeout` with a computed timeout, or `SDL_AddTimer` that pushes a custom event, or a thread. Write down what each costs in complexity and in what can go wrong (for example a callback that runs on another thread).
 
@@ -635,7 +670,7 @@ static int apply_event(State *state, EventType event) {
     return 0;
 }
 ```
-Expected output (not yet run):
+Expected output (typical):
 ```text
 ..... cursor=0
 ..... cursor=1
@@ -661,6 +696,8 @@ The first frame is drawn because `dirty` starts at 1. `EVENT_NONE` produces no f
 | Symptom or error text | Cause | Fix |
 |---|---|---|
 | Typical message: `Could not find a package configuration file provided by "SDL3"` | `VCPKG_ROOT` is not set in this terminal, so the toolchain file was not used | Set `VCPKG_ROOT` (Step 1), delete the `build` folder, run `cmake --preset default` again |
+| `warning: ... ignoring mismatched VCPKG_ROOT environment value` (typical wording) | A `vcpkg` on the PATH (for example the copy bundled with Visual Studio) is not the one in `VCPKG_ROOT` | Call vcpkg by its full path as in Step 1 |
+| `vcpkg x-update-baseline` fails (typical: a message about Git or the repository) | The vcpkg folder is not a full clone (for example the copy bundled with Visual Studio) | Do Step 1, item 3, which clones a full copy and points `VCPKG_ROOT` at it |
 | Typical message: `Could not find toolchain file: /scripts/buildsystems/vcpkg.cmake` | `VCPKG_ROOT` is empty | Same as above |
 | The configure step stops with a long list of Linux packages | SDL3's build needs system development packages | Install the packages it names, run the command again |
 | Typical message on Windows at start: a dialog about a missing `SDL3.dll` | The program was copied away from its build folder | Run it from `build\default\Debug`, where vcpkg placed the DLL |

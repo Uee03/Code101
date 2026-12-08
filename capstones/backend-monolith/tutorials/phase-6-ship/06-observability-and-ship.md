@@ -8,14 +8,13 @@ title: "Observability, Docker, conformance and the path to microservices"
 time: 120 min
 prerequisites: [capstone-backend-monolith-05]
 versions: { dotnet_sdk: "11.0.100", docker: "29.9.3", compose: "5.7.0", opentelemetry: "1.21.0", jaeger: "2.23.0", postgres: "17", keycloak: "26.8.2" }
-verified: not yet run
+verified: 2026-12-07 on Windows 11
 source: capstones/backend-monolith/source/phase-6-ship/06-observability-and-ship/
 assets: []
 ---
 
 # 06. Observability, Docker, conformance and the path to microservices
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -42,14 +41,24 @@ A monolith that you cannot see inside is a black box with one door. When a reque
 Expected final state: `docker compose -p monolith up -d --build --wait` then `python scripts/conformance.py` prints `18 passed, 0 failed` against the container on port 8000.
 
 ## Before you start
-- Chapter 05 done or its pack unzipped (`backend-monolith-phase-5-events.zip`). Docker running; ports 5432, 8180, 8000 free (stop the Host from the earlier chapters); Python 3.10+; .NET SDK 11.0.100 or newer for the exercise.
-- Time: about 120 minutes; break after Step 4 (everything runs), resume with the reading section.
-- Recommended reading, not required: [C# 301 observability with OpenTelemetry](../../../../tutorials/csharp/301-super-hero-to-legendary/phase-3-resilience-and-messaging/08-observability-with-opentelemetry.md), [Architecture 301 monolith to microservices](../../../../tutorials/architecture/301-super-hero-to-legendary/phase-3-evolution/07-monolith-to-microservices.md) and [C# 301 modular monolith to microservices](../../../../tutorials/csharp/301-super-hero-to-legendary/phase-4-production/09-modular-monolith-to-microservices.md).
-- Source pack (optional): every new or changed file is shown in full; unchanged ones are listed in `verify.json`. The finished code, the exercise starter and the solution are in the course repository https://github.com/Uee03/Code101 under `capstones/backend-monolith/source/phase-6-ship/06-observability-and-ship/` (choose **Code, Download ZIP**, or run `git clone https://github.com/Uee03/Code101.git`).
+- **Previous work:** chapter 05 finished, so `monolith` builds, `dotnet test` passes and the conformance script printed `18 passed, 0 failed` with the Host on your machine. If you skipped it, copy the finished chapter 05 project into `monolith` (PowerShell; replace `<repo>` with your clone of https://github.com/Uee03/Code101, for example `C:\code\Code101`; see the [README, section 2](../../README.md#2-get-the-code)):
+  ```powershell
+  New-Item -ItemType Directory -Force monolith | Out-Null
+  Copy-Item -Recurse -Force "<repo>\capstones\backend-monolith\source\phase-5-events\05-events-and-notifications\code\*" monolith\
+  ```
+  macOS and Linux: `mkdir -p monolith && cp -R "<repo>/capstones/backend-monolith/source/phase-5-events/05-events-and-notifications/code/." monolith/`.
+- **Where you work:** the folder `monolith`, which holds `docker-compose.yml`. Shell: PowerShell on Windows; macOS and Linux use the same commands with `curl` instead of `curl.exe` and `python3` instead of `python`.
+- **Tools** ([README, section 1](../../README.md#1-what-to-install)): Docker Desktop with the engine running (`docker info` prints a `Server:` section; `docker compose version` prints `Docker Compose version v` and a number), Python 3.10 or newer (`python --version`; macOS and Linux `python3 --version`), .NET SDK 11.0.x only for the exercise (`dotnet --version` starts with `11.0`).
+- **Ports:** 5432, 8180 and 8000 free: stop the Host of the earlier chapters (Ctrl+C) and remove the old stack (`docker compose -p monolith down -v --remove-orphans`); this chapter starts the API in Docker. Port 16686 is needed only for Jaeger.
+- **Time:** about 120 minutes; break after Step 4 (everything runs), resume with the reading section.
+- **Source pack (optional):** every new or changed file is shown in full; unchanged ones are not repeated. The finished code, the exercise starter and the solution are in the repository under `capstones/backend-monolith/source/phase-6-ship/06-observability-and-ship/`.
+- **Recommended reading, not required:** [C# 301 observability with OpenTelemetry](../../../../tutorials/csharp/301-super-hero-to-legendary/phase-3-resilience-and-messaging/08-observability-with-opentelemetry.md), [Design 301 monolith to microservices](../../../../tutorials/design/301-super-hero-to-legendary/phase-6-evolution/17-monolith-to-microservices.md) and [C# 301 modular monolith to microservices](../../../../tutorials/csharp/301-super-hero-to-legendary/phase-4-production/09-modular-monolith-to-microservices.md).
 
 New terms (see the [glossary](../../GLOSSARY.md)): **correlation id**, **trace and span**, **metric**, **OpenTelemetry**, **OTLP**, **liveness and readiness**, **multi-stage build**, **strangler**.
 
 ## Steps
+In `monolith`, create the one new folder of this chapter. Windows PowerShell: `New-Item -ItemType Directory -Force src/Host/Observability | Out-Null`; macOS and Linux: `mkdir -p src/Host/Observability`. Expected: no output.
+
 ### Step 1. Logs with a correlation id
 **File: `src/Host/Middleware/RequestLoggingMiddleware.cs`**
 ```csharp
@@ -149,6 +158,7 @@ public static class OutboxMetrics
 
 **File: `src/BuildingBlocks/Messaging/OutboxDispatcher.cs`** (replaces the chapter 5 file)
 ```csharp
+using System.Diagnostics;
 using System.Text.RegularExpressions;
 using Microsoft.Extensions.Options;
 using Npgsql;
@@ -381,6 +391,7 @@ Only the **Host** takes the OpenTelemetry packages: modules emit through the .NE
 
 **File: `src/Host/Observability/TelemetrySetup.cs`**
 ```csharp
+using Npgsql;
 using OpenTelemetry.Metrics;
 using OpenTelemetry.Resources;
 using OpenTelemetry.Trace;
@@ -846,35 +857,45 @@ volumes:
 Line by line, only what is new. `migrate` builds the image (`build: context: .`) and runs it with the argument `--migrate-only`: it gets the **admin** connection string and the seed switch, applies the migrations and **exits**; `restart: "no"` keeps it from restarting. `api` uses the same image, has **no admin credentials** and `Database__RunMigrations=false`, and starts only after `migrate` ended successfully (`service_completed_successfully`). Both are `read_only` with a small `tmpfs` for `/tmp`, drop **all** Linux capabilities (`cap_drop: ALL`) and forbid gaining privileges (`no-new-privileges`). The published port is loopback only. The environment names are the ones of the other backends; `Telemetry__OtlpEndpoint` points to the `jaeger` service **by name on the Compose network**, so no OTLP port is published to your machine. `jaeger` has `profiles: ["observability"]`: it starts only when you ask for that profile (Jaeger's UI listens on `127.0.0.1:16686`).
 
 ## Run it
-Stop the Host of the earlier chapters and its Compose stack (`docker compose -p monolith down -v` if it is still up). From the folder with `docker-compose.yml`:
-```powershell
-Copy-Item .env.example .env
-docker compose -p monolith up -d --build --wait
-curl.exe -s http://127.0.0.1:8000/health
-curl.exe -s http://127.0.0.1:8000/health/live http://127.0.0.1:8000/health/ready
-curl.exe -s -i -H "X-Correlation-Id: abcdef-123456" http://127.0.0.1:8000/v1/me
-docker compose -p monolith logs api --no-log-prefix --tail 40
-python scripts/conformance.py
-docker compose -p monolith exec -T api id
-docker compose -p monolith exec -T api printenv ConnectionStrings__Migrations
-```
-Clean up when done:
-```powershell
-docker compose -p monolith down -v --remove-orphans
-docker image rm code101/tasksteams-backend-monolith:1.0
-```
-To watch traces, start the profile with the OTLP exporter on, then open `http://127.0.0.1:16686`, choose the service `tasksteams-monolith` and look at the trace of a `POST /v1/tasks/.../reassign`:
-```powershell
-$env:TELEMETRY_EXPORTER = "otlp"
-docker compose -p monolith --profile observability up -d --build --wait
-```
-On macOS and Linux use `TELEMETRY_EXPORTER=otlp docker compose -p monolith --profile observability up -d --build --wait`.
+Folder: `monolith` (it holds `docker-compose.yml`). Shell: PowerShell on Windows (macOS and Linux: `curl` instead of `curl.exe`, `python3` instead of `python`). Stop the Host of the earlier chapters and its Compose stack first (`docker compose -p monolith down -v --remove-orphans`), because this chapter starts the API in Docker on the same ports.
+
+1. Create `.env` from the new example (it adds `TELEMETRY_EXPORTER` and replaces the `.env` of the earlier chapters; nothing is printed). Windows PowerShell below; macOS and Linux use `cp .env.example .env`:
+   ```powershell
+   Copy-Item .env.example .env
+   ```
+2. Build the image and start Postgres, Keycloak, the migration job and the API. The first build downloads the base images and compiles the solution, so it takes several minutes. Expected (typical): `Healthy` for `monolith-db-1`, `monolith-keycloak-1` and `monolith-api-1`, and `monolith-migrate-1` finished:
+   ```powershell
+   docker compose -p monolith up -d --build --wait
+   ```
+3. Call the API, read the log of the migration job and of the API, run the conformance script and inspect the container. The logs are JSON lines; the sentence you look for is the `Message` member:
+   ```powershell
+   curl.exe -s http://127.0.0.1:8000/health
+   curl.exe -s http://127.0.0.1:8000/health/live http://127.0.0.1:8000/health/ready
+   curl.exe -s -i -H "X-Correlation-Id: abcdef-123456" http://127.0.0.1:8000/v1/me
+   docker compose -p monolith logs migrate --no-log-prefix
+   docker compose -p monolith logs api --no-log-prefix --tail 40
+   python scripts/conformance.py
+   docker compose -p monolith exec -T api id
+   docker compose -p monolith exec -T api printenv ConnectionStrings__Migrations
+   ```
+4. To watch traces, restart with the OTLP exporter on and the Jaeger profile. Windows PowerShell:
+   ```powershell
+   $env:TELEMETRY_EXPORTER = "otlp"
+   docker compose -p monolith --profile observability up -d --build --wait
+   ```
+   macOS and Linux: `TELEMETRY_EXPORTER=otlp docker compose -p monolith --profile observability up -d --build --wait`. Make one request that writes (for example `python scripts/call.py --as alice POST /v1/tasks/7a500000-0000-4000-8000-000000000004/reassign assigneeId=b0b00000-0000-4000-8000-000000000002 --if-match 1`), then open `http://127.0.0.1:16686` in a browser, choose the service `tasksteams-monolith`, press **Find Traces** and open the trace of `POST /v1/tasks/.../reassign`. (Jaeger's page layout is the product's; the labels may differ slightly between versions.) Close the PowerShell variable afterwards with `Remove-Item Env:TELEMETRY_EXPORTER`.
+5. Clean up when done (Windows PowerShell; this removes the containers, the network, the database volume and the image):
+   ```powershell
+   docker compose -p monolith --profile observability down -v --remove-orphans
+   docker image rm code101/tasksteams-backend-monolith:1.0
+   ```
+
 
 **Predict before you run.** (1) In which order do `db`, `keycloak`, `migrate` and `api` finish? (2) What does the second `curl` print, and does the log contain the token or the query string? (3) Which user does `id` show? (4) What does `printenv ConnectionStrings__Migrations` print?
 
-Expected output, not yet run: (1) `db` and `keycloak` become healthy; `migrate` runs, prints `Applied identity Migrations.V001_init.sql` and so on (`teams`, `tasks` V001 and V002, `notifications`, and the seed files) and exits with code 0; then `api` starts and becomes healthy. `docker compose ps -a` lists `migrate` as `exited (0)`. (2) The first `curl` prints `{"status":"ok","version":"1.0.0","database":"up"}`. The second prints `HTTP/1.1 401 Unauthorized`, the header `X-Correlation-Id: abcdef-123456` and the problem body; the log contains a JSON line with `"CorrelationId":"abcdef-123456"` (in the scope part) and the message `GET /v1/me 401 ...ms user=- trace=...`. No token, no query string. (3) `uid=1654(app) gid=1654(app) groups=1654(app)`. (4) Nothing, and the command exits with status 1: the variable does not exist in the API container. The conformance script ends with `18 passed, 0 failed`.
+Expected output (typical): (1) `db` and `keycloak` become healthy; `migrate` runs, prints `Applied identity Migrations.V001_init.sql` and so on (`teams`, `tasks` V001 and V002, `notifications`, and the seed files) and exits with code 0; then `api` starts and becomes healthy. `docker compose ps -a` lists `migrate` as `exited (0)`. (2) The first `curl` prints `{"status":"ok","version":"1.0.0","database":"up"}`. The second prints `HTTP/1.1 401 Unauthorized`, the header `X-Correlation-Id: abcdef-123456` and the problem body; the log contains a JSON line with `"CorrelationId":"abcdef-123456"` (in the scope part) and the message `GET /v1/me 401 ...ms user=- trace=...`. No token, no query string. (3) `uid=1654(app) gid=1654(app) groups=1654(app)`. (4) Nothing, and the command exits with status 1: the variable does not exist in the API container. The conformance script ends with `18 passed, 0 failed`.
 
-Expected output (typical; not yet run), the health calls, the first and last conformance lines and, for the exercise solution after you copy it over a copy of the project, the end of `dotnet test` in that folder (ids and times vary):
+Expected output (typical), the health calls, the first and last conformance lines and, for the exercise solution after you copy it over a copy of the project, the end of `dotnet test` in that folder (ids and times vary):
 ```text
 {"status":"ok","version":"1.0.0","database":"up"}
 {"status":"ok"}{"status":"ok","version":"1.0.0","database":"up"}
@@ -895,29 +916,13 @@ The two `curl` answers of the second call follow each other without a newline, w
 5. **Misconception to drop:** "a green `/health` means the system works". It means the process can reach the database. Only a conformance or synthetic check proves the behaviour.
 
 ## The path to microservices (a reading section)
-This is a reading section. The sibling capstone [backend-microservices](../../../backend-microservices/README.md) implements the same contract as separate services; treat what follows as the map from this code to that one. The seams below exist *because* of chapters 1 to 5.
+This is a reading section. The sibling capstone [backend-microservices](../../../backend-microservices/README.md) implements the same contract as separate services; treat what follows as the map from this code to that one. The `Host` also routes `GET /v1/audit-log` to `Notifications` (omitted from the left frame to keep it readable), and `Teams` also sends `TeamDeleted` to `Tasks`; both appear in the table below.
 
-```mermaid
-flowchart LR
-    subgraph Before["Monolith: one process, one database"]
-        H1["Host"] --> I1["Identity"]
-        H1 --> T1["Teams"]
-        H1 --> K1["Tasks"]
-        H1 --> N1["Notifications"]
-        T1 -.->|"outbox, dispatcher"| N1
-        K1 -.->|"outbox, dispatcher"| N1
-        T1 -.->|"TeamDeleted"| K1
-        K1 -->|"ITeamsApi in process"| T1
-    end
-    subgraph After["After extracting Notifications and Teams"]
-        GW["Gateway or BFF<br/>(was the Host)"] --> M["Monolith core<br/>Identity, Tasks"]
-        GW --> TS["Teams service<br/>own database"]
-        GW --> NS["Notifications service<br/>own database"]
-        M -->|"HTTP: ITeamsApi"| TS
-        TS -->|"broker: TeamDeleted, EntityChanged"| NS
-        M -->|"broker: TaskAssigned, TaskCompleted, EntityChanged"| NS
-    end
-```
+**Diagram 5: Extraction before and after.** Open [diagrams/05-extraction-before-after.drawio](../../diagrams/05-extraction-before-after.drawio) (VS Code extension "Draw.io Integration", id `hediet.vscode-drawio`, or drag the file onto https://app.diagrams.net).
+
+How to read it:
+- Left frame, "Before": one process and one database. The `Host` calls `Identity`, `Teams` and `Tasks`; `Tasks` asks `Teams` through `ITeamsApi` in process; `Teams` and `Tasks` send events (dashed) to `Notifications` through the outbox and the in-process dispatcher.
+- Right frame, "After extracting Teams and Notifications": a gateway or BFF (the old `Host`) routes to the monolith core (`Identity` and `Tasks`) and to the Teams service; the core calls the Teams service over HTTP in place of `ITeamsApi`; events (dashed) travel through a broker to the Notifications service. Green boxes are the extracted services, each with its own database.
 
 | Module | Seam today | Data to move | Events that become messages | First extraction step | Main risk |
 |--------|-----------|--------------|-----------------------------|-----------------------|-----------|
@@ -951,7 +956,13 @@ Set your own thresholds after one month of baseline and write the decision and t
 Starter in `exercise/starter`, solution in `exercise/solution`: a delivery-time histogram.
 
 1. **Guided.** Copy `exercise/starter/src/BuildingBlocks/Messaging/OutboxMetrics.cs` over yours. Fill `TODO 1`: a `Histogram<double>` named `DeliveryDuration` created with `Meter.CreateHistogram<double>("outbox.delivery.duration", unit: "ms", description: ...)`.
-2. **Change.** `TODO 2`: in `OutboxDispatcher.DeliverAsync` measure each delivery with a `Stopwatch` and `Record` it with the event name as a tag, **also when the handler fails** (hint: `finally`). Start the Host with `Telemetry__Exporter=console` and find the metric in the output.
+2. **Change.** `TODO 2`: in `OutboxDispatcher.DeliverAsync` measure each delivery with a `Stopwatch` and `Record` it with the event name as a tag, **also when the handler fails** (hint: `finally`). Then run the Host on your machine with the console exporter (Windows PowerShell, in `monolith`; macOS and Linux: `Telemetry__Exporter=console dotnet run --project src/Host` on the second line):
+   ```powershell
+   docker compose -p monolith up -d --wait db keycloak
+   $env:Telemetry__Exporter = "console"
+   dotnet run --project src/Host
+   ```
+   Make a request that writes (`python scripts/call.py --as alice POST /v1/tasks/7a500000-0000-4000-8000-000000000004/reassign assigneeId=b0b00000-0000-4000-8000-000000000002 --if-match 1`, in a second terminal) and find the metric `outbox.delivery.duration` in the Host's console output (metrics are printed in batches, so wait a little). Stop the Host with Ctrl+C and clear the variable with `Remove-Item Env:Telemetry__Exporter`. The API container of this chapter must not run at the same time (port 8000): run `docker compose -p monolith stop api` first.
 3. **Stretch (no single answer).** Propose two service level objectives for the event path (for example "99 percent of messages delivered within N seconds") and the alert you would attach. What would you measure for a month before choosing N, and what does `outbox.pending` not tell you?
 
 After the guided and change steps, run `dotnet test` in the project folder: the architecture tests must still pass (`Passed!`).
@@ -1020,6 +1031,8 @@ A histogram keeps a distribution (counts per time bucket), so a dashboard can sh
 ## Common mistakes
 | Symptom or error text | Cause | Fix |
 |---|---|---|
+| `Bind for 127.0.0.1:8000 failed: port is already allocated` (or 8180, 5432, 16686) | Another program or another capstone stack holds the port | Find and stop it ([README, section 3](../../README.md#3-configure)) |
+| `error during connect` ... `dockerDesktopLinuxEngine` (typical message) | Docker Desktop is not running | Start Docker Desktop, wait for the engine, run `docker info` |
 | `service "migrate" didn't complete successfully: exit 1` (typical message) | A migration failed (see `docker compose logs migrate`), often a stale volume | `docker compose -p monolith down -v` and start again |
 | `api` stays `Waiting` for `migrate` | The migration job is still running or its image is building | Wait; read `docker compose logs migrate` |
 | `curl: (52) Empty reply` or connection refused on port 8000 | The API listens on `127.0.0.1` inside the container because `appsettings.json` wins over `ASPNETCORE_URLS` | Keep the image's `Urls` variable (the same key as in `appsettings.json`), as in the Dockerfile |
@@ -1035,12 +1048,12 @@ Ship a small, unprivileged image, keep powerful credentials in one-off jobs, and
 ## Going further
 - [CONTRACT-NOTES.md](../../CONTRACT-NOTES.md) lists every place where this backend differs from the other four (the audit trail, the cascade, the stored functions) for the platform maintainers.
 - Compare with [backend-dotnet chapter 4](../../../backend-dotnet/tutorials/phase-4-run-and-ship/04-run-and-ship.md): what in the image and Compose file is the same, and why is there a migration job here?
-- Pair this backend with any client: [Angular](../../../web-angular/README.md), [React](../../../web-react/README.md), [Flutter](../../../mobile-flutter/README.md), [Kotlin](../../../mobile-kotlin/README.md). They only need `API_BASE_URL=http://localhost:8000`.
+- Pair this backend with any client: [Angular](../../../web-angular/README.md), [React](../../../web-react/README.md), [Flutter](../../../mobile-flutter/README.md). They only need `API_BASE_URL=http://localhost:8000`.
 
 ## Summary
 - You added correlation-id logs, OpenTelemetry traces and metrics, and separate liveness and readiness endpoints.
 - You shipped the monolith as a two-stage, non-root, read-only image with a one-off migration job that keeps admin credentials out of the API.
-- You ran the conformance script against the container (predicted: `18 passed, 0 failed`).
+- You ran the conformance script against the container (`18 passed, 0 failed`).
 - You mapped, module by module, how each seam would be cut, and wrote a decision guide and a measurement plan with no invented numbers.
 
 ## Next

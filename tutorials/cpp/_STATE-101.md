@@ -32,6 +32,6 @@ Last updated: 2026-11-23 (101 written under the no-run policy).
 ## Evidence and scope
 
 - Static check only was NOT run either (instruction: no checks of any kind). Lesson text was copied from the source files; run `python scripts\verify_labs.py --static cpp` when allowed.
-- Packs not built (`python scripts\build_packs.py cpp-101` when allowed).
+- Packs not built (`python scripts\build_packs.py cpp` when allowed; one project zip, `packs/cpp.zip`).
 - Starters: 05, 08, 09, 10 intentionally produce an unused-parameter warning until the TODO is done.
 - No art assets used (`assets: []`). No commit made.

@@ -7,15 +7,14 @@ lesson: 09
 title: Production readiness - runbooks, backup and restore drills, upgrades and a review
 time: 120 min
 prerequisites: ["docker 301 lessons 01 to 08", "docker 201 lessons 05, 06, 10"]
-versions: { docker: "29.9.3 (inherited authoring baseline, not re-checked)", compose: "5.7.0 (inherited)", postgres_image: "17-alpine", kubernetes: "client and cluster versions not pinned: use the current stable release" }
-verified: not yet run
+versions: { docker: "29.9.3 (inherited authoring baseline, not re-checked)", compose: "5.7.0 (inherited)", postgres_image: "17-alpine", kubernetes: "cluster v1.37.0 (kind v0.33.0 default node image); kubectl v1.37.3 (optional, Step 11 only)", python: "3.13 (optional, exercise only)" }
+verified: 2026-12-06 on Windows 11, Docker 29.9.3
 source: source/docker/301-super-hero-to-legendary/phase-3-operations/09-production-readiness/
 assets: []
 ---
 
 # 09. Production readiness - runbooks, backup and restore drills, upgrades and a review
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 - Run a backup and a restore drill against a containerised database, and read the evidence (row counts, durations) that proves a restore works.
@@ -36,7 +35,17 @@ A single-container PostgreSQL stack (Compose) with a seed table, a backup script
 
 ## Before you start
 - **Prerequisites:** Docker 301 lessons [01, threat model for containers](../phase-1-secure-supply-chain/01-threat-model-for-containers.md) to [08, resources, autoscaling and cost](08-resources-autoscaling-and-cost.md); Docker 201 lessons [05, Compose profiles](../../201-hero-to-super-hero/phase-2-compose-in-depth/05-profiles-overrides-extensions.md), [06, secrets and configs](../../201-hero-to-super-hero/phase-2-compose-in-depth/06-secrets-and-configs.md) and [10, backups and upgrades](../../201-hero-to-super-hero/phase-3-workflows/10-backups-and-upgrades.md); [Docker 101 lesson 07, healthchecks and cleanup](../../101-zero-to-hero/phase-2-compose/07-healthchecks-and-cleanup.md).
-- Docker running; Compose; a text editor. Python 3.13 or the container route from lesson 01 for the optional audit in the exercise. `kubectl` and a cluster only if you want to apply the PodDisruptionBudget (lesson 05's `kind` cluster).
+- **Tools for this lesson** (nothing new to install; the lab runs in Docker):
+
+| Tool | Version | Why | Install | Check (new terminal) | Expected output |
+|---|---|---|---|---|---|
+| Docker Engine / Docker Desktop with Compose | 29.9.3 and Compose v5.7.0 (newer 29.x / v5.x work) | Runs PostgreSQL and the scripts | [Docker 101 lesson 01](../../101-zero-to-hero/phase-1-containers/01-what-is-a-container.md), Steps 2 to 5 | `docker --version` then `docker compose version` | `Docker version 29.9.3, build ...` then `Docker Compose version v5.7.0` (or newer) |
+| Docker image `postgres` | `postgres:17-alpine` (pulled by Step 5) | The database | none | none | Step 5 prints `Healthy` |
+| A text editor that can save LF line endings | any (VS Code: https://code.visualstudio.com/download) | The `.sh` files must use LF line endings (Step 4) | [Docker 101 lesson 01](../../101-zero-to-hero/phase-1-containers/01-what-is-a-container.md) names plain-text editors | none | none |
+| Python (optional, exercise only) | 3.13 | Runs the lesson 01 audit | [Lesson 01](../phase-1-secure-supply-chain/01-threat-model-for-containers.md), Before you start | Windows: `python --version`; macOS/Linux: `python3 --version` | `Python 3.13.x` |
+| kubectl and kind (optional, Step 11 only) | v1.37.3 and v0.33.0 | Applies the PodDisruptionBudget to the lesson 05 cluster | [Lesson 05](../phase-2-registries-and-orchestration/05-from-compose-to-kubernetes.md), Steps 2 and 5 | `kubectl version --client` and `kind version` | `Client Version: v1.37.3` and `kind v0.33.0 ...` |
+
+- Docker running (Docker Desktop shows the engine as running; on Linux `sudo systemctl status docker` says `active (running)`).
 - Time: 120 minutes. Two sittings: stop after Step 9 (the recovery demonstration) and do the runbook, upgrade and review parts later.
 - Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
   course repository https://github.com/Uee03/Code101 under `source/docker/301-super-hero-to-legendary/phase-3-operations/09-production-readiness/` (on that page choose **Code, Download ZIP**, or run
@@ -133,17 +142,31 @@ Line by line:
 ```text
 POSTGRES_PASSWORD=demo-only-change-me
 ```
+- `POSTGRES_PASSWORD` is the only key. Compose passes it to the database container as the password of the user `app`. It is read only when the data volume is created (the first `up`): changing `.env` later does not change an existing database's password.
+
 **File: `.gitignore`**
 ```text
 .env
 ```
+
 **File: `.gitattributes`**
 ```text
 *.sh text eol=lf
 ```
-- `.gitattributes` tells Git to keep shell scripts with Unix line endings even on Windows. A script with Windows line endings (`\r\n`) fails inside a Linux container with confusing errors, because the carriage return becomes part of the commands. If you create the scripts by hand on Windows, save them with **LF** line endings (most editors show this in the status bar).
+- `.gitattributes` tells Git to keep shell scripts with Unix line endings even on Windows. A script with Windows line endings (`\r\n`) fails inside a Linux container with confusing errors, because the carriage return becomes part of the commands. If you create the scripts by hand on Windows, save them with **LF** line endings: in VS Code click `CRLF` in the status bar at the bottom right and choose `LF` (an editor without that option: use VS Code).
 
-Create your real settings file: Windows PowerShell `Copy-Item .env.example .env`; macOS/Linux `cp .env.example .env`.
+Create your real settings file by copying the example, then (optionally) replace `demo-only-change-me` in `.env` with a password of your choice; the database is not published to your computer, so the demo value is acceptable for this lab.
+
+**Terminal (PowerShell; folder: `code`)**
+```powershell
+Copy-Item .env.example .env
+```
+
+**Terminal (macOS/Linux; folder: `code`)**
+```bash
+cp .env.example .env
+```
+Expected result: no output, and a file `.env` next to `docker-compose.yml`.
 
 ### Step 3. The seed data
 **File: `initdb/01-schema.sql`**
@@ -239,7 +262,7 @@ psql --username="$POSTGRES_USER" --dbname="$POSTGRES_DB" --tuples-only --no-alig
 ```bash
 docker compose up -d --wait
 ```
-`--wait` returns only when the service's health check passes. Expected output (not yet run; image pull lines vary):
+`--wait` returns only when the service's health check passes. Expected output (typical; image pull lines vary):
 ```text
  Container code101-readiness-db-1  Healthy
 ```
@@ -249,7 +272,7 @@ Check the seed rows:
 ```bash
 docker compose exec db psql -U app -d orders -c "SELECT count(*) FROM orders"
 ```
-Expected output (derived from the SQL; not yet run):
+Expected output (typical):
 ```text
  count 
 -------
@@ -264,7 +287,7 @@ If the container is unhealthy or the table is missing, run `docker compose logs 
 ```bash
 docker compose exec db sh /scripts/backup.sh
 ```
-Expected output (the timestamp and the duration vary; not yet run):
+Expected output (typical; the timestamp and the duration vary):
 ```text
 backup written: /backups/orders-<UTC timestamp>.dump
 backup took <number> seconds
@@ -278,7 +301,7 @@ A dump in a volume on the same machine dies with the machine. Copy it out; in re
 ```bash
 docker compose cp db:/backups ./off-host-backups
 ```
-Expected result (not yet run): a folder `off-host-backups` in `code` containing the dump file (Compose may nest it inside a `backups` folder; list it to see). This is only a demonstration of the step. **Never commit backup files**: they contain your data. Add `off-host-backups/` to your `.gitignore` if you keep the folder.
+Expected result (typical): a folder `off-host-backups` in `code` containing the dump file (Compose may nest it inside a `backups` folder; list it to see). This is only a demonstration of the step. **Never commit backup files**: they contain your data. Add `off-host-backups/` to your `.gitignore` if you keep the folder.
 
 ### Step 8. The restore drill
 **Predict first:** what two numbers will the drill print, and what must be true for it to say `drill passed`? Then:
@@ -287,7 +310,7 @@ Expected result (not yet run): a folder `off-host-backups` in `code` containing 
 ```bash
 docker compose exec db sh /scripts/restore-drill.sh
 ```
-Expected output (the dump name and duration vary; the dropdb line may print a notice that the scratch database does not exist; not yet run):
+Expected output (typical; the dump name and duration vary; the dropdb line may print a notice that the scratch database does not exist):
 ```text
 restoring /backups/orders-<UTC timestamp>.dump into scratch database restore_drill
 source rows: 5, restored rows: 5
@@ -303,19 +326,19 @@ First add a row **after** the backup, simulating normal life between backups:
 ```bash
 docker compose exec db psql -U app -d orders -c "INSERT INTO orders VALUES (6, 'Zoe', 777)"
 ```
-Expected output (not yet run): `INSERT 0 1`. Now the mistake: an operator drops the table, thinking they are on a test system.
+Expected output (typical): `INSERT 0 1`. Now the mistake: an operator drops the table, thinking they are on a test system.
 
 **Terminal (any OS; folder: `code`)**
 ```bash
 docker compose exec db psql -U app -d orders -c "DROP TABLE orders"
 ```
-Expected output (not yet run): `DROP TABLE`. Nothing warned you; a replica would have dropped it too. Recover:
+Expected output (typical): `DROP TABLE`. Nothing warned you; a replica would have dropped it too. Recover:
 
 **Terminal (any OS; folder: `code`)**
 ```bash
 docker compose exec db sh /scripts/recover-latest.sh
 ```
-**Predict first:** what count will the script print, 5 or 6? Expected output (not yet run):
+**Predict first:** what count will the script print, 5 or 6? Expected output (typical):
 ```text
 recovering from /backups/orders-<UTC timestamp>.dump
 5
@@ -326,7 +349,7 @@ The answer is 5. The recovered table is the state at backup time: **Zoe's order 
 ```bash
 docker compose exec db psql -U app -d orders -c "SELECT id, customer FROM orders ORDER BY id"
 ```
-Expected output (derived; not yet run): ids 1 to 5 only (Ada, Grace, Linus, Margaret, Dennis).
+Expected output (typical; derived): ids 1 to 5 only (Ada, Grace, Linus, Margaret, Dennis).
 
 ### Step 10. Runbooks
 Two files. The first is a template every runbook follows, so on-call people always find things in the same place.
@@ -439,7 +462,13 @@ spec:
 - `selector.matchLabels` picks the pods, the same labels as the lesson 05 Deployment.
 - **The trap:** with a **single** replica and `minAvailable: 1`, a drain can never evict the pod, so the upgrade blocks until someone overrides it. Use at least two replicas, or `maxUnavailable: 1` if brief downtime is acceptable. A budget does not protect against involuntary failures such as a node crash.
 
-Apply it only if your lesson 05 cluster is running: `kubectl --context kind-code101 apply -f k8s/pdb.yaml`. Expected output (not yet run): `poddisruptionbudget.policy/api created`.
+Apply it only if your lesson 05 cluster is running with the `code101` namespace (otherwise read this step and skip the command). In the `code` folder:
+
+**Terminal (any OS; folder: `code`)**
+```bash
+kubectl --context kind-code101 apply -f k8s/pdb.yaml
+```
+Expected output (typical): `poddisruptionbudget.policy/api created`. If it prints `namespaces "code101" not found`, the cluster or namespace from lesson 05 is gone: skip the step.
 
 ### Step 12. The readiness review template
 **File: `READINESS-REVIEW.md`**
@@ -481,9 +510,9 @@ How to use it: the two columns that matter are **MUST** and **Evidence**. A MUST
 ### Step 13. Clean up
 **Terminal (any OS; folder: `code`)**
 ```bash
-docker compose down -v
+docker compose down -v --remove-orphans
 ```
-`-v` deletes both volumes: the database **and the backups** in this lab. In real life that flag on a production stack is the incident. Remove the `off-host-backups` folder yourself if you made it.
+`-v` deletes both volumes: the database **and the backups** in this lab. In real life that flag on a production stack is the incident. If you made the `off-host-backups` folder in Step 7, delete it: `Remove-Item -Recurse -Force off-host-backups` (PowerShell) or `rm -rf off-host-backups` (macOS/Linux). If you applied the PodDisruptionBudget to a cluster you want to keep, remove it with `kubectl --context kind-code101 delete -f k8s/pdb.yaml`; deleting the lesson 05 cluster (`kind delete cluster --name code101`) removes it too.
 
 ## How it works
 The drill is the control; the backup is only its input. The sequence you ran is the same one a real recovery uses: **prove the backup is restorable** (scratch database, row counts, duration), **restore** with a script nobody has to type from memory, **verify**, then **measure the loss**. What it measured, per run, is what lets you make promises: how long a restore takes (RTO input) and how much data one backup interval can lose (RPO).
@@ -534,7 +563,24 @@ Misconceptions to correct. First, "the data is on a volume, so it is safe": a vo
 - [ ] The readiness review was completed with evidence, and accepted risks have owners and expiry dates.
 
 ## Try it
-Work in a folder `exercise`. This is the review exercise for the whole level. You will review a deliberately bad Compose file as if it were proposed for production.
+This is the review exercise for the whole level. You will review a deliberately bad Compose file as if it were proposed for production. Create a folder `exercise` next to `code`, copy the lesson 01 audit script into it, and save the two starter files there (or copy `exercise/starter/legacy-compose.yml` and `exercise/starter/review.md` from the source pack).
+
+**Terminal (PowerShell; folder: `code`)**
+```powershell
+Set-Location ..
+New-Item -ItemType Directory -Force exercise | Out-Null
+Copy-Item "$HOME\code101\docker301\lesson01\code\audit_compose.py" exercise\
+Set-Location exercise
+```
+
+**Terminal (macOS/Linux; folder: `code`)**
+```bash
+cd ..
+mkdir -p exercise
+cp ~/code101/docker301/lesson01/code/audit_compose.py exercise/
+cd exercise
+```
+Expected result: no output; the prompt is inside `exercise` and `audit_compose.py` is there. (If you skipped lesson 01, type the script from [lesson 01, Step 4](../phase-1-secure-supply-chain/01-threat-model-for-containers.md) into `exercise/audit_compose.py`.)
 
 **File: `exercise/legacy-compose.yml` (starter)**
 ```yaml
@@ -571,7 +617,7 @@ credentials outside the lint's patterns, where the data lives, backups, restarts
 ## Decision
 TODO: launch, launch with conditions, or do not launch, and the reason in two sentences.
 ```
-1. **Guided:** copy `audit_compose.py` from lesson 01 next to the file and run it. **Predict first:** how many findings (the lint has nine forbidden and four required rules)? Copy them into `review.md`. Expected output (derived by reading the lesson 01 script; not yet run): findings on lines 3, 5, 8, 12, 14 and 16, plus the four missing-setting findings R1 to R4, and the last line `10 finding(s)`.
+1. **Guided:** run the audit in the `exercise` folder: `python audit_compose.py legacy-compose.yml` (macOS/Linux: `python3`). **Predict first:** how many findings (the lint has nine forbidden and four required rules)? Copy them into `review.md`. Expected output (typical): findings on lines 3, 5, 8, 12, 14 and 16, plus the four missing-setting findings R1 to R4, and the last line `10 finding(s)`.
 2. **Change:** complete the second section of `review.md`: at least six problems the lint **cannot** see, each with the risk and the fix, using the readiness table as a prompt. Then write `fixed-compose.yml` that addresses them and passes the audit, and state what the audit still cannot tell you about the fixed file.
 3. **Stretch (no single answer):** you own this service and the launch is next week. Fill the scored readiness table for it as the owner would, mark the rows you cannot evidence, and write the decision: which risks do you accept, for how long, and what do you do first?
 
@@ -689,7 +735,7 @@ secrets:
   session_secret:
     file: ./secrets/session_secret.txt
 ```
-Expected audit result for the fixed file (derived; not yet run): `fixed-compose.yml: no findings`. What the audit still cannot tell you: that `myorg/web:1.4.2` is signed, scanned and pinned by digest; that the web service has a health check or probes; that the application actually reads the `_FILE` variables (the application code must support them: the official Postgres image does, your own code may not); that the database starts as user 70 on a read-only root (not run here); that a backup exists and restores; or that anyone is on call. A pass is permission to continue the review, not a verdict. A defensible stretch answer accepts a missing disruption budget for a month if a written date and owner exist, and does **not** accept a missing restore drill.
+Expected audit result for the fixed file (derived): `fixed-compose.yml: no findings`. What the audit still cannot tell you: that `myorg/web:1.4.2` is signed, scanned and pinned by digest; that the web service has a health check or probes; that the application actually reads the `_FILE` variables (the application code must support them: the official Postgres image does, your own code may not); that the database starts as user 70 on a read-only root (not run here); that a backup exists and restores; or that anyone is on call. A pass is permission to continue the review, not a verdict. A defensible stretch answer accepts a missing disruption budget for a month if a written date and owner exist, and does **not** accept a missing restore drill.
 
 </details>
 

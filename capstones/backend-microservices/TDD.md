@@ -4,11 +4,11 @@
 |-------|-------|
 | Id | backend-microservices |
 | Level | 301 (capstone) |
-| Status | Written (not run). Nothing in this capstone has been built, started or tested; see [_STATE.md](_STATE.md) for the first-run checklist |
+| Status | Built capstone: the code of every chapter is in `source/`, the finished project is the code folder of chapter 7. Per-chapter verification state: [README](README.md) |
 | Depends on | platform (contract, Keycloak realm, conformance script); recommended: [backend-dotnet](../backend-dotnet/README.md) and [backend-monolith](../backend-monolith/README.md) (the "before") |
-| Stack | .NET 11.0.0 / SDK 11.0.100 (`net11.0`), ASP.NET Core 11 Minimal APIs, YARP 2.3.0, EF Core 11.0.0 + Npgsql 11.0.0, RabbitMQ 4.4.1 with RabbitMQ.Client 7.3.0, Microsoft.Extensions.Http.Resilience 11.0.0, OpenTelemetry .NET 1.21.0, OpenTelemetry Collector contrib 0.166.0, Jaeger 2.23.0, Prometheus 3.16.0, PostgreSQL 17, Keycloak 26.8.2, xUnit 2.9.3. Pins and sources: [VERSIONS.md](VERSIONS.md) (read on 2026-12-01) |
+| Stack | .NET 11.0.0 / SDK 11.0.100 (`net11.0`), ASP.NET Core 11 Minimal APIs, YARP 2.3.0, EF Core 11.0.0 + Npgsql 11.0.0, RabbitMQ 4.4.1 with RabbitMQ.Client 7.3.0, Microsoft.Extensions.Http.Resilience 11.0.0, OpenTelemetry .NET 1.21.0, OpenTelemetry Collector contrib 0.166.0, Jaeger 2.23.0, Prometheus 3.16.0, PostgreSQL 17, Keycloak 26.8.2, xUnit 2.9.3. Pins and sources: [VERSIONS.md](VERSIONS.md) |
 | Estimated learner time | 7 chapters, about 14 hours (90 + 120 + 150 + 90 + 150 + 120 + 120 minutes) |
-| Last updated | 2026-12-01 |
+| Last updated | 2026-12-08 |
 
 ## 1. Purpose and learning goals
 This capstone implements the whole [platform contract](../platform/TDD.md) (27 operations, one Keycloak realm, `python scripts/conformance.py` must print `18 passed, 0 failed`) as **a gateway and three independently deployable services**, each with its own database, talking through a message broker. It is the "after" of the [modular monolith](../backend-monolith/README.md): same language, same domain, same contract. What changes is that boundaries are now enforced by processes and networks, and that you pay for it in consistency, operations and failure modes. The capstone teaches the price as carefully as the pattern.
@@ -28,8 +28,8 @@ Skills gained:
 ## 2. Scope
 **In scope:** `gateway`, `teams-service`, `tasks-service`, `notifications-service`, a shared `Kit` class library (cross-cutting code only), one PostgreSQL server with three databases, RabbitMQ, Keycloak (the platform realm, unchanged), the optional `observability` Compose profile, contract tests, helper scripts, seven chapters, this TDD.
 **Out of scope:** changing the platform contract, schema semantics or realm; Kubernetes, service mesh, multi-region; TLS termination and mTLS (described, not built: section 7); a web or mobile client (any of the platform clients works unchanged); an audit service and a gateway-side fan-out (section 4.4 ADR-15 explains why and lists the exercise); EF Core migrations (each service owns a plain SQL schema file, like the platform); Grafana dashboards (Prometheus UI only).
-**Assumptions:** Docker with Linux containers; host ports 8000, 8180, 5432 (loopback), 15672, 16686 and 9090 free; one platform-family stack at a time (the stack lock name is `tasksteams`).
-**Constraints:** every password is fake and local; services publish **no** host port; the three service databases are reached only with their own least-privilege login role; nothing in this capstone has been run (see the status line).
+**Assumptions:** Docker with Linux containers; host ports 8000, 8180, 5432 (loopback), 15672, 16686 and 9090 free; one platform-family stack at a time (the other backends of the platform use the same host ports 8000, 8180 and 5432).
+**Constraints:** every password is fake and local; services publish **no** host port; the three service databases are reached only with their own least-privilege login role.
 
 ## 3. Requirements
 Tags: `[build]` checked by building or running the stack; `[manual]` a drill or measurement the learner performs; `[review]` checked by reading. Priorities are MoSCoW.
@@ -43,71 +43,49 @@ Tags: `[build]` checked by building or running the stack; `[manual]` a drill or 
 | X-05 | Every service validates the token again and authorizes by scope, realm role and team membership (404 for non-members, 403 for known resources) | Must | [build] | conformance `403 for member on admin route`; section 7 table | 4 |
 | X-06 | Each service has its own database and its own login role; no shared tables, no cross-database queries, no cross-service foreign keys | Must | [build] | `db/init/00-init.sh`; a role cannot connect to another database | 2, 3 |
 | X-07 | `teams-service` owns users, teams and memberships and keeps ETag, `If-Match`, `create_team`, last-lead rule and audit | Must | [build] | conformance `create team`, `cleanup` | 2 |
-| X-08 | `tasks-service` owns projects, tasks and comments and keeps ETag/`If-Match` (412, 428, 304), cursor pagination, filters, merge patch, idempotency and problem details | Must | [build] | conformance checks 7 to 13 | 3 |
+| X-08 | `tasks-service` owns projects, tasks and comments and keeps ETag/`If-Match` (412, 428, 304), cursor pagination, filters, merge patch, idempotency and problem details | Must | [build] | conformance checks 8 to 13 | 3 |
 | X-09 | `tasks-service` keeps a replica of team and membership facts, fed by events, with a guarded synchronous read-through on a miss | Must | [build] | create project right after create team works (conformance 8) | 3, 5 |
-| X-10 | Events travel over RabbitMQ: durable topic exchange, one durable queue per consuming service, dead-letter queue per consumer | Must | [build] | management UI shows exchange, 2 queues and 2 DLQs | 5 |
+| X-10 | Events travel over RabbitMQ: durable topic exchange, one durable queue per consuming service, dead-letter queue per consumer | Must | [build] | management UI shows the exchange, and after chapter 5 two queues with two DLQs (chapter 6 adds `teams-service.events` and its DLQ) | 5, 6 |
 | X-11 | Events are written to an outbox table in the same transaction as the change and published by a relay with publisher confirms | Must | [build] | stop the broker, change data, start the broker: events arrive | 5 |
 | X-12 | Every consumer is idempotent through an inbox table; delivering a message twice changes state once | Must | [build] | replay drill (chapter 5) | 5 |
 | X-13 | `notifications-service` consumes events and serves `GET /v1/notifications` for the caller | Must | [build] | assigning a task creates a notification | 5 |
 | X-14 | Deleting a team is a saga: `holding`, then `completed` or `compensated` after a deadline; the state is readable by an admin and the team is hidden from the first moment | Must | [build] | chapter 6 drills | 6 |
 | X-15 | The only synchronous service-to-service call is the membership read-through; it has a total and an attempt timeout, retries with jitter for GET only, a circuit breaker and a concurrency limit | Must | [build] | chapter 6 slow-dependency drill | 6 |
 | X-16 | `X-Correlation-Id` and W3C `traceparent` travel through HTTP and through message headers; logs carry the correlation id | Must | [build] | one trace in Jaeger spans gateway, service, outbox publish and consumer | 5, 7 |
-| X-17 | Traces, metrics and logs are exported with OTLP to a collector that feeds Jaeger and Prometheus, behind the Compose profile `observability` | Must | [build] | Jaeger UI on 16686, Prometheus on 9090 | 7 |
+| X-17 | Traces and metrics are exported with OTLP to a collector that feeds Jaeger and Prometheus, behind the Compose profile `observability`; logs stay as JSON on standard output (ADR-12) | Must | [build] | Jaeger UI on 16686, Prometheus on 9090 | 7 |
 | X-18 | Every service has `/health/live` and `/health/ready`; Compose healthchecks use them; the gateway `/health` aggregates | Must | [build] | `docker compose up -d --wait` | 1, 7 |
 | X-19 | Consumer-driven contract tests fail when a producer breaks a message a consumer needs | Must | [build] | `dotnet test` in `tests/ContractTests` | 7 |
 | X-20 | Configuration comes from environment variables; secrets exist only as fake values in `.env.example`; `.env` is git-ignored | Must | [review] | `git grep -n Password` shows only demo values | all |
 | X-21 | Service images are multi-stage, non-root, read-only root file system, no capabilities, `no-new-privileges`; project name `code101-ms` | Must | [review] | `Dockerfile`, `docker-compose.yml` | 1, 7 |
-| X-22 | Failure drills with expected and observed results: kill a service, slow a dependency, replay a message, stop the broker, pause a database | Should | [manual] | chapter 6 and 7 tables | 6, 7 |
+| X-22 | Failure drills with expected and observed results: stop the broker, deliver a duplicate and a poison message (chapter 5); stop a service during a deletion, restart it in time, kill the dependency of the read-through, hang it with `docker compose pause` (chapter 6) | Should | [manual] | chapter 5 and 6 drills | 5, 6 |
 | X-23 | Resource footprint is measured with `docker stats` and compared with the monolith; the plan is in section 10 | Should | [manual] | learner's table | 7 |
 | X-24 | Rate limits and the `RateLimit-*` headers are answered by the gateway; 429 with `Retry-After` | Should | [build] | conformance `me` | 4 |
 | X-25 | Known deviations from the contract are listed in [CONTRACT-NOTES.md](CONTRACT-NOTES.md) (audit log without `entityType`, 204 on a deletion that can still be compensated) | Must | [review] | the file | all |
-| X-26 | A decision guide says when to choose the monolith and when this design | Must | [review] | README, section 4.5 | all |
-| X-27 | Each chapter follows the lesson template: draft notice, `verified: not yet run`, outcomes, recap, predict-before-run, three-rung exercise, check yourself, common mistakes, best practice with a source, summary | Must | [review] | the lesson template and the quality checklist skill (`tutorial-quality-checklist`) | all |
+| X-26 | A decision guide says when to choose the monolith and when this design | Must | [review] | README section 10, TDD section 4.5 | all |
+| X-27 | Each chapter has: outcomes, recap, a predict-before-run step, numbered steps with every file in full, a three-rung exercise with a solution, check-yourself questions, common mistakes with real messages, a best practice with a source, and a summary | Must | [review] | the seven chapters in `tutorials/` | all |
 
-| Non-functional requirement | Target (to be measured, none was) |
-|----------------------------|-----------------------------------|
-| Start | `docker compose -p code101-ms up -d --build --wait` reaches healthy; time is measured by the learner (section 10) |
-| Latency | p95 of read and list through the gateway at most 200 ms on the seed data, as in the platform; compare with the monolith under the same load |
-| Recovery | after `docker compose stop tasks-service` and `start`, the backlog drains and `/health/ready` is 200 again; time measured |
-| Outbox lag | median time from commit to broker confirm is a metric (`outbox.publish.lag`); the target is a measurement, not a promise |
-| Image hygiene | all four service images run as `app` (uid 1654), root file system read-only |
-| Portability | Windows, macOS, Linux with Docker; scripts avoid shell-specific syntax |
+| Non-functional requirement | Target |
+|----------------------------|--------|
+| Start | `docker compose -p code101-ms up -d --build --wait` returns without an error, which means every container with a health check is `healthy` |
+| Latency | p95 of read and list through the gateway at most 200 ms on the seed data, as in the platform; `scripts/footprint.py` prints your p95 (chapter 7, Step 9) and you compare it with the monolith under the same load |
+| Recovery | after `docker compose -p code101-ms stop tasks-service` and `start`, `docker compose -p code101-ms ps` shows it `healthy` again and the backlog of messages drains (chapter 6, drill a) |
+| Outbox lag | the median time from commit to broker confirm is the metric `outbox.publish.lag`; the target is a measurement, not a promise |
+| Image hygiene | all four service images run as the user `app` (uid 1654) with a read-only root file system |
+| Portability | Windows, macOS and Linux with Docker; the helper scripts are Python with the standard library only |
 
 ## 4. Architecture
 
 ### 4.1 Context and containers
-```mermaid
-flowchart LR
-    CLIENT["Web or mobile client<br/>bearer token"] -->|"HTTP and JSON, port 8000"| GW
-    subgraph STACK["Compose project code101-ms (network tasksteams-net)"]
-        GW["gateway<br/>YARP, JWT check, rate limit, CORS"]
-        TEAMS["teams-service<br/>users, teams, members, sagas"]
-        TASKS["tasks-service<br/>projects, tasks, comments, audit"]
-        NOTE["notifications-service<br/>notifications"]
-        MQ{{"RabbitMQ<br/>exchange tasksteams.events"}}
-        PG[("PostgreSQL 17<br/>databases teams, tasks, notifications")]
-        KC["Keycloak 26.8.2<br/>realm tasksteams, port 8180"]
-        GW --> TEAMS
-        GW --> TASKS
-        GW --> NOTE
-        TASKS -.->|"read-through, GET only"| TEAMS
-        TEAMS --> MQ
-        TASKS --> MQ
-        MQ --> TASKS
-        MQ --> NOTE
-        MQ --> TEAMS
-        TEAMS --> PG
-        TASKS --> PG
-        NOTE --> PG
-        GW -.->|"JWKS"| KC
-        TEAMS -.->|"JWKS"| KC
-        TASKS -.->|"JWKS"| KC
-        NOTE -.->|"JWKS"| KC
-    end
-    CON["scripts/conformance.py<br/>18 checks"] -.->|"black box"| GW
-```
+**Diagram 1: containers, data and keys.** Open [diagrams/01-containers.drawio](diagrams/01-containers.drawio) (VS Code extension "Draw.io Integration", id `hediet.vscode-drawio`, or drag the file onto https://app.diagrams.net).
 
-Observability profile (`docker compose --profile observability ...`): every service and the gateway push OTLP to `otel-collector`; the collector sends traces to `jaeger` (UI on 16686) and exposes metrics for `prometheus` (UI on 9090).
+How to read it:
+- Grey dashed boxes are outside the stack: the client and `scripts/conformance.py`. The big grey frame is the Compose project `code101-ms` with the network `tasksteams-net`.
+- Blue is the `gateway` (YARP, port 8000), green are the three services (`teams-service`, `tasks-service`, `notifications-service`, each on port 8080 inside the network), red is Keycloak 26.8.2, purple is PostgreSQL 17 with one database per service.
+- Solid arrows are requests and queries: the client enters at the gateway on port 8000, the gateway routes to the owning service, each service reaches only its own database with its own login role (`teams_app`, `tasks_app`, `notifications_app`).
+- Dashed arrows are key fetches (gateway to Keycloak; every service does the same) and the one synchronous service call: `tasks-service` asks `teams-service` on a replica miss.
+- The broker is in [diagram 2](#61-event-catalog); the host ports are in [diagram 5](#11-deployment-and-operations).
+
+Observability profile (`docker compose --profile observability ...`): every service and the gateway push OTLP to `otel-collector`; the collector sends traces to `jaeger` (UI on 16686) and exposes metrics for `prometheus` (UI on 9090). **Diagram 7: telemetry flow.** Open [diagrams/07-telemetry-flow.drawio](diagrams/07-telemetry-flow.drawio): the four processes on the left export OTLP to the collector, the collector feeds Jaeger (traces) and is scraped by Prometheus on port 8889, and `scripts/observe.py` queries both UIs' APIs.
 
 | Component | Responsibility | Owns |
 |-----------|----------------|------|
@@ -238,17 +216,13 @@ The domain is the platform's ([platform TDD section 5](../platform/TDD.md)). The
 | `tasks-service` (`tasks`) | `projects` (+ `held_at`), `tasks`, `comments`, `user_refs`, `team_refs`, `member_refs`, `audit_log` (`project`, `task`, `comment`), `idempotency_keys`, `outbox_messages`, `inbox_messages` | functions `complete_task`, `reassign_task` (assignee checked against `member_refs`) |
 | `notifications-service` (`notifications`) | `notifications`, `inbox_messages` | no outbox: it publishes nothing |
 
-```mermaid
-erDiagram
-    TEAMS ||--o{ TEAM_MEMBERS : has
-    USERS ||--o{ TEAM_MEMBERS : "belongs to"
-    TEAMS ||--o| TEAM_DELETION_SAGAS : "may have"
-    PROJECTS ||--o{ TASKS : contains
-    TASKS ||--o{ COMMENTS : has
-    TEAM_REFS ||--o{ MEMBER_REFS : "copy of"
-    NOTIFICATIONS }o--|| INBOX_MESSAGES : "made from"
-```
-(The first three tables live in `teams`, the next three in `tasks`, the last two in `notifications`. No relationship crosses a database.)
+**Diagram 4: data model per database.** Open [diagrams/04-data-model.drawio](diagrams/04-data-model.drawio) (viewer as in section 4.1).
+
+How to read it:
+- Three grey frames are the three databases (`teams`, `tasks`, `notifications`), each reachable only by its own login role. Purple boxes are tables with their key columns.
+- A solid line with a crow's foot is a foreign key (one to many): `users` to `teams` (`created_by`), `teams` to `team_members`, `users` to `team_members`, `projects` to `tasks`, `tasks` to `comments`.
+- A dashed line has no foreign key: `team_deletion_sagas.team_id` (the team row is gone when the saga is completed), `projects.team_id` (a plain uuid) and the replica tables `team_refs`, `member_refs`, `user_refs`, which are copies of facts that `teams-service` owns, kept fresh by events and the read-through (section 4.2).
+- `audit_log`, `idempotency_keys`, `outbox_messages` and `inbox_messages` exist in `teams` and `tasks`; `notifications` has only `inbox_messages` (no outbox: it publishes nothing).
 
 Outbox row: `id` bigint identity, `message_id` uuid, `type` text (the routing key), `payload` jsonb, `trace_parent` text, `correlation_id` text, `created_at`, `published_at` null until confirmed. Inbox row: primary key `(consumer, message_id)`, `received_at`. Seed data: the platform's three users, two teams, five memberships (teams DB); three projects, eight tasks, three comments and the replica rows for the same ids (tasks DB). The replica is seeded because a topic exchange keeps no history (ADR-04).
 
@@ -267,7 +241,7 @@ The contract is [openapi.yaml](../platform/source/phase-4-conformance/04-conform
 | additive: `GET /v1/admin/sagas`, `GET /v1/admin/sagas/{id}` | teams | `/v1/admin/sagas/{**rest}` (role `admin`, scope `tasks:admin`) |
 | not routed: `/internal/**`, `/health/**` of services | none | unreachable from the host and from the gateway routes |
 
-Errors, pagination, filtering, ETag, idempotency, versioning: exactly the platform TDD section 6. Behaviour this design adds: `X-Saga-Id` response header on a team `DELETE`; `503` problem details with `Retry-After` when an upstream is unreachable (platform v1.1 backlog); `X-Correlation-Id` echoed on every response. The decisions where the contract is silent follow [backend-dotnet](../backend-dotnet/README.md) (413 `payload-too-large`, 400 for unknown fields, 409 `last_lead`); see [CONTRACT-NOTES.md](CONTRACT-NOTES.md).
+Errors, pagination, filtering, ETag, idempotency, versioning: exactly the platform TDD section 6. Behaviour this design adds: `X-Saga-Id` response header on a team `DELETE`; `503` problem details with `Retry-After` when an upstream is unreachable (proposed for contract v1.1, see [CONTRACT-NOTES.md](CONTRACT-NOTES.md)); `X-Correlation-Id` echoed on every response. The decisions where the contract is silent follow [backend-dotnet](../backend-dotnet/README.md) (413 `payload-too-large`, 400 for unknown fields, 409 `last_lead`); see [CONTRACT-NOTES.md](CONTRACT-NOTES.md).
 
 ### 6.1 Event catalog
 Exchange `tasksteams.events` (topic, durable). The routing key is the event type. Message properties: `message_id` (uuid, the idempotency key), `type`, `correlation_id`, `content_type: application/json`, persistent; headers `traceparent`, optional `tracestate`, `schema` (`1`). The body is the payload below, camelCase. Additive changes (new optional fields) keep `schema` 1; renaming or removing a field is a new event type (`team.deleted.v2`).
@@ -286,6 +260,13 @@ Exchange `tasksteams.events` (topic, durable). The routing key is the event type
 
 Queues: `tasks-service.events` (bindings `team.created`, `member.upserted`, `member.removed`, `team.deletion-requested`, `team.deleted`, `team.deletion-cancelled`), `notifications-service.events` (`member.upserted`, `task.assigned`, `task.completed`, `team.deleted`, `team.deletion-cancelled`), `teams-service.events` (`team.content-held`). Each has a dead-letter queue `<queue>.dlq` through the direct exchange `tasksteams.dlx`. Consumer contracts live in `contracts/<consumer>/<event>.json` and list the fields and JSON types the consumer reads.
 
+**Diagram 2: event topology.** Open [diagrams/02-event-topology.drawio](diagrams/02-event-topology.drawio) (viewer as in section 4.1).
+
+How to read it:
+- Left: the two services that publish (`teams-service` 6 event types, `tasks-service` 3). Every arrow into the yellow exchange `tasksteams.events` is "publish with confirm", written by the outbox relay.
+- Middle: one durable queue per consuming service, named in the box together with its consumer. The label on each arrow is the number of routing keys bound (`tasks-service.events` 6, `notifications-service.events` 5, `teams-service.events` 1); the list is the table above.
+- Right: the dead-letter queue of each consumer. A dashed arrow means "after 3 failed attempts the message is rejected without requeue and the broker moves it here".
+
 ### 6.2 Internal HTTP (not part of the public contract)
 | Call | Caller | Callee | Request | Reply | Resilience |
 |------|--------|--------|---------|-------|------------|
@@ -293,6 +274,14 @@ Queues: `tasks-service.events` (bindings `team.created`, `member.upserted`, `mem
 
 ## 7. Identity and security design
 Identity is the platform's: realm `tasksteams`, issuer `http://localhost:8180/realms/tasksteams`, audience `tasks-api`, realm roles `admin` and `member`, scopes `tasks:read`, `tasks:write`, `tasks:admin`, test users alice, bob, carol. Configuration names are the same as in [backend-dotnet](../backend-dotnet/README.md): `Auth__Issuer`, `Auth__MetadataAddress`, `Auth__Audience`, `Auth__RequireHttpsMetadata`.
+
+**Diagram 6: where each security check happens.** Open [diagrams/06-security-checks.drawio](diagrams/06-security-checks.drawio) (viewer as in section 4.1).
+
+How to read it:
+- The client signs in at Keycloak (red) and sends the access token as `Authorization: Bearer` to the `gateway` (blue), which makes the **first check**: signature (RS256), issuer, audience `tasks-api`, expiry; then rate limit per `sub`, CORS and the body size limit.
+- The gateway forwards the same token to the owning service (green), which makes the **second check** itself: signature, issuer, audience and expiry again, then the scope and realm role policy of the operation, then team membership (from the replica in `tasks-service`, from its own database in `teams-service`).
+- `tasks-service` relays the caller's token on the one internal call to `teams-service`, which validates it again.
+- Dashed arrows are the signing-key fetches (JWKS); every process caches the keys. The sequence below shows the order of one request.
 
 ```mermaid
 sequenceDiagram
@@ -352,7 +341,8 @@ Threat table:
 ## 8. Project structure
 ```text
 capstones/backend-microservices/
-  README.md  TDD.md  GLOSSARY.md  VERSIONS.md  _BRIEF.md  _STATE.md  CONTRACT-NOTES.md
+  README.md  TDD.md  GLOSSARY.md  VERSIONS.md  CONTRACT-NOTES.md
+  diagrams/NN-<name>.drawio                      seven draw.io diagrams
   tutorials/phase-N-slug/NN-slug.md              seven chapters
   source/phase-N-slug/PACK-README.md
   source/phase-N-slug/NN-slug/{code, exercise/{starter,solution}, verify.json}
@@ -365,19 +355,31 @@ capstones/backend-microservices/
     db/{teams.sql, teams-seed.sql, tasks.sql, tasks-seed.sql, notifications.sql}
     observability/{otel-collector.yaml, prometheus.yml}
     contracts/<consumer>/<event>.json
-    scripts/{conformance.py, mq.py, saga.py, call.py, observe.py, footprint.py}
-    src/Kit/            Problems, Http, Data, Security, Messaging, Observability
+    requests/*.json                  request bodies for scripts/call.py
+    scripts/{conformance.py, call.py, mq.py, saga.py, observe.py, footprint.py}
+    src/Kit/            ServiceDefaults.cs, Problems, Http, Data, Security, Messaging, Observability, Resilience
     src/Gateway/        Program.cs, appsettings.json, routes.<service>.json, Edge/
-    src/TeamsService/   Program.cs, Data/, Endpoints/, Sagas/, Messaging/
-    src/TasksService/   Program.cs, Data/, Endpoints/, Access/, Messaging/
+    src/TeamsService/   Program.cs, Access/, Data/, Endpoints/, Sagas/, Messaging/
+    src/TasksService/   Program.cs, Access/, Data/, Endpoints/, Messaging/
     src/NotificationsService/   Program.cs, Data/, Endpoints/, Messaging/
     tests/ContractTests/
 ```
+
+**Diagram 3: layers inside a service.** Open [diagrams/03-service-layers.drawio](diagrams/03-service-layers.drawio) (viewer as in section 4.1).
+
+How to read it:
+- `Program.cs` (blue) is the composition root: it maps the endpoints and registers the handlers.
+- Green boxes are the folders of a service. `Endpoints/` uses `Access/` (who may do what) and `Data/`; `Messaging/` and `Sagas/` write through `Data/`. `Access/` exists in `teams-service` and `tasks-service`, `Sagas/` only in `teams-service`.
+- `Data/` (purple) uses only `Kit`. The frame at the bottom is `Kit` with its folders (yellow); it holds cross-cutting code, never domain code.
+- Arrows point from the user to the used folder; no arrow ever points from `Kit` to a service.
+
 Layering: a service uses `Kit` and itself, never another service's project. Inside a service: `Endpoints` use `Data`, `Access`, `Messaging`; `Data` uses only `Kit`. Naming: endpoints are static classes `<Area>Endpoints` with `Map<Area>`; handlers `<Verb><Thing>Async`; events are records named like the type (`TeamDeleted`); JSON is camelCase, columns snake_case.
+
+**Configuration (environment variables).** `.env` is read by Compose; the rows with a service name in the last column are passed on to that container by `docker-compose.yml`.
 
 | Variable | Default (container) | Used by |
 |----------|---------------------|---------|
-| (none) | Compose project name is passed with `-p code101-ms`; `COMPOSE_PROFILES` in `.env` selects the `observability` profile | all commands |
+| `-p code101-ms` (a command-line flag, not a variable) | the Compose project name; always passed to `docker compose` | all commands |
 | `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_PORT` | `tasks_admin`, fake, `5432` | db container, conformance infra check |
 | `TEAMS_DB_PASSWORD`, `TASKS_DB_PASSWORD`, `NOTIFICATIONS_DB_PASSWORD` | fake | db init script and the services |
 | `RABBITMQ_USER`, `RABBITMQ_PASSWORD`, `RABBITMQ_MANAGEMENT_PORT` | `tasksteams`, fake, `15672` | RabbitMQ, services |
@@ -395,28 +397,38 @@ Layering: a service uses `Kit` and itself, never another service's project. Insi
 | `OTEL_EXPORTER_OTLP_PROTOCOL`, `OTEL_METRIC_EXPORT_INTERVAL` | `grpc`, `10000` | all four processes (set by Compose) |
 
 ## 9. Delivery plan (phases)
-| Phase | Chapter | Time | Requirement ids | Exit check | Pack |
-|-------|---------|------|-----------------|------------|------|
-| 1 Decomposition | 01 Decomposition and the walking skeleton | 90 min | X-01, X-02, X-18, X-21 (part) | gateway and a stub teams-service healthy; `curl /health` and `curl /v1/teams` through port 8000 | `backend-microservices-phase-1-decomposition.zip` |
-| 2 Teams | 02 teams-service and its database | 120 min | X-06, X-07 | teams CRUD with ETag and idempotency through the gateway (stand-in identity); member rules | `backend-microservices-phase-2-teams-service.zip` |
-| 3 Tasks | 03 tasks-service: ETag, pagination, problem details | 150 min | X-02, X-06, X-08, X-09 | project, task, comment flows; the read-through; 412, 428, 304, cursors | `backend-microservices-phase-3-tasks-service.zip` |
-| 4 Identity | 04 Identity at the edge and between services | 90 min | X-04, X-05, X-24 | real tokens; 401, 403, 404 behave; the stand-in is gone | `backend-microservices-phase-4-identity.zip` |
-| 5 Events | 05 Events: broker, outbox, inbox, notifications-service | 150 min | X-10 to X-13, X-16 (part) | assign a task, read the notification; stop the broker drill; replay drill | `backend-microservices-phase-5-events.zip` |
-| 6 Saga | 06 The saga and resilience | 120 min | X-14, X-15, X-22 | saga completes; saga compensates after a stopped tasks-service; breaker drill | `backend-microservices-phase-6-saga-and-resilience.zip` |
-| 7 Operations | 07 Observability, contract tests, conformance and operating it | 120 min | X-03, X-16, X-17, X-19, X-23 | `18 passed, 0 failed`; a trace across four processes; contract test fails when a field is renamed | `backend-microservices-phase-7-observability-and-operations.zip` |
+Everything is in one zip, `packs/backend-microservices.zip`; unzip it once and open the phase folder.
 
-Pairing: any platform web client (Angular on 4200, React on 5173) works unchanged against `http://localhost:8000`; any mobile client (Flutter, Kotlin) works like against the ASP.NET backend. Authentik: the same environment variables switch issuer and metadata address as in the other backends.
+| Phase | Chapter | Time | Requirement ids | Exit check | Pack folder (in the zip) |
+|-------|---------|------|-----------------|------------|------|
+| 1 Decomposition | 01 Decomposition and the walking skeleton | 90 min | X-01, X-02, X-18, X-21 (part) | gateway and a stub teams-service healthy; `curl /health` and `curl /v1/teams` through port 8000 | `backend-microservices/phase-1-decomposition/` |
+| 2 Teams | 02 teams-service and its database | 120 min | X-06, X-07 | teams CRUD with ETag and idempotency through the gateway (stand-in identity); member rules | `backend-microservices/phase-2-teams-service/` |
+| 3 Tasks | 03 tasks-service: ETag, pagination, problem details | 150 min | X-02, X-06, X-08, X-09 | project, task, comment flows; the read-through; 412, 428, 304, cursors | `backend-microservices/phase-3-tasks-service/` |
+| 4 Identity | 04 Identity at the edge and between services | 90 min | X-04, X-05, X-24 | real tokens; 401, 403, 404 behave; the stand-in is gone | `backend-microservices/phase-4-identity/` |
+| 5 Events | 05 Events: broker, outbox, inbox, notifications-service | 150 min | X-10 to X-13, X-16 (part), X-22 (part) | assign a task, read the notification; stop the broker drill; replay drill | `backend-microservices/phase-5-events/` |
+| 6 Saga | 06 The saga and resilience | 120 min | X-14, X-15, X-22 | saga completes; saga compensates after a stopped tasks-service; breaker drill | `backend-microservices/phase-6-saga-and-resilience/` |
+| 7 Operations | 07 Observability, contract tests, conformance and operating it | 120 min | X-03, X-16, X-17, X-19, X-23 | `18 passed, 0 failed`; a trace across four processes; contract test fails when a field is renamed | `backend-microservices/phase-7-observability-and-operations/` |
+
+Pairing: any platform web client (Angular on 4200, React on 5173) works unchanged against `http://localhost:8000`; any mobile client (Flutter) works like against the ASP.NET backend. Authentik: the same environment variables switch issuer and metadata address as in the other backends.
 
 ## 10. Verification plan
-Nothing was run when this was written; the rules of the repository ("no smoke tests") forbid it. Every chapter ships a `verify.json` so a later run can check it. The plan:
+How each requirement is checked, in the order you meet them:
 
-1. **Per chapter** (`python scripts/verify_labs.py capstones/backend-microservices`): build the images, start the stack under a throwaway project (`docker compose -p {project} up -d --build --wait`, `exclusive: tasksteams`), run the chapter's calls with `curl` or the helper scripts, run the chapter's drill where it is deterministic, build the exercise solution, always run `docker compose -p {project} down -v --remove-orphans` and remove the built images.
-2. **Final** (chapter 7): `python scripts/conformance.py` prints `18 passed, 0 failed`; `docker compose --profile observability` starts the three extra containers; one request produces one trace with spans from `gateway`, a service, the outbox publish and the consumer; `dotnet test tests/ContractTests` passes, and fails after renaming a payload field.
-3. **Failure drills** ([manual], expected result first, observed result written by the learner): kill `tasks-service` while a task is assigned (notification still arrives after restart), slow the internal call (breaker opens, 503 with `Retry-After`), replay a message with `scripts/mq.py` (one notification), stop RabbitMQ and change data (outbox grows, then drains), stop `tasks-service` during a team deletion (compensation after `Saga__DeadlineSeconds`), pause the `db` container (readiness fails, no data loss).
-4. **Footprint measurement plan:** start only the services of the chapter, wait two minutes, run `docker stats --no-stream`, record memory and CPU per container with and without the `observability` profile and with the monolith running instead; repeat after 20 requests per second for one minute. The only numbers quoted from documentation: Keycloak's sizing guide gives about 1250 MB of RAM per pod as a production starting point and says it allocates 70 percent of a container's memory limit to the heap; RabbitMQ's default memory alarm threshold is about 60 percent of the RAM it detects (a throttle point, not a footprint). Everything else is measured on your machine and written down; this document contains no invented figures.
-5. **Review checks:** the quality checklist for each lesson; `git grep -n -i password` shows only fake demo values; the `.env` file is absent from Git.
+1. **Per chapter:** the "Run it" step of each chapter starts the stack with `docker compose -p code101-ms up -d --build --wait`, runs the chapter's calls with `scripts/call.py` or `curl`, runs the chapter's drill, and ends with `docker compose -p code101-ms down -v --remove-orphans`. The chapter's exercise solution builds with `dotnet build` (`0 Error(s)`).
+2. **Final** (chapter 7): `python scripts/conformance.py` prints `18 passed, 0 failed`; with `COMPOSE_PROFILES=observability` and `OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4317` in `.env`, three extra containers start (`otel-collector`, `jaeger`, `prometheus`); `python scripts/observe.py trace --service gateway --operation DELETE --expect teams-service,tasks-service,notifications-service` shows one trace with spans from the gateway, the services, the outbox publish and the consumers; `dotnet test tests/ContractTests/ContractTests.csproj` passes, and fails after renaming a payload field.
+3. **Failure drills** ([manual], expected result first, observed result written by the learner): stop RabbitMQ and change data (the outbox grows, then drains; chapter 5); deliver the same message twice with `scripts/mq.py` (one notification) and a message that is not JSON (it lands in the dead-letter queue; chapter 5); stop `tasks-service` during a team deletion (compensation after `Saga__DeadlineSeconds`) and restart it in time (the saga completes; chapter 6); stop `teams-service` while `tasks-service` needs it (503 with `Retry-After`, then the breaker answers at once) and pause it (a 503 after about 6 seconds; chapter 6).
+4. **Footprint measurement plan** (chapter 7, Step 9): with the base stack, then with the `observability` profile, then with the monolith running instead, wait two minutes and run `python scripts/footprint.py --requests 20` (or `docker stats --no-stream` for the monolith); repeat after one minute of load of about one call per second (the gateway allows 100 requests per minute per user). The only numbers quoted from documentation: Keycloak's sizing guide gives about 1250 MB of RAM per pod as a production starting point and says it allocates 70 percent of a container's memory limit to the heap; RabbitMQ's default memory alarm threshold is about 60 percent of the RAM it detects (a throttle point, not a footprint). Everything else is measured on your machine and written down.
+5. **Review checks:** `git grep -n -i password` shows only fake demo values; the file `.env` is not tracked by Git.
 
 ## 11. Deployment and operations
+**Diagram 5: deployment and ports.** Open [diagrams/05-deployment.drawio](diagrams/05-deployment.drawio) (viewer as in section 4.1).
+
+How to read it:
+- The outer frame is your computer with Docker (Linux containers). The grey dashed box on the left is whatever runs on your computer: browser, `curl`, the Python scripts.
+- The middle frame lists the containers that publish a port, always bound to `127.0.0.1`; each arrow is labelled with the host port. The right frame lists the containers that publish nothing and are reachable only on the Compose network `tasksteams-net`.
+- Dashed yellow boxes (`jaeger`, `prometheus`, `otel-collector`) exist only with the Compose profile `observability`. Dashed arrows are telemetry: the collector sends traces to Jaeger, Prometheus scrapes the collector.
+- Volumes: `pg_data` (database files) and `rabbit_data` (broker files); `down -v` deletes both.
+
 | Host port | Container | Notes |
 |-----------|-----------|-------|
 | 8000 | gateway | the only application port, `127.0.0.1` only |
@@ -427,12 +439,11 @@ Nothing was run when this was written; the rules of the repository ("no smoke te
 | 9090 | Prometheus UI | profile `observability`, loopback |
 | none | teams, tasks, notifications services, collector, AMQP 5672, OTLP 4317 | Compose network only |
 
-Commands: `docker compose -p code101-ms up -d --build --wait`; `--profile observability` adds telemetry; `docker compose -p code101-ms logs -f <service>`; `docker compose -p code101-ms down -v --remove-orphans`. Backup: `pg_dump` per database through `docker compose exec db`. Runbook entries (chapter 7): outbox backlog growing, DLQ not empty, saga stuck `holding`, breaker open, token validation failures after a Keycloak restart.
+Commands (folder: the project, see the README): `docker compose -p code101-ms up -d --build --wait` starts the stack (with the observability profile only when `.env` sets `COMPOSE_PROFILES=observability` and `OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4317`); `docker compose -p code101-ms logs -f <service>` follows a log; `docker compose -p code101-ms down -v --remove-orphans` removes containers, network and volumes. Backup: `docker compose -p code101-ms exec db pg_dump -U tasks_admin <database>` for each of `teams`, `tasks`, `notifications`. Runbook entries (chapter 7, Step 9): outbox backlog growing, DLQ not empty, saga stuck `holding`, breaker open, token validation failures after a Keycloak restart.
 
-## 12. Risks, open questions, decisions
+## 12. Risks and decisions
 | Risk or question | Impact | Mitigation / decision |
 |------------------|--------|-----------------------|
-| Nothing has been run | Typos, API drift (RabbitMQ.Client 7, YARP, resilience options) | `_STATE.md` first-run checklist; trust the tool output over the lesson |
 | Replica lag | Wrong access for seconds | read-through on a miss; metric; documented in section 4.5 |
 | Saga compensation after a 204 | A deleted team reappears | ADR-16; visible state; proposed `202` in v1.1 |
 | Audit without `entityType` is partial | Contract deviation | CONTRACT-NOTES; chapter 7 exercise 3 |

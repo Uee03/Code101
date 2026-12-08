@@ -12,7 +12,7 @@ fn external_caller_can_match_an_error() {
 
 #[test]
 fn unicode_boundary_counts_characters_not_bytes() {
-    let title = "?".repeat(80);
+    let title = "\u{e9}".repeat(80);
     assert_eq!(normalize_title(&title), Ok(title));
-    assert_eq!(normalize_title(&"?".repeat(81)), Err(TitleError::TooLong));
+    assert_eq!(normalize_title(&"\u{e9}".repeat(81)), Err(TitleError::TooLong));
 }

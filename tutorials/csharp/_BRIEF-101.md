@@ -55,5 +55,5 @@ Only author tutorials/csharp and source/csharp. Use no art (assets: []). Write/r
 then copy files and actual output into template sections. Verify main and solution once each with
 small input through `python scripts/verify_labs.py csharp`; no test suites, no xUnit.
 The project includes only a tiny plain-assert method exercised by its normal run.
-Build three phase zips and the all-phases zip with `python scripts/build_packs.py csharp-101`.
+Build the project zip `packs/csharp.zip` with `python scripts/build_packs.py csharp`.
 Do not commit; stop after two failed fixes to the same issue. Do not edit shared tracking files.

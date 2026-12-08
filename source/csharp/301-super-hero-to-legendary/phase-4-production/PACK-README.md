@@ -20,7 +20,7 @@ Source pack for lessons 09 and 10 of **C# 301 (Super Hero to Legendary)**. The o
 ## How to run
 1. Install the .NET SDK **11.0.100**; Docker with Compose and `curl` for the container parts.
 2. Lesson 09, part 1: in `code`, `dotnet build src/Shop.Host`, `dotnet run --project src/Shop.Host --no-build`, then `curl` to port 5309. Part 2 needs `.env` (copy `.env.example` and change both secrets), `docker compose up -d --wait`, the Billing service on port 5319, and the host with `Billing__Mode=Remote` and `Billing__Remote__ClientSecret` set in the terminal. Keycloak uses host port 8180 (stop the capstone stack first).
-3. Lesson 10: in `code`, `dotnet build src/Inventory.Api -c Release`, `dotnet run --project src/Inventory.Api -c Release --no-build`, `curl` to port 5310. Container: `docker compose up -d --build --wait`, `curl` to port 8310, then `docker compose down --rmi local`. A local `dotnet publish -r <rid>` needs the C++ toolchain for your OS.
+3. Lesson 10: in `code`, `dotnet build src/Inventory.Api -c Release`, `dotnet run --project src/Inventory.Api -c Release --no-build`, `curl` to port 5310. Container: `docker compose up -d --build --wait`, `curl` to port 8310, then `docker compose down -v --remove-orphans --rmi local`. A local `dotnet publish -r <rid>` needs the C++ toolchain for your OS.
 4. Never commit `.env`. Delete `bin`, `obj` and `outbox.db`-style leftovers before zipping your own copies.
 
 ## Needs

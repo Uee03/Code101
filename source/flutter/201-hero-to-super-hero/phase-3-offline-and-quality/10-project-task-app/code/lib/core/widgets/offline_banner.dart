@@ -2,7 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../app/providers.dart';
+import '../../app/providers.dart';
 
 /// Shows when the phone is offline or writes are still waiting. Hidden otherwise.
 class OfflineBanner extends ConsumerWidget {

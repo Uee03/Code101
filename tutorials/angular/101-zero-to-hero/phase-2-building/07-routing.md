@@ -8,14 +8,13 @@ title: "Routing"
 time: 70 min
 prerequisites: [angular-101.2.06]
 versions: { node: "26.13.1", angular: "22.3.0", typescript: "6.0.3" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Node 26.13.1
 source: source/angular/101-zero-to-hero/phase-2-building/07-routing/
 assets: []
 ---
 
 # 07. Routing
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -35,23 +34,20 @@ A website is a building with many rooms, and the address bar is the room number.
 ## What you will build
 A small site with four addresses: `/` (home), `/tasks` (the task list from lesson 06), `/tasks/2` (details of one task), `/about`, and a "Page not found" for everything else. A navigation bar marks the current page.
 
-```mermaid
-flowchart LR
-    URL["Address bar"] --> R["Router<br/>app.routes.ts"]
-    R -->|"/"| H["Home"]
-    R -->|"/tasks"| T["TasksPage"]
-    R -->|"/tasks/:id"| D["TaskDetailPage"]
-    R -->|"/about"| A["About"]
-    R -->|"anything else"| N["NotFound"]
-```
+**Diagram 1: route map.** Open [diagrams/101-07-route-map.drawio](../../diagrams/101-07-route-map.drawio) (VS Code extension "Draw.io Integration", id `hediet.vscode-drawio`, or drag the file onto https://app.diagrams.net).
+
+How to read it:
+- Left to right: the address bar (dashed box) gives the URL to the **Router** (blue box, the `routes` list in `app.routes.ts`).
+- Each arrow is labelled with the path that selects the page: `/` shows Home, `/tasks` shows TasksPage, `/tasks/:id` shows TaskDetailPage (`:id` is a route parameter), `/about` shows About.
+- The red box is the fallback: any other address shows NotFound. The router tries the routes top to bottom and uses the first match, so this `**` route must be last.
 
 ## Before you start
-- Lesson 06 done. Time: about 70 minutes (break after Step 3).
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
-  course repository https://github.com/Uee03/Code101 under `source/angular/101-zero-to-hero/phase-2-building/07-routing/` (on that page choose **Code, Download ZIP**, or run
-  `git clone https://github.com/Uee03/Code101.git`).
-- **Clean-up:** delete the folder `src/app/new-task-template` (one form is enough from now on; we keep the reactive one).
-- The files `package.json`, `angular.json`, `tsconfig.json`, `tsconfig.app.json`, `src/index.html` and `src/main.ts` are the ones you created in lesson 01 and have not changed; the source pack contains them.
+- **Lesson 06 done.** You work in the `tasks-first` project from [lesson 01](../phase-1-first-app/01-install-node-and-first-app.md). Time: about 70 minutes (break after Step 3).
+- **Tools:** Node and npm from lesson 01 (check: `node --version` prints `v26.13.1` and `npm --version` prints `11.20.0`; any Node 22.22.3+, 24.15+ or 26.x works). Nothing new to install: `@angular/router` is already in `package.json`.
+- **Dev server:** in a terminal in `tasks-first` run `npm start`, wait for `Local:   http://localhost:4200/`, keep it open; use a second terminal for other commands. Stop with Ctrl+C.
+- **Source pack (optional):** only needed for the Try it starter file; see [Get the optional source](../../README.md#get-the-optional-source). This lesson's folder: `source/angular/101-zero-to-hero/phase-2-building/07-routing/`.
+- **Clean-up:** delete the folder `src/app/new-task-template` (one form is enough from now on; we keep the reactive one). VS Code Explorer: right-click `new-task-template`, **Delete**; or in a second terminal in `tasks-first`: `Remove-Item -Recurse src\app\new-task-template` (Windows PowerShell) or `rm -r src/app/new-task-template` (macOS, Linux). The terminal running `npm start` may print an error until Step 6 replaces `app.ts`; that is expected.
+- Files from lesson 01 that stay unchanged: `package.json`, `angular.json`, `tsconfig.json`, `tsconfig.app.json`, `src/index.html`, `src/main.ts`.
 
 ## Steps
 
@@ -70,7 +66,7 @@ export const INITIAL_TASKS: Task[] = [
 ```
 
 ### Step 2. Create the pages
-The list you built in lessons 04 to 06 moves out of `App` into a page component. Create the folders `src/app/pages/home`, `tasks`, `task-detail`, `about` and `not-found`.
+The list you built in lessons 04 to 06 moves out of `App` into a page component. Create the folders `src/app/pages/home`, `src/app/pages/tasks`, `src/app/pages/task-detail`, `src/app/pages/about` and `src/app/pages/not-found` (VS Code Explorer: right-click `app`, **New Folder**, type `pages/home`, Enter; repeat for the other four; or in a second terminal in `tasks-first`: `mkdir src\app\pages\home, src\app\pages\tasks, src\app\pages\task-detail, src\app\pages\about, src\app\pages\not-found` on Windows PowerShell, `mkdir -p src/app/pages/{home,tasks,task-detail,about,not-found}` on macOS and Linux).
 
 Small pages can use an **inline template**: the HTML sits in the `template` option (between backticks) instead of in a separate file. That is fine while it stays short.
 
@@ -435,7 +431,7 @@ nav a.active {
 ```
 
 ## Run it
-Save everything and open http://localhost:4200/.
+**Where: the `tasks-first` folder, terminal 1** (`npm start` running; if you stopped it or it stopped on an error, run `npm start` again and wait for `Local:   http://localhost:4200/`). Save all files and open http://localhost:4200/.
 
 **Predict:** you open http://localhost:4200/tasks/3, then http://localhost:4200/tasks/99. What does each show?
 
@@ -457,7 +453,7 @@ Typing an address in the address bar reloads the whole app (that is a normal pag
 **Misconception:** "the router keeps my page alive." No: leaving a page destroys its component and its signals. Anything that must survive navigation lives in a service (lesson 08).
 
 ## Try it
-Starter file: `exercise/starter/src/app/pages/about/about.ts`.
+Starter file: `exercise/starter/src/app/pages/about/about.ts` (apply it with the [starter recipe](../../README.md#apply-an-exercise-starter); the source folder is named in Before you start).
 1. **Guided:** complete the two TODOs so the About page links to the task list.
 2. **Change:** add a `Help` page (a new component, a route with the title "Help", and a link in the navigation). Predict which links are bold on the Help page.
 3. **Stretch (optional):** make `/tasks/:id` show "Previous" and "Next" links to the neighbouring task ids. Where do you decide that a neighbour does not exist?

@@ -1,6 +1,6 @@
 # Backend modular monolith, phase 2: Teams and data ownership
 
-One schema per module, a SQL migrator that applies each module's embedded migrations under an advisory lock, the Identity data, the Teams module (8 endpoints), a development stand-in for sign-in (`X-Dev-User`, Development only), the write side of the outbox and tests that prove each module only touches its own schema. Status: **written (not run)**.
+One schema per module, a SQL migrator that applies each module's embedded migrations under an advisory lock, the Identity data, the Teams module (8 endpoints), a development stand-in for sign-in (`X-Dev-User`, Development only), the write side of the outbox and tests that prove each module only touches its own schema.
 
 | Folder | Chapter | Outcome |
 |--------|---------|---------|
@@ -8,7 +8,7 @@ One schema per module, a SQL migrator that applies each module's embedded migrat
 
 ## Prerequisites and extraction
 - .NET SDK 11.0.100 or newer, Docker (Linux containers) and Python 3.10+.
-- Extract `backend-monolith-phase-2-teams.zip` and open `02-teams-and-data-ownership/code`.
+- Extract `packs/backend-monolith.zip` (this pack is the folder `backend-monolith/phase-2-teams/` inside it) and open `02-teams-and-data-ownership/code`.
 - Host ports 5432 and 8000 must be free (stop other capstone backends first).
 
 ## Run
@@ -31,6 +31,3 @@ The `.env` file holds fake local values only. Remove everything with:
 docker compose -p monolith down -v --remove-orphans
 ```
 Delete `bin` and `obj` to remove build output.
-
-## For maintainers
-`verify.json` starts Postgres under the `tasksteams` lock, runs the build, tests and the Host, calls the Teams endpoints and cleans up with `docker compose -p {project} down -v --remove-orphans`. Not yet run.

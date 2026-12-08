@@ -8,14 +8,13 @@ title: "Teams module and data ownership"
 time: 150 min
 prerequisites: [capstone-backend-monolith-01, capstone-backend-dotnet-02]
 versions: { dotnet_sdk: "11.0.100", ef_core: "11.0.0", npgsql: "11.0.0", fastendpoints: "9.0.0", postgres: "17", keycloak: "26.8.2" }
-verified: not yet run
+verified: 2026-12-07 on Windows 11
 source: capstones/backend-monolith/source/phase-2-teams/02-teams-and-data-ownership/
 assets: []
 ---
 
 # 02. Teams module and data ownership
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -42,18 +41,39 @@ In the old building every department kept its papers in one big cabinet with a m
 The Tasks and Notifications modules stay empty until chapters 3 and 5. The conformance script cannot pass yet (no projects or tasks), so the check is `curl`.
 
 ## Before you start
-- Chapter 01 done or its pack unzipped (`backend-monolith-phase-1-skeleton.zip`).
-- Docker running (Linux containers). Host ports **5432**, **8180** and **8000** free; no other capstone stack running (they share these ports and the network `tasksteams-net`).
-- .NET SDK 11.0.100 or newer, a terminal in your `monolith` folder. Python is not needed in this chapter.
-- Time: about 150 minutes, two sittings: break after Step 6 (the Identity data side works), resume at Step 7.
-- Recommended reading, not required: [Patterns 301 repository and unit of work](../../../../tutorials/patterns/301-super-hero-to-legendary/phase-1-application-patterns/02-repository-and-unit-of-work.md) and [Architecture 301 events, outbox and saga](../../../../tutorials/architecture/301-super-hero-to-legendary/phase-1-scale/03-events-outbox-saga.md).
-- Source pack (optional): every file is shown in full in this lesson, except the platform files named in Step 1. The finished code, the exercise starter and the solution are in the course repository https://github.com/Uee03/Code101 under `capstones/backend-monolith/source/phase-2-teams/02-teams-and-data-ownership/` (on that page choose **Code, Download ZIP**, or run `git clone https://github.com/Uee03/Code101.git`).
+- **Previous work:** chapter 01 finished, so the folder `monolith` holds the ten projects and `dotnet test` passes. If you skipped it, copy the finished chapter 01 project into a new folder `monolith` (PowerShell; `<repo>` is your clone of https://github.com/Uee03/Code101 from the [README, section 2](../../README.md#2-get-the-code)):
+  ```powershell
+  New-Item -ItemType Directory -Force monolith | Out-Null
+  Copy-Item -Recurse -Force "<repo>\capstones\backend-monolith\source\phase-1-skeleton\01-skeleton-and-modules\code\*" monolith\
+  ```
+  macOS and Linux: `mkdir -p monolith && cp -R "<repo>/capstones/backend-monolith/source/phase-1-skeleton/01-skeleton-and-modules/code/." monolith/`. (Replace `<repo>` with the real path, for example `C:\code\Code101`.)
+- **Where you work:** the folder `monolith`. Every command runs inside it unless a step names another folder. Shell: PowerShell on Windows; macOS and Linux use the same commands, with `curl` instead of `curl.exe`, `cp` instead of `Copy-Item` and `python3` instead of `python`.
+- **Tools** (install them as described in the [README, section 1](../../README.md#1-what-to-install)); check them before you start:
+
+  | Tool | Check | Expected output |
+  |------|-------|-----------------|
+  | .NET SDK 11.0.100 or newer 11.0.x | `dotnet --version` | a number that starts with `11.0` |
+  | Docker Desktop, engine running | `docker compose version` and `docker info` | `Docker Compose version v` and a number; `docker info` prints a `Server:` section and no `error during connect` |
+
+  Python is not needed in this chapter.
+- **Ports:** 5432 (Postgres), 8180 (Keycloak) and 8000 (the Host) must be free, and no other capstone stack may run (they share these ports and the network `tasksteams-net`). To find what holds a port see the [README, section 3](../../README.md#3-configure).
+- **Time:** about 150 minutes, two sittings: break after Step 6 (the Identity data side works), resume at Step 7.
+- **Source pack (optional):** every file is shown in full in this lesson, except the platform files named in Step 1. The finished code, the exercise starter and the solution are in the repository under `capstones/backend-monolith/source/phase-2-teams/02-teams-and-data-ownership/`.
+- **Recommended reading, not required:** [Design 301 repository and unit of work](../../../../tutorials/design/301-super-hero-to-legendary/phase-1-application-patterns/02-repository-and-unit-of-work.md) and [Design 301 events, outbox and saga](../../../../tutorials/design/301-super-hero-to-legendary/phase-4-scale/13-events-outbox-saga.md).
 
 New terms (see the [glossary](../../GLOSSARY.md)): **schema (PostgreSQL)**, **data ownership**, **migration**, **outbox**, **optimistic concurrency token**, **idempotency key**, **object-level authorization**.
 
 ## Steps
 ### Step 1. The infrastructure: Postgres, Keycloak and the roles
-We reuse the platform's images and realm, but not its schema: our modules create their own. In your `monolith` folder create these files.
+We reuse the platform's images and realm, but not its schema: our modules create their own. First create every folder this chapter needs. In `monolith` (Windows PowerShell):
+```powershell
+New-Item -ItemType Directory -Force db/init, keycloak, scripts, requests, src/BuildingBlocks/Http, src/BuildingBlocks/Data, src/BuildingBlocks/Messaging, src/Host/Properties, src/Identity/Data, src/Identity/Security, src/Identity/Endpoints, src/Identity/Migrations, src/Identity/Seed, src/Teams/Data, src/Teams/Endpoints, src/Teams/Migrations, src/Teams/Seed | Out-Null
+```
+macOS and Linux:
+```bash
+mkdir -p db/init keycloak scripts requests src/BuildingBlocks/Http src/BuildingBlocks/Data src/BuildingBlocks/Messaging src/Host/Properties src/Identity/Data src/Identity/Security src/Identity/Endpoints src/Identity/Migrations src/Identity/Seed src/Teams/Data src/Teams/Endpoints src/Teams/Migrations src/Teams/Seed
+```
+Expected: no output. Then create these files in `monolith`.
 
 **File: `docker-compose.yml`**
 ```yaml
@@ -120,7 +140,7 @@ TASKS_NETWORK=tasksteams-net
 API_PORT=8000
 TASKS_APP_PASSWORD=tasks_app_local_only
 ```
-Copy it to `.env` (`Copy-Item .env.example .env`; macOS and Linux: `cp .env.example .env`). `.env` is ignored by Git; only the example with fake values is committed. `API_PORT` and `TASKS_APP_PASSWORD` are used from chapter 6.
+Copy it to `.env` in `monolith` (`Copy-Item .env.example .env`; macOS and Linux: `cp .env.example .env`; nothing is printed). `.env` is ignored by Git; only the example with fake values is committed. Change nothing in it: every key is explained in the table of the [README, section 3](../../README.md#3-configure). `API_PORT` and `TASKS_APP_PASSWORD` are used from chapter 6, and `TASKS_APP_PASSWORD` must equal the password in `db/init/01-roles.sql` below.
 
 **File: `db/init/01-roles.sql`**
 ```sql
@@ -137,7 +157,21 @@ $$;
 ```
 Two database users, two jobs: `tasks_admin` (the Compose superuser) changes the structure; `tasks_app` only reads and writes rows. The role must exist **before** the migrations, because each migration ends with `GRANT ... TO tasks_app`. The password is fixed and fake, like the platform's.
 
-Three platform files are copied unchanged and not repeated here (they are large or generated: the lesson check skips them). Copy them from your platform checkout `capstones/platform/source/phase-4-conformance/04-conformance-script/code/`: `keycloak/realm-tasksteams.json` and `openapi.yaml` into `monolith/` (keep the folder `keycloak`), and `scripts/conformance.py`; copy `scripts/call.py` and `scripts/show_token.py` from `capstones/backend-dotnet/source/phase-5-hardening/05-hardening/code/scripts/`. The finished pack already contains them. You will use the realm in chapter 4 and the scripts from chapter 4 on; Keycloak must be running only because Compose starts it.
+Three platform files are copied unchanged and not repeated here (they are large or generated): the Keycloak realm `keycloak/realm-tasksteams.json`, the contract `openapi.yaml`, and the three helper scripts `scripts/conformance.py`, `scripts/call.py` and `scripts/show_token.py`. Copy them from the finished chapter 2 project of your clone of the repository. In `monolith`, PowerShell (set `$pack` to your clone first; the example is `C:\code\Code101`):
+```powershell
+$pack = "C:\code\Code101\capstones\backend-monolith\source\phase-2-teams\02-teams-and-data-ownership\code"
+Copy-Item "$pack\keycloak\realm-tasksteams.json" keycloak\
+Copy-Item "$pack\openapi.yaml" .
+Copy-Item "$pack\scripts\*" scripts\
+```
+macOS and Linux:
+```bash
+pack="$HOME/code/Code101/capstones/backend-monolith/source/phase-2-teams/02-teams-and-data-ownership/code"
+cp "$pack/keycloak/realm-tasksteams.json" keycloak/
+cp "$pack/openapi.yaml" .
+cp "$pack"/scripts/* scripts/
+```
+Expected: no output. Check: `Get-ChildItem scripts` lists `call.py`, `conformance.py` and `show_token.py`. You will use the realm in chapter 4 and the scripts from chapter 3 on; Keycloak starts now only because Compose starts it. (The same files exist in the platform and dotnet capstones, byte for byte; do not edit them.)
 
 ### Step 2. HTTP helpers shared by every module
 These five small files go to `src/BuildingBlocks/Http`. They are the helpers of the single-project backend, moved into the shared project so that Teams and Tasks (chapter 3) use the same ETag and paging code.
@@ -1491,7 +1525,7 @@ internal sealed class CreateTeamEndpoint(TeamsDbContext db, ICurrentUser user, I
         {
             throw ProblemException.Unprocessable("The lead user does not exist.");
         }
-        var (team, replayed) = await Idempotency.RunAsync(db, user.Id, HttpContext, req.IdempotencyKey, req, async () =>
+        var (team, replayed) = await TasksTeams.BuildingBlocks.Data.Idempotency.RunAsync(db, user.Id, HttpContext, req.IdempotencyKey, req, async () =>
         {
             var entity = new Team { Name = req.Name.Trim(), Description = req.Description ?? "", CreatedBy = user.Id };
             entity.Members.Add(new TeamMember { UserId = leadId, Role = "lead" });
@@ -1506,7 +1540,7 @@ internal sealed class CreateTeamEndpoint(TeamsDbContext db, ICurrentUser user, I
     }
 }
 ```
-This is the template of every write in the capstone. In order: check the lead through a contract call (a stranger id gives 422); open a transaction through `Idempotency.RunAsync`; add the entities; `Publish` the events (they are only added to the change tracker); `SaveChangesAsync` writes the team, the lead membership **and the two outbox rows in one transaction**; commit. A duplicate name raises a unique violation, which `DbErrors` maps to 409 and which rolls everything back, including the events.
+This is the template of every write in the capstone. In order: check the lead through a contract call (a stranger id gives 422); open a transaction through `Idempotency.RunAsync` (written with its full namespace in the code, because FastEndpoints' `Endpoint` base class has a method that is also called `Idempotency`); add the entities; `Publish` the events (they are only added to the change tracker); `SaveChangesAsync` writes the team, the lead membership **and the two outbox rows in one transaction**; commit. A duplicate name raises a unique violation, which `DbErrors` maps to 409 and which rolls everything back, including the events.
 
 **File: `src/Teams/Endpoints/GetTeamEndpoint.cs`**
 ```csharp
@@ -2152,41 +2186,49 @@ public sealed partial class DataOwnershipTests
 The first test reads every embedded SQL file of every module, removes `--` comments, and fails if a file mentions **another module's schema name followed by a dot** (`identity.users` inside the Teams migrations would be caught). The second fails if a module creates a table anywhere but in its own schema. Together with the compiler and the chapter 1 tests, they close the doors on the data side. The tests are text matching: strong enough to catch honest mistakes, not a defence against an adversary (a dynamic SQL string could hide a name). Database privileges (below) are the real lock.
 
 ## Run it
-From the `monolith` folder. On Windows PowerShell use `curl.exe` (plain `curl` is an alias of another command).
-```powershell
-Copy-Item .env.example .env
-docker compose -p monolith up -d --wait
-dotnet test
-dotnet run --project src/Host
-```
-The first `dotnet run` applies the migrations and the demo data; watch the log for `Applied identity Migrations.V001_init.sql` and the same for `teams`. In a second terminal:
-```powershell
-curl.exe -s http://127.0.0.1:8000/health
-curl.exe -s http://127.0.0.1:8000/v1/me
-curl.exe -s http://127.0.0.1:8000/v1/teams
-curl.exe -s -H "X-Dev-User: bob" http://127.0.0.1:8000/v1/teams/7ea00000-0000-4000-8000-0000000000aa
-curl.exe -s -i -X POST -H "Content-Type: application/json" -H "Idempotency-Key: 11111111-aaaa-4bbb-8ccc-222222222222" -d "@requests/new-team.json" http://127.0.0.1:8000/v1/teams
-curl.exe -s -i -X POST -H "Content-Type: application/json" -H "Idempotency-Key: 11111111-aaaa-4bbb-8ccc-222222222222" -d "@requests/new-team.json" http://127.0.0.1:8000/v1/teams
-curl.exe -s -i -X POST -H "X-Dev-User: bob" -H "Content-Type: application/json" -d "@requests/new-team.json" http://127.0.0.1:8000/v1/teams
-curl.exe -s -X POST -H "Content-Type: application/json" -d "@requests/empty-team.json" http://127.0.0.1:8000/v1/teams
-```
-Then look at the database:
-```powershell
-docker compose -p monolith exec -T db psql -U tasks_admin -d tasksteams -tA -c "SELECT schema_name FROM information_schema.schemata WHERE schema_name IN ('identity','teams','tasks','notifications','migrations') ORDER BY 1"
-docker compose -p monolith exec -T db psql -U tasks_admin -d tasksteams -tA -c "SELECT type, processed_at IS NULL FROM teams.outbox_messages ORDER BY seq"
-docker compose -p monolith exec -T db psql -U tasks_app -d tasksteams -c "SELECT * FROM migrations.history"
-docker compose -p monolith exec -T db psql -U tasks_app -d tasksteams -c "DROP TABLE teams.teams"
-```
+Folder: `monolith`. Shell: PowerShell on Windows (on macOS and Linux use `curl` instead of `curl.exe`). Plain `curl` in PowerShell is an alias of another command, so always type `curl.exe` there.
+
+1. Make sure Docker Desktop is running (`docker info` prints a `Server:` section). Create `.env` if you have not (Step 1), then start Postgres and Keycloak. `--wait` returns when both are healthy; Keycloak is the slow one and imports the realm at its first start:
+   ```powershell
+   Copy-Item .env.example .env
+   docker compose -p monolith up -d --wait
+   ```
+   Expected (typical): lines ending in `Healthy` for `monolith-db-1` and `monolith-keycloak-1`.
+2. Run the tests, then start the Host. The Host keeps running and uses this terminal; leave it open:
+   ```powershell
+   dotnet test
+   dotnet run --project src/Host
+   ```
+   The first `dotnet run` applies the migrations and the demo data; watch the log for `Applied identity Migrations.V001_init.sql` and the same for `teams`.
+3. Open a **second** terminal, `cd` into `monolith`, and call the API:
+   ```powershell
+   curl.exe -s http://127.0.0.1:8000/health
+   curl.exe -s http://127.0.0.1:8000/v1/me
+   curl.exe -s http://127.0.0.1:8000/v1/teams
+   curl.exe -s -H "X-Dev-User: bob" http://127.0.0.1:8000/v1/teams/7ea00000-0000-4000-8000-0000000000aa
+   curl.exe -s -i -X POST -H "Content-Type: application/json" -H "Idempotency-Key: 11111111-aaaa-4bbb-8ccc-222222222222" -d "@requests/new-team.json" http://127.0.0.1:8000/v1/teams
+   curl.exe -s -i -X POST -H "Content-Type: application/json" -H "Idempotency-Key: 11111111-aaaa-4bbb-8ccc-222222222222" -d "@requests/new-team.json" http://127.0.0.1:8000/v1/teams
+   curl.exe -s -i -X POST -H "X-Dev-User: bob" -H "Content-Type: application/json" -d "@requests/new-team.json" http://127.0.0.1:8000/v1/teams
+   curl.exe -s -X POST -H "Content-Type: application/json" -d "@requests/empty-team.json" http://127.0.0.1:8000/v1/teams
+   ```
+4. Look at the database through `psql` inside the `db` container:
+   ```powershell
+   docker compose -p monolith exec -T db psql -U tasks_admin -d tasksteams -tA -c "SELECT schema_name FROM information_schema.schemata WHERE schema_name IN ('identity','teams','tasks','notifications','migrations') ORDER BY 1"
+   docker compose -p monolith exec -T db psql -U tasks_admin -d tasksteams -tA -c "SELECT type, processed_at IS NULL FROM teams.outbox_messages ORDER BY seq"
+   docker compose -p monolith exec -T db psql -U tasks_app -d tasksteams -c "SELECT * FROM migrations.history"
+   docker compose -p monolith exec -T db psql -U tasks_app -d tasksteams -c "DROP TABLE teams.teams"
+   ```
+5. Stop the Host with Ctrl+C. Keep the containers for chapter 3, or remove everything (this deletes the data): `docker compose -p monolith down -v --remove-orphans`.
 
 **Predict before you run.** (1) What does the unknown-team request answer, and would it be different for alice? (2) What does the second identical `POST` with the same `Idempotency-Key` return, and how many rows does the outbox table hold after both? (3) What does bob get on `POST /v1/teams`, and which part of the code decides? (4) What does `tasks_app` get for `SELECT * FROM migrations.history`?
 
-Expected output, not yet run (derived from the code; ids and times vary):
+Expected output (typical; ids and times vary):
 ```text
 {"status":"ok","version":"1.0.0","database":"up"}
 ```
 `/v1/me` answers a JSON object with `id` `a11ce000-0000-4000-8000-000000000001`, `username` `alice`, `roles` `["admin"]`, the three scopes and `teams` holding "Platform Team" with role `lead` (alice is admin and lead of Platform Team only). `/v1/teams` answers `{"items":[...],"page":{"limit":25,"nextCursor":null}}` with "Mobile Team" first and then "Platform Team" (both were created in one transaction, so they have the same `createdAt` and the larger id comes first), each with `memberCount` and `version` 1.
 
-Expected output (typical; not yet run), the tail of `dotnet build`, of `dotnet test` and the first `psql` call:
+Expected output (typical), the tail of `dotnet build`, of `dotnet test` and the first `psql` call:
 ```text
     0 Error(s)
 Passed!  - Failed: 0, Passed: <total>, Skipped: 0, Total: <total>
@@ -2212,7 +2254,7 @@ audit.entity-changed.v1|t
 ## Try it
 Starter in `exercise/starter`, solution in `exercise/solution`: one new migration of the Teams module.
 
-1. **Guided.** Copy `exercise/starter/src/Teams/Migrations/V002_reserved_team_names.sql` to `src/Teams/Migrations/`. Fill `TODO 1`: a `CHECK` constraint named `teams_name_not_reserved` that refuses the name `admin` (after trimming and lower-casing). Stop the Host and run it again (the migrator applies the new file once). Create a team named `Admin` as alice: the answer must be 422 with the detail "A value breaks a rule of the database."
+1. **Guided.** Copy `exercise/starter/src/Teams/Migrations/V002_reserved_team_names.sql` to `src/Teams/Migrations/`. Fill `TODO 1`: a `CHECK` constraint named `teams_name_not_reserved` that refuses the name `admin` (after trimming and lower-casing). Stop the Host with Ctrl+C and start it again (`dotnet run --project src/Host`; the migrator applies the new file once; the log shows `Applied teams Migrations.V002_reserved_team_names.sql`). In `monolith/requests` create the file `admin-team.json` with exactly this one line: `{"name":"Admin"}`. In a second terminal in `monolith` run `curl.exe -s -X POST -H "Content-Type: application/json" -d "@requests/admin-team.json" http://127.0.0.1:8000/v1/teams` (alice is the default dev user). The answer must be 422 with the detail "A value breaks a rule of the database."
 2. **Change.** Fill `TODO 2`: an index `teams_created_by_idx` on `teams.teams (created_by)`. Run `dotnet test`: it must still pass. Then, in a scratch copy, add a line `-- ... REFERENCES identity.users` **outside a comment** to the same file and run the tests again: which test fails and with what message? Remove the line.
 3. **Stretch (no single answer).** `created_by` and `user_id` can no longer be checked by a foreign key. Describe two ways to keep them honest without letting Teams read the `identity` schema (think: check at write time through the contract, a periodic reconciliation job that asks Identity, an event when a user disappears). What does each cost, and which would you choose for 10 teams? For 10 million?
 
@@ -2227,7 +2269,7 @@ ALTER TABLE teams.teams
 -- Which teams did this user create? (a lookup the audit and reporting code will want)
 CREATE INDEX teams_created_by_idx ON teams.teams (created_by);
 ```
-A constraint is the strongest place for a rule: it holds for every writer, including a future one. The violation reaches the API as a PostgreSQL `23514` error, which `DbErrors.Map` (chapter 1) turns into 422. For rung 2 the test that fails is `Migrations_do_not_reference_other_schemas` with a message of the form `teams: Migrations.V002_reserved_team_names.sql mentions identity.`. For the stretch: a write-time check is simple but needs the other module to be up and can race; reconciliation is robust but delayed; an event is the most decoupled but needs the other module to publish it and a handler here. For 10 teams a write-time check is plenty; at 10 million rows prefer events plus an occasional reconciliation.
+A constraint is the strongest place for a rule: it holds for every writer, including a future one. The violation reaches the API as a PostgreSQL `23514` error, which `DbErrors.Map` (chapter 1) turns into 422. For step 2 of "Try it" the test that fails is `Migrations_do_not_reference_other_schemas` with a message of the form `teams: Migrations.V002_reserved_team_names.sql mentions identity.`. For the stretch: a write-time check is simple but needs the other module to be up and can race; reconciliation is robust but delayed; an event is the most decoupled but needs the other module to publish it and a handler here. For 10 teams a write-time check is plenty; at 10 million rows prefer events plus an occasional reconciliation.
 
 </details>
 
@@ -2241,6 +2283,8 @@ A constraint is the strongest place for a rule: it holds for every writer, inclu
 | Symptom or error text | Cause | Fix |
 |---|---|---|
 | `Npgsql.PostgresException ... role "tasks_app" does not exist` (typical message) | The data volume was created before `db/init/01-roles.sql` existed, so the init folder did not run | `docker compose -p monolith down -v` and start again (it recreates the volume) |
+| `Bind for 127.0.0.1:5432 failed: port is already allocated` (or 8180), or `Failed to bind to address http://127.0.0.1:8000` | Another program or another capstone stack holds the port | Find and stop it ([README, section 3](../../README.md#3-configure)); one stack at a time |
+| `dependency failed to start: container monolith-keycloak-1 is unhealthy` (typical message) | Keycloak is slow at its first start or the machine is short of memory | Run `docker compose -p monolith up -d --wait` again; read `docker compose -p monolith logs keycloak` |
 | `Auth:Mode=Dev is allowed only in the Development environment.` (the message of our own code) | The Host runs without the launch profile (for example from a published folder or Docker) | Run with `dotnet run --project src/Host`, or set `ASPNETCORE_ENVIRONMENT=Development` |
 | `ConnectionStrings:Migrations is required when Database:RunMigrations is true.` (our own message) | The setting is missing (a typo in an environment variable name, `ConnectionStrings__Migrations`) | Add it, or set `Database__RunMigrations=false` where the schema already exists |
 | `permission denied for schema teams` (typical message) in the Host log | The migration ran but its `GRANT` lines were skipped, for example because the role was created after the first start | `down -v` and start again |

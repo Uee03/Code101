@@ -8,14 +8,13 @@ title: "Forms and accessibility"
 time: 65 min
 prerequisites: [web-101.1.03, web-201.2.06, web-201.3.07]
 versions: { node: ">=22.12.0 (author target 26.13.1)", npm: "11.20.0", typescript: "7.0.2", vite: "8.3.8", browser: "current Edge/Chrome/Firefox/Safari" }
-verified: not yet run
+verified: 2026-12-07 on Windows 11, Node 26.13.1
 source: source/web/201-hero-to-super-hero/phase-3-app-patterns/09-forms-and-accessibility/
 assets: []
 ---
 
 # 09. Forms and accessibility
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -45,16 +44,18 @@ flowchart TD
 ```
 
 ## Before you start
-- Lessons 06 to 08. Same tools. Time: 65 minutes; break after Step 7.
-- Create `code101/web201/lesson09` with `src` inside and copy the identical files `tsconfig.json`, `vite.config.ts`, `.gitignore`, `src/dom.ts` from lesson 06 (links: [Step 3](../phase-2-typescript-in-depth/06-modules-vite-and-dev-workflow.md#step-3-write-tsconfigjson), [Step 4](../phase-2-typescript-in-depth/06-modules-vite-and-dev-workflow.md#step-4-write-viteconfigts), [Step 9](../phase-2-typescript-in-depth/06-modules-vite-and-dev-workflow.md#step-9-ignore-generated-files-install-run-the-dev-server), [Step 7](../phase-2-typescript-in-depth/06-modules-vite-and-dev-workflow.md#step-7-write-the-typed-environment-the-data-and-the-dom-helper)). Only `package.json` differs.
+- Prerequisite lessons: Web 101 lesson 03 (forms) and Web 201 lessons 06 (Vite project shape, supplies the copied files), 07 and 08.
+- Tools: same as lesson 06, nothing new. Node 26.13.1, npm 11.20.0 ([Web 101 lesson 01](../../101-zero-to-hero/phase-1-html-and-css/01-first-html-page.md#what-to-install)); Vite 8.3.8, TypeScript 7.0.2 and @types/node 26.6.6 are installed by `npm install` in Step 1. Port 5173 must be free (lesson 06 Common mistakes). A screen reader (NVDA on Windows, VoiceOver on macOS) is useful but optional; the keyboard test needs nothing.
+- Time: 65 minutes; break after Step 7.
+- Four files are identical to lesson 06 and are copied by a command in Step 1: `tsconfig.json`, `vite.config.ts`, `.gitignore`, `src/dom.ts` (without your lesson 06 folder, create them from lesson 06: [Step 3](../phase-2-typescript-in-depth/06-modules-vite-and-dev-workflow.md#step-3-write-tsconfigjson), [Step 4](../phase-2-typescript-in-depth/06-modules-vite-and-dev-workflow.md#step-4-write-viteconfigts), [Step 9](../phase-2-typescript-in-depth/06-modules-vite-and-dev-workflow.md#step-9-ignore-generated-files-install-run-the-dev-server), [Step 7](../phase-2-typescript-in-depth/06-modules-vite-and-dev-workflow.md#step-7-write-the-typed-environment-the-data-and-the-dom-helper)). Only `package.json` differs.
 - Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
   course repository https://github.com/Uee03/Code101 under `source/web/201-hero-to-super-hero/phase-3-app-patterns/09-forms-and-accessibility/` (on that page choose **Code, Download ZIP**, or run
   `git clone https://github.com/Uee03/Code101.git`).
-- Windows PowerShell: use `npm.cmd` if `npm.ps1` is blocked. A screen reader (NVDA on Windows, VoiceOver on macOS) is useful but optional; the keyboard test needs nothing.
+- Windows PowerShell: use `npm.cmd` and `npx.cmd` if `npm.ps1` is blocked.
 
 ## Steps
 
-### Step 1. Create the folders and package.json
+### Step 1. Create the folders, copy the shared files and write package.json
 **Folder: your user folder**
 ```powershell
 mkdir code101\web201\lesson09\src
@@ -62,6 +63,18 @@ mkdir code101\web201\lesson09\src
 ```bash
 mkdir -p ~/code101/web201/lesson09/src
 ```
+Copy the four identical files. **Folder: `code101/web201`**:
+```powershell
+Set-Location "$HOME\code101\web201"
+Copy-Item lesson06\tsconfig.json, lesson06\vite.config.ts, lesson06\.gitignore -Destination lesson09
+Copy-Item lesson06\src\dom.ts -Destination lesson09\src
+```
+```bash
+cd ~/code101/web201
+cp lesson06/tsconfig.json lesson06/vite.config.ts lesson06/.gitignore lesson09/
+cp lesson06/src/dom.ts lesson09/src/
+```
+Open `lesson09` in VS Code (**File > Open Folder**), then **Terminal > New Terminal**; the prompt must end in `lesson09`. Create `package.json` in `lesson09`:
 
 **File: `package.json`**
 ```json
@@ -86,7 +99,11 @@ mkdir -p ~/code101/web201/lesson09/src
   }
 }
 ```
-Add the four copied files, then run `npm install --no-audit --no-fund` in `lesson09`.
+Install in `lesson09` (**Folder: `lesson09`**):
+```bash
+npm install --no-audit --no-fund
+```
+Expected result: an install summary such as `added N packages`, a `node_modules` folder and a `package-lock.json`.
 
 ### Step 2. Write the HTML (the accessibility work happens here)
 Read the markup before the script. Everything below works *before* any JavaScript runs.
@@ -511,7 +528,7 @@ errorList.addEventListener("click", (event) => {
 npm run typecheck
 npm run dev
 ```
-`typecheck` prints only npm's header lines when clean. Open the `Local:` address the dev server prints (typical: `http://localhost:5173/`).
+`typecheck` prints only npm's header lines when clean. Open the `Local:` address the dev server prints (typical: `http://localhost:5173/`); stop the server later with `Ctrl+C`.
 
 **Predict, then try.** Without typing anything, click **Save task**. Predict: how many entries are in the summary, which text is on the first one, where is keyboard focus, and what does the first field show?
 
@@ -564,7 +581,18 @@ This lesson's "run" is Step 7 and the checklist in Step 8. A production check: `
 | "Error:" text and a thick border | Red text only | Meets 1.4.1 (not colour alone) |
 
 ## Try it
-Copy `lesson09` to `lesson09-try` (without `node_modules`), run `npm install`. The starter replaces one function in `src/validation.ts` (pack: `exercise/starter/src/validation.ts`; everything else in the file is unchanged):
+Work in a copy. Stop any running dev server first. **Folder: `code101/web201`**:
+```powershell
+Copy-Item lesson09 lesson09-try -Recurse
+Set-Location lesson09-try
+npm install --no-audit --no-fund
+```
+```bash
+cp -r lesson09 lesson09-try
+cd lesson09-try
+npm install --no-audit --no-fund
+```
+Open `lesson09-try` in VS Code. The starter replaces one function in `src/validation.ts` (pack: `exercise/starter/src/validation.ts`; everything else in the file is unchanged): replace the last function `summaryTitle` with the code below.
 
 **File: `src/validation.ts`** (starter; replace the last function)
 ```ts

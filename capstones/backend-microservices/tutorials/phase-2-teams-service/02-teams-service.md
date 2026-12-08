@@ -46,11 +46,11 @@ flowchart LR
 Conformance so far: Keycloak is not running yet, so the script cannot sign in. You check the behaviour by hand with `scripts/call.py`. **0 of the 18 checks run.**
 
 ## Before you start
-- Chapter 1 finished (or unzip `backend-microservices-phase-2-teams-service.zip`); Docker; Python 3.10+ for `scripts/call.py`.
-- Time: 120 minutes, two sittings. Break after Step 4 (the SQL), before the C#.
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
-  course repository https://github.com/Uee03/Code101 under `capstones/backend-microservices/source/phase-2-teams-service/02-teams-service/` (on that page choose **Code, Download ZIP**, or run
-  `git clone https://github.com/Uee03/Code101.git`).
+- **Chapter 1 finished** in the folder `microservices` (or start here from the finished chapter-1 folder: `phase-1-decomposition/01-decomposition-and-skeleton/code` in the clone or in `packs/backend-microservices.zip`; copy it to `code101/microservices` first).
+- **Tools** (versions, install commands and downloads: [README, section 2](../../README.md#2-what-to-install)): Docker Desktop running (`docker version` prints `Client:` and `Server:`), Python 3.10 or newer for `scripts/call.py` (`python --version`; `python3 --version` on macOS and Linux), the .NET SDK 11.0.100 or newer 11.0.x only for the exercise build check (`dotnet --version`). Host ports 8000 and 5432 must be free (README, section 4, table "Ports").
+- **Folder:** every command runs in `microservices` unless a step says otherwise.
+- **Time:** 120 minutes, two sittings. Break after Step 4 (the SQL), before the C#.
+- **Files:** every file is shown in full. The finished code, the exercise starter and the solution are in the clone: `code101/Code101/capstones/backend-microservices/source/phase-2-teams-service/02-teams-service/`.
 - Files from chapter 1 that **do not change** here: `global.json`, `Directory.Build.props`, `Directory.Packages.props`, `Microservices.slnx`, `.gitignore`, `.gitattributes`, `.dockerignore`, `Dockerfile`, the gateway project (`Gateway.csproj`, `Program.cs`, `appsettings.json`, `routes.teams.json`, `Edge/GatewayHealth.cs`), `TeamsService.csproj`, the `Kit` files `ServiceDefaults.cs`, `Problems/*`, `Http/Correlation.cs`, `Http/RequestLoggingMiddleware.cs`, `Http/Health.cs`, `Observability/Telemetry.cs`, and the copies in `contract/` and `scripts/conformance.py`. Keep them as they are.
 
 New terms (see the [glossary](../../GLOSSARY.md)): **database per service**, **least-privilege role** (a login that can do only what the service needs), **outbox** (a table of events written with the business change), **ETag / If-Match** (a version tag and the precondition that uses it), **idempotency key** (a client-chosen id that makes a retried create harmless), **stand-in identity** (a deliberately fake sign-in used while learning).
@@ -65,7 +65,7 @@ mkdir db, db/init, requests
 mkdir src/Kit/Data, src/Kit/Security
 mkdir src/TeamsService/Data, src/TeamsService/Access, src/TeamsService/Endpoints, src/TeamsService/Messaging
 ```
-On macOS and Linux add `-p` to `mkdir` and separate the folders with spaces the same way.
+On macOS and Linux write `mkdir -p db db/init requests` and `mkdir -p src/Kit/Data src/Kit/Security` (spaces, no commas), and the same for the third line. Check: `dir db` (macOS and Linux: `ls db`) lists `init`.
 
 ### Step 2. The database script: `db/init/00-init.sh`
 The `postgres` image runs every file in `/docker-entrypoint-initdb.d` **once, when the data volume is empty**. This script creates one role and one database per service that has a schema file, and lets only that role connect. Because it only acts on services whose `db/<name>.sql` exists, chapters 3 and 5 add a service by adding files; this script never changes again.
@@ -99,7 +99,7 @@ EOSQL
   fi
 done
 ```
-Line by line: `[ -f ... ] || continue` skips services without a schema yet; `case` picks the password variable; the first `psql` creates the role (it can log in, nothing more), the database (owned by the admin, **not** by the service role: the role cannot alter the schema), then `REVOKE ALL ... FROM PUBLIC` removes the default right of every role to connect, and `GRANT CONNECT` gives it to the one role. The second `psql` loads the schema as the admin; the third loads demo data. `ON_ERROR_STOP=1` makes a SQL error stop the container's first start instead of leaving a half-built database. The file needs Unix line endings (`.gitattributes` from chapter 1 does that).
+Line by line: `[ -f ... ] || continue` skips services without a schema yet; `case` picks the password variable; the first `psql` creates the role (it can log in, nothing more), the database (owned by the admin, **not** by the service role: the role cannot alter the schema), then `REVOKE ALL ... FROM PUBLIC` removes the default right of every role to connect, and `GRANT CONNECT` gives it to the one role. The second `psql` loads the schema as the admin; the third loads demo data. `ON_ERROR_STOP=1` makes a SQL error stop the container's first start instead of leaving a half-built database. The file needs Unix line endings (LF). The `.gitattributes` of chapter 1 only acts when the folder is a Git repository (yours is not, and the clone in `Code101` already has it right), so set it yourself: in VS Code, open `db/init/00-init.sh`, click `CRLF` in the status bar at the bottom right, choose `LF` in the list that opens, and save. Check: the status bar now says `LF`. Without VS Code, after saving, convert it (folder `microservices`). Windows (PowerShell): `(Get-Content db\init\00-init.sh -Raw) -replace "`r`n", "`n" | Set-Content -NoNewline db\init\00-init.sh`. macOS and Linux: `sed -i.bak 's/\r$//' db/init/00-init.sh`.
 
 ### Step 3. The schema: `db/teams.sql`
 It is the platform's `schema.sql` cut down to what this service owns, plus three additions: `teams.deleting_since` (used by the saga in chapter 6), the table `team_deletion_sagas` (chapter 6), and the `outbox_messages` and `inbox_messages` tables. The foreign keys that would cross a database are gone. Read the comments; the triggers and `create_team` are the platform's code unchanged.
@@ -2082,7 +2082,13 @@ HTTP 422 Unprocessable Entity
 ...
   "errors": [ { "pointer": "/name", "detail": "must be between 1 and 80 characters" } ]
 ```
-(The real 200 output prints every field on its own line; the `...` above only shortens it.) Compare with your Step 1 predictions: bob can list teams (member), cannot create one (403: he lacks the realm role `admin`), can read the audit log **no** (403, role and scope both needed), and can rename the Mobile Team only if he is its **lead**: he is a plain member, so 403 `Only a team lead or an admin can do this.`
+(The real 200 output prints every field on its own line; the `...` above only shortens it.) Check the other predictions of Step 1 (folder `microservices`; bob lists teams, tries to rename the Mobile Team and tries to read the audit log):
+```powershell
+python scripts/call.py --as bob GET /v1/teams
+python scripts/call.py --as bob PATCH /v1/teams/7ea00000-0000-4000-8000-000000000002 --body-file requests/rename-team.json --if-match 1
+python scripts/call.py --as bob GET "/v1/audit-log?entityType=team"
+```
+The status lines are `HTTP 200 OK`, `HTTP 403 Forbidden` and `HTTP 403 Forbidden`. So bob can list teams (he is a member), cannot create one (403: he lacks the realm role `admin`), cannot read the audit log (403: role and scope are both needed), and cannot rename the Mobile Team: he is a plain member, not its **lead**, so the detail is `Only a team lead or an admin can do this.`
 
 Now the concurrency and idempotency story. Use the Mobile Team id from the list:
 ```powershell
@@ -2103,7 +2109,13 @@ docker compose -p code101-ms exec -T -e PGPASSWORD=teams_app_local_only db psql 
 ```
 Expected: `ERROR:  permission denied for table audit_log`.
 
-**Expected output of the checks in detail (not yet run).** The gateway health answers with the one line below. Bob's profile starts like the second block (the scopes list depends on the stand-in identity of this chapter). The `ps` line shows that only the gateway publishes a port. After you copy the solution of the exercise over the project, `dotnet build src/TeamsService/TeamsService.csproj --nologo` ends with `0 Error(s)`.
+**Expected output of the checks in detail (not yet run).** Run these three commands (folder `microservices`):
+```powershell
+curl.exe -s http://127.0.0.1:8000/health
+python scripts/call.py --as bob GET /v1/me
+docker compose -p code101-ms ps --format "{{.Service}} {{.Ports}}"
+```
+The gateway health answers with the one line below. Bob's profile starts like the second block (the scopes list depends on the stand-in identity of this chapter). The `ps` lines show that only the gateway and the database publish a port, both on `127.0.0.1`; `teams-service` publishes none. After you copy the solution of the exercise over the project, `dotnet build src/TeamsService/TeamsService.csproj --nologo` ends with `0 Error(s)`.
 ```json
 {"status":"ok","version":"1.0.0","database":"up"}
 ```
@@ -2121,9 +2133,12 @@ HTTP 200 OK
 }
 ```
 ```text
+db 127.0.0.1:5432->5432/tcp
 gateway 127.0.0.1:8000->8000/tcp
 teams-service 
 ```
+
+**Clean up** when you stop: `docker compose -p code101-ms down -v --remove-orphans`. The next chapter starts with `up` again.
 
 ## How it works
 1. **One request, one transaction.** A write enters `Idempotency.RunAsync` or `db.WriteAsync`, which opens a transaction, tells the audit trigger the actor, runs your lambda (business rows, a stored function, `Emit`), saves pending changes and commits. A thrown `ProblemException` rolls everything back, including the idempotency key and the events.
@@ -2133,7 +2148,7 @@ teams-service
 5. **Misconception to correct.** "Database per service means a database server per service." It means separate *data ownership and credentials*. One server with three databases and three roles gives that on a laptop; production may use one server each (ADR-03) when load or blast radius requires it.
 
 ## Try it
-Starter: `exercise/starter/src/TeamsService/Endpoints/TeamStatsEndpoint.cs`; solution: `exercise/solution/` (it also holds the changed `Program.cs`). Copy the starter over your project, then:
+Starter: `exercise/starter/src/TeamsService/Endpoints/TeamStatsEndpoint.cs`; solution: `exercise/solution/` (it also holds the changed `Program.cs`). Copy the starter file into your project (folder `microservices`). Windows (PowerShell): `Copy-Item ..\Code101\capstones\backend-microservices\source\phase-2-teams-service\02-teams-service\exercise\starter\src\TeamsService\Endpoints\TeamStatsEndpoint.cs src\TeamsService\Endpoints\TeamStatsEndpoint.cs`. macOS and Linux: the same with `cp` and forward slashes. Then:
 1. **Guided.** Implement `GET /v1/teams/{teamId}/stats` returning `{ teamId, members, leads, lastJoinedAt }`: a non-member must get 404 (TODO 1), count all members and the leads (TODO 2). Register it with `app.MapTeamStats();` in `Program.cs`. Gateway: `/v1/teams/{**rest}` already routes it.
 2. **Change.** Return the time the newest member joined (TODO 3); `null` when the team has no members (hint: aggregate over a nullable value).
 3. **Stretch (design).** `stats` is an additive endpoint inside `/v1`. The versioning rules in the platform TDD allow it. Would you instead put the numbers into `Team` (changing a schema) or keep them separate? Write down who would break in each case and how a client finds out.
@@ -2185,8 +2200,8 @@ public static class TeamStatsEndpoint
 | Symptom or error text | Cause | Fix |
 |---|---|---|
 | `password authentication failed for user "teams_app"` (typical, in the service log) | The database volume was created with other passwords, or `.env` differs from the one used at first start | `docker compose -p code101-ms down -v`, fix `.env`, start again |
-| `database "teams" does not exist` (typical) | The init script did not run: the volume already existed, or `00-init.sh` has Windows line endings | `down -v`; keep `.gitattributes`; check the file has `\n` endings |
-| `/docker-entrypoint-initdb.d/00-init.sh: ... bad interpreter` or `syntax error: unexpected end of file` (typical) | CRLF line endings in the script | Convert to LF (the repository's `.gitattributes` does this on checkout) |
+| `database "teams" does not exist` (typical) | The init script did not run: the volume already existed, or `00-init.sh` has Windows line endings | `down -v --remove-orphans`; make the file LF (Step 2) |
+| `/docker-entrypoint-initdb.d/00-init.sh: ... bad interpreter` or `syntax error: unexpected end of file` (typical) | CRLF line endings in the script | Set the file to LF as in Step 2, then `down -v --remove-orphans` and `up -d --build --wait` |
 | `GET /v1/teams` returns 401 although you sent a header | Header name or user misspelled: it must be `X-Dev-User` with `alice`, `bob` or `carol` | Use `scripts/call.py --as alice` |
 | `PATCH` returns 428 although you sent a body | `If-Match` missing: it is a precondition, not part of the body | Add `--if-match <version>` |
 | `PATCH` returns 412 right after a successful `GET` | Another write changed the row in between, or you used an ETag with different quotes | Read the ETag again and send it exactly, with quotes |

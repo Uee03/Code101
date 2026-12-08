@@ -1,6 +1,6 @@
 # Angular 201 state
 
-Last updated: 2026-11-23. Status: **written (not run)** for all 10 lessons. Nothing was executed; the static check was not run either (user rule). The 101 state is in [_STATE-101.md](_STATE-101.md); the 301 state is in [_STATE-301.md](_STATE-301.md).
+Last updated: 2026-11-23. Status: **written (not run)** for all 10 lessons. Nothing was executed; the static check was not run either (user rule). The 101 state is in [_STATE-101.md](_STATE-101.md); the Angular tracks of level 301 are in the [Web 301 state](../web/_STATE-301.md).
 
 | Level | Lesson | Status |
 |-------|--------|--------|
@@ -15,7 +15,7 @@ Last updated: 2026-11-23. Status: **written (not run)** for all 10 lessons. Noth
 | 201 | 09 Accessibility and i18n basics | written (not run) |
 | 201 | 10 Project: a task board against the platform contract | written (not run) |
 
-Phase packs with a `PACK-README.md`: phase 1 (lessons 01 to 03), phase 2 (lessons 04 to 06) and phase 3 (lessons 07 to 10). The Angular 201 track is fully written; the next step is the capstone `capstones/web-angular`, or Angular 301 ([_BRIEF-301.md](_BRIEF-301.md)).
+Phase packs with a `PACK-README.md`: phase 1 (lessons 01 to 03), phase 2 (lessons 04 to 06) and phase 3 (lessons 07 to 10). The Angular 201 track is fully written; the next step is the capstone `capstones/web-angular`, or the Angular tracks of [Web 301](../web/_BRIEF-301.md).
 
 ## Known gaps and risks (for the next author or the verifier)
 - No code was compiled. Risky spots to check first: `@let` narrowing in 201/04 `demo.html` and 201/05 `explorer.html`; `linkedSignal` typings in 201/01; console-order claims in 201/01.

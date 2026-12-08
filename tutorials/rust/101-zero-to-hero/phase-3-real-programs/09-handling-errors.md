@@ -22,33 +22,30 @@ A receptionist does not close the building when you give the wrong room number. 
 Two small builds: a safe missing-item lookup, then a number reader that re-asks after a nonnumeric answer. The exercise accepts only whole quantities from 1 through 99.
 
 ## Before you start
-- Finish lesson 08; Rust and a plain-text editor are installed using [lesson 01](../phase-1-foundations/01-hello-rust.md).
+- Prerequisite: finish lesson 08. Rust 1.100.0 stable with Cargo (edition 2024) and VS Code are installed once, in [lesson 01](../phase-1-foundations/01-hello-rust.md) Steps 2 to 5; no libraries are needed.
+- Check, in any terminal and folder: `cargo --version` prints a line starting `cargo 1.100.0` (a newer stable release is fine). If the command is not found, close and reopen the terminal, then repeat lesson 01 Steps 3 and 4.
+- Work in `$HOME/code101/lesson09`, created in Step 1. `$HOME` is your user folder. Use PowerShell on Windows, Terminal on macOS/Linux. Opening a project in VS Code, replacing a file's content and saving are explained in lesson 01 Step 5.
 - Time: 50-60 min.
-- Author environment: Windows 11, rustc 1.100.0 stable MSVC, Cargo 1.100.0, default edition 2024. No additional libraries to install.
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
-  course repository https://github.com/Uee03/Code101 under `source/rust/101-zero-to-hero/phase-3-real-programs/09-handling-errors/` (on that page choose **Code, Download ZIP**, or run
-  `git clone https://github.com/Uee03/Code101.git`).
-- If using the repository ZIP: Windows, right-click it and choose **Extract All**; macOS, double-click it; Linux, use your file manager's **Extract** action. Open the extracted `Code101-main` folder, then the source path above. This is optional; the typed exercise route below needs no download.
-- Editor paths: `$HOME` is terminal syntax. In a Windows Notepad Open/Save dialog, use `%USERPROFILE%\code101\lesson09` for the project folder (and the `src` subfolder for main.rs). In macOS dialogs press Cmd+Shift+G and enter `~/code101/lesson09`; on Linux browse to that folder under Home. The exercise folder adds `-exercise` to its name.
-- Type commands in the terminal, not inside main.rs. `$HOME` means your user home folder. Forward slashes in these paths work in PowerShell too. Use Ctrl+S after every editor change; an unsaved tab dot means Cargo will still read the older file.
+- Optional source: `source/rust/101-zero-to-hero/phase-3-real-programs/09-handling-errors/` in https://github.com/Uee03/Code101 (download steps are in lesson 01). Every file is also shown in this lesson.
 
 A **caller** is the code that calls a function. **Option** represents a present value (`Some(value)`) or absence (`None`). **Result** represents success (`Ok(value)`) or failure (`Err(error)`). In `Result<T, E>`, T and E are placeholders for the success and error types. **Error propagation** passes an error back to the caller; `?` is the propagation operator. A **re-ask loop** repeats after rejected input. **Validation** checks whether a successfully parsed value is allowed. **EOF** means end of input: no more input data is available.
 
 ## Steps
 ### Step 1. Create your project folder
-Repeat lesson 01 Step 4's project-creation procedure. Only the folder (`lesson09`) and package name (`handling_errors`) change. The parent `$HOME/code101` already exists. In that parent folder, run these identical commands on Windows, macOS or Linux:
+Repeat lesson 01 Step 6's project-creation procedure. Only the folder (`lesson09`) and package name (`handling_errors`) change. The parent `$HOME/code101` already exists. In any terminal, run these identical commands on Windows, macOS or Linux (they create the project and open it in VS Code):
 
 **File: `terminal in $HOME/code101 (all platforms)`**
 ```powershell
 cd "$HOME/code101"
 cargo new --vcs none --name handling_errors lesson09
 cd lesson09
+code .
 ```
 
-Cargo reports project creation; the prompt should end in `lesson09`. If it already exists, keep your work and use `cd "$HOME/code101/lesson09"` instead of creating it again.
+Cargo reports project creation; the prompt should end in `lesson09` and VS Code shows `Cargo.toml` and `src` in its Explorer panel. If the folder already exists, keep your work: run `cd "$HOME/code101/lesson09"` and `code .` instead of creating it again.
 
 ### Step 2. Inspect the complete Cargo.toml
-In your editor open `$HOME/code101/lesson09/Cargo.toml`. Leave it exactly as shown. **TOML** is the configuration format Cargo reads. This is the locally generated manifest, including the default edition, not a guessed configuration.
+In VS Code click `Cargo.toml` in the Explorer panel (`$HOME/code101/lesson09/Cargo.toml`). Compare it with the file below and leave it unchanged. **TOML** is the configuration format Cargo reads. This is the manifest Cargo generated, including the default edition.
 
 **File: `lesson09/Cargo.toml`**
 ```toml
@@ -60,7 +57,7 @@ edition = "2024"
 [dependencies]
 ```
 
-The settings mean exactly the same as in lesson 01 Step 5. Only `name` changes to `handling_errors`; version 0.1.0, edition 2024 and the empty dependencies section stay unchanged.
+The settings mean exactly the same as in lesson 01 Step 7. Only `name` changes to `handling_errors`; version 0.1.0, edition 2024 and the empty dependencies section stay unchanged.
 
 ### Step 3. Handle an absent value first
 An Option answers only whether a value is present, not whether an operation failed. `.get(1)` safely asks for the second element. Match Some to use a present value; match None to handle absence.
@@ -99,7 +96,7 @@ Now replace the entire file with the number reader below. This checkpoint does n
 
 `Result<f64, io::Error>` promises either a decimal success or an input/output error. `?` unwraps success or returns the error from this function. `return Ok(value);` ends the function immediately. `Err(_)` matches a failure but ignores its details. main also returns a Result; `Ok(())` means successful completion with no useful result value.
 
-The zero-byte read check handles EOF, not an empty reply: Enter still supplies a line ending. `io::ErrorKind::UnexpectedEof` labels the error we create when input is finished, so the loop cannot ask forever after EOF. You will try that separately below. Allow a short pause here before typing the second build.
+The zero-byte read check handles EOF, not an empty reply: Enter still supplies a line ending. `io::ErrorKind::UnexpectedEof` labels the error we create when input is finished, so the loop cannot ask forever after EOF. You will try that separately below.
 
 **File: `lesson09/src/main.rs`**
 ```rust
@@ -196,7 +193,7 @@ As in lesson 01, `target/` is generated build output, not a file to edit or copy
 6. `main` returns `Result<(), io::Error>` too. Its question mark propagates a read error to Rust's program entry machinery; Rust displays it and exits unsuccessfully. On success `Ok(())` wraps unit to mean the program completed. In the exercise, an inner if checks the numeric value after parsing, because numeric text can still be unacceptable.
 
 ## Try it
-The quantity reader accepts values outside the permitted range. Make it accept only whole quantities from 1 through 99, including both endpoints. Keep separate messages for text that is not a whole number and numbers outside that range. In one run, reject -2 and 100 before accepting 3.
+The quantity reader accepts values outside the permitted range. Make it accept only whole quantities from 1 through 99, including both endpoints. Keep separate messages for text that is not a whole number and numbers outside that range. In one run, reject -2 and 100 before accepting 3. Edit only the `if value >= -100` line under the TODO comment so that it is true for 1 through 99 and false otherwise (combine two comparisons with `&&`, lesson 04); the messages and everything else stay.
 
 ### 1. Create a separate exercise project
 No download is needed. From `$HOME/code101`, create a new project with the commands below (identical on Windows, macOS and Linux). If `lesson09-exercise` already exists, keep your edits and only change into that folder.
@@ -208,12 +205,12 @@ cargo new --vcs none --name handling_errors lesson09-exercise
 cd lesson09-exercise
 ```
 
-Cargo reports creation of the exercise project. Open its generated Cargo.toml and src/main.rs, then use the complete starter files in the next section. Cargo.lock is generated on the first run; it is shown for reference, not for typing.
+Cargo reports creation of the exercise project. Open it in VS Code: run `code .` in this terminal (or choose **File > Open Folder** and pick `lesson09-exercise`). Step 2 gives the file contents.
 
 **Optional copy route instead:** in the downloaded/cloned repository, open `source/rust/101-zero-to-hero/phase-3-real-programs/09-handling-errors/exercise`. Copy the `starter` folder into your existing `$HOME/code101` folder and rename the copied folder `lesson09-exercise`. Do not create the destination first or put starter *inside* it. Use this route only if that destination does not already exist. Then run `cd "$HOME/code101/lesson09-exercise"`.
 
 ### 2. Open the full starter files
-The starter files are shown below. The manifest is identical to the lesson project. Save the shown src/main.rs (and any data file) in this exercise folder; do not hand-edit Cargo.lock. Work on the TODO goals before opening the solution.
+`cargo new` already created a Cargo.toml identical to the manifest below, so leave it unchanged. Replace the content of `src/main.rs` with the starter file shown last in this step (click it in the Explorer panel, Ctrl+A, paste, Ctrl+S). Cargo.lock appears on the first run; it is shown for reference only, never type it. Work on the TODO comment before opening the solution.
 
 **File: `lesson09-exercise/Cargo.toml (starter)`**
 ```toml

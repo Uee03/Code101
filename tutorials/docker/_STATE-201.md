@@ -23,4 +23,4 @@ Ten lessons in three phases written on 2026-11-23 under the owner's "do not run 
 - Things most likely to need a correction on the first real run: the `docker compose --progress=plain build` flag position (06), `docker compose port` output (07), attestation support with the local image store (04), `pg_restore` flags on Alpine images (10), `develop.watch` behaviour with `sync+restart` (08).
 - Verifier note: `verify.json` files exist for every lesson but have never been executed. Several use fixed container names or host port 8080, so run one lesson at a time.
 - Docker 101 is unchanged. Docker 301 (orchestration concepts, registries at scale, observability, deeper hardening) is not written.
-- Packs built with `python scripts\build_packs.py docker-201` into `dist/packs/` (git-ignored).
+- Packs built with `python scripts\build_packs.py docker` into the one project zip `packs/docker.zip`.

@@ -23,29 +23,28 @@ All 27 operations of the contract on top of the platform Postgres: teams, member
 
 Conformance state at the end of this chapter: **17 passed, 1 failed**. The failing check is `me` because the `RateLimit-*` headers arrive in chapter 05. Everything else, including the idempotency, ETag, pagination, 401, 403, problem-details and audit checks, passes.
 
-```mermaid
-flowchart LR
-    R["router (HTTP)"] -->|"1. Principal from the bearer token"| A["authenticate()"]
-    R -->|"2. open transaction as the caller"| DB["Database.transaction(actor)"]
-    R -->|"3. may this caller see the team?"| AC["access.py"]
-    R -->|"4. SQL with bound parameters"| RP["repositories/*"]
-    RP --> PG[("Postgres: tables, triggers, functions")]
-    PG -->|"SQLSTATE TS404, TS409, TS412, TS422, 23505"| ER["db_errors.py: problem details"]
-```
+**Diagram 7: the path of one request.** Open [diagrams/07-request-path.drawio](../../diagrams/07-request-path.drawio) (VS Code extension "Draw.io Integration", id `hediet.vscode-drawio`, or drag the file onto https://app.diagrams.net).
+
+How to read it:
+- A client request enters one router function (`routers/*.py`). The four numbered arrows are what that function does, in order: (1) `authenticate()` turns the bearer token into a `Principal`; (2) `Database.transaction(actor)` opens a transaction as the caller; (3) `access.py` decides whether the caller may see or change the team; (4) `repositories/*` run SQL with bound parameters.
+- The repositories talk to Postgres (tables, triggers, functions). When Postgres raises an error code (SQLSTATE such as `TS404`, `TS409`, `TS412`, `TS422` or `23505`), `db_errors.py` turns it into a problem-details answer.
+- Colours: blue is the HTTP layer, yellow is policy (who may do what), green is data, red is error mapping; the dashed box is the caller.
 
 ## Before you start
-- Chapter 01 done, or unzip `backend-python-phase-2-data.zip` and open `02-data/code`. The pack holds the whole project at the end of this chapter. Files unchanged from chapter 01 (`app/logging_config.py`, `app/middleware.py`, `app/errors.py`, `app/schemas.py`, `.gitignore`, `requests/team-valid.json`, `requests/team-invalid.json`) are not repeated here: they are shown in full in chapter 01.
-- Docker running (`docker info` prints server details). Host ports 5432 and 8180 must be free; the Databases track labs and other backends use them too, one at a time.
-- The platform capstone chapters 02 to 04 (schema, stored functions, realm, conformance script). Their files are **copied unchanged** into this project, so this chapter shows only what is new.
-- Terminal in the project folder `tasksteams-api` with the virtual environment active, as in chapter 01.
+- **Chapter 01 done** (your `tasksteams-api` folder with the environment active), or start from the finished chapter 02 project: unzip `packs/backend-python.zip` as shown in the [README, "Get the code"](../../README.md#get-the-code) and open `backend-python/phase-2-data/02-data/code` (it holds this chapter's result). Files unchanged from chapter 01 (`app/logging_config.py`, `app/middleware.py`, `app/errors.py`, `app/schemas.py`, `.gitignore`, `requests/team-valid.json`, `requests/team-invalid.json`) are not repeated here: they are shown in full in chapter 01.
+- **The platform pack unzipped.** Step 1 copies five files from it. If you have not done so, unzip `packs/platform.zip` into the same `code101` folder as in the README, "Get the code". After that `code101/platform/phase-4-conformance/04-conformance-script/code` exists next to your `tasksteams-api` folder.
+- **Tools:** Python 3.12 or newer and Docker Desktop with Compose; install and check commands are in the [README, "What to install"](../../README.md#what-to-install). Check the engine is running: `docker info --format "{{.ServerVersion}} | {{.OSType}}"` prints a line such as `29.9.3 | linux`.
+- **Ports:** host ports 5432 and 8180 must be free (see the README, "Configure", for the command that shows what uses a port). The Databases track labs and the other backends use them too, one at a time.
+- **Terminal:** in the project folder `tasksteams-api` with the virtual environment active, as in chapter 01.
+- **Background (optional):** platform capstone chapters 02 to 04 explain the schema, stored functions, realm and conformance script that this chapter copies unchanged.
 
 ## Steps
 ### Step 1. Bring in the platform files
-The platform capstone owns the database schema, the seed data, the Keycloak realm, the Compose file and the conformance script. Copy these five files from its final pack (`capstones/platform/source/phase-4-conformance/04-conformance-script/code`, or the unzipped `platform-phase-4-conformance.zip`) into your project, keeping the folder names. They must stay byte for byte identical: a backend never edits the contract.
+The platform capstone owns the database schema, the seed data, the Keycloak realm, the Compose file and the conformance script. Copy these five files from its final pack, folder `code101/platform/phase-4-conformance/04-conformance-script/code` (in the repository: `capstones/platform/source/phase-4-conformance/04-conformance-script/code`), into your project, keeping the folder names. They must stay byte for byte identical: a backend never edits the contract. Run the commands in the project folder `tasksteams-api`; the platform folder is its sibling, so the relative path is `..\platform\...`.
 
 ```powershell
-# Windows PowerShell, from the project folder; adjust the first line to where the platform pack is
-$platform = "..\platform-phase-4-conformance\04-conformance-script\code"
+# Windows PowerShell, in the project folder tasksteams-api
+$platform = "..\platform\phase-4-conformance\04-conformance-script\code"
 mkdir db, keycloak, scripts
 Copy-Item $platform\docker-compose.yml .
 Copy-Item $platform\db\schema.sql, $platform\db\seed.sql db\
@@ -54,14 +53,16 @@ Copy-Item $platform\scripts\conformance.py scripts\
 ```
 
 ```bash
-# macOS and Linux
-platform=../platform-phase-4-conformance/04-conformance-script/code
+# macOS and Linux, in the project folder tasksteams-api
+platform=../platform/phase-4-conformance/04-conformance-script/code
 mkdir -p db keycloak scripts
 cp "$platform/docker-compose.yml" .
 cp "$platform/db/schema.sql" "$platform/db/seed.sql" db/
 cp "$platform/keycloak/realm-tasksteams.json" keycloak/
 cp "$platform/scripts/conformance.py" scripts/
 ```
+
+Check that the copy worked: `docker-compose.yml`, `db\schema.sql`, `db\seed.sql`, `keycloak\realm-tasksteams.json` and `scripts\conformance.py` exist (`Get-ChildItem -Recurse db, keycloak, scripts` or `ls -R db keycloak scripts`). If PowerShell says `Cannot find path ... because it does not exist`, the platform pack is not next to your project folder: unzip it as described in "Before you start".
 
 `db/schema.sql`, `db/seed.sql`, `keycloak/realm-tasksteams.json` and `scripts/conformance.py` are long files that are shown in the platform chapters 02, 03 and 04; they are not repeated here. The Compose file is short and you will run it now, so here it is in full:
 
@@ -149,7 +150,7 @@ PUBLIC_BASE_URL=http://localhost:8000
 ENABLE_DOCS=true
 ```
 
-Then create your own copy and start the infrastructure:
+Then create your own copy (this overwrites the `.env` you made in chapter 01, which is what you want) and start the infrastructure:
 
 ```powershell
 # Windows PowerShell
@@ -1062,7 +1063,7 @@ def run_idempotent(conn: Connection, user_id: UUID, key: str | None, request_has
     return stored["response_body"], True
 ```
 
-An **idempotency key** makes a create safe to repeat: a network error after the server created the task must not make the client create it twice. The trick is to use the database as the arbiter. In one transaction we insert the key row (`ON CONFLICT DO NOTHING`), and if we won the insert we create the resource and store the response body on the key row. A second request with the same key blocks on the unique index until the first one commits, then finds the stored row and replays it. A different request body under the same key (different hash) is a 422. If creating fails, the transaction rolls back and the key row disappears with it, so the client may simply retry. The status 409 "still in progress" cannot normally occur with this design; it remains as a defensive branch.
+An **idempotency key** makes a create safe to repeat: a network error after the server created the task must not make the client create it twice. The trick is to use the database as the arbiter. In one transaction we insert the key row (`ON CONFLICT DO NOTHING`), and if we won the insert we create the resource and store the response body on the key row. A second request with the same key blocks on the unique index until the first one commits, then finds the stored row and replays it. A different request body under the same key (different hash) is a 422. If creating fails, the transaction rolls back and the key row disappears with it, so the client may retry. The status 409 "still in progress" cannot normally occur with this design; it remains as a defensive branch.
 
 ### Step 6. Who is calling, and may they?
 Create `app/dependencies.py`. A **dependency** is a function FastAPI calls for you and whose result it passes to the route:
@@ -1085,7 +1086,7 @@ Db = Annotated[Database, Depends(get_db)]
 AppSettings = Annotated[Settings, Depends(get_settings)]
 ```
 
-`Db` and `AppSettings` are `Annotated` shortcuts, so a route can simply write `db: Db`. Now create `app/auth.py`:
+`Db` and `AppSettings` are `Annotated` shortcuts, so a route can write `db: Db`. Now create `app/auth.py`:
 
 **File: `app/auth.py`**
 ```python
@@ -1974,7 +1975,7 @@ if __name__ == "__main__":
     sys.exit(main())
 ```
 
-`python scripts/call.py GET /v1/me --user bob` fetches a token for bob from Keycloak, sends the request and prints the answer in the same layout as `curl -i`. `--if-match 3` sends the header `If-Match: "3"` with the quotes the standard requires. `python scripts/call.py token alice` prints just a token, if you prefer curl. (The login with a password works only because the realm has the smoke client `tasks-smoke` for fake local users; real apps use the browser flow.)
+`python scripts/call.py GET /v1/me --user bob` fetches a token for bob from Keycloak, sends the request and prints the answer in the same layout as `curl -i`. `--if-match 3` sends the header `If-Match: "3"` with the quotes the standard requires. `python scripts/call.py token alice` prints only the token, if you prefer curl. (The login with a password works only because the realm has the smoke client `tasks-smoke` for fake local users; real apps use the browser flow.)
 
 Create the request bodies in `requests/` (the two team files from chapter 01 stay). `requests/task-create.json`:
 
@@ -2103,6 +2104,12 @@ x-trace-id: 6ad7f2ed52ce45e6806450941799ad92
 {"items":[{"id":"7ea00000-0000-4000-8000-000000000002","name":"Mobile Team","description":"Builds the phone apps.","memberCount":2,"createdBy":"a11ce000-0000-4000-8000-000000000001","version":1,"createdAt":"2026-11-23T08:32:45.468375Z","updatedAt":"2026-11-23T08:32:45.468375Z"}],"page":{"limit":1,"nextCursor":"WyIyMDI2LTExLTIzVDA4OjMyOjQ1LjQ2ODM3NSswMDowMCIsIjdlYTAwMDAwLTAwMDAtNDAwMC04MDAwLTAwMDAwMDAwMDAwMiJd"}}
 ```
 
+Send the second request with the `nextCursor` value of the first answer as `cursor` (copy it from your own output; the value below is the one of the run shown here):
+
+```text
+tasksteams-api> python scripts/call.py GET "/v1/teams?limit=1&cursor=WyIyMDI2LTExLTIzVDA4OjMyOjQ1LjQ2ODM3NSswMDowMCIsIjdlYTAwMDAwLTAwMDAtNDAwMC04MDAwLTAwMDAwMDAwMDAwMiJd" --user bob
+```
+
 ```text
 HTTP/1.1 200 OK
 date: Mon, 23 Nov 2026 08:33:41 GMT
@@ -2148,7 +2155,11 @@ x-trace-id: 4d5beee0111a4cfdab53cbc67428da71
 {"items":[{"id":"7a500000-0000-4000-8000-000000000005","projectId":"9a000000-0000-4000-8000-000000000001","title":"Add rate limiting","description":"RateLimit headers and 429 responses.","status":"blocked","priority":"medium","assigneeId":"b0b00000-0000-4000-8000-000000000002","dueDate":null,"completedAt":null,"createdBy":"a11ce000-0000-4000-8000-000000000001","version":1,"createdAt":"2026-11-23T08:32:45.480400Z","updatedAt":"2026-11-23T08:32:45.480400Z"},{"id":"7a500000-0000-4000-8000-000000000004","projectId":"9a000000-0000-4000-8000-000000000001","title":"Run the conformance script","description":"All checks green on every backend.","status":"todo","priority":"medium","assigneeId":null,"dueDate":"2027-02-19","completedAt":null,"createdBy":"b0b00000-0000-4000-8000-000000000002","version":1,"createdAt":"2026-11-23T08:32:45.480400Z","updatedAt":"2026-11-23T08:32:45.480400Z"}],"page":{"limit":25,"nextCursor":null}}
 ```
 
-Sort by due date, two per page (the first page ends in a cursor, the second continues after it):
+Sort by due date, two per page (the first page ends in a cursor, the second continues after it; the project id is the Platform Team's seed project, the same in every run):
+
+```text
+tasksteams-api> python scripts/call.py GET "/v1/projects/9a000000-0000-4000-8000-000000000001/tasks?sort=dueDate&limit=2" --user bob
+```
 
 ```text
 HTTP/1.1 200 OK
@@ -2159,6 +2170,12 @@ content-type: application/json
 x-trace-id: 7eba664db0e94efeae6a5933ef949300
 
 {"items":[{"id":"7a500000-0000-4000-8000-000000000001","projectId":"9a000000-0000-4000-8000-000000000001","title":"Write the OpenAPI contract","description":"Every endpoint and schema.","status":"done","priority":"high","assigneeId":"a11ce000-0000-4000-8000-000000000001","dueDate":"2027-01-15","completedAt":"2026-11-23T08:32:45.480400Z","createdBy":"a11ce000-0000-4000-8000-000000000001","version":1,"createdAt":"2026-11-23T08:32:45.480400Z","updatedAt":"2026-11-23T08:32:45.480400Z"},{"id":"7a500000-0000-4000-8000-000000000002","projectId":"9a000000-0000-4000-8000-000000000001","title":"Design the database","description":"Tables, indexes, stored procedures.","status":"done","priority":"high","assigneeId":"b0b00000-0000-4000-8000-000000000002","dueDate":"2027-01-22","completedAt":"2026-11-23T08:32:45.480400Z","createdBy":"a11ce000-0000-4000-8000-000000000001","version":1,"createdAt":"2026-11-23T08:32:45.480400Z","updatedAt":"2026-11-23T08:32:45.480400Z"}],"page":{"limit":2,"nextCursor":"WyIyMDI3LTAxLTIyIiwiN2E1MDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDAyIl0"}}
+```
+
+Continue with the `nextCursor` of that answer (again copy yours; the value below is from the run shown here):
+
+```text
+tasksteams-api> python scripts/call.py GET "/v1/projects/9a000000-0000-4000-8000-000000000001/tasks?sort=dueDate&limit=2&cursor=WyIyMDI3LTAxLTIyIiwiN2E1MDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDAyIl0" --user bob
 ```
 
 ```text
@@ -2273,6 +2290,12 @@ x-trace-id: 261b32fd7ae540589b0f62123556c613
 {"type":"https://code101.example/problems/precondition-required","title":"Precondition required","status":428,"detail":"The If-Match header is required. Read the resource first and send its ETag.","instance":"/v1/tasks/e8787266-112f-4a3c-a9b1-9e2bea4b62ec","traceId":"261b32fd7ae540589b0f62123556c613"}
 ```
 
+A malformed `If-Match` (not a quoted number) is a 400. Send it with the `--header` option:
+
+```text
+tasksteams-api> python scripts/call.py PATCH /v1/tasks/<task id> --user bob --body requests/task-patch.json --header "If-Match: abc"
+```
+
 ```text
 HTTP/1.1 400 Bad Request
 date: Mon, 23 Nov 2026 08:33:43 GMT
@@ -2315,7 +2338,15 @@ x-trace-id: 1bd6ed1e0b764c70b5ff646e0187240a
 {"id":"e8787266-112f-4a3c-a9b1-9e2bea4b62ec","projectId":"9a000000-0000-4000-8000-000000000001","title":"Review the OpenAPI file","description":"","status":"in_progress","priority":"high","assigneeId":null,"dueDate":"2027-03-15","completedAt":null,"createdBy":"b0b00000-0000-4000-8000-000000000002","version":2,"createdAt":"2026-11-23T08:33:42.843808Z","updatedAt":"2026-11-23T08:33:44.251622Z"}
 ```
 
-**7. Rules that live in the database.** A cancelled task cannot be completed (the text comes from the stored function):
+**7. Rules that live in the database.** A cancelled task cannot be completed (the text comes from the stored function). Create a task, cancel it, then try to complete it:
+
+```text
+tasksteams-api> python scripts/call.py POST /v1/projects/9a000000-0000-4000-8000-000000000001/tasks --user bob --body requests/task-create-other.json
+tasksteams-api> python scripts/call.py PATCH /v1/tasks/<task id> --user bob --body requests/task-cancel.json --if-match 1
+tasksteams-api> python scripts/call.py POST /v1/tasks/<task id>/complete --user bob --if-match 2
+```
+
+Replace `<task id>` in the second and third command with the `id` from the answer to the first command. The first two answers are `201 Created` and `200 OK`; the third is:
 
 ```text
 HTTP/1.1 409 Conflict
@@ -2455,7 +2486,13 @@ PASS  cleanup (team deleted, then 404)
 17 passed, 1 failed
 ```
 
-17 passed, 1 failed, as announced: `me` needs the `RateLimit-*` headers of chapter 05. Stop the API with Ctrl+C. Leave Docker running for chapter 03, or stop it with `docker compose down -v`.
+17 passed, 1 failed, as announced: `me` needs the `RateLimit-*` headers of chapter 05. Stop the API with Ctrl+C. Leave Docker running for chapter 03, or remove everything with `docker compose down -v --remove-orphans`.
+
+### Check it works
+- `python scripts/call.py GET /health` answers `200` with `"database":"up"`.
+- `python scripts/call.py GET /v1/me --user bob` answers `200` with `"username":"bob"`.
+- A task `PATCH` without `If-Match` is `428`, with a stale one `412`, with the right one `200` and a new `etag`.
+- `python scripts/conformance.py` ends with `17 passed, 1 failed`.
 
 ## How it works
 **One write, step by step** (task `PATCH`):
@@ -2495,7 +2532,7 @@ Why this, not that:
 | Team access checked in the application | Postgres row-level security | RLS would also protect against our own bugs, but it needs one database role per user or a session setting for every query; we keep the rule in one readable module (`access.py`) and mention RLS as a hardening option |
 
 ## Try it
-Exercise: **write the cursor yourself.** Copy `exercise/starter/cursor.py` into a folder of your own and finish `encode_cursor` and `decode_cursor`. `encode_cursor` turns a list into compact JSON (`separators=(",", ":")`), encodes it as base64url and removes the `=` padding. `decode_cursor` reverses it and raises `ValueError` for text that is not base64, not JSON or not a list. Run `python cursor.py`. The output must show a round trip and reject both `abc` and `e30`.
+Exercise: **write the cursor yourself.** Create a folder of your own (for example `code101/exercises`), and in it a file `cursor.py` with the starter listing below (the same file is in the unzipped pack at `backend-python/phase-2-data/02-data/exercise/starter/cursor.py`). Finish `encode_cursor` and `decode_cursor`. `encode_cursor` turns a list into compact JSON (`separators=(",", ":")`), encodes it as base64url and removes the `=` padding. `decode_cursor` reverses it and raises `ValueError` for text that is not base64, not JSON or not a list. In that folder run `python cursor.py` (macOS and Linux: `python3 cursor.py`). The output must show a round trip and reject both `abc` and `e30`.
 
 **File: `exercise/starter/cursor.py`**
 ```python

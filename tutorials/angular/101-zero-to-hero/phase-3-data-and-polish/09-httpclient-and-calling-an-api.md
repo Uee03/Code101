@@ -8,18 +8,17 @@ title: "HttpClient and calling an API"
 time: 70 min
 prerequisites: [angular-101.2.08, web-101.3.11]
 versions: { node: "26.13.1", angular: "22.3.0", typescript: "6.0.3", rxjs: "7.8.2" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Node 26.13.1
 source: source/angular/101-zero-to-hero/phase-3-data-and-polish/09-httpclient-and-calling-an-api/
 assets: []
 ---
 
 # 09. HttpClient and calling an API
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
-- Switch on `HttpClient` with `provideHttpClient(withFetch())`.
+- Switch on `HttpClient` with `provideHttpClient()`.
 - Load typed JSON with `http.get<T>()` and `subscribe`, and explain what an Observable is at this level.
 - Show three states (loading, ready, error) in the page and a "Try again" button.
 - Tell a network failure (status 0) from an HTTP error (status 404, 500).
@@ -36,17 +35,17 @@ Ordering a pizza by phone has the same shape as calling an API: you ask, you wai
 The task store now loads its tasks from a JSON file served by the development server (`/api/tasks.json`) instead of a list in the code. The Tasks page shows "Loading tasks...", then the list; if loading fails, a message and a **Try again** button. A practice button loads from an address where nothing listens, so you can see the error state.
 
 ## Before you start
-- Lesson 08 done. Time: about 70 minutes.
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
-  course repository https://github.com/Uee03/Code101 under `source/angular/101-zero-to-hero/phase-3-data-and-polish/09-httpclient-and-calling-an-api/` (on that page choose **Code, Download ZIP**, or run
-  `git clone https://github.com/Uee03/Code101.git`).
-- **Clean-up:** delete `src/app/task-data.ts`; nothing uses it any more. Stop and restart `npm start` after changing `app.config.ts` and adding files in `public/`, if the page does not pick them up.
-- The files `package.json`, `angular.json`, `tsconfig.json`, `tsconfig.app.json`, `src/index.html` and `src/main.ts` are the ones you created in lesson 01 and have not changed; the source pack contains them.
+- **Lesson 08 done.** You work in the `tasks-first` project from [lesson 01](../phase-1-first-app/01-install-node-and-first-app.md). Time: about 70 minutes.
+- **Tools:** Node and npm from lesson 01 (check: `node --version` prints `v26.13.1` and `npm --version` prints `11.20.0`; any Node 22.22.3 or later 22.x, 24.15 or later 24.x, or 26.x works). Nothing new to install; the `@angular/common` package that holds `HttpClient` is already in `package.json`.
+- **Dev server:** open a terminal in the `tasks-first` folder and run `npm start`. Wait for the line `Local:   http://localhost:4200/` and keep this terminal open. Open a **second** terminal for any other command. Stop the server with Ctrl+C.
+- **Clean-up:** delete the file `src/app/task-data.ts` (nothing uses it any more). In VS Code: right-click the file in the Explorer, choose **Delete**. Or in a second terminal in `tasks-first`: `Remove-Item src\app\task-data.ts` (Windows PowerShell) or `rm src/app/task-data.ts` (macOS, Linux).
+- **Source pack (optional):** only needed for the Try it starter files; see [Get the optional source](../../README.md#get-the-optional-source). This lesson's folder: `source/angular/101-zero-to-hero/phase-3-data-and-polish/09-httpclient-and-calling-an-api/`.
+- Files from lesson 01 that stay unchanged: `package.json`, `angular.json`, `tsconfig.json`, `tsconfig.app.json`, `src/index.html`, `src/main.ts`.
 
 ## Steps
 
 ### Step 1. Create the "API": a JSON file
-Files in the `public/` folder are copied to the root of the site unchanged (`angular.json` says so, lesson 01). So `public/api/tasks.json` will be served at the address `/api/tasks.json`. It stands in for a real server endpoint.
+Files in the `public/` folder are copied to the root of the site unchanged (`angular.json` says so, lesson 01). So `public/api/tasks.json` will be served at the address `/api/tasks.json`. It stands in for a real server endpoint. In VS Code, right-click the `public` folder, choose **New Folder**, type `api`, then right-click `api`, choose **New File**, type `tasks.json` and paste:
 
 **File: `public/api/tasks.json`**
 ```json
@@ -62,7 +61,7 @@ Files in the `public/` folder are copied to the root of the site unchanged (`ang
 **File: `src/app/app.config.ts`**
 ```ts
 import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
-import { provideHttpClient, withFetch } from '@angular/common/http';
+import { provideHttpClient } from '@angular/common/http';
 import { provideRouter, withComponentInputBinding } from '@angular/router';
 
 import { APP_TITLE } from './app-title';
@@ -71,14 +70,14 @@ import { routes } from './app.routes';
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
-    provideHttpClient(withFetch()),
+    provideHttpClient(),
     provideRouter(routes, withComponentInputBinding()),
     { provide: APP_TITLE, useValue: 'Tasks First' }
   ]
 };
 ```
 
-`provideHttpClient(withFetch())` registers the `HttpClient` service and tells it to use the browser's `fetch` underneath (the same function you used in Web 101). Without this line, `inject(HttpClient)` fails.
+`provideHttpClient()` registers the `HttpClient` service. Since Angular 21 it uses the browser's `fetch` underneath (the same function you used in Web 101); older guides add `withFetch()` for this, which is now deprecated and not needed. Without this line, `inject(HttpClient)` fails. Compared with lesson 08, the changes are the new `provideHttpClient` import and the `provideHttpClient(),` line.
 
 ### Step 3. Load the data in the store
 **File: `src/app/task-store.ts`**
@@ -335,7 +334,7 @@ export class Home {
 ```
 
 ## Run it
-Restart `npm start` if needed and open http://localhost:4200/tasks.
+**Where: the `tasks-first` folder, terminal 1.** Because you added `public/api/tasks.json` and changed `app.config.ts`, restart the server so it picks up the new folder: press Ctrl+C if `npm start` is running, then run `npm start` again and wait for `Local:   http://localhost:4200/`. Open http://localhost:4200/tasks.
 
 **Predict:** what appears for a split second when the page opens, and how many tasks are in the list afterwards?
 
@@ -356,7 +355,7 @@ Expected behaviour (described from the code, not yet seen in a browser):
 **Same origin.** The page (`localhost:4200`) and the JSON file come from the same server, so the browser allows the request. A request to another address needs that server to allow your page with **CORS** headers (Web 101 lesson 11 and level 201).
 
 ## Try it
-Starter file: `exercise/starter/src/app/task-store.ts`.
+Starter file: `exercise/starter/src/app/task-store.ts` (copy it over your project with the [starter recipe](../../README.md#apply-an-exercise-starter); the source folder is named in Before you start).
 1. **Guided:** finish the two TODOs: remember when the tasks were last loaded (`lastLoaded`), then show "Loaded at HH:MM:SS" on the Tasks page using `store.lastLoaded()?.toLocaleTimeString()`.
 2. **Change:** make a second file `public/api/tasks-empty.json` that contains `[]` and add a button that loads it. What do you see in the list?
 3. **Stretch (optional):** make `load` ignore a second click while the first request is still running. Where do you check, and what do you show?
@@ -436,7 +435,7 @@ On the page, add for example `@if (store.lastLoaded(); as time) { <p class="hint
 ## Common mistakes
 | Symptom or error text | Cause | Fix |
 |---|---|---|
-| Typical message: `NullInjectorError: No provider found for HttpClient` | `provideHttpClient(...)` is missing in `app.config.ts` | Add it to `providers` |
+| Typical message: `NullInjectorError: No provider found for HttpClient` | `provideHttpClient()` is missing in `app.config.ts` | Add it to `providers` |
 | Nothing loads and there is no error | No `subscribe` | Subscribe, or use `toSignal` (level 201) |
 | The page shows the tasks from the old list | The browser still has the old build, or `task-data.ts` is still imported | Save, restart `npm start`, remove the import |
 | Typical message in the console: JSON parse error such as `Unexpected token '<'` | The URL returned an HTML page (a wrong address gets `index.html`) | Check the address and the file under `public/api/` |

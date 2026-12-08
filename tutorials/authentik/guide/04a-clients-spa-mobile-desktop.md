@@ -10,7 +10,7 @@ updated: 2026-12-01
 
 Back to the [guide](../GUIDE.md). Read [04 Connect your project](04-connect-your-project.md) first: it explains issuer, client types, redirect URIs, scopes and the PKCE exchange. Every snippet below is adapted from the library's own documentation or source (named in each section), uses the values of the blueprint in [03](03-blueprints.md) (slug `myapp`, public client `myapp-web`, scopes `openid profile email offline_access roles`) and was **not run**. Pin library versions from the package page when you start; the versions are not fixed here.
 
-All of these are **public clients**: no client secret, PKCE with S256, tokens kept in memory or in the platform's secure storage. For local development replace `https://sso.example.com` by `http://localhost:9000`.
+All of these are **public clients**: no client secret, PKCE with S256, tokens kept in memory or in the platform's secure storage. For local development replace `https://sso.example.com` by `http://localhost:9000`. For the clients of the **Tasks and Teams** capstones (Angular, React, Flutter, C, C++) the exact files and edits are in [lesson 01, Step 15 part C](../101-zero-to-hero/phase-1-identity-with-authentik/01-authentik-zero-to-hero.md); this page is the generic version for your own project.
 
 ## Angular with angular-oauth2-oidc
 
@@ -133,7 +133,7 @@ Source: the README of `react-oidc-context` (which wraps `oidc-client-ts`) and th
 | `authority` | `https://sso.example.com/application/o/myapp/` |
 | `client_id` | `myapp-web` |
 | `redirect_uri` | strict URI of the provider, here `<origin>/auth/callback` |
-| `post_logout_redirect_uri` | a **Logout** URI of the provider, here `<origin>/` |
+| `post_logout_redirect_uri` | a **Post Logout** redirect URI of the provider, here `<origin>/` |
 | `scope` | `openid profile email offline_access roles` |
 | Role claim | `auth.user?.profile.roles` (ID token) and `roles` in the access token for the API |
 
@@ -213,97 +213,6 @@ export default function App() {
 
 If the browser console reports a **CORS** error on the discovery or token request, see [07](07-troubleshooting.md). How authentik answers (source at the tag 2026.8.7): the discovery, token and userinfo views send CORS headers only for requests whose `Origin` (scheme, host name, port) equals the origin of one of the provider's redirect URIs; the JWKS address answers `*`. So the SPA's own origin must be among the registered redirect URIs, and a token request with an unknown client ID shows up as a CORS error. `oidc-client-ts` lets you pass `metadata` yourself ("when the authority server does not allow CORS on the metadata endpoint").
 
-## Mobile: Android with AppAuth
-
-Source: the AppAuth-Android README. AppAuth follows RFC 8252 (system browser through Custom Tabs; `WebView` is not supported) and supports PKCE (the README: for public clients using custom URI scheme redirects). The README recommends discovery over hard-coded endpoints and shows `fetchFromUrl` for non-standard locations; authentik's discovery lives under the slug, so use the full address.
-
-| What to set | Value |
-|---|---|
-| Discovery URL | `https://sso.example.com/application/o/myapp/.well-known/openid-configuration` |
-| Client ID | `myapp-web` (or a dedicated `myapp-mobile` provider) |
-| Redirect URI | `com.example.myapp:/oauth2redirect`, a strict entry on the provider |
-| Manifest placeholder | `appAuthRedirectScheme = com.example.myapp` |
-| Scopes | `openid profile email offline_access roles` |
-
-**File: `app/build.gradle.kts`** (the README shows the Groovy form `android.defaultConfig.manifestPlaceholders = ['appAuthRedirectScheme': 'com.example.app']`)
-
-```kotlin
-android {
-    defaultConfig {
-        manifestPlaceholders["appAuthRedirectScheme"] = "com.example.myapp"
-    }
-}
-dependencies {
-    implementation("net.openid:appauth:<version from the README or Maven Central>")
-}
-```
-
-**File: `LoginActivity.kt`** (a Kotlin adaptation of the README's Java code; the README uses `startActivityForResult`, this uses the Activity Result API around the same `getAuthorizationRequestIntent` call)
-
-```kotlin
-class LoginActivity : AppCompatActivity() {
-    private lateinit var authService: AuthorizationService
-
-    private val authLauncher =
-        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-            val data = result.data ?: return@registerForActivityResult
-            val response = AuthorizationResponse.fromIntent(data)
-            val error = AuthorizationException.fromIntent(data)
-            if (response == null) {
-                // error holds the reason (user cancelled, redirect URI problem, ...)
-                return@registerForActivityResult
-            }
-            authService.performTokenRequest(response.createTokenExchangeRequest()) { tokens, ex ->
-                if (tokens == null) {
-                    // ex holds the reason (invalid_grant, invalid_client, ...)
-                    return@performTokenRequest
-                }
-                // Keep tokens in an AuthState and persist it encrypted;
-                // use authState.performActionWithFreshTokens(...) for API calls.
-            }
-        }
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        authService = AuthorizationService(this)
-    }
-
-    fun signIn() {
-        val discovery = Uri.parse(
-            "https://sso.example.com/application/o/myapp/.well-known/openid-configuration"
-        )
-        AuthorizationServiceConfiguration.fetchFromUrl(discovery) { config, ex ->
-            if (config == null) return@fetchFromUrl // ex: discovery failed
-            val request = AuthorizationRequest.Builder(
-                config,
-                "myapp-web",
-                ResponseTypeValues.CODE,
-                Uri.parse("com.example.myapp:/oauth2redirect")
-            ).setScope("openid profile email offline_access roles").build()
-            authLauncher.launch(authService.getAuthorizationRequestIntent(request))
-        }
-    }
-
-    override fun onDestroy() {
-        authService.dispose()
-        super.onDestroy()
-    }
-}
-```
-
-| Piece | Why |
-|---|---|
-| `fetchFromUrl(discovery)` | Reads authorization, token and end-session endpoints from authentik's document. |
-| `AuthorizationRequest.Builder(..., ResponseTypeValues.CODE, redirect)` | The authorization-code request; mandatory parameters go into the builder (README). |
-| `createTokenExchangeRequest()` | The token request for the returned code; AppAuth sends the code verifier it created. |
-| `AuthState` | The README's object for tokens and the configuration; use `performActionWithFreshTokens` so refresh is automatic; persist it encrypted. |
-
-**Three common mistakes**
-
-1. **Scheme mismatch:** the manifest placeholder, the redirect URI in code and the entry on the provider must all be the same (`com.example.myapp` and `/oauth2redirect`).
-2. **Emulator cannot reach `localhost`:** the emulator's `localhost` is the emulator itself. Use `adb reverse tcp:9000 tcp:9000` (the repository's cheat sheet shows this trick for Keycloak) so `localhost:9000` reaches authentik on your computer, and keep the issuer spelled exactly as the token says it.
-3. **Logging or storing tokens in plain text:** treat the `AuthState` JSON as a credential.
-
 ## Mobile: Flutter with flutter_appauth
 
 Source: the `flutter_appauth` README (a plugin around AppAuth for Android and iOS; `authorizeAndExchangeCode`, `discoveryUrl`, `appAuthRedirectScheme`, `endSession`). Install: `flutter pub add flutter_appauth`.
@@ -358,7 +267,7 @@ Future<void> signOut(String idToken) async {
 |---|---|
 | `discoveryUrl` | the full discovery address (the README: you can instead pass the `issuer` and skip downloading the document; the full address is safer with authentik's slug) |
 | `clientId`, `redirectUrl` | `myapp-web`, `com.example.myapp:/oauth2redirect` |
-| `postLogoutRedirectUrl` | a **Logout** redirect URI on the provider (here `com.example.myapp:/signed-out`: add it) |
+| `postLogoutRedirectUrl` | a **Post Logout** redirect URI on the provider (here `com.example.myapp:/signed-out`: add it) |
 | Role claim | decode `idToken`/`accessToken` payload for UI only; the API enforces |
 
 **Three common mistakes**

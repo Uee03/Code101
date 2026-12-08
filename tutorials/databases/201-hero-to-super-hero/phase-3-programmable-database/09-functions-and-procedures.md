@@ -8,14 +8,13 @@ title: "Functions and stored procedures"
 time: 65 min
 prerequisites: [201.3.08]
 versions: { postgres_image: "17-alpine", postgresql: "17", compose: "5.7.0", docker: "29.9.3" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Docker 29.9.3 (run by the maintainer)
 source: source/databases/201-hero-to-super-hero/phase-3-programmable-database/09-functions-and-procedures/
 assets: []
 ---
 
 # 09. Functions and stored procedures
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 - Write and call a validated PL/pgSQL function.
@@ -36,16 +35,26 @@ A pure line-total function, a conditional order-payment procedure, two caught cu
 
 ## Before you start
 - Finished [Databases 101](../../101-zero-to-hero/phase-3-designing/12-library-project.md): Docker PostgreSQL, psql/IDE connections, joins, transactions and basic indexes. No host PostgreSQL or psql install is needed.
-- Docker in Linux-container mode with Compose, a text editor, and the same `postgres:17-alpine` image as 101. Docker/Compose versions above are the inherited authoring baseline, not a new runtime check. The tag pins major version/flavour, not a patch digest.
+- Tools: nothing new to install. Docker, Compose and the PostgreSQL image `postgres:17-alpine` are the same as in Databases 101 ([lesson 01, "What to install"](../../101-zero-to-hero/phase-1-first-queries/01-what-a-database-is.md#what-to-install)); a text editor is the only other tool. PL/pgSQL is built into PostgreSQL 17 and enabled by default, so no extension is needed. The lessons use Docker 29.9.3 and Compose 5.7.0 (newer releases work). On Linux put `sudo` before every `docker` command in this lesson.
 - Time: 65 minutes including reading, typing and exercise. Two sittings are reasonable: save the feature files before Step 5, then return for the run and exercise.
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the course repository https://github.com/Uee03/Code101 under `source/databases/201-hero-to-super-hero/phase-3-programmable-database/09-functions-and-procedures/` (on that page choose **Code, Download ZIP**, or run `git clone https://github.com/Uee03/Code101.git`). Generated phase pack: `databases-201-phase-3-programmable-database.zip`.
+- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the course repository https://github.com/Uee03/Code101 under `source/databases/201-hero-to-super-hero/phase-3-programmable-database/09-functions-and-procedures/` (on that page choose **Code, Download ZIP**, or run `git clone https://github.com/Uee03/Code101.git`). The same folder is in `packs/databases.zip` at `databases/201-hero-to-super-hero/phase-3-programmable-database/`.
 - **One database lab at a time:** stop the previous 101/201 or capstone lab before using 127.0.0.1:5432. Do not stop unrelated services. These lessons are independent; do not carry a schema forward.
 - All reset scripts/passwords are disposable local examples. Never aim them at work data. `learner` is the official image's initial administrative user, not an application login design.
-- SQL, Docker, negative cases and IDE steps have not been run for this lesson. Result rows are derived by hand; variable tool output is described, not invented.
+
+**Check your tools before Step 1.** Open a terminal in any folder (Docker Desktop must be running on Windows and macOS) and run:
+
+**Terminal (PowerShell or shell; folder: any)**
+```powershell
+docker --version
+docker compose version
+docker info --format "{{.ServerVersion}} | {{.OSType}}"
+```
+
+Expected output: `Docker version 29.9.3, build ...`, `Docker Compose version v5.7.0` and `29.9.3 | linux` (your numbers may be higher; the last word must be `linux`). If the third command cannot connect to the Docker daemon, start Docker Desktop and wait for **Engine running**; if a command is not found, install Docker with the 101 lesson linked above.
 
 ## Steps
 ### Step 1. Prepare the lesson workspace
-1. In your home folder create `code101` with your file manager. Obtain the source folder from the repository link above, or extract the phase ZIP: Windows **right-click > Extract All**; macOS double-click; Linux use your archive manager's **Extract Here**. Move `databases-201-phase-3-programmable-database` into `code101`. Keep `09-functions-and-procedures/code` and its sibling `exercise` together.
+1. In your home folder create `code101` with your file manager. Obtain the source folder from the repository link above, or extract `packs/databases.zip`: Windows **right-click > Extract All**; macOS double-click; Linux use your archive manager's **Extract Here**. Move the phase folder `databases/201-hero-to-super-hero/phase-3-programmable-database` into `code101` and rename it `databases-201-phase-3-programmable-database`. Keep `09-functions-and-procedures/code` and its sibling `exercise` together.
 2. Without a pack, create the same `databases-201-phase-3-programmable-database/09-functions-and-procedures/code` structure and sibling `exercise/starter` and `exercise/solution` folders using **New Folder**. You will create every file shown below. Leave the finished solution unopened until you try the exercise.
 3. Open a terminal (Windows: type `powershell` in File Explorer's address bar in the code folder; macOS/Linux: open Terminal). Do not type a prompt's `>` or `$`. The text before the prompt shows your current directory. Recover to this exact folder if needed:
 
@@ -59,7 +68,7 @@ Set-Location "$HOME\code101\databases-201-phase-3-programmable-database\09-funct
 cd "$HOME/code101/databases-201-phase-3-programmable-database/09-functions-and-procedures/code"
 ```
 
-Expected result, not yet run: the prompt is in this lesson code folder; Set-Location/cd normally print no text. Using the repository directly is also fine: open its matching source code folder and use the same subsequent relative commands.
+Expected result (typical): the prompt is in this lesson code folder; Set-Location/cd normally print no text. Using the repository directly is also fine: open its matching source code folder and use the same subsequent relative commands.
 
 4. Open that folder in your editor. For each file caption choose **File > New File > Save As** at the shown path relative to the lesson root (`code/` is where your terminal is). If supplied, open and compare instead of creating duplicates. Create displayed subfolders first. Save as UTF-8 without BOM; use LF for shell files. On Windows enable **View > Show > File name extensions** so `.sql.txt` cannot hide. Save with Ctrl+S (Cmd+S on macOS); an editor-tab dot often means unsaved changes.
 
@@ -131,7 +140,7 @@ Copy-Item .env.example .env
 cp .env.example .env
 ```
 
-Expected output, not yet run: a successful copy prints no text. The complete generated local file is:
+Expected output (typical): a successful copy prints no text. The complete generated local file is:
 
 **File: `code/.env`** (local copy, not shipped)
 ```dotenv
@@ -257,14 +266,14 @@ From this code folder use project `code101-db201-09` consistently. `-p` isolates
 docker compose -p code101-db201-09 up -d --wait
 ```
 
-Expected output, not yet run: Compose creates the network, volume and db container, then reports healthy readiness. Progress order, IDs and timings vary; no startup transcript is claimed.
+Expected output: Compose creates the network, volume and `db` container, then reports the container healthy. The line order and IDs vary. If port 5432 is already taken, see Common mistakes.
 
 **Terminal (all OS; folder: this lesson `code/`)**
 ```powershell
 docker compose -p code101-db201-09 ps --format "{{.Service}} {{.State}} {{.Health}}"
 ```
 
-**Expected output, not yet run:**
+**Expected output (typical):**
 
 ```text
 db running healthy
@@ -275,28 +284,31 @@ db running healthy
 docker compose -p code101-db201-09 logs --no-log-prefix --tail 10 db
 ```
 
-Expected output, not yet run: timestamped PostgreSQL log lines indicating readiness to accept connections. Exact timestamps/process IDs are unpredictable. Read real logs if startup fails.
+Expected output: timestamped PostgreSQL log lines, the last ones saying the database system is ready to accept connections. Timestamps and process IDs differ on your machine. If startup failed, the log names the reason.
 
-### Step 6. Connect using the existing 101 IDE pattern (optional)
-The psql command below is sufficient. Repeat [101 lesson 02's IDE steps](../../101-zero-to-hero/phase-1-first-queries/02-connect-with-a-tool.md) with these fields; the differences are this lesson workspace and display name. No server install or Azure sign-in is needed for local access.
+Confirm the server version:
+
+**Terminal (all OS; folder: this lesson `code/`)**
+```powershell
+docker compose -p code101-db201-09 exec -T db postgres --version
+```
+
+Expected output: `postgres (PostgreSQL) 17.x` (any 17 patch release).
+
+### Step 6. Connect from an IDE (optional)
+The psql commands in this lesson are enough; skip this step if you do not use an IDE. To connect an IDE, follow [Databases 101 lesson 02, Step 6](../../101-zero-to-hero/phase-1-first-queries/02-connect-with-a-tool.md) (JetBrains and VS Code extension `ms-ossdata.vscode-pgsql`) with these field values:
 
 | Field | Value |
 |---|---|
-| Host / Server | `127.0.0.1` (IPv4 localhost) |
+| Host / Server | `127.0.0.1` |
 | Port | `5432` |
 | Database | `code101` |
 | User | `learner` |
-| Password | `learn_local_only` (local only) |
-| Authentication | Password / User & Password |
-| SSL mode | Disable, only for this loopback lab |
-| SSH tunnel | off |
+| Password | `learn_local_only` |
+| SSL mode | Disable (only for this loopback lab) |
 | Display name | `Code101 DB201 09` |
 
-- JetBrains: **Database / Database Explorer > + > Data Source > PostgreSQL**; enter General fields, **Download missing driver files** if offered, then **SSH/SSL** off for this local lab, **Test Connection > OK > New Query Console**. Run selected SQL with Ctrl+Enter (Cmd+Enter on macOS).
-- VS Code: Microsoft's **PostgreSQL** extension (`ms-ossdata.vscode-pgsql`), **PostgreSQL > Connections > + / Add New Connection > Parameters**; enter fields, **Advanced** port/SSL, then **Test Connection > Save & Connect > New Query**. Run selected SQL with Ctrl+Shift+E (Cmd+Shift+E on macOS). UI labels may vary; 101 links the vendor directions.
-- Visual Studio is not VS Code. Built-in SQL Server Object Explorer is not a PostgreSQL tool; Npgsql alone does not install a Server Explorer provider. Use the existing provider if available, or the terminal/IDE routes above.
-
-Run only selected queries after setup; do not casually reapply destructive setup. A socket connection inside db does not prove a host-network password works. Require TLS for remote production connections; disabling SSL is only for local practice.
+Run only selected server SQL in an IDE, never the backslash lines; run whole `.sql` files with psql (an IDE that wraps scripts in a transaction also blocks the commit demonstration in this lesson). Require TLS for any remote production connection.
 
 ## Run it
 **Predict first:** Predict the order state after the outer ROLLBACK, and whether the two marker rows can be undone by a later unrelated rollback.
@@ -309,7 +321,7 @@ From this code folder run the entry file. `exec -T` runs the container client wi
 docker compose -p code101-db201-09 exec -T db psql -X -q -v ON_ERROR_STOP=1 -U learner -d code101 -f /scripts/lesson.sql
 ```
 
-**Expected output, not yet run:**
+**Expected output (typical):**
 
 ```text
 total
@@ -328,7 +340,7 @@ demo:second
 
 The function returns 2 x 5.00 = 10.00. pay_order changes draft to paid inside the transaction; rollback restores draft. Both deliberately invalid calls raise their designated codes and are caught. The top-level marker CALL commits first and second rows, so both notes persist.
 
-These are hand-derived unaligned result tables, not captured output. Missing-schema/dependency notices may appear on stderr; they are not data rows. An unexpected error means stop and inspect the first failing file/statement before continuing.
+On the first run psql may also print `NOTICE:  schema "app" does not exist, skipping` on stderr: it is a notice, not a data row. If an error appears instead, fix the first failing statement before continuing (see Common mistakes).
 
 ## How it works
 `UPDATE ... WHERE state = draft` combines the state precondition with the write, avoiding a separate unprotected read-then-update. FOUND is the PL/pgSQL flag set by the preceding command; if no row changed, the procedure raises P2012. A second payment would therefore fail too. This example does not model a real payment gateway or external money movement.
@@ -342,7 +354,7 @@ The separate commit_markers procedure demonstrates transaction control, not a re
 Routine EXECUTE is granted to PUBLIC by default, so the setup revokes it in the private schema. Here the owner still runs the routines; lesson 11 separates runtime roles. Keep application routines SECURITY INVOKER unless you have a reviewed need for privilege elevation; definer routines require hardened search_path and grants.
 
 ## Try it
-Keep db running after Run it. The starter resets the disposable schema, except lesson 03 which expects the already-applied migrations and rolls back its trial column.
+Keep db running after Run it. The starter includes `setup.sql`, so it resets the disposable schema itself.
 
 1. **Guided:** Complete a discounted-amount function with the same validation, STRICT and custom-error pattern. For 100.00 and 10 percent, return 90.00.
 2. Copy the single starter file into your code folder. This is a file copy, not a folder copy; setup includes use the absolute container /scripts path. Without a pack create the file from the complete starter listing. Edit only your working copy and save it.
@@ -357,7 +369,7 @@ Copy-Item ..\exercise\starter\exercise.sql .\exercise.sql
 cp ../exercise/starter/exercise.sql ./exercise.sql
 ```
 
-Expected output, not yet run: no text after a successful copy.
+Expected output (typical): no text after a successful copy.
 
 **File: `exercise/starter/exercise.sql`** (copy to `code/exercise.sql`)
 ```sql
@@ -387,7 +399,7 @@ docker compose -p code101-db201-09 exec -T db psql -X -q -v ON_ERROR_STOP=1 -U l
 
 Target after completing the TODOs:
 
-**Expected output, not yet run:**
+**Expected output (typical):**
 
 ```text
 discounted
@@ -396,8 +408,15 @@ discounted
 
 The target is for the completed program, not the untouched starter, which deliberately may return no rows or an uncorrected value.
 
-4. **Change:** Test a percent of 101 in a transaction and confirm the application-defined P2013 error; then rollback. Also predict the NULL result from a STRICT NULL input.
-5. **Stretch (optional):** Choose whether retrying pay_order should fail or be idempotently successful. Describe a contract change and how callers would distinguish missing orders.
+4. **Change:** Check STRICT and the P2013 error. At the end of your working `code/exercise.sql` add the three lines below, save, and run it with the step 3 command. Expected output: the `discounted` table with `90.00`, then a `strict_null` table with `t` (a STRICT function returns NULL for a NULL input without running its body), then psql stops with an error line like `psql:/scripts/exercise.sql:NN: ERROR:  P2013: invalid discount input` followed by a `LOCATION:` line (`NN` is the line number in your file). The code `P2013` is the SQLSTATE you chose; `\set VERBOSITY verbose` makes psql print it.
+
+```sql
+SELECT app.discounted(NULL, 10) IS NULL AS strict_null;
+\set VERBOSITY verbose
+SELECT app.discounted(100.00, 101);
+```
+
+5. **Stretch (optional):** Choose whether retrying pay_order should fail or be idempotently successful, and describe the contract change and how callers would still tell a missing order apart. The answer is in the solution section.
 
 <details><summary>Solution (open after trying)</summary>
 
@@ -433,6 +452,8 @@ Copy-Item ..\exercise\solution\exercise.sql .\exercise.sql
 cp ../exercise/solution/exercise.sql ./exercise.sql
 ```
 
+Stretch answer: to make a retry succeed, change the `IF NOT FOUND` branch so it raises P2012 only when no order with that ID exists in any state (for example `IF NOT FOUND AND NOT EXISTS (SELECT 1 FROM app.orders WHERE order_id = p_order_id) THEN RAISE EXCEPTION ... USING ERRCODE = 'P2012'; END IF;`). A second call on a paid order then returns normally, while a missing order still raises P2012, so callers tell the two cases apart by SQLSTATE. Keep the failing version when a repeat payment would indicate a bug or a double submit that the caller must see.
+
 </details>
 
 ### Stop and clean up before the next lab
@@ -444,7 +465,7 @@ docker compose -p code101-db201-09 stop
 docker compose -p code101-db201-09 ps -a --format "{{.Service}} {{.State}}"
 ```
 
-Expected output, not yet run: variable stop progress, then:
+Expected output (typical): variable stop progress, then:
 
 ```text
 db exited
@@ -455,14 +476,14 @@ db exited
 docker compose -p code101-db201-09 down -v --remove-orphans
 ```
 
-Expected output, not yet run: Compose removes this project container/network and saved volume; exact progress text varies. **-v destroys saved database data**, including the restored target in lesson 11. It does not erase other projects or the host dump file. Never use it on valuable data.
+Expected output: Compose removes this project's container, network and volume; the progress text varies. **-v destroys the saved database data** of this disposable lab. It does not touch other projects. Never use it on valuable data.
 
 **Terminal (all OS; folder: this lesson `code/`)**
 ```powershell
 docker compose -p code101-db201-09 ps -a --format "{{.Service}} {{.State}}"
 ```
 
-Expected output, not yet run: no service rows; port 5432 is no longer held by this project.
+Expected output (typical): no service rows; port 5432 is no longer held by this project.
 
 ## Check yourself
 1. Why is line_total legitimately IMMUTABLE?
@@ -473,13 +494,13 @@ Expected output, not yet run: no service rows; port 5432 is no longer held by th
    <details><summary>Answer</summary>SQLSTATE P2012, not the wording of the message.</details>
 
 ## Common mistakes
-No new error transcript has been captured. These are symptoms; wording marked typical message is illustrative, not observed output.
+Real messages are quoted; "(typical message)" means the wording varies by version.
 
 | Symptom | Cause | Fix |
 |---|---|---|
-| Compose cannot find its configuration (typical message) | Terminal is in the wrong folder | Recover to code using Step 1; keep code/exercise siblings. |
+| `no configuration file provided: not found` | Terminal is in the wrong folder | Run the Step 1 `Set-Location`/`cd` command; keep `code` and `exercise` as siblings. |
 | Old behavior persists | Unsaved file, hidden .sql.txt extension or wrong project | Save, check filename extensions and use the exact -p name in every command. |
-| Startup cannot claim 5432 (typical message) | Another lab owns the host port | Stop the previous lab from its own code folder; never kill unrelated processes. |
+| `Bind for 127.0.0.1:5432 failed: port is already allocated` (typical message) | Another lab owns the host port | Run `docker ps --filter publish=5432`, then stop that lab with `down -v --remove-orphans` from its own code folder. For a non-Docker owner see [101 lesson 01, Step 5](../../101-zero-to-hero/phase-1-first-queries/01-what-a-database-is.md). Never kill unrelated processes. |
 | Procedure transaction termination is rejected (typical message) | The client wrapped CALL in an explicit transaction | Use autocommit/top-level CALL for the marker demo; keep ordinary business procedures caller-transactional. |
 | An invalid call is reported as successful | A broad exception handler swallowed the sentinel | Catch only the intended SQLSTATE, and rethrow unexpected conditions. |
 | An IDE rejects a backslash line (typical message) | psql meta-commands were sent as SQL | Use psql for whole scripts; select only server SQL in an IDE. |
@@ -488,7 +509,7 @@ No new error transcript has been captured. These are symptoms; wording marked ty
 Keep transaction ownership explicit and report application errors using stable SQLSTATE contracts. Source: [PostgreSQL 17: CREATE FUNCTION](https://www.postgresql.org/docs/17/sql-createfunction.html).
 
 ## Going further
-Official PostgreSQL **17** references checked for this draft:
+Official PostgreSQL **17** references:
 - [PostgreSQL 17: CREATE FUNCTION](https://www.postgresql.org/docs/17/sql-createfunction.html)
 - [CREATE PROCEDURE](https://www.postgresql.org/docs/17/sql-createprocedure.html)
 - [CALL](https://www.postgresql.org/docs/17/sql-call.html)
@@ -497,13 +518,10 @@ Official PostgreSQL **17** references checked for this draft:
 
 See [Platform: database and procedures](../../../../capstones/platform/tutorials/phase-2-data/02-database-and-procedures.md) for shared task/team routines used by the backend capstones. Compare its function contracts with CALL: PostgreSQL functions and procedures are not interchangeable client APIs.
 
-This returns in [lesson 11](../phase-4-operations-and-security/11-roles-rls-backup-and-pooling.md): every schema/query/routine decision also needs a permission and recovery story.
-
 ## Summary
 - You worked through how to write and call a validated PL/pgSQL function.
 - You worked through how to use CALL and explain caller-owned versus procedure-owned transactions.
 - You worked through how to raise and handle custom SQLSTATE errors without parsing message text.
-- The code and derived output remain written but not run; the draft notice is intentional.
 
 ## Next lesson
 [10. Triggers for updated_at and an audit trail](../phase-3-programmable-database/10-triggers-and-auditing.md): Use a BEFORE row trigger to set updated_at on meaningful changes.

@@ -1,0 +1,43 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="301-08-observability-stack" name="Observability stack">
+    <mxGraphModel dx="1000" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1100" pageHeight="520" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="you" value="You&lt;br&gt;curl and browser" style="rounded=1;dashed=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="150" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="api" value="orders-api (ObservedApi)&lt;br&gt;dotnet run on your computer&lt;br&gt;http://127.0.0.1:5308" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="240" y="140" width="180" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="compose" value="Docker Compose project lesson08 (one private network)" style="swimlane;startSize=30;fillColor=#f5f5f5;strokeColor=#666666;html=1;" vertex="1" parent="1">
+          <mxGeometry x="480" y="20" width="580" height="340" as="geometry"/>
+        </mxCell>
+        <mxCell id="collector" value="otel-collector&lt;br&gt;OTLP in: 127.0.0.1:4317 and 4318&lt;br&gt;metrics out: 8889 (internal)&lt;br&gt;logs: debug console" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="compose">
+          <mxGeometry x="20" y="120" width="190" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="jaeger" value="jaeger&lt;br&gt;traces, UI on 127.0.0.1:16686" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="compose">
+          <mxGeometry x="350" y="60" width="200" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="prometheus" value="prometheus&lt;br&gt;metrics, UI on 127.0.0.1:9090" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="compose">
+          <mxGeometry x="350" y="210" width="200" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="legend" value="Dashed box: you. Blue: the API you run with dotnet. Yellow: the Collector (receives, batches, forwards). Green: storage and UI. Solid arrows: data pushed. Dashed arrow: Prometheus pulls (scrapes). In a browser you open the two published UI ports: 16686 (Jaeger) and 9090 (Prometheus)." style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="40" y="410" width="900" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="e1" value="HTTP 5308" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="you" target="api" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" value="OTLP 4317" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="api" target="collector" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" value="traces, OTLP" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="collector" target="jaeger" parent="compose">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e4" value="scrapes 8889" style="edgeStyle=orthogonalEdgeStyle;rounded=1;dashed=1;html=1;" edge="1" source="prometheus" target="collector" parent="compose">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

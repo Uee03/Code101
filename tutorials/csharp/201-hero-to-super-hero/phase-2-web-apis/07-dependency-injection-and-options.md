@@ -8,14 +8,13 @@ title: "Dependency injection and configuration"
 time: "60-70 min"
 prerequisites: [201.2.06]
 versions: { dotnet_sdk: "11.0.100 (latestPatch in 11.0.1xx)", target_framework: "net11.0", Microsoft.Extensions.DependencyInjection: "11.0.0 (exercise only)" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, .NET SDK 11.0.100
 source: source/csharp/201-hero-to-super-hero/phase-2-web-apis/07-dependency-injection-and-options/
 assets: []
 ---
 
 # 07. Dependency injection and configuration
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -53,7 +52,13 @@ flowchart LR
 
 ## Before you start
 - **Prerequisites:** [C# 201 lesson 06, DTOs, validation, Result and ProblemDetails](06-dtos-validation-result-problemdetails.md).
-- Tools: .NET SDK **11.0.100**, the editor, and `curl` as in [lesson 05](05-first-aspnet-core-api.md) (`curl.exe` in Windows PowerShell).
+- Tools from [lesson 05](05-first-aspnet-core-api.md): .NET SDK **11.0.100** (or a later 11.0.1xx patch; check `dotnet --version`) and `curl` (`curl.exe` in Windows PowerShell; check `curl.exe --version`). The web part of this lesson needs no NuGet package: options and DI are part of ASP.NET Core. New in the exercise only:
+
+| New package | Version | Why | Install | Check |
+|---|---|---|---|---|
+| NuGet package `Microsoft.Extensions.DependencyInjection` | 11.0.0 | the DI container in a console project (the web project already includes it) | none by hand: `dotnet run` restores it from the `PackageReference` in `exercise07/Lesson.csproj` (internet access needed once) | after the first run: `dotnet list package` in `exercise07` shows `Microsoft.Extensions.DependencyInjection ... 11.0.0` |
+
+- Ports used: 5071 and 5072. If one is busy, stop the other program or change the port in `--urls`.
 - Time: 60-70 min including the exercise.
 - Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
   course repository https://github.com/Uee03/Code101 under `source/csharp/201-hero-to-super-hero/phase-2-web-apis/07-dependency-injection-and-options/` (on that page choose **Code, Download ZIP**, or run
@@ -61,16 +66,16 @@ flowchart LR
 
 ## Steps
 ### Step 1. Folder, pin and project file
-**Folder: any folder (terminal)**
+**Windows (PowerShell), any folder**
 ```powershell
 New-Item -ItemType Directory -Force "$HOME/code101/csharp201/lesson07" | Out-Null
 Set-Location "$HOME/code101/csharp201/lesson07"
 ```
-**Folder: any folder (terminal)**
+**macOS and Linux (bash or zsh), any folder**
 ```bash
 mkdir -p ~/code101/csharp201/lesson07 && cd ~/code101/csharp201/lesson07
 ```
-Create `global.json` (identical to [lesson 05, Step 1](05-first-aspnet-core-api.md#step-1-make-the-lesson-folder-and-the-sdk-pin)) and the project file. The project file is the web one from lesson 05, with no packages: options and DI are part of the ASP.NET Core framework.
+Expected result: no printed text. Open the folder in VS Code (`code .`) and create `global.json` (identical to [lesson 05, Step 1](05-first-aspnet-core-api.md#step-1-make-the-lesson-folder-and-the-sdk-pin)) and the project file. The project file is the web one from lesson 05, with no packages: options and DI are part of the ASP.NET Core framework.
 
 **File: `global.json`**
 ```json
@@ -246,55 +251,69 @@ app.Run();
 `AddSingleton<ITitleFormatter, UpperTitleFormatter>()` reads "when someone asks for `ITitleFormatter`, give them an `UpperTitleFormatter`". Changing that one line changes the formatter everywhere. The `/lifetimes` handler's parameters are filled by DI, like constructor parameters.
 
 ## Run it
-**Folder: `~/code101/csharp201/lesson07` (terminal 1)**
-```powershell
+**Folder: `lesson07`, terminal 1 (Windows PowerShell, macOS or Linux)**
+```text
 dotnet run --project . --urls http://localhost:5071
 ```
-In a second terminal in the same folder run the calls (use `curl` instead of `curl.exe` on macOS and Linux). Run `/lifetimes` twice, and check your prediction after the first call.
+Expected: the console shows `Now listening on: http://localhost:5071`. Open a second terminal, go to `lesson07`, and run the calls. Run `/lifetimes` twice, and check your prediction after the first call.
 
-**Folder: `~/code101/csharp201/lesson07` (terminal 2)**
+**Windows (PowerShell), folder `lesson07`, terminal 2**
 ```powershell
 curl.exe -s http://localhost:5071/lifetimes
 curl.exe -s http://localhost:5071/lifetimes
 curl.exe -s http://localhost:5071/heading
 curl.exe -s http://localhost:5071/settings/static
 ```
-Expected output (not yet run; derived from the code):
+**macOS and Linux, folder `lesson07`, terminal 2**: the same four commands with `curl` instead of `curl.exe`.
+
+Expected output:
 ```text
 {"scopedShared":true,"transientShared":false,"singletonInstances":1,"scopedInstances":1,"transientInstances":2}
 {"scopedShared":true,"transientShared":false,"singletonInstances":1,"scopedInstances":2,"transientInstances":4}
 MY NOTES
 {"title":"My notes","pageSize":5}
 ```
-Stop the server (Ctrl+C) and start it again with a **command-line override**, then ask for the setting. A value given on the command line beats `appsettings.json`.
+Stop the server (Ctrl+C in terminal 1) and start it again with a **command-line override**, then ask for the setting. A value given on the command line beats `appsettings.json`.
 
-**Folder: `~/code101/csharp201/lesson07` (terminal 1)**
-```powershell
+**Folder: `lesson07`, terminal 1 (any system)**
+```text
 dotnet run --project . --urls http://localhost:5072 --Notes:PageSize=9
 ```
-**Folder: `~/code101/csharp201/lesson07` (terminal 2)**
+**Folder: `lesson07`, terminal 2 (Windows PowerShell; on macOS and Linux use `curl`)**
 ```powershell
 curl.exe -s http://localhost:5072/settings/static
 ```
-Expected output (not yet run):
+Expected output:
 ```text
 {"title":"My notes","pageSize":9}
 ```
-The same override as an environment variable uses a **double underscore** for the colon: in PowerShell `$env:Notes__PageSize = "9"`, in bash `export Notes__PageSize=9`, set before `dotnet run`. (Remove it afterwards: `Remove-Item Env:Notes__PageSize` or `unset Notes__PageSize`.)
+The same override as an environment variable uses a **double underscore** for the colon. Stop the server, then start it from the same terminal with the variable set:
+
+**Windows (PowerShell), folder `lesson07`, terminal 1**
+```powershell
+$env:Notes__PageSize = "9"
+dotnet run --project . --urls http://localhost:5072
+```
+**macOS and Linux (bash or zsh), folder `lesson07`, terminal 1**
+```bash
+export Notes__PageSize=9
+dotnet run --project . --urls http://localhost:5072
+```
+`curl` shows `"pageSize":9` again. After Ctrl+C, remove the variable so it does not affect later runs: `Remove-Item Env:Notes__PageSize` (PowerShell) or `unset Notes__PageSize` (bash, zsh).
 
 ### Experiment: IOptions or IOptionsMonitor?
-Start the app again without overrides (port 5071). Call `/settings/static` and `/settings/live`; both show `pageSize` 5. Now edit `appsettings.json`: change `"PageSize": 5` to `8` and **save**. Predict, then call both again. Expected output (not yet run):
+Start the app again without overrides (terminal 1, folder `lesson07`: `dotnet run --project . --urls http://localhost:5071`). Call `/settings/static` and `/settings/live`; both show `pageSize` 5. Now edit `appsettings.json` in VS Code: change `"PageSize": 5` to `8` and **save** (Ctrl+S). Predict, then call both again. Expected output:
 ```text
 {"title":"My notes","pageSize":5}
 {"title":"My notes","pageSize":8}
 ```
-`IOptions<T>` was read once at startup; `IOptionsMonitor<T>.CurrentValue` follows the file. (Restore the value `5` when you are done.)
+`IOptions<T>` was read once at startup; `IOptionsMonitor<T>.CurrentValue` follows the file. (Change the value back to `5` and save when you are done.)
 
 ### Experiment: a bad setting stops the app
-Stop the server and start it with an invalid value:
+Stop the server (Ctrl+C) and start it with an invalid value:
 
-**Folder: `~/code101/csharp201/lesson07` (terminal 1)**
-```powershell
+**Folder: `lesson07`, terminal 1 (any system)**
+```text
 dotnet run --project . --urls http://localhost:5071 --Notes:PageSize=0
 ```
 The app must **not** start. The error ends with a message similar to this (typical message):
@@ -328,7 +347,21 @@ Keyed services (register several implementations of one interface under names, s
 ## Try it
 A console project (no web server) lets you watch DI and scopes directly. It uses the `Microsoft.Extensions.DependencyInjection` package, which ASP.NET Core already includes for you.
 
-1. **Guided.** Create `exercise07` as in Step 1 and add `global.json`. Create the project file below (note the `PackageReference`), `Types.cs` and `Program.cs`. Fill in the two `TODO` registration lines.
+1. **Guided.** Make the console project `exercise07` outside `lesson07` (a project folder inside `lesson07` would be compiled into the web project), copy `global.json` into it, and create the three files below in it:
+
+   **Windows (PowerShell), folder `lesson07`**
+   ```powershell
+   New-Item -ItemType Directory -Force "$HOME/code101/csharp201/exercise07" | Out-Null
+   Copy-Item global.json "$HOME/code101/csharp201/exercise07"
+   Set-Location "$HOME/code101/csharp201/exercise07"
+   ```
+   **macOS and Linux, folder `lesson07`**
+   ```bash
+   mkdir -p ~/code101/csharp201/exercise07
+   cp global.json ~/code101/csharp201/exercise07
+   cd ~/code101/csharp201/exercise07
+   ```
+   Create the project file below (note the `PackageReference`), `Types.cs` and `Program.cs`. Fill in the two `TODO` registration lines. Run with `dotnet run --project . --nologo` in `exercise07`.
 2. **Change.** Register `RequestId` as **transient** instead. Predict `Same inside scope` before running (it changes), then switch back.
 3. **Stretch (no single answer).** Add `public sealed class Reporter(RequestId id)` and register it as a **singleton**, then ask for it. The provider was built with `ValidateScopes = true`. Predict what happens, find out what the message says, then fix the design (hint: a singleton can take `IServiceScopeFactory` and create a scope when it needs scoped work).
 
@@ -429,7 +462,7 @@ using (IServiceScope scope = provider.CreateScope())
     Console.WriteLine($"Same across scopes: {ReferenceEquals(fromFirstScope, other)}");
 }
 ```
-Expected output (not yet run):
+Expected output:
 ```text
 Hello, Ada
 Same inside scope: True

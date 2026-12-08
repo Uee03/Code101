@@ -11,6 +11,7 @@
 		}
 	],
 	"settings": {
-		"dotnet.defaultSolution": "Code101/capstones/backend-dotnet/source/phase-1-skeleton/01-skeleton/code/TasksApi.slnx"
+		// Lesson projects are not loaded: open a lesson's code folder on its own to work on it (see .vscode/settings.json).
+		"dotnet.defaultSolution": "disable"
 	}
 }

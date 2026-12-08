@@ -4,14 +4,14 @@
 |-------|-------|
 | Id | mobile-flutter |
 | Level | 201 |
-| Status | Design implemented as written source/lessons (not run); executable verification stopped by user on 2026-11-23; see _STATE.md and VERSION-NOTES.md |
+| Status | Written (lessons and source are complete; nothing has been run on a device). Deviations from this design are listed in [VERSION-NOTES.md](VERSION-NOTES.md) |
 | Depends on | platform (contract, realm client `tasks-mobile`, Keycloak) and one backend: backend-dotnet, backend-python or backend-go (not backend-rust) |
 | Stack | Flutter 3.50.1 with Dart 3.14 (3.50 bundles Dart 3.14.0); Android Gradle Plugin 9.3.1, Gradle 9.5.0, Kotlin Gradle Plugin 2.4.20, Java 17 or newer (the Flutter 3.50 new-project defaults); compileSdk 36, targetSdk 36 (Flutter defaults), minSdk 26 (set by us). Packages: flutter_riverpod 3.5.0, go_router 18.1.4, dio 5.11.1, swagger_parser 2.3.0 (+ json_serializable, build_runner), flutter_appauth 13.0.0, flutter_secure_storage 11.2.0, drift 2.35.4 + drift_dev 2.35.3 + drift_flutter 0.3.1, connectivity_plus 7.3.2, workmanager 0.10.10, flutter_svg 2.5.0, uuid 4.6.0. All versions read from pub.dev, the Flutter 3.50 release notes and the Android docs on 2026-11-23 |
 | Estimated learner time | 5 chapters, about 7.5 hours (60 + 90 + 120 + 120 + 60 minutes) |
-| Last updated | 2026-11-23 |
+| Last updated | 2026-12-08 |
 
 ## 1. Purpose and learning goals
-The app is the phone client of "Tasks and Teams": a signed-in person browses teams and projects, works a task list, reads and writes comments, creates and edits tasks, and keeps working without a connection. It is the Flutter twin of [mobile-kotlin](../mobile-kotlin/TDD.md): same screens, same requirement ids `M-xx`, same phases. The contract is the [platform TDD](../platform/TDD.md); this document repeats none of it.
+The app is the phone client of "Tasks and Teams": a signed-in person browses teams and projects, works a task list, reads and writes comments, creates and edits tasks, and keeps working without a connection. It is the one mobile client of the shared capstones: same requirement ids `M-xx`, five phases. The contract is the [platform TDD](../platform/TDD.md); this document repeats none of it.
 
 Skills gained:
 1. Structure a Flutter app feature-first with MVVM and the repository pattern, following the official architecture guide.
@@ -25,12 +25,12 @@ Skills gained:
 
 ## 2. Scope
 **In scope:** the ten screens in section 4, sign-in and sign-out, refresh, a local cache, an outbox, an offline banner, a backend selector, Android only (debug APK, release AAB), the TDD, five chapters and phase packs.
-**Out of scope:** iOS and desktop targets, push notifications, attachments, the admin features (audit log, team deletion), tablets, Play Store listing, real TLS certificates, biometric unlock (a stretch goal), Authentik (appendix only).
-**Assumptions:** the platform is running (`docker compose -p platform up -d --wait` from the platform capstone), one backend listens on port 8000, an Android emulator image with Chrome (a "Google APIs" image) or a USB device is available for manual runs, learners work on Windows, macOS or Linux.
+**Out of scope:** iOS and desktop targets, push notifications, attachments, the admin features (audit log, team deletion), tablets, Play Store listing, real TLS certificates, biometric unlock (a stretch goal), Authentik.
+**Assumptions:** Postgres (port 5432), Keycloak (port 8180) and exactly one backend (port 8000) run on the host from one backend capstone's final-phase Compose project (the README, "Run it", uses the Python backend); an Android emulator image with Chrome (a "Google APIs" image) or a USB phone with USB debugging is available for device runs; learners work on Windows, macOS or Linux.
 **Constraints:** the redirect URI and client id are fixed by the realm file: client `tasks-mobile`, redirect `com.code101.tasks:/oauth2redirect`, post-logout `com.code101.tasks:/logout` (checked 2026-11-23 in the platform realm file and its copies: exactly these two values, so the platform needs no change). Docker is temporary and only the platform and backend use it; the app never runs in Docker. The Rust backend is not a target.
 
 ## 3. Requirements
-`[build]` checks run without an emulator and are what the verifier executes; `[manual]` checks need an emulator or device and are done once by the author and the learner.
+`[build]` checks run on the computer without an emulator; `[manual]` checks need an emulator or a phone, the backend and Keycloak (steps in [MANUAL-CHECKLIST.md](MANUAL-CHECKLIST.md)).
 
 | Id | Requirement | Priority | Acceptance check | Phase |
 |----|-------------|----------|------------------|-------|
@@ -43,7 +43,7 @@ Skills gained:
 | M-07 | Access tokens are refreshed by one shared in-flight refresh, 60 s before expiry or after a 401; the new refresh token is persisted before it is used (rotation is on); a failed refresh keeps all local data and goes to Login | Must | `[manual]` wait 6 minutes: next call succeeds without login; clear the refresh token: Login appears and pending items remain | 2, 4 |
 | M-08 | Sign out ends the Keycloak session in the browser (post-logout redirect `com.code101.tasks:/logout`), deletes tokens and offers "also delete offline data" | Must | `[manual]` after sign out the browser session is gone and Login is shown | 2 |
 | M-09 | The router lets a signed-out user reach only Login and returns to the intended route after sign-in | Must | `[manual]` open a deep link while signed out, sign in, land on that route | 2 |
-| M-10 | Teams and Projects screens list `GET /v1/teams` and `GET /v1/teams/{id}/projects` with loading, empty, data and error states | Must | `[manual]` seed shows Platform Team and Mobile Team for alice, Mobile Team for carol | 3 |
+| M-10 | Teams and Projects screens list `GET /v1/teams` and `GET /v1/teams/{id}/projects` with loading, empty, data and error states | Must | `[manual]` seed shows Platform Team and Mobile Team for alice (admin) and for carol | 3 |
 | M-11 | The task list supports pull-to-refresh, cursor pagination (`limit` 25, `page.nextCursor`), repeatable status filter chips and sort | Must | `[manual]` scrolling loads the next page; refresh resets to page 1 | 3 |
 | M-12 | Task detail shows every field, lists comments, adds a comment and lets the author delete their comment | Must | `[manual]` a new comment appears at the end of the list | 3 |
 | M-13 | Create and edit task validate against the OpenAPI limits; create sends an `Idempotency-Key` that stays the same for retries of one form; edit sends `If-Match: "<version>"` and a JSON Merge Patch that contains only changed fields (`null` clears assignee and due date) | Must | `[manual]` double-tap Save creates one task; clearing the due date sends `"dueDate": null` | 3 |
@@ -72,37 +72,23 @@ Skills gained:
 | i18n | English strings in ARB, ready for more locales; UTF-8 everywhere |
 
 ## 4. Architecture
-Context and containers (C4 levels 1 and 2 in one picture; the platform TDD owns the rest):
+Context, containers and the network paths:
 
-```mermaid
-flowchart LR
-    USER(["Person with a phone"])
-    subgraph PHONE["Android emulator or device"]
-        subgraph APP["Flutter app com.code101.tasks.flutter"]
-            VIEW["Views<br/>widgets, go_router"]
-            VM["ViewModels<br/>Riverpod Notifiers"]
-            REPO["Repositories<br/>auth, team, project, task, comment, settings"]
-            API["ApiService<br/>dio + generated client"]
-            DB[("SQLite via drift<br/>cache + outbox")]
-            AUTHS["AuthService<br/>flutter_appauth"]
-            VAULT["TokenStore<br/>flutter_secure_storage"]
-            SYNC["SyncEngine<br/>outbox drain, backoff"]
-        end
-        BROWSER["System browser tab<br/>Chrome Custom Tab"]
-    end
-    KC["Keycloak<br/>realm tasksteams, port 8180"]
-    BE["Backend on port 8000<br/>ASP.NET, Python or Go"]
-    USER --> VIEW --> VM --> REPO
-    REPO --> API
-    REPO --> DB
-    REPO --> AUTHS --> VAULT
-    SYNC --> DB
-    SYNC --> API
-    AUTHS -->|"PKCE sign-in"| BROWSER --> KC
-    API -->|"bearer token, 10.0.2.2:8000"| BE
-    AUTHS -->|"token and refresh, localhost:8180"| KC
-    BE -->|"JWKS"| KC
-```
+**Diagram 1: System context and network.** Open [diagrams/01-system-context-and-network.drawio](diagrams/01-system-context-and-network.drawio) (VS Code extension "Draw.io Integration", id `hediet.vscode-drawio`, or drag the file onto https://app.diagrams.net).
+
+How to read it:
+- Two grey boxes: the Android emulator or USB phone (holds the Flutter app `com.code101.tasks.flutter` and the system browser tab) and the host computer (holds the backend on port 8000, Keycloak on port 8180, PostgreSQL on port 5432).
+- Solid arrows are plain requests: the app calls the backend at `10.0.2.2:8000` (an emulator alias for the host); the backend fetches signing keys (JWKS) from Keycloak and reads PostgreSQL.
+- Dashed arrows reach the host through `adb reverse`: the browser (sign-in) and the app (token and refresh calls) use `localhost:8180` inside the phone, which `adb reverse tcp:8180 tcp:8180` forwards to Keycloak on the host. The address stays `localhost:8180`, so the issuer in every token matches.
+- Blue is the app, yellow the browser, green the backend and database, red the identity provider.
+
+**Diagram 2: App layers.** Open [diagrams/02-app-layers.drawio](diagrams/02-app-layers.drawio) (same viewer as above).
+
+How to read it:
+- The big grey box is `lib/`. Blue boxes are the presentation layers (Views, ViewModels), yellow boxes are data coordination (Repositories, OutboxWriter, SyncEngine), green boxes are services and storage (ApiService, AuthService, TokenStore, AppDatabase), grey boxes are generated or background code (generated client, WorkManager callback).
+- Arrows read as "uses": Views show ViewModel state, ViewModels call Repositories, Repositories read the cache (`AppDatabase`), refresh it through `ApiService`, and queue writes through `OutboxWriter` in the same transaction as the cache change.
+- `SyncEngine` drains the outbox: it reads `AppDatabase` and sends writes with `ApiService`; the WorkManager callback and the "Sync now" button both start it.
+- Dashed boxes outside `lib/` are the backend API and Keycloak.
 
 | Component | Responsibility |
 |-----------|----------------|
@@ -113,7 +99,7 @@ flowchart LR
 | SyncEngine | Drains the outbox, applies backoff, reports queue size; started by connectivity changes, "Sync now" and WorkManager |
 | `UrlPolicy` | Rejects any `http` URL unless the build is debug and the host is `10.0.2.2`, `localhost` or `127.0.0.1` |
 
-Screens and navigation (route key is the same in the Kotlin twin):
+Screens and navigation:
 
 | Id | Screen | Route | Calls | Notes |
 |----|--------|-------|-------|-------|
@@ -130,21 +116,12 @@ Screens and navigation (route key is the same in the Kotlin twin):
 
 The offline banner is a shared widget above S3 to S10, not a screen.
 
-```mermaid
-flowchart TD
-    S1["S1 Session check<br/>route /"] -->|"session found"| S3
-    S1 -->|"no session"| S2["S2 Login<br/>/login"]
-    S2 -->|"PKCE success"| S3["S3 Teams<br/>/teams"]
-    S3 --> S4["S4 Projects<br/>/teams/:teamId/projects"]
-    S4 --> S5["S5 Task list<br/>/projects/:projectId/tasks"]
-    S5 --> S6["S6 Task detail<br/>/tasks/:taskId"]
-    S5 -->|"FAB"| S7["S7 Task form<br/>new or edit"]
-    S6 -->|"Edit"| S7
-    S7 -->|"412 stale"| S8["S8 Conflict sheet"]
-    S3 -.->|"bottom bar"| S9["S9 Settings<br/>/settings"]
-    S9 --> S10["S10 Sync queue<br/>/settings/sync"]
-    S9 -->|"Sign out"| S2
-```
+**Diagram 3: Screen map.** Open [diagrams/03-screen-map.drawio](diagrams/03-screen-map.drawio) (same viewer as above).
+
+How to read it:
+- Each box is one screen with its route (S1 `/`, S2 `/login`, S3 `/teams`, S4 `/teams/:teamId/projects`, S5 `/projects/:projectId/tasks`, S6 `/tasks/:taskId`, S7 `.../tasks/new` and `/tasks/:taskId/edit`, S9 `/settings`, S10 `/settings/sync`); S8 is a modal over S7 and has no route.
+- Arrows are navigation, labelled with the user action or condition: S1 goes to S3 when a session is found and to S2 when not; S3 to S4 to S5 to S6 is the drill-down; S5 (New task) and S6 (Edit) open S7; a 412 reply opens S8; the bottom bar leads from S3 to S9; S9 opens S10 and Sign out returns to S2.
+- Blue boxes are signed-in screens, grey boxes session and login, yellow the form, red the modal; the dashed box is the shared offline banner, which links to S10.
 
 Decisions (ADR style):
 
@@ -158,7 +135,7 @@ Decisions (ADR style):
 | flutter_appauth for sign-in | Hand-built PKCE with `url_launcher` | Wraps AppAuth-Android (Custom Tabs, PKCE, state, discovery); the redirect is a manifest placeholder. Last pub.dev release 13.0.0 on 2026-10-30, so it is maintained |
 | flutter_secure_storage | shared_preferences with own crypto; EncryptedSharedPreferences | Since version 10 it uses its own RSA-OAEP + AES-GCM ciphers with the key in Android Keystore; Jetpack's `EncryptedSharedPreferences` is deprecated since security-crypto 1.1.0 |
 | `--dart-define-from-file` for configuration | Android product flavors, `.env` package | Official, no extra package, nothing secret is needed (public client) |
-| Separate application ids `com.code101.tasks.flutter` and `com.code101.tasks.kotlin`, one shared redirect scheme | One id for both; two realm clients | Android identifies an installed app by its application id, so one shared id would make the second install replace the first and mix their data and keys. The realm allows exactly one redirect URI, so both apps claim the scheme `com.code101.tasks` and, if both are installed, Android shows an app chooser after sign-in: install one at a time and uninstall the other first |
+| Application id `com.code101.tasks.flutter` with the redirect scheme `com.code101.tasks` | The scheme as the application id | The application id identifies the installed app on Android and stays specific to this app. The realm allows exactly one redirect URI, so the scheme `com.code101.tasks` is claimed by this app alone: keep one build installed at a time |
 
 **Reaching the host.** The emulator treats `127.0.0.1` as itself; `10.0.2.2` is a special alias for the host's loopback interface ([emulator networking](https://developer.android.com/studio/run/emulator-networking), network address space). The backend does not care how it is addressed, so the API uses the alias. Keycloak does care: the platform Compose file fixes `KC_HOSTNAME=http://localhost:8180`, so discovery documents, the `iss` claim and every redirect say `localhost:8180`, and the backends validate that exact issuer. A call to `10.0.2.2:8180` would return endpoints on `localhost` that the emulator cannot reach. Keycloak is therefore reached with `adb reverse`, which makes `localhost:8180` inside the device reach the host.
 
@@ -168,30 +145,29 @@ Decisions (ADR style):
 | Physical device over USB | `http://localhost:8000` | same | `adb reverse tcp:8180 tcp:8180` and `adb reverse tcp:8000 tcp:8000` (the alias does not exist on a real phone) |
 | Emulator, API also by reverse (optional) | `http://localhost:8000` | same | both `adb reverse` commands |
 
-`adb reverse` is documented in the [adb guide](https://developer.android.com/tools/adb); `adb reverse --remove-all` undoes it. A device on Wi-Fi without USB is out of scope (it would need HTTPS and a real hostname).
+`adb reverse` is documented in the [adb guide](https://developer.android.com/tools/adb); `adb reverse --remove-all` undoes it. `adb` is in the `platform-tools` folder of the Android SDK (README, "What to install", puts it on the PATH). A device on Wi-Fi without USB is out of scope (it would need HTTPS and a real hostname).
 
 ## 5. Domain and data model
-Server entities are defined in the platform TDD (section 5) and generated from `openapi.yaml`. The app has its own domain models (`Team`, `Project`, `TaskItem`, `Comment`, `Me`) and maps DTOs to them in the repositories, so screens never import generated code. The local database (drift) mirrors what the screens need:
+Server entities are defined in the platform TDD (section 5) and generated from `openapi.yaml`. The app maps generated DTOs to small immutable domain types (`Item`, `PageData`, `Query`, `Session` in `lib/data/models/`) in `ApiService` and the repositories, so screens never import generated code. The local database (`AppDatabase`, drift, schema in `lib/data/local/schema.drift`) holds what the screens need:
 
-```mermaid
-erDiagram
-    TEAMS ||--o{ PROJECTS : has
-    PROJECTS ||--o{ TASKS : has
-    TASKS ||--o{ COMMENTS : has
-    TASKS ||--o{ OUTBOX : "pending writes"
-    COMMENTS ||--o{ OUTBOX : "pending writes"
-```
+**Diagram 4: Local database.** Open [diagrams/04-local-database.drawio](diagrams/04-local-database.drawio) (same viewer as above).
+
+How to read it:
+- One box per table with its main columns. Blue tables cache server data (`teams`, `projects`, `tasks`, `comments`), the yellow `outbox` holds pending writes, green tables are bookkeeping (`cached_pages`, `app_settings`, `sync_leases`).
+- A solid line is a parent link kept by a column (`projects.team_id`, `tasks.project_id`, `comments.task_id`); a dashed line is `outbox.entity_id`, which holds the id of the task or comment a write belongs to. The schema declares no foreign keys; the repositories keep the links.
 
 | Table | Columns (type, constraints) | Notes |
 |-------|-----------------------------|-------|
-| `teams` | `id` text PK; `name`; `description`; `member_count` int; `version` int; `updated_at` text | replaced on refresh |
-| `projects` | `id` text PK; `team_id` text; `key`; `name`; `description`; `archived` bool; `version` int | index `(team_id)` |
-| `tasks` | `id` text PK (a client UUID until the server answers); `project_id`; `title`; `description`; `status`; `priority`; `assignee_id` null; `due_date` null; `completed_at` null; `version` int; `created_at`; `sync_state` text in (`synced`, `pending`, `conflict`, `failed`); `server_json` null (copy of the server version during a conflict) | index `(project_id, created_at DESC, id DESC)`; a create that succeeds re-keys the row to the server id in one transaction |
-| `comments` | `id` text PK; `task_id`; `author_id`; `author_name`; `body`; `created_at`; `sync_state` | index `(task_id, created_at)` |
-| `outbox` | `id` text PK (also the `Idempotency-Key` of a create); `seq` int autoincrement; `kind` in (`create_task`, `update_task`, `complete_task`, `create_comment`); `entity_id`; `payload` text (JSON); `base_version` int null; `state` in (`pending`, `in_flight`, `failed`, `conflict`); `attempts` int; `next_attempt_at` int; `last_problem_type` null; `created_at` | index `(state, next_attempt_at)`, `(entity_id, seq)` |
-| `app_settings` | `key` text PK; `value` text | `base_url`, `backend_label`; never tokens |
+| `teams` | `id` text PK; `name`; `description`; `member_count` int; `version` int; `updated_at` text; `payload_json` text (the whole server response, so no field is lost) | replaced on refresh |
+| `projects` | `id` text PK; `team_id` text; `key`; `name`; `description`; `archived` int (0 or 1); `version` int; `payload_json` text | index `projects_team (team_id)` |
+| `tasks` | `id` text PK (a client UUID until the server answers); `project_id`; `title`; `description`; `status`; `priority`; `assignee_id` null; `due_date` null; `completed_at` null; `version` int; `created_at`; `sync_state` text in (`synced`, `pending`, `conflict`, `failed`); `server_json` null (copy of the server version during a conflict); `payload_json` text | index `tasks_project (project_id, created_at DESC, id DESC)`; a create that succeeds re-keys the row to the server id in one transaction |
+| `comments` | `id` text PK; `task_id`; `author_id`; `author_name`; `body`; `created_at`; `sync_state`; `payload_json` text | index `comments_task (task_id, created_at)` |
+| `outbox` | `seq` int PK autoincrement; `id` text unique (also the `Idempotency-Key` of a create); `kind` in (`create_task`, `update_task`, `complete_task`, `create_comment`); `entity_id`; `parent_id`; `payload` text (JSON); `base_version` int null; `state` in (`pending`, `in_flight`, `failed`, `conflict`); `attempts` int; `next_attempt_at` int; `last_problem_type` null; `problem_json` null; `server_json` null; `created_at` | index `outbox_ready (state, next_attempt_at)`, `outbox_entity (entity_id, seq)` |
+| `app_settings` | `key` text PK; `value` text | `base_url`, `backend_label`, `owner` (the signed-in subject); never tokens |
+| `cached_pages` | `page_key` text PK; `ids` text; `next_cursor` text null | which ids a list query showed and where its next page starts |
+| `sync_leases` | `name` text PK; `owner` text; `expires` int | lets the foreground app and the WorkManager isolate avoid draining the outbox at the same time |
 
-**Rules.** (1) A user write updates the cache row (`sync_state = pending`) and inserts the outbox row in one drift transaction. (2) Edits to a task whose create is still pending are merged into the create payload (no second row). (3) Pull-to-refresh deletes the project's `synced` tasks and inserts page 1; later pages append; offline you see what you loaded. (4) Changing the backend URL is refused while the outbox is not empty; otherwise the cache is cleared. **Migrations:** drift `schemaVersion` 1, later changes are numbered steps in `MigrationStrategy`; the file is never edited after a phase ships. **Seed data:** none locally; the platform seed (alice, bob, carol, Platform Team, Mobile Team) comes from the server.
+**Rules.** (1) A user write updates the cache row (`sync_state = pending`) and inserts the outbox row in one drift transaction. (2) Edits to a task whose create is still pending are merged into the create payload (no second row) only while that outbox row has `attempts` 0; once a dispatch may have happened, the original body and `Idempotency-Key` are kept and the edit is queued as a later write. (3) Pull-to-refresh deletes the project's `synced` tasks and inserts page 1; later pages append; offline you see what you loaded. (4) Changing the backend URL is refused while the outbox is not empty; otherwise the cache is cleared. **Migrations:** drift `schemaVersion` 1, later changes are numbered steps in `MigrationStrategy`; the file is never edited after a phase ships. **Seed data:** none locally; the platform seed (alice, bob, carol, Platform Team, Mobile Team) comes from the server.
 
 ```mermaid
 sequenceDiagram
@@ -265,7 +241,7 @@ Refresh and offline behaviour:
 sequenceDiagram
     autonumber
     participant V as ViewModel or SyncEngine
-    participant I as AuthInterceptor
+    participant I as ApiService interceptor
     participant S as TokenStore
     participant K as Keycloak
     participant A as Backend
@@ -309,72 +285,80 @@ OWASP Mobile Application Security Verification Standard (MASVS) mapping:
 ## 8. Project structure
 ```text
 capstones/mobile-flutter/
-  README.md  TDD.md
+  README.md  TDD.md  MANUAL-CHECKLIST.md  VERSION-NOTES.md  GLOSSARY.md
+  diagrams/NN-name.drawio                           the four diagrams of this TDD
   tutorials/phase-N-slug/NN-slug.md                 five chapters
   source/phase-N-slug/PACK-README.md
   source/phase-N-slug/NN-slug/{code, exercise/{starter,solution}, verify.json}
   source/phase-5-ship/05-build-run-ship/code/       the finished app
     pubspec.yaml  pubspec.lock  swagger_parser.yaml  analysis_options.yaml  .gitignore
     contract/openapi.yaml                           copied from platform, read only
-    config/dev.json  config/release.example.json    dart-define files, no secrets
+    config/dev.json  config/usb.json  config/release.example.json   dart-define files, no secrets
     assets/icons/*.svg                              ten icons
+    tool/{check_artifacts.py, url_probe.dart}       helper scripts used by the chapters
     android/app/src/main/AndroidManifest.xml        redirect scheme placeholder, allowBackup false
     android/app/src/debug/{AndroidManifest.xml, res/xml/network_security_config.xml}
     android/app/build.gradle.kts                    namespace, applicationId, appAuthRedirectScheme, signing
     lib/
       main.dart
-      app/{app.dart, router.dart, theme.dart}
-      core/{config.dart, url_policy.dart, api_problem.dart, widgets/offline_banner.dart}
-      l10n/app_en.arb
+      app/{app.dart, router.dart, providers.dart}
+      core/{config.dart, url_policy.dart, api_problem.dart, collection_view_model.dart, format_value.dart}
+      core/widgets/{app_frame, art_icon, collection_panel, offline_banner}.dart
+      l10n/{app_en.arb, strings.dart}
       data/
         generated/                                  swagger_parser output, never edited
         services/{api_service, auth_service, token_store, connectivity_service}.dart
-        local/{database.dart, tables.dart}
-        repositories/{auth, team, project, task, comment, settings}_repository.dart
-        sync/{sync_engine.dart, outbox_dao.dart, sync_worker.dart}
-        models/                                     immutable domain models
+        local/{cache_store.dart, memory_store.dart, database.dart, database.g.dart, schema.drift}
+        repositories/{auth, collection, settings, task}_repository.dart   (collection holds Team, Project, Comment)
+        sync/{sync_engine, outbox_dao, outbox_writer, sync_worker}.dart
+        models/{item.dart, session.dart}            immutable domain types
       features/{login, teams, projects, tasks, task_detail, task_form, settings, sync}/
         view/<feature>_screen.dart
         view_model/<feature>_view_model.dart
-    test/                                           learner tests, not run by the verifier
 ```
+The chapters teach no unit tests.
 Layering: `view -> view_model -> repository -> service or local`. Features never import another feature's `view`; repositories never import `features/`; only `data/services/api_service.dart` imports `data/generated/`. Naming: files `snake_case`, classes `UpperCamel`, providers `lowerCamelProvider`, screens `XxxScreen`, view models `XxxViewModel`, route keys equal the routes in section 4. In `build.gradle.kts`: `namespace = "com.code101.tasks"`, `applicationId = "com.code101.tasks.flutter"`, `manifestPlaceholders += mapOf("appAuthRedirectScheme" to "com.code101.tasks")` (the scheme must be lowercase).
 
-| Configuration key (`config/dev.json`) | Dev value | Used by |
-|---------------------------------------|-----------|---------|
-| `API_BASE_URL` | `http://10.0.2.2:8000` (USB device: `http://localhost:8000`) | `ApiService`, overridable in S9 |
-| `OIDC_ISSUER` | `http://localhost:8180/realms/tasksteams` | `AuthService` |
-| `OIDC_CLIENT_ID`, `OIDC_REDIRECT_URI`, `OIDC_LOGOUT_URI` | `tasks-mobile`, `com.code101.tasks:/oauth2redirect`, `com.code101.tasks:/logout` | `AuthService` |
+| Configuration key | `config/dev.json` (emulator) | `config/usb.json` (USB phone) | Used by |
+|-------------------|------------------------------|-------------------------------|---------|
+| `API_BASE_URL` | `http://10.0.2.2:8000` | `http://localhost:8000` | `ApiService`, overridable in S9 |
+| `OIDC_ISSUER` | `http://localhost:8180/realms/tasksteams` | same | `AuthService` |
+| `OIDC_CLIENT_ID` | `tasks-mobile` | same | `AuthService` |
+| `OIDC_REDIRECT_URI` | `com.code101.tasks:/oauth2redirect` | same | `AuthService` |
+| `OIDC_LOGOUT_URI` | `com.code101.tasks:/logout` | same | `AuthService` |
 
-Run with `flutter run --dart-define-from-file=config/dev.json`. Icons (all CC0, from `assets/art/icons`): `arrows/log-in`, `arrows/log-out`, `arrows/refresh-cw`, `users/team`, `files/folder`, `ui/list`, `ui/plus`, `ui/settings`, `devices/wifi-off`, `communication/message-square`. They use `stroke="currentColor"`: copy the files to `assets/icons/`, list the folder under `flutter: assets:` and draw them with `flutter_svg` using `colorFilter: ColorFilter.mode(color, BlendMode.srcIn)` so they follow the theme; give each a `semanticsLabel`.
+`config/release.example.json` has the same five keys with unusable `https://...example.invalid` hosts. Run with `flutter run --dart-define-from-file=config/dev.json`. Icons (all CC0, from `assets/art/icons`): `arrows/log-in`, `arrows/log-out`, `arrows/refresh-cw`, `users/team`, `files/folder`, `ui/list`, `ui/plus`, `ui/settings`, `devices/wifi-off`, `communication/message-square`. They use `stroke="currentColor"`: copy the files to `assets/icons/`, list the folder under `flutter: assets:` and draw them with `flutter_svg` using `colorFilter: ColorFilter.mode(color, BlendMode.srcIn)` so they follow the theme; give each a `semanticsLabel`.
 
 ## 9. Delivery plan (phases)
-| Phase | Title | Chapters | Requirement ids | Exit check (smoke, no emulator) | Source pack |
+Everything is in one zip, `packs/mobile-flutter.zip`; unzip it once and open the phase folder.
+
+| Phase | Title | Chapters | Requirement ids | Exit check (smoke, no emulator) | Pack folder (in the zip) |
 |-------|-------|----------|-----------------|---------------------------------|-------------|
-| 1 | Setup and generated client | 01 Project, define files, generated client, network config | M-01, M-02, M-03, M-04 | `dart run swagger_parser` exits 0; `flutter build apk --debug` succeeds; `build/app/outputs/flutter-apk/app-debug.apk` exists | `mobile-flutter-phase-1-setup.zip` |
-| 2 | Auth (PKCE) and secure storage | 02 Sign-in, refresh, sign-out, guard | M-05, M-06, M-07 (refresh), M-08, M-09, M-26 | debug build succeeds; `aapt2 dump xmltree --file AndroidManifest.xml app-debug.apk` contains `com.code101.tasks` | `mobile-flutter-phase-2-auth.zip` |
-| 3 | Screens and state | 03 Ten screens, Riverpod ViewModels, forms, Idempotency-Key and If-Match, accessibility | M-10 to M-15, M-22 (first half), M-23 | debug build succeeds; the router file declares the 10 route keys of section 4 | `mobile-flutter-phase-3-screens.zip` |
-| 4 | Offline cache, sync and errors | 04 drift cache, outbox, sync engine, banner, problem mapping, conflicts | M-07 (queue kept), M-16 to M-22 | `dart run build_runner build` exits 0 (generates drift); debug build succeeds | `mobile-flutter-phase-4-offline.zip` |
-| 5 | Build, run and ship | 05 APK, AAB, signing, run guide | M-24, M-25 | `flutter build apk --debug` and `flutter build appbundle --release` succeed; `git ls-files` shows no key material | `mobile-flutter-phase-5-ship.zip` |
+| 1 | Setup and generated client | 01 Project, define files, generated client, network config | M-01, M-02, M-03, M-04 | `dart run swagger_parser` exits 0; `flutter build apk --debug` succeeds; `build/app/outputs/flutter-apk/app-debug.apk` exists | `mobile-flutter/phase-1-setup/` |
+| 2 | Auth (PKCE) and secure storage | 02 Sign-in, refresh, sign-out, guard | M-05, M-06, M-07 (refresh), M-08, M-09, M-26 | debug build succeeds; `aapt2 dump xmltree --file AndroidManifest.xml app-debug.apk` contains `com.code101.tasks` | `mobile-flutter/phase-2-auth/` |
+| 3 | Screens and state | 03 Ten screens, Riverpod ViewModels, forms, Idempotency-Key and If-Match, accessibility | M-10 to M-15, M-22 (first half), M-23 | debug build succeeds; the router file declares the 10 route keys of section 4 | `mobile-flutter/phase-3-screens/` |
+| 4 | Offline cache, sync and errors | 04 drift cache, outbox, sync engine, banner, problem mapping, conflicts | M-07 (queue kept), M-16 to M-22 | `dart run build_runner build` exits 0 (generates drift); debug build succeeds | `mobile-flutter/phase-4-offline/` |
+| 5 | Build, run and ship | 05 APK, AAB, signing, run guide | M-24, M-25 | `flutter build apk --debug` and `flutter build appbundle --release` succeed; `git ls-files` shows no key material | `mobile-flutter/phase-5-ship/` |
 
 Phase 3 hides the data source behind the repository interfaces with an in-memory cache; phase 4 swaps in drift without touching views or ViewModels. Each pack holds the whole app at the end of that phase.
 
 ## 10. Verification plan
-Smoke only; the verifier needs **no emulator and no Docker**. Per phase (PowerShell 5.1 compatible, from the pack's `code` folder):
+**Build checks** (no emulator, no Docker). Per phase, from the `code` folder of that phase (identical in PowerShell, macOS and Linux unless noted):
 1. `flutter pub get`
-2. `dart run swagger_parser` and `dart run build_runner build --delete-conflicting-outputs` (phase 1 onward; drift joins in phase 4)
-3. `flutter build apk --debug`, then check that `build\app\outputs\flutter-apk\app-debug.apk` exists and is larger than 0 bytes
-4. Phase 2: `aapt2 dump xmltree --file AndroidManifest.xml build\app\outputs\flutter-apk\app-debug.apk` (Android SDK build-tools 36.0.0) shows scheme `com.code101.tasks`; phase 5 adds `flutter build appbundle --release`.
+2. `dart run swagger_parser` and `dart run build_runner build` (from phase 1; drift output joins in phase 4). The old `--delete-conflicting-outputs` flag is rejected by build_runner 2.17.1.
+3. `flutter analyze --no-pub`
+4. `flutter build apk --debug --no-pub --dart-define-from-file=config/dev.json`, then check that `build\app\outputs\flutter-apk\app-debug.apk` (macOS and Linux: `build/app/outputs/flutter-apk/app-debug.apk`) exists and is larger than 0 bytes.
+5. From phase 2: `python tool/check_artifacts.py` runs `aapt2 dump xmltree` (Android SDK build-tools 36.0.0) on the APK and checks the application id, the scheme `com.code101.tasks` and `networkSecurityConfig`. Phase 5 adds `flutter build appbundle --release --no-pub --dart-define-from-file=config/release.example.json` and `python tool/check_artifacts.py --release`.
 
-Static analysis and unit tests are taught but not run by the verifier. **Manual run (author once, learner always):** start the platform and one backend under a throwaway project (`docker compose -p platform up -d --wait`, then the backend capstone's run command), start an emulator, run `adb reverse tcp:8180 tcp:8180`, then `flutter run --dart-define-from-file=config/dev.json`, sign in as carol, open Mobile Team, create a task offline and watch it sync. Clean up: stop the app, `adb reverse --remove-all`, `docker compose -p platform down -v --remove-orphans`. **Conformance:** the app is conformant when it only uses operations of `openapi.yaml` and works the same against the ASP.NET, Python and Go backends once each reports `18 passed, 0 failed` from `scripts/conformance.py`.
+**Manual run** (device; steps in README "Run it", acceptance list in [MANUAL-CHECKLIST.md](MANUAL-CHECKLIST.md)): start one backend project (Postgres, Keycloak, API), start an emulator, run `adb reverse tcp:8180 tcp:8180`, run `flutter run --dart-define-from-file=config/dev.json`, sign in as carol, open Mobile Team, create a task offline and watch it sync. Clean up: stop the app, `adb reverse --remove-all`, `docker compose down -v --remove-orphans` in the backend folder. **Conformance:** the app is conformant when it only uses operations of `openapi.yaml` and works the same against the ASP.NET, Python and Go backends once each reports `18 passed, 0 failed` from `scripts/conformance.py`.
 
 ## 11. Deployment and operations
-There is no server component. Host ports used from the phone: 8000 (backend, via `10.0.2.2` or `adb reverse`) and 8180 (Keycloak, via `adb reverse`); 8080, 8081, 11434 are never used. Build outputs: `app-debug.apk` and `app-release.aab`. **Signing:** create an upload keystore outside the repository (`keytool`), put its path and passwords in `android/key.properties` (git-ignored), read them in `android/app/build.gradle.kts`; without that file the release build falls back to the debug key and prints "NOT FOR STORE". Never commit `*.jks`, `*.keystore`, `key.properties`. Before a Play upload raise `targetSdk` to the current Play requirement and use an `https` backend. Logs: `flutter logs` or `adb logcat` (no tokens). Health: Settings, "Test connection". Backup of user data: none on the device (backup disabled); the server is the source of truth.
+There is no server component. Host ports used from the phone: 8000 (backend, via `10.0.2.2` or `adb reverse`) and 8180 (Keycloak, via `adb reverse`); 8080 and 8081 are never used. Build outputs: `app-debug.apk` and `app-release.aab`. **Signing:** create an upload keystore outside the repository (`keytool`), put its path and passwords in `android/key.properties` (git-ignored), read them in `android/app/build.gradle.kts`; without that file the release build falls back to the debug key and prints "NOT FOR STORE". Never commit `*.jks`, `*.keystore`, `key.properties`. Before a Play upload raise `targetSdk` to the current Play requirement and use an `https` backend. Logs: `flutter logs` or `adb logcat` (no tokens). Health: Settings, "Test connection". Backup of user data: none on the device (backup disabled); the server is the source of truth.
 
 ## 12. Risks, open questions, decisions
 | Risk or question | Impact | Mitigation / decision |
 |------------------|--------|-----------------------|
-| Both mobile capstones use the scheme `com.code101.tasks`, the only redirect URI the realm allows | With both apps installed Android shows an app chooser after sign-in | Different application ids, one install at a time (section 4). Platform check 2026-11-23: no defect, the realm lists exactly `com.code101.tasks:/oauth2redirect` and post-logout `com.code101.tasks:/logout` |
+| The mobile capstone uses the scheme `com.code101.tasks`, the only redirect URI the realm allows | A second app claiming the scheme makes Android show an app chooser after sign-in | A specific application id, one install at a time (section 4). Platform check 2026-11-23: no defect, the realm lists exactly `com.code101.tasks:/oauth2redirect` and post-logout `com.code101.tasks:/logout` |
 | `10.0.2.2` for Keycloak breaks the issuer check | Sign-in or 401 loops | Keycloak only via `adb reverse` and `localhost:8180`; only the API uses the alias |
 | Emulator image without Chrome | Custom Tab cannot open | Use a Google APIs image; AppAuth falls back to any installed browser |
 | flutter_appauth wraps AppAuth-Android, whose newest Maven Central release is 0.11.1 (Dec 2021) | Slow upstream releases | The plugin is current (13.0.0, Oct 2026) and RFC 8252 compliant; fallback is a manual PKCE flow with `url_launcher` (stretch goal) |

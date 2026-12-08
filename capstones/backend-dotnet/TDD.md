@@ -4,11 +4,11 @@
 |-------|-------|
 | Id | backend-dotnet |
 | Level | 201 |
-| Status | Verified (all five chapters pass `scripts/verify_labs.py`; chapter 5 passes `18 passed, 0 failed` on 2026-11-23) |
+| Status | Verified: the final chapter prints `18 passed, 0 failed` (2026-11-23); live record in [VERIFY-STATUS](../../docs/VERIFY-STATUS.md) |
 | Depends on | platform |
-| Stack | .NET 11.0.0 / SDK 11.0.100 (`net11.0`, Standard Term Support, supported until 14 November 2028), ASP.NET Core 11, FastEndpoints 9.0.0 (REPR, FluentValidation 12.2.0), EF Core 11.0.0 with Npgsql.EntityFrameworkCore.PostgreSQL 11.0.0, Microsoft.AspNetCore.Authentication.JwtBearer 11.0.0, Docker images `mcr.microsoft.com/dotnet/sdk:11.0.100-alpine3.24` and `mcr.microsoft.com/dotnet/aspnet:11.0.0-alpine3.24`. Versions checked against nuget.org, MCR and the official docs on 2026-11-23 |
+| Stack | .NET 11.0.0 / SDK 11.0.100 (`net11.0`, Standard Term Support, supported until 14 November 2028), ASP.NET Core 11, FastEndpoints 9.0.0 (REPR, FluentValidation 12.2.0), EF Core 11.0.0 with Npgsql.EntityFrameworkCore.PostgreSQL 11.0.0, Microsoft.AspNetCore.Authentication.JwtBearer 11.0.0, Docker images `mcr.microsoft.com/dotnet/sdk:11.0.100-alpine3.24`, `mcr.microsoft.com/dotnet/aspnet:11.0.0-alpine3.24`, `postgres:17-alpine`, `quay.io/keycloak/keycloak:26.8.2` |
 | Estimated learner time | 5 chapters, about 8 hours (90 + 150 + 90 + 75 + 75 minutes) |
-| Last updated | 2026-11-23 |
+| Last updated | 2026-12-08 |
 
 ## 1. Purpose and learning goals
 This capstone implements the whole platform contract ([platform TDD](../platform/TDD.md), [openapi.yaml](source/phase-5-hardening/05-hardening/code/openapi.yaml)) with ASP.NET Core. It is one of four interchangeable backends: the same conformance script must print `18 passed, 0 failed` against it, so every web and mobile client works with it unchanged.
@@ -55,7 +55,7 @@ Ids are the platform's requirement ids (see platform TDD section 3); the second 
 | R-20 | Validates `iss`, `aud` (string or list), `exp`, signature (RS256 only); requires scope and realm role per route | Must | checks `401 without token`, `403 for member on admin route` | 3 |
 | R-21 | Compose override adds `api` to the platform network `tasksteams-net`, published on `127.0.0.1:8000` | Must | `docker compose up -d --build --wait` | 4 |
 | R-23 | Connects as `tasks_app` only | Should | connection string | 2 |
-| R-24 | Each chapter has a runnable pack, a `verify.json` and a lesson text that matches the code | Must | `python scripts/verify_labs.py capstones/backend-dotnet` | 1-5 |
+| R-24 | Each chapter has a runnable pack (`source/phase-N-slug/NN-slug/code`) whose files are exactly the files its chapter shows | Must | the exit check of each phase in section 9 | 1-5 |
 
 | Non-functional requirement | Target |
 |----------------------------|--------|
@@ -67,45 +67,47 @@ Ids are the platform's requirement ids (see platform TDD section 3); the second 
 | Portability | Windows, macOS and Linux (host build) and a Linux container |
 
 ## 4. Architecture
-Context (C4 level 1):
+**Diagram 1: System context.** Open [diagrams/01-system-context.drawio](diagrams/01-system-context.drawio) (VS Code extension "Draw.io Integration", id `hediet.vscode-drawio`, or drag the file onto https://app.diagrams.net).
 
-```mermaid
-C4Context
-    title Backend ASP.NET Core: system context
-    Person(client, "Web or mobile client", "Sends bearer tokens")
-    System(api, "TasksApi", "ASP.NET Core 11 + FastEndpoints on port 8000")
-    System_Ext(kc, "Keycloak", "Issues and signs tokens, realm tasksteams")
-    SystemDb(db, "PostgreSQL 17", "Schema, triggers and stored functions of the platform")
-    Rel(client, api, "HTTPS in production, HTTP locally", "JSON")
-    Rel(api, kc, "Fetches the signing keys once, then caches them", "OIDC discovery and JWKS")
-    Rel(api, db, "Reads and writes as the role tasks_app", "SQL over Npgsql")
-```
+How to read it:
+- The blue box `TasksApi` (ASP.NET Core 11, port 8000, 27 FastEndpoints classes) is the system built here. Dashed boxes are callers that are not part of it: a web or mobile client and `scripts/conformance.py`.
+- The client sends HTTP and JSON with a bearer token. The conformance script sends the same kind of calls as a black box.
+- The yellow box is Keycloak 26.8.2 (port 8180, realm `tasksteams`): `TasksApi` fetches its signing keys once and caches them. The green cylinder is PostgreSQL 17 (port 5432): `TasksApi` connects as the role `tasks_app` with Npgsql.
+- Locally the connection from the client is HTTP; in production a reverse proxy adds TLS (out of scope, section 2).
 
-The request pipeline inside the process (middleware in the order a request meets it):
+**Diagram 2: Containers and network.** Open [diagrams/02-containers-and-network.drawio](diagrams/02-containers-and-network.drawio). It shows the Compose run (`docker compose -p <name> up -d --build --wait`); when you run the API on the host instead (`dotnet run`), the `api` box is a host process that reaches `db` and `keycloak` through the published ports.
 
-```mermaid
-flowchart LR
-    REQ["HTTP request"] --> LOG["Request logging"]
-    LOG --> EXC["Exception handler<br/>(problem details)"]
-    EXC --> SC["Status code pages"]
-    SC --> SEC["Security headers"]
-    SEC --> CORS["CORS"]
-    CORS --> AUTHN["JWT authentication"]
-    AUTHN --> RL["Rate limit"]
-    RL --> AUTHZ["Authorization policy<br/>(scope + role)"]
-    AUTHZ --> PROV["User provisioning"]
-    PROV --> FE["FastEndpoints<br/>bind, validate, handle"]
-    FE --> DB[("PostgreSQL")]
-```
+How to read it:
+- The left grey box is your computer. Its tools reach each container only through a port published on `127.0.0.1`: 8000 to `api`, 8180 to `keycloak` (container port 8080), 5432 to `db`.
+- The right grey box is the Docker network `tasksteams-net` with the three containers `api` (image `code101/tasksteams-backend-dotnet:1.0`, user `app` uid 1654), `keycloak` and `db`. Inside the network the containers use the service names: `db:5432` for SQL and `keycloak:8080` for signing keys.
+- `db` keeps its data in the volume `pg_data`; `keycloak` imports `keycloak/realm-tasksteams.json` on start. Dashed edges are build or import actions, not run-time calls.
+
+**Diagram 3: Request pipeline.** Open [diagrams/03-request-pipeline.drawio](diagrams/03-request-pipeline.drawio).
+
+How to read it:
+- Follow the arrows 1 to 10: the middleware in the order a request meets it in `Program.cs`: request logging, exception handler (problem details), status code pages, security headers, CORS, JWT authentication, rate limit, authorization policy (scope and role), user provisioning, FastEndpoints. Blue boxes (1 to 5) run for every request, even an unauthenticated one; yellow boxes (6 to 9) decide who the caller is and whether the call is allowed; the green box (10) binds the request, runs the validator and the handler, and the handler talks to PostgreSQL.
+- The exception handler (2) comes right after request logging so it catches errors from everything after it. Rate limiting (7) comes after authentication (6) so it can count per user.
+
+**Diagram 4: Components and layers.** Open [diagrams/04-components-and-layers.drawio](diagrams/04-components-and-layers.drawio).
+
+How to read it:
+- One project, five folders. Blue `Features/` holds the 27 endpoint classes; yellow `Security/`, green `Data/`, purple `Common/` and red `Contracts/` are the shared folders. Dashed boxes are packages (FastEndpoints, JwtBearer, EF Core with Npgsql); `Program.cs` is the composition root.
+- An arrow means "uses". The arrows are the main directions only. The exact cross references between the shared folders are: `Contracts` uses nothing; `Common/Paging.cs` uses `Contracts` and `Data`; `Data/Projections.cs` uses `Contracts`; `Data/Idempotency.cs` uses `Common` and `Security` (`CurrentUser`); `Security/TeamAccess.cs` and `Security/UserProvisioningMiddleware.cs` use `Data`; `Security/JwtSetup.cs`, `ProblemAuthorizationHandler.cs` and `RateLimitMiddleware.cs` use `Common`. Nothing uses `Features`.
+
+**Diagram 5: Data model.** Open [diagrams/05-data-model.drawio](diagrams/05-data-model.drawio). The tables are the platform's (section 5); this diagram names the entity class of each.
+
+How to read it:
+- Each box is one table, titled `table (EntityClass)`. Lines are foreign keys: the bar end is the parent (the "one" side), the crow's foot end is the child (the "many" side); the label is the column that holds the key. Blue boxes are the core tables, the green box is `users`, grey boxes have no foreign keys: `audit_log.actor_id` and `idempotency_keys.user_id` hold user ids that the database does not check.
+- `team_members` has the composite primary key `(team_id, user_id)`; `projects` has `UNIQUE (team_id, key)`.
 
 Components:
 
 | Component | Responsibility |
 |-----------|----------------|
 | `Features/<Area>/<Operation>Endpoint.cs` | One operation: request class, validator, endpoint. Thin: authorize, call data code, shape the response |
-| `Data` | `TasksDbContext`, entities, expression projections to DTOs, the idempotency helper, `LIKE` escaping |
-| `Security` | `CurrentUser` from claims, policies (scope and role), `TeamAccess` (404 or 403 by membership), JWT setup, rate limiter, security headers, user provisioning |
-| `Common` | Problem details, the exception handler, `DbErrors` (SQLSTATE mapping), ETag helpers, keyset paging, merge-patch `Optional<T>` |
+| `Data` | `TasksDbContext`, entities, expression projections to DTOs, the idempotency helper (`Idempotency`), `LIKE` escaping (`Like`) |
+| `Security` | `CurrentUser` from claims, policies (scope and role), `TeamAccess` (404 or 403 by membership), `JwtSetup`, `RateLimitMiddleware`, `SecurityHeadersMiddleware`, `UserProvisioningMiddleware` |
+| `Common` | Problem details (`ProblemException`, `ProblemResponses`, `ProblemExceptionHandler`), `DbErrors` (SQLSTATE mapping), `ETags`, `Paging` (keyset), `Optional<T>` (merge patch), `RequestLoggingMiddleware`, `ResponseHeaders` |
 | `Contracts` | The response DTO records, named after the OpenAPI schemas |
 
 Decisions (ADR style):
@@ -134,7 +136,7 @@ EF Core versus stored functions:
 | Idempotency keys, user provisioning, `set_config` | `ExecuteSql` with parameters | Statements EF Core has no model for (`ON CONFLICT`, `set_config`) |
 
 ## 5. Domain and data model
-The data model is the platform's ([platform TDD section 5](../platform/TDD.md)); this capstone does not change it. The mapping is:
+The data model is the platform's ([platform TDD section 5](../platform/TDD.md)); this capstone does not change it. Diagram 5 above shows the tables, their keys and the entity class of each. The mapping is:
 
 | Table | Entity class | Notes |
 |-------|--------------|-------|
@@ -180,7 +182,7 @@ The contract is [openapi.yaml](source/phase-5-hardening/05-hardening/code/openap
 | `23505` unique violation | 409 `conflict` | "A resource with the same name or key already exists." |
 | `23503` foreign key violation | 422 `validation-error` | "A referenced resource does not exist." |
 | `23514` check violation | 422 `validation-error` | "A value breaks a rule of the database." |
-| `DbUpdateConcurrencyException` (UPDATE `WHERE version = @expected` found no row) | 412 `precondition-failed` | "The resource changed since you read it." |
+| `DbUpdateConcurrencyException` (UPDATE `WHERE version = @expected` found no row) | 412 `precondition-failed` | "The resource changed since you read it. Fetch it again and retry." |
 | validator rule failed | 422 `validation-error` with `errors[]` (JSON Pointer) | the rule's message |
 | malformed JSON, unknown field, bad route or query value, bad cursor, bad `limit` | 400 `bad-request` | generic text, no parser details |
 | body over 1 MB | 413 `payload-too-large` (not in the contract list) | "The request body is larger than the 1 MB limit." |
@@ -234,65 +236,91 @@ Threat model summary. **Assets:** tasks and comments, identities, the audit trai
 ```text
 capstones/backend-dotnet/
   README.md  TDD.md  GLOSSARY.md
+  diagrams/NN-name.drawio                      five draw.io diagrams
   tutorials/phase-N-slug/NN-slug.md             five chapters
   source/phase-N-slug/PACK-README.md
-  source/phase-N-slug/NN-slug/{code, exercise/{starter,solution}, verify.json}
-  code/ (the finished project, chapter 5)
-    global.json  TasksApi.slnx  Dockerfile  docker-compose.yml  docker-compose.override.yml  .env.example
+  source/phase-N-slug/NN-slug/{code, exercise/{starter,solution}}
+                                               code/ is the whole project at the end of that chapter; the finished one is
+                                               source/phase-5-hardening/05-hardening/code/, laid out like this:
+    global.json  TasksApi.slnx  Dockerfile  .dockerignore  .gitignore
+    docker-compose.yml  docker-compose.override.yml  .env.example
     openapi.yaml  db/  keycloak/  scripts/{conformance.py, call.py, show_token.py}  requests/
     src/TasksApi/
       Program.cs  appsettings.json  TasksApi.csproj
       Common/  Contracts/  Data/  Security/
       Features/{Platform, Teams, Members, Projects, Tasks, Comments, Audit}/
 ```
-Layering rule: `Features` may use `Data`, `Security`, `Common` and `Contracts`; `Data` uses `Common` only for problem exceptions; nothing uses `Features`. Naming: endpoint classes are `<Verb><Thing>Endpoint`, requests `<Verb><Thing>Request`, validators `<Verb><Thing>Validator`, in the same file. JSON is `camelCase`, database columns `snake_case`.
+Layering rule: nothing uses `Features` (the endpoints are found by FastEndpoints, not called by other code); `Features` may use `Data`, `Security`, `Common` and `Contracts`; `Contracts` uses nothing. The exact cross references among `Common`, `Data` and `Security` are listed under Diagram 4. Naming: endpoint classes are `<Verb><Thing>Endpoint`, requests `<Verb><Thing>Request`, validators `<Verb><Thing>Validator`, in the same file. JSON is `camelCase`, database columns `snake_case`.
 
 | Variable (environment or `appsettings.json` key) | Default | Meaning |
 |--------------------------------------------------|---------|---------|
 | `Urls` | `http://127.0.0.1:8000` (container: `http://0.0.0.0:8000`) | Where Kestrel listens |
-| `ConnectionStrings__Default` | `Host=127.0.0.1;...;Username=tasks_app;Password=tasks_app_local_only` | Database connection (a secret in real systems) |
+| `ConnectionStrings__Default` | `Host=127.0.0.1;Port=5432;Database=tasksteams;Username=tasks_app;Password=tasks_app_local_only;Timeout=5` (container: `Host=db;Port=5432;Database=${POSTGRES_DB};Username=tasks_app;Password=${TASKS_APP_PASSWORD};Timeout=5`) | Database connection (a secret in real systems) |
 | `Auth__Issuer` | `http://localhost:8180/realms/tasksteams` | Expected `iss` |
-| `Auth__MetadataAddress` | `http://127.0.0.1:8180/realms/tasksteams/.well-known/openid-configuration` | Where keys come from |
+| `Auth__MetadataAddress` | `http://127.0.0.1:8180/realms/tasksteams/.well-known/openid-configuration` (container: `http://keycloak:8080/realms/tasksteams/.well-known/openid-configuration`) | Where keys come from |
 | `Auth__Audience`, `Auth__RequireHttpsMetadata` | `tasks-api`, `false` locally | Expected `aud`; allow http metadata |
-| `RateLimit__AuthenticatedLimit`, `AnonymousLimit`, `WindowSeconds` | 100, 30, 60 | Rate limits |
-| `Cors__Origins__0`, `__1` | `http://localhost:4200`, `http://localhost:5173` | Allowed browser origins |
+| `RateLimit__AuthenticatedLimit`, `RateLimit__AnonymousLimit`, `RateLimit__WindowSeconds` | 100, 30, 60 | Rate limits |
+| `Cors__Origins__0`, `Cors__Origins__1` | `http://localhost:4200`, `http://localhost:5173` | Allowed browser origins |
+| `AllowedHosts` | `localhost;127.0.0.1` | `Host` header values the server answers for |
 | `API_PORT`, `TASKS_APP_PASSWORD` (Compose `.env`) | `8000`, `tasks_app_local_only` | Published port and database password for the container |
 
 ## 9. Delivery plan (phases)
-| Phase | Title | Chapters | Requirement ids | Exit check (smoke) | Source pack |
+Everything is in one zip, `packs/backend-dotnet.zip`; unzip it once and open the phase folder.
+
+| Phase | Title | Chapters | Requirement ids | Exit check (smoke) | Pack folder (in the zip) |
 |-------|-------|----------|-----------------|--------------------|-------------|
-| 1 | Skeleton | 01 The ASP.NET Core skeleton | R-09, R-15; part of R-01 to R-03 | `GET /health` answers `{"status":"ok","version":"1.0.0"}`; an empty team name gives a 422 problem | `backend-dotnet-phase-1-skeleton.zip` |
-| 2 | Data | 02 Data access with EF Core and stored functions | R-01 to R-08, R-10 to R-13, R-16, R-17, R-23 | conformance: 15 passed, 3 failed (no sign-in, no rate-limit headers yet) | `backend-dotnet-phase-2-data.zip` |
-| 3 | Identity | 03 Keycloak tokens, scopes and roles | R-03, R-18, R-20 | conformance: 17 passed, 1 failed (rate-limit headers) | `backend-dotnet-phase-3-identity.zip` |
-| 4 | Run and ship | 04 Docker image and Compose | R-21 | the API runs as `uid=1654(app)` in Compose; conformance 17 passed, 1 failed | `backend-dotnet-phase-4-run-and-ship.zip` |
-| 5 | Hardening | 05 OWASP walk-through, limits, headers, logging | R-14 and the non-functional table | conformance: 18 passed, 0 failed | `backend-dotnet-phase-5-hardening.zip` |
+| 1 | Skeleton | 01 The ASP.NET Core skeleton | R-09, R-15; part of R-01 to R-03 | `GET /health` answers `{"status":"ok","version":"1.0.0"}`; an empty team name gives a 422 problem | `backend-dotnet/phase-1-skeleton/` |
+| 2 | Data | 02 Data access with EF Core and stored functions | R-01 to R-08, R-10 to R-13, R-16, R-17, R-23 | conformance: 15 passed, 3 failed (no sign-in, no rate-limit headers yet) | `backend-dotnet/phase-2-data/` |
+| 3 | Identity | 03 Keycloak tokens, scopes and roles | R-03, R-18, R-20 | conformance: 17 passed, 1 failed (rate-limit headers) | `backend-dotnet/phase-3-identity/` |
+| 4 | Run and ship | 04 Docker image and Compose | R-21 | the API runs as `uid=1654(app)` in Compose; conformance 17 passed, 1 failed | `backend-dotnet/phase-4-run-and-ship/` |
+| 5 | Hardening | 05 OWASP walk-through, limits, headers, logging | R-14 and the non-functional table | conformance: 18 passed, 0 failed | `backend-dotnet/phase-5-hardening/` |
 
 Each pack holds the whole project at the end of its phase, so a learner can start at any phase.
 
 ## 10. Verification plan
-Smoke only, Docker temporary (`python scripts/verify_labs.py capstones/backend-dotnet`). Every `verify.json` sets `"exclusive": "tasksteams"` so only one lab at a time uses ports 5432, 8180 and 8000. Chapter 1 builds the project, starts it on the host and calls it with `curl` (health, the stub, a created team and six kinds of failure). Chapters 2 and 3 start Postgres and Keycloak under `docker compose -p {project} up -d --wait`, run the API on the host and run `scripts/conformance.py` once, expecting the partial results above. Chapters 4 and 5 run `docker compose -p {project} up -d --build --wait`, chapter 4 checks the container user, and both run the conformance script (17 passed in chapter 4, 18 in chapter 5); chapter 5 also checks the rate-limit, security and CORS headers, a refused token, a 413 and a refused `Host`. The exercise solutions of chapters 1, 2, 3 and 5 are built once (`dotnet build`); the one of chapter 4 is checked with `docker compose config`. `cleanup` always runs `docker compose -p {project} down -v --remove-orphans` and removes the image `code101/tasksteams-backend-dotnet:1.0`. No `dotnet test` and no unit tests are run. A backend is conformant when the final chapter prints `18 passed, 0 failed`.
+There are no unit tests; each chapter ends with a manual check that you run yourself. Only one stack at a time may use ports 5432, 8180 and 8000, so finish each chapter's cleanup before you start the next.
+
+| Chapter | Check | Expected |
+|---------|-------|----------|
+| 01 | Build, start on the host, call with `curl.exe` (health, the stub `/v1/me`, a created team, then six kinds of failure) | the answers shown in the chapter; 422 problem for an empty name |
+| 02 | `docker compose -p bdn up -d --wait` (Postgres and Keycloak), run the API on the host, then `python scripts/conformance.py` | 15 passed, 3 failed |
+| 03 | The same stack, real token validation | 17 passed, 1 failed |
+| 04 | `docker compose -p backend up -d --build --wait`, check the container user, then the conformance script | `uid=1654(app)`; 17 passed, 1 failed |
+| 05 | The same, plus the rate-limit, security and CORS headers, a refused token, a 413 and a refused `Host` | 18 passed, 0 failed |
+
+The exercise solutions of chapters 1, 2, 3 and 5 are built once with `dotnet build`; the one of chapter 4 is checked with `docker compose config`. Cleanup after every chapter that starts Docker: `docker compose -p <name> down -v --remove-orphans`, and after chapters 4 and 5 `docker image rm code101/tasksteams-backend-dotnet:1.0`. A backend is conformant when the final chapter prints `18 passed, 0 failed`.
 
 ## 11. Deployment and operations
 | Item | Value |
 |------|-------|
 | Compose | `docker-compose.yml` (platform: `db`, `keycloak`) plus `docker-compose.override.yml` (adds `api`), project name chosen by `-p` |
 | Ports | `127.0.0.1:8000` API, `127.0.0.1:8180` Keycloak, `127.0.0.1:5432` Postgres (host-port table of the platform) |
-| Network | `tasksteams-net`, shared with the platform services |
-| Health | Container health check `wget http://127.0.0.1:8000/health`; `GET /health` is 503 when the database is down |
+| Network | `tasksteams-net`, shared with the platform services (Diagram 2) |
+| Health | Container health check `wget -q -O /dev/null http://127.0.0.1:8000/health`; `GET /health` is 503 when the database is down |
 | Logs | `docker compose -p <name> logs -f api` shows JSON lines; one per request plus warnings for 403, 429 and rejected tokens |
 | Secrets | `.env` (Git-ignored, created from `.env.example`); production values come from a secret store |
-| Backup | `docker compose -p <name> exec -T db pg_dump -U tasks_admin tasksteams > backup.sql` |
+| Backup | `docker compose -p <name> exec -T db pg_dump -U tasks_admin -d tasksteams -f /tmp/backup.sql`, then `docker compose -p <name> cp db:/tmp/backup.sql backup.sql` (do not redirect with `>` in Windows PowerShell 5.1: it writes UTF-16) |
 
 ## 12. Risks, open questions, decisions
 | Risk or question | Impact | Mitigation / decision |
 |------------------|--------|-----------------------|
-| `appsettings.json` beats `ASPNETCORE_URLS`, so the container listened on 127.0.0.1 only | Published port unreachable | The image sets `Urls`, the same key (found while writing chapter 4; shown in Common mistakes) |
-| The in-memory rate limiter is per instance and keys on the client address | Behind a proxy all users share one address when anonymous | Documented; use forwarded headers and a shared store in production |
-| `RequireHttpsMetadata: false` | Keys fetched over http could be tampered with | Local development only; chapter 5 and the table of this TDD say to set `true` with an https issuer |
+| `appsettings.json` beats `ASPNETCORE_URLS`, so the container listened on 127.0.0.1 only | Published port unreachable | The image sets `Urls`, the same key (shown in chapter 4 Common mistakes) |
+| The in-memory rate limiter is per instance and keys on the client address | Behind a proxy all users share one address when anonymous | Use forwarded headers and a shared store in production |
+| `RequireHttpsMetadata: false` | Keys fetched over http could be tampered with | Local development only; set `true` with an https issuer in production |
 | FastEndpoints reports route and query binding failures as validation failures (422) | Contract says 400 | `ProblemResponses.ValidationProblem` maps failures without an error code to 400 |
 | EF Core 11 and Npgsql 11 are new (GA November 2026) | Few community answers | Versions pinned; the code uses only long-stable APIs |
-| Body over 1 MB answers 413 | The contract lists no 413 | See "Contract notes" in the README; 413 is the correct HTTP status |
-| Open: `If-None-Match` on teams and projects | The platform TDD mentions it for all three resources, the OpenAPI file only for tasks | Implemented where the OpenAPI file has it (tasks) |
+
+### Contract notes (for the platform maintainers)
+Where the platform contract is silent or inconsistent, this backend decided as follows. They are the candidates for the platform's v1.1 backlog ([platform TDD section 12.1](../platform/TDD.md)); the monolith and microservices capstones follow the same decisions.
+
+| Topic | Gap in the contract | Decision here |
+|-------|--------------------|---------------|
+| `If-None-Match` | Platform TDD (R-12) says teams, projects and tasks answer 304; `openapi.yaml` defines it on `GET /v1/tasks/{taskId}` only | Follows the OpenAPI file (tasks only) |
+| Body size | 1 MB limit (API4) but no status code or problem type | 413 with type `https://code101.example/problems/payload-too-large` |
+| Path and query parse errors | 400 is listed for "bad query parameter"; a malformed path id (not a UUID) is not mentioned | 400 for both |
+| `tasks_app` password | `schema.sql` creates the role with a fixed password, `.env.example` has no variable for it | `TASKS_APP_PASSWORD` is added to this backend's `.env.example` |
+| Unknown JSON fields | `additionalProperties: false` has no stated status | 400 |
+| Demoting the last lead | `PUT /members/{userId}` is not mentioned (only removal gives 409) | 409 with `code: last_lead` for both |
 
 ## 13. References
 - .NET and .NET Core support policy: https://dotnet.microsoft.com/platform/support/policy/dotnet-core

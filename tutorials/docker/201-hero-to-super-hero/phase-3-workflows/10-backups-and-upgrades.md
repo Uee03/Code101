@@ -8,14 +8,13 @@ title: Backups, upgrades and cleanup
 time: 40 min
 prerequisites: [201.2.06, 101.1.04, 101.2.07]
 versions: { docker: "29.9.3", compose: "5.7.0", postgres: "16 and 17" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Docker 29.9.3
 source: source/docker/201-hero-to-super-hero/phase-3-workflows/10-backups-and-upgrades/
 assets: []
 ---
 
 # 10. Backups, upgrades and cleanup
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -54,7 +53,13 @@ flowchart LR
 - Lessons 05 to 07 done. Docker 29.9.3 and Compose v5.7.0. Time: 40 minutes. Host ports are not used; Postgres is never published.
 - Windows: PowerShell 5.1 (the commands use `${PWD}\backups`). macOS/Linux: a POSIX shell (use `"$PWD/backups"`). Ubuntu Engine: prefix Docker commands with `sudo`.
 - Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the course repository https://github.com/Uee03/Code101 under `source/docker/201-hero-to-super-hero/phase-3-workflows/10-backups-and-upgrades/` (on that page choose **Code, Download ZIP**, or run `git clone https://github.com/Uee03/Code101.git`).
-- Image tags used: `postgres:16-alpine`, `postgres:17-alpine`, `alpine:3.22`.
+- **New images this lesson uses** (pulled automatically; the PostgreSQL tools `psql`, `pg_dump` and `pg_restore` are inside the `postgres` image, so nothing is installed on your computer). To download and check them now, run the commands in any terminal:
+
+| Image | Version | Why | Pull | Check and expected output |
+|---|---|---|---|---|
+| `postgres` | tag `16-alpine` (PostgreSQL 16.x) | The database being backed up | `docker pull postgres:16-alpine` | `docker run --rm postgres:16-alpine postgres --version` prints `postgres (PostgreSQL) 16.<minor>` |
+| `postgres` | tag `17-alpine` (PostgreSQL 17.x; from lesson 05) | The upgrade target | `docker pull postgres:17-alpine` | `docker run --rm postgres:17-alpine postgres --version` prints `postgres (PostgreSQL) 17.<minor>` |
+| `alpine` | tag `3.22` (from lesson 05) | Throwaway container that runs `tar` on volumes | `docker pull alpine:3.22` | `docker run --rm alpine:3.22 tar --version` prints a line that starts with `tar (busybox` |
 
 ## Steps
 
@@ -94,7 +99,19 @@ POSTGRES_USER=learner
 POSTGRES_PASSWORD=local-demo-only
 POSTGRES_DB=workshop
 ```
-Public demo values. Copy to `.env` (Windows: `Copy-Item .env.example .env`; macOS/Linux: `cp .env.example .env`).
+Public demo values; change nothing. Copy to `.env`. Windows PowerShell, from `lesson10`:
+
+**Commands: folder `lesson10`**
+```powershell
+Copy-Item .env.example .env
+```
+macOS/Linux, from `lesson10`:
+
+**Commands: folder `lesson10`**
+```bash
+cp .env.example .env
+```
+Expected result: no output; `lesson10` now holds `.env`.
 
 **File: `.gitignore`**
 ```gitignore
@@ -171,7 +188,7 @@ A **separate project** (`code101-backup17`) with its own empty volume `pgdata17`
 docker compose up -d --wait
 docker compose exec db psql -U learner -d workshop -tAc "SELECT count(*) FROM notes"
 ```
-Expected output (not yet run):
+Expected output (typical):
 ```text
 3
 ```
@@ -234,6 +251,7 @@ Expected output (the stamp varies):
 ```text
 wrote backups\notes-<stamp>.dump
 ```
+`<stamp>` is a placeholder for the time stamp in your own file name (for example `20261208-091500`). The commands below use it again: list the folder to read your real name (Windows PowerShell `Get-ChildItem backups`; macOS/Linux `ls backups`), and write that name wherever you see `<stamp>`.
 Check that the dump is readable by listing its contents (the **table of contents** of the archive):
 
 **Commands: folder `lesson10`**
@@ -255,7 +273,7 @@ docker compose cp backups\notes-<stamp>.dump db:/tmp/notes.dump
 docker compose exec db pg_restore -U learner -d workshop --clean --if-exists --single-transaction /tmp/notes.dump
 docker compose exec db psql -U learner -d workshop -tAc "SELECT count(*) FROM notes"
 ```
-Expected output (not yet run):
+Expected output (typical):
 ```text
 DELETE 3
 0
@@ -318,7 +336,7 @@ docker compose -f compose.pg17.yaml exec db pg_restore -U learner -d workshop --
 docker compose -f compose.pg17.yaml exec db psql -U learner -d workshop -tAc "SELECT count(*) FROM notes"
 docker compose -f compose.pg17.yaml exec db psql -U learner -d workshop -tAc "SELECT current_setting('server_version_num')::int / 10000"
 ```
-Expected output (not yet run):
+Expected output (typical):
 ```text
 3
 17
@@ -371,7 +389,7 @@ docker builder prune --filter until=24h
 ```
 Each prune command asks for confirmation and prints how much space it reclaimed.
 
-**Docker Desktop on Windows:** the virtual disk file used by WSL 2 grows as you use it and does not always shrink when you free space inside Docker. If you need the space back on Windows, follow the Docker Desktop and WSL documentation to compact the virtual disk, after you have pruned and backed up what matters.
+**Docker Desktop on Windows:** the virtual disk file used by WSL 2 grows as you use it and does not shrink when you free space inside Docker. Prune and back up what matters first; compacting the disk is a Windows procedure described in Microsoft's guide https://learn.microsoft.com/en-us/windows/wsl/disk-space (it explains how to find the `.vhdx` file and its size).
 
 ## How it works
 **Logical versus file-level.** A dump records *what is in* the database (SQL and data) and can be loaded into another version. A volume copy records *the files* and works only for the same major version, only when the server is stopped (or when you use a filesystem snapshot that guarantees consistency). Use dumps by default; use file copies for fast whole-instance recovery when versions match.
@@ -393,10 +411,26 @@ Each prune command asks for confirmation and prints how much space it reclaimed.
 | `down -v` for "a clean slate" | Throwaway databases only | Deletes data without asking |
 
 ## Try it
-Make a `practice` copy of the lesson folder and replace `backup.sh` (macOS/Linux) or `backup.ps1` (Windows) with the starter version.
+Create the practice copy of the lesson folder (it keeps `.env`, `seed.sql` and `compose*.yaml`). Windows PowerShell, from any folder:
 
-1. **Guided:** finish the three `TODO` comments so the script keeps only the newest 3 dumps and prints how many remain.
-2. **Change:** run the script five times. Predict how many files `backups` holds afterwards and which ones they are. Then restore the **newest** dump into the Postgres 17 project and check the count.
+**Commands: folder `any folder`**
+```powershell
+Copy-Item -Recurse "$HOME\code101\docker201\lesson10" "$HOME\code101\docker201\practice10"
+Set-Location "$HOME\code101\docker201\practice10"
+docker compose up -d --wait
+```
+macOS/Linux:
+
+**Commands: folder `any folder`**
+```bash
+cp -r ~/code101/docker201/lesson10 ~/code101/docker201/practice10
+cd ~/code101/docker201/practice10
+docker compose up -d --wait
+```
+Replace `practice10/backup.sh` (macOS/Linux) or `practice10/backup.ps1` (Windows) with the starter shown below (also in the pack under `exercise/starter/`).
+
+1. **Guided:** finish the three `TODO` comments so the script keeps only the newest 3 dumps and prints how many remain. Run it once (Windows `.\backup.ps1`; macOS/Linux `sh backup.sh`); success is `wrote backups...` followed by a line that says how many dumps remain.
+2. **Change:** run the script five times, a few seconds apart (the file name holds the seconds). Predict how many files `backups` holds afterwards and which ones they are. Then restore the **newest** dump into the Postgres 17 project (part C commands, with the newest file name) and check the count is `3`. Clean up with `docker compose -f compose.pg17.yaml down -v --remove-orphans` and `docker compose down -v --remove-orphans`.
 3. **Stretch (no single answer):** your database is 40 GB and the nightly dump takes three hours. Describe two changes you would consider (for example a replica to dump from, or file-level snapshots with WAL archiving) and the risk of each.
 
 **File: `exercise/starter/backup.sh`**
@@ -496,7 +530,6 @@ Back up with `pg_dump` on a schedule, copy backups off the machine, test restore
 ## Going further
 - Docker volumes (including backup and restore): https://docs.docker.com/engine/storage/volumes/
 - Official Postgres image documentation: https://hub.docker.com/_/postgres
-- A full stack with a database that needs this care: the platform capstone (`capstones/platform`).
 
 ## Summary
 - You backed up a Postgres database with `pg_dump`, restored it after data loss and proved it with a count.

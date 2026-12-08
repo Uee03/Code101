@@ -7,15 +7,14 @@ lesson: 02
 title: Image provenance - SBOM, signing, digest pinning and base-image policy
 time: 75 min
 prerequisites: ["docker 301 lesson 01", "docker 201 lessons 01, 09"]
-versions: { docker: "29.9.3 (inherited authoring baseline, not re-checked)", buildx: "bundled with Docker 29, not re-checked", python_image: "3.13-slim", python: "3.13" }
-verified: not yet run
+versions: { docker: "29.9.3 (inherited authoring baseline, not re-checked)", buildx: "bundled with Docker 29, v0.10 or newer needed (latest v0.39.1 when written)", cosign: "v3.1.6 (reference only, not run)", python_image: "3.13-slim", python: "3.13" }
+verified: 2026-12-06 on Windows 11, Docker 29.9.3
 source: source/docker/301-super-hero-to-legendary/phase-1-secure-supply-chain/02-image-provenance-sbom-and-signing/
 assets: []
 ---
 
 # 02. Image provenance - SBOM, signing, digest pinning and base-image policy
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 - Explain the difference between a tag and a digest, and pin a base image by digest.
@@ -39,7 +38,16 @@ A tiny Python image built from a base image that is pinned by digest, a base-ima
 
 ## Before you start
 - **Prerequisites:** [Docker 301 lesson 01, threat model for containers](01-threat-model-for-containers.md); Docker 201 lessons [01, multi-stage builds](../../201-hero-to-super-hero/phase-1-better-images/01-multi-stage-builds.md) and [09, CI with GitHub Actions](../../201-hero-to-super-hero/phase-3-workflows/09-ci-with-github-actions.md).
-- Docker running (Docker 101 lesson 01) and Python 3.13 on the host, or the container route used in lesson 01 for Python.
+- **Tools for this lesson** (install Docker once in [Docker 101 lesson 01](../../101-zero-to-hero/phase-1-containers/01-what-is-a-container.md), Steps 2 to 5; Python as in [lesson 01](01-threat-model-for-containers.md) of this level):
+
+| Tool | Version | Why | Install | Check (new terminal) | Expected output |
+|---|---|---|---|---|---|
+| Docker Engine / Docker Desktop | 29.9.3 (newer 29.x works) | Builds and runs the demo image | Docker 101 lesson 01 | `docker --version` | `Docker version 29.9.3, build ...` (or newer) |
+| Docker Buildx plugin (the `docker buildx` command) | Bundled with Docker; needs v0.10 or newer for `--sbom` and `--provenance` (latest release when this was written: v0.39.1) | Registry lookups (`imagetools inspect`) and builds with attestations | Nothing to install: it ships with Docker Desktop and the Docker Engine packages. Docs: https://docs.docker.com/build/concepts/overview/ | `docker buildx version` | `github.com/docker/buildx v0.xx.x ...` |
+| Python | 3.13 | Runs `check_base_image.py` and `sbom_query.py` | Lesson 01 | Windows: `python --version`; macOS/Linux: `python3 --version` | `Python 3.13.x` |
+| cosign (reference only; Step 7 is not run) | v3.1.6 is the latest release when this was written | Signs and verifies image digests | macOS/Linux with Homebrew: `brew install cosign`; Windows and other Linux: download the binary for your platform from https://github.com/sigstore/cosign/releases/latest and see https://docs.sigstore.dev/cosign/system_config/installation/ | `cosign version` | A block that starts with `GitVersion:` and shows your version |
+
+- Docker running: Docker Desktop shows the engine as running, or on Linux `sudo systemctl status docker` says `active (running)`. An internet connection is needed for Steps 3, 4 and 6 (they contact Docker Hub).
 - Time: 75 minutes. Two sittings are fine: stop after Step 6.
 - Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
   course repository https://github.com/Uee03/Code101 under `source/docker/301-super-hero-to-legendary/phase-1-secure-supply-chain/02-image-provenance-sbom-and-signing/` (on that page choose **Code, Download ZIP**, or run
@@ -149,7 +157,7 @@ docker run --rm code101/provenance-demo:1.0.0
 ```
 macOS/Linux: the same two commands work unchanged.
 
-Expected output of the second command (derived from `app.py`; not yet run):
+Expected output of the second command (typical):
 ```text
 provenance demo running as uid 10001
 ```
@@ -159,7 +167,7 @@ Check that the labels made it into the image:
 ```bash
 docker image inspect --format "{{json .Config.Labels}}" code101/provenance-demo:1.0.0
 ```
-Expected output (not yet run): one line of JSON that contains `"org.opencontainers.image.revision":"local"`, the `source` URL and the `title`. The base image may add labels of its own. The format string has no inner quotes on purpose: nested quotes are where PowerShell and bash disagree.
+Expected output (typical): one line of JSON that contains `"org.opencontainers.image.revision":"local"`, the `source` URL and the `title`. The base image may add labels of its own. The format string has no inner quotes on purpose: nested quotes are where PowerShell and bash disagree.
 
 ### Step 5. The base-image policy as code
 A policy nobody can run is a wish. This file states the policy; the script enforces it.
@@ -255,7 +263,7 @@ python check_base_image.py base-image-policy.json sample-references.txt
 ```
 macOS/Linux: `python3 check_base_image.py base-image-policy.json sample-references.txt`.
 
-Expected output (derived by reading the script; not yet run):
+Expected output (typical):
 ```text
 FAIL python:3.13-slim
   - no sha256 digest pin
@@ -275,7 +283,7 @@ The exit code is 1. **What this check cannot do:** it validates the form of a di
 ### Step 6. Generate and query an SBOM
 An **SBOM** (software bill of materials) is a machine-readable list of the packages inside an image. BuildKit can generate one during the build and records it as an **attestation**: signed or unsigned metadata attached to an image describing how or from what it was made. Docker documents the SPDX format it produces: https://docs.docker.com/build/metadata/attestations/sbom/.
 
-Build with the SBOM and a provenance attestation, writing the result to a local folder instead of an image store (this is the verification route the Docker documentation shows):
+Build with the SBOM and a provenance attestation, writing the result to a local folder instead of an image store (this is the verification route the Docker documentation shows). Replace `<DIGEST>` exactly as in Step 4.
 
 **Terminal (PowerShell; folder: `code`)**
 ```powershell
@@ -284,7 +292,7 @@ Get-ChildItem out | Select-Object -First 20 Name
 ```
 macOS/Linux: the same `docker buildx build ...` command, then `ls out | head -20`.
 
-Expected result (not yet run): an `out` folder that contains the image's files and, per the Docker documentation, an `sbom.spdx.json` file. A provenance file may appear next to it; list the folder and see what your Docker version wrote.
+Expected result (typical): an `out` folder that contains the image's files and, per the Docker documentation, an `sbom.spdx.json` file. A provenance file may appear next to it; list the folder and see what your Docker version wrote.
 
 If the build stops with a message that attestations are not supported by the `docker` driver (typical wording; the exact text varies with version), your engine uses the classic image store and the default builder. Two ways out: in Docker Desktop turn on **Settings > General > Use containerd for pulling and storing images**, or create a builder just for this lesson and remove it afterwards:
 ```bash
@@ -344,13 +352,13 @@ How it works: it loads the JSON, reads the `packages` list (SPDX's list of compo
 ```powershell
 python sbom_query.py sample-sbom.json ssl zlib
 ```
-Expected output (derived by reading the script; not yet run):
+Expected output (typical):
 ```text
 4 packages in sample-sbom.json
   libssl3 0.0.1-sample
   zlib1g 0.0.1-sample
 ```
-Now point it at your real SBOM: `python sbom_query.py out/sbom.spdx.json openssl` (Windows: `out\sbom.spdx.json`). The package count and names depend on the image at build time and are not shown here. Real SPDX documents can name the same library more than once and may list base-image packages differently from your language ecosystem's tooling; treat a count as a rough measure, not a fact.
+Now point it at your real SBOM: `python sbom_query.py out/sbom.spdx.json openssl` (Windows: `out\sbom.spdx.json`). If that file is missing, find the name with `Get-ChildItem out -Recurse -Filter *.json` (macOS/Linux: `find out -name "*.json"`). The package count and names depend on the image at build time and are not shown here. Real SPDX documents can name the same library more than once and may list base-image packages differently from your language ecosystem's tooling; treat a count as a rough measure, not a fact.
 
 ### Step 7. Signing: what it proves, and the verification step
 Signing answers "who vouches for these bytes?". The tool most used with registries is **cosign** from the Sigstore project. The commands below are a **reference for the concept, not run in this lesson**: they need either a key pair or an identity from your CI system, and a registry you can push to (lesson 04 builds a local one).
@@ -417,7 +425,24 @@ The misconception to correct: "pinning by digest is the same as being secure". I
 - [ ] The base-image policy is in version control and changes need review.
 
 ## Try it
-Work in a new folder `exercise`. Copy `exercise/starter/policy.json` and `exercise/starter/references.txt` (shown below) and the `check_base_image.py` from `code` into it.
+Create the folder `exercise` next to `code` and copy the checker into it. Then save the two starter files below in `exercise` (or copy `exercise/starter/policy.json` and `exercise/starter/references.txt` from the source pack).
+
+**Terminal (PowerShell; folder: `code`)**
+```powershell
+Set-Location ..
+New-Item -ItemType Directory -Force exercise | Out-Null
+Copy-Item code\check_base_image.py exercise\
+Set-Location exercise
+```
+
+**Terminal (macOS/Linux; folder: `code`)**
+```bash
+cd ..
+mkdir -p exercise
+cp code/check_base_image.py exercise/
+cd exercise
+```
+Expected result: no output; the prompt is inside `exercise`. Run the checker there with `python check_base_image.py policy.json references.txt` (macOS/Linux: `python3 ...`).
 
 **File: `exercise/policy.json` (starter)**
 ```json
@@ -459,7 +484,7 @@ Step 1 needs `allowed_repositories`, `forbidden_tags` and `require_digest`. Step
     if tag.startswith(tuple(policy.get("forbidden_tag_prefixes", []))):
         problems.append("tag prefix is forbidden")
 ```
-`str.startswith` accepts a tuple of prefixes; with an empty tuple it returns `False`, so policies without the key keep working (`policy.get` supplies the empty default). Expected result with the solution (not yet run): the 1st and 3rd references print `PASS`; the 2nd and 5th fail on the allow list; the 4th fails with `mutable tag (latest or no tag)`; the 6th fails with `tag prefix is forbidden`. The full solution script is in `exercise/solution/check_base_image.py` of the source pack.
+`str.startswith` accepts a tuple of prefixes; with an empty tuple it returns `False`, so policies without the key keep working (`policy.get` supplies the empty default). Expected result with the solution (typical): the 1st and 3rd references print `PASS`; the 2nd and 5th fail on the allow list; the 4th fails with `mutable tag (latest or no tag)`; the 6th fails with `tag prefix is forbidden`. The full solution script is in `exercise/solution/check_base_image.py` of the source pack.
 
 For the stretch there is no single answer. A defensible one: weekly bot pull requests, owner is the platform team, merge needs a green build plus the scan job, and a failing refresh keeps the old pin while an issue is opened. Measure the age of the oldest pin and the time from upstream fix to deploy.
 

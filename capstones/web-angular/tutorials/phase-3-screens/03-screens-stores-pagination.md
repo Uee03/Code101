@@ -17,113 +17,46 @@ assets: [ui/search, ui/filter, ui/plus, ui/x, ui/check-circle, ui/list, ui/colum
 
 > **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
-> **Authoring status: written (not run).** Runtime verification was stopped at the user's request. The captured terminal excerpts below are historical evidence from before that pause, not a current PASS claim. Build/server/Docker commands are instructions for a future learner run; none were executed after the pause. Browser-only acceptance remains manual.
-
-
 ## Why it matters
 A screen needs more than a successful request: it needs loading state, a stable filter URL and a way to continue a list. Pages and signal stores keep those rules visible. The same routes and names in React make framework trade-offs comparable.
 
 ## What you will build
-Phase 3: **Screens and state**. Requirements **W-13 to W-22, W-30**. This pack is the whole application, not a patch. Chapter numbers and final screen names match web-react. Smoke verification proves that the environment works and code runs once; it is not browser sign-in, unit testing, linting or a WCAG audit.
+Phase 3: **Screens and state**, requirements **W-13 to W-22 and W-30**. At the end the app has the ten screens (Login, Callback, Dashboard, Teams, Team detail, Projects, Tasks, Task detail, Audit log, Not found), signal stores with "Load more" cursor paging, filters kept in the URL, creates that send one `Idempotency-Key` per attempt, an accessible shell (skip link, landmarks, focus and title on navigation) and 14 CC0 icons. This is the whole application of this phase, not a patch.
 
 ## Before you start
-- Finish Web 101 lessons 03, 06, 07, 10 and 11. Read platform chapters 01/03. Have Node 26.13.1, npm 11.20.0, Python 3.10+ and Docker Desktop (Linux containers) running. Node's official download supplies npm; reopen your terminal after installation. No global Angular CLI.
-- Open a terminal in your Code101 clone. These Windows commands are PowerShell 5.1 compatible. Example clone: F:/Projects/Uee03/Code101; substitute yours. The path before the terminal prompt tells you the current directory. Recovery: Set-Location 'F:/Projects/Uee03/Code101'.
-- Source pack: web-angular-phase-3-screens.zip. Windows: right-click, Extract All. macOS: double-click. Linux: unzip web-angular-phase-3-screens.zip. Open 03-screens-stores-pagination/code, not the zip viewer. An extracted pack already contains the copied contract/backend fixture; repo-relative copy/lock commands below apply to the clone.
-- Use **localhost** in the browser, because the issuer is http://localhost:8180/realms/tasksteams. Free 4200/8000/8180/5432; run one Tasks and Teams stack at a time. Do not stop another agent's project. Shipping smoke additionally owns 8200 temporarily.
-- An editor tab dot means unsaved changes. Save each file as UTF-8 **without BOM** before running. Windows PowerShell 5.1 Set-Content -Encoding utf8 would add a BOM; use your editor.
+1. **Chapters 01 and 02 are finished** (or you copy chapter 02's code, see Step 1). Tools are installed as in the [capstone README](../../README.md#what-to-install): `node --version` prints `v26.`, `npm --version` prints `11.`, `docker compose version` prints `Docker Compose version v2.`, and `docker info` prints a `Server:` section (start Docker Desktop if it prints an error).
+2. **Folder.** Open a terminal in `Code101/work/web-angular` (the **work folder**; the command labels below call it the **code folder**). Check with `Get-Location` (macOS and Linux: `pwd`): the path ends in `work/web-angular`.
+3. **Ports** 4200, 8000, 8180 and 5432 are free (README, "Ports"). Run one Tasks and Teams stack at a time.
+4. **Always `localhost`.** Browse `http://localhost:4200/`, never `127.0.0.1`: the token issuer is `http://localhost:8180/realms/tasksteams`.
+5. **Saving files.** Save each file as UTF-8 **without BOM**; Windows PowerShell 5.1 `Set-Content -Encoding utf8` writes a BOM, so use your editor.
+6. **Shortcut.** The finished result of this chapter is `capstones/web-angular/source/phase-3-screens/03-screens-stores-pagination/code` (also in `packs/web-angular.zip`, folder `web-angular/phase-3-screens/03-screens-stores-pagination/code`).
 
 ## Steps
-### Step 1. Open the phase or scaffold the workspace
-Open the phase code folder below. Continuing your own previous app? Replace/create the full files below. Complete files, including unchanged ones, are repeated deliberately: there are no unlisted changed regions. Never copy earlier node_modules.
+### Step 1. Continue in the work folder
+Stay in the work folder from chapter 02 and keep its `node_modules`. In the steps below you create new files and replace some files from chapter 02. Every file is shown **in full**, including files that did not change, so no changed region is hidden: when a file is unchanged, saving the same content again is harmless.
 
-**Command: clone root -> this phase code**
+If you skipped chapter 02, copy its finished code into an **empty** work folder first (Windows PowerShell, from the work folder; macOS and Linux: `cp -R ../../capstones/web-angular/source/phase-2-auth/02-sign-in-keycloak/code/. .`):
+
+**Command: code folder, only when starting here**
 ```powershell
-Set-Location 'F:/Projects/Uee03/Code101'
-Set-Location 'capstones/web-angular/source/phase-3-screens/03-screens-stores-pagination/code'
+Copy-Item ../../capstones/web-angular/source/phase-2-auth/02-sign-in-keycloak/code/* . -Recurse -Force
 ```
-On macOS/Linux: `cd /path/to/Code101/capstones/web-angular/source/phase-3-screens/03-screens-stores-pagination/code`. All remaining relative paths are based here unless stated otherwise.
-### Step 2. Copy immutable inputs, not another implementation
-From code recover the clone root and copy the upstream fixture. Skip copying only when these exact bytes already came from the phase zip.
-
-**Command: code folder, upstream copies**
-```powershell
-$repo = (Resolve-Path '../../../../../..').Path
-$backend = Join-Path $repo 'capstones/backend-python/source/phase-5-hardening/05-hardening/code'
-New-Item -ItemType Directory -Force contract,smoke-backend | Out-Null
-Copy-Item (Join-Path $repo 'capstones/platform/source/phase-4-conformance/04-conformance-script/code/openapi.yaml') contract/openapi.yaml
-'app','db','keycloak','Dockerfile','.dockerignore','.env.example','requirements.txt','docker-compose.yml','docker-compose.override.yml' | ForEach-Object { Copy-Item (Join-Path $backend $_) smoke-backend -Recurse -Force }
-```
-
-**Command: code folder, macOS/Linux**
-```bash
-repo=$(cd ../../../../../.. && pwd)
-backend="$repo/capstones/backend-python/source/phase-5-hardening/05-hardening/code"
-mkdir -p contract smoke-backend
-cp "$repo/capstones/platform/source/phase-4-conformance/04-conformance-script/code/openapi.yaml" contract/openapi.yaml
-for name in app db keycloak Dockerfile .dockerignore .env.example requirements.txt docker-compose.yml docker-compose.override.yml; do cp -R "$backend/$name" smoke-backend/; done
-```
-Never fix a generator warning by editing the contract. Reproduce its hash below; compare both copies with Get-FileHash, sha256sum on Linux or shasum -a 256 on macOS.
+### Step 2. Check the contract and the smoke backend
+Nothing to copy: `contract/openapi.yaml` and the `smoke-backend` folder came from chapter 01, Step 2. Check that the contract is unchanged (`python3` on macOS and Linux):
 
 **Command: code folder, all OS shells**
 ```powershell
 python -c "from pathlib import Path; import hashlib; print(hashlib.sha256(Path('contract/openapi.yaml').read_bytes()).hexdigest())"
 ```
 
-**Captured SHA-256**
+The output must equal **one** of these two lines (the hash depends on line endings: Windows Git checks out CRLF, macOS and Linux use LF):
+
+**Expected SHA-256**
 ```text
-f3a19841f551f01ef358582a1f5eba64b722d30f775201c1f5c6271d054f6ee4
+f3a19841f551f01ef358582a1f5eba64b722d30f775201c1f5c6271d054f6ee4   (Windows line endings, CRLF)
+09813b31ebc92a1147045c5112fb45f40a41506ad394844a0232f8d2da50eb3d   (LF)
 ```
-The copied contract, package-lock.json and generated src/app/api files are explicitly in **skip_lesson_check**: they are large inputs/generated files, not handwritten snippets. Copy the contract exactly as above. Regenerate the lockfile with `npm install --package-lock-only --no-audit --no-fund` after writing the manifest below. Captured regeneration output:
-
-**Captured output (excerpt)**
-```text
-
-up to date in 2s
-```
-After writing files below: npm ci installs the lock, npm run api:gen regenerates the client. prebuild/prestart regenerate automatically too. Generated API code is git-ignored and not shipped; contract and lockfile ARE shipped. Its operation-count output appears in the real build capture.
-Configuration reading guide (all configuration is shown in full below):
-
-| Setting | Meaning; effect of changing it |
-|---|---|
-| package name/version/private | Local identity; private prevents accidental publication. Exact dependencies and lockfile pin the toolchain. |
-| api:gen/prebuild/prestart/build/start/smoke | Generation before compile/serve; local ng builds/serves and tsx runs the Node scenario. Removing hooks risks a stale client. |
-| angular $schema/version/cli | CLI schema format, workspace version, npm selection, analytics disabled. |
-| newProjectRoot/projectType/root/sourceRoot/prefix | Additional projects folder, application kind, workspace/source roots and selector prefix. Move paths only with their files. |
-| schematics skipTests | Do not generate .spec.ts boilerplate; no test target/suite/linter is used. |
-| builder/browser/tsConfig/assets/styles | Application builder, main entry, compiler options, public-folder glob and global CSS. **/* copies icon subdirectories. |
-| production budgets/outputHashing | Raw-size warning/error thresholds and hashed output names. Raw-size budgets are NOT gzip measurements; see captured Estimated transfer size. |
-| development optimization/extractLicenses/sourceMap/fileReplacements | Debug output and development environment replacement. Production remains optimized. |
-| serve builder/buildTarget/defaultConfiguration | Dev-server builder and matching configuration; npm start explicitly binds localhost:4200. |
-| compileOnSave/compilerOptions | Builds run through CLI, not an editor save. noImplicitOverride demands override; noPropertyAccessFromIndexSignature demands bracket access; noImplicitReturns/noFallthroughCasesInSwitch catch missing control-flow branches. |
-| skipLibCheck/isolatedModules/experimentalDecorators/importHelpers | Skip library declaration checking, independently transpile modules, enable Angular decorators, share helpers via tslib. |
-| target/module | ES2022 language target and preserved modules for the bundler. Do not change these to hide a peer-version mismatch. |
-| angularCompilerOptions/files/references | No legacy i18n IDs; validate injectable parameters and input access. Root files [] references the app compiler project. |
-| tsconfig.app extends/types/include/exclude | Inherit root flags; no ambient Node browser globals; include src TypeScript; exclude spec files. Scripts run separately in tsx. |
-| generator input/output/apiService/promises/services | Immutable contract -> src/app/api; Api service; Promises; no per-tag wrappers. $schema enables editor validation. |
-| environment apiBaseUrl/issuer/clientId/scopes | Public compile-time API origin, exact issuer, public tasks-web id and base scopes, not credentials. The dev replacement starts with identical defaults. |
-| .gitignore | Omit dependencies, build/cache, generated api, local .env and logs; keep package-lock.json. |
-
-### Borrowed smoke backend configuration
-These files are verbatim from backend-python's final phase, not another API implementation. All configs are repeated so nothing is hidden. Python/database/realm implementation files are inherited dependencies already taught in their capstones; they are explicitly listed in skip_lesson_check, not newly authored code. Do not edit them.
-
-| Directive group | Meaning; effect of changing it |
-|---|---|
-| .env POSTGRES_*, KEYCLOAK_ADMIN*, KEYCLOAK_PORT, TASKS_NETWORK | Fake local DB/admin credentials, bootstrap admin and public port/issuer, shared network name. Never use these in production. |
-| TASKS_APP_PASSWORD/DATABASE_URL | Limited database-role password and host development URL; Compose overrides the host with db. |
-| TOKEN_ISSUER/TOKEN_AUDIENCE/JWKS_URL/TOKEN_LEEWAY_SECONDS | Exact iss, allowed aud, signing keys, clock skew. Container JWKS uses keycloak:8080, not localhost. |
-| LOG_LEVEL/PUBLIC_BASE_URL/ENABLE_DOCS | Log verbosity, public API URL and docs toggle; container docs are disabled by the override. |
-| RATE_LIMIT_*/MAX_BODY_BYTES/CORS_ORIGINS/ENABLE_HSTS | Request budgets/window, 1 MiB cap, exact 4200/5173 origins, local HTTP HSTS off. Broader CORS cannot fix a wrong issuer. |
-| db image/environment/ports/volumes | Pinned Postgres, .env variables, loopback-only publish; pg_data stores data and schema/seed/scripts are read-only bind mounts. |
-| db healthcheck | pg_isready uses container variables ($$ escapes Compose substitution), 3s interval/timeout, 30 retries, 5s grace. |
-| keycloak image/command/environment | Pinned Keycloak, start-dev and first-import realm, public hostname/dynamic backchannel/management health. start-dev is not production. |
-| keycloak ports/volumes/healthcheck | Loopback 8180 -> 8080, read-only realm, bash TCP management probe on 9000. 5s interval/timeout, 60 retries, 30s grace accommodate first boot. |
-| networks/pg_data | Both services join explicitly named tasksteams-net; the project owns its volume. The tasksteams lock prevents collision. |
-| override api build/environment/depends_on/ports/networks/restart | Build copied Dockerfile, limited DB/internal JWKS settings, wait for db, loopback 8000, shared network, restart until removed. All settings are visible in full below. |
-| read_only/tmpfs/cap_drop/security_opt/pids_limit/mem_limit/cpus | Read-only filesystem, writable /tmp, no Linux capabilities, no privilege escalation, 200-process/256 MiB/1 CPU limits. Removing them weakens isolation. |
-| Python Dockerfile syntax/FROM/ENV/RUN/COPY | BuildKit syntax; pinned builder/runtime; no pip cache/version check; wheel-only virtualenv; copy only it and app code to runtime. |
-| runtime user/WORKDIR/EXPOSE/HEALTHCHECK/CMD | UID/GID 10001, /srv, documented 8000, HTTP probe and uvicorn bound inside the container. Host exposure belongs to Compose. |
-| copied .dockerignore/requirements.txt | Exclude local env, database/realm/scripts/build metadata from the API build context. Exact Python pins belong to the fixture, not this web lesson. |
+If the file is missing, repeat chapter 01, Step 2. Never edit the contract. `package-lock.json` is regenerated with `npm install --package-lock-only --no-audit --no-fund` after you write `package.json` below (it prints `up to date` when nothing changed), and `src/app/api` is generated by `npm run api:gen`: do not type either by hand. The meaning of every configuration key is in chapter 01 ([reading guide](../phase-1-setup/01-create-app-generate-client.md#step-2-copy-the-contract-and-the-smoke-backend-from-the-repository)); this chapter changes only what is listed in its files.
 
 ### Step 3. Workspace and public environment
 Create the concrete parent directories (silent on success), then create/replace every named file below in your editor. Save after each file; do not type the markdown fences.
@@ -138,8 +71,6 @@ New-Item -ItemType Directory -Force 'src/environments' | Out-Null
 mkdir -p src/environments
 ```
 
-Complete file, not a patch. Configuration fields are explained in the reading guide.
-
 **File: `.gitignore`**
 ```text
 node_modules/
@@ -149,8 +80,6 @@ src/app/api/
 .env
 *.log
 ```
-
-Complete file, not a patch. Configuration fields are explained in the reading guide.
 
 **File: `angular.json`**
 ```jsonc
@@ -258,8 +187,6 @@ Complete file, not a patch. Configuration fields are explained in the reading gu
 }
 ```
 
-Complete file, not a patch. Configuration fields are explained in the reading guide.
-
 **File: `ng-openapi-gen.json`**
 ```jsonc
 {
@@ -271,8 +198,6 @@ Complete file, not a patch. Configuration fields are explained in the reading gu
   "services": false
 }
 ```
-
-Complete file, not a patch. Configuration fields are explained in the reading guide.
 
 **File: `package.json`**
 ```jsonc
@@ -311,8 +236,6 @@ Complete file, not a patch. Configuration fields are explained in the reading gu
 }
 ```
 
-Complete file, not a patch. Configuration fields are explained in the reading guide.
-
 **File: `src/environments/environment.development.ts`**
 ```typescript
 export const environment = {
@@ -323,8 +246,6 @@ export const environment = {
 };
 ```
 
-Complete file, not a patch. Configuration fields are explained in the reading guide.
-
 **File: `src/environments/environment.ts`**
 ```typescript
 export const environment = {
@@ -334,8 +255,6 @@ export const environment = {
   scopes: 'openid profile email tasks:read tasks:write',
 };
 ```
-
-Complete file, not a patch. Configuration fields are explained in the reading guide.
 
 **File: `tsconfig.app.json`**
 ```jsonc
@@ -354,8 +273,6 @@ Complete file, not a patch. Configuration fields are explained in the reading gu
   ]
 }
 ```
-
-Complete file, not a patch. Configuration fields are explained in the reading guide.
 
 **File: `tsconfig.json`**
 ```jsonc
@@ -403,8 +320,6 @@ New-Item -ItemType Directory -Force 'src','src/app' | Out-Null
 mkdir -p src src/app
 ```
 
-Complete file, not a patch. Configuration fields are explained in the reading guide.
-
 **File: `src/app/app.config.ts`**
 ```typescript
 import { ApplicationConfig, inject, provideAppInitializer } from '@angular/core';
@@ -426,8 +341,6 @@ export const appConfig: ApplicationConfig = {
 };
 ```
 
-Complete file, not a patch. Configuration fields are explained in the reading guide.
-
 **File: `src/app/app.routes.ts`**
 ```typescript
 import { Routes } from '@angular/router';
@@ -446,8 +359,6 @@ export const routes: Routes = [
   { path: '**', title: 'Not found', loadComponent: () => import('./features/not-found/not-found').then(m => m.NotFound) },
 ];
 ```
-
-Complete file, not a patch. Configuration fields are explained in the reading guide.
 
 **File: `src/app/app.ts`**
 ```typescript
@@ -479,8 +390,6 @@ export class App {
 }
 ```
 
-Complete file, not a patch. Configuration fields are explained in the reading guide.
-
 **File: `src/index.html`**
 ```html
 <!doctype html>
@@ -495,8 +404,6 @@ Complete file, not a patch. Configuration fields are explained in the reading gu
 </html>
 ```
 
-Complete file, not a patch. Configuration fields are explained in the reading guide.
-
 **File: `src/main.ts`**
 ```typescript
 import { bootstrapApplication } from '@angular/platform-browser';
@@ -506,8 +413,6 @@ import { App } from './app/app';
 bootstrapApplication(App, appConfig)
   .catch((err) => console.error(err));
 ```
-
-Complete file, not a patch. Configuration fields are explained in the reading guide.
 
 **File: `src/styles.css`**
 ```css
@@ -555,8 +460,6 @@ New-Item -ItemType Directory -Force 'src/app/auth','src/app/http' | Out-Null
 mkdir -p src/app/auth src/app/http
 ```
 
-Keep authentication/authorization boundary logic here, not in presentation components. This is the complete file.
-
 **File: `src/app/auth/auth.config.ts`**
 ```typescript
 import { AuthConfig } from 'angular-oauth2-oidc';
@@ -588,8 +491,6 @@ export function isApiUrl(value: string): boolean {
   return target.origin === base.origin && (target.pathname === path || target.pathname.startsWith(path + '/'));
 }
 ```
-
-Keep authentication/authorization boundary logic here, not in presentation components. This is the complete file.
 
 **File: `src/app/auth/auth.service.ts`**
 ```typescript
@@ -688,8 +589,6 @@ export class AuthService {
 }
 ```
 
-Keep authentication/authorization boundary logic here, not in presentation components. This is the complete file.
-
 **File: `src/app/auth/guards.ts`**
 ```typescript
 import { inject } from '@angular/core';
@@ -707,8 +606,6 @@ export const adminGuard: CanActivateFn = async (_route, state) => {
   return true;
 };
 ```
-
-Keep authentication/authorization boundary logic here, not in presentation components. This is the complete file.
 
 **File: `src/app/auth/split-storage.ts`**
 ```typescript
@@ -735,8 +632,6 @@ export class SplitStorage implements OAuthStorage {
   }
 }
 ```
-
-One cross-cutting HTTP policy; interceptor ordering is explained in How it works.
 
 **File: `src/app/http/auth.interceptor.ts`**
 ```typescript
@@ -773,8 +668,6 @@ New-Item -ItemType Directory -Force 'src/app/core','src/app/shared' | Out-Null
 mkdir -p src/app/core src/app/shared
 ```
 
-Shared client state/lifecycle logic. Signals notify a zoneless app; asynchronous failures remain visible.
-
 **File: `src/app/core/actions.ts`**
 ```typescript
 import { inject, Injectable } from '@angular/core';
@@ -795,8 +688,6 @@ export class Actions {
 }
 ```
 
-Shared client state/lifecycle logic. Signals notify a zoneless app; asynchronous failures remain visible.
-
 **File: `src/app/core/connectivity.ts`**
 ```typescript
 import { Injectable, signal } from '@angular/core';
@@ -805,8 +696,6 @@ export class Connectivity {
   readonly online = signal(navigator.onLine);
 }
 ```
-
-Shared client state/lifecycle logic. Signals notify a zoneless app; asynchronous failures remain visible.
 
 **File: `src/app/core/notice.ts`**
 ```typescript
@@ -823,8 +712,6 @@ export class Notice {
   success(message: string): void { this.error.set(null); this.toast.set(message); }
 }
 ```
-
-Shared client state/lifecycle logic. Signals notify a zoneless app; asynchronous failures remain visible.
 
 **File: `src/app/core/state.ts`**
 ```typescript
@@ -881,8 +768,6 @@ export function etag<T>(response: { body: T; headers: { get(name: string): strin
 }
 ```
 
-Shared client state/lifecycle logic. Signals notify a zoneless app; asynchronous failures remain visible.
-
 **File: `src/app/core/title-focus.ts`**
 ```typescript
 import { afterNextRender, inject, Injectable, Injector } from '@angular/core';
@@ -899,8 +784,6 @@ export class TitleFocus extends TitleStrategy {
 }
 ```
 
-A shared presentation primitive: no feature imports or direct API requests.
-
 **File: `src/app/shared/confirm-dialog.ts`**
 ```typescript
 import { ChangeDetectionStrategy, Component, ElementRef, viewChild } from '@angular/core';
@@ -916,8 +799,6 @@ export class ConfirmDialog {
   protected finish(value: boolean): void { this.dialog().nativeElement.close(); this.resolve?.(value); }
 }
 ```
-
-A shared presentation primitive: no feature imports or direct API requests.
 
 **File: `src/app/shared/feedback.ts`**
 ```typescript
@@ -946,8 +827,6 @@ export class Feedback {
 }
 ```
 
-A shared presentation primitive: no feature imports or direct API requests.
-
 **File: `src/app/shared/icon.ts`**
 ```typescript
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
@@ -971,8 +850,6 @@ New-Item -ItemType Directory -Force 'src/app/features/audit','src/app/features/c
 mkdir -p src/app/features/audit src/app/features/callback src/app/features/dashboard src/app/features/forbidden src/app/features/login src/app/features/not-found src/app/features/projects src/app/features/task-detail src/app/features/tasks src/app/features/team-detail src/app/features/teams
 ```
 
-This store owns server data and typed generated operations; the page below never constructs an HttpClient request.
-
 **File: `src/app/features/audit/audit.store.ts`**
 ```typescript
 import { inject, Injectable } from '@angular/core';
@@ -987,8 +864,6 @@ export class AuditStore extends CursorList<AuditEntry> {
   loadAudit(filter: ListAuditLog$Params): Promise<void> { return this.load(cursor => this.api.invoke(listAuditLog, { ...filter, limit: 25, cursor })); }
 }
 ```
-
-This standalone OnPush page presents the named screen. Labels and concrete route bindings are part of the implementation, not omitted scaffolding.
 
 **File: `src/app/features/audit/audit.ts`**
 ```typescript
@@ -1028,8 +903,6 @@ export class Audit {
 }
 ```
 
-This standalone OnPush page presents the named screen. Labels and concrete route bindings are part of the implementation, not omitted scaffolding.
-
 **File: `src/app/features/callback/callback.ts`**
 ```typescript
 import { ChangeDetectionStrategy, Component, inject, OnInit } from '@angular/core';
@@ -1041,8 +914,6 @@ export class Callback implements OnInit {
   ngOnInit(): void { void this.auth.finish(); }
 }
 ```
-
-This store owns server data and typed generated operations; the page below never constructs an HttpClient request.
 
 **File: `src/app/features/dashboard/dashboard.store.ts`**
 ```typescript
@@ -1058,8 +929,6 @@ export class DashboardStore {
   async load(): Promise<void> { await this.auth.loadMe(); this.health.set((await this.api.invoke(getHealth)).status); }
 }
 ```
-
-This standalone OnPush page presents the named screen. Labels and concrete route bindings are part of the implementation, not omitted scaffolding.
 
 **File: `src/app/features/dashboard/dashboard.ts`**
 ```typescript
@@ -1083,8 +952,6 @@ export class Dashboard implements OnInit {
 }
 ```
 
-This standalone OnPush page presents the named screen. Labels and concrete route bindings are part of the implementation, not omitted scaffolding.
-
 **File: `src/app/features/forbidden/forbidden.ts`**
 ```typescript
 import { ChangeDetectionStrategy, Component } from '@angular/core';
@@ -1093,8 +960,6 @@ import { RouterLink } from '@angular/router';
   template: '<h1 tabindex="-1">You do not have access</h1><p>An administrator is required.</p><a routerLink="/">Go home</a>' })
 export class Forbidden {}
 ```
-
-This standalone OnPush page presents the named screen. Labels and concrete route bindings are part of the implementation, not omitted scaffolding.
 
 **File: `src/app/features/login/login.ts`**
 ```typescript
@@ -1115,8 +980,6 @@ export class Login {
 }
 ```
 
-This standalone OnPush page presents the named screen. Labels and concrete route bindings are part of the implementation, not omitted scaffolding.
-
 **File: `src/app/features/not-found/not-found.ts`**
 ```typescript
 import { ChangeDetectionStrategy, Component } from '@angular/core';
@@ -1125,8 +988,6 @@ import { RouterLink } from '@angular/router';
   template: '<h1 tabindex="-1">Not found</h1><p>This page is not available.</p><a routerLink="/">Go home</a>' })
 export class NotFound {}
 ```
-
-This store owns server data and typed generated operations; the page below never constructs an HttpClient request.
 
 **File: `src/app/features/projects/projects.store.ts`**
 ```typescript
@@ -1148,8 +1009,6 @@ export class ProjectsStore extends CursorList<Project> {
   }
 }
 ```
-
-This standalone OnPush page presents the named screen. Labels and concrete route bindings are part of the implementation, not omitted scaffolding.
 
 **File: `src/app/features/projects/projects.ts`**
 ```typescript
@@ -1195,8 +1054,6 @@ export class Projects {
   protected more(): void { void this.actions.run(() => this.store.more()); }
 }
 ```
-
-This store owns server data and typed generated operations; the page below never constructs an HttpClient request.
 
 **File: `src/app/features/task-detail/task-detail.store.ts`**
 ```typescript
@@ -1249,8 +1106,6 @@ export class TaskDetailStore {
   }
 }
 ```
-
-This standalone OnPush page presents the named screen. Labels and concrete route bindings are part of the implementation, not omitted scaffolding.
 
 **File: `src/app/features/task-detail/task-detail.ts`**
 ```typescript
@@ -1334,8 +1189,6 @@ export class TaskDetail {
 }
 ```
 
-This store owns server data and typed generated operations; the page below never constructs an HttpClient request.
-
 **File: `src/app/features/tasks/tasks.store.ts`**
 ```typescript
 import { inject, Injectable, signal } from '@angular/core';
@@ -1367,8 +1220,6 @@ export class TasksStore extends CursorList<Task> {
   }
 }
 ```
-
-This standalone OnPush page presents the named screen. Labels and concrete route bindings are part of the implementation, not omitted scaffolding.
 
 **File: `src/app/features/tasks/tasks.ts`**
 ```typescript
@@ -1447,8 +1298,6 @@ export class Tasks {
 }
 ```
 
-This store owns server data and typed generated operations; the page below never constructs an HttpClient request.
-
 **File: `src/app/features/team-detail/team-detail.store.ts`**
 ```typescript
 import { inject, Injectable, signal } from '@angular/core';
@@ -1480,8 +1329,6 @@ export class TeamDetailStore {
   }
 }
 ```
-
-This standalone OnPush page presents the named screen. Labels and concrete route bindings are part of the implementation, not omitted scaffolding.
 
 **File: `src/app/features/team-detail/team-detail.ts`**
 ```typescript
@@ -1535,8 +1382,6 @@ export class TeamDetail {
 }
 ```
 
-This store owns server data and typed generated operations; the page below never constructs an HttpClient request.
-
 **File: `src/app/features/teams/teams.store.ts`**
 ```typescript
 import { inject, Injectable } from '@angular/core';
@@ -1557,8 +1402,6 @@ export class TeamsStore extends CursorList<Team> {
   remove(teamId: string): Promise<void> { return this.api.invoke(deleteTeam, { teamId }); }
 }
 ```
-
-This standalone OnPush page presents the named screen. Labels and concrete route bindings are part of the implementation, not omitted scaffolding.
 
 **File: `src/app/features/teams/teams.ts`**
 ```typescript
@@ -1625,15 +1468,11 @@ New-Item -ItemType Directory -Force 'scripts' | Out-Null
 mkdir -p scripts
 ```
 
-This executable helper belongs outside browser src. One smoke scenario or build task, never a unit suite.
-
 **File: `scripts/check-auth.ts`**
 ```typescript
 import { authSmoke } from './smoke-auth';
 authSmoke().catch(error => { console.error(error.message); process.exitCode = 1; });
 ```
-
-This executable helper belongs outside browser src. One smoke scenario or build task, never a unit suite.
 
 **File: `scripts/generated-summary.mjs`**
 ```javascript
@@ -1641,8 +1480,6 @@ import { readFileSync } from 'node:fs';
 const contract = readFileSync('contract/openapi.yaml', 'utf8');
 console.log(`Generated ${[...contract.matchAll(/operationId:/g)].length} operations: getHealth, getMe, listTasks`);
 ```
-
-This executable helper belongs outside browser src. One smoke scenario or build task, never a unit suite.
 
 **File: `scripts/node-client.ts`**
 ```typescript
@@ -1669,8 +1506,6 @@ export function nodeClient(token = '', extra: (Provider | EnvironmentProviders)[
 }
 ```
 
-This executable helper belongs outside browser src. One smoke scenario or build task, never a unit suite.
-
 **File: `scripts/node-spike.ts`**
 ```typescript
 import { nodeClient } from './node-client';
@@ -1678,8 +1513,6 @@ const client = nodeClient();
 console.log('Node HttpClient injector: ready');
 client.close();
 ```
-
-This executable helper belongs outside browser src. One smoke scenario or build task, never a unit suite.
 
 **File: `scripts/smoke-auth.ts`**
 ```typescript
@@ -1717,8 +1550,6 @@ export async function authSmoke() {
   } finally { client.close(); }
 }
 ```
-
-This executable helper belongs outside browser src. One smoke scenario or build task, never a unit suite.
 
 **File: `scripts/smoke.ts`**
 ```typescript
@@ -1805,8 +1636,6 @@ purposes, all without asking permission.
 For the full legal text, see: https://creativecommons.org/publicdomain/zero/1.0/legalcode
 ```
 
-Unchanged upstream smoke fixture configuration. Keep it byte-for-byte; the reading guide explains its settings.
-
 **File: `smoke-backend/.dockerignore`**
 ```text
 .git
@@ -1826,8 +1655,6 @@ scripts
 requests
 pyproject.toml
 ```
-
-Unchanged upstream smoke fixture configuration. Keep it byte-for-byte; the reading guide explains its settings.
 
 **File: `smoke-backend/.env.example`**
 ```dotenv
@@ -1867,8 +1694,6 @@ CORS_ORIGINS=http://localhost:4200,http://localhost:5173
 ENABLE_HSTS=false
 ```
 
-Unchanged upstream smoke fixture configuration. Keep it byte-for-byte; the reading guide explains its settings.
-
 **File: `smoke-backend/Dockerfile`**
 ```dockerfile
 # syntax=docker/dockerfile:1
@@ -1897,8 +1722,6 @@ HEALTHCHECK --interval=10s --timeout=3s --start-period=10s --retries=5 \
     CMD ["python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=2)"]
 CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--no-server-header"]
 ```
-
-Unchanged upstream smoke fixture configuration. Keep it byte-for-byte; the reading guide explains its settings.
 
 **File: `smoke-backend/docker-compose.override.yml`**
 ```yaml
@@ -1940,8 +1763,6 @@ services:
     mem_limit: 256m
     cpus: 1.0
 ```
-
-Unchanged upstream smoke fixture configuration. Keep it byte-for-byte; the reading guide explains its settings.
 
 **File: `smoke-backend/docker-compose.yml`**
 ```yaml
@@ -1995,8 +1816,6 @@ volumes:
   pg_data:
 ```
 
-Unchanged upstream smoke fixture configuration. Keep it byte-for-byte; the reading guide explains its settings.
-
 **File: `smoke-backend/requirements.txt`**
 ```text
 fastapi==0.165.0
@@ -2010,10 +1829,11 @@ PyJWT[crypto]==2.15.1
 Expected result: the named files exist under code, saved with the exact contents shown. No program must be running while you create them.
 
 ### Step 10. Copy the licensed icons and use their names
-The Icon component renders an aria-hidden mask; screen controls provide accessible text. Run from code, using repo from Step 2:
+The Icon component renders an aria-hidden mask; screen controls provide accessible text. The 14 icons come from the repository's CC0 art folder `assets/art/icons`. Run this from the work folder; its first line sets `$repo` to the Code101 folder (two levels up from the work folder):
 
 **Command: code folder, fourteen CC0 icons**
 ```powershell
+$repo = (Resolve-Path '../..').Path
 $icons = @('ui/search','ui/filter','ui/plus','ui/x','ui/check-circle','ui/alert-triangle','ui/list','ui/columns','arrows/log-in','arrows/log-out','arrows/refresh-cw','users/users','cloud-network/cloud-off','time/calendar-days')
 foreach ($icon in $icons) {
   $destination = Join-Path 'public/icons' ($icon + '.svg')
@@ -2025,15 +1845,17 @@ Copy-Item (Join-Path $repo 'assets/art/LICENSE-ICONS-CC0.txt') public/icons/LICE
 
 **Command: code folder, macOS/Linux**
 ```bash
+repo=$(cd ../.. && pwd)
 for icon in ui/search ui/filter ui/plus ui/x ui/check-circle ui/alert-triangle ui/list ui/columns arrows/log-in arrows/log-out arrows/refresh-cw users/users cloud-network/cloud-off time/calendar-days; do
   mkdir -p "public/icons/$(dirname "$icon")"
   cp "$repo/assets/art/icons/$icon.svg" "public/icons/$icon.svg"
 done
 cp "$repo/assets/art/LICENSE-ICONS-CC0.txt" public/icons/
 ```
-Expected: fourteen SVGs in those category subfolders and the licence above. x dismisses errors; search/filter/list/columns identify controls; users identifies Teams; calendar-days marks dates; log-in/log-out identify account actions; refresh-cw retries reads; check-circle marks completion; cloud-off marks offline; alert-triangle marks conflicts (introduced in chapter 04). No external art.
+Expected: no output; `Get-ChildItem public/icons -Recurse -File` (macOS and Linux: `find public/icons -type f`) lists fourteen `.svg` files in the folders `ui`, `arrows`, `users`, `cloud-network` and `time`, plus `LICENSE-ICONS-CC0.txt`. Use of each icon: `x` dismisses errors; `search`, `filter`, `list` and `columns` identify controls; `users` identifies Teams; `calendar-days` marks dates; `log-in` and `log-out` identify account actions; `refresh-cw` retries reads; `check-circle` marks completion; `cloud-off` marks offline; `alert-triangle` marks conflicts (used from chapter 04). No external art is used.
 
 ### Step 11. Install, generate and build once
+Run these in the work folder. If you typed the files yourself and `package-lock.json` is out of date, first run `npm install --package-lock-only --no-audit --no-fund` (prints `up to date` or `added ... packages`). Then install exactly what the lockfile says, generate the client, build, and start the Node spike. Expect the install to take under a minute and the build a few seconds.
 
 **Command: code folder, same on macOS/Linux**
 ```powershell
@@ -2042,15 +1864,15 @@ npm run api:gen
 npm run build
 npx tsx scripts/node-spike.ts
 ```
-For a scratch project without a lock, first use npm install --no-audit --no-fund, then keep the generated lock. The build runs generation again through prebuild; repeating generation does not compile twice. Captured output is verbatim; timings/absolute paths/content-hash filenames vary.
+Timings, absolute paths and the content-hash file names in the output vary.
 
-**Captured output (excerpt)**
+**Expected output of `npm ci`**
 ```text
 
 added 267 packages in 18s
 ```
 
-**Captured output (excerpt)**
+**Expected output of `npm run build`** (it runs `api:gen` first)
 ```text
 
 > web-angular@1.0.0 prebuild
@@ -2094,70 +1916,22 @@ chunk-BkVZxGs6.js   | -             | 119 bytes |               119 bytes
 
 Application bundle generation complete. [4.394 seconds] - 2026-11-23T10:29:12.284Z
 
-Output location: F:\Projects\Uee03\Code101\capstones\web-angular\source\phase-3-screens\03-screens-stores-pagination\code\dist\web-angular
+Output location: <your work folder>/dist/web-angular
 ```
 
-**Captured output (excerpt)**
+**Expected output of `npx tsx scripts/node-spike.ts`**
 ```text
 Node HttpClient injector: ready
 ```
-npm 11 can report install-scripts approval warnings for native optional packages. Do not blanket-approve scripts: inspect each maintainer/package if needed on your platform. This environment built without changing policy. The generator reports overlapping JSON media-type variants; the copied contract supports both and the actual PATCH smoke succeeds.
+npm 11 can print warnings that some packages have install scripts that are not yet approved (`@parcel/watcher`, `esbuild`, `lmdb`, `msgpackr-extract`). The build works without approving them; do not approve scripts you have not inspected. The generator also warns that two JSON media types overlap: that comes from the contract, which supports both, so leave the contract alone.
 
 ## Run it
-### Static comparison now; runtime plan paused
-From the clone root, the following **static-only** command compares text with files and executes no application, build, server or Docker step. The supplied verify.json retains a future runtime plan (exclusive tasksteams, disposable project, npm ci/one build, one token/generated-client script, timeout 420 and always-cleanup); do not execute that plan while the pause remains in effect.
+You need two terminals, both opened in the work folder (`Code101/work/web-angular`). **Terminal 1** starts the backend stack and then keeps the Angular dev server running. **Terminal 2** runs the checks. Docker Desktop must be running (`docker info` prints a `Server:` section).
 
-**Command: clone root, all five chapters**
-```powershell
-python scripts/verify_labs.py --static capstones/web-angular
-```
-**Captured static-only output (no application executed)**
-```text
-[STATIC    ] capstones/web-angular/source/phase-1-setup/01-create-app-generate-client
-[STATIC    ] capstones/web-angular/source/phase-2-auth/02-sign-in-keycloak
-[STATIC    ] capstones/web-angular/source/phase-3-screens/03-screens-stores-pagination
-[STATIC    ] capstones/web-angular/source/phase-4-errors/04-problem-details-conflicts-offline-wcag
-[STATIC    ] capstones/web-angular/source/phase-5-ship/05-build-run-ship
+### Step A. Start the backend stack and the dev server (terminal 1)
+This copies the fake backend settings, starts PostgreSQL, Keycloak and the Python API as the Compose project `angular-manual`, shows their state and their last log lines, and then starts the Angular dev server. The first start downloads images and builds the API image, and Keycloak needs one to three minutes, so the wait limit is 400 seconds.
 
-0 passed, 5 static-checked (not run), 0 failed, 0 unverified (missing tools)
-```
-
-Current status is written (not run), as required by the runtime-verification pause. These per-phase excerpts were captured before the pause; the final clean-room run was interrupted and is not reported as PASS:
-
-**Captured output (excerpt)**
-```text
-Dev server: 200
-```
-
-**Captured output (excerpt)**
-```text
-
-> web-angular@1.0.0 smoke
-> tsx scripts/smoke.ts
-
-authorization: code_challenge_method=S256; login page: 200
-Tokens: memory only; nonce and PKCE_verifier: sessionStorage; ts.hint: non-secret localStorage flag
-Bearer host boundary and returnUrl: checked
-Anonymous request: 401 Unauthorized
-Anonymous detail: A bearer access token is required.
-health: ok
-me: alice (admin)
-teams: 2
-tasks page: 2
-tasks page: 2
-tasks page: 1
-tasks: 5; nextCursor: null
-```
-### Manual browser run with ownership and cleanup
-Inside the clone hold the same lock for the **whole** session, not only startup. From clone root open a child shell:
-
-**Command: clone root, opens locked child shell**
-```powershell
-python scripts/stack_lock.py tasksteams -- powershell -NoProfile
-```
-macOS/Linux: `python scripts/stack_lock.py tasksteams -- bash`. In that child go to this chapter code folder (full path in Before you start), then:
-
-**Command: code folder, locked child shell**
+**Command: code folder, Windows PowerShell, terminal 1**
 ```powershell
 Copy-Item smoke-backend/.env.example smoke-backend/.env
 Push-Location smoke-backend
@@ -2167,9 +1941,15 @@ docker compose -p angular-manual logs --tail 20 keycloak api
 Pop-Location
 npm start
 ```
-macOS/Linux: cp replaces Copy-Item; use `(cd smoke-backend; docker compose -p angular-manual up -d --build --wait --wait-timeout 400; docker compose -p angular-manual ps; docker compose -p angular-manual logs --tail 20 keycloak api)` then npm start. First boot may take several minutes. Expect db/keycloak/api running and healthy; Keycloak imports tasksteams, uvicorn finishes startup, and localhost:4200 serves the app. Names/timestamps vary; compare the real Compose tail below, not invented terminal text.
+macOS and Linux, terminal 1:
+```bash
+cp smoke-backend/.env.example smoke-backend/.env
+(cd smoke-backend && docker compose -p angular-manual up -d --build --wait --wait-timeout 400 && docker compose -p angular-manual ps && docker compose -p angular-manual logs --tail 20 keycloak api)
+npm start
+```
+What you see: Compose prints one line per container and state. Your containers are named `angular-manual-db-1`, `angular-manual-keycloak-1` and `angular-manual-api-1`; the capture below was taken under another project name, so only the endings (`Created`, `Started`, `Healthy`) must match. `docker compose ps` lists `db`, `keycloak` and `api` with a `STATUS` that ends in `(healthy)`. `npm start` then runs the generator, builds, and prints a line with `http://localhost:4200/`; it keeps running, so this terminal is now busy.
 
-**Captured temporary-stack startup (tail)**
+**Typical Compose output (tail)**
 ```text
  Container code101-verify-03-screens-stores-pagination-db-1 Created 
  Container code101-verify-03-screens-stores-pagination-api-1 Creating 
@@ -2190,22 +1970,54 @@ macOS/Linux: cp replaces Copy-Item; use `(cd smoke-backend; docker compose -p an
  Container code101-verify-03-screens-stores-pagination-api-1 Healthy 
  Container code101-verify-03-screens-stores-pagination-keycloak-1 Healthy
 ```
-Open the browser after the dev-server probe can return 200. While npm start occupies this shell, do not start a second stack. Ctrl+C stops the foreground server. Before exit releases the lock, clean up from the same code folder:
+### Step B. Check the stack and the app (terminal 2)
+Open a second terminal in the work folder. Leave terminal 1 running. While `npm start` runs, do not start another stack.
 
-**Command: code folder after Ctrl+C, still locked**
+**Command: code folder, terminal 2** (Windows PowerShell uses `curl.exe`; macOS and Linux use `curl`)
+```powershell
+curl.exe -i http://localhost:8000/health
+node -e "fetch('http://localhost:4200/').then(r=>{if(r.status!==200)process.exit(1);console.log('Dev server: 200')}).catch(()=>process.exit(1))"
+npm run smoke
+```
+What you see: the `curl` call answers `HTTP/1.1 200 OK` (the backend); the `node` one-liner prints `Dev server: 200` (if `npm start` is still building it prints nothing and exits with an error: wait a few seconds and repeat). The smoke script checks the authorization URL, then calls the API through the generated client with the fake `tasks-smoke` token. It lists teams, then walks the tasks of the seeded project with `limit=2` (three pages: 2, 2 and 1 items) until `nextCursor` is `null`:
+
+**Expected output of `npm run smoke`**
+```text
+
+> web-angular@1.0.0 smoke
+> tsx scripts/smoke.ts
+
+authorization: code_challenge_method=S256; login page: 200
+Tokens: memory only; nonce and PKCE_verifier: sessionStorage; ts.hint: non-secret localStorage flag
+Bearer host boundary and returnUrl: checked
+Anonymous request: 401 Unauthorized
+Anonymous detail: A bearer access token is required.
+health: ok
+me: alice (admin)
+teams: 2
+tasks page: 2
+tasks page: 2
+tasks page: 1
+tasks: 5; nextCursor: null
+```
+Then do the two browser checks below ("Browser check: sign-in" and "Browser check: screens") while terminal 1 keeps running, and only afterwards Step C.
+
+### Step C. Stop and clean up (do this last)
+When you finish the browser checks, press `Ctrl+C` in terminal 1 to stop the dev server. Then remove the stack, its volume, its network and the API image, and check nothing is left. Run this in the work folder:
+
+**Command: code folder, Windows PowerShell**
 ```powershell
 Push-Location smoke-backend
 docker compose -p angular-manual down -v --remove-orphans
-docker image rm angular-manual-api
 Pop-Location
+docker image rm angular-manual-api
 docker ps -a
 docker volume ls
 docker network ls
-exit
 ```
-macOS/Linux: replace Push/Pop-Location with `(cd smoke-backend; docker compose -p angular-manual down -v --remove-orphans; docker image rm angular-manual-api)`, then inventory/exit. Remove only your project. Captured cleanup uses an automated project name instead:
+macOS and Linux: `(cd smoke-backend && docker compose -p angular-manual down -v --remove-orphans)`, then the same `docker` commands. Remove only your own project. You see `Removed` lines for the three containers, the volume `angular-manual_pg_data` and the network `tasksteams-net`; `docker ps -a` and `docker volume ls` list nothing of this lab, and `docker network ls` shows only `bridge`, `host` and `none`. The capture below was taken under another project name, so only the endings matter:
 
-**Captured output (excerpt)**
+**Typical Compose output of the clean-up**
 ```text
  Container code101-verify-03-screens-stores-pagination-api-1 Stopping 
  Container code101-verify-03-screens-stores-pagination-keycloak-1 Stopping 
@@ -2224,18 +2036,19 @@ macOS/Linux: replace Push/Pop-Location with `(cd smoke-backend; docker compose -
  Volume code101-verify-03-screens-stores-pagination_pg_data Removed 
  Network tasksteams-net Removed
 ```
-### Human sign-in acceptance (not automated)
-1. With the temporary stack/npm start running, open **http://localhost:4200/login**, never 127.0.0.1. Expect Login and Sign in. Tab to the button, then Enter.
-2. Expect localhost:8180, realm tasksteams, username/password fields and a Sign In button. Enter alice / alice-local-fake (local fake account only); the SPA never asks for this password.
-3. Expect Callback, Signing you in briefly, then Dashboard and alice's name. No code= or state= may remain in the address bar/current history entry. Failed callback error values appear on Login.
-4. In DevTools Application/Storage inspect **key names without copying token values**: no localStorage/sessionStorage key contains token. Only nonce/PKCE_verifier redirect proof may be in sessionStorage; ts.hint=1 is a non-secret localStorage re-entry hint. Tokens belong only to the in-memory Map.
-5. Reload a protected route: prompt=none SSO should restore it. Expired SSO instead clears the hint and returns to Login, without a loop. A returnUrl beginning // or containing a backslash must not leave the app.
-6. Leave the tab open for six minutes and call the API again. Observe one refresh exchange near 75% of the five-minute lifetime; concurrent calls must not rotate a token twice. This timing/rotation behaviour is code-reviewed but NOT browser-verified here.
-7. Open /admin/audit as alice: request tasks:admin through the existing SSO session. Phase 2 has a guard-only Dashboard placeholder; from chapter 03 this is Audit log. As bob / bob-local-fake, expect You do not have access, even if a token has the scope.
-8. Press Sign out. Expect Keycloak end-session navigation and /login. Visiting a protected route must go to Login. The library clears memory; Keycloak must no longer silently return an authenticated session.
+### Browser check: sign-in (do this before Step C)
+Everything here needs a human and a browser. Keep terminals 1 and 2 as they are.
+1. Open **http://localhost:4200/login** (never `127.0.0.1`). You see the Login page with a "Sign in" button. Press `Tab` until the button has focus, then `Enter`.
+2. The browser goes to `localhost:8180`, realm `tasksteams`: a Keycloak page with username and password fields and a "Sign In" button. Enter `alice` and `alice-local-fake` (a local fake account; the Angular app never sees this password).
+3. You return to the Callback page ("Signing you in") for a moment, then the Dashboard with alice's name. The address bar must not contain `code=` or `state=`, and Back must not return to such an address. If sign-in fails, the error text appears on the Login page.
+4. Open DevTools (`F12`), tab Application (Chrome, Edge) or Storage (Firefox). Read the **key names** only, never copy values: no `localStorage` or `sessionStorage` key contains the word `token`. `sessionStorage` may hold `nonce`, `PKCE_verifier`, `ts.return` or `ts.adminStep`; `localStorage` holds `ts.hint` with the value `1` (a flag, not a token). Tokens exist only in the in-memory `Map`.
+5. Reload the page on a protected route. You are signed in again without typing a password (the silent `prompt=none` sign-in through the Keycloak session). If the Keycloak session has expired (30 minutes idle), you land on Login instead, once, without a redirect loop. A `returnUrl` that starts with `//` or contains a backslash never leaves the app.
+6. Leave the tab open for six minutes, then use the app. In the DevTools Network tab you see one refresh request to the Keycloak token endpoint at about 75 % of the five-minute token life (about 3 minutes 45 seconds), and parallel calls never send two refreshes with the same refresh token.
+7. Open `/admin/audit` as alice: the app asks Keycloak for the extra scope `tasks:admin` through the existing session and shows the Audit log. Sign out, sign in as `bob` / `bob-local-fake` and open `/admin/audit`: you see "You do not have access", even though a token can carry the scope.
+8. Press "Sign out". You go through the Keycloak end-session page and land on `/login`. Open a protected route: you are sent to Login. Keycloak no longer signs you in silently.
 
-Security clarification: access/refresh tokens never enter browser storage, logs or URLs. The W-11-required OIDC logout **ID-token hint** is a narrow exception to W-08's literal no-token-in-URL wording; it goes only to the discovered issuer end-session endpoint. See CONTRACT-NOTES.md. No token is printed by the smoke scripts.
-### Human screen acceptance (not claimed from the build)
+Security note: access and refresh tokens never enter browser storage, logs or URLs. The one exception is the OIDC logout **ID-token hint** required by W-11: it goes only to the issuer's end-session endpoint (TDD section 12.1, item 1). The smoke scripts print no token.
+### Browser check: screens (do this before Step C)
 | Screen | Route | What to see / do |
 |---|---|---|
 | Login | /login | Sign in button; identity failure as text. |
@@ -2245,34 +2058,40 @@ Security clarification: access/refresh tokens never enter browser storage, logs 
 | Team detail | /teams/7ea00000-0000-4000-8000-000000000001 | Details/Members buttons; alice can edit, add an existing user UUID, change role, remove. bob cannot see lead controls. |
 | Projects | /teams/7ea00000-0000-4000-8000-000000000001/projects | PLAT/DOCS, active/archived toggle, lead create/archive/restore/delete. A duplicate key shows 409 and keeps input. |
 | Tasks | /projects/9a000000-0000-4000-8000-000000000001 | Five seed tasks; list/board buttons, disclosure filters, assignees from members, cursor continuation. Board movement uses a select, never dragging. |
-| Task detail | /tasks/7a500000-0000-4000-8000-000000000003 | Configure Keycloak editor, complete, lead reassign/delete, two initial comments. After complete: done and completedAt. |
+| Task detail | /tasks/7a500000-0000-4000-8000-000000000003 | The seeded task "Configure Keycloak": edit form, Complete task, lead reassign/delete, two seeded comments. After complete: done and completedAt. |
 | Audit log | /admin/audit | alice obtains tasks:admin through SSO; entity/actor/from/to filters, load more. bob gets You do not have access. |
 | Not found | /this-route-does-not-exist | Public Not found and home link; missing/invisible API objects say Not found, never that a private object exists. |
 
-Walk through: create a temporary team as alice, add bob's existing UUID b0b00000-0000-4000-8000-000000000002, create a project with key DEMO, add a task and comment, complete/reassign it, and inspect Audit log. Try a duplicate DEMO key before deleting your temporary team. Filters must survive copying the URL and Back/Forward. Use Load more assignees/members/comments if a cursor is present; never invent cursor values. The smoke's limit=2 intentionally exercises continuation even though UI lists use limit=25.
+Walk through these steps as alice (signed in; the seeded ids above come from `db/seed.sql`):
+1. Press "Teams" in the header. Under "Create team" type the Name `Temp Team`, leave Description empty and press "Create team". `Temp Team` appears in the list. (Creating teams needs the `admin` role; the first delete or create may send you through the silent step-up sign-in for `tasks:admin`.)
+2. Click `Temp Team`, press "Members", type `b0b00000-0000-4000-8000-000000000002` (bob's user id) into "Existing user UUID", keep Role `member` and press "Add or update member". Bob Member appears in the members list.
+3. Press "Details", then the "Projects" link. Under "Create project" type the Key `DEMO` and the Name `Demo project`, press "Create project": `DEMO: Demo project` appears. Type the same Key and Name again and press "Create project": a 409 text appears beside the form and your input stays in the fields.
+4. Click `DEMO: Demo project`. Under "Create task" type the Title `Demo task` and press the "Create task" button. Click `Demo task`. Under "New comment" type `First comment` and press "Add comment". Press "Complete task". In "Assignee" choose `Bob Member` and press "Reassign task". The page shows `done / medium` and a "Completed at" date.
+5. Open `/admin/audit` (header link "Audit log"): your actions are listed. Choose Entity type `task`, press "Apply filters", copy the address bar (it now contains `entityType=task`), open it in a new tab and see the same filter; in the first tab, Back and Forward switch between the filtered and the unfiltered list.
+6. Open Teams, press "Delete Temp Team" and confirm in the dialog (the delete asks for a second confirmation).
+7. "Load more" buttons appear only when the server sent a cursor (`nextCursor` is not `null`); the smoke script uses `limit=2` to exercise it, while the screens request 25 items per page.
 
 ## How it works
 A signal is a tracked state cell; computed derives another signal without duplicating state. Zoneless means explicit notifications rather than Zone.js patches. OnPush components render state/forms; stores alone invoke the generated client. CursorList owns items, nextCursor and idle/loading/loadingMore/error; it never decodes cursors. Query-string changes reset pagination. Creation retains a UUID together with the serialized payload until success; a changed payload starts a new attempt. Versioned<T> keeps exact ETag quotes. Generated date-time values stay strings until Intl.DateTimeFormat displays them. UI role checks improve presentation; the backend remains the authority.
 New terms are defined in [GLOSSARY.md](../../GLOSSARY.md). A type is generated for each domain entity; do not maintain a second handwritten Task/Team/Comment model.
 
 ## Try it
-From a fresh terminal, start at the **chapter folder**, one level above code. Choose a new exercise destination so copying cannot nest an older attempt. These commands do not start a server or touch shared ports.
+Work in a folder outside the app so you do not mix it with your project. Start in the work folder (`Code101/work/web-angular`). These commands do not start a server or use a port.
 
-**Command: clone root -> chapter folder -> personal exercise copy (PowerShell)**
+**Command: work folder -> personal exercise copy (PowerShell)**
 ```powershell
-Set-Location 'F:/Projects/Uee03/Code101/capstones/web-angular/source/phase-3-screens/03-screens-stores-pagination'
-Copy-Item exercise/starter (Join-Path $HOME 'angular-exercise-03') -Recurse
+Copy-Item ../../capstones/web-angular/source/phase-3-screens/03-screens-stores-pagination/exercise/starter (Join-Path $HOME 'angular-exercise-03') -Recurse
 Set-Location (Join-Path $HOME 'angular-exercise-03')
 node main.mjs
 ```
 
-**Command: chapter folder -> personal exercise copy (macOS/Linux)**
+**Command: work folder -> personal exercise copy (macOS/Linux)**
 ```bash
-cp -R exercise/starter ~/angular-exercise-03
+cp -R ../../capstones/web-angular/source/phase-3-screens/03-screens-stores-pagination/exercise/starter ~/angular-exercise-03
 cd ~/angular-exercise-03
 node main.mjs
 ```
-Edit main.mjs in that personal copy, not the answer folder. The starter prints a TODO, not a failed unit test. The complete starter from the chapter is shown below.
+Edit `main.mjs` in your personal copy, not in the repository. The starter prints `TODO: finish the exercise`; your task is stated in its first comment line. The complete starter is shown below.
 
 **File: exercise/starter/main.mjs**
 ```javascript
@@ -2280,7 +2099,7 @@ Edit main.mjs in that personal copy, not the answer folder. The starter prints a
 console.log("TODO: finish the exercise");
 ```
 
-**Captured starter output**
+**Expected output of the starter**
 ```text
 TODO: finish the exercise
 ```
@@ -2295,7 +2114,7 @@ const query = new URLSearchParams({ limit: '25', cursor: page.nextCursor });
 console.log(query.toString());
 ```
 
-**Captured solution output**
+**Expected output of the solution**
 ```text
 limit=25&cursor=opaque_cursor
 ```
@@ -2310,22 +2129,16 @@ One small runnable example, not a unit suite.
 4. Why store filters in the query string? <details><summary>Answer</summary>The view is shareable, bookmarkable and compatible with Back/Forward.</details>
 
 ## Common mistakes
-These API errors were actually captured by the generated-client smoke; no token or variable trace value is printed:
-
-**Captured real API errors**
-```text
-Anonymous request: 401 Unauthorized
-Anonymous detail: A bearer access token is required.
-```
-
-| Symptom/error | Cause | Fix |
+| Symptom or message | Cause | Fix |
 |---|---|---|
-| Anonymous request: 401 Unauthorized; A bearer access token is required. | No bearer token. | Sign in with tasks-web in the browser; only the Node smoke uses the fake tasks-smoke password grant. Never put that grant in the SPA. |
-| Build is green but an edit is absent | Unsaved tab/wrong folder. | Save all and use the exact chapter path. Guidance, not a claimed captured terminal error. |
-| Sign-in fails only on nginx port 8200 | Origin intentionally unregistered. | Stop ng serve; publish 4200 for human sign-in. Do not widen platform CORS. |
-| Realm edit seems ignored | Import runs only on an empty development store. | Do not edit the fixture. Remove your own temporary stack with down -v and re-create it; never remove another owner's volume. |
-
-Only API lines above are captured errors; other rows are diagnostic guidance, not fabricated messages.
+| `Anonymous request: 401 Unauthorized` and `A bearer access token is required.` | The anonymous call in the smoke script has no bearer token. This is the **expected** result of that check | Nothing to fix. In the browser you sign in with `tasks-web`; only the Node smoke uses the fake `tasks-smoke` password grant. Never put that grant in the SPA |
+| A list shows only some items and a "Load more" button | The server returned a `nextCursor` | Press "Load more"; never type a cursor yourself |
+| Banner `Missing ETag. Check backend CORS Expose-Headers.` | The backend does not expose the `ETag` header to the browser | Use the bundled Python stack or a backend that passes the conformance script |
+| Keycloak page: `Invalid parameter: redirect_uri` (typical message) | The app was opened on another origin (`127.0.0.1`, 8200, another port) | Open exactly `http://localhost:4200/` |
+| Browser console: `blocked by CORS policy` | Wrong origin, or the backend is not running | Use `http://localhost:4200/`; check `curl.exe -i http://localhost:8000/health` (Step B) |
+| `Smoke token request: 400` or `401` | Keycloak is not ready or the realm was not imported | `docker compose -p angular-manual ps` in `smoke-backend` must show `(healthy)` for all three services; otherwise clean up (Step C) and start again |
+| `Port 4200 is already in use`, `Bind for 127.0.0.1:8000 failed: port is already allocated` | Another process or stack owns the port | README, "Ports": find it and stop it |
+| Build is green but an edit is absent | Unsaved editor tab or the wrong folder | Save all files and check `Get-Location` (`pwd`) ends in `work/web-angular` |
 
 ## Best practice
 Keep related code in feature directories, match filenames to concepts, prefer inject and keep components focused on presentation. Stores own requests; pages own forms/labels. Source: Angular coding style guide (Tier 1) https://angular.dev/style-guide.

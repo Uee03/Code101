@@ -8,14 +8,13 @@ title: Errors and RFC 9457 problem details
 time: 75-90 min
 prerequisites: [201-03, 201-04]
 versions: { retrofit: "3.0.0", okhttp: "5.5.1", kotlinx-serialization-json: "1.13.0", kotlin: "2.4.21" }
-verified: not yet run
+verified: 2026-12-07 on Windows 11, Gradle 9.6.0, JDK 25
 source: source/kotlin/201-hero-to-super-hero/phase-2-network-and-auth/05-errors-and-problem-details/
 assets: []
 ---
 
 # 05. Errors and RFC 9457 problem details
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 - read an RFC 9457 `application/problem+json` body, including `errors[]` pointers and `Retry-After`, into one domain error type;
@@ -28,7 +27,7 @@ assets: []
 2. What does `screenState` do when a refresh failed but cached data exists? <details><summary>Answer</summary>It shows the cached data; the error is shown only when there is nothing to show.</details>
 
 ## Why it matters
-When a parcel cannot be delivered, a good courier leaves a card: what went wrong, what you can do, a tracking number. A bad one just says "failed". **RFC 9457** is the standard for that card in HTTP APIs: `type`, `title`, `status`, `detail`, plus extensions. The platform contract uses it for every error (`traceId` correlates with the server log; a 422 carries `errors[]` with a JSON pointer such as `/title`). A client that understands it can tell the user *what to fix* instead of "something went wrong" (capstone M-16).
+When a parcel cannot be delivered, a good courier leaves a card: what went wrong, what you can do, a tracking number. A bad one just says "failed". **RFC 9457** is the standard for that card in HTTP APIs: `type`, `title`, `status`, `detail`, plus extensions. The platform contract uses it for every error (`traceId` correlates with the server log; a 422 carries `errors[]` with a JSON pointer such as `/title`). A client that understands it can tell the user *what to fix* instead of "something went wrong".
 
 ## What you will build
 `ApiProblem` and `ApiFailure` in the domain, a `ProblemParser` in the data layer, a `RemoteTasksRepository` that replaces the fake, and message mapping in the UI. Without a token the real API answers **401**, so after this lesson the Teams screen shows "Sign in again. Your saved work is kept."; that is the correct behaviour and the reason lesson 06 exists. Adding a task with a blank title shows the field error under the input.
@@ -43,8 +42,11 @@ flowchart LR
 ```
 
 ## Before you start
-- The project from lesson 04, with the backend from lesson 04 running if you want to see real answers. Time: about 75 to 90 minutes.
-- Source pack (optional): https://github.com/Uee03/Code101 under `source/kotlin/201-hero-to-super-hero/phase-2-network-and-auth/05-errors-and-problem-details/` (**Code, Download ZIP**, or `git clone https://github.com/Uee03/Code101.git`).
+- Prerequisite lessons: 201-03 and 201-04 (the app builds and shows "Backend: database up").
+- No new tools: JDK, Android Studio, SDK platform and emulator are those of [lesson 01, "What to install"](../phase-1-architecture/01-mvvm-and-clean-layers.md#what-to-install), plus Docker for the backend ([lesson 04, "Start and stop the platform"](04-generated-api-client.md#start-and-stop-the-platform)).
+- Folder you work in: `code101/tasks-mini` (open it with **File > Open** if it is not open). You edit the lesson 04 files in place; every file below shown in full is replaced by select all (**Ctrl+A**; macOS **Cmd+A**), paste, save. No new folders are needed: every new file goes into a folder that exists.
+- Time: about 75 to 90 minutes.
+- Source pack (optional): `source/kotlin/201-hero-to-super-hero/phase-2-network-and-auth/05-errors-and-problem-details/` in https://github.com/Uee03/Code101 (**Code, Download ZIP**).
 
 **Files that stay as in lesson 04:** all Gradle files, the manifests (main and debug), the network security config, the generated client and contract, `TasksApplication.kt`, `MainActivity.kt`, `Theme.kt`, `Models.kt`, `Routes.kt`, `TasksRepository.kt`, `DispatchersModule.kt`, `NetworkModule.kt`, `WireJson.kt`, `HttpUrlPolicy.kt`, `QueryEnums.kt`, `Components.kt`, `TeamsScreen.kt`, `ProjectsScreen.kt`. **Deleted:** `FakeTasksRepository.kt`.
 
@@ -211,10 +213,12 @@ private fun ProjectDto.toDomain() = Project(id.toString(), teamId.toString(), ke
 private fun TaskDto.toDomain() = TaskItem(id.toString(), projectId.toString(), title, status.value, version)
 ```
 - Import aliases (`... as TeamDto`) keep the generated and domain types apart in one file; this is the only file that names both.
-- The pagination loop follows `page.nextCursor` until it is `null`. The client never parses the cursor (capstone section 6).
+- The pagination loop follows `page.nextCursor` until it is `null`. The client never parses the cursor (see the pagination section of the platform contract).
 - `Idempotency-Key` makes a create safe to repeat: the server replays the first answer for the same key. Here the key is made per call; lesson 08 ties it to the outbox row so a retry reuses it.
 
 ### Step 4. The repository goes online
+First delete the fake: in the Project panel right-click `app/src/main/kotlin/com/code101/tasks/data/repository/FakeTasksRepository.kt`, choose **Delete**, and confirm (**OK**; if Studio warns that it is still used, choose **Delete Anyway**: `RepositoryModule.kt` below is the only user and is replaced in this step).
+
 **File: `app/src/main/kotlin/com/code101/tasks/data/repository/RemoteTasksRepository.kt`**
 ```kotlin
 package com.code101.tasks.data.repository
@@ -336,7 +340,7 @@ fun failureMessage(error: Exception): Int = when (error) {
     else -> R.string.problem_offline
 }
 ```
-The capstone chooses the message by the problem `type` suffix and falls back to the `title` for unknown types; this lesson keys on the status code (which always exists) and has one fallback string, to keep the UI free of text from the server. Showing a server `title` is acceptable only if the app is localised for it.
+A larger app could choose the message by the problem `type` suffix and fall back to the `title` for unknown types; this lesson keys on the status code (which always exists) and has one fallback string, to keep the UI free of text from the server. Showing a server `title` is acceptable only if the app is localised for it.
 
 **File: `app/src/main/res/values/strings.xml`**
 ```xml
@@ -890,14 +894,15 @@ fun AppGraph() {
 Predict before you run: the backend is up but you have no token. What exact text does the Teams list area show, and does "Backend: database up" still appear?
 
 ## Run it
-Run the app with the backend on port 8000.
+1. Start the platform if it is not running ([lesson 04, "Start and stop the platform"](04-generated-api-client.md#start-and-stop-the-platform), steps 1 to 7).
+2. Choose your emulator in the device drop-down and press the green **Run** triangle.
 
-Expected result (described, not yet seen): the connection line still says "Backend: database up" (`/health` needs no token); below it the teams list area shows "Sign in again. Your saved work is kept." with **Retry** (the API answered 401 with a problem body). With the backend stopped the list area shows "Cannot reach the server. Saved data is kept." (an `IOException`).
+Expected result (derived from the code): the connection line still says "Backend: database up" (`/health` needs no token); below it the teams list area shows "Sign in again. Your saved work is kept." with **Retry** (the API answered 401 with a problem body). To see the offline case, stop the backend (`docker compose stop` in the backend folder) and press **Retry**: the list area shows "Cannot reach the server. Saved data is kept." (an `IOException`). Start it again with `docker compose start`.
 
 ### Optional: check the build from a terminal
-Android Studio creates the Gradle wrapper with the project. To build the debug app without running it, open a terminal in the project root. Windows: `gradlew.bat assembleDebug --console=plain`; macOS and Linux: `./gradlew assembleDebug --console=plain`.
+In the Studio Terminal (project root): Windows (PowerShell) `.\gradlew.bat assembleDebug --console=plain`; macOS and Linux `./gradlew assembleDebug --console=plain`.
 
-Expected output (typical; not yet run), the end of it:
+Expected output (typical), the end of it:
 ```text
 > Task :app:assembleDebug
 
@@ -905,14 +910,14 @@ BUILD SUCCESSFUL in 1m 12s
 ```
 The time and the number of tasks differ on your machine; the last lines must say **BUILD SUCCESSFUL**.
 
-The generated client in `app/src/main/kotlin-generated` is not retyped in this lesson: it is the output of `openApiGenerate` from lesson 04, which explains how it is made and shows an excerpt.
+The generated client in `app/src/main/kotlin-generated` stays as lesson 04 made it; it is not retyped here.
 
 ## How it works
 **Two kinds of failure.** *Transport* failures (no route, DNS, timeout) throw `IOException`; the request never produced an answer. *Protocol* failures are answers with status 4xx or 5xx and a problem body. Treat them differently: the first is "try later", the second says *why*.
 
 **Problem details.** `type` is a stable identifier of the problem, `title` a short human summary, `status` the HTTP status, `detail` an explanation of this occurrence, `instance` the request path; the platform adds `traceId` and, for 422, `errors[]` of `{pointer, detail}` where `pointer` is a JSON Pointer such as `/title`. The pointer lets the client attach the message to the right input.
 
-**Retryable or permanent.** For the outbox in lesson 08 the capstone rule is: network errors, 408 and 5xx are retryable; other 4xx except 425 and 429 are permanent (the same request will fail again); 429 is retryable after `Retry-After`. Write the rule once, in one function, rather than in every call site.
+**Retryable or permanent.** For the outbox in lesson 08 the rule used here is: network errors, 408 and 5xx are retryable; other 4xx except 425 and 429 are permanent (the same request will fail again); 429 is retryable after `Retry-After`. Write the rule once, in one function, rather than in every call site.
 
 **No user text in ViewModels.** ViewModels carry `@StringRes` ids so that texts are translatable and testable, and so that logs never contain server text by accident. Never show `detail` or `traceId` as-is without a reason: they can reveal internals. `traceId` belongs in a "report a problem" action, not in the main message.
 
@@ -955,8 +960,8 @@ fun failureMessage(error: Exception): Int = when (error) {
     else -> R.string.problem_offline
 }
 ```
-Expected: the file compiles and a 413 maps to its own text.
-2. **Change:** temporarily send a title of 250 characters from `TasksViewModel.addTask` (for example `clean.padEnd(250, 'x')`) once you have a token (lesson 06) and watch the 422 field error appear under the input. Undo the change.
+Expected: the file compiles (**Build > Make Project** ends with **BUILD SUCCESSFUL**) and a 413 maps to its own text.
+2. **Change:** after lesson 06 gives you a token, in `TasksViewModel.kt` change the line `repository.addTask(projectId, clean)` to `repository.addTask(projectId, clean.padEnd(250, 'x'))` (the contract allows at most 200 characters in a title), run the app, add any task and watch the 422 field error appear under the input. Undo the change.
 3. **Stretch (optional):** use `problem.retryAfterMillis` to disable the Add button for that long after a 429. Where would you keep that timestamp, and why not in the composable?
 
 <details><summary>Solution</summary>
@@ -1010,7 +1015,7 @@ fun failureMessage(error: Exception): Int = when (error) {
 Parse problem details once at the edge, keep the typed error in the domain, and map it to translatable messages in the UI. Source: RFC 9457 Problem Details for HTTP APIs https://www.rfc-editor.org/rfc/rfc9457.html and Android guide to app architecture, data layer https://developer.android.com/topic/architecture/data-layer
 
 ## Going further
-- Capstone chapter 04 (offline, sync and errors): conflict handling for 412 and the retry rules.
+- Lesson 08 (offline sync) and lesson 10 (412 conflict handling) use the retry rules and the 412 handling.
 - RFC 9110 on `Retry-After`: https://www.rfc-editor.org/rfc/rfc9110.html#name-retry-after
 
 ## Summary

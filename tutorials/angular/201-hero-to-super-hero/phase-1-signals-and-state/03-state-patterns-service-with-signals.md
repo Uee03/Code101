@@ -8,14 +8,13 @@ title: "State patterns: a store service with signals"
 time: 80 min
 prerequisites: [angular-201.1.01, angular-201.1.02]
 versions: { node: "26.13.1", angular: "22.3.0", typescript: "6.0.3", rxjs: "7.8.2" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Node 26.13.1
 source: source/angular/201-hero-to-super-hero/phase-1-signals-and-state/03-state-patterns-service-with-signals/
 assets: []
 ---
 
 # 03. State patterns: a store service with signals
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -69,14 +68,26 @@ sequenceDiagram
 ```
 
 ## Before you start
-- Lessons 01 and 02 done (`signals-lab`). Time: about 80 minutes (break after Step 4).
+- Lessons 01 and 02 done (`signals-lab`, folder `code101/angular/signals-lab`). Time: about 80 minutes (break after Step 4). Tools: Node.js 26.13.1 and npm 11.20.0 as in lesson 01; nothing new to install.
 - Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
   course repository https://github.com/Uee03/Code101 under `source/angular/201-hero-to-super-hero/phase-1-signals-and-state/03-state-patterns-service-with-signals/` (on that page choose **Code, Download ZIP**, or run
   `git clone https://github.com/Uee03/Code101.git`).
-- **Clean-up:** delete `src/app/search.service.ts` and the folder `src/app/search`.
-- The files `package.json`, `angular.json`, `tsconfig.json`, `tsconfig.app.json`, `src/index.html`, `src/main.ts`, `src/app/app.config.ts` and `src/app/app.routes.ts` are the ones you created in lesson 01 and have not changed; the source pack contains them.
+- **Clean-up of lesson 02.** Open `signals-lab` in VS Code (`cd $HOME\code101\angular\signals-lab` on Windows, `cd ~/code101/angular/signals-lab` on macOS and Linux, then `code .`) and stop `npm start` if it still runs (Ctrl+C). In the VS Code terminal (folder `signals-lab`) Windows (PowerShell):
+  ```powershell
+  Remove-Item src\app\search.service.ts
+  Remove-Item -Recurse src\app\search
+  ```
+  macOS and Linux:
+  ```bash
+  rm src/app/search.service.ts
+  rm -r src/app/search
+  ```
+  No output is expected; the Explorer no longer shows them.
+- Every other file (`package.json`, `angular.json`, `tsconfig.json`, `tsconfig.app.json`, `src/index.html`, `src/main.ts`, `src/app/app.config.ts`, `src/app/app.routes.ts`, `src/app/app.css`, `src/styles.css`) stays exactly as in lessons 01 and 02.
 
 ## Steps
+
+Create each file below with **File: `path`** headings like this: Explorer, right-click `src/app`, **New File**, type the path (`core/state.ts` creates the folder `core`), paste the content, save with Ctrl+S. Save every file before Run it (**File, Save All**).
 
 ### Step 1. The domain types
 **File: `src/app/task.ts`**
@@ -550,14 +561,13 @@ export class App {}
 The messages use `role="alert"` for problems and `role="status"` for the count line, so assistive technology announces them without a focus change.
 
 ## Run it
-```text
-npm start
-```
-Open http://localhost:4200/.
+1. **Start the server.** Where: the VS Code terminal in `signals-lab`. Run `npm start`. Expected (typical): `Application bundle generation complete.` and `Local:   http://localhost:4200/`. Port busy: see Run it step 7 of [101 lesson 01](../../101-zero-to-hero/phase-1-first-app/01-install-node-and-first-app.md#run-it).
+2. **Open** http://localhost:4200/ in the browser.
+3. Try the behaviour below. **Stop the server** with Ctrl+C in the terminal.
 
 **Predict:** you tick "Make the server fail" and then tick task 3. What do you see, and after how long?
 
-Expected behaviour (derived by reading the code, not yet seen in a browser):
+Expected behaviour:
 1. "Loading..." and after about a quarter of a second three tasks ("Task number 1" to "3", version 1), "3 open in the loaded tasks" and a **Load more** button. Pressing it twice gives 6 and then 7 tasks and the button disappears (the last `nextCursor` is `null`).
 2. Tick task 2 (server working): it is ticked at once, "saving..." shows for about 0.3 s, then the version reads 2.
 3. Make the server fail and tick task 3: it ticks, and after about 0.3 s unticks again with "Could not save. Your change was undone."
@@ -577,7 +587,7 @@ Expected behaviour (derived by reading the code, not yet seen in a browser):
 **Misconception:** "optimistic means no error handling." The opposite: every optimistic action needs a rollback and a message.
 
 ## Try it
-Starter file: `exercise/starter/src/app/core/state.ts`.
+Starter file: `exercise/starter/src/app/core/state.ts`. Before you begin, replace your `src/app/core/state.ts` with the starter's content (from the downloaded pack), save it and keep `npm start` running.
 1. **Guided:** add the `remove(isSame)` method to `CursorList` (TODO 1).
 2. **Change:** use it: add `delete(id)` to `FakeApi` (404 for a missing row, `If-Match` required), a `remove(task)` method in the store with an optimistic removal and rollback, and a "Delete" button. Predict what happens if you delete a task that someone else already changed.
 3. **Stretch (optional):** add a reload that keeps the old list visible while the new first page loads (status `loading` but `items` kept). Which part of `CursorList.load` changes, and what must the template show?
@@ -714,7 +724,6 @@ Keep state private and expose read-only signals plus methods named for what the 
 ## Going further
 - Resource API (`resource`, `httpResource`) for request-driven state: https://angular.dev/guide/signals/resource
 - The same pattern with a real API and `Versioned` responses: `capstones/web-angular` chapter 03 and 04.
-- RFC 9110, section "Conditional requests" for `If-Match` and 412.
 
 ## Summary
 - You built a store with private state, read-only signals, computed views and intent-named methods.

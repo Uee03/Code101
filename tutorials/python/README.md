@@ -2,7 +2,12 @@
 
 Three levels on one language: 101 teaches Python from zero, 201 builds a tested web API with FastAPI and a database, 301 covers architecture, performance and production. Pick the level that fits you; the order is your choice. Every lesson shows all files, so you can type everything yourself; the source is optional.
 
-> **Status: 101 was run, 201 and 301 were not.** The 12 lessons of 101 carry `verified: 2026-11-23 on Windows 11, Python 3.15.2` in their front matter. All 11 lessons of 201 and all 9 of 301 say `verified: not yet run`: they were written from the official documentation by reading the code and carry a draft notice. If your tool prints something different, trust your tool and report it. Details: [docs/VERIFIED.md](../../docs/VERIFIED.md).
+<!-- requirements-link -->
+**What to install:** every tool, SDK, package and Docker image this track needs is listed in [REQUIREMENTS.md](REQUIREMENTS.md).
+
+<!-- verify-status:start -->
+> **Verification (generated from the verify record):** 101: 12 of 12 labs pass; 201: 11 of 11 labs pass; 301: 9 of 9 labs pass. Last run 2026-12-06, Windows 11. A lab counts as verified when its code ran in a clean folder and printed what the lesson shows. Live state: [VERIFY-STATUS](../../docs/VERIFY-STATUS.md).
+<!-- verify-status:end -->
 
 ## What you learn
 - **101:** install Python, variables, input, decisions, loops, functions, lists and dictionaries, files, errors, modules, classes, and a console expense tracker.
@@ -65,18 +70,22 @@ Three levels on one language: 101 teaches Python from zero, 201 builds a tested 
 The capstone that uses these skills in a full app is [capstones/backend-python](../../capstones/backend-python/README.md). Times are first-timer estimates from the lesson front matter; 301 times include your own measurements.
 
 ## Get the source (optional)
-Ready-made ZIPs are in the repository folder [`packs/`](../../packs/): one per phase, named `python-<level>-phase-<n>-<slug>.zip` (for example `python-101-phase-1-foundations.zip`), and one per level, `python-101-all.zip`, `python-201-all.zip`, `python-301-all.zip`. Or open https://github.com/Uee03/Code101, choose **Code > Download ZIP**, and use `source/python/<level-folder>/...`. Each lesson has `code/`, `exercise/starter/` and `exercise/solution/`. Type your own work in a fresh folder outside the download.
+The ready-made source is in ONE ZIP, [`packs/python.zip`](../../packs/python.zip): unzip it once and open `python/<level-folder>/<phase-folder>/<lesson>/` (for example `python/101-zero-to-hero/phase-1-foundations/`). Or open https://github.com/Uee03/Code101, choose **Code > Download ZIP**, and use `source/python/<level-folder>/...`. Each lesson has `code/`, `exercise/starter/` and `exercise/solution/`. Type your own work in a fresh folder outside the download.
 
-## Toolchain note
-- Python **3.12 or newer** (the author machine has 3.15.2). On Windows, lesson 101/01 installs Python with the [Python install manager](https://docs.python.org/3/using/windows.html). Lessons write `python`; on macOS and Linux type `python3`.
-- 201 and 301 use exact-pinned packages named in each lesson's "Before you start" (FastAPI, SQLAlchemy 2 and pytest in 201; for example FastAPI 0.165.0, Pydantic 2.14.4 and OpenTelemetry 1.45.2 in 301). These are teaching versions, not a claim that they are the newest.
-- 201 lesson 09 needs PostgreSQL and 301 lessons 05, 07 and 09 use Docker for optional or full steps; the [Docker 101 install lesson](../docker/101-zero-to-hero/phase-1-containers/01-what-is-a-container.md) covers Docker.
+## What to install
+Install once, in this order. [101 lesson 01](101-zero-to-hero/phase-1-foundations/01-hello-python.md#before-you-start) gives every step for Windows, macOS and Linux (download address, install command, check command, expected output); this table shows which level needs what. The generated full list is [REQUIREMENTS.md](REQUIREMENTS.md).
 
-## Tracking files
-| Level | Plan | State |
-|---|---|---|
-| 101 | [_BRIEF-101.md](_BRIEF-101.md) | [_STATE-101.md](_STATE-101.md) |
-| 201 | [_BRIEF-201.md](_BRIEF-201.md) | [_STATE-201.md](_STATE-201.md) |
-| 301 | [_BRIEF-301.md](_BRIEF-301.md) | [_STATE-301.md](_STATE-301.md) |
+| Tool | Version | Needed by | Why | Where the steps are | Check command | Expected output |
+|---|---|---|---|---|---|---|
+| Python | 3.12 or newer for 101 and 201; **3.14 or newer for 301** | 101, 201, 301 | Runs every program | [101 lesson 01, Steps 2 and 3](101-zero-to-hero/phase-1-foundations/01-hello-python.md#step-2-install-python) | Windows `python --version`; macOS and Linux `python3 --version` | `Python 3.12.x` or higher (for 301, `Python 3.14.x` or higher) |
+| Visual Studio Code and its Python extension | Any current release | 101, 201, 301 | The editor the lessons use | [101 lesson 01, Step 4](101-zero-to-hero/phase-1-foundations/01-hello-python.md#step-4-install-a-code-editor) | `code --version` | A version number on the first line |
+| uv | 0.6.14 (pinned by the lesson) | 201 from lesson 06 | Creates environments and installs packages | The lesson installs it itself: [201 lesson 06](201-hero-to-super-hero/phase-2-concurrency-and-packaging/06-packaging-with-uv.md) | Given in that lesson | Given in that lesson |
+| Docker Desktop with Compose v2 (Linux containers) | Any current release | 201 lessons 09 and 11; 301 lessons 05 (optional), 07 and 09 | Runs PostgreSQL (`postgres:17-alpine`), Redis and the OpenTelemetry Collector, so you install none of them on your machine | [Docker 101 lesson 01](../docker/101-zero-to-hero/phase-1-containers/01-what-is-a-container.md) | `docker compose version` | A line starting `Docker Compose version v2` |
+
+- Python packages (FastAPI, SQLAlchemy 2, pytest, Pydantic, OpenTelemetry and others) are installed by the lesson that first uses them, at the exact version printed in its "Before you start" and listed in [REQUIREMENTS.md](REQUIREMENTS.md). They are teaching versions, not a claim that they are the newest. You install nothing for 101 except Python and the editor (lesson 10 installs Colorama 0.4.6 into its own `.venv`).
+- Commands say `python`; on macOS and Linux type `python3`.
+- Host ports used by the 201 and 301 labs (5542, 5543, 8011 in 201; 4317, 4318, 6390, 8100 in 301): stop any program that uses them before you start. Each lesson that starts Docker ends with a `docker compose ... down -v --remove-orphans` step that removes its containers and volumes.
+- Not installed on your machine: PostgreSQL, Redis and the Collector run only in Docker.
 
 Terms are defined in the [glossary](GLOSSARY.md).
+

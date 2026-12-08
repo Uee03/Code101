@@ -1,0 +1,79 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="extraction-before-after" name="Extraction before and after">
+    <mxGraphModel dx="1000" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1100" pageHeight="700" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="before" value="Before: monolith, one process and one database" style="swimlane;startSize=30;fillColor=#f5f5f5;strokeColor=#666666;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="460" height="540" as="geometry"/>
+        </mxCell>
+        <mxCell id="b_host" value="Host" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="before">
+          <mxGeometry x="150" y="50" width="160" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="b_identity" value="Identity" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="before">
+          <mxGeometry x="20" y="190" width="120" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="b_teams" value="Teams" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="before">
+          <mxGeometry x="170" y="190" width="120" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="b_tasks" value="Tasks" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="before">
+          <mxGeometry x="320" y="190" width="120" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="b_notif" value="Notifications" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="before">
+          <mxGeometry x="170" y="380" width="120" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="after" value="After: Teams and Notifications extracted" style="swimlane;startSize=30;fillColor=#f5f5f5;strokeColor=#666666;html=1;" vertex="1" parent="1">
+          <mxGeometry x="580" y="40" width="460" height="540" as="geometry"/>
+        </mxCell>
+        <mxCell id="a_gw" value="Gateway or BFF&lt;br&gt;(was the Host)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="after">
+          <mxGeometry x="150" y="50" width="160" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="a_core" value="Monolith core&lt;br&gt;Identity, Tasks" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="after">
+          <mxGeometry x="20" y="190" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="a_teams" value="Teams service&lt;br&gt;own database" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="after">
+          <mxGeometry x="300" y="190" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="a_notif" value="Notifications service&lt;br&gt;own database" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="after">
+          <mxGeometry x="160" y="380" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="legend" value="Solid: call in process or over HTTP. Dashed: event (outbox and dispatcher before, broker after). Green: extracted service." style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="40" y="610" width="700" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="be1" value="calls" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="b_host" target="b_identity" parent="before">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="be2" value="calls" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="b_host" target="b_teams" parent="before">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="be3" value="calls" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="b_host" target="b_tasks" parent="before">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="be4" value="ITeamsApi in process" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="b_tasks" target="b_teams" parent="before">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="be5" value="outbox events" style="edgeStyle=orthogonalEdgeStyle;rounded=1;dashed=1;html=1;" edge="1" source="b_teams" target="b_notif" parent="before">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="be6" value="outbox events" style="edgeStyle=orthogonalEdgeStyle;rounded=1;dashed=1;html=1;" edge="1" source="b_tasks" target="b_notif" parent="before">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="ae1" value="routes" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="a_gw" target="a_core" parent="after">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="ae2" value="routes" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="a_gw" target="a_teams" parent="after">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="ae3" value="HTTP: ITeamsApi" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="a_core" target="a_teams" parent="after">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="ae4" value="broker events" style="edgeStyle=orthogonalEdgeStyle;rounded=1;dashed=1;html=1;" edge="1" source="a_teams" target="a_notif" parent="after">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="ae5" value="broker events" style="edgeStyle=orthogonalEdgeStyle;rounded=1;dashed=1;html=1;" edge="1" source="a_core" target="a_notif" parent="after">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -1,5 +1,5 @@
 import { ApplicationConfig, inject, provideAppInitializer, provideBrowserGlobalErrorListeners } from '@angular/core';
-import { HttpInterceptorFn, provideHttpClient, withFetch, withInterceptors } from '@angular/common/http';
+import { HttpInterceptorFn, provideHttpClient, withInterceptors } from '@angular/common/http';
 import { PreloadAllModules, provideRouter, TitleStrategy, withComponentInputBinding, withPreloading } from '@angular/router';
 import { OAuthStorage, provideOAuthClient } from 'angular-oauth2-oidc';
 
@@ -27,7 +27,7 @@ const signIn = environment.authEnabled
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
-    provideHttpClient(withFetch(), withInterceptors(interceptors)),
+    provideHttpClient(withInterceptors(interceptors)),
     provideRouter(routes, withComponentInputBinding(), withPreloading(PreloadAllModules)),
     { provide: TitleStrategy, useClass: TitleFocus },
     { provide: ApiConfiguration, useValue: { rootUrl: environment.apiBaseUrl } },

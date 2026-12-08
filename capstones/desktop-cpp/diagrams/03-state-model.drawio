@@ -1,0 +1,76 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="desktop-cpp-state-model" name="Client state model">
+    <mxGraphModel dx="1000" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1100" pageHeight="640" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="appstate" value="AppState" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="270" height="273" as="geometry"/>
+        </mxCell>
+        <mxCell id="appstate-a" value="+ auth: AuthPhase&#xa;+ me: optional&amp;lt;Me&amp;gt;&#xa;+ notice: optional&amp;lt;Problem&amp;gt;&#xa;+ teams: PagedList&amp;lt;Team&amp;gt;&#xa;+ projects: PagedList&amp;lt;Project&amp;gt;&#xa;+ tasks: PagedList&amp;lt;Task&amp;gt;&#xa;+ teamId, projectId: string&#xa;+ statusFilter: array&amp;lt;bool&amp;gt;&#xa;+ search: array&amp;lt;char, 101&amp;gt;&#xa;+ sortIndex: int&#xa;+ form: TaskForm&#xa;+ conflict: optional&amp;lt;Conflict&amp;gt;&#xa;+ pendingDelete: optional&amp;lt;Task&amp;gt;" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;" vertex="1" parent="appstate">
+          <mxGeometry y="26" width="270" height="221" as="geometry"/>
+        </mxCell>
+        <mxCell id="appstate-s" value="" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=inherit;" vertex="1" parent="appstate">
+          <mxGeometry y="247" width="270" height="8" as="geometry"/>
+        </mxCell>
+        <mxCell id="appstate-m" value="+ clearSession(): void" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;" vertex="1" parent="appstate">
+          <mxGeometry y="255" width="270" height="18" as="geometry"/>
+        </mxCell>
+        <mxCell id="paged" value="PagedList&amp;lt;T&amp;gt;" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;" vertex="1" parent="1">
+          <mxGeometry x="420" y="40" width="260" height="173" as="geometry"/>
+        </mxCell>
+        <mxCell id="paged-a" value="+ phase: LoadPhase&#xa;+ items: vector&amp;lt;T&amp;gt;&#xa;+ nextCursor: optional&amp;lt;string&amp;gt;&#xa;+ error: optional&amp;lt;Problem&amp;gt;&#xa;+ generation: uint64" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;" vertex="1" parent="paged">
+          <mxGeometry y="26" width="260" height="85" as="geometry"/>
+        </mxCell>
+        <mxCell id="paged-s" value="" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=inherit;" vertex="1" parent="paged">
+          <mxGeometry y="111" width="260" height="8" as="geometry"/>
+        </mxCell>
+        <mxCell id="paged-m" value="+ begin(reset): uint64&#xa;+ finish(id, result): bool&#xa;+ clear(): void" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;" vertex="1" parent="paged">
+          <mxGeometry y="119" width="260" height="54" as="geometry"/>
+        </mxCell>
+        <mxCell id="form" value="TaskForm" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;" vertex="1" parent="1">
+          <mxGeometry x="420" y="290" width="300" height="206" as="geometry"/>
+        </mxCell>
+        <mxCell id="form-a" value="+ open, creating, saving: bool&#xa;+ taskId: string&#xa;+ baseVersion: int&#xa;+ idempotencyKey: string&#xa;+ title, description, dueDate: char buffers&#xa;+ status, priority: int&#xa;+ original: Task&#xa;+ errors: vector&amp;lt;FieldError&amp;gt;" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;" vertex="1" parent="form">
+          <mxGeometry y="26" width="300" height="136" as="geometry"/>
+        </mxCell>
+        <mxCell id="form-s" value="" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=inherit;" vertex="1" parent="form">
+          <mxGeometry y="162" width="300" height="8" as="geometry"/>
+        </mxCell>
+        <mxCell id="form-m" value="+ toCreate(): TaskCreate&#xa;+ makePatch(): json" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;" vertex="1" parent="form">
+          <mxGeometry y="170" width="300" height="36" as="geometry"/>
+        </mxCell>
+        <mxCell id="conflict" value="Conflict" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="390" width="270" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="conflict-a" value="+ taskId, title: string&#xa;+ patch: json (the refused edit)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;" vertex="1" parent="conflict">
+          <mxGeometry y="26" width="270" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="session" value="Session (owned by Controller)" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;" vertex="1" parent="1">
+          <mxGeometry x="760" y="40" width="300" height="192" as="geometry"/>
+        </mxCell>
+        <mxCell id="session-a" value="- tokens_: TokenSet (two Secret objects)&#xa;- endpoints_: optional&amp;lt;Endpoints&amp;gt;&#xa;- epoch_: uint64&#xa;- stateMutex_, refreshMutex_: mutex" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;" vertex="1" parent="session">
+          <mxGeometry y="26" width="300" height="68" as="geometry"/>
+        </mxCell>
+        <mxCell id="session-s" value="" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=inherit;" vertex="1" parent="session">
+          <mxGeometry y="94" width="300" height="8" as="geometry"/>
+        </mxCell>
+        <mxCell id="session-m" value="+ signIn(stop): Result&amp;lt;void&amp;gt;&#xa;+ accessToken(stop): Result&amp;lt;string&amp;gt;&#xa;+ signOut(stop): Result&amp;lt;void&amp;gt;&#xa;+ forget(): void&#xa;+ signedIn(): bool" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;whiteSpace=wrap;html=1;" vertex="1" parent="session">
+          <mxGeometry y="102" width="300" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="legend" value="Composition (filled diamond): the part lives inside the whole. AppState holds three PagedList objects, one TaskForm and at most one Conflict. Only the UI thread touches AppState. Session is separate: it is shared with worker threads and guarded by two mutexes." style="text;html=1;align=left;verticalAlign=top;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="40" y="540" width="1020" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="r1" value="teams, projects, tasks" style="endArrow=diamondThin;endSize=16;endFill=1;html=1;" edge="1" source="paged" target="appstate" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="r2" value="form" style="endArrow=diamondThin;endSize=16;endFill=1;html=1;" edge="1" source="form" target="appstate" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="r3" value="conflict 0..1" style="endArrow=diamondThin;endSize=16;endFill=1;html=1;" edge="1" source="conflict" target="appstate" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

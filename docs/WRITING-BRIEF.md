@@ -10,10 +10,10 @@ Create the Source Code for them."** So authors WRITE lessons and source code WIT
 `.github/skills/authoring-tutorials/reference/lessons-learned.md` (section "Verification policy").
 
 ## Allowed and forbidden
-- Forbidden: running the lesson code, compilers, package managers, servers, Docker, emulators, Ollama or any lab.
+- Forbidden: running the lesson code, compilers, package managers, servers, Docker, emulators or any lab.
 - Allowed: reading files, official-docs lookups on the web, creating/editing files in your own folders, and exactly two commands:
   `python scripts\verify_labs.py --static <filter>` (executes nothing: compares lesson text with code files) and
-  `python scripts\build_packs.py <filter>` (zips files into `packs\`, an allowed exception to "only edit under ...").
+  `python scripts\build_packs.py <filter>` (the filter matches the project zip name, such as `python`; it rewrites `packs\<project>.zip`, an allowed exception to "only edit under ...").
 - Write carefully: conventional code, APIs and package versions checked in official docs / package registries, expected output derived by reading the code,
   never invented output or error text (Common mistakes: say "typical message" when not exact). Model or browser appearance: describe, never claim you saw it.
 - Every lesson carries, verbatim directly under the H1, the draft notice from lessons-learned.md, and front matter `verified: not yet run`.
@@ -44,5 +44,5 @@ Create the Source Code for them."** So authors WRITE lessons and source code WIT
 - Security by default, accessibility for web/mobile/UI, Docker temporary.
 
 ## Finish
-Run the static check for your filter until it reports 0 failures, then `build_packs` for your filter. Final reply at most 6 lines: lessons written, static result, anything uncertain.
+Run the static check for your filter until it reports 0 failures, then `build_packs` for your filter (it rebuilds the one project zip, for example `packs\python.zip`). Final reply at most 6 lines: lessons written, static result, anything uncertain.
 If you decline, reply with ONE line quoting the exact rule that forbids it.

@@ -8,7 +8,7 @@ The Axum project from nothing: `Cargo.toml`, configuration, a router, `/health`,
 
 ## Prerequisites and extraction
 - Rust 1.100 or newer (`rustc --version`), Python 3.10+, Docker running (Postgres and Keycloak come from the platform capstone), host ports 5432, 8000 and 8180 free.
-- Extract `backend-rust-phase-1-skeleton.zip` (Windows: right-click, Extract All; macOS: double-click; Linux: `unzip`) and open `01-skeleton/code`.
+- Extract `packs/backend-rust.zip` once (Windows: right-click, Extract All; macOS: double-click; Linux: `unzip backend-rust.zip`). This pack is the folder `backend-rust/phase-1-skeleton/` inside it (or the same folder in the repository). Open `01-skeleton/code`.
 - `db/`, `keycloak/`, `docker-compose.yml` and `scripts/conformance.py` are byte-identical copies from the **platform** capstone (phase 4); do not edit them.
 
 ## Run
@@ -25,6 +25,3 @@ In a second terminal: `python scripts/api.py GET /health`. Stop the API with Ctr
 
 ## Safety and cleanup
 Fake local passwords only. When you are done: `docker compose -p backend down -v --remove-orphans`.
-
-## For maintainers
-`verify.json` starts a throwaway Compose project, compiles and runs the API, probes it, runs the conformance script once (6 passed, 12 failed is the expected phase 1 result), runs the exercise solution and always cleans up. `Cargo.lock`, the platform copies and `conformance.py` are in `skip_lesson_check`.

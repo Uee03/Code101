@@ -22,33 +22,30 @@ A household ledger needs more than arithmetic: it must remember entries, reject 
 An expense tracker with Add, List, Total and Quit commands, a restricted CSV file, integer-cent amounts and a tiny self-check (a known example checked during an ordinary run) using assert! (a macro that stops if a condition is false). The exercise adds a Count command. Allow 100-120 minutes in two sittings and build it in the checkpoints below.
 
 ## Before you start
-- Finish lesson 11; Rust and a plain-text editor are installed using [lesson 01](../phase-1-foundations/01-hello-rust.md).
+- Prerequisite: finish lesson 11. Rust 1.100.0 stable with Cargo (edition 2024) and VS Code are installed once, in [lesson 01](../phase-1-foundations/01-hello-rust.md) Steps 2 to 5; no libraries are needed.
+- Check, in any terminal and folder: `cargo --version` prints a line starting `cargo 1.100.0` (a newer stable release is fine). If the command is not found, close and reopen the terminal, then repeat lesson 01 Steps 3 and 4.
+- Work in `$HOME/code101/lesson12`, created in Step 1. `$HOME` is your user folder. Use PowerShell on Windows, Terminal on macOS/Linux. Opening a project in VS Code, replacing a file's content, creating a file and saving are explained in lesson 01 Step 5.
 - Time: 100-120 min; two sittings of 50-60 minutes, with a marked break after Step 4.
-- Author environment: Windows 11, rustc 1.100.0 stable MSVC, Cargo 1.100.0, default edition 2024. No additional libraries to install.
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
-  course repository https://github.com/Uee03/Code101 under `source/rust/101-zero-to-hero/phase-3-real-programs/12-expense-tracker/` (on that page choose **Code, Download ZIP**, or run
-  `git clone https://github.com/Uee03/Code101.git`).
-- If using the repository ZIP: Windows, right-click it and choose **Extract All**; macOS, double-click it; Linux, use your file manager's **Extract** action. Open the extracted `Code101-main` folder, then the source path above. This is optional; the typed exercise route below needs no download.
-- Editor paths: `$HOME` is terminal syntax. In a Windows Notepad Open/Save dialog, use `%USERPROFILE%\code101\lesson12` for the project folder (and the `src` subfolder for main.rs). In macOS dialogs press Cmd+Shift+G and enter `~/code101/lesson12`; on Linux browse to that folder under Home. The exercise folder adds `-exercise` to its name.
-- Type commands in the terminal, not inside main.rs. `$HOME` means your user home folder. Forward slashes in these paths work in PowerShell too. Use Ctrl+S after every editor change; an unsaved tab dot means Cargo will still read the older file.
+- Optional source: `source/rust/101-zero-to-hero/phase-3-real-programs/12-expense-tracker/` in https://github.com/Uee03/Code101 (download steps are in lesson 01). Every file is also shown in this lesson; `stages/02-files` holds checkpoint 2.
 
 This project has three runnable checkpoints. First build a menu and Add operation; then attach file storage; finally add a self-check. New syntax is explained immediately before its checkpoint, not left for a 150-line first run.
 
 ## Steps
 ### Step 1. Create your project folder
-Repeat lesson 01 Step 4's project-creation procedure. Only the folder (`lesson12`) and package name (`expense_tracker`) change. The parent `$HOME/code101` already exists. In that parent folder, run these identical commands on Windows, macOS or Linux:
+Repeat lesson 01 Step 6's project-creation procedure. Only the folder (`lesson12`) and package name (`expense_tracker`) change. The parent `$HOME/code101` already exists. In any terminal, run these identical commands on Windows, macOS or Linux (they create the project and open it in VS Code):
 
 **File: `terminal in $HOME/code101 (all platforms)`**
 ```powershell
 cd "$HOME/code101"
 cargo new --vcs none --name expense_tracker lesson12
 cd lesson12
+code .
 ```
 
-Cargo reports project creation; the prompt should end in `lesson12`. If it already exists, keep your work and use `cd "$HOME/code101/lesson12"` instead of creating it again.
+Cargo reports project creation; the prompt should end in `lesson12` and VS Code shows `Cargo.toml` and `src` in its Explorer panel. If the folder already exists, keep your work: run `cd "$HOME/code101/lesson12"` and `code .` instead of creating it again.
 
 ### Step 2. Inspect the complete Cargo.toml
-In your editor open `$HOME/code101/lesson12/Cargo.toml`. Leave it exactly as shown. **TOML** is the configuration format Cargo reads. This is the locally generated manifest, including the default edition, not a guessed configuration.
+In VS Code click `Cargo.toml` in the Explorer panel (`$HOME/code101/lesson12/Cargo.toml`). Compare it with the file below and leave it unchanged. **TOML** is the configuration format Cargo reads. This is the manifest Cargo generated, including the default edition.
 
 **File: `lesson12/Cargo.toml`**
 ```toml
@@ -60,10 +57,10 @@ edition = "2024"
 [dependencies]
 ```
 
-The settings mean exactly the same as in lesson 01 Step 5. Only `name` changes to `expense_tracker`; version 0.1.0, edition 2024 and the empty dependencies section stay unchanged.
+The settings mean exactly the same as in lesson 01 Step 7. Only `name` changes to `expense_tracker`; version 0.1.0, edition 2024 and the empty dependencies section stay unchanged.
 
 ### Step 3. Create the data file beside Cargo.toml
-In your editor create `$HOME/code101/lesson12/expenses.csv` as plain UTF-8 text with the full contents below. Save with the exact extension, not .txt. Keep the final line ending. This is a fresh, header-only ledger. It contains no sample expenses yet.
+In VS Code create `$HOME/code101/lesson12/expenses.csv` beside Cargo.toml, not inside `src` (hover over the project name in the Explorer panel, click the **New File** icon, type `expenses.csv`, press Enter). Type the one line below, press Enter at its end so the file ends with a line ending, and save with Ctrl+S. The file is plain UTF-8 text; the name must end in `.csv`, not `.txt`. This is a fresh, header-only ledger with no sample expenses.
 
 **File: `lesson12/expenses.csv`**
 ```csv
@@ -71,7 +68,7 @@ description,cents
 ```
 
 ### Step 4. Build a working menu and Add operation (sitting 1)
-This first build keeps entries only in memory. It deliberately does not save yet. Type it in src/main.rs; every part is shown below. This is roughly 50-60 minutes including setup, reading and trying the menu.
+This first build keeps entries only in memory. It deliberately does not save yet. Replace the content of `src/main.rs` with the file below (lesson 01 Step 5 shows how); every part is shown. This is roughly 50-60 minutes including setup, reading and trying the menu.
 
 `i64` is a signed 64-bit whole-number type; we store whole cents, not decimal money. A **slice** is a borrowed view of consecutive values; `&[Expense]` reads a list of expenses without taking it. `Vec::new()` creates an empty vector; later pushes let Rust infer its element type. `io::Result<T>` is a **type alias**, a shorter spelling for `Result<T, io::Error>`, with exactly the same behavior.
 
@@ -202,9 +199,9 @@ No file is changed by this first build. Quit ends the process and discards these
 ### Step 5. Attach save and load (checkpoint 2)
 **Persistence** means keeping information after exit. **Serialization** turns a record into stored text; csv_row does that for one expense. `text.lines()` visits lines; `.next()` returns an Option containing the next line, or None when finished. `io::ErrorKind::NotFound` means the file is absent; only that read error starts an empty ledger. InvalidData means a file exists but has content this program cannot accept.
 
-Keep the menu and input code from Step 4. Make the following four edits in order, then run. They are the only differences in checkpoint 2.
+Keep the menu and input code from Step 4. Make the following four edits in order, then run. They are the only differences in checkpoint 2. If your file stops compiling, compare it with the complete finished file: it is the starter file in the Try it section below (identical to the finished program except for one `// TODO` comment line and the `self_check` that Step 6 adds), or `stages/02-files/src/main.rs` in the optional source.
 
-**Edit 1: replace the initial imports and Expense definition** with the region below, stopping just before the existing enum Command. It adds fs and the csv_row method; the struct fields stay unchanged.
+**Edit 1: replace the first lines of the file** (the line `use std::io;` and the `struct Expense { ... }` block, ending just before `enum Command`) with the region below. It adds `use std::fs;` and the csv_row method; the struct fields stay unchanged.
 
 **File: `lesson12/src/main.rs (top, immediately before enum Command)`**
 ```rust
@@ -223,7 +220,7 @@ impl Expense {
 }
 ```
 
-**Edit 2: insert load and save between total and read_text.** The region below includes the unchanged total function above and the first three unchanged lines of read_text below as placement context. Keep the rest of read_text unchanged. load verifies the header, two-field rows and bounded whole cents rather than silently dropping bad entries. Save replaces the complete ledger; use disposable practice data only.
+**Edit 2: insert `load` and `save` between `total` and `read_text`.** Put the cursor on the empty line after the closing `}` of `total`, before `fn read_text`, and insert the two new functions. The region below also shows the unchanged `total` above and the first lines of `read_text` below as placement context; do not duplicate them. load verifies the header, two-field rows and bounded whole cents rather than silently dropping bad entries. Save replaces the complete ledger; use disposable practice data only.
 
 **File: `lesson12/src/main.rs (total through start of read_text)`**
 ```rust
@@ -280,7 +277,7 @@ fn read_text(prompt: &str) -> io::Result<String> {
     let mut text = String::new();
 ```
 
-**Edit 3: replace the beginning of main through the Command::Add opening line** with this region. Only the initial expenses value changes: it comes from load instead of Vec::new. Keep the existing match arms below it.
+**Edit 3: replace the beginning of main.** Select the six lines from `fn main() -> io::Result<()> {` through `Command::Add => {` and replace them with this region. Only the second line changes: `let mut expenses = load()?;` replaces `let mut expenses = Vec::new();`. Keep the match arms below it.
 
 **File: `lesson12/src/main.rs (start of main)`**
 ```rust
@@ -292,7 +289,7 @@ fn main() -> io::Result<()> {
             Command::Add => {
 ```
 
-**Edit 4: replace the tail of Add through the List arm** with this region. The new save call writes the ledger before reporting Saved. The List arm is unchanged and supplies placement context; leave Total, Quit, Unknown and the closing lines below it unchanged.
+**Edit 4: replace the tail of Add and the List arm.** Inside `Command::Add`, find the line `expenses.push(Expense { description, cents });`, which is followed by `println!("Added (not saved yet).");`. Select from that `expenses.push` line down to the closing `}` of the `Command::List` arm (the line just before `Command::Total`) and replace it with this region. The new `save(&expenses)?;` call writes the ledger before reporting Saved. The List arm is unchanged and supplies placement context; leave Total, Quit, Unknown and the closing lines below it unchanged.
 
 **File: `lesson12/src/main.rs (end of Add and unchanged List arm)`**
 ```rust
@@ -361,7 +358,7 @@ Total: 250 cents
 ```
 
 ### Step 6. Add the self-check (checkpoint 3)
-An **assert!** is a macro that panics if its condition is false. A **self-check** uses small known in-memory examples during an ordinary run. It does not write sample entries to the ledger. Add the function below between read_text and main. The last three unchanged lines of read_text and the first lines of main show the placement. In main, add the single call self_check() before load; leave the menu loop and all its arms unchanged.
+An **assert!** is a macro that panics if its condition is false. A **self-check** uses small known in-memory examples during an ordinary run. It does not write sample entries to the ledger. Make two edits in `src/main.rs`: (1) insert the `self_check` function on the empty line after the closing `}` of `read_text`, before `fn main`; (2) in `main`, add the single line `self_check();` as the first line inside the braces, above `let mut expenses = load()?;`. Leave the menu loop and all its arms unchanged. The block below shows both places: the last lines of read_text, the new function and the start of main.
 
 **File: `lesson12/src/main.rs (end of read_text, new self_check, start of main)`**
 ```rust
@@ -457,12 +454,12 @@ Tea,250
 ## How it works
 1. Expense owns a description String and an `i64`, a signed 64-bit integer storing whole cents. The larger integer also stores the total. Numeric underscores in `1_000_000_000` are visual separators; they do not change the value. This small ledger assumes its total fits in i64.
 2. csv_row builds one comma-separated line with format! and a newline. Command is an enum, and command maps keyboard text to its variants. Unknown input becomes Unknown rather than a panic.
-3. A **slice** is a borrowed view of a contiguous sequence; `&[Expense]` reads a list of expenses without taking ownership or requiring a particular vector. Passing &expenses or &sample supplies that view. total adds each cents field and returns the accumulator.
-4. `io::Result<T>` is a **type alias**, a shorter name for Result<T, io::Error>. load accepts a missing file as an empty vector, but returns permission or other read errors. It uses an if inside the Err arm rather than treating every read error as an empty ledger.
+3. total adds each cents field of the borrowed slice and returns the accumulator. Passing &expenses or &sample supplies the slice view without taking ownership or requiring a particular vector.
+4. load accepts a missing file as an empty vector, but returns permission or other read errors: it uses an if inside the Err arm rather than treating every read error as an empty ledger.
 5. `text.lines()` supplies rows. `.next()` returns an Option containing the next row or None; checking it against Some("description,cents") verifies the header. Each row must have exactly two fields, a nonblank description and a valid bounded integer amount. `||` short-circuits, so fields[0] is not accessed when the field count is wrong. InvalidData errors identify a file that cannot be trusted; they are returned rather than silently deleting rows.
-6. save creates a complete header plus rows and replaces expenses.csv using fs::write. read_text prints a prompt, reads one line, handles EOF, trims and returns owned text. `.is_empty()` asks whether text has no characters; `.contains(',')` checks for the forbidden separator.
-7. **assert!** is a macro that panics if a condition is false. self_check builds two in-memory sample records, checks their sum and one serialized row, then reports success. It touches no files. main calls it on every ordinary run; this is not cargo test and is not a test suite.
-8. main loads saved entries once, then repeats the menu. Add reads and validates a description and cents before pushing a new Expense. `continue` skips the rest of the nearest loop iteration and shows the menu again after invalid input. A bad add is discarded, so you must select Add again. After a successful add, save writes all entries. List borrows the entries; Total calls the calculation; Quit breaks the loop.
+6. save creates a complete header plus rows and replaces expenses.csv using fs::write. read_text prints a prompt, reads one line, handles EOF, trims and returns owned text.
+7. self_check builds two in-memory sample records, checks their sum and one serialized row with assert!, then reports success. It touches no files. main calls it on every ordinary run; this is not cargo test and is not a test suite.
+8. main loads saved entries once, then repeats the menu. Add reads and validates a description and cents before pushing a new Expense; after invalid input `continue` shows the menu again and the rejected entry is discarded, so you must select Add again. After a successful add, save writes all entries. List borrows the entries; Total calls the calculation; Quit breaks the loop.
 9. Errors from reading or writing travel through ? and end main with an error, rather than pretending an entry was saved. Successful Quit ends with Ok(()). A failed save can leave the on-disk file incomplete; robust atomic saving and backups are beyond this beginner project.
 
 ## Try it
@@ -487,12 +484,12 @@ cargo new --vcs none --name expense_tracker lesson12-exercise
 cd lesson12-exercise
 ```
 
-Cargo reports creation of the exercise project. Open its generated Cargo.toml and src/main.rs, then use the complete starter files in the next section. Cargo.lock is generated on the first run; it is shown for reference, not for typing.
+Cargo reports creation of the exercise project. Open it in VS Code: run `code .` in this terminal (or choose **File > Open Folder** and pick `lesson12-exercise`). Step 2 gives the file contents.
 
 **Optional copy route instead:** in the downloaded/cloned repository, open `source/rust/101-zero-to-hero/phase-3-real-programs/12-expense-tracker/exercise`. Copy the `starter` folder into your existing `$HOME/code101` folder and rename the copied folder `lesson12-exercise`. Do not create the destination first or put starter *inside* it. Use this route only if that destination does not already exist. Then run `cd "$HOME/code101/lesson12-exercise"`.
 
 ### 2. Open the full starter files
-The starter files are shown below. The manifest is identical to the lesson project. Save the shown src/main.rs (and any data file) in this exercise folder; do not hand-edit Cargo.lock. Work on the TODO goals before opening the solution.
+`cargo new` already created a Cargo.toml identical to the manifest below, so leave it unchanged. Do two things, then save both files with Ctrl+S: (1) create `expenses.csv` beside Cargo.toml in `lesson12-exercise` (same way as in Step 3) with the content shown below; (2) replace the content of `src/main.rs` with the starter file shown last in this step (click it in the Explorer panel, Ctrl+A, paste). Cargo.lock appears on the first run; it is shown for reference only, never type it. Work on the TODO comment before opening the solution.
 
 **File: `lesson12-exercise/Cargo.toml (starter)`**
 ```toml

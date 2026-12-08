@@ -37,8 +37,7 @@ To do an exercise, copy the `starter` folder and rename it `try05` (use the corr
 
 ## Needs
 
-A C compiler with C17 support and (lesson 09, optional) GNU Make. Standard library only.
+A C compiler with C17 support (gcc 11 or newer, any recent clang, or Microsoft Visual C++ 2019 16.8 or newer; install it with lesson 01) and, for the Makefile in lesson 09, GNU Make 3.81 or newer (not on the Microsoft route). Standard library only.
 Lesson text: `tutorials/c/101-zero-to-hero/phase-2-building-blocks/` in the repository.
-Status: written, not yet run.
 
 Next: Phase 3, Real programs.

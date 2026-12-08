@@ -5,7 +5,7 @@ Resolved and used on 2026-12-01 (Windows 11, x64-windows triplet, MSVC 19.52.370
 | Item | Pin or rule | Source read | Note |
 |------|-------------|-------------|------|
 | C standard | C17 (`-std=c17`, extensions off) | ISO C17; CMake `C_STANDARD 17` | `_POSIX_C_SOURCE=200809L` only for `loopback.c` on Unix |
-| CMake | 3.21 or newer | CMake presets version 3 needs 3.21; `$<TARGET_RUNTIME_DLLS>` needs 3.21 | the C 101 track also uses 3.21 |
+| CMake | 3.21 or newer; on Windows 4.2 or newer | CMake presets version 3 needs 3.21; `$<TARGET_RUNTIME_DLLS>` needs 3.21; the "Visual Studio 18 2026" generator was added in CMake 4.2 | the C 101 track also uses 3.21 |
 | vcpkg | manifest mode; `builtin-baseline` written by `vcpkg x-update-baseline --add-initial-baseline` | Microsoft vcpkg documentation | the baseline hash is a property of the learner's checkout and is not written in the lessons |
 | SDL3 | vcpkg port `sdl3` (the registry page read on 2026-11-23 listed 3.4.20) | vcpkg registry | `SDL_AtomicInt`, `SDL_CreateThread`, `SDL_OpenURL`, `SDL_GetCurrentRenderOutputSize` are SDL3 names |
 | Nuklear | tag `v4.13.4`; backend `demo/sdl3_renderer/nuklear_sdl3_renderer.h` | GitHub API listing of tags and of `demo/sdl3_renderer` at that tag | the SDL3 backend is not in vcpkg's `nuklear` port |

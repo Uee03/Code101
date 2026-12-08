@@ -1,0 +1,94 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="app-layers" name="App layers">
+    <mxGraphModel dx="1000" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1200" pageHeight="640" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="app" value="Flutter app (lib/)" style="swimlane;startSize=30;fillColor=#f5f5f5;strokeColor=#666666;html=1;" vertex="1" parent="1">
+          <mxGeometry x="20" y="20" width="820" height="580" as="geometry"/>
+        </mxCell>
+        <mxCell id="views" value="Views&lt;br&gt;features/*/view" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="app">
+          <mxGeometry x="20" y="60" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="vms" value="ViewModels&lt;br&gt;features/*/view_model" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="app">
+          <mxGeometry x="220" y="60" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="repos" value="Repositories&lt;br&gt;Auth, Team, Project,&lt;br&gt;Task, Comment, Settings" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="app">
+          <mxGeometry x="420" y="50" width="160" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="writer" value="OutboxWriter&lt;br&gt;data/sync" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="app">
+          <mxGeometry x="620" y="60" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="api" value="ApiService&lt;br&gt;data/services" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="app">
+          <mxGeometry x="420" y="200" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="gen" value="Generated client&lt;br&gt;data/generated" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="app">
+          <mxGeometry x="420" y="340" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="db" value="AppDatabase (drift)&lt;br&gt;data/local" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="app">
+          <mxGeometry x="620" y="200" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="sync" value="SyncEngine&lt;br&gt;data/sync" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="app">
+          <mxGeometry x="620" y="340" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="worker" value="callbackDispatcher&lt;br&gt;WorkManager task" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="app">
+          <mxGeometry x="620" y="480" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="auths" value="AuthService&lt;br&gt;flutter_appauth" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="app">
+          <mxGeometry x="220" y="200" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="vault" value="TokenStore&lt;br&gt;flutter_secure_storage" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="app">
+          <mxGeometry x="220" y="340" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="backend" value="Backend API :8000" style="rounded=1;dashed=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="940" y="240" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="keycloak" value="Keycloak :8180" style="rounded=1;dashed=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="940" y="440" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="e1" value="shows state" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="views" target="vms" parent="app">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" value="calls" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="vms" target="repos" parent="app">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" value="queues writes" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="repos" target="writer" parent="app">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e4" value="refreshes cache" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="repos" target="api" parent="app">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e5" value="reads cache" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="repos" target="db" parent="app">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e6" value="same transaction" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="writer" target="db" parent="app">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e7" value="wraps" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="api" target="gen" parent="app">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e8" value="drains outbox" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="sync" target="db" parent="app">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e9" value="sends writes" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="sync" target="api" parent="app">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e10" value="runs drain" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="worker" target="sync" parent="app">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e11" value="signs in" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="repos" target="auths" parent="app">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e12" value="keeps tokens" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="repos" target="vault" parent="app">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e13" value="HTTP + bearer" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="api" target="backend" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e14" value="PKCE, refresh" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="auths" target="keycloak" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

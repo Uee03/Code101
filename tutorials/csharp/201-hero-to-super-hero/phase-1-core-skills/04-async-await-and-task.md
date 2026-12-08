@@ -8,14 +8,13 @@ title: "async/await and Task"
 time: "55-65 min"
 prerequisites: [201.1.03, 101.3.09]
 versions: { dotnet_sdk: "11.0.100 (latestPatch in 11.0.1xx)", target_framework: "net11.0" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, .NET SDK 11.0.100
 source: source/csharp/201-hero-to-super-hero/phase-1-core-skills/04-async-await-and-task/
 assets: []
 ---
 
 # 04. async/await and Task
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -57,12 +56,25 @@ sequenceDiagram
 
 ## Steps
 ### Step 1. Make the folder and copy the shared project files
-Repeat [lesson 01, Step 1](01-interfaces-inheritance-polymorphism.md#step-1-make-the-lesson-folder) with `lesson04`. Create `global.json` and `Lesson.csproj` exactly as in [lesson 01, Step 2](01-interfaces-inheritance-polymorphism.md#step-2-add-the-sdk-pin-and-the-project-file) (identical; nothing changes). This lesson has one C# file.
+Same as [lesson 02, Step 1](02-generics-and-collections.md#step-1-make-the-folder-and-copy-the-shared-project-files); the only difference is the folder name `lesson04`:
+
+**Windows (PowerShell), any folder**
+```powershell
+New-Item -ItemType Directory -Force "$HOME/code101/csharp201/lesson04" | Out-Null
+Set-Location "$HOME/code101/csharp201/lesson04"
+Copy-Item ../lesson01/global.json, ../lesson01/Lesson.csproj .
+```
+**macOS and Linux (terminal), any folder**
+```bash
+mkdir -p ~/code101/csharp201/lesson04 && cd ~/code101/csharp201/lesson04
+cp ../lesson01/global.json ../lesson01/Lesson.csproj .
+```
+Expected result: no printed text; the folder holds `global.json` and `Lesson.csproj`. Open it with `code .`. This lesson has one C# file.
 
 ### Step 2. Write the program
 Before you type, predict: (1) will the two lines starting `A done` be identical? (2) what does `Concurrent faster than sequential:` print? (3) how many failures does `WhenAll` report for two failing tasks?
 
-`static` local functions are helpers declared at the top of a top-level file. A method marked `async` may use `await`; its return type is `Task` (no result) or `Task<T>` (a result of type `T`).
+`static` local functions are helpers declared inside the top-level file. A method marked `async` may use `await`; its return type is `Task` (no result) or `Task<T>` (a result of type `T`).
 
 **File: `Program.cs`**
 ```csharp
@@ -135,11 +147,11 @@ Console.WriteLine($"CPU work on the thread pool: {total}");
 ```
 
 ## Run it
-**Folder: `~/code101/csharp201/lesson04` (terminal)**
-```powershell
+**Folder: `lesson04`, Windows PowerShell and macOS/Linux terminal (same command)**
+```text
 dotnet run --project . --nologo
 ```
-Expected output (not yet run; the timings are not printed, only the comparison):
+Expected output (the timings are not printed, only the comparison):
 ```text
 A done, B done
 A done, B done
@@ -172,7 +184,21 @@ The run takes roughly 0.6 s + 0.3 s + 0.1 s plus a few milliseconds. If the comp
 | `ConfigureAwait(false)` | Library code that may run under a UI context | Noise in ASP.NET Core application code, which has no synchronization context |
 
 ## Try it
-1. **Guided.** Copy your `lesson04` folder to `exercise04`. Replace `Program.cs` with the starter below. Run the four `SquareAsync` calls **at the same time** and print `Squares: 1, 4, 9, 16`.
+1. **Guided.** Make the folder `exercise04` with the two shared project files (run in `lesson04`):
+
+   **Windows (PowerShell), folder `lesson04`**
+   ```powershell
+   New-Item -ItemType Directory -Force "$HOME/code101/csharp201/exercise04" | Out-Null
+   Copy-Item global.json, Lesson.csproj "$HOME/code101/csharp201/exercise04"
+   Set-Location "$HOME/code101/csharp201/exercise04"
+   ```
+   **macOS and Linux (terminal), folder `lesson04`**
+   ```bash
+   mkdir -p ~/code101/csharp201/exercise04
+   cp global.json Lesson.csproj ~/code101/csharp201/exercise04
+   cd ~/code101/csharp201/exercise04
+   ```
+   Create `Program.cs` in `exercise04` with the starter below. Run the four `SquareAsync` calls **at the same time** and print `Squares: 1, 4, 9, 16`. Run it with `dotnet run --project . --nologo`.
 2. **Change.** Give `SquareAsync` a `CancellationToken` parameter, pass it to `Task.Delay`, and add a second run with a token that cancels after 10 ms. Catch the cancellation and print `Cancelled`.
 3. **Stretch (no single answer).** Imagine 10,000 inputs instead of 4. Which tool from the *Why this, not that* table would you use to limit concurrency to 8, and what happens to memory if you start all 10,000 at once?
 
@@ -189,7 +215,7 @@ int[] inputs = [1, 2, 3, 4];
 // TODO: start all four calls at once, wait for them together and print "Squares: 1, 4, 9, 16".
 Console.WriteLine("Squares: TODO");
 ```
-Starter output (not yet run): `Squares: TODO`.
+Starter output: `Squares: TODO`.
 
 <details><summary>Solution</summary>
 
@@ -218,7 +244,7 @@ catch (OperationCanceledException)
     Console.WriteLine("Cancelled");
 }
 ```
-Expected output (not yet run):
+Expected output:
 ```text
 Squares: 1, 4, 9, 16
 Cancelled

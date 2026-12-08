@@ -8,14 +8,13 @@ title: "Static analysis and warnings"
 time: "55-75 min"
 prerequisites: ["c-201-05", "c-201-06", "c-201-07"]
 versions: { c_standard: "C17", gcc: "11 or newer (-fanalyzer needs 10+)", clang-tidy: "any recent LLVM", cppcheck: "any recent 2.x" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, gcc 16.2.0, CMake 4.3.1
 source: source/c/201-hero-to-super-hero/phase-2-safety-and-tools/08-static-analysis-and-warnings/
 assets: []
 ---
 
 # 08. Static analysis and warnings
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -50,7 +49,17 @@ flowchart LR
 ```
 
 ## Before you start
-- Lessons 05 to 07 done. A C17 compiler as in C 101 lesson 01. The compiler is all you *need*; each analyser below is optional, install the ones that suit your system.
+- Knowledge: lessons 05 to 07 done.
+- Tools. The compiler is all you *need*; each analyser below is optional, install the ones that suit your system. Versions are not pinned for the analysers: every finding text in this lesson is labelled "typical" because wording changes between releases.
+  - **C compiler** (required): from [C 101 lesson 01, Step 2](../../101-zero-to-hero/phase-1-foundations/01-hello-c.md#step-2-install-a-c-compiler-and-cmake): gcc 11 or newer, clang, or Microsoft `cl` (Visual Studio 2019 16.8 or newer). Check: `gcc --version` (macOS `clang --version`; route B in Developer PowerShell for VS 2022 `cl`).
+  - **`gcc -fanalyzer`** (Step 4): built into gcc 10 or newer, nothing to install; check that `gcc --version` says 11 or newer. Apple's clang has no such flag; on macOS run `brew install gcc` and use the command `gcc-<N>` it installs (`ls "$(brew --prefix)/bin" | grep '^gcc-'` shows `<N>`), or skip Step 4.
+  - **clang-tidy** (Step 5): Windows `winget install --id LLVM.LLVM -e`; macOS `brew install llvm`, then the command is `"$(brew --prefix llvm)/bin/clang-tidy"` (Homebrew does not put it on the PATH); Debian/Ubuntu `sudo apt install clang-tidy`; Fedora `sudo dnf install clang-tools-extra`. Open a **new** terminal, then check: `clang-tidy --version` prints several lines, one containing `LLVM version`. Windows: if PowerShell says `clang-tidy` is not recognized, the installer did not add LLVM to your PATH; run the two lines below once, open a new PowerShell and check again. Download page: https://releases.llvm.org/
+    ```powershell
+    $userPath = [Environment]::GetEnvironmentVariable("Path", "User")
+    [Environment]::SetEnvironmentVariable("Path", "$userPath;C:\Program Files\LLVM\bin", "User")
+    ```
+  - **cppcheck** (Step 6): version 2.x. Windows `winget install --id Cppcheck.Cppcheck -e`; macOS `brew install cppcheck`; Debian/Ubuntu `sudo apt install cppcheck`; Fedora `sudo dnf install cppcheck`. Open a **new** terminal, then check: `cppcheck --version` prints `Cppcheck 2.` and a number. Windows: if it is not recognized, call it by its usual full path, `& "C:\Program Files\Cppcheck\cppcheck.exe" --version`, and use that path in Step 6. Download page: https://cppcheck.sourceforge.io/
+  - **MSVC `/analyze`** (Step 7): part of `cl`, nothing to install.
 - Time: 55 to 75 minutes for a first read, typing and the exercise (installing tools adds time).
 - Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
   course repository https://github.com/Uee03/Code101 under `source/c/201-hero-to-super-hero/phase-2-safety-and-tools/08-static-analysis-and-warnings/` (on that page choose **Code, Download ZIP**, or run
@@ -190,7 +199,7 @@ Run it: macOS/Linux `./lint_me`, Windows PowerShell `.\lint_me`.
 
 **Predict before you run:** which line of the output shows a wrong answer, and which function causes it?
 
-Expected output (derived by reading the code, not yet run):
+Expected output (typical):
 ```text
 sum: 10
 LOW is called: medium
@@ -211,9 +220,9 @@ What the warnings mean and the fix for each:
 | `-Wunused-variable` | A variable is never read | Delete it |
 
 ### Step 4. The compiler's own path analyser (gcc 10 and newer)
-`-fanalyzer` is GCC's static analyser for C: it follows paths through a function and reports memory and file handling bugs. It does not write a program; compile to an object file:
+`-fanalyzer` is GCC's static analyser for C: it follows paths through a function and reports memory and file handling bugs. It does not write a program; compile to an object file (`-c`), in `lesson08`:
 
-**File: terminal (gcc, Linux, macOS with Homebrew gcc, MSYS2)**
+**File: terminal (gcc, Linux, MSYS2; macOS with Homebrew: `gcc-<N>` instead of `gcc`)**
 ```bash
 gcc -std=c17 -Wall -Wextra -fanalyzer -c lint_me.c
 ```
@@ -225,7 +234,7 @@ warning: leak of FILE 'file' [CWE-775] [-Wanalyzer-file-leak]
 These two are the `make_numbers` and `read_first_number` defects. The analyser shows the path it followed ("when 'malloc' fails", "when 'value < 0' is true"). Do not rely on `-fanalyzer` alone: it is slower, its C support is the more mature one, and it misses cases.
 
 ### Step 5. clang-tidy
-`clang-tidy` is the LLVM static analyser and linter. Install: Debian/Ubuntu `sudo apt install clang-tidy`; macOS `brew install llvm` (then use `$(brew --prefix llvm)/bin/clang-tidy`); Windows `winget install LLVM.LLVM` (open a new terminal; the installer can add LLVM to the PATH). Create the configuration file `.clang-tidy` in the folder: a file whose name starts with a dot is hidden by default on macOS and Linux (`ls -a`) and needs "File name extensions" visible on Windows; create it with your editor's **New File** and type the name exactly.
+`clang-tidy` is the LLVM static analyser and linter; install it as described in **Before you start**. Create the configuration file `.clang-tidy` in `lesson08`: a file whose name starts with a dot is hidden by default on macOS and Linux (`ls -a` shows it) and on Windows you must type the whole name when you save it, with no `.txt` added (in VS Code use **File > New Text File**, then **Save As** and type `.clang-tidy`).
 
 `Checks` is a list: `-*` first removes everything, then each entry adds a group. `clang-analyzer-*` is the path analyser (memory, files, null pointers). `bugprone-*` are checks for likely bugs. `cert-err33-c` warns when you ignore the return value of a standard function such as `fscanf`. `readability-braces-around-statements` wants braces on every `if`. The last line **removes** one noisy check (`bugprone-easily-swappable-parameters` complains about any function with two adjacent `int` parameters). `WarningsAsErrors: ''` means findings do not fail the run yet.
 
@@ -240,7 +249,7 @@ Checks: >
   -bugprone-easily-swappable-parameters
 WarningsAsErrors: ''
 ```
-Run it. Everything after `--` is passed to the compiler, so clang-tidy parses the file as C17:
+Run it in `lesson08` (macOS Homebrew: use `"$(brew --prefix llvm)/bin/clang-tidy"` instead of `clang-tidy`). Everything after `--` is passed to the compiler, so clang-tidy parses the file as C17:
 
 **File: terminal**
 ```bash
@@ -257,7 +266,7 @@ lint_me.c:..: warning: suspicious usage of 'sizeof(A*)'; pointer to aggregate [b
 Each one maps to a row of the Step 2 table. When the same defect is reported by several tools, that is confidence, not noise.
 
 ### Step 6. cppcheck
-`cppcheck` is a separate analyser that needs no compiler flags. Install: Debian/Ubuntu `sudo apt install cppcheck`; macOS `brew install cppcheck`; Windows `winget install Cppcheck.Cppcheck` or the installer from the project site. `--enable` selects extra groups of checks, `--std=c11` selects the language level, and `--error-exitcode=1` makes the exit status 1 when anything is reported, so a script can fail.
+`cppcheck` is a separate analyser that needs no compiler flags; install it as described in **Before you start**. `--enable` selects extra groups of checks, `--std=c11` selects the language level, and `--error-exitcode=1` makes the exit status 1 when anything is reported, so a script can fail. Run it in `lesson08`:
 
 **File: terminal**
 ```bash
@@ -293,7 +302,7 @@ Typical findings have codes starting with `C6` (for example C6387 for a pointer 
 > Use several: each misses something another finds. Treat the compiler warnings as errors in your CI job (`-Werror`) but **not** in the build users compile: a newer compiler adds warnings and would break an old, working release. Silence a finding only for a reason you write next to it (`// NOLINT(bugprone-sizeof-expression) reason: ...` for clang-tidy, `// cppcheck-suppress resourceLeak` with `--inline-suppr` for cppcheck), never to make the output green.
 
 ## Run it
-Steps 3 to 7 are the runs. If you installed only the compiler, you still did the most useful one. In a CMake project such as the one in lesson 11 (or the capstone), you can switch the analyser on from the command line without editing any file: the variable `CMAKE_C_CLANG_TIDY` makes CMake run clang-tidy for each file it compiles (`-DCMAKE_C_CLANG_TIDY=clang-tidy` on the configure line), and `CMAKE_EXPORT_COMPILE_COMMANDS=ON` writes the `compile_commands.json` file that tools such as clang-tidy and cppcheck can read to learn your flags.
+Steps 3 to 7 are the runs. If you installed only the compiler, you still did the most useful one. For a CMake project (lesson 11, the capstone) two CMake variables help: `-DCMAKE_C_CLANG_TIDY=clang-tidy` on the configure command line makes CMake run clang-tidy on every file it compiles, and `-DCMAKE_EXPORT_COMPILE_COMMANDS=ON` writes `compile_commands.json`, a file that lists the exact compiler flags of every source file, which clang-tidy and cppcheck can read instead of your `-- -std=c17` arguments (Makefile and Ninja generators only).
 
 ## How it works
 Static analysis works on a model of the program: the compiler's tree for the warnings, and for the path analysers a graph of "if this branch is taken, then this value is possibly `NULL`". A finding is a path through that graph where something bad can happen. Because the analyser cannot know your inputs, it must guess: it reports paths that cannot really happen (a false positive) and, to stay fast, ignores paths it cannot follow (a false negative).
@@ -301,9 +310,9 @@ Static analysis works on a model of the program: the compiler's tree for the war
 **Misconception to drop:** "zero warnings means no bugs", and its twin "warnings are noise". A clean run means *these checks found nothing*; the unused variable is harmless, but the fall-through in `level_name` was a real wrong answer that the output made visible and that `-Wextra` had announced.
 
 ## Try it
-Copy the starter into a folder `try08` next to `lesson08` and open only that folder.
+**Set up the exercise.** Create the folder `try08` next to `lesson08`, and in it the file `exercise.c` with the starter code below (the same file is in the repository at `source/c/201-hero-to-super-hero/phase-2-safety-and-tools/08-static-analysis-and-warnings/exercise/starter/exercise.c`). Windows PowerShell: `New-Item -ItemType Directory -Force -Path "$HOME/code101/c201/try08" | Out-Null; Set-Location "$HOME/code101/c201/try08"`. macOS/Linux: `mkdir -p "$HOME/code101/c201/try08"; cd "$HOME/code101/c201/try08"`. Open only `try08` in your editor.
 
-**Rung 1, guided.** The starter compiles and prints `values above 2: 3`, but with warnings. Build it with `gcc -std=c17 -Wall -Wextra -Wpedantic -Werror -o exercise exercise.c`: the build now **fails**. Fix every reported problem by changing the code (not by deleting the flags): choose one type for the count, and remove the parameter nobody uses. The call in `main` must change too. Expected output once it builds: `values above 2: 3`.
+**Rung 1, guided.** The starter compiles and prints `values above 2: 3`, but with warnings. Build it in `try08` with `gcc -std=c17 -Wall -Wextra -Wpedantic -Werror -o exercise exercise.c`: the build now **fails**. Fix every reported problem by changing the code (not by deleting the flags): choose one type for the count, and remove the parameter nobody uses. The call in `main` must change too. Run `./exercise` (Windows PowerShell `.\exercise`). Expected output once it builds: `values above 2: 3`.
 
 **File: `exercise.c` (starter)**
 ```c
@@ -326,7 +335,7 @@ int main(void) {
     return EXIT_SUCCESS;
 }
 ```
-MSVC: `cl /nologo /std:c17 /W4 /WX /Fe:exercise.exe exercise.c` (`/WX` treats warnings as errors).
+MSVC (Developer PowerShell for VS 2022): `cl /nologo /std:c17 /W4 /WX /Fe:exercise.exe exercise.c` (`/WX` treats warnings as errors).
 
 **Rung 2, change.** Fix `lint_me.c` itself: apply the fixes of the Step 3 table plus a `NULL` check in `make_numbers` and an `fclose` on the `value < 0` path. Build with `-Wall -Wextra -Wpedantic` (MSVC: `/W4`) and check that the warning list is empty and that `LOW is called: low` is printed. Then run `clang-tidy` or `cppcheck` again and note what is left.
 
@@ -357,7 +366,7 @@ int main(void) {
     return EXIT_SUCCESS;
 }
 ```
-Expected output (not yet run):
+Expected output (typical):
 ```text
 values above 2: 3
 ```

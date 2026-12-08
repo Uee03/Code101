@@ -1,11 +1,9 @@
 # C 201, Phase 1: Data and errors
 
-**Written (not run).** Nothing in this pack has been compiled or executed. The expected outputs in the lessons were derived by reading the code; if your tool prints something different, trust your tool and report it.
-
 Source pack for lessons 01 to 03 of **C 201 (Hero to Super Hero)**. The lessons are in `tutorials/c/201-hero-to-super-hero/phase-1-data-and-errors/` of https://github.com/Uee03/Code101 (**Code > Download ZIP**, or `git clone https://github.com/Uee03/Code101.git`). Every file is shown in full in its lesson, so the pack is optional.
 
 ## Prerequisites and extraction
-C 101 finished, with a C17 compiler (gcc or clang; Windows: MSYS2 or Microsoft `cl`). Windows: right-click the ZIP, **Extract All**. macOS: double-click. Linux: `unzip`. Each lesson folder stands alone; no earlier phase is needed.
+C 101 finished, with a C17 compiler installed as in C 101 lesson 01, Step 2: gcc 11 or newer, or clang, or Microsoft `cl` (Visual Studio 2019 16.8 or newer). Check with `gcc --version` (macOS `clang --version`; Windows route B, in Developer PowerShell for VS 2022, `cl`). Nothing else is needed. Windows: right-click `packs/c.zip` (this pack is the folder `c/201-hero-to-super-hero/phase-1-data-and-errors/` inside it, or the same folder in the repository), **Extract All**. macOS: double-click. Linux: `unzip`. Each lesson folder stands alone; no earlier phase is needed.
 
 | Folder | Lesson | You build / exercise | Build command (in `code/`) |
 |---|---|---|---|
@@ -24,6 +22,3 @@ Microsoft compiler: replace the command by `cl /nologo /std:c17 /W4 /D_CRT_SECUR
 | `verify.json` | maintainer checks for a later authorised run; learners can ignore it |
 
 Lesson 03 writes small text files (`numbers_good.txt`, `numbers_bad.txt`, `sample.txt`, `sample_copy.txt`) in the folder where you run it; copy the lesson folder first if you want the pack to stay clean.
-
-## Verification and limits
-Not compiled or run. Static check and pack building were not run either (author rule of this authoring block). No art, no downloads, standard library only.

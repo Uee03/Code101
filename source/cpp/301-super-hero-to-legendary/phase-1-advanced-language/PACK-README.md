@@ -1,6 +1,6 @@
 # C++ 301, Phase 1: Advanced Language
 
-**Written (not run).** The code, the expected output and the library facts of these lessons were prepared by reading the code and the official documentation. Nothing has been compiled or executed yet. If a result differs, trust your tool's real output and report it.
+**Verification.** Every lab of this phase was run on Windows 11 (MSVC 19.52, CMake 4.3.1) on 2026-12-06; the live record is `docs/VERIFY-STATUS.md` in the repository. Commands for Linux and macOS are given in the lessons and were not run on those systems. If a result differs on your machine, trust your tool's real output.
 
 Source pack for lessons 01 to 03 of **C++ 301 (Super Hero to Legendary)**: compile-time programming (`constexpr`, `consteval`, fold expressions), concepts, type traits and CRTP, and coroutines.
 The optional source is also available at https://github.com/Uee03/Code101 under `source/cpp/301-super-hero-to-legendary/phase-1-advanced-language/` (**Code > Download ZIP**, then extract the repository). Every file needed is shown in the lessons.
@@ -44,4 +44,3 @@ To do an exercise, copy the `starter` folder and rename it `try01`, `try02` or `
 - Complete C++ 201 first (lessons 04 and 05 especially); terms continue in lesson order. The glossary is `tutorials/cpp/GLOSSARY.md`.
 
 Lesson text: `tutorials/cpp/301-super-hero-to-legendary/phase-1-advanced-language/` in the repository.
-Status: written, not yet run.

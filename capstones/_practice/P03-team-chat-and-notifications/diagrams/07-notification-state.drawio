@@ -1,0 +1,76 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="p03-notification-state" name="07 Notification state">
+    <mxGraphModel dx="1000" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1100" pageHeight="520" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="s_start" value="Mention parsed" style="ellipse;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="40" y="160" width="120" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="s_none" value="Not created&lt;br&gt;no row" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="260" y="40" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="s_pending" value="Pending&lt;br&gt;row, nothing set" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="260" y="165" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="s_supp" value="Suppressed&lt;br&gt;suppressed = true" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="260" y="290" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="s_live" value="DeliveredLive&lt;br&gt;delivered_live_at set" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="520" y="100" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="s_digest" value="Digested&lt;br&gt;digest_id set" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="520" y="230" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="s_read" value="Read&lt;br&gt;read_at set" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="800" y="165" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="s_gone" value="Removed&lt;br&gt;row deleted" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1">
+          <mxGeometry x="800" y="330" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="legend" value="Legend: every state except Read moves to Removed when the message is deleted or the user leaves the channel. Suppressed rows are never pushed and never digested, but they can be read. blue = pending, green = delivered, yellow = suppressed, red = removed, grey = neutral." style="text;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="430" width="640" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="e1" value="skipped" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="s_start" target="s_none" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" value="normal" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="s_start" target="s_pending" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" value="do not disturb" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="s_start" target="s_supp" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e4" value="pushed to connection" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="s_pending" target="s_live" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e5" value="digest pass" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="s_pending" target="s_digest" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e6" value="marked read" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="s_live" target="s_read" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e7" value="marked read" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="s_digest" target="s_read" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e8" value="marked read" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="s_supp" target="s_read" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e10" value="marked read" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="s_pending" target="s_read" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e9" value="deleted or left" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="s_pending" target="s_gone" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e11" value="deleted or left" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="s_supp" target="s_gone" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e12" value="deleted or left" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="s_live" target="s_gone" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e13" value="deleted or left" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="s_digest" target="s_gone" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

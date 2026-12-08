@@ -8,14 +8,13 @@ title: "Signals in depth: computed, effect and linkedSignal"
 time: 75 min
 prerequisites: [angular-101.3.12]
 versions: { node: "26.13.1", angular: "22.3.0", typescript: "6.0.3", rxjs: "7.8.2" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Node 26.13.1
 source: source/angular/201-hero-to-super-hero/phase-1-signals-and-state/01-signals-in-depth/
 assets: []
 ---
 
 # 01. Signals in depth: computed, effect and linkedSignal
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -44,18 +43,40 @@ flowchart LR
 ```
 
 ## Before you start
-- Level 101 finished (especially lessons 04, 08 and 12). Time: about 75 minutes.
-- New project this level: in `code101/angular` run the `ng new` command from 101 lesson 01 with the name `signals-lab` (`npx --yes -p @angular/cli@22.3.0 ng new signals-lab --routing --style=css --ssr=false --skip-git --skip-tests --ai-config=none --package-manager=npm --defaults`), then replace the configuration files with the ones listed in this lesson. It is the same procedure as 101 lesson 01, step 6.
+- Level 101 finished (especially lessons 04, 08 and 12). Time: about 75 minutes. You need internet access (the CLI and the packages are downloaded).
+- **Tools.** Nothing new to install: Node.js and npm come from the install table of [Angular 101 lesson 01](../../101-zero-to-hero/phase-1-first-app/01-install-node-and-first-app.md#what-to-install). Check them in any terminal:
+
+  | Tool | Version the lessons use | Check | Expected output |
+  |------|------------------------|-------|-----------------|
+  | Node.js | 26.13.1 (also accepted: `22.x` from 22.22.3, `24.x` from 24.15.0, any `26.x`) | `node --version` | `v26.13.1` or another accepted version |
+  | npm | 11.20.0 (any 11.x) | `npm --version` | `11.20.0` |
+  | VS Code and a browser | any current release | `code --version` | three lines (version, commit, architecture) |
+
+  The Angular CLI (22.3.0) is **not** installed: `npx` downloads it for one command. If a check fails, repeat Steps 1 and 2 of the 101 lesson.
+- **Folder and terminal.** The project lives in `code101/angular` (made in 101 lesson 01, Step 3), in a new folder `signals-lab` that lessons 01 to 03 share. Commands use Windows PowerShell; macOS and Linux forms are given where they differ. After Step 1 you work in the VS Code terminal (menu **Terminal, New Terminal**), which starts inside `signals-lab`.
 - Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
   course repository https://github.com/Uee03/Code101 under `source/angular/201-hero-to-super-hero/phase-1-signals-and-state/01-signals-in-depth/` (on that page choose **Code, Download ZIP**, or run
-  `git clone https://github.com/Uee03/Code101.git`).
-- The configuration files are listed at the end of this page. `package-lock.json` is not part of the pack: `npm install` creates it.
+  `git clone https://github.com/Uee03/Code101.git`). `package-lock.json` is not part of the pack: `npm install` creates it.
 - From now on the course writes `changeDetection: ChangeDetectionStrategy.OnPush` in every component. In Angular 22 it is already the default for a component that does not say anything; writing it down documents the intent and keeps the code correct if you open it in an older project.
 
 ## Steps
 
-### Step 1. Project configuration
-Replace the generated `package.json`, `angular.json`, `tsconfig.json`, `tsconfig.app.json`, `src/index.html`, `src/main.ts` and the other files in the "unchanged" block at the end of this page with the course versions (same content as 101 lesson 01, only the project name `signals-lab` and the title differ), then run `npm install --no-audit --no-fund`. Delete `public/favicon.ico`.
+### Step 1. Create the project and replace its configuration files
+1. **Open a terminal in the course folder.** Windows: open PowerShell, run `cd $HOME\code101\angular`. macOS and Linux: open Terminal, run `cd ~/code101/angular`. If the folder does not exist yet, first run `mkdir code101\angular` (Windows) or `mkdir -p ~/code101/angular` (macOS, Linux) and then the `cd`. Check with `Get-Location` (Windows) or `pwd`: the path ends in `code101/angular`.
+2. **Create the project.** Type this as one line (it takes a few minutes; the flags answer every question of the CLI, see the table in 101 lesson 01, Step 4):
+   ```text
+   npx --yes -p @angular/cli@22.3.0 ng new signals-lab --routing --style=css --ssr=false --skip-git --skip-tests --ai-config=none --package-manager=npm --defaults
+   ```
+   Expected: a list of `CREATE signals-lab/...` lines that ends with `Packages installed successfully.` If you see `getaddrinfo ENOTFOUND` or `ETIMEDOUT`, the computer cannot reach the npm registry: check the connection or proxy and run the command again.
+3. **Open the project.** Run `cd signals-lab`, then `code .`. VS Code opens with `angular.json`, `package.json` and `src` in the Explorer. Open a terminal inside VS Code (**Terminal, New Terminal**); check with `Get-Location` or `pwd` that it ends in `signals-lab`.
+4. **Delete the old icon.** In the Explorer open `public`, right-click `favicon.ico`, choose **Delete**. (The terminal form: `Remove-Item public\favicon.ico` on Windows, `rm public/favicon.ico` on macOS and Linux.)
+5. **Replace the generated files with the course files.** At the end of this page, click the line **Project files (open this block in Step 1)** to open the block. It shows each file in full. Make these files match it exactly: `.gitignore`, `angular.json`, `package.json`, `tsconfig.json`, `tsconfig.app.json`, `src/index.html`, `src/main.ts`, `src/app/app.config.ts`, `src/app/app.routes.ts`, and create the new file `public/favicon.svg`. To replace a file: click it in the Explorer, press Ctrl+A (macOS: Cmd+A), paste the shown content, press Ctrl+S (Cmd+S). To create a file: right-click the parent folder, **New File**, type the name. Why: the CLI writes slightly different comments and defaults between versions; `package.json` pins every version exactly (no `^`), and `angular.json` names the project `signals-lab`.
+6. **Install the pinned packages.** In the VS Code terminal (folder `signals-lab`):
+   ```text
+   npm install --no-audit --no-fund
+   ```
+   Expected (typical): a line such as `added 2xx packages in 40s` and no red `npm error` lines. `ERESOLVE` or `ETARGET` means `package.json` was not pasted exactly.
+7. **Check the result.** Run `npm ls @angular/core --depth=0`. Expected (typical): `signals-lab@1.0.0` and a line ending in `@angular/core@22.3.0`.
 
 ### Step 2. Sample data
 **File: `src/app/data.ts`**
@@ -385,13 +406,25 @@ section {
 }
 ```
 
-## Run it
-```text
-npm start
-```
-Open http://localhost:4200/ and the browser console (F12, Console tab).
+**Check the files.** Save every file (VS Code: **File, Save All**). In the Explorer, `src/app` now holds `app.ts`, `app.html`, `app.css`, `app.config.ts`, `app.routes.ts`, `data.ts` and the three folders `chooser` (`.ts`, `.html`, `.css`), `derived` (`.ts`, `.html`, `.css`) and `theme` (`theme-switcher.ts`, `theme-switcher.html`). The CLI may also have generated `src/app/app.spec.ts`: delete it if it exists (these lessons have no tests).
 
-Expected console output (derived by reading the code, not yet run). First paint: the template reads `label()`, which reads `parity()`, then `badge()`. The effect's line is printed once as well; its position relative to the other three lines is not guaranteed, because effects run during change detection:
+## Run it
+1. **Start the server.** Where: the VS Code terminal in `signals-lab` (check with `Get-Location` or `pwd`). Run:
+   ```text
+   npm start
+   ```
+   Expected terminal output (typical; leave the terminal open, the server keeps running):
+   ```text
+   Application bundle generation complete.
+   Watch mode enabled. Watching for file changes...
+     Local:   http://localhost:4200/
+   ```
+   A line starting with `ERROR` names the file and line to fix; save the fix and the server rebuilds. If the terminal says `Port 4200 is already in use`, follow Run it step 7 of [101 lesson 01](../../101-zero-to-hero/phase-1-first-app/01-install-node-and-first-app.md#run-it).
+2. **Open the app.** In the browser open http://localhost:4200/ and then the console: press F12 and choose the **Console** tab.
+3. **Compare with the expected behaviour below.**
+4. **Stop the server** when you finish: click into the terminal and press Ctrl+C.
+
+Expected console output. First paint: the template reads `label()`, which reads `parity()`, then `badge()`. The effect's line is printed once as well; its position relative to the other three lines is not guaranteed, because effects run during change detection:
 ```text
 label computed
 parity computed
@@ -431,8 +464,8 @@ In the chooser, pick project **Docs**, then its second task, then switch to **Pl
 **Misconception:** "`computed` runs on every change detection." It does not: it only reruns when a dependency actually changed.
 
 ## Try it
-Starter file: `exercise/starter/src/app/chooser/chooser.ts`.
-1. **Guided:** the starter has a plain `signal` for `selectedId` and `draft`. Replace them with `linkedSignal` (TODOs 1 and 2) and repeat the project test above. Predict what the starter does wrong.
+Starter file: `exercise/starter/src/app/chooser/chooser.ts`. Before you begin, replace your `src/app/chooser/chooser.ts` with the starter's content (from the downloaded pack, or by turning the two `linkedSignal` fields of your file back into `signal`s). With `npm start` running, save the file and reload the page.
+1. **Guided:** the starter has a plain `signal` for `selectedId` and `draft`. Replace them with `linkedSignal` (TODOs 1 and 2) and repeat the project test above (**Docs**, its second task, then **Platform**). Predict what the starter does wrong: `selectedId` stays 11 when you switch to **Docs**, no task of **Docs** has that id, so the page says "This project has no tasks." although **Docs** has two.
 2. **Change:** add a `computed` `summary` that returns "N tasks in <project name>" and show it. Predict what it prints for **Mobile**.
 3. **Stretch (optional):** make a `computed` of the list of ids with a custom `equal` function, log in it, and show that choosing the same project again does not re-run what depends on it. Is the custom `equal` worth its complexity here?
 
@@ -510,7 +543,7 @@ Compute, do not copy: derive with `computed` and `linkedSignal`, and keep `effec
 02. RxJS essentials and signal interop: when a stream (debounce, cancel, retry) is the better tool and how it meets signals.
 
 <details>
-<summary>Files that did not change in this lesson (listed so this page is complete)</summary>
+<summary>Project files (open this block in Step 1)</summary>
 
 **File: `.gitignore`**
 

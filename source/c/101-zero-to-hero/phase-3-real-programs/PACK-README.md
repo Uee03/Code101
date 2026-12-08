@@ -29,6 +29,5 @@ To do an exercise, copy the `starter` folder and rename it `try10` (use the corr
 
 ## Needs
 
-A C compiler with C17 support; GNU Make and CMake 3.21 or newer for the build-tool steps in lesson 12. Standard library only.
+A C compiler with C17 support (gcc 11 or newer, any recent clang, or Microsoft Visual C++ 2019 16.8 or newer; install it with lesson 01); GNU Make 3.81 or newer (not on the Microsoft route) and CMake 3.21 or newer for the build-tool steps in lesson 12. Standard library only.
 Lesson text: `tutorials/c/101-zero-to-hero/phase-3-real-programs/` in the repository.
-Status: written, not yet run.

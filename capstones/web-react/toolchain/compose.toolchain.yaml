@@ -1,0 +1,24 @@
+name: code101-web-react-tools
+
+services:
+  tools:
+    build: .
+    image: code101-web-react-tools
+    init: true
+    working_dir: /work
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      # Ports on your computer that code in this container reaches as localhost:<port> (see entrypoint.sh): the backend, Keycloak
+      # and the nginx smoke container. The Vite dev server (5173) runs inside this container, so it is not forwarded.
+      FORWARD_PORTS: ${FORWARD_PORTS:-5432 8180 8000 8200}
+    ports:
+      # Publish the dev server to your browser: TOOLS_WEB_PORT=5173 docker compose ... up -d (and vite --host 0.0.0.0)
+      - "127.0.0.1:${TOOLS_WEB_PORT:-}:5173"
+    volumes:
+      # WORK_DIR is the folder you work in; by default the capstone folder (the parent of this one).
+      - ${WORK_DIR:-..}:/work
+      - npm-cache:/cache/npm
+
+volumes:
+  npm-cache:

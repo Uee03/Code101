@@ -85,7 +85,6 @@
     }
   ],
   "skip_lesson_check": [
-    "code/package-lock.json",
-    "code/tsconfig.json"
+    "code/package-lock.json"
   ]
 }

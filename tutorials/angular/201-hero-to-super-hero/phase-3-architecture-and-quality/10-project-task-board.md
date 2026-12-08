@@ -8,14 +8,13 @@ title: "Project: a task board against the platform contract"
 time: 150 min
 prerequisites: [angular-201.2.05, angular-201.2.06, angular-201.3.07, angular-201.3.08, angular-201.3.09]
 versions: { node: "26.13.1", angular: "22.3.0", typescript: "6.0.3", rxjs: "7.8.2", ng-openapi-gen: "1.1.0", angular-oauth2-oidc: "22.0.2" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Node 26.13.1
 source: source/angular/201-hero-to-super-hero/phase-3-architecture-and-quality/10-project-task-board/
 assets: []
 ---
 
 # 10. Project: a task board against the platform contract
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this project you will be able to:
@@ -37,21 +36,12 @@ The capstone `capstones/web-angular` builds the full client (teams, projects, ta
 ## What you will build
 A **board** page: four columns (To do, In progress, Blocked, Done) fed by `listTasks`, cards with a link to the detail page and a labelled **Move to** select (a keyboard-friendly alternative to drag and drop). Moving a card updates the screen at once and sends `PATCH` with `If-Match`. Everything from lessons 05 to 09 stays: the form, the list, the detail page, the explorer, German, the accessible shell. Sign-in from lesson 06 comes back as an **option**.
 
-```mermaid
-flowchart TB
-    subgraph Browser["Angular app (standalone, signals, OnPush, zoneless)"]
-        R["Router: lazy routes, resolvers, optional authGuard"]
-        P["Pages: Board, Tasks, Task detail, New task, Explorer"]
-        S["BoardStore (signals) and TaskService"]
-        A["Generated Api (ng-openapi-gen)"]
-        I["Interceptors: timing, problem, auth (optional), retryAfter"]
-        U["Shared: ProblemView, Announcer, TitleFocus"]
-    end
-    R --> P --> S --> A --> I
-    P --> U
-    I -->|"HTTP"| API["Mock API or platform backend, port 8000"]
-    I -.->|"OIDC (when authEnabled)"| KC["Keycloak, port 8180"]
-```
+**Diagram 1: task board architecture.** Open [diagrams/201-10-architecture.drawio](../../diagrams/201-10-architecture.drawio) (VS Code extension "Draw.io Integration", id `hediet.vscode-drawio`, or drag the file onto https://app.diagrams.net).
+
+How to read it:
+- The large grey box is the Angular app in the browser. Inside it, blue boxes are routing and pages (`Router`, `Pages`), yellow boxes are state and services (`BoardStore`, `TaskService`, `AuthService`), green boxes are the HTTP layer (`Api`, `Interceptors`) and the grey box `Shared` holds `ProblemView`, `Announcer` and `TitleFocus`.
+- The solid arrows are the normal path: `Router` renders a page, the page reads signals from `BoardStore`, `BoardStore` calls `TaskService`, `TaskService` calls the generated `Api`, `Api` sends the request through `HttpClient` and the interceptors, which talk to the mock API or the platform backend on port 8000. Pages also use the `Shared` helpers.
+- The dashed boxes and arrows exist only when `authEnabled` is `true`: the `authGuard` of the `Router` asks `AuthService`, the auth interceptor takes the bearer token from it, and `AuthService` talks OIDC to Keycloak on port 8180.
 
 Acceptance criteria (your definition of done):
 | Id | Criterion | How you check it |
@@ -62,20 +52,22 @@ Acceptance criteria (your definition of done):
 | B-04 | Any other failure puts the card back and shows the problem box | Stop the mock, move a card |
 | B-05 | Keyboard only: skip link, focus returns to the moved card, results are announced | Keyboard walk |
 | B-06 | The app runs in German (`npm run start:de`) | Run it, step 6 |
-| B-07 | With `authEnabled: true` every page except the login needs sign-in and only API calls carry the token | Run it, step 8 |
+| B-07 | With `authEnabled: true` every page except the login needs sign-in and only API calls carry the token | Run it, part B (items 8 to 10) |
 | B-08 | Every page except the shell is a lazy chunk; you recorded the build's initial size | `npm run build` output |
 
 ## Before you start
-- Lessons 05 to 09 done. Time: about 150 minutes (breaks after Step 3 and Step 5).
-- **Which folder?** Start from your lesson 09 project (it has the form, the lazy routes and the German file). Sign-in files from lesson 06 are added in Step 1. If your lesson 09 project is not at hand, download `source/angular/201-hero-to-super-hero/phase-3-architecture-and-quality/10-project-task-board/code/` from the course repository https://github.com/Uee03/Code101 (**Code, Download ZIP**, or `git clone https://github.com/Uee03/Code101.git`).
-- Not repeated here because it did not change since the lesson that introduced it: `contract/openapi.yaml` (lesson 05: the mini copy of the platform contract; the full contract is `capstones/platform/source/phase-1-contract/01-openapi-contract/code/openapi.yaml`) and `server/mock-api.mjs` (the lesson 06 version, which can answer as alice or bob). The files of lessons 06 to 09 that this lesson reuses unchanged are listed at the end of the page.
-- Docker and Keycloak are needed **only** for the optional sign-in run (Step 8).
-- Two terminals: `npm run mock` and `npm start`.
+- **Prerequisites:** lessons 05 to 09 done. Time: about 150 minutes (breaks after Step 3 and Step 5).
+- **Tools and ports:** the same as in [lesson 07, Before you start](07-reactive-forms-and-validation.md#before-you-start): Node.js 26.13.1 (`node --version` prints `v26.13.1`), npm 11.x, a browser; mock API on port 8000, dev server on port 4200 (port-conflict commands are in lesson 07). This lesson adds the package `angular-oauth2-oidc` 22.0.2 (Step 1 installs it).
+- **Docker and Keycloak are needed only for the optional sign-in run (run it, part B).** Docker Desktop (Windows, macOS) or Docker Engine with the Compose plugin (Linux), any current release. Install on Windows: `winget install --id Docker.DockerDesktop --exact`; macOS: `brew install --cask docker`; Linux and details: [docs/SETUP.md](../../../../docs/SETUP.md) and https://docs.docker.com/get-started/get-docker/. Check: `docker --version` prints a line such as `Docker version 29.x.x`, `docker compose version` prints `Docker Compose version v2.x.x`, and `docker info` prints `Server:` details (the engine must be running). Docker is temporary: part B ends with the cleanup command.
+- **Folder:** the project folder `code101/angular/task-board` (`$HOME\code101\angular\task-board` on Windows), your lesson 09 project (form, lazy routes, German file). A heading **File: `path`** means: create the file (or open it), replace its whole content with the block below, and save it.
+- **If you do not have the lesson 09 project:** do not type this lesson. Copy the finished project from the course repository (clone it as in lesson 07, Before you start, step 3; rename an existing `task-board` first). Windows (PowerShell, in `$HOME\code101`): `Copy-Item -Recurse Code101\source\angular\201-hero-to-super-hero\phase-3-architecture-and-quality\10-project-task-board\code angular\task-board`. macOS and Linux (in `~/code101`): `cp -R Code101/source/angular/201-hero-to-super-hero/phase-3-architecture-and-quality/10-project-task-board/code angular/task-board`. Then in the project folder `npm install --no-audit --no-fund`, and continue at "Run it".
+- **Source pack (optional):** the finished code, the exercise starter and the solution are in https://github.com/Uee03/Code101 under `source/angular/201-hero-to-super-hero/phase-3-architecture-and-quality/10-project-task-board/`.
+- Files this lesson does not change (`contract/openapi.yaml` and those listed at the end of the page) are already in your project. `server/mock-api.mjs` is replaced in Step 1 by the lesson 06 version.
 
 ## Steps
 
 ### Step 1. Bring back the sign-in files (unchanged)
-From the lesson 06 project copy these eight files to the same paths in your project. They are **not changed**; the end of this page lists them in full.
+These nine files come from lesson 06. They are **not changed**; the end of this page lists them in full.
 ```text
 src/app/auth/auth.config.ts
 src/app/auth/split-storage.ts
@@ -85,10 +77,25 @@ src/app/http/auth.interceptor.ts
 src/app/features/login/login.ts
 src/app/features/callback/callback.ts
 src/app/features/forbidden/forbidden.ts
+server/mock-api.mjs
 ```
-Also replace `server/mock-api.mjs` by the lesson 06 version (it knows the user `bob`).
+The last one **replaces** your `server/mock-api.mjs`: the lesson 06 version knows the user `bob`. Copy them from the course repository (clone it as in lesson 07, Before you start, step 3, so that `Code101` sits next to `angular` in `code101`). If you still have your own lesson 06 project, set the source folder to `$HOME\code101\angular\task-board-auth` (`~/code101/angular/task-board-auth`) instead; the files are the same.
 
-**File: `package.json`**
+In the project folder, Windows (PowerShell):
+```powershell
+$src = "$HOME\code101\Code101\source\angular\201-hero-to-super-hero\phase-2-http-and-auth\06-oidc-login-pkce-and-route-guards\code"
+New-Item -ItemType Directory -Force src\app\auth, src\app\features\login, src\app\features\callback, src\app\features\forbidden, src\app\features\board | Out-Null
+foreach ($f in 'src\app\auth\auth.config.ts', 'src\app\auth\split-storage.ts', 'src\app\auth\auth.service.ts', 'src\app\auth\guards.ts', 'src\app\http\auth.interceptor.ts', 'src\app\features\login\login.ts', 'src\app\features\callback\callback.ts', 'src\app\features\forbidden\forbidden.ts', 'server\mock-api.mjs') { Copy-Item "$src\$f" $f -Force }
+```
+macOS and Linux:
+```bash
+src=~/code101/Code101/source/angular/201-hero-to-super-hero/phase-2-http-and-auth/06-oidc-login-pkce-and-route-guards/code
+mkdir -p src/app/auth src/app/features/login src/app/features/callback src/app/features/forbidden src/app/features/board
+for f in src/app/auth/auth.config.ts src/app/auth/split-storage.ts src/app/auth/auth.service.ts src/app/auth/guards.ts src/app/http/auth.interceptor.ts src/app/features/login/login.ts src/app/features/callback/callback.ts src/app/features/forbidden/forbidden.ts server/mock-api.mjs; do cp "$src/$f" "$f"; done
+```
+The commands print nothing. Check: `src/app/auth/` now holds four files (Windows `Get-ChildItem src\app\auth`, macOS and Linux `ls src/app/auth`).
+
+**File: `package.json`** (replaces the whole file)
 ```json
 {
   "name": "task-board",
@@ -131,10 +138,10 @@ Also replace `server/mock-api.mjs` by the lesson 06 version (it knows the user `
 }
 ```
 
-The only change from lesson 09: `angular-oauth2-oidc` 22.0.2 is back. Run `npm install`.
+The only change from lesson 09: `angular-oauth2-oidc` 22.0.2 is back. In the project folder run `npm install --no-audit --no-fund`. It ends with a line such as `added <number> packages` (typical) and `node_modules/angular-oauth2-oidc` exists.
 
 ### Step 2. One flag for sign-in
-**File: `src/environments/environment.ts`**
+**File: `src/environments/environment.ts`** (replaces the whole file)
 ```ts
 export const environment = {
   // false: no sign-in, run against `npm run mock`. true: sign in with Keycloak, run against `npm run mock:auth` or a platform backend.
@@ -154,10 +161,10 @@ export const environment = {
 | One `authEnabled` constant read by `app.config.ts`, `app.routes.ts` and `app.ts` | Angular `fileReplacements` with an environment file per build; two separate apps | Simple to teach and to switch. The OIDC library is still in the initial bundle when the flag is off. In a real project use `fileReplacements` (or a build-time define) so the unused code is removed. |
 | Sign-in off means **no protection at all** | Always on | Fine for local work with the mock. Never ship a build with the flag off in front of a real API; the API must still validate tokens itself. |
 
-**File: `src/app/app.config.ts`**
+**File: `src/app/app.config.ts`** (replaces the whole file)
 ```ts
 import { ApplicationConfig, inject, provideAppInitializer, provideBrowserGlobalErrorListeners } from '@angular/core';
-import { HttpInterceptorFn, provideHttpClient, withFetch, withInterceptors } from '@angular/common/http';
+import { HttpInterceptorFn, provideHttpClient, withInterceptors } from '@angular/common/http';
 import { PreloadAllModules, provideRouter, TitleStrategy, withComponentInputBinding, withPreloading } from '@angular/router';
 import { OAuthStorage, provideOAuthClient } from 'angular-oauth2-oidc';
 
@@ -185,7 +192,7 @@ const signIn = environment.authEnabled
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
-    provideHttpClient(withFetch(), withInterceptors(interceptors)),
+    provideHttpClient(withInterceptors(interceptors)),
     provideRouter(routes, withComponentInputBinding(), withPreloading(PreloadAllModules)),
     { provide: TitleStrategy, useClass: TitleFocus },
     { provide: ApiConfiguration, useValue: { rootUrl: environment.apiBaseUrl } },
@@ -197,7 +204,7 @@ export const appConfig: ApplicationConfig = {
 - `interceptors` and `signIn` are chosen once, when the module loads, from the flag. With the flag off, no OIDC provider exists, so nothing may inject `AuthService`: the routes and the shell below respect that.
 - The interceptor order is the one from lesson 06: timing, problem, auth, retryAfter.
 
-**File: `src/app/app.routes.ts`**
+**File: `src/app/app.routes.ts`** (replaces the whole file)
 ```ts
 import { Routes } from '@angular/router';
 import { environment } from '../environments/environment';
@@ -271,6 +278,8 @@ export const routes: Routes = [
 - `/` redirects to `/board`; the new route `board` is lazy like the others.
 
 ### Step 3. The shell
+These three files replace the files of lesson 09 (replace the whole content of each).
+
 **File: `src/app/app.ts`**
 ```ts
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
@@ -363,10 +372,10 @@ nav a.active {
 
 The class injects `AuthService` only when the flag is on (`auth` is otherwise `null`), and the template shows the user and **Sign out**, or **Sign in**, only when it exists. The page is wider (72 rem) so four columns fit.
 
-**Take a break here.**
+**Take a break here.** Do not start `npm start` yet: `app.routes.ts` names the board page, which you create in Step 5.
 
 ### Step 4. The board store
-**File: `src/app/core/board-store.ts`**
+**File: `src/app/core/board-store.ts`** (new)
 ```ts
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { Task, TaskStatus } from '../api/models';
@@ -470,6 +479,8 @@ Read it as a small contract:
 - Known limits, on purpose: two moves of the **same** card in quick succession can race (the capstone queues writes per task); an offline banner is not included.
 
 ### Step 5. The board page
+All four files of this step are new (the folder `src/app/features/board/` was created in Step 1).
+
 **File: `src/app/features/board/board.ts`**
 ```ts
 import { afterNextRender, ChangeDetectionStrategy, Component, inject, Injector, OnInit } from '@angular/core';
@@ -598,7 +609,7 @@ export class Board implements OnInit {
 **Take a break here.**
 
 ### Step 6. Translations
-**File: `src/locale/messages.de.xlf`**
+**File: `src/locale/messages.de.xlf`** (replaces the whole file; save it as UTF-8)
 ```xml
 <?xml version="1.0" encoding="UTF-8" ?>
 <xliff version="1.2" xmlns="urn:oasis:names:tc:xliff:document:1.2">
@@ -804,7 +815,10 @@ export class Board implements OnInit {
 The file of lesson 09 plus 14 new units at the end (navigation, board texts, column titles, announcements). The ids `title.board`, `board.*` and `col.*` come from `app.routes.ts`, `board.html` and `board-store.ts`.
 
 ## Run it
-**A. Mock only (default).** Terminal 1: `npm run mock`. Terminal 2: `npm start`. Open http://localhost:4200/.
+**A. Mock only (default, `authEnabled: false`).**
+- **Terminal 1** (project folder): `npm run mock`. You see `Mock API on http://localhost:8000`.
+- **Terminal 2** (project folder): `npm start`. After the build you see a line such as `Local: http://localhost:4200/` (typical).
+- Open http://localhost:4200/ with DevTools (F12) on the **Network** tab.
 
 **Predict:** you move "Seed the database" from To do to In progress. Which header proves the optimistic update is safe against a conflicting edit, and what is its value?
 
@@ -813,11 +827,31 @@ Expected behaviour (derived by reading the code and the mock; not yet seen in a 
 2. In the card "Seed the database" choose **In progress** in **Move to**. The card appears in the In progress column at once (counts become 2 and 2) and stays there. The Network tab shows `PATCH /v1/tasks/<id>` with `If-Match: "1"` and the body `{"status":"in_progress"}`; the answer has a new `ETag` `"2"`. The card's select still has keyboard focus. A screen reader says "The task was moved.".
 3. Move the same card again: the header now is `If-Match: "2"` (the server's new version replaced the guess).
 4. **Conflict:** open `/board` in two tabs. In tab A move "Explain signals" to Blocked. In tab B (which still holds version 1) move the same card to Done. The mock answers 412; tab B puts the card back, reloads the board (the card appears in Blocked, as tab A left it) and shows "Precondition failed (412)" with "The task changed since you read it (current version 2)."
-5. **Failure:** stop the mock and move a card. The card jumps, then returns to its column, and the box says "Request failed (0)".
-6. **German:** stop `npm start` and run `npm run start:de`. Navigation, headings, the column titles ("Zu erledigen", "In Arbeit", "Blockiert", "Erledigt"), "Verschieben nach" and the announcements are German. Status and priority words coming from the API stay as the API sends them.
+5. **Failure:** stop the mock (Ctrl+C in terminal 1) and move a card. The card jumps, then returns to its column, and the box says "Request failed (0)". Start the mock again with `npm run mock`.
+6. **German:** stop `npm start` (Ctrl+C in terminal 2) and run `npm run start:de` there. Navigation, headings, the column titles ("Zu erledigen", "In Arbeit", "Blockiert", "Erledigt"), "Verschieben nach" and the announcements are German. Status and priority words coming from the API stay as the API sends them.
 7. **Keyboard walk:** Tab to the skip link, Enter, then Tab through a card: link, "Move to" select. Change the select with the arrow keys: the change applies when the selection changes (some browsers fire it only on Enter or when the list closes).
 
-**B. With sign-in (optional, needs Docker).** 8. Start Keycloak as in lesson 06 Step 2 (`docker compose -p platform up -d --wait keycloak` in `capstones/platform/source/phase-3-identity/03-keycloak-identity/code`). In `src/environments/environment.ts` set `authEnabled: true`. Terminal 1: `npm run mock:auth`. Terminal 2: `npm start`. Open http://localhost:4200/: you are sent to `/login?returnUrl=%2Fboard`. Sign in as `alice` / `alice-local-fake`: you return to `/board`, the header shows "Alice Admin" and **Sign out**, and the Network tab shows the `Authorization` header on API calls only (never on Keycloak calls). Press F5: the silent sign-in brings you back. Set the flag back to `false` and clean up with `docker compose -p platform down -v`.
+**B. With sign-in (optional, needs Docker).** Stop `npm start` and `npm run mock` first (Ctrl+C).
+8. Start Keycloak (the identity provider; Docker, temporary). Windows (PowerShell):
+   ```powershell
+   cd $HOME\code101\Code101\capstones\platform\source\phase-3-identity\03-keycloak-identity\code
+   Copy-Item .env.example .env
+   docker compose -p platform up -d --wait keycloak
+   ```
+   macOS and Linux:
+   ```bash
+   cd ~/code101/Code101/capstones/platform/source/phase-3-identity/03-keycloak-identity/code
+   cp .env.example .env
+   docker compose -p platform up -d --wait keycloak
+   ```
+   The first start pulls the image and imports the realm; it can take a few minutes. When the command returns, open http://localhost:8180/realms/tasksteams/.well-known/openid-configuration: you see JSON with `issuer`, `authorization_endpoint` and `token_endpoint`. The `.env` holds local practice values only; never commit it or reuse them. Port 8180 busy: see the port commands in lesson 07 with 8180.
+9. In the project folder open `src/environments/environment.ts`, change `authEnabled: false` to `authEnabled: true` and save.
+10. Terminal 1 (project folder): `npm run mock:auth`. Terminal 2: `npm start`. Open http://localhost:4200/ (use `localhost`, not `127.0.0.1`): you are sent to `/login?returnUrl=%2Fboard`. Press **Sign in with Keycloak** and sign in as `alice` / `alice-local-fake` (typed on the Keycloak page). You return to `/board`, the header shows "Alice Admin" and **Sign out**, and the Network tab shows the `Authorization` header on API calls only (never on Keycloak calls). Press F5: the silent sign-in brings you back.
+11. **Clean up.** Stop both programs (Ctrl+C), set `authEnabled` back to `false`, save, and remove Keycloak with its data. In the same folder as step 8:
+   ```text
+   docker compose -p platform down -v --remove-orphans
+   ```
+   `docker ps -a` then lists no `platform` containers.
 
 ## Review your work
 Go through the table and tick each line with evidence (a screenshot, a Network tab line, a build output). It is also a checklist for the capstone.
@@ -844,9 +878,22 @@ Go through the table and tick each line with evidence (a screenshot, a Network t
 Read `capstones/web-angular/TDD.md` first: it lists the screens, the requirement ids and the decisions you just made yourself.
 
 ## Try it
-Starter file: `exercise/starter/src/app/core/filter-tasks.ts`.
+Starter file: `exercise/starter/src/app/core/filter-tasks.ts` in the repository. Create `src/app/core/filter-tasks.ts` in your project with this content:
+```ts
+import { Task } from '../api/models';
+
+// Returns the tasks whose title contains `text`, ignoring case and surrounding spaces.
+// An empty text keeps every task. The input list is not changed.
+export function filterTasks(tasks: readonly Task[], text: string): Task[] {
+  // TODO 1: trim and lower-case `text`; when it is empty return a copy of `tasks`.
+  // TODO 2: otherwise keep the tasks whose lower-cased title includes it.
+  void tasks;
+  void text;
+  throw new Error('TODO: write filterTasks');
+}
+```
 1. **Guided:** write `filterTasks(tasks, text)` (the TODOs). Predict the result for `''`, for `'  SEED '` and for `'xyz'` against the six mock tasks.
-2. **Change:** add a search box above the columns: a `query` signal in `BoardStore`, `columns` built from `filterTasks(this.items(), this.query())`, and an input with a visible label bound with `(input)`. Count how often `filterTasks` runs when you move a card (hint: `computed` caches).
+2. **Change:** add a search box above the columns: a `query` signal in `BoardStore`, `columns` built from `filterTasks(this.items(), this.query())`, and an input with a visible label in `board.html` bound with `(input)` that calls a store method setting `query`. Check it: typing `seed` leaves one card, in To do. Count how often `filterTasks` runs when you move a card (hint: `computed` caches).
 3. **Stretch (optional):** debounce the query with `toObservable`, `debounceTime(300)` and `toSignal` (lesson 02), restore focus after a **rollback** (what must the store tell the page?), or add an "Assigned to me" filter using `assigneeId` and `getMe`.
 
 <details><summary>Solution for rung 1</summary>
@@ -893,7 +940,6 @@ Compose small, well-understood parts (a contract-driven client, a signal store, 
 ## Going further
 - Capstone: `capstones/web-angular/TDD.md` and chapters 01 to 05; the React sibling `capstones/web-react` has the same screens.
 - Drag and drop with the Angular CDK (`@angular/cdk/drag-drop`) as an **addition** to the select, never a replacement: https://material.angular.dev/cdk/drag-drop/overview
-- Service workers and offline: https://angular.dev/ecosystem/service-workers
 
 ## Summary
 - You built a board that follows the platform contract end to end.

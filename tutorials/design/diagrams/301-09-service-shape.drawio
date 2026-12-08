@@ -1,0 +1,67 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="service-shape" name="Tasks and Teams service: complete a task">
+    <mxGraphModel dx="1000" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1000" pageHeight="520" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="main" value="main&lt;br&gt;(composition root)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="audited" value="audited&lt;br&gt;(decorator)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="220" y="40" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="complete" value="complete_task&lt;br&gt;(use case)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="400" y="40" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="task" value="TaskItem&lt;br&gt;(rules and events)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1">
+          <mxGeometry x="580" y="40" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="uow" value="UnitOfWork&lt;br&gt;(one per request)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="400" y="160" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="repo" value="TaskRepository&lt;br&gt;(concrete)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="580" y="160" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="db" value="Database&lt;br&gt;(tasks, outbox)" style="shape=cylinder3;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="420" y="280" width="100" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="relay" value="Relay" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="220" y="290" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="notifier" value="Notifier&lt;br&gt;(idempotent)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="40" y="290" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="legend" value="Blue: wiring and cross-cutting. Yellow: application. Red: domain. Green: data and delivery. Arrow: calls or reads." style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="40" y="400" width="680" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="e1" value="wires" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="main" target="audited" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" value="wraps" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="audited" target="complete" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" value="asks to complete" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="complete" target="task" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e4" value="loads, commits" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="complete" target="uow" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e5" value="owns" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="uow" target="repo" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e6" value="commit: state and outbox row" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="uow" target="db" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e7" value="copies tasks" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="repo" target="db" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e8" value="reads outbox" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="relay" target="db" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e9" value="delivers events" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="relay" target="notifier" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -23,10 +23,16 @@ A two-line greeting and a recipe card. Install the tools, create a module, save 
 
 ## Before you start
 - No programming experience needed. Allow an hour for setup. Internet is needed for installers, not for running these examples.
-- Time: 60 minutes.
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
-  course repository https://github.com/Uee03/Code101 under `source/go/101-zero-to-hero/phase-1-foundations/01-hello-go/` (on that page choose **Code, Download ZIP**, or run
-  `git clone https://github.com/Uee03/Code101.git`).
+- Time: 60 minutes. Folder: you create `$HOME/code101/go/lesson01` in Step 4. Prerequisite lessons: none.
+- What you install in this lesson (every later lesson reuses it):
+
+| Tool | Version | Why you need it | Where in this lesson | Check command and expected result |
+|---|---|---|---|---|
+| Go | 1.22.0 or newer (the author used 1.27.4) | compiles and runs your programs | Step 2 | `go version` prints `go version go1.27.4 windows/amd64` (your version, OS and chip may differ) |
+| Visual Studio Code (VS Code) | any current stable release | the editor where you write files | Step 3 | it opens from Start / Applications |
+| VS Code extension **Go** (`golang.go`, Go Team at Google) | latest | colours, error underlines and code completion for `.go` files | Step 3 | it appears under **Extensions > Installed** |
+
+- Source pack (optional): every file is shown in full here. The finished code is under `source/go/101-zero-to-hero/phase-1-foundations/01-hello-go/`; see [Get the optional source](../../README.md#get-the-optional-source).
 - [How every lesson works](../../README.md#how-every-lesson-works) explains extraction, folders, saving and running supplied examples.
 - No art or external packages. Each lesson and copied exercise is independent.
 
@@ -67,10 +73,24 @@ uname -m
 2. Open the MSI. Click **Next**, accept the license, click **Next**, keep the default location, **Next**, **Install**, approve the permission prompt if asked, then **Finish**.
 3. Close PowerShell and open a new Windows PowerShell window. The installer changes **PATH**, the list of folders searched for commands; old terminals may not see it.
 
+Alternative to steps 1 to 3 (Windows 10/11 with winget, the Windows package manager): in PowerShell run the command below, answer `Y` if asked to accept the agreement, wait for `Successfully installed`, then open a new PowerShell window. It installs the newest stable Go, which satisfies "1.22.0 or newer".
+
+**File: terminal (not a saved file), Windows PowerShell**
+```powershell
+winget install --id GoLang.Go --exact
+```
+
 **macOS**
 1. Download `go1.27.4.darwin-arm64.pkg` for Apple chips or `go1.27.4.darwin-amd64.pkg` for Intel.
 2. Open the PKG, click **Continue**, follow the license prompts, click **Install**, approve the password/Touch ID prompt, then **Close** when done.
 3. It installs under /usr/local/go and adds its bin folder to PATH. Close Terminal and open a new Terminal window.
+
+Alternative to steps 1 to 3 (Homebrew users only; install Homebrew first from https://brew.sh): in Terminal run the command below, then open a new Terminal window.
+
+**File: terminal (not a saved file), macOS**
+```bash
+brew install go
+```
 
 **Linux (official archive route)**
 1. Download `go1.27.4.linux-amd64.tar.gz` into Downloads (ARM: `go1.27.4.linux-arm64.tar.gz`). A **compressed archive** bundles files for extraction.
@@ -108,11 +128,34 @@ go version go1.27.4 windows/amd64
 
 Your release and OS/processor suffix can differ. Confirm at least 1.22.0; a Mac/Linux computer will not show the Windows suffix.
 
+If the terminal says `go : The term 'go' is not recognized` (PowerShell) or `go: command not found` (macOS/Linux), the terminal does not see the new PATH entry: close every terminal, open a new one and run `go version` again. On Linux also check that the `export PATH=...` line above is in `~/.profile`.
+
+**Where Go keeps things (GOROOT, GOPATH, module cache).** Run these three commands in any folder, on every OS:
+
+**File: terminal (not a saved file)**
+```text
+go env GOROOT
+go env GOPATH
+go env GOMODCACHE
+```
+Typical output on Windows for a user called Sam (macOS/Linux show `/usr/local/go`, `/home/sam/go` or `/Users/sam/go`, and the same path ending in `/pkg/mod`):
+
+**File: `terminal output (not a saved file)`**
+```text
+C:\Program Files\Go
+C:\Users\Sam\go
+C:\Users\Sam\go\pkg\mod
+```
+Read them like this. You change none of them in this course.
+- **GOROOT** is the folder holding Go itself: the compiler, the `go` command and the standard library (`fmt`, `os`, ...). A Homebrew install shows a different path; that is fine.
+- **GOPATH** is Go's own working folder, `go` inside your home folder by default. Go stores downloaded libraries in its `pkg/mod` subfolder (the **module cache**, `GOMODCACHE`) and programs you install with `go install` in its `bin` subfolder. The editor tools from Step 3 also land in `bin`.
+- Your own projects do **not** live in GOPATH. Before Go 1.11 they had to; today every project is a **module**: any folder holding a `go.mod` file (Step 5). That is why this course keeps its projects in `$HOME/code101/go/...`.
+
 ### Step 3. Install VS Code and the Go extension
 An **editor** helps you write and save source files. Open https://code.visualstudio.com/download and follow your branch:
 
-- **Windows:** choose **User Installer** for your processor. Open the .exe, accept the agreement, keep defaults, click **Next** through the pages, then **Install** and **Finish**. Open **Visual Studio Code** from Start.
-- **macOS:** download the Mac build, open its zip, drag **Visual Studio Code.app** to Applications, then open it there. Approve **Open** if asked.
+- **Windows:** choose **User Installer** for your processor. Open the .exe, accept the agreement, keep defaults, click **Next** through the pages, then **Install** and **Finish**. Open **Visual Studio Code** from Start. Alternative: in PowerShell run `winget install --id Microsoft.VisualStudioCode --exact`, then open **Visual Studio Code** from Start.
+- **macOS:** download the Mac build, open its zip, drag **Visual Studio Code.app** to Applications, then open it there. Approve **Open** if asked. Alternative for Homebrew users: `brew install --cask visual-studio-code`.
 - **Linux (Ubuntu/Debian):** download the .deb for your processor. Keep the downloaded filename in Downloads. In your file manager, click it and press F2 then Ctrl+C to copy its exact name, then Escape to cancel renaming. Replace `<downloaded name>.deb` below with that full name (do not type the angle brackets). In Terminal run the commands below, approve package-manager prompts, then open **Visual Studio Code** in Applications. Other distributions: choose your matching official route at https://code.visualstudio.com/docs/setup/linux instead of this Debian command.
 
 **File: terminal (not a saved file), Ubuntu/Debian only**
@@ -120,11 +163,15 @@ An **editor** helps you write and save source files. Open https://code.visualstu
 cd "$HOME/Downloads"
 sudo apt install "./<downloaded name>.deb"
 ```
-In VS Code click the Extensions icon (four small squares) in the left sidebar. Search **Go**, select the **Go** extension from **Go Team at Google** (identifier golang.go), then click **Install**. After opening a `.go` file, a notification may offer missing editing tools such as `gopls` (Go's code-completion helper). Click **Install All** if offered and wait; downloads can take several minutes. These optional tools are separate from running the program. If the prompt reports Go is missing, close and reopen VS Code after confirming `go version` in a new terminal. The example itself needs only Go. No account, AI tools or extra settings are required.
+Install the Go extension and its editing tools:
+1. In VS Code click the Extensions icon (four small squares) in the left sidebar, or press **Ctrl+Shift+X** (Windows/Linux) / **Cmd+Shift+X** (macOS).
+2. In the search box type `golang.go`. Select the **Go** extension from **Go Team at Google** (not a similarly named one) and click **Install**. You see it under **Installed** when done.
+3. The extension needs a few helper programs, above all `gopls` (Go's code-completion helper, the "language server"). Open the Command Palette with **Ctrl+Shift+P** (Windows/Linux) or **Cmd+Shift+P** (macOS), type `Go: Install/Update Tools`, press Enter, tick the box at the top of the list to select all tools, and click **OK**. The **Output** panel shows the downloads; wait until it reports that the tools finished (several minutes on a slow connection). The same prompt may appear as a notification when you first open a `.go` file: click **Install All** there instead.
+4. Check: in a terminal run `Get-ChildItem "$(go env GOPATH)\bin"` (PowerShell) or `ls "$(go env GOPATH)/bin"` (macOS/Linux). The listing contains `gopls` (on Windows `gopls.exe`) next to the other tools.
 
-On macOS/Linux, editing tools normally go in `$HOME/go/bin`. If VS Code cannot find installed tools, follow the official [Go installation](https://go.dev/doc/install) tools-PATH note; the course programs do not need them.
+If the extension reports that Go is missing, close and reopen VS Code after `go version` works in a new terminal. The programs in this course need only Go itself; the extension is for comfort. No account, AI tools or extra settings are required. You may notice VS Code tidying your spacing when you save a `.go` file: that is the extension formatting Go source the standard way (tabs for indentation); keep it.
 
-Close and reopen VS Code if it was open during tool installation so it sees PATH. Use **File > Open Folder** below, not a code command that may not be on PATH. Sources: https://code.visualstudio.com/docs/getstarted/overview and https://code.visualstudio.com/docs/languages/go.
+If VS Code still cannot find the tools, make sure `go version` works in a new terminal and read the tools note at [go.dev/doc/install](https://go.dev/doc/install). Use **File > Open Folder** below, not a `code` command that may not be on PATH. Sources: https://code.visualstudio.com/docs/getstarted/overview and https://code.visualstudio.com/docs/languages/go.
 
 ### Step 4. Create a separate working folder
 Do not put this module inside a previous lesson's module. From any folder, Windows PowerShell:
@@ -170,7 +217,10 @@ module example.com/code101/lesson01
 go 1.27.4
 ```
 
-A **module** groups packages (Go files compiled together) under a **module path**, its practice name in `go.mod`. This path is not a website you must create. The `go` line gives the minimum Go version. The supplied reference and starter use `go 1.22.0`; your newer generated number works too. Nothing needs editing or downgrading.
+A **module** groups packages (Go files compiled together) under a **module path**, its practice name in `go.mod`. This path is not a website you must create. Line by line:
+- `module example.com/code101/lesson01` names the module. `example.com` is a reserved example domain, so the name cannot clash with a real project. Later lessons import their own packages as `example.com/code101/lessonNN/<folder>`.
+- `go 1.27.4` is the Go version the module expects (your generated number matches your Go release). The supplied reference and starter use `go 1.22.0`, the oldest release this course supports; your newer generated number works too. Nothing needs editing or downgrading.
+- There is no `require` line: this course uses only the standard library, so Go downloads nothing and GOPATH's `pkg/mod` stays untouched.
 
 ### Step 6. Write the complete program
 A source file is a text file containing program instructions; Go filenames end in .go.
@@ -215,7 +265,7 @@ I can write a program.
 5. `fmt.Println(...)` is a **call**, an instruction to run a function. A **string** is text between double quotes. Println prints it and moves to a new line. Capital letters matter.
 6. `go run .` compiles and runs this folder's package. A **compiler** checks and translates source code; the **toolchain** is the set of Go tools doing this work.
 
-A **module** groups packages under a name in go.mod. example.com/code101/lesson01 is a practice name, not a website you must create. This program has no downloaded **dependencies** (other people's modules).
+This program has no downloaded **dependencies** (other people's modules).
 
 ## Try it
 Recipe card: replace the TODO output with three Println calls. Print Recipe: tea, then 1. Heat water., then 2. Add tea and water to a cup. Use the greeting as a guide to quotes and parentheses.
@@ -292,7 +342,7 @@ These messages were captured by making the specific changes described below in t
 | `go: go.mod file not found in current directory or any parent directory; see 'go help modules'` | Ran outside the module folder | Confirm `Get-Location` (PowerShell) or `pwd`; use the recovery command in Step 4 to return to the folder holding `go.mod`. For an exercise, return to its `try01` folder. |
 | `.\main.go:6:6: undefined: fmt.println (but have Println)` | Changed `Println` to `println` | Use the exact capital P: `fmt.Println`. |
 | `.\main.go:8:1: syntax error: unexpected EOF, expected }` | Deleted the closing brace of main | Restore the final `}` on its own line. |
-| `go: cannot determine module path for source directory <project> (outside GOPATH, module path must be specified)` | Left the module name off go mod init | In `lesson01`, run the whole command: `go mod init example.com/code101/lesson01`. GOPATH is Go's tools/work folder; you do not need to change it. |
+| `go: cannot determine module path for source directory <project> (outside GOPATH, module path must be specified)` | Left the module name off go mod init | In `lesson01`, run the whole command: `go mod init example.com/code101/lesson01`. GOPATH is Go's tools/work folder (see Step 2); you do not need to change it. |
 
 If output has not changed, save the editor tab (a dot means unsaved) and confirm your current folder before changing code.
 

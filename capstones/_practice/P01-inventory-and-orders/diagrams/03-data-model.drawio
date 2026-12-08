@@ -1,0 +1,88 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="p01-data-model" name="P01 data model">
+    <mxGraphModel dx="1000" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1100" pageHeight="820" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="legend" value="Legend: PK primary key, FK foreign key, UQ unique. Edge label 1:N reads from the parent (arrow start) to the child. created_by and actor_id columns reference app_user.id and are listed in the boxes, not drawn." style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="200" height="130" as="geometry"/>
+        </mxCell>
+        <mxCell id="stock_level" value="&lt;b&gt;stock_level&lt;/b&gt;&lt;hr&gt;PK, FK product_id&lt;br&gt;PK, FK warehouse_id&lt;br&gt;on_hand&lt;br&gt;reserved" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="300" y="40" width="200" height="110" as="geometry"/>
+        </mxCell>
+        <mxCell id="product" value="&lt;b&gt;product&lt;/b&gt;&lt;hr&gt;PK id&lt;br&gt;UQ sku&lt;br&gt;unit_cost_cents&lt;br&gt;unit_price_cents&lt;br&gt;version" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="560" y="40" width="200" height="120" as="geometry"/>
+        </mxCell>
+        <mxCell id="import_job" value="&lt;b&gt;import_job&lt;/b&gt;&lt;hr&gt;PK id&lt;br&gt;FK created_by&lt;br&gt;file_sha256&lt;br&gt;created_count, rejected_count" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="820" y="40" width="200" height="110" as="geometry"/>
+        </mxCell>
+        <mxCell id="warehouse" value="&lt;b&gt;warehouse&lt;/b&gt;&lt;hr&gt;PK id&lt;br&gt;UQ code&lt;br&gt;name" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="40" y="240" width="200" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="stock_movement" value="&lt;b&gt;stock_movement&lt;/b&gt;&lt;hr&gt;PK id&lt;br&gt;FK product_id, FK warehouse_id&lt;br&gt;FK order_id (optional)&lt;br&gt;FK created_by&lt;br&gt;transfer_id, movement_type" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="300" y="240" width="200" height="130" as="geometry"/>
+        </mxCell>
+        <mxCell id="import_row_result" value="&lt;b&gt;import_row_result&lt;/b&gt;&lt;hr&gt;PK, FK job_id&lt;br&gt;PK row_number&lt;br&gt;outcome&lt;br&gt;errors" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="820" y="240" width="200" height="110" as="geometry"/>
+        </mxCell>
+        <mxCell id="customer" value="&lt;b&gt;customer&lt;/b&gt;&lt;hr&gt;PK id&lt;br&gt;UQ email&lt;br&gt;name" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="40" y="440" width="200" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="sales_order" value="&lt;b&gt;sales_order&lt;/b&gt;&lt;hr&gt;PK id&lt;br&gt;FK customer_id, FK warehouse_id&lt;br&gt;FK created_by&lt;br&gt;status, version, total_cents" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="300" y="440" width="200" height="120" as="geometry"/>
+        </mxCell>
+        <mxCell id="order_line" value="&lt;b&gt;order_line&lt;/b&gt;&lt;hr&gt;PK, FK order_id&lt;br&gt;PK, FK product_id&lt;br&gt;quantity&lt;br&gt;unit_price_cents" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="560" y="440" width="200" height="110" as="geometry"/>
+        </mxCell>
+        <mxCell id="audit_entry" value="&lt;b&gt;audit_entry&lt;/b&gt;&lt;hr&gt;PK id&lt;br&gt;FK actor_id&lt;br&gt;action&lt;br&gt;entity_type, entity_id (no FK)" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="820" y="440" width="200" height="110" as="geometry"/>
+        </mxCell>
+        <mxCell id="order_event" value="&lt;b&gt;order_event&lt;/b&gt;&lt;hr&gt;PK id&lt;br&gt;FK order_id&lt;br&gt;FK actor_id&lt;br&gt;from_status, to_status" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="300" y="640" width="200" height="110" as="geometry"/>
+        </mxCell>
+        <mxCell id="order_transition" value="&lt;b&gt;order_transition&lt;/b&gt;&lt;hr&gt;PK from_status&lt;br&gt;PK to_status&lt;br&gt;6 rows, read by a trigger" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1">
+          <mxGeometry x="560" y="640" width="200" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell id="app_user" value="&lt;b&gt;app_user&lt;/b&gt;&lt;hr&gt;PK id (Keycloak sub)&lt;br&gt;username, email" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="820" y="640" width="200" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="e1" value="1:N holds" style="edgeStyle=entityRelationEdgeStyle;rounded=1;html=1;startArrow=ERmandOne;endArrow=ERmany;startFill=0;endFill=0;" edge="1" source="warehouse" target="stock_level" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" value="1:N has" style="edgeStyle=entityRelationEdgeStyle;rounded=1;html=1;startArrow=ERmandOne;endArrow=ERmany;startFill=0;endFill=0;" edge="1" source="product" target="stock_level" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" value="1:N records" style="edgeStyle=entityRelationEdgeStyle;rounded=1;html=1;startArrow=ERmandOne;endArrow=ERmany;startFill=0;endFill=0;" edge="1" source="warehouse" target="stock_movement" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e4" value="1:N changes" style="edgeStyle=entityRelationEdgeStyle;rounded=1;html=1;startArrow=ERmandOne;endArrow=ERmany;startFill=0;endFill=0;" edge="1" source="product" target="stock_movement" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e5" value="1:N causes" style="edgeStyle=entityRelationEdgeStyle;rounded=1;html=1;startArrow=ERmandOne;endArrow=ERmany;startFill=0;endFill=0;" edge="1" source="sales_order" target="stock_movement" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e6" value="1:N fulfils" style="edgeStyle=entityRelationEdgeStyle;rounded=1;html=1;startArrow=ERmandOne;endArrow=ERmany;startFill=0;endFill=0;" edge="1" source="warehouse" target="sales_order" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e7" value="1:N places" style="edgeStyle=entityRelationEdgeStyle;rounded=1;html=1;startArrow=ERmandOne;endArrow=ERmany;startFill=0;endFill=0;" edge="1" source="customer" target="sales_order" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e8" value="1:N contains" style="edgeStyle=entityRelationEdgeStyle;rounded=1;html=1;startArrow=ERmandOne;endArrow=ERmany;startFill=0;endFill=0;" edge="1" source="sales_order" target="order_line" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e9" value="1:N sold as" style="edgeStyle=entityRelationEdgeStyle;rounded=1;html=1;startArrow=ERmandOne;endArrow=ERmany;startFill=0;endFill=0;" edge="1" source="product" target="order_line" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e10" value="1:N history" style="edgeStyle=entityRelationEdgeStyle;rounded=1;html=1;startArrow=ERmandOne;endArrow=ERmany;startFill=0;endFill=0;" edge="1" source="sales_order" target="order_event" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e11" value="guards status" style="edgeStyle=entityRelationEdgeStyle;rounded=1;dashed=1;html=1;endArrow=open;" edge="1" source="order_transition" target="sales_order" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e12" value="1:N reports" style="edgeStyle=entityRelationEdgeStyle;rounded=1;html=1;startArrow=ERmandOne;endArrow=ERmany;startFill=0;endFill=0;" edge="1" source="import_job" target="import_row_result" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

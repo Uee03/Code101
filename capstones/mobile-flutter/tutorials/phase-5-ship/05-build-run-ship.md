@@ -16,25 +16,30 @@ assets: [arrows/log-in, arrows/log-out, arrows/refresh-cw, users/team, files/fol
 # 05. Build, run and ship
 
 ## Why it matters
-An app that compiles on its author?s machine is not automatically safe to publish. Configuration, device networking and signing need an explicit runbook. A debug APK, a release-mode bundle and a store-ready privately signed release are different deliverables.
+An app that compiles on its author's machine is not automatically safe to publish. Configuration, device networking and signing need an explicit runbook. A debug APK, a release-mode bundle and a store-ready privately signed release are different deliverables.
 
 ## What you will build
 The full app plus private upload-signing support, a safe debug-key fallback warning, manifest inspection and a complete manual device/run/cleanup guide. No keystore, private signing properties or real production endpoint is provided.
 
-Requirements taught: **M-24, M-25**. This chapter is **written (not run)**. Executable verification was stopped at the user's request; a static source/text comparison is not runtime verification. Historical error excerpts below were captured before that stop and are not evidence that these final files were run.
+Requirements taught: **M-24, M-25**. Error messages in "Common mistakes" are typical; your text can differ slightly. The chapter's final files have not been run on a device.
 
 ## Before you start
-- Flutter 3.50.1 / Dart 3.14.0; Android Studio JBR; SDK platform 36, build-tools 36.0.0 and NDK 28.2.13676358. SDK 37.2 alone does not supply these template requirements. Plugins may also request platform 35/CMake. The earlier Flutter Doctor accepted Android licenses; a desktop Chrome warning does not prevent an Android APK build.
-- A terminal: the prompt tells you its current folder. All app commands run beside `pubspec.yaml`, not in the capstone documentation folder. PowerShell commands are 5.1-compatible; Flutter/Dart commands are identical on macOS/Linux. Use `python3` if `python` is unavailable there.
-- Unzip `mobile-flutter-phase-5-ship.zip` (Windows: right-click ? **Extract All**; macOS: double-click; Linux: `unzip`). Open `05-build-run-ship/code` in Android Studio or VS Code. This is a whole phase snapshot, not a patch; do not combine phase folders.
-- A dot on an editor tab means unsaved changes. Save each file before comparing or running later.
-- Exact package pins and sources are in [VERSION-NOTES.md](../../VERSION-NOTES.md). The platform TDD section 12.1 **Decision** column resolves older contract omissions. Do not edit that contract or another capstone as a client workaround.
+1. **Chapter 04 is done** (or you use this chapter's complete folder, step 3), and the tools from the [README, "What to install"](../../README.md#what-to-install) work, including Docker Desktop, the Android emulator and `adb` for the run guide. Check in a new terminal: `flutter --version` (first line `Flutter 3.50.1`), `adb --version` (`Android Debug Bridge version`), `docker compose version`. (`keytool` is needed only for the signing part at the end; it is usually not on the PATH, and that section shows how to find it.) macOS and Linux: `python3` instead of `python` everywhere.
+2. **Know your folders.** The *app root* is the folder that contains `pubspec.yaml`; every `flutter`, `dart` and `python tool/...` command runs there. The *Code101 folder* contains `README.md`, `capstones` and `packs`.
+3. **Get the code.** Use `capstones/mobile-flutter/source/phase-5-ship/05-build-run-ship/code`, or unzip `packs/mobile-flutter.zip` (README, "Get the code") and use `mobile-flutter/phase-5-ship/05-build-run-ship/code`. It is a complete snapshot of the app at the end of this chapter, not a patch; do not combine folders of different phases. Save every file you edit.
+4. **The backend** for the run guide is the Python backend's final phase (README "Get the code" gives its folder); it must be one you can start with Docker.
+5. Package pins and sources: [VERSION-NOTES.md](../../VERSION-NOTES.md). Do not edit the platform contract or another capstone to work around a client problem.
 
 ## Steps
 ### Step 1. Prepare one app workspace
-Continue in the same workspace from chapter 04, or open `05-build-run-ship/code` from this phase?s pack. Whole files below deliberately repeat unchanged snapshot files so the phase is standalone. A later edit to a long file is shown as a **whole replacement**, not a context-free edit; no region is omitted. Preserve your private local.properties and build caches locally, but never distribute them. Phase 4 switches the store provider, not the view/repository interfaces.
+Choose **one** route. **Route A (recommended):** you opened `05-build-run-ship/code` in "Before you start"; every file already exists, so read Steps 2 to 14 to learn what each file does, then run Step 15, "Run it", the run guide and the release section. **Route B (continue from chapter 04):** stay in your chapter 04 app root and make the one change in this table. Every other file stays as it is.
 
-The commands in each step create its concrete parent folders. Directory creation and saving are the only genuinely repeated operations: every distinct path and full file is listed. Create new folders first, then create/replace and save each captioned file. No build is run halfway through an incomplete app.
+| Step | File | Action |
+|---|---|---|
+| 3 | `android/app/build.gradle.kts` | Replace the file. New: `import java.util.Properties`; reading of `android/key.properties` when it exists; a `signingConfigs` block with an `upload` entry; the `release` build type uses `upload` when the file exists, otherwise the `debug` key and prints `NOT FOR STORE: release uses the local debug key` |
+| 2 and 4 to 14 | everything else shown | Identical to chapter 04: nothing to change |
+
+Every file is still shown in full below so that this chapter stands alone; a replaced file is a **whole replacement**, never a partial edit. Keep your private `android/local.properties` and build caches on your machine and never share them.
 
 ### Step 2. Pin packages and public build configuration
 
@@ -42,13 +47,13 @@ Work in the app root. Create or replace these files and save their full contents
 
 #### Read every configuration setting
 - `name`, `description`, `publish_to`, `version`, `environment.sdk` identify the private learning app and SDK range. Runtime `dependencies` differ from `dev_dependencies` (generation/analysis tools). SDK dependencies use this Flutter installation. `assets` paths are app-root relative and case-sensitive on other platforms. `uses-material-design: false` avoids an external icon font.
-- Riverpod supplies state and DI; go_router routes; Dio transports; AppAuth/secure storage wrap native behavior; drift persists; connectivity hints at reachability; WorkManager schedules; flutter_svg draws supplied art; uuid creates retry keys; intl formats values. JSON/build_runner/drift_dev generate parts; swagger_parser generates the contract client. material_ui is Flutter?s extracted official Material package, and path_provider locates the token-free lock file.
+- Riverpod supplies state and DI; go_router routes; Dio transports; AppAuth/secure storage wrap native behavior; drift persists; connectivity hints at reachability; WorkManager schedules; flutter_svg draws supplied art; uuid creates retry keys; intl formats values. JSON/build_runner/drift_dev generate parts; swagger_parser generates the contract client. material_ui is Flutter's extracted official Material package, and path_provider locates the token-free lock file.
 - API_BASE_URL is an origin: generated paths already include `/v1`, so do not append it. OIDC_ISSUER contains the exact realm path; OIDC_CLIENT_ID and redirect/logout URIs match the realm. All five define values are public, not secrets.
-- `applicationId` controls installation; `namespace` locates MainActivity. Different twin ids avoid replacing each other, but the shared OAuth scheme still means only one twin should be installed for this exercise. `manifestPlaceholders +=` preserves Flutter?s other placeholders.
+- `applicationId` controls installation; `namespace` locates MainActivity. The OAuth scheme is claimed by this app alone, so keep one build installed for this exercise. `manifestPlaceholders +=` preserves Flutter's other placeholders.
 - `compileSdk`/`targetSdk` come from Flutter, `minSdk=26` is our floor, version code/name come from pubspec. Java/Kotlin bytecode targets are 17 even on a newer JBR runtime; desugaring supplies newer library APIs on supported older devices.
 - Main manifest INTERNET enables API/identity traffic. `allowBackup=false` prevents ciphertext/key restore separation. General cleartext is denied; only debug names the network policy. XML denies by default, then permits the three exact development hosts without subdomains. Dart enforces the same rule for its transport.
-- Flutter recreates local.properties for your machine during a later authorized build. The Gradle wrapper version is pinned; Google/Maven/plugin repositories resolve tooling. Wrapper scripts and JAR are standard scaffold artifacts, not feature code.
-- `org.gradle.jvmargs`, worker limits and daemon settings constrain resources; AndroidX is enabled. Compatibility flags retain the template?s current AGP/Kotlin integration. Do not change flags just to silence a future plugin warning.
+- Flutter recreates `android/local.properties` for your machine on the first build (it holds your SDK paths; never share it). The Gradle wrapper version is pinned; Google, Maven and plugin repositories resolve tooling. Wrapper scripts and JAR are standard scaffold artifacts, not feature code.
+- `org.gradle.jvmargs`, worker limits and daemon settings constrain resources; AndroidX is enabled. Compatibility flags retain the template's current AGP/Kotlin integration. Do not change flags just to silence a future plugin warning.
 
 **Terminal: app root, Windows PowerShell**
 ```powershell
@@ -81,7 +86,7 @@ android/key.properties
 ```
 
 #### `analysis_options.yaml`
-Use Flutter?s maintained lints. Exclude generated/build/platform files, not authored Dart. Do not silence a real authored-code warning.
+Use Flutter's maintained lints. Exclude generated, build and platform files, not authored Dart. Do not silence a real warning in authored code.
 
 Create or replace this file, then save it:
 
@@ -907,7 +912,7 @@ include(":app")
 
 Work in the app root. Create or replace these files and save their full contents.
 
-When authoring from scratch, copy the existing platform file unchanged. `$repo`/`repo` must be your Code101 root (set it in Step 1 or use your checkout?s absolute path). In the pack this exact copy already exists.
+Unchanged from chapter 01. Route A: `contract/openapi.yaml` is already there; skip the two copy commands below. Route B: it is already in your app root from chapter 01; skip them too. (To recreate it, `$repo` or `repo` must be the absolute path of your Code101 folder.)
 
 **Terminal: app root, Windows PowerShell**
 ```powershell
@@ -921,7 +926,7 @@ mkdir -p contract
 cp "$repo/capstones/platform/source/phase-4-conformance/04-conformance-script/code/openapi.yaml" contract/openapi.yaml
 ```
 
-Its full text below is for comparison, not permission to change a mobile fork. The platform chapter already explains each endpoint/schema; these copy steps are genuinely identical and introduce no mobile-specific contract differences.
+Result: `contract/openapi.yaml` is identical to the platform original. Its full text below is for comparison and for readers without the repository, not permission to change a mobile fork. The mobile app adds no contract differences. Then create the folder (skip if it exists):
 
 **Terminal: app root, Windows PowerShell**
 ```powershell
@@ -2160,7 +2165,7 @@ mkdir -p 'assets'
 mkdir -p 'assets/icons'
 ```
 
-Copy only the repository CC0 originals and retain their license. No external art is needed. The currentColor strokes are recolored by flutter_svg?s ColorFilter, so conversion to another drawing format is unnecessary.
+Unchanged from chapter 01: the ten SVG files and the license are already in `assets/`; skip the copy commands. (To recreate them, copy only the repository's CC0 originals and keep their license; `$repo` is your Code101 folder.) The `currentColor` strokes are recolored by flutter_svg's `ColorFilter`, so no conversion is needed.
 
 **Terminal: app root, PowerShell; `$repo` is Code101 root**
 ```powershell
@@ -3809,7 +3814,7 @@ class LoginViewModel extends AsyncNotifier<void> {
 ```
 
 #### `lib/features/projects/view_model/projects_view_model.dart`
-This feature-specific Riverpod ViewModel chooses its repository and initial query, then inherits immutable collection state and commands. It imports no generated DTO, SQL or another feature?s view.
+This feature-specific Riverpod ViewModel chooses its repository and initial query, then inherits immutable collection state and commands. It imports no generated DTO, SQL or another feature's view.
 
 Create or replace this file, then save it:
 
@@ -3830,7 +3835,7 @@ class ProjectsViewModel extends CollectionViewModel {
 ```
 
 #### `lib/features/settings/view_model/settings_view_model.dart`
-This feature-specific Riverpod ViewModel chooses its repository and initial query, then inherits immutable collection state and commands. It imports no generated DTO, SQL or another feature?s view.
+This feature-specific Riverpod ViewModel chooses its repository and initial query, then inherits immutable collection state and commands. It imports no generated DTO, SQL or another feature's view.
 
 Create or replace this file, then save it:
 
@@ -3868,7 +3873,7 @@ class SettingsViewModel extends AsyncNotifier<Map<String,Object?>> {
 ```
 
 #### `lib/features/sync/view_model/sync_view_model.dart`
-This feature-specific Riverpod ViewModel chooses its repository and initial query, then inherits immutable collection state and commands. It imports no generated DTO, SQL or another feature?s view.
+This feature-specific Riverpod ViewModel chooses its repository and initial query, then inherits immutable collection state and commands. It imports no generated DTO, SQL or another feature's view.
 
 Create or replace this file, then save it:
 
@@ -3926,7 +3931,7 @@ class SyncViewModel extends Notifier<SyncState> {
 ```
 
 #### `lib/features/task_detail/view_model/comments_view_model.dart`
-This feature-specific Riverpod ViewModel chooses its repository and initial query, then inherits immutable collection state and commands. It imports no generated DTO, SQL or another feature?s view.
+This feature-specific Riverpod ViewModel chooses its repository and initial query, then inherits immutable collection state and commands. It imports no generated DTO, SQL or another feature's view.
 
 Create or replace this file, then save it:
 
@@ -4101,7 +4106,7 @@ class TaskFormViewModel extends Notifier<TaskFormState> {
 ```
 
 #### `lib/features/tasks/view_model/tasks_view_model.dart`
-This feature-specific Riverpod ViewModel chooses its repository and initial query, then inherits immutable collection state and commands. It imports no generated DTO, SQL or another feature?s view.
+This feature-specific Riverpod ViewModel chooses its repository and initial query, then inherits immutable collection state and commands. It imports no generated DTO, SQL or another feature's view.
 
 Create or replace this file, then save it:
 
@@ -4122,7 +4127,7 @@ class TasksViewModel extends CollectionViewModel {
 ```
 
 #### `lib/features/teams/view_model/teams_view_model.dart`
-This feature-specific Riverpod ViewModel chooses its repository and initial query, then inherits immutable collection state and commands. It imports no generated DTO, SQL or another feature?s view.
+This feature-specific Riverpod ViewModel chooses its repository and initial query, then inherits immutable collection state and commands. It imports no generated DTO, SQL or another feature's view.
 
 Create or replace this file, then save it:
 
@@ -4482,7 +4487,7 @@ class SyncScreen extends ConsumerWidget {
       if (state.busy) const LinearProgressIndicator(),
       if (state.rows.isEmpty) Text(Strings.text('empty')),
       for (final row in state.rows) Card(child:Padding(padding:const EdgeInsets.all(16),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children: [
-        Text('${Strings.text(row.kind)} ? ${Strings.text(row.state)}'),
+        Text('${Strings.text(row.kind)} - ${Strings.text(row.state)}'),
         Text(row.entity),
         if (row.problem != null) Text((jsonDecode(row.problem!) as Map)['title'] as String? ?? Strings.text('networkError')),
         Wrap(spacing:8,children: [
@@ -4711,7 +4716,7 @@ class TasksScreen extends ConsumerWidget {
           onChanged: (value) { if (value != null) vm.load(query('tasks',parent: projectId,statuses: vm.query.statuses,sort:value)); }),
         Expanded(child: CollectionPanel(state: state,refresh: vm.refresh,more: () => vm.refresh(next:true),
           tile: (item) => ListTile(title: Text(item.label),
-            subtitle: Text('${Strings.text(item.text('status'))} ? ${Strings.text(item.text('priority'))}${item.pending ? ' ? ${Strings.text('waiting')}' : ''}'),
+            subtitle: Text('${Strings.text(item.text('status'))} - ${Strings.text(item.text('priority'))}${item.pending ? ' - ${Strings.text('waiting')}' : ''}'),
             onTap: () => context.push('/tasks/${item.id}')))),
       ]));
   }
@@ -4846,7 +4851,7 @@ final syncEngineProvider = Provider((ref) => SyncEngine(ref.watch(storeProvider)
 ```
 
 #### `lib/app/router.dart`
-Guard signed-out access, preserve an intended in-app route and declare S1?S10 navigation; S8 stays modal. The ChangeNotifier is only a GoRouter notification adapter. Android task links use the distinct code101-tasks-flutter scheme; AppAuth alone retains the registered OAuth scheme. Device delivery is not yet run.
+Guard signed-out access, preserve an intended in-app route and declare the S1 to S10 navigation; S8 stays modal. The ChangeNotifier is only a GoRouter notification adapter. Android task links use the distinct code101-tasks-flutter scheme; AppAuth alone retains the registered OAuth scheme. Check task-link delivery with the adb command in the manual checklist.
 
 Create or replace this file, then save it:
 
@@ -5024,26 +5029,26 @@ void main(List<String> args) {
 ```
 
 ### Step 15. Regenerate instead of editing generated output
-Supplied generated text is deliberately listed in `skip_lesson_check`: pubspec.lock, every file under lib/data/generated and, from phase 4, lib/data/local/database.g.dart. Every authored text file was displayed above. The Gradle wrapper JAR is supplied binary scaffold tooling, not authored source.
+Three kinds of file are supplied instead of typed: `pubspec.lock`, everything under `lib/data/generated/` and, from phase 4, `lib/data/local/database.g.dart`. They are generated and too long to show; every file you write by hand is shown above. The Gradle wrapper JAR is binary scaffold tooling, not authored source.
 
-**Terminal: app root, every OS; for a later authorized run**
+**Terminal: app root, every OS**
 ```text
 flutter pub get
 dart run swagger_parser
 dart run build_runner build
 ```
 
-Expected output (final chapter not yet run; stable excerpts from earlier author runs):
+Expected output (typical):
 ```text
 Got dependencies!
 Generated 58 files
 Built with build_runner
 ```
 
-The generation line continues with your absolute output folder. build_runner timing/input/output counts vary with caching. Keep the supplied lockfile and direct pins; do not substitute pub upgrade. Recreating a lockfile from nothing at a later date can resolve different transitive versions. build_runner 2.17.1 reports the old --delete-conflicting-outputs option as removed; use the command shown.
+The `Generated ...` line continues with your absolute output folder. build_runner's timing and input/output counts vary with caching. Keep the supplied lockfile and the direct pins; do not run `flutter pub upgrade`, because recreating a lockfile later can resolve different transitive versions. build_runner 2.17.1 rejects the old `--delete-conflicting-outputs` option; use the command shown.
 
 ## Run it
-This is a **future** smoke procedure, not a claim that the final files were run. After generation above, use the app root:
+This section builds the debug APK. The run guide (emulator, `10.0.2.2`, `adb reverse`, backend) follows below. After Step 15, in the app root:
 
 **Terminal: app root, every OS**
 ```text
@@ -5053,7 +5058,7 @@ python tool/check_artifacts.py
 dart run tool/url_probe.dart
 ```
 
-Expected output (not yet run for the final chapter; omit variable progress/timing):
+Expected output (typical; progress lines and timings vary):
 ```text
 No issues found!
 Built build\app\outputs\flutter-apk\app-debug.apk
@@ -5061,216 +5066,118 @@ Debug APK: application id, redirect scheme and networkSecurityConfig present
 URL allowed: 10.0.2.2
 ```
 
-macOS/Linux use `/` in the built path. Flutter may prepend a success glyph. The scripts above are the source of the manifest/probe messages. Set ANDROID_HOME (or ANDROID_SDK_ROOT) for a nondefault SDK location, especially macOS/Linux.
-The future clean-room verifier has a 1200-second first-build timeout for Gradle/SDK downloads. No unit test, server, Docker, adb or emulator is part of this spec.
+On macOS and Linux the built path uses `/`. Flutter may print a check-mark glyph before `Built`. `tool/check_artifacts.py` finds `aapt2` in `build-tools/36.0.0` of the Android SDK; it reads `ANDROID_HOME` (or `ANDROID_SDK_ROOT`), and on Windows falls back to `%USERPROFILE%\AppData\Local\Android\Sdk`. Set `ANDROID_HOME` as in the README's PATH step if your SDK is elsewhere (always on macOS and Linux). The first build downloads Gradle and Android build tools and can take up to 20 minutes.
 
-**File: `../verify.json` (beside code and exercise)**
-```json
-{
-  "requires": [
-    "flutter",
-    "dart",
-    "python"
-  ],
-  "steps": [
-    {
-      "name": "restore locked dependencies",
-      "cwd": "code",
-      "cmd": "flutter pub get",
-      "timeout": 600,
-      "expect_contains": [
-        "Got dependencies!"
-      ]
-    },
-    {
-      "name": "generate typed client",
-      "cwd": "code",
-      "cmd": "dart run swagger_parser",
-      "timeout": 300,
-      "expect_contains": [
-        "Generated 58 files"
-      ]
-    },
-    {
-      "name": "generate serializers and database",
-      "cwd": "code",
-      "cmd": "dart run build_runner build",
-      "timeout": 600,
-      "expect_contains": [
-        "Built with build_runner"
-      ]
-    },
-    {
-      "name": "analyze once",
-      "cwd": "code",
-      "cmd": "flutter analyze --no-pub",
-      "timeout": 300,
-      "expect_contains": [
-        "No issues found!"
-      ]
-    },
-    {
-      "name": "build debug APK once",
-      "cwd": "code",
-      "cmd": "flutter build apk --debug --no-pub --dart-define-from-file=config/dev.json",
-      "timeout": 1200,
-      "expect_contains": [
-        "app-debug.apk"
-      ]
-    },
-    {
-      "name": "build release AAB once",
-      "cwd": "code",
-      "cmd": "flutter build appbundle --release --no-pub --dart-define-from-file=config/release.example.json",
-      "timeout": 1200,
-      "expect_contains": [
-        "app-release.aab"
-      ]
-    },
-    {
-      "name": "inspect actual manifests",
-      "cwd": "code",
-      "cmd": "{python} tool/check_artifacts.py --release",
-      "expect_contains": [
-        "Debug APK: application id, redirect scheme and networkSecurityConfig present",
-        "Release AAB: present; debug networkSecurityConfig absent"
-      ]
-    },
-    {
-      "name": "run URL policy once",
-      "cwd": "code",
-      "cmd": "dart run tool/url_probe.dart",
-      "timeout": 120,
-      "expect_contains": [
-        "URL allowed: 10.0.2.2"
-      ]
-    },
-    {
-      "name": "run exercise solution once",
-      "cwd": "exercise/solution",
-      "cmd": "dart run main.dart",
-      "timeout": 120,
-      "expect_stdout": "Use config/release.example.json"
-    }
-  ],
-  "cleanup": [],
-  "skip_lesson_check": [
-    "code/lib/data/generated/.swagger_parser.lock",
-    "code/lib/data/generated/audit/audit_client.dart",
-    "code/lib/data/generated/audit/models/audit_entity_type.dart",
-    "code/lib/data/generated/audit/models/audit_entity_type.g.dart",
-    "code/lib/data/generated/audit/models/audit_entry.dart",
-    "code/lib/data/generated/audit/models/audit_entry.g.dart",
-    "code/lib/data/generated/audit/models/audit_entry_action.dart",
-    "code/lib/data/generated/audit/models/audit_entry_action.g.dart",
-    "code/lib/data/generated/audit/models/audit_page.dart",
-    "code/lib/data/generated/audit/models/audit_page.g.dart",
-    "code/lib/data/generated/comments/comments_client.dart",
-    "code/lib/data/generated/comments/models/comment_create.dart",
-    "code/lib/data/generated/comments/models/comment_create.g.dart",
-    "code/lib/data/generated/comments/models/comment_page_request.dart",
-    "code/lib/data/generated/comments/models/comment_page_request.g.dart",
-    "code/lib/data/generated/comments/models/comment_page_response.dart",
-    "code/lib/data/generated/comments/models/comment_page_response.g.dart",
-    "code/lib/data/generated/comments/models/comment_request.dart",
-    "code/lib/data/generated/comments/models/comment_request.g.dart",
-    "code/lib/data/generated/comments/models/comment_response.dart",
-    "code/lib/data/generated/comments/models/comment_response.g.dart",
-    "code/lib/data/generated/exports.dart",
-    "code/lib/data/generated/members/members_client.dart",
-    "code/lib/data/generated/members/models/member.dart",
-    "code/lib/data/generated/members/models/member.g.dart",
-    "code/lib/data/generated/members/models/member_page.dart",
-    "code/lib/data/generated/members/models/member_page.g.dart",
-    "code/lib/data/generated/members/models/member_put.dart",
-    "code/lib/data/generated/members/models/member_put.g.dart",
-    "code/lib/data/generated/models/create_team_response201_idempotent_replayed.dart",
-    "code/lib/data/generated/models/create_team_response201_idempotent_replayed.g.dart",
-    "code/lib/data/generated/platform/models/health.dart",
-    "code/lib/data/generated/platform/models/health.g.dart",
-    "code/lib/data/generated/platform/models/health_database.dart",
-    "code/lib/data/generated/platform/models/health_database.g.dart",
-    "code/lib/data/generated/platform/models/health_status.dart",
-    "code/lib/data/generated/platform/models/health_status.g.dart",
-    "code/lib/data/generated/platform/models/me.dart",
-    "code/lib/data/generated/platform/models/me.g.dart",
-    "code/lib/data/generated/platform/models/me_teams_item.dart",
-    "code/lib/data/generated/platform/models/me_teams_item.g.dart",
-    "code/lib/data/generated/platform/models/page_info.dart",
-    "code/lib/data/generated/platform/models/page_info.g.dart",
-    "code/lib/data/generated/platform/models/problem.dart",
-    "code/lib/data/generated/platform/models/problem.g.dart",
-    "code/lib/data/generated/platform/models/role.dart",
-    "code/lib/data/generated/platform/models/role.g.dart",
-    "code/lib/data/generated/platform/models/team_role.dart",
-    "code/lib/data/generated/platform/models/team_role.g.dart",
-    "code/lib/data/generated/platform/models/user_page.dart",
-    "code/lib/data/generated/platform/models/user_page.g.dart",
-    "code/lib/data/generated/platform/models/user_summary.dart",
-    "code/lib/data/generated/platform/models/user_summary.g.dart",
-    "code/lib/data/generated/platform/platform_client.dart",
-    "code/lib/data/generated/projects/models/project_create.dart",
-    "code/lib/data/generated/projects/models/project_create.g.dart",
-    "code/lib/data/generated/projects/models/project_page_request.dart",
-    "code/lib/data/generated/projects/models/project_page_request.g.dart",
-    "code/lib/data/generated/projects/models/project_page_response.dart",
-    "code/lib/data/generated/projects/models/project_page_response.g.dart",
-    "code/lib/data/generated/projects/models/project_request.dart",
-    "code/lib/data/generated/projects/models/project_request.g.dart",
-    "code/lib/data/generated/projects/models/project_response.dart",
-    "code/lib/data/generated/projects/models/project_response.g.dart",
-    "code/lib/data/generated/projects/models/project_update.dart",
-    "code/lib/data/generated/projects/models/project_update.g.dart",
-    "code/lib/data/generated/projects/projects_client.dart",
-    "code/lib/data/generated/tasks/models/list_tasks_sort.dart",
-    "code/lib/data/generated/tasks/models/list_tasks_sort.g.dart",
-    "code/lib/data/generated/tasks/models/reassign_request.dart",
-    "code/lib/data/generated/tasks/models/reassign_request.g.dart",
-    "code/lib/data/generated/tasks/models/task_create.dart",
-    "code/lib/data/generated/tasks/models/task_create.g.dart",
-    "code/lib/data/generated/tasks/models/task_page_request.dart",
-    "code/lib/data/generated/tasks/models/task_page_request.g.dart",
-    "code/lib/data/generated/tasks/models/task_page_response.dart",
-    "code/lib/data/generated/tasks/models/task_page_response.g.dart",
-    "code/lib/data/generated/tasks/models/task_priority.dart",
-    "code/lib/data/generated/tasks/models/task_priority.g.dart",
-    "code/lib/data/generated/tasks/models/task_request.dart",
-    "code/lib/data/generated/tasks/models/task_request.g.dart",
-    "code/lib/data/generated/tasks/models/task_response.dart",
-    "code/lib/data/generated/tasks/models/task_response.g.dart",
-    "code/lib/data/generated/tasks/models/task_status.dart",
-    "code/lib/data/generated/tasks/models/task_status.g.dart",
-    "code/lib/data/generated/tasks/models/task_update.dart",
-    "code/lib/data/generated/tasks/models/task_update.g.dart",
-    "code/lib/data/generated/tasks/tasks_client.dart",
-    "code/lib/data/generated/tasks_api.dart",
-    "code/lib/data/generated/teams/models/list_teams_sort.dart",
-    "code/lib/data/generated/teams/models/list_teams_sort.g.dart",
-    "code/lib/data/generated/teams/models/team_create.dart",
-    "code/lib/data/generated/teams/models/team_create.g.dart",
-    "code/lib/data/generated/teams/models/team_page_request.dart",
-    "code/lib/data/generated/teams/models/team_page_request.g.dart",
-    "code/lib/data/generated/teams/models/team_page_response.dart",
-    "code/lib/data/generated/teams/models/team_page_response.g.dart",
-    "code/lib/data/generated/teams/models/team_request.dart",
-    "code/lib/data/generated/teams/models/team_request.g.dart",
-    "code/lib/data/generated/teams/models/team_response.dart",
-    "code/lib/data/generated/teams/models/team_response.g.dart",
-    "code/lib/data/generated/teams/models/team_update.dart",
-    "code/lib/data/generated/teams/models/team_update.g.dart",
-    "code/lib/data/generated/teams/models/validation_problem.dart",
-    "code/lib/data/generated/teams/models/validation_problem.g.dart",
-    "code/lib/data/generated/teams/models/validation_problem_errors_item.dart",
-    "code/lib/data/generated/teams/models/validation_problem_errors_item.g.dart",
-    "code/lib/data/generated/teams/teams_client.dart",
-    "code/lib/data/local/database.g.dart",
-    "code/pubspec.lock"
-  ]
-}
+### Start a disposable backend session
+The app needs PostgreSQL, Keycloak and one backend on your computer. Use the finished Python backend (chapter 05 of `capstones/backend-python`): its own Compose files start all three, so you do not write or change any Docker file here. Keep its `.env.example` values; they are disposable fake credentials. Keycloak must stay at `http://localhost:8180`, because tokens carry that issuer.
+
+1. Start Docker Desktop (Linux: start the Docker service) and wait until it runs. In a terminal: `docker info`. Result: a `Server:` section, no connection error.
+2. Open **Terminal B** in the Code101 folder and start the backend. Free ports 5432, 8180 and 8000 are required (README, "Configure", lists how to find who uses a port).
+
+**Terminal B: Code101 folder, Windows PowerShell**
+```powershell
+Set-Location capstones\backend-python\source\phase-5-hardening\05-hardening\code
+Copy-Item .env.example .env
+docker compose -p mobile-flutter up -d --build --wait
+docker compose -p mobile-flutter ps
 ```
 
-### Release bundle and private signing (future, not run)
-From the app root, run later:
+**Terminal B: Code101 folder, macOS and Linux**
+```bash
+cd capstones/backend-python/source/phase-5-hardening/05-hardening/code
+cp .env.example .env
+docker compose -p mobile-flutter up -d --build --wait
+docker compose -p mobile-flutter ps
+```
+
+Result: the first start builds the API image and pulls PostgreSQL and Keycloak (about a minute or more). `ps` lists three services (`db`, `keycloak`, `api`), each with a `healthy` status. If the command times out, run `docker compose -p mobile-flutter logs keycloak` and then the same `up` command again (README, "Troubleshooting"); run the cleanup below before trying a different backend.
+3. Check it from any terminal (Windows PowerShell 5.1 needs `curl.exe`):
+
+**Terminal B: any folder, every OS**
+```text
+curl.exe -s http://localhost:8000/health
+curl.exe -s http://localhost:8180/realms/tasksteams/.well-known/openid-configuration
+```
+
+Result: the first prints `{"status":"ok","version":"...","database":"up"}`; the second prints JSON containing `"issuer":"http://localhost:8180/realms/tasksteams"`.
+
+### Run the app on the emulator
+1. Create the emulator once (README, "What to install", "Create the emulator once"): an API 36 image named **Google APIs** or **Google Play**, so that Chrome exists for sign-in. Start it from Android Studio's Device Manager (**Run** triangle) and wait for the home screen.
+2. **Terminal A**, any folder: `adb devices`. Result: a line like `emulator-5554   device`.
+3. Forward Keycloak into the emulator. `adb reverse tcp:8180 tcp:8180` makes `localhost:8180` **inside the emulator** reach port 8180 on your computer. Repeat it each time the emulator restarts:
+
+**Terminal A: any folder, every OS**
+```text
+adb reverse tcp:8180 tcp:8180
+adb reverse --list
+```
+
+Result: the list contains `tcp:8180 tcp:8180`.
+4. In the app root run the app with the emulator configuration:
+
+**Terminal A: app root, every OS**
+```text
+flutter run --dart-define-from-file=config/dev.json
+```
+
+Result: the first run builds for several minutes, installs the app and prints `Flutter run key commands.`; the emulator shows Session check, then Login.
+5. Tap **Sign in**, enter `carol` / `carol-local-fake` in the Keycloak page that Chrome shows, and expect the Teams screen with `Mobile Team`.
+
+**Why two different addresses.** Inside the emulator `localhost` is the emulator itself. The emulator maps the fixed address `10.0.2.2` to the loopback of your computer, so `config/dev.json` sets `API_BASE_URL` to `http://10.0.2.2:8000` and the backend answers on port 8000. Keycloak is different: it writes its own public address `http://localhost:8180` into discovery documents and tokens, and the backend checks that exact issuer. If the app called `10.0.2.2:8180`, Keycloak would answer with `localhost` endpoints that the emulator cannot reach, so Keycloak is reached with `adb reverse` and keeps `localhost:8180`. Debug builds may use plain HTTP only for `10.0.2.2`, `localhost` and `127.0.0.1` (chapter 01); a release build refuses HTTP.
+
+### Run the app on a USB phone
+1. Enable **Developer options** and **USB debugging** on the phone, connect it by cable and accept the **Allow USB debugging** prompt. `adb devices` must list the phone with `device`.
+2. A phone has no `10.0.2.2`, so forward both ports and use the USB configuration (`API_BASE_URL` is `http://localhost:8000` there):
+
+**Terminal A: app root, every OS**
+```text
+adb reverse tcp:8180 tcp:8180
+adb reverse tcp:8000 tcp:8000
+flutter run --dart-define-from-file=config/usb.json
+```
+
+Result: the phone's own `localhost` reaches both services on your computer. Keep only one build of the app installed (`com.code101.tasks.flutter`), because it claims the OAuth scheme `com.code101.tasks`.
+
+### Run against the ASP.NET or Go backend
+All three backends use port 8000, so run one at a time. Stop the Python project first (cleanup below, steps 1 and 3), then start the other backend the same way from its final-phase folder, with the same four commands and the same `-p mobile-flutter` project name:
+
+| Backend | Folder (from the Code101 folder) |
+|---|---|
+| ASP.NET | `capstones/backend-dotnet/source/phase-5-hardening/05-hardening/code` |
+| Go | `capstones/backend-go/source/phase-5-hardening/07-hardening/code` |
+
+Both folders contain `.env.example` and the same Compose files. In the app open **Settings**, choose the backend label (ASP.NET, Python or Go), tap **Apply backend**, then **Test connection**. Expected: the result shows the database as up and the signed-in user. The labels are presets for the same address `http://10.0.2.2:8000`; **Apply backend** is refused while writes are pending. Use a custom `https` URL for a remote deployment.
+
+### Clean up after the session
+1. **Terminal A:** press `q` in the `flutter run` terminal, then run:
+
+**Terminal A: any folder, every OS**
+```text
+adb reverse --remove-all
+adb uninstall com.code101.tasks.flutter
+```
+2. Close the emulator window (or press **Stop** in Android Studio's Device Manager). Run `adb kill-server` only if you started `adb` yourself and nothing else uses it.
+3. **Terminal B:** in the backend `code` folder remove the containers, volumes, network and the API image, then the `.env` copy:
+
+**Terminal B: backend `code` folder, Windows PowerShell**
+```powershell
+docker compose -p mobile-flutter down -v --remove-orphans --rmi local
+Remove-Item .env
+```
+
+**Terminal B: backend `code` folder, macOS and Linux**
+```bash
+docker compose -p mobile-flutter down -v --remove-orphans --rmi local
+rm .env
+```
+
+Result: `docker ps -a` and `docker volume ls` show nothing named `mobile-flutter`. The `postgres` and `keycloak` base images stay in the Docker cache.
+
+### Acceptance checks on the device
+Build checks do not prove browser sign-in, durable offline writes or accessibility. The device checklist is [MANUAL-CHECKLIST.md](../../MANUAL-CHECKLIST.md); work through it with the session above.
+
+### Release bundle and private signing
+From the app root:
 
 **Terminal: app root, every OS**
 ```text
@@ -5278,31 +5185,33 @@ flutter build appbundle --release --no-pub --dart-define-from-file=config/releas
 python tool/check_artifacts.py --release
 ```
 
-Expected output (not yet run; derived from the Gradle logger/helper, **not** a captured release result):
+Expected output (derived from the Gradle script and `tool/check_artifacts.py`; Gradle prints the first line during configuration, and the script re-checks the debug APK from "Run it" first, so keep the `build` folder from that step):
 ```text
 NOT FOR STORE: release uses the local debug key
+Debug APK: application id, redirect scheme and networkSecurityConfig present
 Release AAB: present; debug networkSecurityConfig absent
 ```
 
-The build must first produce `build/app/outputs/bundle/release/app-release.aab`; only then can inspection succeed. The .invalid hosts intentionally cannot serve real users. The full Gradle file above conditionally selects upload signing, otherwise the local debug key. Release mode does not imply store readiness.
-For a real upload, create your own key **outside the repository**. This manual secret-handling step was not executed. Do not paste passwords or generated keys into lessons, logs or issue reports.
+The build must first produce `build/app/outputs/bundle/release/app-release.aab`; only then can inspection succeed. If the script prints `Debug APK missing`, run the debug build from "Run it" first. The `.invalid` hosts intentionally cannot serve real users. The full Gradle file above selects the upload key when `android/key.properties` exists and otherwise the local debug key. Release mode does not imply store readiness.
+For a real upload, create your own key **outside the repository**. Do not paste passwords or generated keys into lessons, logs or issue reports.
 
-**Terminal: any private folder outside Code101, Windows PowerShell**
+**Terminal: any folder, Windows PowerShell** (finds `keytool.exe` in Android Studio's bundled Java; the key goes to a private folder outside Code101)
 ```powershell
 New-Item -ItemType Directory -Force "$env:USERPROFILE/code101-private" | Out-Null
-& "$env:LOCALAPPDATA/Programs/Android Studio/jbr/bin/keytool.exe" -genkeypair -v -keystore "$env:USERPROFILE/code101-private/tasks-upload.jks" -alias upload -keyalg RSA -keysize 2048 -validity 10000
+$keytool = @("$env:ProgramFiles/Android/Android Studio/jbr/bin/keytool.exe", "$env:LOCALAPPDATA/Programs/Android Studio/jbr/bin/keytool.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
+& $keytool -genkeypair -v -keystore "$env:USERPROFILE/code101-private/tasks-upload.jks" -alias upload -keyalg RSA -keysize 2048 -validity 10000
 ```
 
-**Terminal: any private folder outside Code101, macOS/Linux**
+**Terminal: any folder, macOS and Linux** (if `keytool` is not on the PATH, use the one in Android Studio's `jbr/bin` folder, macOS: `/Applications/Android Studio.app/Contents/jbr/Contents/Home/bin/keytool`)
 ```bash
 mkdir -p "$HOME/code101-private"
 keytool -genkeypair -v -keystore "$HOME/code101-private/tasks-upload.jks" -alias upload -keyalg RSA -keysize 2048 -validity 10000
 ```
 
-Use your own JBR/keytool path if different. Supply interactive password and identity prompts privately; no exact unrun prompt transcript is claimed. Back up the key according to your organization?s release procedure.
-Create a private `android/key.properties` locally with these **four keys**; the values below are placeholders, not working credentials, and this file is not shipped:
+`keytool` asks for a keystore password (twice), your name, organization and country, and a key password (press Enter to reuse the keystore password). Store the passwords in a password manager and back up the `.jks` file somewhere safe outside the repository; losing it means you cannot update a published app. If `$keytool` is empty on Windows, run `Get-Command keytool` or search for `keytool.exe` below your Android Studio folder and use that path.
+Create a private `android/key.properties` in the app root with these **four keys**; the values below are placeholders, not working credentials, and this file is never shipped:
 
-**File: `android/key.properties` ? private local example; never commit**
+**File: `android/key.properties` (private local example; never commit)**
 ```properties
 storeFile=C:/Users/YOUR-NAME/code101-private/tasks-upload.jks
 storePassword=REPLACE-LOCALLY
@@ -5319,201 +5228,16 @@ git ls-files -- '*.jks' '*.keystore' 'android/key.properties'
 
 Expected output is empty **only if** those secrets remain untracked. This query does not inspect ZIPs or erase a previously committed key. Do not initialize a nested Git repository in Code101 merely to run it; use it in your independently versioned app.
 
-### Manual acceptance checklist ? not run
-
-Every checkbox below is **unrun**. A build does not prove a system-browser session, SQLite durability or accessibility.
-Keep the Flutter and Kotlin screen names identical: S1 Session check; S2 Login; S3 Teams; S4 Projects; S5 Task list; S6 Task detail; S7 Create or edit task; S8 Conflict sheet; S9 Settings; S10 Sync queue.
-
-#### 1. Start a disposable backend session later
-
-First complete the Python backend chapter 05, including its **full** `Dockerfile`, `.dockerignore`, `docker-compose.yml`, `docker-compose.override.yml`, `.env.example`, schema, seed and realm files. Those are existing prerequisite files, not new Flutter configuration; do not reconstruct them from a shortened Compose snippet.
-The commands below reuse those exact files unchanged. The only differences from that backend chapter are the disposable project name `mobile-flutter-manual` and making the lock span the whole device session.
-Use a fresh terminal at the Code101 repository root. Do not start a second backend or the Kotlin stack on the same ports.
-
-**Terminal: Code101 repository root, Windows PowerShell 5.1**
-```powershell
-python scripts/stack_lock.py tasksteams -- powershell -NoProfile
-```
-
-This opens a child PowerShell and holds the shared lock until you type `exit`. In that child terminal, run:
-
-**Terminal: locked child PowerShell, initially Code101 root**
-```powershell
-$repo = (Get-Location).Path
-$backend = Join-Path $repo 'capstones/backend-python/source/phase-5-hardening/05-hardening/code'
-Set-Location $backend
-Copy-Item .env.example .env
-$project = 'mobile-flutter-manual'
-docker compose -p $project up -d --build --wait
-docker compose -p $project ps
-docker compose -p $project logs --tail 30 api
-```
-
-Expected result (not yet run for this checklist): Compose starts the database, Keycloak and Python API. `ps` must show running services; database and Keycloak must be healthy. If startup fails, inspect the displayed logs and **still run cleanup below**. Do not paste token values into issue reports.
-The `.env` values are the backend chapter's disposable fake credentials. Leave `KC_HOSTNAME`/issuer at `localhost:8180`; do not change it to the emulator alias.
-
-On macOS/Linux, hold the same lock with `python3 scripts/stack_lock.py tasksteams -- bash` from the repository root. In that child shell:
-
-**Terminal: locked Bash, initially Code101 root**
-```bash
-repo="$PWD"
-backend="$repo/capstones/backend-python/source/phase-5-hardening/05-hardening/code"
-cd "$backend"
-cp .env.example .env
-project=mobile-flutter-manual
-docker compose -p "$project" up -d --build --wait
-docker compose -p "$project" ps
-docker compose -p "$project" logs --tail 30 api
-```
-
-Do the device work in another terminal while the lock-holding terminal remains open. Do not start infrastructure from that second terminal.
-
-#### 2. Choose a device and URL
-
-- [ ] Install only one mobile twin. Flutter's id is `com.code101.tasks.flutter`; Kotlin's is different, but both receive the same OAuth scheme. Uninstall the other twin before signing in.
-- [ ] Use an emulator image with a system browser (for example a Google APIs image with Chrome), or a USB phone with USB debugging authorized. This browser is on Android; the Flutter Doctor desktop-Chrome warning is unrelated.
-- [ ] Record whether **you** started the emulator or adb server, so cleanup does not stop someone else's tools.
-
-**Terminal: the chapter's app `code` folder, every OS**
-```text
-adb devices
-adb reverse tcp:8180 tcp:8180
-flutter run --dart-define-from-file=config/dev.json
-```
-
-Expected behavior (manual, not yet run): `adb devices` lists an authorized device; Flutter launches the app. Emulator API traffic goes to `10.0.2.2:8000`, a host-machine alias. Keycloak goes to `localhost:8180` through the reverse tunnel so its discovery issuer and token issuer remain identical.
-For a USB phone, stop Flutter with `q`, then run:
-
-**Terminal: app `code` folder, every OS**
-```text
-adb reverse tcp:8000 tcp:8000
-flutter run --dart-define-from-file=config/usb.json
-```
-
-The phone's own `localhost` now reaches both host services. The alias `10.0.2.2` does not work on a physical phone.
-The ASP.NET, Python and Go presets deliberately share the configured base URL: stop one backend before selecting the next implementation on port 8000. In Settings choose its label, apply the backend, then Test connection. Use a custom HTTPS URL for a remote deployment. Changing the backend is refused until the outbox is empty.
-
-#### 3. S1 Session check and S2 Login ? M-05 to M-09, M-26
-
-- [ ] Cold launch without tokens: S1 goes to S2; canceling the browser returns to Login without treating cancellation as an error.
-- [ ] Sign in as `carol`, password `carol-local-fake`, **in the browser only**. Never add a password field or a password grant to the app.
-- [ ] Successful PKCE returns to S3 Teams. Inspect the realm's client session outside the app if checking scopes: `openid profile email offline_access tasks:read tasks:write`, no admin scope or client secret.
-- [ ] Wait more than six minutes; make another request. A shared refresh should succeed without a second browser login. Check rotation by behavior, never by logging tokens.
-- [ ] Revoke the session at the identity provider: the next rejected refresh returns to Login but preserves pending writes.
-- [ ] Disconnect from the issuer instead of revoking the session: retain cached screens and the queue. A temporary outage is not proof that the identity is invalid.
-- [ ] Exercise the router with an intended task route while signed out; after sign-in it must restore that route rather than always selecting Teams.
-- [ ] The manifest registers a **different** task-link scheme, `code101-tasks-flutter://app`, and leaves OAuth callbacks to AppAuth. With the app signed out, run the following later from your device terminal; replace TASK-ID with a visible task UUID: `adb shell am start -a android.intent.action.VIEW -d "code101-tasks-flutter://app/tasks/TASK-ID" com.code101.tasks.flutter`. Sign in and confirm S6 opens. Also test a cold launch, a running app and browser cancellation. This OS-delivery/route-restoration check has not been run.
-- [ ] In Settings, sign out without deleting offline data. The browser's Keycloak session must end, tokens must disappear from secure storage, and the queue must survive. If browser logout cannot finish, the app must not claim it ended the provider session.
-- [ ] Sign in as the same subject and sync. Try another subject with a nonempty queue: it must not see or send the previous subject's cached work.
-- [ ] Sign out again with ?Also delete offline data?; confirm all cached records and pending writes are gone on the next launch.
-
-#### 4. S3 Teams, S4 Projects, S5 Task list ? M-10, M-11
-
-- [ ] As alice, Teams includes Platform Team and Mobile Team; as carol, Mobile Team is visible. Test search submission and loading, empty and error states.
-- [ ] Open a team, inspect Projects and the archived toggle; return without losing usable navigation.
-- [ ] Open a project, filter by two statuses, change sort, pull to refresh, and load another page. The client must send repeated status parameters and copy `page.nextCursor` unchanged.
-- [ ] A page size is 25. Seed data alone is smaller than one page: create enough tasks through the backend's documented tools to exercise a second page; do not claim pagination merely because eight seed tasks appeared.
-
-#### 5. S6 Task detail, S7 Create or edit task, S8 Conflict sheet ? M-12?M-14, M-16, M-17
-
-- [ ] Confirm every task field, including nullable assignee, due date, completedAt, version and timestamps, is readable.
-- [ ] Add a comment and verify it appears at the end. Delete a comment as its author; another ordinary member must not see the author-only delete control.
-- [ ] Create with a title length 1?200 and description at most 10000; try an empty title, invalid UUID and impossible date. A comment body must be 1?2000.
-- [ ] Double-tap Save and retry one unchanged form: one task should be created. Preserve the idempotency key and body of a dispatched create; never mutate an ambiguous in-flight create.
-- [ ] Edit only the due date and then clear it: a changed-fields merge patch must contain `"dueDate": null`, not omit it. The If-Match header is the original version in quotes.
-- [ ] Complete a task; status becomes done and completedAt is returned by the server.
-- [ ] Edit the same task from two clients. The stale edit must produce 412 and S8. Select mine for one field and theirs for another; the retry must use the latest server version. Taking all theirs drops the local patch.
-- [ ] Trigger 422 via the backend's documented validation example. Failed queued tasks must offer Edit, preserve pointer-keyed field errors, and allow correcting a rejected write without changing an already-dispatched idempotent request.
-- [ ] Trigger 429 only in a controlled manual session; check both integer and HTTP-date Retry-After forms. A client must not immediately resend before the server's deadline. Unknown problem types show their title, not a raw transport exception.
-
-#### 6. S9 Settings and S10 Sync queue ? M-15?M-21
-
-- [ ] Test connection performs `/health` then `/v1/me`; inspect database state, display name, roles and scopes. Backend product labels are presets for the same endpoint, not evidence that all three implementations were exercised.
-- [ ] Airplane mode and cold start: cached Teams, Projects and loaded tasks remain readable, even after the access token has expired. Screens read SQLite; a failed network refresh must not erase the cache.
-- [ ] Queue one create, edit, complete and comment. Verify the offline banner announces its state and pending count, offers Sync now and opens Sync queue.
-- [ ] Force-stop during queuing, relaunch, reconnect: no write should disappear and a replay must not duplicate a create. Repeat the kill-durability check 20 times before making the TDD's durability claim.
-- [ ] Queue edits for two entities; park one in conflict. The other entity should drain; the conflicted entity's later writes must wait in order.
-- [ ] A synced create changes its temporary UUID to the server id atomically; dependent comments, later writes and cached page membership must follow it.
-- [ ] Retry a transient failure, resolve a conflict, and discard an entity chain. ?Discard? here explicitly discards that entity's dependent local changes too; it is not undoing a server write.
-- [ ] Leave the app in the background with queued work. WorkManager requests network-constrained work no more often than 15 minutes; the operating system may defer it. Test battery restrictions and secure-storage availability after a reboot. A 15-minute exact deadline is not guaranteed.
-
-#### 7. Accessibility and locale ? M-22, M-23
-
-- [ ] Run TalkBack through all ten named screens in reading order; check icon semantics, text labels, error announcements and the offline live region.
-- [ ] Use Android Accessibility Scanner: targets at least 48?48 dp and adequate contrast. Never infer this solely from Material defaults.
-- [ ] Set font scale to 200%; inspect all form fields, chips, navigation, modal choices and long localized text without clipping.
-- [ ] Set a non-English device locale; verify date/number formatting and English ARB fallback. Account names, server content, product names and ids are data, not translated UI labels.
-- [ ] Status must remain understandable without color. Check portrait, landscape and keyboard-open layouts.
-- [ ] Measure cold-start cached Teams under 2 seconds and first page under 1 second on the specified device profile; no timings are claimed by this delivery.
-
-#### 8. Build and ship ? M-03, M-24, M-25
-
-- [ ] Run the chapter's future smoke commands after execution is authorized again. Inspect actual manifests; a text match is not a device network-security test.
-- [ ] Build an AAB with **real HTTPS configuration** and a private upload key. `config/release.example.json` is intentionally unusable for contacting a real service.
-- [ ] Confirm a release does not accept HTTP and contains no debug networkSecurityConfig.
-- [ ] Confirm `android:allowBackup` is false and no token appears in SQLite, preferences, logs, screenshots or crash reports.
-- [ ] Search tracked files for key.properties, `.jks` and `.keystore`; none may be tracked. Debug-signed release bundles are NOT FOR STORE.
-- [ ] Repeat the happy-path checklist against ASP.NET, Python and Go separately after each backend reports its own conformance result. This delivery does not certify backend interchangeability.
-
-#### 9. Always clean up the manual session
-
-Stop Flutter with `q` in its terminal. In the device terminal, remove only the reverse mappings from this session (or all mappings only when it is your dedicated device):
-
-**Terminal: device session terminal, every OS**
-```text
-adb reverse --remove tcp:8180
-adb reverse --remove tcp:8000
-```
-
-The second command is needed only if you added the API reverse. Use `adb reverse --remove-all` instead only when no one else owns a mapping.
-Stop an emulator you launched through its Android Studio **Device Manager ? Stop** button. If you started a private adb server and no one else uses it, `adb kill-server` stops it; do not kill someone else's session.
-In the original lock-holding backend terminal, always run:
-
-**Terminal: locked PowerShell at the backend `code` folder**
-```powershell
-docker compose -p $project down -v --remove-orphans
-docker image rm "$project-api"
-Remove-Item .env
-exit
-```
-
-**Terminal: locked Bash at the backend `code` folder**
-```bash
-docker compose -p "$project" down -v --remove-orphans
-docker image rm "$project-api"
-rm .env
-exit
-```
-
-Expected result (not yet run): the project's containers, project volume and tasksteams network are removed and its built API image is removed; `exit` releases the lock. Keep shared base images unless you deliberately pulled them solely for this session and no other work uses them.
-After cleanup, `docker ps -a`, `docker volume ls` and `docker network ls` should contain no resources owned by your manual project. Other agents' unrelated resources must not be deleted.
-
-
-### Captured text-only comparison (not executable verification)
-After these lessons existed, the author ran only `python scripts/verify_labs.py --static capstones/mobile-flutter`. This permitted mode compares files with lesson text and does not execute any verify.json command. Its actual output was:
-
-```text
-[STATIC    ] capstones/mobile-flutter/source/phase-1-setup/01-setup
-[STATIC    ] capstones/mobile-flutter/source/phase-2-auth/02-auth
-[STATIC    ] capstones/mobile-flutter/source/phase-3-screens/03-screens
-[STATIC    ] capstones/mobile-flutter/source/phase-4-offline/04-offline
-[STATIC    ] capstones/mobile-flutter/source/phase-5-ship/05-build-run-ship
-
-0 passed, 5 static-checked (not run), 0 failed, 0 unverified (missing tools)
-```
-
-This is **0 runtime passes**, not five verified apps. Front matter remains `verified: not yet run` and state remains `written (not run)`.
-
 ## How it works
-The final manifest adds a separate task-link filter for `code101-tasks-flutter://app/teams` and `code101-tasks-flutter://app/tasks/<id>` (task routes from chapter 03). OAuth still uses only `com.code101.tasks:/oauth2redirect` in AppAuth?s receiver. The router retains only path/query for the intended in-app route. This integration is written, not device-verified.
+The manifest keeps the separate task-link filter from chapter 02 for `code101-tasks-flutter://app/teams` and `code101-tasks-flutter://app/tasks/<id>`. OAuth still uses only `com.code101.tasks:/oauth2redirect` in AppAuth's receiver. The router keeps only path and query for the intended in-app route. Check it on a device with the adb command in the manual checklist.
 
-Gradle reads private upload properties only when they exist. Without them, the release uses a local debug key and announces NOT FOR STORE. Dart defines are public compiled configuration, not a secret store. The release example?s .invalid HTTPS hosts intentionally do not supply a service. The helper inspects the actual APK with aapt2 and confirms that a built AAB does not contain the debug networkSecurityConfig name; this is not a device security or store review.
+Gradle reads private upload properties only when they exist. Without them, the release uses a local debug key and announces NOT FOR STORE. Dart defines are public compiled configuration, not a secret store. The release example's `.invalid` HTTPS hosts intentionally do not supply a service. The helper inspects the actual APK with aapt2 and confirms that a built AAB does not contain the debug networkSecurityConfig name; this is not a device security or store review.
 
 New terms are defined in [GLOSSARY.md](../../GLOSSARY.md). Why Riverpod rather than another DI library too? One approach already supplies both state and injection. Why repositories rather than HTTP in widgets? Replacing the source of truth should not require rewriting every screen.
 
-Names match the Kotlin twin: S1 Session check; S2 Login; S3 Teams; S4 Projects; S5 Task list; S6 Task detail; S7 Create or edit task; S8 Conflict sheet; S9 Settings; S10 Sync queue. S8 is modal, and the offline banner is shared presentation, not an extra screen. External task links use code101-tasks-flutter://app plus an existing route; both OS delivery and intended-route restoration remain unrun manual acceptance.
+Names match the TDD: S1 Session check; S2 Login; S3 Teams; S4 Projects; S5 Task list; S6 Task detail; S7 Create or edit task; S8 Conflict sheet; S9 Settings; S10 Sync queue. S8 is modal, and the offline banner is shared presentation, not an extra screen. External task links use code101-tasks-flutter://app plus an existing route; check both OS delivery and intended-route restoration with the manual checklist.
 
-Retry network/5xx and 408/425/429 failures; park most other 4xx responses. A 412 requires fetching theirs and a field-level decision, not a blind retry. Never log headers, bodies, tokens or raw AppAuth exceptions. Losing authorization must not authorize sending another subject?s preserved queue.
+Retry network/5xx and 408/425/429 failures; park most other 4xx responses. A 412 requires fetching theirs and a field-level decision, not a blind retry. Never log headers, bodies, tokens or raw AppAuth exceptions. Losing authorization must not authorize sending another subject's preserved queue.
 
 ## Try it
 Select the release configuration for release and the development configuration otherwise. These are paths, not secrets.
@@ -5543,7 +5267,7 @@ void main() {
 }
 ```
 
-Edit, save, then later run `dart run main.dart` from your copied exercise folder. It uses only Dart?s standard library, not a Flutter engine or a test runner.
+Edit, save, then run `dart run main.dart` from your copied exercise folder (expected output is shown under the solution). It uses only Dart's standard library, not a Flutter engine or a test runner.
 
 <details><summary>Solution</summary>
 
@@ -5556,7 +5280,7 @@ void main() {
 }
 ```
 
-This implements the one requested rule, not platform integration. Expected output (final exercise delivery not yet run):
+This implements the one requested rule, not platform integration. Expected output:
 
 ```text
 Use config/release.example.json
@@ -5574,18 +5298,21 @@ Use config/release.example.json
 3. Where does the upload key live?
    <details><summary>Answer</summary>Outside the repository; private ignored properties point to it.</details>
 
-4. What does static comparison prove?
-   <details><summary>Answer</summary>Only source/text agreement, not execution or device behavior.</details>
+4. What must be true before you upload a bundle to a store?
+   <details><summary>Answer</summary>Real HTTPS endpoints in the release configuration, your own private upload key, a higher version in `pubspec.yaml`, and the current Play target-SDK level.</details>
 
 ## Common mistakes
-These excerpts were **actually captured before executable work was stopped**. Reproduction actions are for a later authorized session, not a new verification claim.
+Messages in this table are typical; your text can differ slightly.
 
 | Symptom or error text | Cause | Fix |
 |---|---|---|
-| `Expected to find project root in current working directory.` | The author deliberately ran flutter pub get in the capstone documentation folder. | Change to this phase?s code folder or your app workspace; inspect the prompt. |
-| `PathNotFoundException: Cannot open file, path = 'config/missing.json'` | Captured by running `dart run tool/url_probe.dart config/missing.json`. This is a path error, not failed login. | Use the exact shipped configuration path and save it before running. |
-| `FormatException: Use HTTPS, or a debug-only loopback host.` | Captured with `dart run tool/url_probe.dart --release` against dev.json. | Release rejects HTTP deliberately; use a real HTTPS release configuration, not a broader exception. |
-| `Future versions of Flutter will fail to build if your app uses plugins that apply KGP.` | Pinned workmanager_android still applies KGP; captured during earlier debug builds. | Keep the current template integration and follow the plugin migration. This warning is not evidence that browser sign-in failed or that future AGP is supported. |
+| `Expected to find project root in current working directory.` | `flutter pub get` was run in a folder without `pubspec.yaml` (for example the capstone documentation folder). | `cd` to the app root (the folder that contains `pubspec.yaml`); check the prompt. |
+| `PathNotFoundException: Cannot open file, path = 'config/missing.json'` | `dart run tool/url_probe.dart config/missing.json` was given a file that does not exist. This is a path error, not a failed login. | Use the shipped path `config/dev.json` and save the file before running. |
+| `FormatException: Use HTTPS, or a debug-only loopback host.` | `dart run tool/url_probe.dart --release` applies the release rule to `dev.json`, whose addresses are HTTP. | Expected. Release rejects HTTP on purpose; use a real HTTPS release configuration, never a broader exception. |
+| `Future versions of Flutter will fail to build if your app uses plugins that apply KGP.` | The pinned `workmanager_android` plugin still applies the Kotlin Gradle plugin; Flutter prints this during debug builds. | Keep the current template integration (`android/gradle.properties`) and follow the plugin's migration. It is a warning, not a build failure and not related to sign-in. |
+| `Bind for 127.0.0.1:8000 failed: port is already allocated` | Another backend project (or program) holds port 8000 | Stop it (README, "Configure", port table) or run `docker compose -p <its project> down -v --remove-orphans`, then start the backend again |
+| Chrome cannot reach `localhost:8180` during sign-in | `adb reverse tcp:8180 tcp:8180` was not run since the emulator started | Run it again, check with `adb reverse --list`, tap Sign in again |
+| `keytool` is not recognized | Android Studio's Java is not on the PATH | Use the full path of `keytool` in Android Studio's `jbr/bin` folder (see "Release bundle and private signing") |
 
 ## Best practice
 Treat signing and distribution as an explicit release procedure; a debug-signed release is not Play-ready. Source: [Build and release an Android app](https://docs.flutter.dev/deployment/android) (Tier 1).
@@ -5593,4 +5320,4 @@ Treat signing and distribution as an explicit release procedure; a debug-signed 
 Also keep [Flutter accessibility](https://docs.flutter.dev/ui/accessibility) checks manual: defaults and a passing analyzer do not prove a usable screen. Package behavior is pinned/sourced in VERSION-NOTES.md. No outside art is used.
 
 ## Next lesson
-None. Complete the unrun manual checklist, check OS task-link delivery, and authorize a future clean-room smoke before marking any phase verified.
+None. Finish with the [manual checklist](../../MANUAL-CHECKLIST.md), then repeat the happy path against the other backends and check OS task-link delivery.

@@ -2,16 +2,31 @@
 
 Three levels on one language: 101 teaches Go from zero, 201 builds a tested `net/http` API with Postgres and JWT in a container, 301 covers concurrency patterns, profiling, clean architecture, gRPC, observability and release engineering. Pick the level that fits you; the order is your choice. Every lesson shows all files, so you can type everything yourself; the source is optional.
 
-> **Status: 101 was run, 201 and 301 were not.** The 12 lessons of 101 carry `verified: 2026-11-23 on Windows, Go 1.27.4` in their front matter. All 10 lessons of 201 and all 9 of 301 say `verified: not yet run`: they were written from the official documentation by reading the code and carry a draft notice. If your tool prints something different, trust your tool and report it. Details: [docs/VERIFIED.md](../../docs/VERIFIED.md).
+<!-- requirements-link -->
+**What to install:** every tool, SDK, package and Docker image this track needs is listed in [REQUIREMENTS.md](REQUIREMENTS.md).
+
+## Install checklist (do this once)
+
+| Level | Tool | Version | Why | Where the install steps are | Check command and expected result |
+|---|---|---|---|---|---|
+| 101, 201, 301 | Go | 101 and 201: 1.22.0 or newer; **301: 1.26.0 or newer** (every 301 `go.mod` says `go 1.26.0`); the author used 1.27.4 | compiles and runs every program | [101 lesson 01, Step 2](101-zero-to-hero/phase-1-foundations/01-hello-go.md) (Windows, macOS, Linux, with download links) | `go version` prints `go version go1.27.4 windows/amd64` (your release, OS and chip may differ) |
+| 101, 201, 301 | VS Code and the **Go** extension (`golang.go`) | current stable | editor with code completion and error underlines | [101 lesson 01, Step 3](101-zero-to-hero/phase-1-foundations/01-hello-go.md) | **Extensions > Installed** lists Go by Go Team at Google |
+| 201 (lessons 08 and 10), 301 (lessons 07 and 09) | Docker Desktop with Compose v2 | current stable | runs Postgres, the notes API image and Prometheus | [Docker 101, lesson 01](../docker/101-zero-to-hero/phase-1-containers/01-what-is-a-container.md) | `docker compose version` prints a line starting `Docker Compose version v2` |
+| 301 (lessons 05, 08) | `buf` v1.75.0, `govulncheck` v1.10.0 | pinned | gRPC code generation, vulnerability scan | the lesson installs each with `go install` | the lesson gives the command and its output |
+
+Docker images used (pulled by the lessons): 201 `postgres:17-alpine`, `golang:1.27.4-alpine3.24`, `gcr.io/distroless/static-debian13:nonroot`; 301 adds `prom/prometheus:v3.16.0`. Libraries (pgx, JWT, gRPC, OpenTelemetry and so on) are downloaded by the `go mod tidy` command the lesson tells you to run; you install none by hand. Do 101 lesson 01 first even if you start at 201 or 301: every later level assumes that install.
+
+<!-- verify-status:start -->
+> **Verification (generated from the verify record):** 101: 12 of 12 labs pass; 201: 10 of 10 labs pass; 301: 9 of 9 labs pass. Last run 2026-12-06, Windows 11. A lab counts as verified when its code ran in a clean folder and printed what the lesson shows. Live state: [VERIFY-STATUS](../../docs/VERIFY-STATUS.md).
+<!-- verify-status:end -->
 
 Recommended background (not a gate): 101 needs nothing; 201 helps if you finished 101 (functions, structs, interfaces, errors, packages); 301 helps if you finished 201 and want to follow the [backend-go capstone](../../capstones/backend-go/README.md) too.
 
 ## Levels and lessons
 
-### 101 Zero to Hero (12 lessons, about 9.5 h)
+### 101 Zero to Hero (12 lessons, about 9 h 40 min)
 
-For complete beginners from any field. Start at 01 and work in order.
-Minimum Go 1.22.0; verified on Windows with Go 1.27.4. Standard library only.
+For complete beginners from any field. Start at 01 and work in order. Standard library only.
 
 Finished 101? Continue with [Go 201: Hero to Super Hero](201-hero-to-super-hero/README.md).
 
@@ -67,15 +82,15 @@ The capstone that uses these skills in a full service is [capstones/backend-go](
 
 The notes below were written for 101. Levels 201 and 301 keep the same shape, but their lessons say where they differ (for example the modules they download); use the matching level folder.
 
-The source is optional: each lesson shows the code and starter, and later changes show the exact replacement region. Start with lesson 01 to install Go and VS Code; then follow the numbered lessons.
+The source is optional: each lesson shows the code and starter, and later changes show the exact replacement region. Install Go and VS Code in lesson 01 (see the install checklist above), then follow the numbered lessons.
 
 ### Get the optional source
 
-The built ZIPs are in the repository folder [`packs/`](../../packs/): `go-<level>-phase-<n>-<slug>.zip` per phase and `go-101-all.zip`, `go-201-all.zip`, `go-301-all.zip` per level. Or open https://github.com/Uee03/Code101 and choose **Code > Download ZIP**. Or, if you already use Git, run `git clone https://github.com/Uee03/Code101.git` in a folder where you keep projects. Git is not needed for this course.
+The built source is in ONE ZIP, [`packs/go.zip`](../../packs/go.zip): unzip it once and open `go/<level-folder>/<phase-folder>/<lesson>/`. Or open https://github.com/Uee03/Code101 and choose **Code > Download ZIP**. Or, if you already use Git, run `git clone https://github.com/Uee03/Code101.git` in a folder where you keep projects. Git is not needed for this course.
 
 Extract the downloaded repository ZIP: **Windows**, right-click > **Extract All** > **Extract**; **macOS**, double-click; **Linux**, right-click > **Extract Here**, or run `unzip Code101-main.zip` in Downloads (use the actual downloaded filename if different). Open the extracted `Code101-main/source/go/101-zero-to-hero` folder to find `phase-1-foundations`, `phase-2-building-blocks`, and `phase-3-real-programs`. A cloned repository has the same `source/go/101-zero-to-hero` path. Each lesson's Before you start gives its full source path.
 
-If an instructor gives you built phase ZIPs instead, extract them the same way. A phase ZIP extracts to `go-101-phase-1-foundations` (or its phase 2/3 name). **The all-level ZIP adds one level:** `go-101/go-101-phase-1-foundations/01-hello-go/code`, for example. Repository ZIPs use the `source/go/101-zero-to-hero/phase-1-foundations/...` layout instead; both contain the same lesson folders.
+If you use the project zip `packs/go.zip` instead, extract it the same way. It holds `go/101-zero-to-hero/phase-1-foundations/01-hello-go/code`, for example (phase 2 and 3 are next to phase 1). Repository ZIPs use the `source/go/101-zero-to-hero/phase-1-foundations/...` layout instead; both contain the same lesson folders.
 
 To run supplied code, in VS Code choose **File > Open Folder**, select the particular lesson's **code** folder, and choose **Select Folder** (Windows) or **Open** (macOS/Linux). Select **Terminal > New Terminal**, confirm its location with `Get-Location` (PowerShell) or `pwd` (macOS/Linux), then run `go run .` there. Do not initialize a supplied module again. Open only one lesson's folder, not the parent holding all modules.
 
@@ -109,7 +124,7 @@ Check the folder with `Get-Location` (PowerShell) or `pwd` (macOS/Linux); the di
 
 Each typed example runs the shown `go mod init example.com/code101/lessonNN` command **once**, inside its own new folder. The `NN` is replaced by the exact number shown in the lesson; do not type NN literally. Its output confirms the module name. `go.mod` describes that module; a **module path** is the practice name on its first line, also used to locate local package imports in lesson 11. The generated `go` number reflects your Go installation; **leave it alone**. The supplied reference and starter use the same structure with minimum `go 1.22.0`, which also works on newer Go.
 
-Only the module name changes between lessons. Do not rerun initialization or edit the go line when working from supplied files. There are no downloaded library dependencies.
+Only the module name changes between lessons. Do not rerun initialization or edit the go line when working from supplied files. There are no downloaded library dependencies, and your projects live outside GOPATH (see lesson 01, Step 2).
 
 ### Exercise folders
 
@@ -121,19 +136,4 @@ Open only the try folder in VS Code, select **Terminal > New Terminal**, make yo
 
 The 101 lessons use only Go's standard library. The project saves on `quit`, not on Ctrl+C; keep copies of any saved data you value.
 
-## Toolchain note
-
-- 101: minimum Go 1.22.0 (author toolchain Go 1.27.4), standard library only.
-- 201: minimum Go 1.22.0; lessons 08 and 09 pin `pgx/v5 v5.7.2` and `golang-jwt/jwt/v5 v5.3.1`; Docker images `postgres:17-alpine`, `golang:1.27.4-alpine3.24` and `gcr.io/distroless/static-debian13:nonroot`.
-- 301: `go 1.26.0` in every `go.mod`; pinned modules include `golang.org/x/sync v0.25.0`, `grpc v1.85.0`, `prometheus/client_golang v1.25.0` and OpenTelemetry `v1.47.0`; tools `buf v1.75.0` and `govulncheck v1.10.0`.
-- These are teaching versions read on 2026-11-23, not a claim that they are the newest. Install Docker with the [Docker 101 install lesson](../docker/101-zero-to-hero/phase-1-containers/01-what-is-a-container.md).
-
-## Tracking files
-
-| Level | Plan | State |
-|---|---|---|
-| 101 | [_BRIEF-101.md](_BRIEF-101.md) | [_STATE-101.md](_STATE-101.md) |
-| 201 | [_BRIEF-201.md](_BRIEF-201.md) | [_STATE-201.md](_STATE-201.md) |
-| 301 | [_BRIEF-301.md](_BRIEF-301.md) | [_STATE-301.md](_STATE-301.md) |
-
-Terms are defined in the [glossary](GLOSSARY.md).
+Terms are defined in the [glossary](GLOSSARY.md). The Docker image and library versions each level uses are in the install checklist above; they are teaching versions, not a claim that they are the newest.

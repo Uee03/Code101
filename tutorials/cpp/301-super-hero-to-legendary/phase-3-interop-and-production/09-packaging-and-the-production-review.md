@@ -8,14 +8,13 @@ title: "Packaging, supply chain and the production review"
 time: 120 min (two sittings, break after Run it)
 prerequisites: [cpp-201-07, cpp-301-07, cpp-301-08]
 versions: { cmake: "3.28 or newer", cxx: "C++20", cpack: "ZIP generator (ships with CMake)" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, MSVC 19.52, CMake 4.3.1 (run by the maintainer)
 source: source/cpp/301-super-hero-to-legendary/phase-3-interop-and-production/09-packaging-and-the-production-review/
 assets: []
 ---
 
 # 09. Packaging, supply chain and the production review
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -39,11 +38,19 @@ A product on a shop shelf has a box, a label with a version, instructions, a sea
 A small library `ledger` (account balances in cents) with install and export rules, a version header generated from the single `project(... VERSION ...)` line, `LedgerConfig.cmake` and `LedgerConfigVersion.cmake`, a ZIP package made by CPack, and a separate project `consumer` that finds the installed library and prints four lines. The exercise is a code review of a deliberately flawed program.
 
 ## Before you start
-- Recommended: C++ 201 lesson 07 (CMake and vcpkg basics) and lessons 07 and 08 of this level. CMake 3.28 or newer (the capstone used 4.3.1) and a C++20 compiler. Windows with MSVC 19.52 is the only toolchain known to build this course's projects; Linux and macOS commands are marked "not run on this OS".
-- Time: 120 minutes. Two sittings; break after "Run it".
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
-  course repository https://github.com/Uee03/Code101 under `source/cpp/301-super-hero-to-legendary/phase-3-interop-and-production/09-packaging-and-the-production-review/` (on that page choose **Code, Download ZIP**, or run
-  `git clone https://github.com/Uee03/Code101.git`).
+- **Folder:** `$HOME/code101/cpp301/lesson09` (Step 1 creates it, with the subfolders `include/ledger`, `src`, `cmake` and `consumer`).
+- **Lessons first (recommended):** C++ 201 lesson 07 (CMake and vcpkg basics) and lessons 07 and 08 of this level.
+- **Time:** 120 minutes, in two sittings. Break after "Run it".
+- **Tools.** The compiler and CMake are the ones of [lesson 01](../phase-1-advanced-language/01-compile-time-programming.md#before-you-start). **New in this lesson: `cmake --install` and CPack with the ZIP generator.** Both ship inside CMake; nothing else is installed.
+
+| Tool | Version this lesson uses | Why | Install if missing | Check | Expected result |
+|---|---|---|---|---|---|
+| C++20 compiler | Course machine: MSVC 19.52. Minimum: Visual Studio 2022, GCC 11, Clang 14 | Builds `ledger` and the consumer | See lesson 01 | Windows: **Developer PowerShell for VS**, then `cl`; Linux: `g++ --version`; macOS: `clang++ --version` | Windows: `Microsoft (R) C/C++ Optimizing Compiler Version 19.xx` (typical); Linux: GCC major version 11 or higher |
+| CMake | Course machine: 4.3.1. Minimum: 3.28 | Configures, builds, installs and exports | See lesson 01 | `cmake --version` | `cmake version 3.28.x` or higher |
+| CPack (ZIP generator) | comes with CMake, same version | Makes the ZIP package | Installed with CMake | `cpack --version` | `cpack version 3.28.x` or higher |
+
+  Optional tools that "How it works" names but no step uses (install only when you need them; none was run by the author): Graphviz `dot` (draws `cmake --graphviz` output; Windows `winget install --id Graphviz.Graphviz -e`, macOS `brew install graphviz`, Linux `sudo apt install graphviz`; check `dot -V`), `ccache` (compiler cache; macOS `brew install ccache`, Linux `sudo apt install ccache`, Windows: https://ccache.dev/download.html; check `ccache --version`), Include What You Use (macOS `brew install include-what-you-use`, Linux `sudo apt install iwyu`; check `include-what-you-use --version`) and C++ Build Insights `vcperf` (Windows: https://github.com/microsoft/vcperf; check `vcperf /?`). Installer generators (NSIS, WiX, DEB, RPM) are only named, not used. The hash commands `Get-FileHash` (PowerShell) and `sha256sum` (Linux) are built in. Linux and macOS commands are shown and marked "not run on this OS".
+- **Source pack (optional):** every file is shown in full in this lesson. The finished code, the exercise starter and the solution are in the course repository https://github.com/Uee03/Code101 under `source/cpp/301-super-hero-to-legendary/phase-3-interop-and-production/09-packaging-and-the-production-review/` (on that page choose **Code, Download ZIP**, or run `git clone https://github.com/Uee03/Code101.git`).
 
 ## Steps
 
@@ -59,10 +66,10 @@ Set-Location "$HOME/code101/cpp301/lesson09"
 mkdir -p "$HOME/code101/cpp301/lesson09/include/ledger" "$HOME/code101/cpp301/lesson09/src" "$HOME/code101/cpp301/lesson09/cmake" "$HOME/code101/cpp301/lesson09/consumer"
 cd "$HOME/code101/cpp301/lesson09"
 ```
-Open only the `lesson09` folder in VS Code.
+Open only the `lesson09` folder in VS Code (**File > Open Folder...**). What you see: no output; `Get-Location` (PowerShell) or `pwd` prints a path ending in `cpp301/lesson09`.
 
 ### Step 2. The version template
-The version number lives in **one** place, the `project()` line of `CMakeLists.txt`. This template turns it into a header.
+The version number lives in **one** place, the `project()` line of `CMakeLists.txt`. This template turns it into a header. Create the file `cmake/version.hpp.in` (the `cmake` folder of Step 1), paste the content below and save it.
 
 **File: `cmake/version.hpp.in`**
 ```text
@@ -76,6 +83,8 @@ The version number lives in **one** place, the `project()` line of `CMakeLists.t
 `configure_file` replaces every `@NAME@` with the value of the CMake variable `NAME` and writes the result as `version.hpp`.
 
 ### Step 3. The public header and the source
+Create the two files `include/ledger/ledger.hpp` and `src/ledger.cpp` (in the folders of Step 1), pasting the contents below.
+
 **Predict before you run:** the consumer adds `-120000`, `250000` and `-450` cents. What does it print for the total, and what would a `double` have changed in the design?
 
 **File: `include/ledger/ledger.hpp`**
@@ -168,6 +177,8 @@ std::string_view version() {
 Design notes: money is an integer number of cents; `[[nodiscard]]` makes ignoring a result a warning; `format_cents` works on an unsigned magnitude because `-INT64_MIN` is signed overflow (undefined behaviour); the account name is taken by value and moved into the map (C++ 201 lesson 05).
 
 ### Step 4. The package configuration template
+Create the file `cmake/LedgerConfig.cmake.in`, paste the content below and save it.
+
 **File: `cmake/LedgerConfig.cmake.in`**
 ```text
 @PACKAGE_INIT@
@@ -179,6 +190,8 @@ check_required_components(Ledger)
 This is what `find_package(Ledger)` runs in the other project. `@PACKAGE_INIT@` is replaced by helper code that computes paths relative to the file's own location (so that the package can be moved); the second line loads the exported targets; `check_required_components` reports a requested component that does not exist (there are none here).
 
 ### Step 5. The build recipe with install, export and CPack
+Create the file `CMakeLists.txt` directly in `lesson09`, paste the content below and save it.
+
 **File: `CMakeLists.txt`**
 ```cmake
 cmake_minimum_required(VERSION 3.28)
@@ -251,7 +264,7 @@ Line by line:
 - The `CPACK_*` variables name the package; `include(CPack)` must come after them and after the install rules, and creates the `cpack` configuration. `ZIP` is the simplest generator and needs no extra tool.
 
 ### Step 6. The consumer project
-A separate project, in its own folder, that uses the installed package exactly as a customer would.
+A separate project, in its own folder, that uses the installed package exactly as a customer would. Create the files `consumer/CMakeLists.txt` and `consumer/main.cpp` (the `consumer` folder of Step 1) and the file `.gitignore` directly in `lesson09`, pasting the contents below.
 
 **File: `consumer/CMakeLists.txt`**
 ```cmake
@@ -297,6 +310,8 @@ stage/
 ```
 
 ## Run it
+Run these commands in the lesson folder (Step 1). The first three build and install the library into a folder `stage`; the last three build the consumer against that folder.
+
 **File: terminal (not a saved file), Windows PowerShell, in `$HOME/code101/cpp301/lesson09`**
 ```powershell
 cmake -S . -B build
@@ -315,7 +330,7 @@ cmake -S consumer -B build-consumer -DCMAKE_BUILD_TYPE=Release "-DCMAKE_PREFIX_P
 cmake --build build-consumer
 ./build-consumer/out/consumer
 ```
-Expected output of the consumer, derived from the code (not yet run):
+What you see: `cmake --install` prints one line per installed file, each starting `-- Installing: ` and naming a path under `stage` (typical); the consumer configure finds the package silently (a failure prints the "Could not find a package configuration file" message of "Common mistakes"). Expected output of the consumer (typical):
 ```text
 ledger 1.2.0
 salary: 2500.00
@@ -340,7 +355,16 @@ List it with `Get-ChildItem -Recurse -File stage` (PowerShell) or `find stage -t
 ```powershell
 cpack --config build\CPackConfig.cmake -C Release -B build
 ```
-`-C Release` selects the configuration to package and `-B build` the folder for the result. Expected: a line of the form `CPack: - package: <your path>/build/ledger-1.2.0-Windows.zip generated.` (typical, the form that the desktop-cpp capstone printed for its own package). Unzip the file to see the same tree as `stage`.
+`-C Release` selects the configuration to package and `-B build` the folder for the result. Expected: a line of the form `CPack: - package: <your path>/build/ledger-1.2.0-Windows.zip generated.` (typical, the form that the desktop-cpp capstone printed for its own package; on Linux the file is `ledger-1.2.0-Linux.zip`, on macOS `ledger-1.2.0-Darwin.zip`). Unzip the file to see the same tree as `stage`:
+
+**File: terminal (not a saved file), Windows PowerShell, in the same folder**
+```powershell
+Expand-Archive -Path build\ledger-1.2.0-Windows.zip -DestinationPath build\unzipped
+Get-ChildItem -Recurse -File build\unzipped | Select-Object -ExpandProperty FullName
+```
+**macOS/Linux** (not run on this OS): `unzip build/ledger-1.2.0-Linux.zip -d build/unzipped` and `find build/unzipped -type f`. What you see: the files of the listing above, below a folder named like the package.
+
+When you are done, delete what the lesson created: `Remove-Item -Recurse -Force build, build-consumer, stage` (macOS/Linux: `rm -rf build build-consumer stage`). Nothing was installed outside the lesson folder.
 
 Break here if you like.
 
@@ -479,7 +503,20 @@ Use it on a pull request, a module, or a release. Each line names the lesson tha
 - **Vulnerability exposure:** the number of dependencies with known advisories, and the time to ship a fix after one is published.
 
 ## Try it
-Copy the `starter` folder from `exercise` and rename the copy `try09` next to `lesson09` (the folder must directly contain `CMakeLists.txt`), or type the two files below into a new folder `try09`.
+All three rungs use a second folder, `try09`, next to `lesson09`. Create it and save the two files of Rung 1 in it (type them from this page; the same files are in the course repository under `exercise/starter/`).
+
+**File: terminal (not a saved file), Windows PowerShell**
+```powershell
+New-Item -ItemType Directory -Force -Path "$HOME/code101/cpp301/try09" | Out-Null
+Set-Location "$HOME/code101/cpp301/try09"
+```
+
+**File: terminal (not a saved file), macOS/Linux**
+```bash
+mkdir -p "$HOME/code101/cpp301/try09"
+cd "$HOME/code101/cpp301/try09"
+```
+The folder must directly contain `CMakeLists.txt`.
 
 ### Rung 1. Guided practice
 Review the program as you would review a pull request. Every line marked `REVIEW` breaks a rule of this level. Rewrite the program with a `Report` class that owns its data and protects its values with its own mutex.
@@ -564,9 +601,18 @@ The untouched starter prints `totals: 20 (3 values)`. Target output after the fi
 ```text
 totals: 20.3333 (3 values)
 ```
+Build and run in `try09` (first with the untouched starter, then after your rewrite):
+
+**File: terminal (not a saved file), Windows PowerShell, in `$HOME/code101/cpp301/try09`**
+```powershell
+cmake -S . -B build
+cmake --build build
+.\build\out\review.exe
+```
+**macOS/Linux** (not run on this OS): the same two `cmake` lines, then `./build/out/review`.
 
 ### Rung 2. Change the behaviour
-Run the production checklist of this lesson on one file of the desktop-cpp capstone, for example `src/core/Concurrency.hpp` of [phase 4](../../../../capstones/desktop-cpp/tutorials/phase-4-screens/04-screens-threading-state.md) or `src/auth/Pkce.cpp` of phase 3. Write down five findings with the line numbers and the checklist item each breaks, and for each one say whether it is a defect, a deliberate trade-off or a missing document. Do not change the capstone.
+Run the production checklist of this lesson on one file of the desktop-cpp capstone, for example `src/core/Concurrency.hpp` (in the course repository: `capstones/desktop-cpp/source/phase-4-screens/04-screens-threading-state/code/src/core/Concurrency.hpp`, taught in [phase 4](../../../../capstones/desktop-cpp/tutorials/phase-4-screens/04-screens-threading-state.md)) or `src/auth/Pkce.cpp` (`capstones/desktop-cpp/source/phase-3-auth/03-auth-pkce/code/src/auth/Pkce.cpp`). Write down five findings with the line numbers and the checklist item each breaks, and for each one say whether it is a defect, a deliberate trade-off or a missing document. Do not change the capstone.
 
 ### Rung 3. Stretch (optional)
 Write the release pipeline of `ledger` as a list of CI jobs: build and test on three systems, consumer test, sanitizers and clang-tidy, fuzz job, package, reproducibility check, sign, publish checksums and SBOM. For each job name the failure that would stop the release, and who may override it.

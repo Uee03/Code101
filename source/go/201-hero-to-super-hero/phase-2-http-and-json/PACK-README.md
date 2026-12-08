@@ -20,7 +20,7 @@ Source pack for lessons 05 to 07 of **Go 201 (Hero to Super Hero)**. Every file 
 ## How to run
 
 1. Install Go 1.22.0 or newer and `curl` (in Windows PowerShell type `curl.exe`).
-2. Unzip the pack (Windows: right-click > **Extract All**; macOS: double-click; Linux: `unzip go-201-phase-2-http-and-json.zip`).
+2. Unzip `packs/go.zip` (this pack is the folder `go/201-hero-to-super-hero/phase-2-http-and-json/` inside it; Windows: right-click > **Extract All**; macOS: double-click; Linux: `unzip go.zip`).
 3. Open a terminal **in one lesson's `code` folder**, check with `pwd` (or `Get-Location`), and run:
    ```text
    go test ./...
@@ -35,4 +35,4 @@ Go 1.22.0 or newer and `curl`. Standard library only: no downloads.
 
 ## Status
 
-Written by reading the code and the official documentation; **not yet run**. The lessons say so at the top. Level 201 continues with `phase-3-data-and-security`.
+The code in this pack was run on Windows 11 with Go 1.27.4 (2026-12-06; the date is in each lesson's front matter). Level 201 continues with `phase-3-data-and-security`.

@@ -22,14 +22,22 @@ A recipe is a list of instructions a cook can follow. A program is a list of ins
 A **terminal** is a window for typing commands and seeing text replies. You will build a **console program**, which uses text in that window rather than buttons, then print a recipe card of your own.
 
 ## Before you start
-- No programming experience needed. Installation and editor setup are included below.
-- Time: 100-120 min, including installation, typing and the exercise; follow only your own operating system's install route.
-- Tools: .NET and Visual Studio Code, installed below. Commands were run on Windows; macOS/Linux install routes are documentation-based.
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
-  course repository https://github.com/Uee03/Code101 under `source/csharp/101-zero-to-hero/phase-1-foundations/01-hello-csharp/` (on that page choose **Code, Download ZIP**, or run
-  `git clone https://github.com/Uee03/Code101.git`).
-- If using the repository ZIP: Windows, right-click it, **Extract All**, **Extract**; macOS, double-click it; Linux, right-click, **Extract Here**. Open the extracted Code101 folder to find `source/csharp`.
-- Type the Steps in your own folder; the optional repository is only for comparison. Keep exercises separate.
+- No programming experience needed. Installation and editor setup are in Steps 2 to 4; follow only your own operating system's route.
+- Time: 100-120 min, including installation, typing and the exercise.
+- Prerequisite lessons: none. Working folder for the whole track: `~/code101/csharp` (created in Step 5).
+- Internet access is needed for the installers and for the first `dotnet run`.
+- Commands were run on Windows; the macOS and Linux routes follow the official documentation.
+- Optional comparison copy: every file is shown in full in this lesson, so you do not need to download anything. The finished code, the exercise starter and the solution are in `packs/csharp.zip` (unzip it; open `csharp/101-zero-to-hero/phase-1-foundations/01-hello-csharp/`) and in the repository https://github.com/Uee03/Code101 under `source/csharp/101-zero-to-hero/phase-1-foundations/01-hello-csharp/`. Type the Steps in your own folder.
+
+### What to install
+
+| Tool | Version | Why | Install | Check (expected output) | Download |
+|---|---|---|---|---|---|
+| .NET SDK | 11.0.100, or a later 11.0.1xx patch | builds and runs C# programs | Windows: `winget install Microsoft.DotNet.SDK.11`, or the installer in Step 2. macOS: the `.pkg` installer in Step 2. Linux: the install script in Step 2 | `dotnet --version` prints `11.0.100` (or a later `11.0.1xx`) | https://dotnet.microsoft.com/en-us/download/dotnet/11.0 |
+| Visual Studio Code | any current release | edits the files you type | Windows: `winget install Microsoft.VisualStudioCode`, or the installer in Step 4. macOS and Linux: download in Step 4 | launching it opens an empty **Welcome** tab | https://code.visualstudio.com/ |
+| A terminal | already on your computer | runs the commands | PowerShell (Windows), Terminal (macOS and Ubuntu); see Step 1 | a prompt appears | none |
+
+No account, sign-in, extension, package or Docker image is needed for C# 101.
 
 ## Steps
 ### Step 1. Open a terminal
@@ -37,17 +45,24 @@ A **terminal** is a window for typing commands and seeing text replies. On Windo
 
 The text before `>` (PowerShell) or `$` (many macOS/Linux terminals) is the **prompt**; do not type it. A **command** is an instruction you type and submit with Enter. Your **current folder**, also called working directory, is where relative file names are resolved. PowerShell's prompt normally includes it. If unsure, run Get-Location (Windows) or pwd (macOS/Linux) from any folder; the result is your own folder path, which varies by account.
 
-`~` and `$HOME` mean your user home folder, not this repository. In a Windows file dialog, `%USERPROFILE%` in the address bar opens that home folder; then open code101, csharp and the named lesson or exercise folder. On macOS, press Command+Shift+G in a file dialog and enter the shown ~/ path. On Linux, Ctrl+L in most file managers lets you enter the ~/ path. In the terminal, use the commands below rather than typing a path on its own.
+`~` and `$HOME` mean your user home folder, not this repository. To open it in a file manager: Windows, type `%USERPROFILE%` in the File Explorer address bar; macOS, press Command+Shift+G in a Finder window and enter `~`; Linux, press Ctrl+L in most file managers and enter `~`.
 
 ### Step 2. Install the .NET SDK for your operating system
-The **SDK** (software development kit) includes tools that build programs. The **runtime** executes built programs; the SDK includes it. Start at the [official install hub](https://learn.microsoft.com/dotnet/core/install/). Choose just your operating system below, not all three.
+The **SDK** (software development kit) includes tools that build programs. The **runtime** executes built programs; the SDK includes it. Start at the [official install hub](https://learn.microsoft.com/dotnet/core/install/). Follow only the route for your operating system below.
 
 **Version choice, checked 2026-11-23:** the [official support policy](https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core) lists .NET 11 as supported STS (standard-term support), released November 10, 2026 with support through November 14, 2028. A **feature band** is an SDK update family: `11.0.1xx` begins at `11.0.100`. A **servicing patch** is an update within that family. The installed SDK is 11.0.100, so these lessons pin that feature band. The **target framework**, written `net11.0`, selects the .NET version the program uses. STS describes the support period, not a preview. Install current servicing updates; later 11.0.1xx patches are allowed by our pin. Check your OS against the install page's supported-versions table first.
 
-**Windows 11 route (official SDK installer):**
-1. Open the [Windows instructions](https://learn.microsoft.com/dotnet/core/install/windows), then [Download .NET 11](https://dotnet.microsoft.com/en-us/download/dotnet/11.0).
-2. In **Build apps - SDK**, find **SDK 11.0.100** (or a newer 11.0.1xx servicing patch), row **Windows**, column **Installers**. Most Intel/AMD PCs use **x64**; Windows on ARM uses **Arm64**. The **x86** column is for 32-bit apps, not this 64-bit Windows 11 route. Check **Settings > System > About > System type** if unsure. Do not choose only a Runtime download.
-3. Open the downloaded .exe. Select **Install**, approve the administrator prompt if asked, wait for completion and select **Close**. If the installer offers Modify/Repair because it is already installed, close it and check the version instead.
+**Windows 11 route (command line, or official SDK installer):**
+1. Quick route. Open PowerShell and run the command below. Approve the administrator (User Account Control) prompt if one appears. If winget is not found, use the installer route in step 2 instead.
+
+**Folder: any (Windows PowerShell)**
+```powershell
+winget install Microsoft.DotNet.SDK.11
+```
+winget downloads and runs the installer. Its typical last line is `Successfully installed`. Then go to step 4.
+
+2. Installer route. Open the [Windows instructions](https://learn.microsoft.com/dotnet/core/install/windows), then [Download .NET 11](https://dotnet.microsoft.com/en-us/download/dotnet/11.0).
+3. In **Build apps - SDK**, find **SDK 11.0.100** (or a newer 11.0.1xx servicing patch), row **Windows**, column **Installers**. Most Intel/AMD PCs use **x64**; Windows on ARM uses **Arm64**. The **x86** column is for 32-bit apps, not this 64-bit Windows 11 route. Check **Settings > System > About > System type** if unsure. Do not choose only a Runtime download. Open the downloaded .exe, select **Install**, approve the administrator prompt if asked, wait for completion and select **Close**. If the installer offers Modify/Repair because it is already installed, close it and check the version instead.
 4. Close PowerShell and open a new PowerShell window; old terminals may not see the updated **PATH**, the list of folders searched for commands.
 
 **macOS route (official SDK package):**
@@ -56,7 +71,7 @@ The **SDK** (software development kit) includes tools that build programs. The *
 3. Under **SDK 11.0.100**, **macOS**, **Installers**, choose **Arm64 (Apple Silicon)** or **x64 (Intel)**. Open the downloaded .pkg.
 4. In Installer choose **Continue**, follow the license prompts, **Agree**, then **Install**. Authorize installation when asked and choose **Close** when complete. Close Terminal and open a new one.
 
-**Linux route (Ubuntu 26.04, Bash, per-user official install script):** Linux distributions differ, so this is one concrete route, not a claim that apt works everywhere. For another distribution, start at the hub's distribution page and install its listed dependencies before using the [official scripted-install instructions](https://learn.microsoft.com/dotnet/core/install/linux-scripted-manual). On Ubuntu 26.04, open Terminal and run the following from any folder. sudo requests your login password; typing it displays no characters.
+**Linux route (Ubuntu 26.04, Bash, per-user official install script):** Linux distributions differ, so this is one concrete route, not a claim that apt works everywhere. For another distribution, start at the hub's distribution page and install its listed dependencies before using the [official scripted-install instructions](https://learn.microsoft.com/dotnet/core/install/linux-scripted-manual). (On Ubuntu 26.04 the package route also exists: `sudo add-apt-repository ppa:dotnet/backports`, then `sudo apt-get update`, then `sudo apt-get install -y dotnet-sdk-11.0`, per the [Ubuntu page](https://learn.microsoft.com/dotnet/core/install/linux-ubuntu-install); then skip to Step 3.) On Ubuntu 26.04, open Terminal and run the following from any folder. sudo requests your login password; typing it displays no characters.
 
 **Folder: `~` (Ubuntu terminal only)**
 ```bash
@@ -65,10 +80,16 @@ sudo apt-get install -y curl bash ca-certificates libbrotli1 libc6 libgcc-s1 lib
 cd "$HOME"
 curl -L https://dot.net/v1/dotnet-install.sh -o dotnet-install.sh
 bash dotnet-install.sh --version 11.0.100 --install-dir "$HOME/.dotnet"
-export DOTNET_ROOT="$HOME/.dotnet"
-export PATH="$DOTNET_ROOT:$PATH"
 ```
-The first two commands install system dependencies; stop if they report a failure. curl downloads Microsoft's installer script; Bash runs that script. The SDK goes in .dotnet under your home folder, not in this course. The two exports make this terminal find that SDK. Installer/download progress depends on the system and network; the version check below is the success check. Close and reopen Terminal now, then **repeat the two export lines**: these environment settings last only for one terminal. Repeat them in every new Linux terminal when using this per-user route. You do not need to download the SDK again.
+The first two commands install system dependencies; stop if they report a failure. curl downloads Microsoft's installer script; Bash runs that script and puts the SDK in `.dotnet` under your home folder, not in this course. The installer prints download progress; the version check in Step 3 is the success check. Now make every future terminal find that SDK by adding two lines to `~/.bashrc` (run once):
+
+**Folder: `~` (Ubuntu terminal only)**
+```bash
+echo 'export DOTNET_ROOT="$HOME/.dotnet"' >> "$HOME/.bashrc"
+echo 'export PATH="$DOTNET_ROOT:$PATH"' >> "$HOME/.bashrc"
+source "$HOME/.bashrc"
+```
+These commands print nothing. `source` applies the lines to the current terminal; new terminals read `~/.bashrc` automatically. If you use another shell than Bash, put the same two `export` lines in that shell's startup file.
 
 ### Step 3. Check the SDK
 From any folder, all three operating systems:
@@ -90,13 +111,14 @@ The author's actual installed-SDK listing (installation path varies by OS):
 ```text
 11.0.100 [C:\Program Files\dotnet\sdk]
 ```
-Your version may be a newer 11.0.1xx patch; that is fine. If dotnet cannot be found, reopen the terminal (or repeat the Linux export lines) before reinstalling anything. If there are no SDKs, a runtime-only installation is not enough.
+Your version may be a newer 11.0.1xx patch; that is fine. If dotnet cannot be found, reopen the terminal (on the Linux script route, run `source "$HOME/.bashrc"`) before reinstalling anything. If there are no SDKs, a runtime-only installation is not enough. If the version starts with `11.0.2` or higher, see the SDK-pin row in Common mistakes.
 
 ### Step 4. Install an editor
 An **editor** is a program for editing plain-text code files. An **extension** is an add-on that gives the editor extra features. We use **Visual Studio Code (VS Code)**, which is not the larger Visual Studio product.
-1. Open [code.visualstudio.com](https://code.visualstudio.com/) and choose the download for your OS. Windows: run the User Installer, accept the license and complete Next / Install / Finish with the default choices. macOS: open the downloaded archive and drag Visual Studio Code into Applications. Ubuntu: download the .deb, open it in your software installer and choose Install. Launch VS Code from the Start menu, Applications or app launcher.
-2. No extension or account sign-in is required for this course: editing files and running terminal commands is enough. Optionally click **Extensions** (four squares), search **C#**, choose **C#** by **Microsoft** (not C# Dev Kit), then **Install** for language help.
-3. **C# Dev Kit uses Visual Studio subscription sign-in and license checks; we do not use it in this course.** If prompted, dismiss it; do not create an account or pay to follow these lessons. The plain C# extension or no extension is our default. [Official VS Code guide](https://code.visualstudio.com/docs/csharp/get-started).
+1. Open [code.visualstudio.com](https://code.visualstudio.com/) and choose the download for your OS. Windows: run the User Installer, accept the license and complete Next / Install / Finish with the default choices (or run `winget install Microsoft.VisualStudioCode` in PowerShell). macOS: open the downloaded archive and drag Visual Studio Code into Applications. Ubuntu: download the .deb, open it in your software installer and choose Install. Launch VS Code from the Start menu, Applications or app launcher; a window with a **Welcome** tab opens.
+2. No extension or account sign-in is required for this course: editing files and running terminal commands is enough. Optional language help: click **Extensions** (four squares) in the left bar, search `ms-dotnettools.csharp`, choose **C#** by **Microsoft**, then **Install**.
+3. Do not install **C# Dev Kit** (`ms-dotnettools.csdevkit`): it uses Visual Studio subscription sign-in and license checks. If VS Code recommends it, dismiss the notification; do not create an account or pay to follow these lessons. [Official VS Code guide](https://code.visualstudio.com/docs/csharp/get-started).
+4. VS Code has its own terminal: choose **Terminal > New Terminal**. It opens in the folder you opened, so later lessons can use it instead of the separate terminal from Step 1.
 
 ### Step 5. Make your lesson folder
 Windows PowerShell (any current folder):
@@ -114,7 +136,7 @@ cd "$HOME/code101/csharp/lesson01"
 Expected result: the terminal is now in `~/code101/csharp/lesson01`; these commands intentionally print no text. On Windows, `Out-Null` hides the new-folder listing. `-Force` / `-p` allow existing parent folders. Do not reuse a folder containing work you need to keep.
 
 ### Step 6. Open the folder and pin the SDK
-In VS Code choose **File > Open Folder**, select `~/code101/csharp/lesson01` and click **Select Folder** / **Open**. If asked, trust only this folder you created yourself. A **JSON** file stores named settings using braces, colons and commas. In the Explorer pane choose **New File**, name it `global.json` (not global.json.txt), and enter the complete file below. On Windows turn on **File Explorer > View > Show > File name extensions** so you can check the ending. Save with Ctrl+S (Windows/Linux) or Command+S (macOS). A dot on a tab means it is not saved.
+In VS Code choose **File > Open Folder**, select `~/code101/csharp/lesson01` and click **Select Folder** / **Open**. If asked, trust only this folder you created yourself. A **JSON** file stores named settings using braces, colons and commas. In the Explorer pane (left side) point at the folder name and click the **New File** icon (a page with a plus), name it `global.json` (not global.json.txt), and enter the complete file below. On Windows turn on **File Explorer > View > Show > File name extensions** so you can check the ending. Save with Ctrl+S (Windows/Linux) or Command+S (macOS). A dot on a tab means it is not saved.
 
 **File: `global.json`**
 ```json
@@ -284,9 +306,24 @@ I can run a program.
 ## Try it
 Print a fruit-bowl recipe card on three lines: the title, one apple, then one banana. Replace the TODO line with three WriteLine statements. Use only text and WriteLine; no input is needed.
 
-1. With the optional repository: open `source/csharp/101-zero-to-hero/phase-1-foundations/01-hello-csharp/exercise`. In your file manager **copy the `starter` folder into `~/code101/csharp` and rename the copy `exercise01`**. Do not copy starter *into* an existing exercise01 folder; preserve any previous exercise elsewhere first. Do not open solution yet.
-2. Without the repository: repeat [lesson 01, Step 5](01-hello-csharp.md#step-5-make-your-lesson-folder), replacing `lesson01` with `exercise01` in both OS-specific commands. Copy **only** `global.json` and `Lesson.csproj` from your lesson01 folder into exercise01; they are identical. Create the starter C# files shown below there.
-3. In VS Code choose **File > Open Folder**, open `~/code101/csharp/exercise01`, and save the files. Make changes only in this exercise folder, not in the main lesson folder.
+1. Create the exercise folder and copy the two project files into it. These commands print nothing except the final listing.
+
+**Folder: any (Windows PowerShell)**
+```powershell
+New-Item -ItemType Directory -Force "$HOME/code101/csharp/exercise01" | Out-Null
+Set-Location "$HOME/code101/csharp/exercise01"
+Copy-Item "$HOME/code101/csharp/lesson01/global.json", "$HOME/code101/csharp/lesson01/Lesson.csproj" .
+Get-ChildItem
+```
+**Folder: any (macOS/Linux Bash)**
+```bash
+mkdir -p "$HOME/code101/csharp/exercise01"
+cd "$HOME/code101/csharp/exercise01"
+cp "$HOME/code101/csharp/lesson01/global.json" "$HOME/code101/csharp/lesson01/Lesson.csproj" .
+ls
+```
+You see exactly two files: `global.json` and `Lesson.csproj`.
+2. In VS Code choose **File > Open Folder**, select `~/code101/csharp/exercise01`, click **Select Folder** / **Open**, and in Explorer create `Program.cs` (the file below). Save with Ctrl+S / Command+S. Work only in this folder. (The finished starter is also in the optional source pack under `exercise/starter/`.)
 
 **File: `~/code101/csharp/exercise01/Program.cs` (starter)**
 ```csharp
@@ -294,7 +331,7 @@ Print a fruit-bowl recipe card on three lines: the title, one apple, then one ba
 Console.WriteLine("Recipe: TODO");
 ```
 
-4. In your terminal first enter the exercise folder: PowerShell `Set-Location "$HOME/code101/csharp/exercise01"`; macOS/Linux `cd "$HOME/code101/csharp/exercise01"`. Then run (all operating systems):
+3. In the terminal enter the exercise folder: PowerShell `Set-Location "$HOME/code101/csharp/exercise01"`; macOS/Linux `cd "$HOME/code101/csharp/exercise01"`. Then run (all operating systems):
 
 **Folder: `~/code101/csharp/exercise01` (terminal)**
 ```powershell
@@ -347,7 +384,8 @@ These messages and symptoms were triggered using this lesson's project. Compiler
 | Symptom or error text | Cause | Fix |
 |---|---|---|
 | `dotnet : The term 'dotnet' is not recognized as the name of a cmdlet, function, script file, or operable program.` | The new terminal cannot find dotnet on PATH. | Close and reopen PowerShell after SDK installation; check SDK, not only Runtime, was installed. |
-| `A compatible .NET SDK was not found.` | global.json requests an uninstalled SDK band, reproduced with 11.0.200. | Run dotnet --list-sdks; restore the lesson pin 11.0.100 if a compatible 11.0.1xx SDK is installed, otherwise install that band. Do not delete the pin blindly. |
+| `A compatible .NET SDK was not found.` | global.json requests an SDK band that is not installed, reproduced with 11.0.200. This also happens when only a newer feature band (for example 11.0.2xx) is installed, because `latestPatch` stays inside the 11.0.1xx band. | Run dotnet --list-sdks. If 11.0.1xx is missing, install 11.0.100 (Step 2; with winget: `winget install Microsoft.DotNet.SDK.11 --version 11.0.100`). If you prefer to keep a newer band, change `"rollForward": "latestPatch"` to `"rollForward": "latestFeature"` in your global.json (the [official rollForward values](https://learn.microsoft.com/dotnet/core/tools/global-json#rollforward)). Do not delete the pin blindly. |
+| `winget` is not recognized (typical message) | The Windows Package Manager is missing or the terminal is old. | Use the installer route in Step 2, or update **App Installer** from the Microsoft Store, then open a new PowerShell window. |
 | `error CS1002: ; expected` | The last WriteLine lost its semicolon. | Restore the semicolon and save Program.cs. |
 | `error CS0103: The name 'console' does not exist in the current context` | console was typed with a lowercase c. | Use Console with capital C; names are case-sensitive. |
 | `Couldn't find a project to run. Ensure a project exists in ., or pass the path to the project using --project.` | dotnet run was started outside the folder containing Lesson.csproj. | Use the Set-Location / cd recovery command in Run it, then run again. |

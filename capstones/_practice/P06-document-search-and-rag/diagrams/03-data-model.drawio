@@ -1,0 +1,154 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="p06-data-model" name="P06 data model">
+    <mxGraphModel dx="1000" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="800" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="teams" value="teams" style="swimlane;fontStyle=1;align=center;verticalAlign=top;startSize=26;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="220" height="68" as="geometry"/>
+        </mxCell>
+        <mxCell id="teams_c" value="PK id&lt;br&gt;UQ name" style="text;html=1;align=left;verticalAlign=top;whiteSpace=wrap;spacingLeft=4;" vertex="1" parent="teams">
+          <mxGeometry y="26" width="220" height="42" as="geometry"/>
+        </mxCell>
+        <mxCell id="user_teams" value="user_teams" style="swimlane;fontStyle=1;align=center;verticalAlign=top;startSize=26;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="300" y="40" width="220" height="68" as="geometry"/>
+        </mxCell>
+        <mxCell id="user_teams_c" value="PK, FK user_id&lt;br&gt;PK, FK team_id" style="text;html=1;align=left;verticalAlign=top;whiteSpace=wrap;spacingLeft=4;" vertex="1" parent="user_teams">
+          <mxGeometry y="26" width="220" height="42" as="geometry"/>
+        </mxCell>
+        <mxCell id="users" value="users" style="swimlane;fontStyle=1;align=center;verticalAlign=top;startSize=26;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="560" y="40" width="220" height="104" as="geometry"/>
+        </mxCell>
+        <mxCell id="users_c" value="PK id&lt;br&gt;UQ username&lt;br&gt;role&lt;br&gt;is_active" style="text;html=1;align=left;verticalAlign=top;whiteSpace=wrap;spacingLeft=4;" vertex="1" parent="users">
+          <mxGeometry y="26" width="220" height="78" as="geometry"/>
+        </mxCell>
+        <mxCell id="query_logs" value="query_logs" style="swimlane;fontStyle=1;align=center;verticalAlign=top;startSize=26;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="820" y="40" width="220" height="122" as="geometry"/>
+        </mxCell>
+        <mxCell id="query_logs_c" value="PK id&lt;br&gt;FK user_id&lt;br&gt;FK embed_model_id&lt;br&gt;question_hmac&lt;br&gt;outcome" style="text;html=1;align=left;verticalAlign=top;whiteSpace=wrap;spacingLeft=4;" vertex="1" parent="query_logs">
+          <mxGeometry y="26" width="220" height="96" as="geometry"/>
+        </mxCell>
+        <mxCell id="feedback" value="feedback" style="swimlane;fontStyle=1;align=center;verticalAlign=top;startSize=26;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="1080" y="40" width="220" height="104" as="geometry"/>
+        </mxCell>
+        <mxCell id="feedback_c" value="PK id&lt;br&gt;FK query_log_id&lt;br&gt;FK user_id&lt;br&gt;UQ query_log_id + user_id" style="text;html=1;align=left;verticalAlign=top;whiteSpace=wrap;spacingLeft=4;" vertex="1" parent="feedback">
+          <mxGeometry y="26" width="220" height="78" as="geometry"/>
+        </mxCell>
+        <mxCell id="ingest_jobs" value="ingest_jobs" style="swimlane;fontStyle=1;align=center;verticalAlign=top;startSize=26;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="40" y="260" width="220" height="86" as="geometry"/>
+        </mxCell>
+        <mxCell id="ingest_jobs_c" value="PK id&lt;br&gt;FK created_by&lt;br&gt;FK team_id" style="text;html=1;align=left;verticalAlign=top;whiteSpace=wrap;spacingLeft=4;" vertex="1" parent="ingest_jobs">
+          <mxGeometry y="26" width="220" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="documents" value="documents" style="swimlane;fontStyle=1;align=center;verticalAlign=top;startSize=26;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="300" y="260" width="220" height="104" as="geometry"/>
+        </mxCell>
+        <mxCell id="documents_c" value="PK id&lt;br&gt;FK team_id&lt;br&gt;FK owner_id&lt;br&gt;UQ team_id + file_name" style="text;html=1;align=left;verticalAlign=top;whiteSpace=wrap;spacingLeft=4;" vertex="1" parent="documents">
+          <mxGeometry y="26" width="220" height="78" as="geometry"/>
+        </mxCell>
+        <mxCell id="document_versions" value="document_versions" style="swimlane;fontStyle=1;align=center;verticalAlign=top;startSize=26;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="560" y="260" width="220" height="140" as="geometry"/>
+        </mxCell>
+        <mxCell id="document_versions_c" value="PK id&lt;br&gt;FK document_id + team_id&lt;br&gt;FK uploaded_by&lt;br&gt;UQ document_id + version_no&lt;br&gt;sha256&lt;br&gt;state, is_current" style="text;html=1;align=left;verticalAlign=top;whiteSpace=wrap;spacingLeft=4;" vertex="1" parent="document_versions">
+          <mxGeometry y="26" width="220" height="114" as="geometry"/>
+        </mxCell>
+        <mxCell id="embedding_models" value="embedding_models" style="swimlane;fontStyle=1;align=center;verticalAlign=top;startSize=26;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="820" y="260" width="220" height="104" as="geometry"/>
+        </mxCell>
+        <mxCell id="embedding_models_c" value="PK id&lt;br&gt;UQ name&lt;br&gt;UQ id + dimension&lt;br&gt;status" style="text;html=1;align=left;verticalAlign=top;whiteSpace=wrap;spacingLeft=4;" vertex="1" parent="embedding_models">
+          <mxGeometry y="26" width="220" height="78" as="geometry"/>
+        </mxCell>
+        <mxCell id="eval_runs" value="eval_runs" style="swimlane;fontStyle=1;align=center;verticalAlign=top;startSize=26;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="1080" y="260" width="220" height="86" as="geometry"/>
+        </mxCell>
+        <mxCell id="eval_runs_c" value="PK id&lt;br&gt;FK embed_model_id&lt;br&gt;label, config, metrics" style="text;html=1;align=left;verticalAlign=top;whiteSpace=wrap;spacingLeft=4;" vertex="1" parent="eval_runs">
+          <mxGeometry y="26" width="220" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="ingest_items" value="ingest_items" style="swimlane;fontStyle=1;align=center;verticalAlign=top;startSize=26;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="300" y="480" width="220" height="122" as="geometry"/>
+        </mxCell>
+        <mxCell id="ingest_items_c" value="PK id&lt;br&gt;FK job_id&lt;br&gt;FK version_id (nullable)&lt;br&gt;state&lt;br&gt;error_code" style="text;html=1;align=left;verticalAlign=top;whiteSpace=wrap;spacingLeft=4;" vertex="1" parent="ingest_items">
+          <mxGeometry y="26" width="220" height="96" as="geometry"/>
+        </mxCell>
+        <mxCell id="chunks" value="chunks" style="swimlane;fontStyle=1;align=center;verticalAlign=top;startSize=26;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="560" y="480" width="220" height="122" as="geometry"/>
+        </mxCell>
+        <mxCell id="chunks_c" value="PK id&lt;br&gt;FK version_id + team_id&lt;br&gt;UQ version_id + ordinal&lt;br&gt;is_live&lt;br&gt;search (tsvector)" style="text;html=1;align=left;verticalAlign=top;whiteSpace=wrap;spacingLeft=4;" vertex="1" parent="chunks">
+          <mxGeometry y="26" width="220" height="96" as="geometry"/>
+        </mxCell>
+        <mxCell id="chunk_embeddings" value="chunk_embeddings" style="swimlane;fontStyle=1;align=center;verticalAlign=top;startSize=26;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="820" y="480" width="220" height="122" as="geometry"/>
+        </mxCell>
+        <mxCell id="chunk_embeddings_c" value="PK chunk_id + model_id&lt;br&gt;FK chunk_id + team_id + is_live&lt;br&gt;FK model_id + dimension&lt;br&gt;embedding (vector)" style="text;html=1;align=left;verticalAlign=top;whiteSpace=wrap;spacingLeft=4;" vertex="1" parent="chunk_embeddings">
+          <mxGeometry y="26" width="220" height="96" as="geometry"/>
+        </mxCell>
+        <mxCell id="eval_results" value="eval_results" style="swimlane;fontStyle=1;align=center;verticalAlign=top;startSize=26;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="1080" y="480" width="220" height="86" as="geometry"/>
+        </mxCell>
+        <mxCell id="eval_results_c" value="PK id&lt;br&gt;FK run_id&lt;br&gt;UQ run_id + question_id" style="text;html=1;align=left;verticalAlign=top;whiteSpace=wrap;spacingLeft=4;" vertex="1" parent="eval_results">
+          <mxGeometry y="26" width="220" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="legend" value="Legend: PK primary key, FK foreign key, UQ unique. Crow's foot = many side, bar = exactly one, circle = zero or one. Only key columns are drawn: all columns are in section 7 of the TDD. app_settings and schema_migrations have no relationships and are not drawn." style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="40" y="680" width="1260" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="r1" value="user_id (N:1)" style="edgeStyle=entityRelationEdgeStyle;html=1;startArrow=ERmany;endArrow=ERmandOne;" edge="1" source="user_teams" target="users" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="r2" value="team_id (N:1)" style="edgeStyle=entityRelationEdgeStyle;html=1;startArrow=ERmany;endArrow=ERmandOne;" edge="1" source="user_teams" target="teams" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="r3" value="team_id (N:1)" style="edgeStyle=entityRelationEdgeStyle;html=1;startArrow=ERmany;endArrow=ERmandOne;" edge="1" source="documents" target="teams" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="r4" value="owner_id (N:1)" style="edgeStyle=entityRelationEdgeStyle;html=1;startArrow=ERmany;endArrow=ERmandOne;" edge="1" source="documents" target="users" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="r5" value="document_id (N:1)" style="edgeStyle=entityRelationEdgeStyle;html=1;startArrow=ERmany;endArrow=ERmandOne;" edge="1" source="document_versions" target="documents" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="r6" value="uploaded_by (N:1)" style="edgeStyle=entityRelationEdgeStyle;html=1;startArrow=ERmany;endArrow=ERmandOne;" edge="1" source="document_versions" target="users" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="r7" value="created_by (N:1)" style="edgeStyle=entityRelationEdgeStyle;html=1;startArrow=ERmany;endArrow=ERmandOne;" edge="1" source="ingest_jobs" target="users" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="r8" value="team_id (N:1)" style="edgeStyle=entityRelationEdgeStyle;html=1;startArrow=ERmany;endArrow=ERmandOne;" edge="1" source="ingest_jobs" target="teams" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="r9" value="job_id (N:1)" style="edgeStyle=entityRelationEdgeStyle;html=1;startArrow=ERmany;endArrow=ERmandOne;" edge="1" source="ingest_items" target="ingest_jobs" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="r10" value="version_id (N:0..1)" style="edgeStyle=entityRelationEdgeStyle;html=1;startArrow=ERmany;endArrow=ERzeroToOne;" edge="1" source="ingest_items" target="document_versions" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="r11" value="version_id (N:1)" style="edgeStyle=entityRelationEdgeStyle;html=1;startArrow=ERmany;endArrow=ERmandOne;" edge="1" source="chunks" target="document_versions" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="r12" value="chunk_id (N:1)" style="edgeStyle=entityRelationEdgeStyle;html=1;startArrow=ERmany;endArrow=ERmandOne;" edge="1" source="chunk_embeddings" target="chunks" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="r13" value="model_id (N:1)" style="edgeStyle=entityRelationEdgeStyle;html=1;startArrow=ERmany;endArrow=ERmandOne;" edge="1" source="chunk_embeddings" target="embedding_models" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="r14" value="user_id (N:1)" style="edgeStyle=entityRelationEdgeStyle;html=1;startArrow=ERmany;endArrow=ERmandOne;" edge="1" source="query_logs" target="users" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="r15" value="embed_model_id (N:1)" style="edgeStyle=entityRelationEdgeStyle;html=1;startArrow=ERmany;endArrow=ERmandOne;" edge="1" source="query_logs" target="embedding_models" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="r16" value="query_log_id (N:1)" style="edgeStyle=entityRelationEdgeStyle;html=1;startArrow=ERmany;endArrow=ERmandOne;" edge="1" source="feedback" target="query_logs" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="r17" value="user_id (N:1)" style="edgeStyle=entityRelationEdgeStyle;html=1;startArrow=ERmany;endArrow=ERmandOne;" edge="1" source="feedback" target="users" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="r18" value="embed_model_id (N:1)" style="edgeStyle=entityRelationEdgeStyle;html=1;startArrow=ERmany;endArrow=ERmandOne;" edge="1" source="eval_runs" target="embedding_models" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="r19" value="run_id (N:1)" style="edgeStyle=entityRelationEdgeStyle;html=1;startArrow=ERmany;endArrow=ERmandOne;" edge="1" source="eval_results" target="eval_runs" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

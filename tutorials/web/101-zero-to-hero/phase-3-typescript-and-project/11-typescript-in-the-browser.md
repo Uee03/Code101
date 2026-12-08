@@ -24,22 +24,21 @@ A module page that fetches a local mock profile and shows Meet Ada, a biography 
 ## Before you start
 - Time: 90 min. Two sittings; use the marked break in Steps.
 - Complete lessons 01 to 10. Keep the [Web glossary](../../GLOSSARY.md) nearby.
-- VS Code (an editor, an app for plain-text files) and a current Edge, Chrome or Firefox browser. Use the VS Code installed in lesson 01.
-- Node 26.13.1 and npm 11.20.0 from lesson 08. TypeScript 7.0.2 is installed per project below.
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
-  course repository https://github.com/Uee03/Code101 under `source/web/101-zero-to-hero/phase-3-typescript-and-project/11-typescript-in-the-browser/` (on that page choose **Code, Download ZIP**, or run
-  `git clone https://github.com/Uee03/Code101.git`).
-- Create your own lesson11 first and use code/ to compare. Exercises have separate starter/solution folders; do not edit another lesson by accident.
+- Tools: VS Code, a current Edge, Chrome or Firefox browser, and Node 26.13.1 with npm 11.20.0, all installed in [lesson 01](../phase-1-html-and-css/01-first-html-page.md#what-to-install) and checked in [lesson 10 Step 2](10-typescript-first-steps.md#step-2-open-a-terminal-and-check-node). TypeScript 7.0.2 is installed per project in Step 10. The Live Server extension is installed in Run it.
+- Folder: code101/lesson11 (Step 1).
+- Source (optional): `source/web/101-zero-to-hero/phase-3-typescript-and-project/11-typescript-in-the-browser/` in https://github.com/Uee03/Code101, only to compare with your own folder; every file is shown in full below.
 
 ## Steps
 
 ### Step 1. Make and open your own folder
-Open your user folder: **Windows**, press Win+E, click the address bar, type %USERPROFILE% and Enter; **macOS**, Finder > Go > Home; **Linux**, your file manager > Home. If **code101** already exists, open it. Otherwise, in an empty area use **right-click > New > Folder** on Windows, **File > New Folder** on macOS, or **New Folder** on Linux; name it **code101** and open it. Inside it, use the same folder-creation clicks and name the new folder **lesson11**. In VS Code choose **File > Open Folder**, select code101/lesson11, then **Select Folder** or **Open**. If asked **Do you trust the authors of the files in this folder?**, choose **Yes, I trust the authors** only for your own folder. Expected result: the left explorer's top folder is lesson11.
+1. Open your user folder and then the **code101** folder from [lesson 01 Step 5](../phase-1-html-and-css/01-first-html-page.md#step-5-make-and-open-your-own-folder) (Windows: Win+E, address bar, `%USERPROFILE%`; macOS: Finder > Go > Home; Linux: Home).
+2. Inside code101 create a new folder named **lesson11** (Windows: right-click > New > Folder; macOS: File > New Folder; Linux: New Folder).
+3. In VS Code choose **File > Open Folder**, select code101/lesson11, then **Select Folder** (macOS: **Open**). If asked **Do you trust the authors of the files in this folder?**, choose **Yes, I trust the authors**.
 
-Windows: enable **View > Show > File name extensions** (Windows 10: View > File name extensions). This prevents index.html.txt. In VS Code the **Explorer** is the left file panel. Hover beside its top folder name and click **New File** (the small page icon with a plus). Use the exact file name shown. First copy the complete listing from this lesson (not the surrounding backticks), click inside the new file and paste it, press **Ctrl+S** (macOS **Command+S**). A dot on an editor tab means unsaved; save until it disappears. A **folder** groups files; a **file** stores saved text.
+Expected result: the Explorer's top folder is lesson11. Create every file as in lesson 01 Step 5: **New File** icon beside the top folder name, the exact file name, paste the full listing, **Ctrl+S** (macOS **Command+S**) until the tab's dot disappears.
 
 ### Step 2. Open the project terminal
-Choose **Terminal > New Terminal**; select PowerShell on Windows if asked. If policy blocks npm.ps1, use npm.cmd/npx.cmd rather than changing policy. The prompt should end in lesson11; use the recovery commands next if not. Linux users of lesson 08's extracted Node must repeat its PATH export in each new terminal.
+Choose **Terminal > New Terminal**; select PowerShell on Windows if asked. The prompt should end in lesson11; use the recovery commands next if not. If PowerShell blocks npm.ps1, use npm.cmd/npx.cmd rather than changing policy ([lesson 01 Step 4](../phase-1-html-and-css/01-first-html-page.md#step-4-check-node-and-npm-in-a-terminal)). Linux users of the extracted Node archive must repeat its PATH export in each new terminal: `export PATH="$HOME/node-v26.13.1-linux-x64/bin:$PATH"` (ARM64: arm64). Check with `node --version`: it prints v26.13.1.
 
 ### Step 3. Check the working folder
 All terminal commands run in lesson11, the folder holding package.json. Use these recovery commands from any folder:
@@ -83,8 +82,33 @@ Create package.json directly in the lesson folder and save this full **manifest*
 
 Expected result: the file appears at the exact path in the explorer; no unsaved dot remains.
 
-### Step 5. Copy the unchanged compiler configuration
-In the file manager open code101/lesson10, select **tsconfig.json**, copy it, then open this lesson's folder and paste it beside package.json. It is **byte-for-byte identical** to lesson 10 Step 5: no settings or paths change; src still holds source and dist still holds generated JavaScript. The only package.json difference from lesson 10 is the project name (`web-lesson-11`). Its full listing is above. If you did not keep lesson10, use the complete [lesson 10 compiler configuration](10-typescript-first-steps.md#step-5-write-tsconfigjson) to create tsconfig.json here. Expected result: tsconfig.json sits beside package.json, not inside src.
+### Step 5. Write tsconfig.json
+Create tsconfig.json beside package.json (not inside src) and save the complete compiler configuration. It is the same file as in [lesson 10 Step 5](10-typescript-first-steps.md#step-5-write-tsconfigjson), where every key is explained; nothing changes: src holds the source and dist holds the generated JavaScript. The only difference between this lesson's package.json and lesson 10's is the project name (`web-lesson-11`).
+
+**File: `tsconfig.json`**
+```json
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ES2022",
+    "moduleResolution": "Bundler",
+    "lib": [
+      "ES2022",
+      "DOM"
+    ],
+    "rootDir": "src",
+    "outDir": "dist",
+    "strict": true,
+    "noEmitOnError": true,
+    "skipLibCheck": true
+  },
+  "include": [
+    "src/**/*.ts"
+  ]
+}
+```
+
+Expected result: tsconfig.json sits beside package.json in the Explorer, not inside src; no unsaved dot remains.
 
 ### Step 6. Write src/profile.ts
 In the VS Code explorer make a New Folder named src if it does not exist. Inside it create profile.ts and save the full file. It exports a data shape and heading function.
@@ -196,7 +220,7 @@ added 2 packages in 3s
 ```
 A repeated install can say **up to date** instead. npm creates **node_modules** (downloaded tools) and **package-lock.json** (exact resolved versions). Do not open or type these generated files. The optional source folder keeps a full lockfile for reproducible installs; when using it, run `npm install --no-audit --no-fund` instead of the download command above.
 
-**Before any `npx tsc`:** check that your terminal is in this lesson's folder containing package.json, and that npm install succeeded. npx uses the **locally installed TypeScript compiler only when it is present**. Outside the project it may ask to install the unrelated package **tsc**: answer **n**, return to the correct folder, run npm install, then retry. Do not accept that package prompt. The Windows policy workaround from lesson 08 is still npm.cmd/npx.cmd.
+**Before any `npx tsc`:** check that your terminal is in this lesson's folder containing package.json, and that npm install succeeded. npx uses the **locally installed TypeScript compiler only when it is present**. Outside the project it may ask to install the unrelated package **tsc**: answer **n**, return to the correct folder, run npm install, then retry. Do not accept that package prompt. The Windows policy workaround from Step 2 still applies: npm.cmd/npx.cmd.
 
 ## Run it
 **Folder: lesson11 (all operating systems)**
@@ -219,7 +243,7 @@ Meet Ada
 
 **Serve the page; do not double-click it:**
 
-1. In VS Code open this lesson folder via **File > Open Folder**. Click **Extensions** (four squares in the far-left strip; Ctrl+Shift+X, macOS Command+Shift+X). Search **Live Server**, select **Ritwick Dey** (ritwickdey.LiveServer), then **Install**. No sign-in is needed; close unrelated sign-in prompts. This extension starts a **local web server**, a program sending your local files to the browser through HTTP, and reloads saved changes.
+1. Your lesson11 folder is already open in VS Code. If you did not install **Live Server** in lesson 03, click **Extensions** (four squares in the far-left strip; Ctrl+Shift+X, macOS Command+Shift+X), search **Live Server**, select **Ritwick Dey** (ritwickdey.LiveServer), then **Install**. No sign-in is needed; close unrelated sign-in prompts. This extension starts a **local web server**, a program sending your local files to the browser through HTTP, and reloads saved changes.
 2. Click **Explorer** (two overlapping sheets at the top-left). Right-click index.html > **Open with Live Server**. The browser normally opens `http://127.0.0.1:5500/index.html`; if it shows a folder listing, add index.html at the end of that address. The **status bar** is VS Code's strip along the bottom: it shows **Port: 5500** or another assigned number. A **port** is the numbered doorway for this server. Use the actual address it opens, not file:///.
 3. An **origin** is the combination of protocol, host and port: here **http**, **127.0.0.1**, **5500**. Open DevTools with F12 (macOS Command+Option+I), select **Console**, then reload. Click **Network** (use the **>>** overflow menu if hidden): this panel lists requested files. Reload with it open; index.html and generated JavaScript should show status **200**, meaning served successfully.
 4. To stop the server, click the displayed **Port: 5500** label. If that does not work, open **View > Command Palette** (Ctrl+Shift+P; macOS Command+Shift+P), type **Live Server: Stop Live Server**, and press Enter. The status label returns to **Go Live**. Restart by right-clicking index.html > Open with Live Server. Keep the same address (including port) while you test.
@@ -415,8 +439,6 @@ export function heading(name: string): string {
   return "Meet " + name;
 }
 ```
-
-Only the requested changes are made; unchanged surrounding code is included so you need not infer it. Keep the manifest, compiler config and generated lockfile unchanged. 
 
 Expected Node output (captured from solution):
 **Output**

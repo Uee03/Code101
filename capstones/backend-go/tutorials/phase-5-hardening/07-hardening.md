@@ -29,8 +29,9 @@ A shop with a good lock on the door still needs a rule about how many people may
 Conformance after this chapter (real run): **18 passed, 0 failed**.
 
 ## Before you start
-- Chapter 06 done, or unzip `backend-go-phase-5-hardening.zip` and open `07-hardening/code`. Unchanged files are in `skip_lesson_check`; the Dockerfile and `.dockerignore` are exactly as in chapter 06.
-- Docker running; ports 5432, 8000 and 8180 free.
+- **Folder.** Chapter 06 done: you work in your project folder `tasksteams-go`. If you start here instead, unzip `packs/backend-go.zip` (README, "Get the code") and use `backend-go/phase-5-hardening/07-hardening/code` as the project folder. Files that did not change since chapter 06 are not repeated below; the Dockerfile and `.dockerignore` are exactly as in chapter 06.
+- **Tools:** Docker Desktop (Linux containers; Engine 29.9.3, Compose v5.7.0): `docker compose version` prints `Docker Compose version v5.7.0`, `docker info` prints a report without an `ERROR` line. curl 8.x (Windows PowerShell: `curl.exe`). Python 3.10 or newer for `scripts/conformance.py` (macOS and Linux: `python3`). Go 1.27.4 (`go version`) for the format and vet check in Step 7. Install commands: [README, "What to install"](../../README.md#what-to-install).
+- **Ports.** Host ports 5432, 8000 and 8180 must be free (stop any `go run` API and older stacks: `docker compose -p tasksteams down -v --remove-orphans`).
 
 ## Steps
 ### Step 1. The rate limiter
@@ -875,24 +876,22 @@ services:
 `read_only: true` makes the container's filesystem read-only (the API writes nothing; logs go to stdout). `cap_drop: [ALL]` removes every Linux capability; a web server on port 8000 needs none. `no-new-privileges` stops a process from gaining privileges through setuid binaries. `mem_limit` and `pids_limit` bound what a bug or an attack can consume; a process leak or fork bomb hits the limit instead of your machine.
 
 ### Step 7. Check and run
+**Where:** the project folder `tasksteams-go`.
 ```bash
 gofmt -l .
 go vet ./...
 cp .env.example .env
 docker compose -p tasksteams up -d --build --wait
 ```
-(PowerShell: `Copy-Item .env.example .env`.) Expected (last lines):
+(PowerShell: `Copy-Item .env.example .env`; skip the copy if `.env` exists.) The first two commands print nothing when all is well. Expected from the last command (last lines):
 ```text
  Container tasksteams-keycloak-1 Healthy
  Container tasksteams-db-1 Healthy
  Container tasksteams-api-1 Healthy
 ```
 
-#### `.dockerignore` and `.gitignore` of this chapter (unchanged from chapter 06 and 01)
-Both files keep secrets and build output out of places they must not go: `.dockerignore` out of the image build context, `.gitignore` out of Git. They are shown again so you can check your copies.
-
-<details>
-<summary><code>.dockerignore</code> (same as chapter 06)</summary>
+#### `.dockerignore` and `.gitignore` (unchanged from chapters 06 and 01)
+Keep both files; the full texts are shown so you can compare. Their explanation is in chapter 06 (Step 2) and chapter 02.
 
 **File: `.dockerignore`**
 ```text
@@ -911,20 +910,6 @@ scripts/
 db/
 keycloak/
 ```
-
-- `.git`: the repository history (it can hold old secrets) is not needed to build.
-- `.gitignore`, `.dockerignore`: configuration for tools, not for the service.
-- `.env`: the local secrets file must never enter the build context, so it can never end up in an image layer.
-- `.env.example`: only a template for people; the container gets its settings from Compose.
-- `Dockerfile`, `docker-compose.yml`, `docker-compose.override.yml`: they describe the build and the run, they are not part of the program. Do not list `go.mod` or `go.sum`: the build needs them.
-- `bin/`, `*.exe`: programs built on your machine; the image compiles its own inside the build stage.
-- `requests/`, `scripts/`: test request files and helper scripts for you, not for the image.
-- `db/`, `keycloak/`: the database scripts and the realm file belong to the platform stack.
-</details>
-
-<details>
-<summary><code>.gitignore</code> (same as chapter 01)</summary>
-
 **File: `.gitignore`**
 ```text
 bin/
@@ -932,14 +917,9 @@ bin/
 .env
 ```
 
-- `bin/`: compiled programs; rebuilt on every machine.
-- `*.exe`: Windows programs that `go build` writes next to the source.
-- `.env`: your local settings. Never commit it; `.env.example` is the committed template.
-
-`.git` itself is never listed: Git does not track its own folder.
-</details>
-
 ## Run it
+**Terminal (folder `tasksteams-go`; the stack from Step 7 is running).** On Windows PowerShell type `curl.exe` instead of `curl`.
+
 0. The API container is healthy and reaches the database:
 ```bash
 curl -s -w "\nHTTP %{http_code}\n" http://127.0.0.1:8000/health
@@ -1039,28 +1019,25 @@ Content-Length: 221
 ```
 The allowed origin gets `204` and the `Access-Control-Allow-*` headers. The other origin gets an ordinary answer (here 405: the route has no `OPTIONS` handler) **without** `Access-Control-Allow-Origin`, and the browser then blocks the page from using it. CORS is enforced by browsers; it does not stop `curl`, which is why the API still checks tokens.
 
-4. **A body that is too large.** Make a 2 MiB file and post it:
-PowerShell:
+4. **A body that is too large.** Make a 2 MiB file (twice the limit of 1 MiB) and post it:
+
+PowerShell (folder `tasksteams-go`; the path is written with `$PWD` because .NET resolves relative paths against another folder):
 ```powershell
-$f = [IO.File]::Create("big.json"); $f.SetLength(2MB); $f.Close()
+$f = [IO.File]::Create("$PWD\big.json"); $f.SetLength(2MB); $f.Close()
 curl.exe -s -w "`nHTTP %{http_code}`n" -X POST -H "Content-Type: application/json" --data-binary "@big.json" http://127.0.0.1:8000/v1/teams
 Remove-Item big.json
 ```
-bash: `head -c 2097152 /dev/zero > big.json`, then the same `curl` line and `rm big.json`.
-```text
-curl: option --data-binary: error encountered when reading a file
-curl: try 'curl --help' for more information
-Remove-Item : Cannot find path
-'F:\Projects\Uee03\Code101\capstones\backend-go\source\phase-5-hardening\07-hardening\code\big.json' because it does
-not exist.
-At F:\Projects\Uee03\Code101\capstones\backend-go\_scratch\probe07.ps1:23 char:3
-+   Remove-Item big.json -Force
-+   ~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    + CategoryInfo          : ObjectNotFound: (F:\Projects\Uee...g\code\big.json:String) [Remove-Item], ItemNotFoundEx
-   ception
-    + FullyQualifiedErrorId : PathNotFound,Microsoft.PowerShell.Commands.RemoveItemCommand
+bash:
+```bash
+head -c 2097152 /dev/zero > big.json
+curl -s -w "\nHTTP %{http_code}\n" -X POST -H "Content-Type: application/json" --data-binary "@big.json" http://127.0.0.1:8000/v1/teams
+rm big.json
 ```
-The request has no credentials, but the body limit runs before the handler could read a byte of it.
+```text
+{"type":"https://code101.example/problems/payload-too-large","title":"Payload too large","status":413,"detail":"The request body must be at most 1048576 bytes.","instance":"/v1/teams","traceId":"<32 hex digits>"}
+HTTP 413
+```
+The request has no credentials, but the body limit runs before the handler could read a byte of it: the answer is built from the `Content-Length` header alone. If your `curl` reports `curl: (55) Send failure` or `curl: (56) Recv failure` (typical messages: the server closed the connection while curl was still sending), the API still refused the request; read `docker compose -p tasksteams logs api --no-log-prefix` for the line with `"status":413`.
 
 5. **The rate limit.** 35 anonymous requests in a row (the limit is 30 per minute per address):
 PowerShell: `1..35 | ForEach-Object { curl.exe -s -o NUL -w "%{http_code} " http://127.0.0.1:8000/v1/me }`
@@ -1068,7 +1045,7 @@ bash: `for i in $(seq 35); do curl -s -o /dev/null -w "%{http_code} " http://127
 ```text
 401 401 401 401 401 401 401 401 401 401 401 401 401 401 401 401 401 401 401 401 401 401 401 401 401 401 401 429 429 429 429 429 429 429 429
 ```
-The first requests are `401` (no token), the later ones `429`. The next request shows what a throttled client receives:
+The first requests are `401` (no token), the later ones `429`. Requests of the previous steps within the same minute are counted too, so the first `429` appears before the 31st request of this loop (here after 27). The next request shows what a throttled client receives:
 ```text
 HTTP/1.1 429 Too Many Requests
 Cache-Control: no-store
@@ -1105,12 +1082,10 @@ docker compose -p tasksteams logs api --no-log-prefix
 ```
 ```text
 {"time":"2026-11-23T08:47:40.768905022Z","level":"WARN","msg":"rate limit exceeded","user_id":"","trace_id":"b5c010db23c36e5582b0e6eb27f5007e"}
- Image tasksteams-api:latest Removed
- Network tasksteams-net Removed
 ```
 `user_id` is empty because the throttled client was anonymous.
 
-8. **Backup and restore.** A backup you have never restored is a hope, not a backup. Dump the database in Postgres's custom format inside the container, copy it out, restore it into a *new* database and count the rows:
+8. **Backup and restore.** A backup you have never restored is a hope, not a backup. Dump the database in Postgres's custom format inside the container, copy it out, restore it into a *new* database and count the rows (folder `tasksteams-go`):
 ```bash
 docker compose -p tasksteams exec -T db sh -c "pg_dump -U tasks_admin -Fc tasksteams > /tmp/tasksteams.dump"
 docker compose -p tasksteams cp db:/tmp/tasksteams.dump ./tasksteams.dump
@@ -1119,12 +1094,11 @@ docker compose -p tasksteams exec -T db sh -c "pg_restore -U tasks_admin -d rest
 docker compose -p tasksteams exec -T db psql -U tasks_admin -d restore_check -tA -c "SELECT count(*) FROM tasks"
 docker compose -p tasksteams exec -T db psql -U tasks_admin -d tasksteams -tA -c "SELECT count(*) FROM tasks"
 ```
+Expected: the `cp` command prints two lines, the two `psql` commands print one number each: first the restored copy, then the original. The number depends on how many tasks exist (8 in the sample run); the two numbers must be equal.
 ```text
  tasksteams-db-1 Copying tasksteams-db-1:/tmp/tasksteams.dump to ./tasksteams.dump
  tasksteams-db-1 Copied tasksteams-db-1:/tmp/tasksteams.dump to ./tasksteams.dump
-restored copy:
 8
-original:
 8
 ```
 Both counts are equal: the copy holds the data. Delete the dump (`rm tasksteams.dump`, PowerShell `Remove-Item tasksteams.dump`) and clean up the stack; `down -v` deletes the data volume, so run it only after you have the dump you want:
@@ -1171,7 +1145,7 @@ Two kinds of records exist on purpose. The **application log** is for operating 
 New terms: **rate limit**, **fixed window**, **CORS**, **preflight**, **CSP**, **HSTS**, **capability**, **redaction**, **audit trail**. See the [glossary](../../GLOSSARY.md).
 
 ## Try it
-**Exercise.** Write the heart of the limiter without HTTP: `allow(key, limit, now)` counts one request in a fixed window (here 10 seconds), starts a new window when none exists or the old one has ended, denies when the window already holds `limit` requests and otherwise reports how many are left. Passing `now` in makes it testable without sleeping.
+**Exercise.** Write the heart of the limiter without HTTP: `allow(key, limit, now)` counts one request in a fixed window (here 10 seconds), starts a new window when none exists or the old one has ended, denies when the window already holds `limit` requests and otherwise reports how many are left. Passing `now` in makes it testable without sleeping. Create a new folder `exercise` next to (not inside) `tasksteams-go`, save the starter below as `main.go` in it, run `go mod init exercise` and then `go run .` (the pack has the same files in `exercise/starter`). Before your change every line prints `allowed remaining=3`.
 
 **File: `exercise/starter/main.go`**
 ```go
@@ -1297,4 +1271,4 @@ t+11s allowed remaining=1
 Defend in layers: limit what a caller may consume, refuse what the contract does not allow, send restrictive headers by default, run the process with the fewest rights and keep secrets out of logs. Source: OWASP API Security Top 10 2023 https://owasp.org/API-Security/editions/2023/en/0x11-t10/, OWASP REST Security Cheat Sheet https://cheatsheetseries.owasp.org/cheatsheets/REST_Security_Cheat_Sheet.html and Docker security https://docs.docker.com/engine/security/
 
 ## Next lesson
-This was the last chapter of the Go backend. Continue with a client capstone that uses this API (web-angular, web-react, mobile-flutter or mobile-kotlin), or implement the same contract in another stack and compare the two conformance runs.
+This was the last chapter of the Go backend. Continue with a client capstone that uses this API (web-angular, web-react or mobile-flutter), or implement the same contract in another stack and compare the two conformance runs.

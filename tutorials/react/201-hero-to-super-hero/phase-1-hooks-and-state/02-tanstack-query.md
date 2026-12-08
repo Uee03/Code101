@@ -8,14 +8,13 @@ title: "TanStack Query: queries, mutations and cache invalidation"
 time: 75 min
 prerequisites: [react.201.1.01]
 versions: { node: "26.13.1", npm: "11.20.0", react: "19.3.1", vite: "8.3.8", typescript: "5.9.3", tanstack-query: "5.108.3" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Node 26.13.1 (run by the maintainer)
 source: source/react/201-hero-to-super-hero/phase-1-hooks-and-state/02-tanstack-query/
 assets: []
 ---
 
 # 02. TanStack Query: queries, mutations and cache invalidation
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 - explain **server state** and why it does not belong in `useState`;
@@ -35,15 +34,33 @@ Data on a server is a **copy you do not own**: it can change without you, it arr
 A project `query-lab` with an in-memory **fake API** (so no server is needed) and a board that loads tasks, adds a task, moves a task optimistically, removes a task, and shows what happens when the server refuses a move.
 
 ## Before you start
-- Time: 75 minutes. New folder `code101/query-lab`. You know the files from lesson 01.
-- Unchanged from lesson 01: `vite.config.ts`, `tsconfig.json`, `tsconfig.app.json`, `tsconfig.node.json`, `.gitignore`. Copy them from `hooks-lab`; their full text is in [lesson 01, Step 1](01-hooks-in-depth.md#step-1-the-project-files).
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
-  course repository https://github.com/Uee03/Code101 under `source/react/201-hero-to-super-hero/phase-1-hooks-and-state/02-tanstack-query/` (on that page choose **Code, Download ZIP**, or run
-  `git clone https://github.com/Uee03/Code101.git`).
+- Time: 75 minutes. Prerequisite: [lesson 01](01-hooks-in-depth.md). Tools: Node 26.13.1 and npm 11.20.0 (`node --version` prints `v26.13.1`, `npm --version` prints `11.20.0`; install steps in the table of lesson 01), VS Code and a browser. No backend is needed.
+- Folder: `code101/query-lab` (you make it in Step 1).
+- Unchanged from lesson 01: `vite.config.ts`, `tsconfig.json`, `tsconfig.app.json`, `tsconfig.node.json`, `.gitignore` (full text in [lesson 01, Step 1](01-hooks-in-depth.md#step-1-the-project-files)). Step 1 copies them.
+- Source pack (optional): `source/react/201-hero-to-super-hero/phase-1-hooks-and-state/02-tanstack-query/` in https://github.com/Uee03/Code101 holds the finished code, the starter and the solution (**Code > Download ZIP**, or `git clone https://github.com/Uee03/Code101.git`). You can follow without it: every file is shown in full.
 
 ## Steps
 
-### Step 1. package.json and index.html
+### Step 1. The folder, the unchanged files, package.json and index.html
+1. **Make the folder and copy the five unchanged files from `hooks-lab`.** In any terminal:
+
+   **Windows PowerShell**
+   ```powershell
+   Set-Location "$HOME\code101"
+   New-Item -ItemType Directory -Force "query-lab\src\components", "query-lab\src\hooks" | Out-Null
+   foreach ($name in 'vite.config.ts', 'tsconfig.json', 'tsconfig.app.json', 'tsconfig.node.json', '.gitignore') { Copy-Item "hooks-lab\$name" "query-lab\$name" }
+   Set-Location query-lab
+   ```
+   **macOS and Linux**
+   ```bash
+   cd "$HOME/code101"
+   mkdir -p query-lab/src/components query-lab/src/hooks
+   for name in vite.config.ts tsconfig.json tsconfig.app.json tsconfig.node.json .gitignore; do cp "hooks-lab/$name" "query-lab/$name"; done
+   cd query-lab
+   ```
+   Check: `Get-ChildItem -Force` (macOS and Linux: `ls -a`) lists the five files and `src`. If you did not build `hooks-lab`, create the five files from lesson 01, Step 1 instead.
+2. **Open `query-lab` in VS Code** (**File > Open Folder**, then **Terminal > New Terminal**; the prompt ends in `query-lab`) and create the two files below.
+
 Only the name, the title and one dependency differ from lesson 01.
 
 **File: `package.json`**
@@ -89,10 +106,10 @@ Only the name, the title and one dependency differ from lesson 01.
   </body>
 </html>
 ```
-Then run `npm install` in the project folder. Expected result: a summary line; `node_modules` and `package-lock.json` appear.
+3. **Install.** In the terminal (prompt ends in `query-lab`) run `npm install`. Expected result: a summary line such as `added 72 packages` (the number differs); `node_modules` and `package-lock.json` appear.
 
 ### Step 2. The model and a fake API
-The fake API is plain TypeScript with a delay, so you can watch loading states. It lives in memory: reloading the page resets it. A task whose title contains `fail` cannot be moved; that lets you see a failed mutation.
+Create `src/tasks.ts` and `src/fake-api.ts` (the folders `src`, `src/components` and `src/hooks` already exist). The fake API is plain TypeScript with a delay, so you can watch loading states. It lives in memory: reloading the page resets it. A task whose title contains `fail` cannot be moved; that lets you see a failed mutation.
 
 **File: `src/tasks.ts`**
 ```typescript
@@ -396,16 +413,17 @@ button {
 ```
 
 ## Run it
-**Folder: `query-lab`**
+**Folder: `query-lab`** (the VS Code terminal)
 ```powershell
 npm run dev
 ```
-Open `http://localhost:5173/`. Expected, step by step:
+Expected: a Vite banner with `Local:   http://localhost:5173/`. If it prints `Error: Port 5173 is already in use`, stop the older lab with **Ctrl+C** in its terminal (see [101 lesson 01, Step 8](../../101-zero-to-hero/phase-1-first-app/01-install-node-and-run-a-vite-app.md#step-8-start-the-development-server)). Open `http://localhost:5173/`. Expected, step by step:
 1. "Loading tasks..." for about half a second, then the three columns `todo`, `doing`, `done` with one card each, and "Up to date".
 2. Type `Test it` and press Add. Expected: the button says "Saving..." for about half a second, then the card appears in `todo`; while the list refreshes you may briefly see "Updating..." (the invalidation made a refetch, and the fake API answered again after 500 ms).
 3. Change "Review the code" to `doing`. Expected: the card jumps at once (the optimistic update), then stays after the server confirms.
 4. Add a task named `will fail`, then move it to `done`. Expected: the card jumps to `done`, about half a second later it jumps back to `todo` and the message "Could not move the task: The server refused this change. The board went back." appears.
 5. Remove a card. Expected: after about half a second it disappears.
+6. Stop the server with **Ctrl+C** in its terminal.
 
 ## How it works
 ```mermaid
@@ -436,9 +454,9 @@ flowchart LR
 **Common misconception:** "invalidate means delete." It does not remove data; it marks it stale so it is refetched, and the old data stays visible until the new data arrives.
 
 ## Try it
-Starter: `exercise/starter/src/hooks/tasks.ts`.
-1. **Guided.** `useRemoveTask` in the starter has no invalidation. Run the app, press Remove and notice what happens (the card stays until the next refetch, for example when you refocus the window after 5 seconds). Then follow the TODO and repeat. Expected: the card disappears about half a second after the click.
-2. **Change.** Make removal optimistic too: apply the same four steps as `useMoveTask` (`cancelQueries`, snapshot, `setQueryData` with `filter`, rollback). Test it with a failing server by temporarily making `removeTask` throw.
+Starter: `exercise/starter/src/hooks/tasks.ts` in the source pack. It is the finished `src/hooks/tasks.ts` of Step 4 whose `useRemoveTask` has no `useQueryClient()` and no `onSuccess`: make that state yourself by deleting the `const client = useQueryClient();` line and the `onSuccess` line of `useRemoveTask`.
+1. **Guided.** With that change saved, run the app, press Remove and notice what happens (the card stays until the next refetch, for example when you refocus the window after 5 seconds). Then put the two lines back (`const client = useQueryClient();` as the first line of the function and `onSuccess: () => client.invalidateQueries({ queryKey: taskKeys.all }),` after `mutationFn`) and repeat. Expected: the card disappears about half a second after the click.
+2. **Change.** Make removal optimistic too: apply the same four steps as `useMoveTask` (`cancelQueries`, snapshot, `setQueryData` with `filter`, rollback). Test the rollback by temporarily making `removeTask` in `src/fake-api.ts` throw `new Error('The server refused this change')` as its first line; remove that line afterwards.
 3. **Stretch (optional).** Compare: should Add also be optimistic? Write two sentences on what you would show in the new card before the server has given it an id.
 
 <details><summary>Solution</summary>

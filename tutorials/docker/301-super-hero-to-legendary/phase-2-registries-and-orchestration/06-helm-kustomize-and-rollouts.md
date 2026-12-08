@@ -7,15 +7,14 @@ lesson: 06
 title: Helm, Kustomize and rollout strategies
 time: 100 min
 prerequisites: ["docker 301 lesson 05", "docker 201 lessons 05, 09"]
-versions: { docker: "29.9.3 (inherited authoring baseline, not re-checked)", kubernetes: "client and cluster versions not pinned: use the current stable release", helm: "3 (current release; not pinned)", kind: "current release", python_image: "3.13-slim" }
-verified: not yet run
+versions: { docker: "29.9.3 (inherited authoring baseline, not re-checked)", kubernetes: "cluster v1.37.0 (kind v0.33.0 default node image); kubectl v1.37.3", helm: "v4.3.3 (Helm 3 also works for this chart)", kind: "v0.33.0", python_image: "3.13-slim" }
+verified: 2026-12-06 on Windows 11, Docker 29.9.3
 source: source/docker/301-super-hero-to-legendary/phase-2-registries-and-orchestration/06-helm-kustomize-and-rollouts/
 assets: []
 ---
 
 # 06. Helm, Kustomize and rollout strategies
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 - Produce per-environment variants of one set of manifests with Kustomize overlays, and render them without a cluster.
@@ -36,12 +35,39 @@ A Kustomize base with `dev` and `prod` overlays, a small Helm chart with a Confi
 
 ## Before you start
 - **Prerequisites:** [Docker 301 lesson 05, from Compose to Kubernetes](05-from-compose-to-kubernetes.md); Docker 201 lessons [05, Compose profiles](../../201-hero-to-super-hero/phase-2-compose-in-depth/05-profiles-overrides-extensions.md) and [09, CI with GitHub Actions](../../201-hero-to-super-hero/phase-3-workflows/09-ci-with-github-actions.md).
-- Lesson 05 finished (or at least its tools): Docker, `kubectl` and `kind`. Helm is new: Windows `winget install Helm.Helm` (if winget cannot find it, `winget search helm`), macOS `brew install helm`, Linux and others see https://helm.sh/docs/intro/install/ (Helm project documentation, not a Tier 1 source). Open a new terminal after installing.
-- Time: 100 minutes. Two sittings: stop after Step 7 (everything renders offline) and do the cluster steps later.
+- **Tools for this lesson** (Docker, `kubectl` and `kind` were installed in [lesson 05](05-from-compose-to-kubernetes.md), Step 2; Helm is new):
+
+| Tool | Version | Why | Check (new terminal) | Expected output |
+|---|---|---|---|---|
+| Docker Engine / Docker Desktop | 29.9.3 (newer 29.x works) | Builds the images (Step 7 onward) | `docker --version` | `Docker version 29.9.3, build ...` (or newer) |
+| kubectl | v1.37.3 | Renders Kustomize (`kubectl kustomize`) and talks to the cluster | `kubectl version --client` | `Client Version: v1.37.3` |
+| kind | v0.33.0 | Local cluster (Step 7 onward) | `kind version` | `kind v0.33.0 go... <os>/<arch>` |
+| Helm (new) | v4.3.3 (the chart also works with Helm 3) | Packages and releases the chart | `helm version` | a line containing `Version:"v4.3.3"` (the exact layout varies by version) |
+
+Install Helm once, then open a new terminal:
+
+**Terminal (PowerShell; Windows)**
+```powershell
+winget install -e --id Helm.Helm
+```
+
+**Terminal (macOS, Homebrew)**
+```bash
+brew install helm
+```
+
+**Terminal (Linux, amd64; for Arm replace `amd64` with `arm64`)**
+```bash
+curl -LO https://get.helm.sh/helm-v4.3.3-linux-amd64.tar.gz
+tar -zxvf helm-v4.3.3-linux-amd64.tar.gz
+sudo mv linux-amd64/helm /usr/local/bin/helm
+```
+Official instructions: https://helm.sh/docs/intro/install/ (Helm project documentation, not a Tier 1 source). Package managers install the newest release; one flag differs between Helm 3 and Helm 4 (`--atomic` became `--rollback-on-failure`, noted in Step 10).
+- Steps 1 to 6 need no cluster and no Docker: `kubectl kustomize` and `helm lint`/`helm template` only print text. Step 7 onward needs Docker running.
+- Time: 100 minutes. Two sittings: stop after Step 6 (everything renders offline) and do the cluster steps later.
 - Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
   course repository https://github.com/Uee03/Code101 under `source/docker/301-super-hero-to-legendary/phase-2-registries-and-orchestration/06-helm-kustomize-and-rollouts/` (on that page choose **Code, Download ZIP**, or run
   `git clone https://github.com/Uee03/Code101.git`).
-- Steps 1 to 7 need no cluster and no Docker: `kubectl kustomize` and `helm template` only print text.
 - To keep a throwaway probe pod allowed, the namespaces in this lesson are **not** labelled with the `restricted` Pod Security level that lesson 05 used. In real namespaces keep the label; the manifests below comply with it.
 
 ## Kustomize and Helm: two answers
@@ -312,7 +338,7 @@ type: application
 version: 0.1.0
 appVersion: "1.0.0"
 ```
-- `apiVersion: v2` is the chart format for Helm 3.
+- `apiVersion: v2` is the chart format used by Helm 3 and Helm 4.
 - `name` is the chart's name; `description` is free text.
 - `type: application` (as opposed to a library chart that only shares templates).
 - `version` is the **chart's** version (bump it when templates change). `appVersion` is the version of the **application** the chart deploys; the template below uses it as the default image tag. They are different things.
@@ -488,7 +514,7 @@ What is new compared with the Kustomize base:
 ```bash
 helm lint helm/code101-api
 ```
-Expected output (typical; not yet run):
+Expected output (typical):
 ```text
 ==> Linting helm/code101-api
 [INFO] Chart.yaml: icon is recommended
@@ -528,11 +554,11 @@ Expected change (not yet run): the line reads `replicas: 5`. `--set` is fine for
 ```bash
 docker build -t code101/api:1.0.0 .
 docker build -t code101/api:2.0.0 --build-arg APP_VERSION=2.0.0 .
-kind create cluster --name code101
+kind create cluster --name code101 --image kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5
 kind load docker-image code101/api:1.0.0 code101/api:2.0.0 --name code101
 kubectl --context kind-code101 create namespace code101-prod
 ```
-Expected output of the last command (not yet run): `namespace/code101-prod created`. The two builds differ only in the build argument, so the second reuses the cache for every step before it (a few lines of output each; not shown).
+The `--image` value is the same pinned node image as in lesson 05, Step 5 (Kubernetes v1.37.0). Expected output of the last command (typical): `namespace/code101-prod created`. The two builds differ only in the build argument, so the second reuses the cache for every step before it (a few lines of output each; not shown). If `kind create cluster` says a cluster named `code101` already exists, run `kind delete cluster --name code101` and repeat.
 
 ### Step 8. Roll out 1.0.0 with Kustomize, then upgrade to 2.0.0
 **Terminal (any OS; folder: `code`)**
@@ -540,7 +566,7 @@ Expected output of the last command (not yet run): `namespace/code101-prod creat
 kubectl --context kind-code101 apply -k kustomize/overlays/prod
 kubectl --context kind-code101 -n code101-prod rollout status deployment/api
 ```
-Expected output (typical order; not yet run; the ConfigMap name carries a hash):
+Expected output (typical order; the ConfigMap name carries a hash):
 ```text
 configmap/api-config-<hash> created
 service/api created
@@ -548,7 +574,7 @@ deployment.apps/api created
 ```
 followed by progress lines and a final `deployment "api" successfully rolled out`.
 
-Now watch the rollout from the **inside**. In a second terminal start a probe pod that calls the Service once a second (it is removed when you press Ctrl+C):
+Now watch the rollout from the **inside**. Open a second terminal window (any folder) and start a probe pod that calls the Service once a second (it is removed when you press Ctrl+C):
 
 **Terminal 2 (any OS)**
 ```bash
@@ -586,7 +612,7 @@ Look at the history:
 ```bash
 kubectl --context kind-code101 -n code101-prod rollout history deployment/api
 ```
-Expected output shape (not yet run): a table with `REVISION` and `CHANGE-CAUSE` columns; the cause is `<none>` unless you annotate it.
+Expected output shape (typical): a table with `REVISION` and `CHANGE-CAUSE` columns; the cause is `<none>` unless you annotate it.
 
 ### Step 10. The same service as a Helm release (optional)
 **Terminal (any OS; folder: `code`)**
@@ -596,16 +622,18 @@ helm upgrade demo helm/code101-api --namespace code101-helm --set image.tag=2.0.
 helm history demo --namespace code101-helm
 helm rollback demo 1 --namespace code101-helm --wait
 ```
-Typical output (not yet run): the install prints `NAME: demo`, a `LAST DEPLOYED` line, `NAMESPACE: code101-helm`, `STATUS: deployed` and `REVISION: 1`; the upgrade prints `Release "demo" has been upgraded. Happy Helming!`; the history lists revisions 1 and 2 with statuses `superseded` and `deployed`; the rollback prints `Rollback was a success! Happy Helming!` and creates revision 3. `--wait` makes Helm wait until the pods are Ready, and the command fails if they are not within the timeout. In pipelines, `helm upgrade --install --atomic --timeout 2m` rolls the release back automatically when it fails. Unlike `kubectl rollout undo`, a Helm rollback restores **all** manifests of that revision, including the ConfigMap.
+Typical output (not yet run): the install prints `NAME: demo`, a `LAST DEPLOYED` line, `NAMESPACE: code101-helm`, `STATUS: deployed` and `REVISION: 1`; the upgrade prints `Release "demo" has been upgraded. Happy Helming!`; the history lists revisions 1 and 2 with statuses `superseded` and `deployed`; the rollback prints `Rollback was a success! Happy Helming!` and creates revision 3. `--wait` makes Helm wait until the pods are Ready, and the command fails if they are not within the timeout. In pipelines, `helm upgrade --install --rollback-on-failure --timeout 2m` (Helm 4; the Helm 3 name is `--atomic`) rolls the release back automatically when it fails. Unlike `kubectl rollout undo`, a Helm rollback restores **all** manifests of that revision, including the ConfigMap.
 
 ### Step 11. Clean up
+First stop the probe: in Terminal 2 press Ctrl+C (the `--rm` flag deletes the probe pod). Then in Terminal 1:
+
 **Terminal (any OS)**
 ```bash
 helm uninstall demo --namespace code101-helm
 kind delete cluster --name code101
 docker image rm code101/api:1.0.0 code101/api:2.0.0
 ```
-Deleting the cluster removes everything inside it; `helm uninstall` is shown for completeness (skip it if you already deleted the cluster).
+Deleting the cluster removes everything inside it; `helm uninstall` is shown for completeness (skip it if you skipped Step 10 or already deleted the cluster; it then prints `Error: ... not found`, which is harmless). Expected output of the cluster delete (typical): `Deleting cluster "code101" ...` and `Deleted nodes: ["code101-control-plane"]`.
 
 ## Blue/green and canary: the fields involved
 These are fragments to read, **not applied** in this lesson.
@@ -674,7 +702,22 @@ The misconception to correct: "Helm or Kustomize deploys safely". Neither does a
 - [ ] Third-party chart versions pinned and upgrades reviewed.
 
 ## Try it
-Work in a folder `exercise` next to `code`. Copy the starter files.
+Create the folder `exercise` next to `code` (so `exercise` and `code` are both inside `lesson06`) and save the two starter files in it (or copy them from `exercise/starter/` of the source pack).
+
+**Terminal (PowerShell; folder: `code`)**
+```powershell
+Set-Location ..
+New-Item -ItemType Directory -Force exercise\kustomize\overlays\staging | Out-Null
+Set-Location code
+```
+
+**Terminal (macOS/Linux; folder: `code`)**
+```bash
+cd ..
+mkdir -p exercise/kustomize/overlays/staging
+cd code
+```
+Expected result: no output; the prompt is back in `code`.
 
 **File: `exercise/kustomize/overlays/staging/kustomization.yaml` (starter)**
 ```yaml
@@ -691,7 +734,21 @@ kind: Kustomization
 # TODO: make the prod release run 3 replicas and greet "hello from prod".
 # Write only the keys that change; Helm merges this file over values.yaml.
 ```
-1. **Guided:** complete the staging overlay (copy it to `code/kustomize/overlays/staging/` so `../../base` resolves) and render it with `kubectl kustomize kustomize/overlays/staging`. Which three lines should you find?
+1. **Guided:** complete the staging overlay, then copy it into the lesson folder so `../../base` resolves, and render it. Which three lines should you find?
+
+**Terminal (PowerShell; folder: `code`)**
+```powershell
+New-Item -ItemType Directory -Force kustomize\overlays\staging | Out-Null
+Copy-Item ..\exercise\kustomize\overlays\staging\kustomization.yaml kustomize\overlays\staging\
+kubectl kustomize kustomize/overlays/staging
+```
+
+**Terminal (macOS/Linux; folder: `code`)**
+```bash
+mkdir -p kustomize/overlays/staging
+cp ../exercise/kustomize/overlays/staging/kustomization.yaml kustomize/overlays/staging/
+kubectl kustomize kustomize/overlays/staging
+```
 2. **Change:** complete `values-prod.yaml` and render with `helm template demo helm/code101-api -f ../exercise/values-prod.yaml --show-only templates/deployment.yaml` from `code`. Predict the `replicas:` line, and predict whether `warmupSeconds` is lost when you override only `greeting` (it is not).
 3. **Stretch (no single answer):** you operate a payments API (steady traffic, no tolerance for double charges) and an internal admin tool (a few users). Choose a rollout strategy for each and write the two things each choice requires. State one metric you would use to decide whether the payments canary proceeds.
 

@@ -1,17 +1,15 @@
 # Desktop C++ phase 3: Auth with PKCE
 
-Status: written (not run). No verification claim applies to this snapshot.
-
 ## Open
-Extract the zip. Open `03-auth-pkce/code`. The folder holds the whole project at the end of this chapter, not a patch.
+Extract `packs/desktop-cpp.zip` (this pack is the folder `desktop-cpp/phase-3-auth/` inside it). Open `03-auth-pkce/code`. The folder holds the whole project at the end of this chapter, not a patch.
 Read `tutorials/phase-3-auth/03-auth-pkce.md` in the capstone repository.
 
 ## Prerequisites
 Everything from phase 2, plus Keycloak (realm `tasksteams`) on `http://localhost:8180` and a web browser.
-**One manual step:** the platform realm has no desktop client. In the Keycloak Admin console choose realm `tasksteams`, Realm settings, Action, Partial import, and import `code/keycloak/tasks-desktop-client.json` once.
-Test users and their fake passwords are in the platform TDD (for example `carol`).
+**One manual step:** the platform realm has no desktop client. In the Keycloak Admin console choose realm `tasksteams`, Realm settings, Action, Partial import, and import `code/keycloak/tasks-desktop-client.json` (the numbered click path is in the capstone README, "Run it", step 4). Repeat it after every `docker compose -p platform down`.
+Test user: `carol`, password `carol-local-fake` (a fake password from the platform's realm file).
 
-## Later commands (not executed during this writing-only block)
+## Commands
 ```powershell
 cmake --preset windows
 cmake --build --preset windows-debug

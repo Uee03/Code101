@@ -23,11 +23,12 @@ STALE_SECONDS = 90 * 60
 def _pid_alive(pid: int) -> bool:
     try:
         if os.name == "nt":
-            out = subprocess.run(["tasklist", "/FI", f"PID eq {pid}", "/NH"], capture_output=True, text=True).stdout
-            return str(pid) in out
+            # Read bytes: tasklist writes in the console's OEM code page, which is not always valid UTF-8.
+            out = subprocess.run(["tasklist", "/FI", f"PID eq {pid}", "/NH"], capture_output=True, timeout=30).stdout or b""
+            return str(pid).encode() in out
         os.kill(pid, 0)
         return True
-    except (OSError, ValueError):
+    except (OSError, ValueError, subprocess.SubprocessError):
         return False
 
 

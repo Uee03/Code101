@@ -22,20 +22,13 @@ A hotel room is temporary, but your suitcase goes with you when you check out. A
 A named volume whose recipe survives removal of its writer container, contrasted with a read-only host bind mount.
 
 ## Before you start
-- Complete lesson 03. Docker must be running: docker info must show a Server section.
-- Author baseline: Windows 11, CLI/Engine 29.9.3, Desktop 4.99.0, Compose v5.7.0, WSL2 Ubuntu-26.04, 2026-11-23.
-  Windows labs actually ran. macOS/Linux installation routes are official-docs checked, not machine-tested.
-  WSL integration is off on the author machine; use PowerShell with Desktop rather than installing a second engine in Ubuntu.
-- Time: about 30 minutes (about 5 minutes per new idea plus setup; Docker is already installed).
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
-  course repository https://github.com/Uee03/Code101 under `source/docker/101-zero-to-hero/phase-1-containers/04-data-that-survives/` (on that page choose **Code, Download ZIP**, or run
-  `git clone https://github.com/Uee03/Code101.git`).
-- Image tags were confirmed by successful pulls on **2026-11-23**. Explicit version-family tags can receive patches:
-  `python:3.13-slim`, `postgres:17-alpine`, `nginx:1.28-alpine`, `alpine:3.22`.
-  `hello-world:latest` is the official diagnostic exception, not a production choice.
-- Windows uses PowerShell 5.1. Docker commands are identical on macOS/Linux unless noted. Use `curl.exe` on Windows
-  (bare curl is a PowerShell alias); replace it with `curl` on macOS/Linux. Ubuntu Engine users: prefix every Docker command
-  with `sudo`. Desktop users: do not use sudo. No host Python installation is needed.
+- Complete lesson 03. Docker must be running: `docker info` must show a Server section (Docker is installed in lesson 01).
+- Tools: Docker Engine/CLI 29.9.3 (any newer 29.x works). Check, from any folder: `docker info --format "{{.ServerVersion}} | {{.OSType}}"` prints `29.9.3 | linux`. On Windows use PowerShell with Docker Desktop.
+- Time: about 30 minutes (about 5 minutes per new idea plus setup).
+- Source pack (optional): every file is shown in full here. Finished code, exercise starter and solution: `source/docker/101-zero-to-hero/phase-1-containers/04-data-that-survives/` in `packs/docker.zip` ([how to get it](../../README.md#get-the-source-optional)).
+- Image downloaded in this lesson: `alpine:3.22` (version-family tags can receive patch updates). No ports are used.
+- Windows uses PowerShell 5.1. Docker commands are identical on macOS/Linux unless noted. Ubuntu Engine users: prefix every Docker command
+  with `sudo`. Desktop users: do not use sudo.
 
 ## Steps
 
@@ -61,13 +54,10 @@ cd ~/code101/docker/lesson04
 
 Expected result: your terminal is inside `lesson04`. The prompt usually shows the folder; check with `Get-Location`
 (Windows) or `pwd` (macOS/Linux). If lost, the Set-Location/cd line above returns here. All subsequent commands run here
-unless marked otherwise. Stop other Docker lessons before using port 8080.
+unless marked otherwise.
 
-Create each file in a plain-text editor: **File > New**, paste its full contents, **File > Save As**, save in this folder.
-Windows Notepad: **Save as type: All files**, encoding **UTF-8**, exact filename. In File Explorer enable
-**View > Show > File name extensions** to catch accidental `.txt` suffixes. macOS TextEdit: **Format > Make Plain Text**;
-disable automatic `.txt` extension when saving. Linux: use your plain-text editor. Save before running;
-a dot on an editor tab usually means unsaved changes.
+Create each file in a plain-text editor and save it in this folder under its exact filename (how, including the Notepad and TextEdit settings:
+[lesson 01, Step 1](01-what-is-a-container.md#step-1-make-your-working-folder)).
 
 ### Step 2. Create a host file
 Save note.txt in your lesson folder:

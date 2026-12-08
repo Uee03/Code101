@@ -25,16 +25,30 @@ In this lesson you install the tools, write your first recipe, and watch the com
 A two-line program that makes the computer write two sentences on the screen.
 
 ## Before you start
-- A Windows, macOS or Linux computer where you may install software.
+- A Windows, macOS or Linux computer where you may install software, and an internet connection for the downloads.
 - Time: 60 minutes in two sittings; break before Step 7. Setting things up (Steps 1 to 6) is the hard part and you only do it once; writing your first
   program (Steps 7 and 8) is the easy part. No experience needed.
+- Prerequisite lessons: none. This lesson installs everything the whole Python 101 level needs.
 - Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
   course repository https://github.com/Uee03/Code101 under `source/python/101-zero-to-hero/phase-1-foundations/01-hello-python/` (on that page choose **Code, Download ZIP**, or run
-  `git clone https://github.com/Uee03/Code101.git`).
+  `git clone https://github.com/Uee03/Code101.git`). If using a ZIP, extract it first: Windows, right-click the ZIP, **Extract All**, then **Extract**; macOS, double-click it;
+  Linux, open it in your archive manager and choose **Extract**. In the repository ZIP, open `Code101-main`, then the `source` path listed above.
 
-If using a ZIP, extract it first: Windows, right-click the ZIP, **Extract All**, then **Extract**; macOS, double-click it;
-Linux, open it in your archive manager and choose **Extract**. In the repository ZIP, open `Code101-main`, then the
-`source` path listed above. You can also type every file below without downloading anything.
+### What to install
+You install two tools, and one editor add-on. Steps 2 to 4 do it one OS at a time; this table is the overview.
+
+| Tool | Version | Why you need it | Official download | Check command | Expected output |
+|---|---|---|---|---|---|
+| Python | 3.12 or newer (this course was written with 3.15.2) | Runs your programs | https://www.python.org/downloads/ | Windows: `python --version`; macOS and Linux: `python3 --version` | `Python 3.15.2` (any `Python 3.12.x` or higher is fine) |
+| Visual Studio Code (VS Code) | Any current release | The editor where you write and save programs | https://code.visualstudio.com/download | `code --version` | A version number such as `1.2.3` on the first line, then two more lines |
+| VS Code extension **Python** (id `ms-python.python`, publisher Microsoft) | Any current release | Colours your code and flags typing mistakes | Installed inside VS Code (Step 4) | `code --list-extensions` | A list that contains `ms-python.python` |
+
+| Install command | Windows (PowerShell) | macOS (Terminal) | Linux (Debian, Ubuntu) |
+|---|---|---|---|
+| Python | `winget install --id Python.PythonInstallManager -e` | Download from python.org (Step 2); or `brew install python` if you already use [Homebrew](https://brew.sh) | `sudo apt update` then `sudo apt install python3 python3-venv` |
+| VS Code | `winget install --id Microsoft.VisualStudioCode -e` | Download from the VS Code site (Step 4); or `brew install --cask visual-studio-code` | Download the `.deb` file from the VS Code site, or `sudo snap install --classic code` |
+
+`winget` is the Windows package installer (included with Windows 11). If `winget` is not recognised, use the download pages instead; every step below also shows the download route.
 
 ## Steps
 
@@ -47,20 +61,26 @@ clicking. You type a command and press **Enter**.
 - **Linux:** press Ctrl + Alt + T.
 
 Expected result: a window with a blinking cursor after a line that ends in `>` (Windows) or `$` (macOS, Linux).
-The text before that symbol tells you which folder the terminal is in. You can close and reopen terminals as needed during the course.
+The text before that symbol tells you which folder the terminal is in. You can close a terminal and open a new one whenever you like; each new terminal starts in your home folder.
 
 ### Step 2. Install Python
-Python is the language we will use. Install it **once**.
+Python is the language we will use. Install it **once**. Follow only the part for your system.
 
 **Windows**
-Python for Windows is installed with the **Python install manager** (this is how python.org now ships it).
-1. Open https://www.python.org/downloads/ and click the download button for Windows.
-2. Double-click the downloaded file and click **Install**.
-3. Close your terminal and open a **new** one (Step 1), so it knows about the new install.
+Python for Windows is installed with the **Python install manager** (this is how python.org now ships it). Choose route A or B, not both.
+- Route A, terminal: in the PowerShell window from Step 1 run
+  ```powershell
+  winget install --id Python.PythonInstallManager -e
+  ```
+  If winget asks you to agree to terms, type `Y` and press Enter. It prints download and install progress and ends with a line saying the install succeeded.
+- Route B, download: open https://www.python.org/downloads/ and click the download button for Windows. Double-click the downloaded file and click **Install**.
+
+Then close your terminal and open a **new** one (Step 1), so it knows about the new install.
 
 **macOS**
-1. Open https://www.python.org/downloads/ and download the macOS installer.
-2. Open the downloaded file and click **Continue** until it finishes.
+1. Open https://www.python.org/downloads/ and click the download button for the macOS installer (a `.pkg` file).
+2. Double-click the downloaded file. Click **Continue** on each screen, **Agree** to the licence, then **Install**. Type your Mac password if asked.
+3. When the installer says the installation was successful, click **Close**, then close your terminal and open a **new** one (Step 1).
 
 **Linux (Debian or Ubuntu)**
 In the terminal from Step 1, `sudo` asks to run with administrator permission; `apt` is the system software installer.
@@ -69,20 +89,27 @@ In the terminal from Step 1, `sudo` asks to run with administrator permission; `
 sudo apt update
 sudo apt install python3 python3-venv
 ```
+Type your password when asked (nothing appears while you type), then answer `Y` if `apt` asks to continue.
+Other Linux families: Fedora, `sudo dnf install python3`; for anything else follow https://docs.python.org/3/using/unix.html.
 Older Linux releases install an older Python. Step 3 shows how to check; if your version is below 3.12, follow
 https://docs.python.org/3/using/unix.html to get a newer one.
 
-Expected result: Python is installed. Nothing opens on your screen; that is normal.
+Expected result: Python is installed. The installer window closes, or the terminal returns to its prompt; no program window stays open, which is normal.
 
 If the installer screen differs, use the [official installation guide](https://docs.python.org/3/using/windows.html)
 before continuing; do not guess at unfamiliar options.
 
 ### Step 3. Check that Python works
-Type the command below and press Enter. (Windows: `python`. macOS and Linux: `python3`. From now on
-this course writes `python`; macOS and Linux learners should type `python3` instead.)
+Type the command for your system and press Enter. This course writes `python` from now on; macOS and Linux learners type `python3` instead.
 
-```bash
+**Windows (PowerShell)**
+```powershell
 python --version
+```
+
+**macOS and Linux (Terminal)**
+```bash
+python3 --version
 ```
 The `--version` option asks Python to print its version and stop. If Windows opens the Microsoft Store instead,
 install the manager from Step 2. In Windows Settings choose **Apps > Advanced app settings > App execution aliases**
@@ -98,17 +125,31 @@ Python 3.15.2
 
 If `python` is not recognised, install the manager from Step 2 and open a **new** terminal before trying again.
 The manager also supplies the `py` command, which selects an installed Python; `py --version` is an alternative check.
-If neither works, use the [official troubleshooting guide](https://docs.python.org/3/using/windows.html#troubleshooting).
+On macOS, if the version is older than 3.12 or the command opens a prompt to install developer tools, finish the python.org installer from Step 2 and open a **new** terminal.
+If nothing works, use the [official troubleshooting guide](https://docs.python.org/3/using/windows.html#troubleshooting).
 
 ### Step 4. Install a code editor
 A **code editor** is a notepad made for code. We use Visual Studio Code (free).
 
-1. Open https://code.visualstudio.com/ and download it for your computer.
-2. Install it with the default options.
-3. Open VS Code. On the left, click the square **Extensions** icon, search for `Python`, and click **Install**
-   on the one published by **Microsoft**.
-4. Close your terminal and open a **new** one (Step 1). A terminal opened before VS Code was installed does not know the
+**Windows**
+1. In PowerShell run `winget install --id Microsoft.VisualStudioCode -e`, or open https://code.visualstudio.com/download and run the downloaded installer with the default options.
+
+**macOS**
+1. Open https://code.visualstudio.com/download, download the macOS build and unzip it if it arrives as a `.zip`.
+2. Drag **Visual Studio Code** into the **Applications** folder. (With Homebrew: `brew install --cask visual-studio-code`.)
+
+**Linux (Debian or Ubuntu)**
+1. Open https://code.visualstudio.com/download, download the `.deb` file, then in the folder holding it run `sudo apt install ./<the-file-name>.deb`. Or run `sudo snap install --classic code`.
+
+**All systems**
+1. Open VS Code (Windows: Start menu, **Visual Studio Code**; macOS: Applications; Linux: the applications menu).
+2. On the left, click the square **Extensions** icon, search for `Python`, and click **Install**
+   on the one published by **Microsoft** (id `ms-python.python`).
+3. Optional but recommended: choose **File > Auto Save**, so a forgotten Ctrl+S does not leave you running an old file.
+4. macOS only: press **Cmd + Shift + P**, type `Shell Command: Install 'code' command in PATH` and press Enter. This makes the `code` command used in Step 6 work in the terminal.
+5. Close your terminal and open a **new** one (Step 1). A terminal opened before VS Code was installed does not know the
    `code` command used in Step 6.
+6. In the new terminal run `code --version`. Expected output: a version number such as `1.2.3` on the first line, then two more lines. If the terminal says `code` is not recognised, skip this check: Step 6 shows how to open the folder from VS Code instead.
 
 Expected result: VS Code is open and the Python extension is listed as installed.
 

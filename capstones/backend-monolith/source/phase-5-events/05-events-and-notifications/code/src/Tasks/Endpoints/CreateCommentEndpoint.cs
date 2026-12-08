@@ -45,7 +45,7 @@ internal sealed class CreateCommentEndpoint(TasksDbContext db, ICurrentUser user
         await access.RequireTaskAsync(req.TaskId, TeamLevel.Member, ct);
         var authors = await identity.GetUsersAsync([user.Id], ct);
         var author = authors.GetValueOrDefault(user.Id) ?? new UserSummary(user.Id, user.Username, user.DisplayName ?? user.Username);
-        var (comment, replayed) = await Idempotency.RunAsync(db, user.Id, HttpContext, req.IdempotencyKey, req, async () =>
+        var (comment, replayed) = await TasksTeams.BuildingBlocks.Data.Idempotency.RunAsync(db, user.Id, HttpContext, req.IdempotencyKey, req, async () =>
         {
             var entity = new Comment { TaskId = req.TaskId, AuthorId = user.Id, Body = req.Body.Trim() };
             db.Comments.Add(entity);

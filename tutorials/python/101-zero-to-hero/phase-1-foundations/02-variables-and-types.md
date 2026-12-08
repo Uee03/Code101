@@ -26,14 +26,10 @@ A program that stores facts about a person, prints them, shows the type of each 
 
 ## Before you start
 - Time: 35 minutes, including typing and the exercise.
-- Lesson 01 done (Python installed, terminal and editor working).
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
-  course repository https://github.com/Uee03/Code101 under `source/python/101-zero-to-hero/phase-1-foundations/02-variables-and-types/` (on that page choose **Code, Download ZIP**, or run
-  `git clone https://github.com/Uee03/Code101.git`).
-
-If using a ZIP, extract it first: Windows, right-click the ZIP, **Extract All**, then **Extract**; macOS, double-click it;
-Linux, open it in your archive manager and choose **Extract**. In the repository ZIP, open `Code101-main`, then the
-`source` path listed above. You can also type every file below without downloading anything.
+- Prerequisite: lesson 01 done.
+- Tools (installed in [lesson 01](01-hello-python.md#what-to-install)): Python 3.12 or newer and VS Code. Check: `python --version` (macOS and Linux: `python3 --version`) prints `Python 3.12.0` or higher.
+- Work in: `~/code101/lesson02` (Step 1 creates it).
+- Source pack (optional): finished code, exercise starter and solution are in https://github.com/Uee03/Code101 under `source/python/101-zero-to-hero/phase-1-foundations/02-variables-and-types/`; download and unzip steps are in [lesson 01](01-hello-python.md#before-you-start). You can also type every file below without downloading anything.
 
 ## Steps
 
@@ -48,6 +44,7 @@ code .
 ```
 
 Expected result: VS Code opens an empty folder named `lesson02`. In that window choose **Terminal > New Terminal**.
+If `code` is not recognised, open VS Code yourself, choose **File > Open Folder** and pick `lesson02` inside `code101` in your user folder.
 The terminal folder must end in `lesson02`; recover with `cd ~/code101/lesson02`. Save each file before running it.
 If asked about folder trust, choose **Yes, I trust the authors** for your own folder.
 
@@ -221,7 +218,7 @@ Python reads top to bottom. When it sees `name = "Ada"` it creates a jar called 
 Later lines **use** the jar by writing its name. A line can only use a jar that was created **above** it; that is why the
 order of lines matters. `age = age + 1` is allowed because the right side is calculated first.
 
-Terms from this lesson (also in the [course glossary](https://github.com/Uee03/Code101/blob/main/tutorials/python/GLOSSARY.md)): **variable**, **type**, **string**, **integer**, **float**,
+Terms from this lesson (also in the [course glossary](../../GLOSSARY.md)): **variable**, **type**, **string**, **integer**, **float**,
 **boolean**, **f-string**.
 
 ## Try it

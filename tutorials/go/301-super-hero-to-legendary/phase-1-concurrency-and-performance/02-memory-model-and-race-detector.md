@@ -8,14 +8,13 @@ title: "The memory model, data races and the race detector"
 time: 60 min
 prerequisites: [go-301.1.01]
 versions: { go: "1.26.0 or newer" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Go 1.27.4 (run by the maintainer)
 source: source/go/301-super-hero-to-legendary/phase-1-concurrency-and-performance/02-memory-model-and-race-detector/
 assets: []
 ---
 
 # 02. The memory model, data races and the race detector
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -37,11 +36,13 @@ A module `l02` that runs, side by side, a **racy** and a **safe** version of fou
 
 ## Before you start
 - Lesson 01 done (WaitGroup, `wg.Go`, goroutines, channels), and the mutex and `context` basics from [Go 201 lesson 03](../../201-hero-to-super-hero/phase-1-core-skills/03-sync-context-cancellation.md).
-- Go 1.26.0 or newer. **The race detector needs cgo and a C compiler** on every system except macOS. Check with `go env CGO_ENABLED` (it must print `1`) and `gcc --version` (or `cc --version`).
-  - Linux (and WSL): install your distribution's C toolchain, for example `sudo apt install build-essential` on Ubuntu/Debian.
-  - macOS: the Xcode command line tools are enough (`xcode-select --install`); no extra compiler is needed for `-race` according to the official requirements.
-  - Windows: you need a mingw-w64 based `gcc` whose runtime is version 8 or newer; the Go documentation explains how to test your compiler (see "Going further"). The simplest route is to run this lesson inside WSL2 Ubuntu.
-  - Without a compiler you can still read the lesson, run every "safe" command and write the fixes; only the `-race` commands are blocked.
+- Go 1.26.0 or newer: "Setup for the whole 301 level" in [lesson 01](01-concurrency-patterns.md#setup-for-the-whole-301-level).
+- **New tool for this lesson: a C compiler.** The race detector (`-race`) needs cgo, and cgo needs a C compiler on Linux and Windows (macOS needs the Xcode command line tools). The lesson code, its tests and every command **without** `-race` work without a compiler; only the `-race` commands need it. Do the part for your system, then the check at the end.
+  - **Linux and WSL2 Ubuntu/Debian.** Run `sudo apt update`, then `sudo apt install build-essential`. Check: `gcc --version` prints a first line starting `gcc (` and a version number. (Fedora: `sudo dnf install gcc`.)
+  - **macOS.** Run `xcode-select --install` and click **Install** in the dialog. Check: `clang --version` prints `Apple clang version ...`.
+  - **Windows (PowerShell).** Install GCC from the WinLibs project (a MinGW-w64 build; Go's race detector needs a compiler with mingw-w64 runtime version 8 or newer, and this build is newer). Run `winget install --id BrechtSanders.WinLibs.POSIX.UCRT --exact`, accept the agreement prompts, wait for `Successfully installed`, then **close PowerShell and open a new window**. Check: `gcc --version` prints a first line containing `gcc` and `MinGW-W64`. Then ask the compiler for the library the race detector needs: `gcc --print-file-name libsynchronization.a`. What you see: a full path ending in `libsynchronization.a`. If it prints just `libsynchronization.a` with no folder, this compiler is too old (see Common mistakes). The simpler alternative is to run this lesson inside WSL2 Ubuntu and follow the Linux line (install Go there with [lesson 01, part 2](01-concurrency-patterns.md#setup-for-the-whole-301-level)).
+  - **Check on every system:** `go env CGO_ENABLED` must print `1`. If it prints `0`, the terminal does not see a compiler: open a new terminal; on Linux and macOS check `cc --version`.
+  - Official requirements: https://go.dev/doc/articles/race_detector#Requirements
 - Time: 60 minutes.
 - Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
   course repository https://github.com/Uee03/Code101 under `source/go/301-super-hero-to-legendary/phase-1-concurrency-and-performance/02-memory-model-and-race-detector/` (on that page choose **Code, Download ZIP**, or run
@@ -321,7 +322,7 @@ The tests contain only the **safe** versions on purpose: a test that races fails
 ```text
 go run .
 ```
-Expected output (derived by reading the code; not yet run):
+Expected output (typical):
 ```text
 mutex counter: 8000
 atomic counter: 8000
@@ -450,7 +451,26 @@ Rule of thumb: share memory by **communicating** when ownership moves, and prote
 - [ ] A long-running soak or load test runs a `-race` binary at least before major releases.
 
 ## Try it
-Copy `exercise/starter` next to your lesson folder and rename the copy `try02` (the folder `try02` must directly contain `go.mod` and `main.go`).
+Work in a new folder next to the lesson folder.
+
+**File: terminal (not a saved file)**
+```powershell
+New-Item -ItemType Directory -Force "$HOME/code101/go301/try02" | Out-Null
+Set-Location "$HOME/code101/go301/try02"
+```
+```bash
+mkdir -p ~/code101/go301/try02
+cd ~/code101/go301/try02
+```
+Create `go.mod` and `main.go` in `try02` (the pack's `exercise/starter` holds the same two files). First `go.mod`:
+
+**File: `try02/go.mod`**
+```text
+module example.com/code101/go301/l02/try
+
+go 1.26.0
+```
+Then `main.go`:
 
 **File: `exercise/starter/main.go`**
 ```go
@@ -526,7 +546,7 @@ func (a *Account) Balance() int {
 | Symptom or error text | Cause | Fix |
 |---|---|---|
 | `go: -race requires cgo; enable cgo by setting CGO_ENABLED=1` (typical message) | cgo is off or there is no C compiler | install a C compiler; set `CGO_ENABLED=1` (PowerShell `$env:CGO_ENABLED = "1"`; bash `export CGO_ENABLED=1`) |
-| `-race` fails to link on Windows | the C compiler's mingw-w64 runtime is older than version 8 | install a newer mingw-w64 gcc, or use WSL2 |
+| `-race` fails to link on Windows | the C compiler's mingw-w64 runtime is older than version 8 (`gcc --print-file-name libsynchronization.a` prints only the file name, not a full path) | install the WinLibs compiler from Before you start, open a new PowerShell, and check again; or use WSL2 |
 | `go run -race .` is much slower | expected: instrumentation overhead | measure it; use `-race` for tests, not for benchmarks |
 | The race report shows only runtime frames | the race is in a library you did not write | read downward to the first frame in your code and check how you share the object |
 | `fatal error: concurrent map writes` (typical message) | plain map written by two goroutines | guard with a mutex |

@@ -24,13 +24,21 @@ A Go service that starts on `127.0.0.1:8000`, shuts down cleanly on Ctrl+C and i
 Conformance after this chapter (platform script, real run with the platform Keycloak and Postgres running): **6 passed, 12 failed**. The four infrastructure checks, `health` and `problem details shape` pass; everything that needs a database or real tokens waits for the next chapters.
 
 ## Before you start
-- Go 1.27 (`go version` prints `go version go1.27.4 ...`). Go 101 phase 3 taught structs, interfaces and packages; this chapter uses them without re-teaching.
-- `curl` 8 (Windows 10/11 ship `curl.exe`; macOS and Linux have `curl`). **In Windows PowerShell 5.1 always type `curl.exe`**: plain `curl` is an alias of `Invoke-WebRequest` (see Common mistakes).
-- A terminal in an empty folder. Source pack: unzip `backend-go-phase-1-skeleton.zip` and open `01-skeleton/code` to compare, or build the project by following the steps.
+- **Tools** (install commands for Windows, macOS and Linux are in the [README, "What to install"](../../README.md#what-to-install)):
+
+  | Tool | Check | Expected |
+  |------|-------|----------|
+  | Go 1.27.4 | `go version` | `go version go1.27.4 ...` (Go 1.21 or newer also works: it downloads 1.27.4 on first use because `go.mod` asks for it) |
+  | curl 8.x | Windows PowerShell: `curl.exe --version`; macOS and Linux: `curl --version` | `curl 8.` followed by numbers |
+
+  **In Windows PowerShell 5.1 always type `curl.exe`**: plain `curl` is an alias of `Invoke-WebRequest` (see Common mistakes). Docker is not needed in this chapter.
+- Go 101 phase 3 taught structs, interfaces and packages; this chapter uses them without re-teaching.
+- Port 8000 must be free ([README, "Ports"](../../README.md#ports): how to find and stop the program that uses it).
+- A terminal. You create the project folder in Step 1. To compare with the finished chapter, unzip `packs/backend-go.zip` (README, "Get the code") and open `backend-go/phase-1-skeleton/01-skeleton/code`.
 
 ## Steps
 ### Step 1. Create the module
-**Where:** a new folder `tasksteams-go` (any place). Open a terminal there. If you are lost, the text before the `>` or `$` shows the current folder; `cd` back to it.
+**Where:** your home folder is a good place. Open a terminal there: PowerShell `cd $HOME`; macOS or Linux `cd ~`. The folder `tasksteams-go` you create now is "the project folder" for the chapters 01 to 07; every command says which folder it runs in.
 
 ```bash
 mkdir tasksteams-go
@@ -45,7 +53,7 @@ module example.com/tasksteams
 
 go 1.27.4
 ```
-The `go` line is the language version the code needs; Go 1.27.4 wrote its own version. There are no `require` lines yet because this chapter uses only the standard library.
+The `go` line is the language version the code needs; Go 1.27.4 wrote its own version. If your `go.mod` shows a different `go` line (an older Go wrote its own number), open the file and change that line to `go 1.27.4` so that it equals the text above. There are no `require` lines yet because this chapter uses only the standard library.
 
 ### Step 2. Plan the folders
 ```text
@@ -63,7 +71,7 @@ Create the folders:
 ```bash
 mkdir -p cmd/api internal/config internal/problem internal/http requests
 ```
-(Windows PowerShell: `New-Item -ItemType Directory -Force cmd/api, internal/config, internal/problem, internal/http, requests`.)
+(Windows PowerShell: `New-Item -ItemType Directory -Force cmd/api, internal/config, internal/problem, internal/http, requests`.) Check: `Get-ChildItem -Recurse -Directory` (macOS and Linux: `find . -type d`) lists `cmd`, `cmd/api`, `internal`, `internal/config`, `internal/http`, `internal/problem` and `requests`.
 
 ### Step 3. Configuration
 Settings come from environment variables, the [twelve-factor](https://12factor.net/config) way, so the same binary runs on your laptop and in Docker. A missing variable falls back to a safe local default; an unusable value stops the program at start-up, not at the first request.
@@ -840,11 +848,12 @@ bin/
 ```
 
 ### Step 12. Format and check
+**Where:** the project folder `tasksteams-go`.
 ```bash
 gofmt -l .
 go vet ./...
 ```
-Both print nothing when all is well. `gofmt` is Go's one official code style, `go vet` finds suspicious code the compiler accepts.
+Both print nothing when all is well. `gofmt` is Go's one official code style (`-l` lists files whose formatting differs; none is expected), `go vet` finds suspicious code the compiler accepts. If `gofmt -l .` lists a file, run `gofmt -w .` and repeat.
 
 ## Run it
 **Terminal 1 (folder `tasksteams-go`)**
@@ -856,7 +865,7 @@ Expected output (the times differ):
 time=2026-11-23T10:34:21.726+02:00 level=INFO msg=listening addr=127.0.0.1:8000
 ```
 
-**Terminal 2.** Each command adds `-s` (quiet) and `-w "\nHTTP %{http_code}\n"` (print the status code after the body).
+**Terminal 2 (folder `tasksteams-go`, because the commands read `requests/...`).** Each command adds `-s` (quiet) and `-w "\nHTTP %{http_code}\n"` (print the status code after the body). On Windows PowerShell type `curl.exe` instead of `curl`.
 
 1. Health:
 ```bash
@@ -953,7 +962,24 @@ time=2026-11-23T10:48:24.348+02:00 level=INFO msg=stopped
 ```
 
 ### Conformance (optional now, required in chapter 07)
-With the platform stack running (see the platform capstone) and this server on port 8000, `python scripts/conformance.py` from the platform folder prints:
+The platform's script needs PostgreSQL and Keycloak, which come from the platform files that you copy into your own project only in chapter 02. To run the script now, use the folder `backend-go/phase-2-data/02-store-and-teams/code` of the unzipped pack (README, "Get the code") for the infrastructure while this chapter's server keeps running in Terminal 1:
+
+1. Docker Desktop must be running. In a second terminal, in `backend-go/phase-2-data/02-store-and-teams/code`, create `.env` and start the infrastructure:
+   ```bash
+   cp .env.example .env
+   docker compose -p tasksteams up -d --wait db keycloak
+   ```
+   (PowerShell: `Copy-Item .env.example .env`.) The first start takes up to a minute; the last output line is `Container tasksteams-keycloak-1 Healthy` or `Container tasksteams-db-1 Healthy`.
+2. In the same terminal and folder run the script (macOS and Linux: `python3`):
+   ```bash
+   python scripts/conformance.py
+   ```
+3. Stop the infrastructure when you are done, in the same folder:
+   ```bash
+   docker compose -p tasksteams down -v --remove-orphans
+   ```
+
+Expected output of step 2:
 ```text
 PASS  keycloak discovery (issuer matches, PKCE S256 offered)
 PASS  token for alice (iss, aud tasks-api, sub, role admin, three scopes)
@@ -1006,7 +1032,7 @@ Why this, not that:
 | Problem details written by one function | `http.Error` here and there | One shape for clients; the trace id is always present |
 
 ## Try it
-**Exercise.** The contract says a project key is 2 to 10 characters, a capital letter first, then capitals or digits. Copy `exercise/starter/main.go` to a new folder, run `go mod init exercise`, and make `validateProjectKey` return one `FieldError` with pointer `/key` for a bad key.
+**Exercise.** The contract says a project key is 2 to 10 characters, a capital letter first, then capitals or digits. Create a new folder `exercise` next to (not inside) `tasksteams-go`, save the starter below as `main.go` in it, and run `go mod init exercise` in that folder (the pack has the same files in `exercise/starter`). Make `validateProjectKey` return one `FieldError` with pointer `/key` for a bad key.
 
 **File: `exercise/starter/main.go`**
 ```go

@@ -1,0 +1,52 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="p03-context" name="01 Context">
+    <mxGraphModel dx="1000" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1100" pageHeight="640" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="lena" value="Lena, designer&lt;br&gt;role member" style="rounded=1;dashed=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="omar" value="Omar, team lead&lt;br&gt;roles member + channel owner" style="rounded=1;dashed=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="160" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="yuki" value="Yuki, office manager&lt;br&gt;roles member + moderator" style="rounded=1;dashed=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="280" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="priya" value="Priya, platform admin&lt;br&gt;roles member + admin" style="rounded=1;dashed=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="400" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="chat" value="Team Chat&lt;br&gt;web client, proxy, chat-1, chat-2, PostgreSQL" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="400" y="200" width="220" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell id="kc" value="Keycloak 26.8.2&lt;br&gt;realm chat: sign-in for all users" style="rounded=1;dashed=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="800" y="80" width="200" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="mail" value="Fake mail sink&lt;br&gt;digest_record rows and log lines" style="rounded=1;dashed=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="800" y="360" width="200" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="legend" value="Legend: dashed = outside the system boundary; blue = the system you build; yellow = identity provider; grey = fake external service" style="text;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="400" y="520" width="420" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="e1" value="chat, read, mute" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="lena" target="chat" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" value="manages channels" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="omar" target="chat" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" value="moderates" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="yuki" target="chat" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e4" value="limits, metrics" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="priya" target="chat" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e5" value="validates tokens" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="chat" target="kc" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e6" value="writes digests" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="chat" target="mail" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

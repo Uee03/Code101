@@ -36,4 +36,4 @@ Level 301 (Super Hero to Legendary). Learner has finished, or can skim, [backend
 1. First-run checklist in `_STATE.md` is complete and every fix is recorded.
 2. `python scripts/verify_labs.py backend-monolith` passes.
 3. `python scripts/conformance.py` reports `18 passed, 0 failed` for chapter 5 on the host and chapter 6 in Docker.
-4. Lessons are marked `verified` only then; packs are built with `python scripts/build_packs.py`.
+4. Lessons are marked `verified` only then; packs are built with `python scripts/build_packs.py` (one zip per project).

@@ -32,21 +32,12 @@ Chapter 03 lists chapter 02 as a prerequisite. Chapter 01 gives you the contract
 
 ## Step 4: A second provider, Authentik
 
-Read the [Authentik guide](../../tutorials/authentik/GUIDE.md) for installing and connecting it to your own project, then do the guided lesson and, when you have a backend and a client, the capstone.
+Read the [Authentik guide](../../tutorials/authentik/GUIDE.md) for installing and connecting it to your own project, then do the guided lesson. When you have a finished backend and client, use the guide to swap the identity provider from Keycloak to Authentik.
 
 - [ ] [Authentik guide (reference)](../../tutorials/authentik/GUIDE.md)
 - [ ] [Authentik zero to hero](../../tutorials/authentik/101-zero-to-hero/phase-1-identity-with-authentik/01-authentik-zero-to-hero.md). See also the [Authentik track README](../../tutorials/authentik/README.md).
+- [ ] [Guide 04: Connect your project](../../tutorials/authentik/guide/04-connect-your-project.md) and [04a: Clients (SPA, mobile, desktop)](../../tutorials/authentik/guide/04a-clients-spa-mobile-desktop.md), to point a backend and a client at Authentik.
 
-### Authentik capstone (practice)
-
-Switch a finished backend and client from Keycloak to Authentik. [Overview](../../capstones/platform-authentik/README.md) and [TDD](../../capstones/platform-authentik/TDD.md).
-
-- [ ] [01 The Authentik stack](../../capstones/platform-authentik/tutorials/phase-1-stack/01-authentik-stack.md)
-- [ ] [02 Blueprint as code](../../capstones/platform-authentik/tutorials/phase-2-blueprint/02-blueprint-as-code.md)
-- [ ] [03 Backend switch and conformance](../../capstones/platform-authentik/tutorials/phase-3-backend-switch/03-backend-switch.md)
-- [ ] [04 Web clients switch (Angular, React)](../../capstones/platform-authentik/tutorials/phase-4-web-switch/04-web-clients-switch.md)
-- [ ] [05 Mobile and desktop switch](../../capstones/platform-authentik/tutorials/phase-5-mobile-desktop/05-mobile-desktop-switch.md)
-- [ ] [06 Hardening and migration](../../capstones/platform-authentik/tutorials/phase-6-production/06-hardening-and-migration.md)
 ## Step 5: Sign in from a web client (pick Angular or React)
 
 Both lessons use the Keycloak realm from Step 3. Each lists its earlier lessons as prerequisites; if you have not done them, start at lesson 01 of its 101 track (see the [web path](web.md)).
@@ -79,8 +70,8 @@ Sign-in looks almost the same everywhere: send the user to the provider, get a c
 
 **On the design side**
 
-- [ ] [System Architecture 201 lesson 07: Authentication and authorisation architecture](../../tutorials/architecture/201-hero-to-super-hero/phase-2-design-choices/07-authn-authz-architecture.md)
-- [ ] [System Architecture 301 lesson 06: Security architecture: zero trust, STRIDE, secrets and tenant isolation](../../tutorials/architecture/301-super-hero-to-legendary/phase-2-resilience-and-operations/06-security-architecture.md)
+- [ ] [Software Design 201 lesson 19: Authentication and authorisation architecture](../../tutorials/design/201-hero-to-super-hero/phase-6-design-choices/19-authn-authz-architecture.md)
+- [ ] [Software Design 301 lesson 16: Security architecture: zero trust, STRIDE, secrets and tenant isolation](../../tutorials/design/301-super-hero-to-legendary/phase-5-resilience-and-operations/16-security-architecture.md)
 
 ## Where to go next
 

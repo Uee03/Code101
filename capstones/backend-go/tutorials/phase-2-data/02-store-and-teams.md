@@ -28,9 +28,18 @@ Think of a library. Visitors talk to the front desk (the HTTP layer); only the l
 Conformance after this chapter (real run): **6 passed, 12 failed**. The failing checks all need a bearer token, which this build does not understand yet.
 
 ## Before you start
-- Chapter 01 done, or unzip `backend-go-phase-2-data.zip` and open `02-store-and-teams/code` (every phase pack holds the whole project at that point).
-- Docker running; host port 5432 free (stop other Postgres labs). The platform's Compose file starts the database.
-- `curl` (PowerShell: `curl.exe`).
+- **Folder.** Chapter 01 done: you work in your project folder `tasksteams-go`. If you start here instead, unzip `packs/backend-go.zip` (README, "Get the code") and use `backend-go/phase-2-data/02-store-and-teams/code` as the project folder; it already contains every file of this chapter, so compare instead of typing.
+- **Tools** (install commands: [README, "What to install"](../../README.md#what-to-install)):
+
+  | Tool | Check | Expected |
+  |------|-------|----------|
+  | Go 1.27.4 | `go version` | `go version go1.27.4 ...` |
+  | Docker Desktop (Linux containers), Compose v5.7.0 | `docker compose version`, then `docker info` | `Docker Compose version v5.7.0`; `docker info` prints a report without an `ERROR` line (start Docker Desktop first) |
+  | curl 8.x | Windows: `curl.exe --version`; macOS and Linux: `curl --version` | `curl 8.` followed by numbers |
+
+  On Windows PowerShell type `curl.exe` wherever a command says `curl`.
+- **Ports.** Host port 5432 must be free (stop other Postgres labs; [README, "Ports"](../../README.md#ports)). Port 8000 is used by the API you run in this chapter.
+- The platform's Compose file starts the database; Step 1 copies the platform files into your project.
 
 ## Steps
 ### Step 1. Bring the platform files into the project
@@ -44,16 +53,27 @@ tasksteams-go/
   keycloak/realm-tasksteams.json   platform file (used from chapter 05)
   scripts/conformance.py      platform file (used from chapter 05)
 ```
-Copy in a terminal (PowerShell; folder `tasksteams-go`; replace the source path with yours):
+Copy in a terminal in the folder `tasksteams-go`. `$p` (PowerShell) or `p` (bash) must hold the **full path** of the folder `04-conformance-script/code` of the platform capstone. Two places have it: in the unzipped platform pack `<where you unzipped>/platform/phase-4-conformance/04-conformance-script/code` (`packs/platform.zip`), or in the repository `capstones/platform/source/phase-4-conformance/04-conformance-script/code`. The simplest alternative: take the same files from this capstone's own pack, `<where you unzipped>/backend-go/phase-2-data/02-store-and-teams/code`, which contains these six files already; the commands are the same with that path.
+
+PowerShell (replace the path in the first line with yours; example for a zip unpacked into `$HOME\code101`):
 ```powershell
-$p = "..\path\to\capstones\platform\source\phase-4-conformance\04-conformance-script\code"
+$p = "$HOME\code101\platform\phase-4-conformance\04-conformance-script\code"
 New-Item -ItemType Directory -Force db, keycloak, scripts | Out-Null
 Copy-Item "$p\docker-compose.yml", "$p\.env.example" .
 Copy-Item "$p\db\schema.sql", "$p\db\seed.sql" db
 Copy-Item "$p\keycloak\realm-tasksteams.json" keycloak
 Copy-Item "$p\scripts\conformance.py" scripts
 ```
-macOS or Linux: `mkdir -p db keycloak scripts && cp $p/docker-compose.yml $p/.env.example . && cp $p/db/schema.sql $p/db/seed.sql db/ && cp $p/keycloak/realm-tasksteams.json keycloak/ && cp $p/scripts/conformance.py scripts/` with `p=../path/to/...`.
+macOS or Linux (example path for a zip unpacked into `~/code101`):
+```bash
+p=~/code101/platform/phase-4-conformance/04-conformance-script/code
+mkdir -p db keycloak scripts
+cp $p/docker-compose.yml $p/.env.example .
+cp $p/db/schema.sql $p/db/seed.sql db/
+cp $p/keycloak/realm-tasksteams.json keycloak/
+cp $p/scripts/conformance.py scripts/
+```
+Check that the six files exist: `ls db keycloak scripts` (PowerShell: `Get-ChildItem db, keycloak, scripts`) lists `schema.sql`, `seed.sql`, `realm-tasksteams.json` and `conformance.py`.
 
 `schema.sql`, `seed.sql`, the realm file and `conformance.py` are explained line by line in the platform chapters 02, 03 and 04 and are not repeated here. The Compose file and the `.env.example` are what you start with, so here they are in full:
 
@@ -135,7 +155,7 @@ cp .env.example .env
 ```bash
 docker compose -p tasksteams up -d --wait db
 ```
-`-p tasksteams` names the Compose project (it prefixes container, network and volume names), `up -d` starts in the background, `--wait` returns when the health check passes, and `db` starts only that service. Expected:
+`-p tasksteams` names the Compose project (it prefixes container, network and volume names), `up -d` starts in the background, `--wait` returns when the health check passes, and `db` starts only that service. Expected (Compose first prints lines for creating the network `tasksteams-net` and the volume `tasksteams_pg_data`; the last lines are):
 ```text
  Container tasksteams-db-1 Starting
  Container tasksteams-db-1 Started
@@ -152,14 +172,11 @@ docker compose -p tasksteams exec -T db psql -U tasks_admin -d tasksteams -tA -c
 To read the database logs use `docker compose -p tasksteams logs db`; to stop and delete everything use `docker compose -p tasksteams down -v --remove-orphans`.
 
 ### Step 3. Add the driver
+**Where:** the project folder `tasksteams-go`.
 ```bash
 go get github.com/jackc/pgx/v5@v5.13.0
 ```
-**pgx** is the PostgreSQL driver. Version 5 has a native interface (`pgxpool` for the connection pool, typed scanning, batch support) and also plugs into `database/sql`; this project uses the native one. Resolve the dependencies:
-```bash
-go mod tidy
-```
-**File: `go.mod`**
+Go prints `go: downloading ...` and `go: added github.com/jackc/pgx/v5 v5.13.0` lines (the list of indirect modules may differ); `go.mod` now has a `require` line. **pgx** is the PostgreSQL driver. Version 5 has a native interface (`pgxpool` for the connection pool, typed scanning, batch support) and also plugs into `database/sql`; this project uses the native one. Do not run `go mod tidy` yet: no file imports pgx until Step 4, and `go mod tidy` would remove the line again. Step 9 runs it once all the code is in place, and then your `go.mod` equals this:
 ```text
 module example.com/tasksteams
 
@@ -178,7 +195,7 @@ require (
 `// indirect` marks modules that pgx needs but your code does not import. `go.sum` holds the cryptographic hashes of every module version; Go checks them against its checksum database, so a tampered download fails. `go.sum` is generated, never edited and not reproduced here (it is excluded from the text check, with `go.mod` shown in full).
 
 ### Step 4. The store
-Everything below lives in `internal/store`. Create the folder: `mkdir -p internal/store internal/auth`.
+Everything below lives in `internal/store`. Create the folders. bash: `mkdir -p internal/store internal/auth`; PowerShell: `New-Item -ItemType Directory -Force internal/store, internal/auth`.
 
 **Errors.** The HTTP layer must not know Postgres error codes. The platform's stored functions raise four custom SQLSTATEs (`TS404` not found, `TS409` rule violated, `TS412` stale version, `TS422` invalid input) and the constraints raise standard ones (`23505` unique violation, `23503` foreign key, `23514` check). `mapError` is the one place that translates them into a small `*Error` with a `Kind`.
 
@@ -1487,7 +1504,7 @@ func (p *statusProbe) Header() http.Header         { return p.header }
 func (p *statusProbe) Write(b []byte) (int, error) { return len(b), nil }
 func (p *statusProbe) WriteHeader(status int)      { p.status = status }
 ```
-`Deps` is everything the HTTP layer receives from `main`; handlers are methods of `*Server`, so they reach the store and the logger through the receiver and not through global variables. Routes are registered per resource (`registerTeams`, and so on), each with its scope.
+`Deps` is everything the HTTP layer receives from `main`; handlers are methods of `*Server`, so they reach the store and the logger through the receiver and not through global variables. Routes are registered per resource (`registerTeams`, `registerMembers`, `registerProjects`), each with its scope.
 
 **File: `internal/http/health.go`**
 ```go
@@ -2289,12 +2306,14 @@ If-None-Match: "1"
 ```
 
 ### Step 9. Format, check, run
+**Where:** the project folder `tasksteams-go`, with the database from Step 2 running. `go mod tidy` fills in `go.mod` and `go.sum` (it prints nothing, or `go: downloading ...` lines); the next two commands print nothing when all is well; the last starts the API and keeps the terminal busy (Terminal 1).
 ```bash
+go mod tidy
 gofmt -l .
 go vet ./...
 go run ./cmd/api
 ```
-The development stand-in prints its warning first:
+The development stand-in prints its warning first, then `listening`. The three `request` lines appear later, while you do step 2 of "Run it" below (the times and ids differ):
 ```text
 time=2026-11-23T10:36:25.825+02:00 level=WARN msg="DEVELOPMENT AUTHENTICATION: the X-Dev-User header is trusted. Never run this build on a shared machine."
 time=2026-11-23T10:36:25.826+02:00 level=INFO msg=listening addr=127.0.0.1:8000
@@ -2324,7 +2343,7 @@ bin/
 </details>
 
 ## Run it
-The three seed users: **alice** `a11ce000-0000-4000-8000-000000000001` (admin, lead of Platform Team), **bob** `b0b00000-0000-4000-8000-000000000002` and **carol** `ca401000-0000-4000-8000-000000000003` (members). Platform Team has id `7ea00000-0000-4000-8000-000000000001`. All commands below use `-s -w "\nHTTP %{http_code}\n"` as in chapter 01.
+**Terminal 2 (folder `tasksteams-go`, because the commands read `requests/...`).** The three seed users: **alice** `a11ce000-0000-4000-8000-000000000001` (admin, lead of Platform Team), **bob** `b0b00000-0000-4000-8000-000000000002` and **carol** `ca401000-0000-4000-8000-000000000003` (members). Platform Team has id `7ea00000-0000-4000-8000-000000000001`. All commands below use `-s -w "\nHTTP %{http_code}\n"` as in chapter 01; on Windows PowerShell type `curl.exe`.
 
 1. Health now includes the database:
 ```bash
@@ -2518,7 +2537,7 @@ HTTP 404
 
 Stop the server (Ctrl+C), then clean up: `docker compose -p tasksteams down -v --remove-orphans`.
 
-Conformance after this chapter (platform script, Keycloak and Postgres running):
+Conformance after this chapter. Optional: to reproduce it, start Keycloak too (`docker compose -p tasksteams up -d --wait keycloak`, up to a minute on the first start), keep the API running and run `python scripts/conformance.py` in the project folder (macOS and Linux: `python3`). Expected:
 ```text
 PASS  keycloak discovery (issuer matches, PKCE S256 offered)
 PASS  token for alice (iss, aud tasks-api, sub, role admin, three scopes)

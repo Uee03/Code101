@@ -8,14 +8,13 @@ title: "HTTP and JSON"
 time: "75-90 min"
 prerequisites: ["flutter-101-03", "flutter-101-05"]
 versions: { flutter: "3.50.1", dart: "3.14.0", material_ui: "1.11.1", http: "1.6.0" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Flutter 3.50.1
 source: source/flutter/101-zero-to-hero/phase-3-data-and-polish/09-http-and-json/
 assets: []
 ---
 
 # 09. HTTP and JSON
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 - Explain what an HTTP request, a status code and JSON are.
@@ -43,6 +42,8 @@ A screen that loads ten sample todos from a free public test server (`jsonplaceh
 
 ## Steps
 ### Step 1. Create the project
+In a terminal (any folder) run:
+
 **File: `terminal (Windows PowerShell)`**
 ```powershell
 Set-Location "$HOME\code101\flutter101"
@@ -60,7 +61,7 @@ rm -rf test
 ```
 
 ### Step 2. Replace `pubspec.yaml`, then run `flutter pub get`
-The new package is `http`, the standard Dart package for web requests.
+The new package is `http`, the standard Dart package for web requests. Open the `todo_http` folder in your editor, open `pubspec.yaml`, select everything, delete it, type this file and save:
 
 **File: `pubspec.yaml`**
 ```yaml
@@ -85,14 +86,21 @@ flutter:
   uses-material-design: true
 ```
 
-Expected output of `flutter pub get` (typical; not yet run):
+Then, in the terminal in the `todo_http` folder:
+
+**File: `terminal (folder todo_http)`**
+```text
+flutter pub get
+```
+
+Expected output of `flutter pub get` (typical):
 ```text
 Resolving dependencies...
 Got dependencies!
 ```
 
 ### Step 3. Allow internet access on Android
-Android apps may only use the network if the manifest says so. Flutter's debug builds add this permission automatically, which is why a debug run works even without it; a **release** build (the one you would publish) would silently have no internet. So add it now. Open `android/app/src/main/AndroidManifest.xml`, select everything and replace it. The only line added to the generated file is `uses-permission ... INTERNET`; `android:label` is the name under the app icon.
+Android apps may only use the network if the manifest says so. Flutter's debug builds add this permission automatically, which is why a debug run works even without it; a **release** build (the one you would publish) would silently have no internet. So add it now. Open `android/app/src/main/AndroidManifest.xml`, select everything, delete it and type the file below, then save. The only line added to the generated file is `uses-permission ... INTERNET`; `android:label` is the name under the app icon. (If your generated file has extra lines because your Flutter is newer, the one line that matters is `<uses-permission android:name="android.permission.INTERNET" />` directly inside `<manifest ...>`, above `<application`.)
 
 **File: `android/app/src/main/AndroidManifest.xml`**
 ```xml
@@ -133,7 +141,7 @@ Android apps may only use the network if the manifest says so. Flutter's debug b
 ```
 
 ### Step 4. The model
-A **model** class describes one record of the server's answer. `fromJson` is a **factory constructor**: a constructor that builds an object from other data. `json['id'] as int` reads the field named `id` and tells Dart it is an `int`.
+A **model** class describes one record of the server's answer. In the `lib` folder create a new file `lib/todo.dart`, type this file and save. `fromJson` is a **factory constructor**: a constructor that builds an object from other data. `json['id'] as int` reads the field named `id` and tells Dart it is an `int`.
 
 **File: `lib/todo.dart`**
 ```dart
@@ -159,7 +167,7 @@ class Todo {
 ```
 
 ### Step 5. The API class
-Putting network code in its own class keeps the screen free of HTTP details.
+Putting network code in its own class keeps the screen free of HTTP details. In the `lib` folder create a new file `lib/todo_api.dart`, type this file and save.
 
 **File: `lib/todo_api.dart`**
 ```dart
@@ -206,6 +214,8 @@ class TodoApi {
 ```
 
 ### Step 6. The screen
+Open `lib/main.dart`, select everything, delete it, type this file and save.
+
 **File: `lib/main.dart`**
 ```dart
 import 'dart:async';
@@ -333,7 +343,7 @@ class _TodoListScreenState extends State<TodoListScreen> {
 ```
 
 ## Run it
-Check the project before you run it (the lab check runs the same commands):
+Check the project before you run it:
 
 **File: `terminal (folder todo_http)`**
 ```text
@@ -341,7 +351,7 @@ flutter analyze --no-pub
 flutter build apk --debug --no-pub
 ```
 
-Expected output (typical; not yet run; timings and paths differ on your machine):
+Expected output (typical; timings and paths differ on your machine):
 ```text
 Analyzing todo_http...
 No issues found! (ran in 2.1s)
@@ -350,13 +360,15 @@ Running Gradle task 'assembleDebug'...
 ✓ Built build\app\outputs\flutter-apk\app-debug.apk
 ```
 
+Start the emulator (or connect the phone; it needs internet); if `flutter run` asks you to choose a device, type its number.
+
 **File: `terminal (folder todo_http)`**
 ```text
 flutter run
 ```
-Expected behaviour (described from the code, not yet seen): a spinner for a moment, then ten rows. Each row shows a todo title in Latin-looking sample text and `Done` or `Open` below it. The server's first todo is usually titled "delectus aut autem" and open; the data belongs to the test server and may change. Pull down to reload.
+Expected behaviour: a spinner for a moment, then ten rows. Each row shows a todo title in Latin-looking sample text and `Done` or `Open` below it. The server's first todo is usually titled "delectus aut autem" and open; the data belongs to the test server and may change. Pull down to reload.
 
-Test the error path: switch the emulator or phone to flight mode, then pull down or restart the app. You should see a message such as "No connection. Check your internet and try again." and a **Try again** button.
+Test the error path: switch the emulator or phone to flight mode (swipe down the quick settings, tap **Airplane mode**), then pull down in the app or press `R` in the `flutter run` terminal. You should see a message such as "No connection. Check your internet and try again." and a **Try again** button. Switch flight mode off and tap **Try again** to see the list again.
 
 ## How it works
 **HTTP.** A request has a **method** (`GET` means "give me this"), an address (**URL**) and a response with a **status code**: 200 means success, 404 "not found", 500 "the server broke". We only accept 200 and turn everything else into a `TodoApiException`.
@@ -376,7 +388,25 @@ Test the error path: switch the emulator or phone to flight mode, then pull down
 Common misconception: "The JSON gives me ready Dart objects." It gives text; you decide how to turn it into typed objects, and the server can send surprises (a missing field, a different type), which is why we catch errors.
 
 ## Try it
-Make a project `try09` as in Step 1 (use this lesson's `pubspec.yaml`, change `name:` to `try09`) and use the starter. It parses a built-in JSON text, so it works offline. The manifest edit is not needed for it.
+Make a project `try09` next to `todo_http`. It parses a built-in JSON text, so it works offline and needs no `http` package and no manifest edit:
+
+**File: `terminal (any folder, Windows PowerShell)`**
+```powershell
+Set-Location "$HOME\code101\flutter101"
+flutter create --platforms=android try09
+Set-Location try09
+Remove-Item -Recurse -Force test
+```
+
+**File: `terminal (any folder, macOS or Linux)`**
+```bash
+cd ~/code101/flutter101
+flutter create --platforms=android try09
+cd try09
+rm -rf test
+```
+
+Replace `pubspec.yaml` with the file from lesson 05 Step 2 but with `name: try09` on the first line, run `flutter pub get` in the `try09` folder, and replace `lib/main.dart` with the starter:
 
 **File: `exercise/starter/lib/main.dart`**
 ```dart

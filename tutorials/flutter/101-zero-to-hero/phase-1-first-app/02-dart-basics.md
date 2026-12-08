@@ -8,14 +8,13 @@ title: "Dart basics: types, null safety and functions"
 time: "60-80 min"
 prerequisites: ["flutter-101-01"]
 versions: { dart: "3.14.0" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Flutter 3.50.1
 source: source/flutter/101-zero-to-hero/phase-1-first-app/02-dart-basics/
 assets: []
 ---
 
 # 02. Dart basics: types, null safety and functions
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 - Store values in typed variables and combine them in text with string interpolation.
@@ -144,14 +143,14 @@ void main() {
 ```
 
 ### Step 3. Read it before running
-Cover the output below and answer: what will the first `print` write? Which line prints `null`? Then run it.
+Cover the output of the next section and answer: what will the first `print` write? Which line prints `null`? Then run it.
 
 ## Run it
 **File: `terminal (folder dart_basics)`**
 ```text
 dart run main.dart
 ```
-Expected output (derived from the code, not yet run):
+Expected output (typical):
 ```text
 Shop: Bean There in Lisbon
 Motto: Fresh every hour (16 characters)
@@ -196,7 +195,23 @@ Hello, Mia!
 Common misconception: "null checks are Dart being annoying." They remove the most common crash in apps: using a value that is not there.
 
 ## Try it
-Make a new folder `try02` next to `dart_basics`, copy the starter's `main.dart` into it and run it from there. The starter:
+Make a new folder `try02` next to `dart_basics`, copy the starter's `main.dart` into it and run it from there:
+
+**File: `terminal (folder dart_basics, Windows PowerShell)`**
+```powershell
+Set-Location ..
+New-Item -ItemType Directory -Force try02
+Set-Location try02
+```
+
+**File: `terminal (folder dart_basics, macOS or Linux)`**
+```bash
+cd ..
+mkdir -p try02
+cd try02
+```
+
+Create `main.dart` in `try02` (in your editor: **File > Open** the `try02` folder, then new file `main.dart`) and type the starter into it. The terminal prompt now ends with `try02`; run it with `dart run main.dart` after each TODO. The starter:
 
 **File: `exercise/starter/main.dart`**
 ```dart
@@ -280,8 +295,7 @@ The tip is `bill * percent / 100`. `name ?? 'guest'` picks the fallback because 
 Prefer `final` for values that do not change and give functions clear names and types. Source: [Effective Dart: Design](https://dart.dev/effective-dart/design) and [Dart language tour](https://dart.dev/language)
 
 ## Going further
-- Read the [null safety guide](https://dart.dev/null-safety) on dart.dev.
-- Try the free [DartPad](https://dartpad.dev/) in a browser to test small snippets.
+- Try the free [DartPad](https://dartpad.dev/) in a browser: paste the program of Step 2 and press **Run**.
 
 ## Summary
 - You declared typed variables, used `final` and `const`, and built text with interpolation.

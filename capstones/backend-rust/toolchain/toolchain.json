@@ -1,0 +1,6 @@
+{
+  "service": "tools",
+  "route": ["cargo", "rustc", "{python}", "git"],
+  "ports": { "TOOLS_API_PORT": 8000 },
+  "forward": [5432, 8180, 8000]
+}

@@ -8,14 +8,13 @@ title: "Styling and accessibility"
 time: 70 min
 prerequisites: [angular-101.3.09, web-101.1.04, web-101.2.07]
 versions: { node: "26.13.1", angular: "22.3.0", typescript: "6.0.3" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Node 26.13.1
 source: source/angular/101-zero-to-hero/phase-3-data-and-polish/10-styling-and-accessibility/
 assets: [ui/plus, ui/x, ui/alert-triangle, arrows/refresh-cw]
 ---
 
 # 10. Styling and accessibility
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -36,17 +35,17 @@ A building needs a ramp next to the stairs, clear signs and a door that opens fo
 The task app with a shared look (colour tokens, buttons, focus ring), small icons (plus, cross, refresh, warning), a **Skip to content** link, focus that moves to the page content after you navigate, and a layout that wraps on a narrow phone screen.
 
 ## Before you start
-- Lesson 09 done. Time: about 70 minutes.
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
-  course repository https://github.com/Uee03/Code101 under `source/angular/101-zero-to-hero/phase-3-data-and-polish/10-styling-and-accessibility/` (on that page choose **Code, Download ZIP**, or run
-  `git clone https://github.com/Uee03/Code101.git`).
-- Icons come from the course's CC0 art library (`assets/art/icons`), which is free to use without attribution. The four SVG files are shown below, so you can type them in.
-- The files `package.json`, `angular.json`, `tsconfig.json`, `tsconfig.app.json`, `src/index.html` and `src/main.ts` are the ones you created in lesson 01 and have not changed; the source pack contains them.
+- **Lesson 09 done.** You work in the `tasks-first` project from [lesson 01](../phase-1-first-app/01-install-node-and-first-app.md). Time: about 70 minutes.
+- **Tools:** Node and npm from lesson 01 (check: `node --version` prints `v26.13.1`, `npm --version` prints `11.20.0`; any Node 22.22.3+, 24.15+ or 26.x works). Nothing new to install.
+- **Dev server:** in a terminal in `tasks-first` run `npm start`, wait for `Local:   http://localhost:4200/`, keep it open; use a second terminal for other commands. Stop with Ctrl+C.
+- **Source pack (optional):** only needed for the Try it starter; see [Get the optional source](../../README.md#get-the-optional-source). This lesson's folder: `source/angular/101-zero-to-hero/phase-3-data-and-polish/10-styling-and-accessibility/`.
+- Icons come from the course's CC0 art library (`assets/art/icons`), free to use without attribution. The four SVG files are shown below, so you can type them in.
+- Files from lesson 01 that stay unchanged: `package.json`, `angular.json`, `tsconfig.json`, `tsconfig.app.json`, `src/index.html`, `src/main.ts`.
 
 ## Steps
 
 ### Step 1. Put the icons in `public`
-Create the folders `public/icons/ui` and `public/icons/arrows` and add four files. Each one is a 24 by 24 drawing made of lines, with `stroke="currentColor"`.
+In VS Code, right-click the `public` folder, choose **New Folder**, type `icons`; right-click `icons`, **New Folder**, type `ui`; repeat for `arrows` (so you have `public/icons/ui` and `public/icons/arrows`). Or in a terminal in `tasks-first`: `mkdir public\icons\ui, public\icons\arrows` (Windows PowerShell) or `mkdir -p public/icons/ui public/icons/arrows` (macOS, Linux). Then add four files, one per code block below (right-click the folder, **New File**, type the name, paste, save). Each one is a 24 by 24 drawing made of lines, with `stroke="currentColor"`.
 
 **File: `public/icons/ui/plus.svg`**
 ```xml
@@ -499,7 +498,7 @@ h1 {
 Because the global stylesheet now styles buttons and tokens, the button rules left this file.
 
 ## Run it
-Save everything, restart `npm start` if the new icon files are not found, and open http://localhost:4200/.
+**Where: the `tasks-first` folder, terminal 1.** Because you added files under `public/icons`, stop the server with Ctrl+C and run `npm start` again; wait for `Local:   http://localhost:4200/`, then open http://localhost:4200/.
 
 **Predict:** you press the **Tab** key once on a fresh page load. What do you expect to be focused, and what should the page show?
 
@@ -521,7 +520,7 @@ Expected behaviour (described from the code, not yet seen in a browser):
 **Misconception:** "accessibility is for blind users." It covers motor (keyboard, tremor), low vision (zoom, contrast), hearing (captions), cognitive (clear text, no time limits) and situational needs (sunlight, one hand).
 
 ## Try it
-Starter file: `exercise/starter/src/app/task-item/task-item.css`.
+Starter file: `exercise/starter/src/app/task-item/task-item.css` (copy it over your project with the [starter recipe](../../README.md#apply-an-exercise-starter); the source folder is named in Before you start).
 1. **Guided:** complete the two TODO rules: a hover background for the row and a `:focus-within` outline.
 2. **Change:** add a dark colour scheme: in `styles.css` add `@media (prefers-color-scheme: dark)` redefining the tokens (`--color-text`, `--color-surface`, `--color-muted`, `--color-border`). Predict what must change besides the tokens (hint: look for hard-coded colours).
 3. **Stretch (optional):** add a visible "Loading" skeleton or spinner for the loading state, respecting reduced motion. Decide whether it needs a text alternative.
@@ -625,7 +624,7 @@ export const APP_TITLE = new InjectionToken<string>('APP_TITLE');
 
 ```ts
 import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
-import { provideHttpClient, withFetch } from '@angular/common/http';
+import { provideHttpClient } from '@angular/common/http';
 import { provideRouter, withComponentInputBinding } from '@angular/router';
 
 import { APP_TITLE } from './app-title';
@@ -634,7 +633,7 @@ import { routes } from './app.routes';
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
-    provideHttpClient(withFetch()),
+    provideHttpClient(),
     provideRouter(routes, withComponentInputBinding()),
     { provide: APP_TITLE, useValue: 'Tasks First' }
   ]

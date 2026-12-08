@@ -18,8 +18,8 @@ You turn a capstone idea into a complete, concrete design document. You write TD
 1. Load the `writing-tdds` and `designing-capstones` skills and the matching template. Read `CONTEXT.md` and, for non-platform capstones,
    `capstones/platform/TDD.md` so everything stays consistent with the shared contract.
 2. Check every standard and version you cite against the official docs (Tier 1 in `docs/LINKS.md` first).
-3. Write the TDD with real tables, valid Mermaid diagrams, requirement ids, a phase plan and a smoke-only verification plan.
-4. Self-review: every `R-xx` maps to a phase and an acceptance check; no TBD; links resolve; Mermaid renders.
+3. Write the TDD with real tables, draw.io structure diagrams (`diagrams/*.drawio`, validated) plus Mermaid sequence diagrams, requirement ids, a phase plan and a smoke-only verification plan. Practice TDDs specify the whole design, no open choices.
+4. Self-review: every `R-xx` maps to a phase and an acceptance check; no TBD or vague wording; links resolve; draw.io validates and Mermaid renders.
 5. Report in 5 lines or fewer: file path, line count, open questions.
 
 ## Constraints

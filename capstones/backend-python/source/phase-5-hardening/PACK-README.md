@@ -17,7 +17,7 @@ Chapter 05 makes the API hard to abuse and easy to recover: a per-process fixed-
   code/                  the finished project; new here: app/ratelimit.py, scripts/measure.py
   exercise/starter/      window.py with TODOs
   exercise/solution/     window.py finished
-  verify.json            what scripts/verify_labs.py runs
+  verify.json            maintainer check list; you can ignore it
 ```
 
 ## Run it

@@ -8,14 +8,13 @@ title: "Pipes and component lifecycle basics"
 time: 65 min
 prerequisites: [angular-101.3.10]
 versions: { node: "26.13.1", angular: "22.3.0", typescript: "6.0.3", rxjs: "7.8.2" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Node 26.13.1
 source: source/angular/101-zero-to-hero/phase-3-data-and-polish/11-pipes-and-lifecycle-basics/
 assets: []
 ---
 
 # 11. Pipes and component lifecycle basics
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -36,11 +35,11 @@ A pipe is a lens on a camera: the scene (your data) does not change, but what yo
 Tasks get optional due dates shown as "Due Dec 1, 2026"; long titles are shortened by your own `shorten` pipe; the detail page shows a full date, a title-cased status and the raw data in a collapsible block; and the Home page gets a "Two clocks" box that shows both a hand-cleaned timer and an `async`-pipe timer.
 
 ## Before you start
-- Lesson 10 done. Time: about 65 minutes.
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
-  course repository https://github.com/Uee03/Code101 under `source/angular/101-zero-to-hero/phase-3-data-and-polish/11-pipes-and-lifecycle-basics/` (on that page choose **Code, Download ZIP**, or run
-  `git clone https://github.com/Uee03/Code101.git`).
-- The files `package.json`, `angular.json`, `tsconfig.json`, `tsconfig.app.json`, `src/index.html` and `src/main.ts` are the ones you created in lesson 01 and have not changed; the source pack contains them.
+- **Lesson 10 done.** You work in the `tasks-first` project from [lesson 01](../phase-1-first-app/01-install-node-and-first-app.md). Time: about 65 minutes.
+- **Tools:** Node and npm from lesson 01 (check: `node --version` prints `v26.13.1`, `npm --version` prints `11.20.0`; any Node 22.22.3+, 24.15+ or 26.x works). Nothing new to install: `rxjs` (used for `timer`) is already in `package.json`.
+- **Dev server:** in a terminal in `tasks-first` run `npm start`, wait for `Local:   http://localhost:4200/`, keep it open; use a second terminal for other commands. Stop with Ctrl+C.
+- **Source pack (optional):** only needed for the Try it starter; see [Get the optional source](../../README.md#get-the-optional-source). This lesson's folder: `source/angular/101-zero-to-hero/phase-3-data-and-polish/11-pipes-and-lifecycle-basics/`.
+- Files from lesson 01 that stay unchanged: `package.json`, `angular.json`, `tsconfig.json`, `tsconfig.app.json`, `src/index.html`, `src/main.ts`.
 
 ## Steps
 
@@ -221,7 +220,7 @@ export class TaskDetailPage {
 - `<details>` and `<summary>` are native HTML for a disclosure widget: keyboard accessible without code.
 
 ### Step 4. A component with a lifecycle
-Create `src/app/clock/clock.ts`, `clock.html` and `clock.css`.
+Create the folder `src/app/clock` (VS Code: right-click `app`, **New Folder**, `clock`) and in it the three files `clock.ts`, `clock.html` and `clock.css` (right-click `clock`, **New File**).
 
 **File: `src/app/clock/clock.ts`**
 ```ts
@@ -316,7 +315,7 @@ export class Home {
 ```
 
 ## Run it
-Save everything and open http://localhost:4200/.
+**Where: the `tasks-first` folder, terminal 1.** `public/api/tasks.json` changed, so stop the server with Ctrl+C and run `npm start` again; wait for `Local:   http://localhost:4200/`, then open http://localhost:4200/.
 
 **Predict:** on the Tasks page, how does the fourth task's title appear, and what does the detail page for task 3 show as its due date?
 
@@ -335,9 +334,9 @@ Expected behaviour (described from the code, not yet seen in a browser; the cloc
 **Misconception:** "the constructor is the place to start work." Keep the constructor for setting fields and injecting; start timers and requests in `ngOnInit` or in a service, so inputs are available and tests can control timing.
 
 ## Try it
-Starter file: `exercise/starter/src/app/plural.ts`.
+Starter file: `exercise/starter/src/app/plural.ts` (copy it over your project with the [starter recipe](../../README.md#apply-an-exercise-starter); the source folder is named in Before you start).
 1. **Guided:** finish the `plural` pipe (TODO 1), add it to the Home component's `imports`, and show `{{ store.remaining() | plural: 'open task' }}` in place of "Open tasks: N".
-2. **Change:** add a `done` count pipe use: write "N tasks left" in the Tasks page using your pipe; check that `1` gives "1 open task" and `2` "2 open tasks".
+2. **Change:** in `src/app/pages/tasks/tasks.html`, directly under the line `<app-new-task-reactive (added)="store.add($event)" />`, add `<p class="hint">{{ store.remaining() | plural: 'open task' }}</p>`, and add `Plural` (imported from `'../../plural'`) to `imports` in `tasks.ts`. Predict the text now; then tick task 3 and check that "2 open tasks" becomes "1 open task".
 3. **Stretch (optional):** write a `dueIn` pipe that takes a date text and returns "overdue", "today" or "in N days". It reads the current date, so it is **impure**: what changes in the decorator, and why is that expensive?
 
 <details><summary>Solution for rung 1</summary>
@@ -437,7 +436,7 @@ export const APP_TITLE = new InjectionToken<string>('APP_TITLE');
 
 ```ts
 import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
-import { provideHttpClient, withFetch } from '@angular/common/http';
+import { provideHttpClient } from '@angular/common/http';
 import { provideRouter, withComponentInputBinding } from '@angular/router';
 
 import { APP_TITLE } from './app-title';
@@ -446,7 +445,7 @@ import { routes } from './app.routes';
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
-    provideHttpClient(withFetch()),
+    provideHttpClient(),
     provideRouter(routes, withComponentInputBinding()),
     { provide: APP_TITLE, useValue: 'Tasks First' }
   ]

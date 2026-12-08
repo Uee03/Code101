@@ -8,14 +8,13 @@ title: "Declarative and procedural macros"
 time: "70-90 min"
 prerequisites: ["rust-301-01", "rust-301-02"]
 versions: { rust: "1.100.0 (target)", cargo: "1.100.0 (target)", edition: "2024", syn: "3.0.10", quote: "1.0.47" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Rust 1.100.0 (run by the maintainer)
 source: source/rust/301-super-hero-to-legendary/phase-1-advanced-language/03-macros/
 assets: []
 ---
 
 # 03. Declarative and procedural macros
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 - Write `macro_rules!` macros with fragment specifiers, repetition, recursion and `$crate`.
@@ -36,10 +35,19 @@ Macros write code before the compiler checks it. They remove repetition that fun
 A Cargo **workspace** (one folder, several packages sharing one `Cargo.lock` and one `target/`) with two packages: `describe_derive`, a procedural macro crate with `#[derive(FieldNames)]`, and `macro_demo`, a library and binary with four `macro_rules!` macros and one struct that uses the derive.
 
 ## Before you start
-- **Prerequisites:** Rust 301 lessons [01, advanced traits and type-state](01-advanced-traits-and-type-state.md) and [02, unsafe Rust and FFI](02-unsafe-rust-and-ffi.md).
-- Audience: finished lessons 01 and 02.
-- Target Rust/Cargo 1.100.0, edition 2024. Direct crates: `syn` 3.0.10 and `quote` 1.0.47, pinned exactly and checked on crates.io for this draft (not a claim that they are the latest or advisory-free).
+- Prerequisites: Rust 301 lessons [01, advanced traits and type-state](01-advanced-traits-and-type-state.md) and [02, unsafe Rust and FFI](02-unsafe-rust-and-ffi.md).
+- Work in `$HOME/code101/rust301/lesson03` (Step 1 creates it).
 - Time: 70-90 min. Two sittings are fine; break after Step 4.
+
+**What to install.** Nothing outside Cargo. The first `cargo run` or `cargo test` downloads the two crates below (and their dependencies) from crates.io, so you need an internet connection; allow a minute or two.
+
+| Tool or crate | Version | Why | Install | Check | Expected output |
+|---|---|---|---|---|---|
+| Rust toolchain | 1.100.0 stable | compiles the workspace | [Rust 101 lesson 01, Steps 3 and 4](../../101-zero-to-hero/phase-1-foundations/01-hello-rust.md) | `cargo --version` | `cargo 1.100.0 (...)` |
+| crate `syn` | 3.0.10 (pinned `=` in `describe_derive/Cargo.toml`) | parses the struct the derive is applied to | Cargo downloads it; nothing to type | after the first build, `Cargo.lock` contains `name = "syn"` followed by `version = "3.0.10"` | the same two lines |
+| crate `quote` | 1.0.47 (pinned `=`) | builds the generated `impl` | Cargo downloads it | `Cargo.lock` contains `name = "quote"` and `version = "1.0.47"` | the same two lines |
+
+These are teaching versions read from crates.io, not a claim that they are the newest or free of advisories. No C compiler beyond the linker you installed for Rust 101 is needed.
 - Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
   course repository https://github.com/Uee03/Code101 under `source/rust/301-super-hero-to-legendary/phase-1-advanced-language/03-macros/` (on that page choose **Code, Download ZIP**, or run
   `git clone https://github.com/Uee03/Code101.git`).
@@ -260,7 +268,7 @@ fn main() {
 ```powershell
 cargo run --quiet -p macro_demo
 ```
-`-p macro_demo` selects the package; a workspace root has no binary of its own. Expected output, not yet run (derived from the code):
+`-p macro_demo` selects the package; a workspace root has no binary of its own. Expected output (typical):
 ```text
 {"alice": 29, "carol": 31}
 tokens: 4
@@ -274,7 +282,7 @@ Run the tests of both packages:
 ```powershell
 cargo test --workspace
 ```
-Expected result, not yet run: five unit tests pass in `macro_demo`; `describe_derive` has none.
+Expected result (typical wording): `test result: ok. 5 passed` for `macro_demo`; `describe_derive` shows `running 0 tests`. Package order and timings vary.
 
 ## How it works
 ### `macro_rules!`
@@ -305,7 +313,7 @@ flowchart LR
 
 ### Trade-offs: when not to use a macro
 - **A function or generic does the job.** If the arms differ only by value or type, write a function with a parameter or a generic. Macros are for syntax that functions cannot take (variable number of arguments, new declaration forms, code per field).
-- **IDE and diagnostics suffer.** Errors inside expanded code point at the macro call; autocomplete may not see generated items; debugging needs `cargo expand` (a separately installed tool) or the nightly-only `trace_macros!`.
+- **IDE and diagnostics suffer.** Errors inside expanded code point at the macro call; autocomplete may not see generated items; debugging needs `cargo expand` (optional tool table below) or the nightly-only `trace_macros!`.
 - **Compile time grows.** Heavy `macro_rules!` recursion and proc-macro crates with `syn` "full" parsing add build time; the proc-macro crate itself must be compiled for the host before your crate.
 - **Security: a proc macro is arbitrary code that runs at build time with your user's permissions**, exactly like a `build.rs` (lesson 02). It can read files, use the network and write anywhere. Treat adding a proc-macro crate like adding a program to your CI. Lesson 08 shows how to audit and restrict them.
 - **API stability.** A derive's output is public API. Changing generated items can break users; document what is generated.
@@ -319,7 +327,14 @@ flowchart LR
 ### Measurements to take
 - `cargo build --timings` before and after adding the macro crate, and per crate; look at the proc-macro crate's compile time on a clean build and on an incremental rebuild.
 - The expanded size: `cargo expand` output length for one call; very large expansions point to a design that should be a generic function.
-- Test macros: use ordinary unit tests for `macro_rules!`, and `trybuild` (a separate crate, concept only here) for proc macros that must fail with a good message.
+- Test macros: use ordinary unit tests for `macro_rules!`, and `trybuild` for proc macros that must fail with a good message.
+
+**Optional tools, not needed for any step.**
+
+| Tool or crate | Version | Install (same on Windows, macOS, Linux) | Check | Notes |
+|---|---|---|---|---|
+| `cargo-expand` | 1.0.129 | `cargo install cargo-expand --version 1.0.129 --locked`, then `rustup toolchain install nightly --profile minimal` (it wraps the nightly-only `rustc -Zunpretty=expanded`) | `cargo install --list` shows `cargo-expand v1.0.129:` | in `$HOME/code101/rust301/lesson03` run `cargo expand -p macro_demo` to print the code after macro expansion. For formatted output also run `rustup component add rustfmt` |
+| crate `trybuild` | 1.0.126 | add `trybuild = "=1.0.126"` under `[dev-dependencies]` of a proc-macro crate | `Cargo.lock` lists `name = "trybuild"` after `cargo test` | runs files that must fail to compile and compares the error text; not used in this lesson's code |
 
 ## Try it
 ### Rung 1. Guided practice
@@ -376,7 +391,17 @@ Run `cargo run --quiet`. The untouched starter prints `7`, `3`, `1.5`. Target ou
 ```
 
 ### Rung 2. Change the behaviour
-Add `min_of!` the same way, then try to merge both into one macro `pick!(max, ...)`. Note what becomes harder to read.
+In `try03/src/main.rs`:
+1. Copy the whole `max_of!` macro below itself, rename the copy `min_of!` and change `>` to `<` in its last arm. Add `println!("{}", min_of!(3, 9, 4));` to `main`; run `cargo run --quiet` and expect the line `3`.
+2. Add a third macro that forwards to the two others, then call it from `main`:
+   ```rust
+   macro_rules! pick {
+       (max, $($x:expr),+) => { max_of!($($x),+) };
+       (min, $($x:expr),+) => { min_of!($($x),+) };
+   }
+   ```
+   `println!("{} {}", pick!(max, 3, 9, 4), pick!(min, 3, 9, 4));` prints `9 3`.
+3. Write one sentence in a comment on what became harder to read or to debug compared with two separate macros.
 
 ### Rung 3. Stretch (optional)
 Extend `FieldNames` to skip fields marked `#[field_names(skip)]`. List which `syn` types you would need (attributes on `Field`) and how you would report an unknown option with `syn::Error`.

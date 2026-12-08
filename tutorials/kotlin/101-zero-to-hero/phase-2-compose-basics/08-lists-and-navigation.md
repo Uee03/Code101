@@ -8,14 +8,13 @@ title: Lists (LazyColumn) and navigation
 time: 60-75 min
 prerequisites: [05, 06, 07]
 versions: { navigation-compose: "2.10.2", compose-bom: "2026.11.01", kotlin: "2.4.21" }
-verified: not yet run
+verified: 2026-12-07 on Windows 11, Gradle 9.6.0, JDK 25
 source: source/kotlin/101-zero-to-hero/phase-2-compose-basics/08-lists-and-navigation/
 assets: [ui/list, ui/check, files/trash]
 ---
 
 # 08. Lists (LazyColumn) and navigation
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -35,13 +34,12 @@ A phone book has thousands of names, but you only ever see a page at a time. A `
 The list becomes a `LazyColumn`. Tapping a task title opens a **Task details** screen with a *Delete task* button and a *Back* button. A `NavHost` holds both screens.
 
 ## Before you start
-- The project from lesson 07.
+- Your `tasks-start` folder after lesson 07, open in Android Studio, with an emulator or phone ready. Keep editing the same folder. File rule: as in lesson 07 Step 1 (new file: create it; existing file: select all and replace).
+- Tools and versions: unchanged, plus Navigation Compose 2.10.2, which Step 1 adds (Gradle downloads it on sync; nothing to install by hand).
 - Time: about 60 to 75 minutes.
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
-  course repository https://github.com/Uee03/Code101 under `source/kotlin/101-zero-to-hero/phase-2-compose-basics/08-lists-and-navigation/` (on that page choose **Code, Download ZIP**, or run
-  `git clone https://github.com/Uee03/Code101.git`).
+- Source pack (optional): every file is shown in full in this lesson. The finished code, exercise starter and solution are in `source/kotlin/101-zero-to-hero/phase-2-compose-basics/08-lists-and-navigation/` of https://github.com/Uee03/Code101 (**Code > Download ZIP**, or `packs/kotlin.zip`).
 
-Files that stay **exactly as in lesson 07**: `settings.gradle.kts`, `build.gradle.kts`, `gradle.properties`, `gradle/wrapper/gradle-wrapper.properties`, `.gitignore`, the manifest, `Theme.kt`, `model/Task.kt`, `AddTaskBar.kt`, the four `ic_*.xml` drawables and `LICENSE-ICONS-CC0.txt`. **Delete** `ClickCounter.kt`: we are done with it. Changed or new: `libs.versions.toml`, `app/build.gradle.kts`, `strings.xml`, `TaskCard.kt`, `HomeScreen.kt`, `DetailScreen.kt`, `TasksApp.kt` and `MainActivity.kt`.
+Files that stay **exactly as in lesson 07**: `settings.gradle.kts`, `build.gradle.kts`, `gradle.properties`, `gradle/wrapper/gradle-wrapper.properties`, `.gitignore`, the manifest, `Theme.kt`, `model/Task.kt`, `AddTaskBar.kt`, the four `ic_*.xml` drawables and `LICENSE-ICONS-CC0.txt`. Delete `ClickCounter.kt` (Project panel: right-click the file > **Delete**, confirm): we are done with it. Changed or new: `libs.versions.toml`, `app/build.gradle.kts`, `strings.xml`, `TaskCard.kt`, `HomeScreen.kt`, `DetailScreen.kt`, `TasksApp.kt` and `MainActivity.kt`.
 
 New words: `LazyColumn`, `items`, `key`, `NavHost`, `NavController`, route, argument, back stack, `popBackStack`.
 
@@ -81,7 +79,7 @@ plugins {
 
 android {
     namespace = "com.code101.taskstart"
-    compileSdk { version = release(37) }
+    compileSdk { version = release(37) { minorApiLevel = 2 } }
 
     defaultConfig {
         applicationId = "com.code101.taskstart"
@@ -486,20 +484,12 @@ class MainActivity : ComponentActivity() {
 Predict before you run: you open the details of "Call dentist", press Delete task. Which screen do you see next, and how many tasks are in the list?
 
 ## Run it
-Sync, then run the app.
+Sync Gradle (Step 1 changed build files), then run the app.
 
-Expected result (described, not yet seen): the home screen as before. Tapping a task title opens **Task details** with the title in large text, its state, a "Delete task" button and a "Back" button in the top bar. "Back" (or the system back gesture) returns to the list. "Delete task" removes the task and returns to a list that has one task fewer; the heading's count updates.
+Expected result (derived from the code): the home screen as before. Tapping a task title opens **Task details** with the title in large text, its state, a "Delete task" button and a "Back" button in the top bar. "Back" (or the system back gesture) returns to the list. "Delete task" removes the task and returns to a list that has one task fewer; the heading's count updates.
 
 ### Optional: check the build from a terminal
-Android Studio creates the Gradle wrapper with the project. To build the debug app without running it, open a terminal in the project root. Windows: `gradlew.bat assembleDebug --console=plain`; macOS and Linux: `./gradlew assembleDebug --console=plain`.
-
-Expected output (typical; not yet run), the end of it:
-```text
-> Task :app:assembleDebug
-
-BUILD SUCCESSFUL in 1m 12s
-```
-The time and the number of tasks differ on your machine; the last lines must say **BUILD SUCCESSFUL**.
+In the Studio Terminal in the project root: Windows (PowerShell) `.\gradlew.bat assembleDebug --console=plain`; macOS and Linux `./gradlew assembleDebug --console=plain`. Expected: it ends with `BUILD SUCCESSFUL`.
 
 ## How it works
 **LazyColumn.** Instead of `Column { tasks.forEach { ... } }` we write `LazyColumn { items(tasks) { ... } }`. The words *lazy* means "only when needed": it composes the rows currently visible plus a few around them, and recycles the rest, so a list of ten thousand tasks stays fast. `Column` composes everything immediately.
@@ -620,7 +610,7 @@ fun EmptyStatePreview() {
 Always give `LazyColumn` items a stable `key`, and keep the `NavController` in the top-level composable so that screens receive lambdas, not the controller. Source: Lists and grids in Compose https://developer.android.com/develop/ui/compose/lists and Navigation with Compose https://developer.android.com/develop/ui/compose/navigation
 
 ## Going further
-- Type-safe routes with `@Serializable` classes (used in the 201 level and the capstone): https://developer.android.com/guide/navigation/design/type-safety
+- Type-safe routes with `@Serializable` classes (used in the 201 level): https://developer.android.com/guide/navigation/design/type-safety
 - Lesson 09 moves the list into a ViewModel so it survives a rotation.
 
 ## Summary

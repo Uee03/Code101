@@ -8,14 +8,13 @@ title: "LINQ"
 time: "55-65 min"
 prerequisites: [201.1.02, 101.2.07]
 versions: { dotnet_sdk: "11.0.100 (latestPatch in 11.0.1xx)", target_framework: "net11.0" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, .NET SDK 11.0.100
 source: source/csharp/201-hero-to-super-hero/phase-1-core-skills/03-linq/
 assets: []
 ---
 
 # 03. LINQ
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -55,7 +54,20 @@ Nothing on the left of the last box runs until something *consumes* the result.
 
 ## Steps
 ### Step 1. Make the folder and copy the shared project files
-Repeat [lesson 01, Step 1](01-interfaces-inheritance-polymorphism.md#step-1-make-the-lesson-folder) with `lesson03`. Create `global.json` and `Lesson.csproj` exactly as in [lesson 01, Step 2](01-interfaces-inheritance-polymorphism.md#step-2-add-the-sdk-pin-and-the-project-file) (identical; nothing changes). Only the two C# files below are new.
+Same as [lesson 02, Step 1](02-generics-and-collections.md#step-1-make-the-folder-and-copy-the-shared-project-files); the only difference is the folder name `lesson03`:
+
+**Windows (PowerShell), any folder**
+```powershell
+New-Item -ItemType Directory -Force "$HOME/code101/csharp201/lesson03" | Out-Null
+Set-Location "$HOME/code101/csharp201/lesson03"
+Copy-Item ../lesson01/global.json, ../lesson01/Lesson.csproj .
+```
+**macOS and Linux (terminal), any folder**
+```bash
+mkdir -p ~/code101/csharp201/lesson03 && cd ~/code101/csharp201/lesson03
+cp ../lesson01/global.json ../lesson01/Lesson.csproj .
+```
+Expected result: no printed text; the folder holds `global.json` and `Lesson.csproj`. Open it with `code .`. Only the two C# files below are new.
 
 ### Step 2. Write the data types
 Records (C# 101 lesson 11) are ideal for query data: short, immutable, comparable by value. `DateOnly` is a date without a time.
@@ -150,11 +162,11 @@ Console.WriteLine($"count={count}, sum={sum}, source ran {calls} time(s)");
 ```
 
 ## Run it
-**Folder: `~/code101/csharp201/lesson03` (terminal)**
-```powershell
+**Folder: `lesson03`, Windows PowerShell and macOS/Linux terminal (same command)**
+```text
 dotnet run --project . --nologo
 ```
-Expected output (not yet run; derived from the code and the six orders):
+Expected output:
 ```text
 Books over 20: 1,5
 Over 40 (query syntax): 2,3
@@ -193,7 +205,21 @@ count=2, sum=3, source ran 2 time(s)
 | **`IEnumerable<T>` vs `IQueryable<T>`** | `IEnumerable` runs in memory; `IQueryable` (EF Core, lesson 08) is translated to SQL | Calling a method EF cannot translate fails at run time, or silently moves work into memory |
 
 ## Try it
-1. **Guided.** Copy your `lesson03` folder to `exercise03`. Replace `Program.cs` with the starter below (it keeps the six orders and removes the rest) and the `Orders.cs` below (the `Customer` record is not needed). Fill in the two `TODO`s using `GroupBy`.
+1. **Guided.** Make the folder `exercise03` with the two shared project files (run in `lesson03`):
+
+   **Windows (PowerShell), folder `lesson03`**
+   ```powershell
+   New-Item -ItemType Directory -Force "$HOME/code101/csharp201/exercise03" | Out-Null
+   Copy-Item global.json, Lesson.csproj "$HOME/code101/csharp201/exercise03"
+   Set-Location "$HOME/code101/csharp201/exercise03"
+   ```
+   **macOS and Linux (terminal), folder `lesson03`**
+   ```bash
+   mkdir -p ~/code101/csharp201/exercise03
+   cp global.json Lesson.csproj ~/code101/csharp201/exercise03
+   cd ~/code101/csharp201/exercise03
+   ```
+   Create `Orders.cs` and `Program.cs` in `exercise03` with the two starter files below (the starter keeps the six orders; the `Customer` record is not needed). Fill in the two `TODO`s using `GroupBy`, then run `dotnet run --project . --nologo`.
 2. **Change.** After the two lines, print the total per month (month number, then total, ordered by month number) in the form `Month 1: 85.50`.
 3. **Stretch (no single answer).** Write your own `MyWhere<T>(this IEnumerable<T>, Func<T,bool>)` with `yield return`, and prove with a counter that it is lazy. Then decide: would you ever write this instead of using `Where`?
 
@@ -225,7 +251,7 @@ Console.WriteLine($"Big spenders: {string.Join(", ", bigSpenders)}");
 string topCategory = "?";
 Console.WriteLine($"Top category: {topCategory}");
 ```
-Starter output before your change (not yet run): `Big spenders: ` then `Top category: ?`. Goal: two correct lines (and for step 2, three `Month` lines after them).
+Starter output before your change: `Big spenders: ` then `Top category: ?`. Goal: two correct lines (and for step 2, three `Month` lines after them).
 
 <details><summary>Solution</summary>
 
@@ -266,7 +292,7 @@ foreach (var month in orders.GroupBy(o => o.Date.Month).OrderBy(g => g.Key))
     Console.WriteLine($"Month {month.Key}: {month.Sum(o => o.Total):F2}");
 }
 ```
-Expected output (not yet run):
+Expected output:
 ```text
 Big spenders: Ada, Grace
 Top category: Games

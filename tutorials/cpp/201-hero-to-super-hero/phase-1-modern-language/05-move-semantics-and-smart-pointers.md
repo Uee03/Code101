@@ -8,14 +8,13 @@ title: "Move semantics and smart pointers"
 time: 75 min
 prerequisites: [cpp-101, cpp-201-04]
 versions: { cmake: "3.28 or newer", cxx: "C++20" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, MSVC 19.52, CMake 4.3.1
 source: source/cpp/201-hero-to-super-hero/phase-1-modern-language/05-move-semantics-and-smart-pointers/
 assets: []
 ---
 
 # 05. Move semantics and smart pointers
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -39,12 +38,13 @@ Moving house is faster than building an identical house and demolishing the old 
 One program in three parts: a `Buffer` class that prints when it is made, copied or moved; a `unique_ptr` with a custom deleter that "closes" a handle; and a shared document watched by a `weak_ptr` viewer.
 
 ## Before you start
-- Recommended: lessons 01 to 04 and C++ 101 lessons 09 and 10. A C++20 compiler and CMake 3.28+.
+- Recommended: lessons 01 to 04 and C++ 101 lessons 09 and 10.
+- Tools: the C++20 compiler, CMake 3.28 or newer and VS Code from [lesson 01](01-optional-variant-bindings.md#before-you-start); nothing new to install.
 - Time: 75 minutes. This is the longest lesson of the phase: you may stop after **Run it**, take a break, and read **How it works** and the exercise later.
 - Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
   course repository https://github.com/Uee03/Code101 under `source/cpp/201-hero-to-super-hero/phase-1-modern-language/05-move-semantics-and-smart-pointers/` (on that page choose **Code, Download ZIP**, or run
   `git clone https://github.com/Uee03/Code101.git`).
-- Folder, build and run steps are the ones from [lesson 01](01-optional-variant-bindings.md) with the folder `lesson05` and the program `ownership`.
+- Folder `lesson05`, program name `ownership`; the steps are the ones of lesson 01 with these names.
 
 ## Steps
 
@@ -60,9 +60,11 @@ Set-Location "$HOME/code101/cpp201/lesson05"
 mkdir -p "$HOME/code101/cpp201/lesson05"
 cd "$HOME/code101/cpp201/lesson05"
 ```
-Open only this folder in VS Code.
+Open only this folder in VS Code (**File > Open Folder**, choose `lesson05`, then **Terminal > New Terminal**).
 
 ### Step 2. Write the build recipe
+Create `CMakeLists.txt` in `lesson05`, paste the text and save it. It is the file of lesson 01 Step 2 with the program name `ownership`.
+
 **File: `CMakeLists.txt`**
 ```cmake
 cmake_minimum_required(VERSION 3.28)
@@ -83,6 +85,8 @@ endif()
 ```
 
 ### Step 3. Write the program
+Create `main.cpp` in `lesson05`, type it whole and save it.
+
 **File: `main.cpp`**
 ```cpp
 #include <algorithm>
@@ -199,9 +203,11 @@ In `lesson05`:
 cmake -S . -B build
 cmake --build build
 ```
+What you see: configure ends with `-- Build files have been written to: ` and your folder; the build ends without a line containing `error`. With the MSYS2 compiler add `-G Ninja` to the first command.
+
 Run: Windows PowerShell `.\build\out\ownership.exe`; macOS/Linux `./build/out/ownership`.
 
-Expected output (derived by reading the code, not yet run):
+Expected output (typical):
 
 **File: terminal output (program output only, not a saved file)**
 ```text
@@ -341,7 +347,6 @@ The messages are typical; exact wording depends on your compiler.
 | Wrong value after `std::move(x)` then reading `x` | A moved-from object has an unspecified value | Reassign it before use, or do not read it |
 | A `shared_ptr` object never destroyed | A cycle of `shared_ptr`s | Make one link a `weak_ptr` |
 | `double free` or crash at exit (only if you build two owners from one raw pointer) | Two owning raw pointers or two `shared_ptr`s built from the same raw pointer | Create one owner with `make_unique` or `make_shared` and copy the owner, never the raw pointer |
-| `cmake: command not found` | New terminal needed after installing CMake | Open a new terminal |
 
 ## Best practice
 Express ownership in types: a plain object or `unique_ptr` for one owner, `shared_ptr` only for real shared ownership, and rule of zero whenever possible. Source: C++ Core Guidelines, R.20 "Use unique_ptr or shared_ptr to represent ownership" https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#r20-use-unique_ptr-or-shared_ptr-to-represent-ownership and C.20 "If you can avoid defining default operations, do" https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#c20-if-you-can-avoid-defining-default-operations-do

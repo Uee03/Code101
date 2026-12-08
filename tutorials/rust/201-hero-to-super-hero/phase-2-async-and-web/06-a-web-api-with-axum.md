@@ -8,14 +8,13 @@ title: "A web API with Axum"
 time: "65-80 min"
 prerequisites: ["rust-201-05"]
 versions: { rust: "1.100.0 (target)", cargo: "1.100.0 (target)", edition: "2024" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Rust 1.100.0 (run by the maintainer)
 source: source/rust/201-hero-to-super-hero/phase-2-async-and-web/06-a-web-api-with-axum/
 assets: []
 ---
 
 # 06. A web API with Axum
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 - Route HTTP requests using typed extractors.
@@ -37,18 +36,29 @@ GET /notes/{id} reads one seed note and POST /notes validates a response. This p
 
 ## Before you start
 - Audience: finished [Rust 101](../../101-zero-to-hero/phase-3-real-programs/12-expense-tracker.md), with 1-2 years of practice. Finish lesson 05 first.
-- Target Rust/Cargo 1.100.0, edition 2024. Reuse the Rust 101 installation and editor. No tools were installed for this draft. Exact direct crate versions/features are in the full manifest, checked in official documentation; this is not a claim they are the latest releases.
-- Time: 65-80 min. Allow extra time for the first future dependency download.
+- Tools (installed once in [Rust 101 lesson 01](../../101-zero-to-hero/phase-1-foundations/01-hello-rust.md), Steps 2 to 5): Rust toolchain 1.100.0 stable (any newer stable works; edition 2024 needs 1.85 or newer) and Visual Studio Code with the `rust-lang.rust-analyzer` extension. Check in any terminal: `cargo --version` prints `cargo 1.100.0 (...)`. If the command is not found, redo Step 3 of that lesson; if the version is older than 1.85, run `rustup update stable`.
+- Crates (you run no install command; Cargo downloads them from crates.io the first time you build, so you need internet access then):
+
+  | Crate | Exact version | Why it is here | Check after the first build, in the project root |
+  |---|---|---|---|
+  | `axum` | 0.8.6 | routing, extractors, responses, `axum::serve` | `cargo tree --depth 1` lists `axum v0.8.6` |
+  | `serde` | 1.0.228, feature `derive` | `Serialize` and `Deserialize` derives for the DTOs | lists `serde v1.0.228` |
+  | `serde_json` | 1.0.145 | decode JSON bodies in the self-check and tests | lists `serde_json v1.0.145` |
+  | `tokio` | 1.48.0, features `macros`, `rt-multi-thread`, `net` | async runtime and `TcpListener` | lists `tokio v1.48.0` |
+  | `tower` | 0.5.2, feature `util` | `ServiceExt::oneshot` to call the router without a socket | lists `tower v0.5.2` |
+  | `anyhow` | 1.0.100 | `Result` for `main` and `self_check` | lists `anyhow v1.0.100` |
+- Optional tool for the HTTP check at the end of Run it: `curl`. Windows 10/11 and macOS include it (on Windows call `curl.exe`); on Debian or Ubuntu run `sudo apt install curl`. Check: `curl --version` (macOS/Linux) or `curl.exe --version` (Windows) prints a line starting `curl `.
+- Time: 65-80 min. The first build downloads and compiles all crates, which takes longer than later builds.
 - Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
   course repository https://github.com/Uee03/Code101 under `source/rust/201-hero-to-super-hero/phase-2-async-and-web/06-a-web-api-with-axum/` (on that page choose **Code, Download ZIP**, or run
   `git clone https://github.com/Uee03/Code101.git`).
 - Extract a ZIP: Windows right-click **Extract All**; macOS double-click; Linux use your file manager's **Extract** action. Open the source path above. If copying instead of typing, copy code directly into `$HOME/code101/rust201`, rename the copy lesson06, and do not nest it inside an already-created destination.
-- Save as UTF-8. On Windows enable **View, Show, File name extensions** so main.rs does not become main.rs.txt. Save every editor tab; a dot marks unsaved edits. Commands below are future learner instructions, not observed results.
-- No Cargo.lock is supplied: Cargo creates it on the first build. Keep/review the generated application lock. Exact direct pins alone do not lock transitive dependencies.
+- Save as UTF-8. On Windows enable **View, Show, File name extensions** so main.rs does not become main.rs.txt. Save every editor tab; a dot marks unsaved edits.
+- No Cargo.lock is supplied: Cargo creates it on the first build, and you keep it in version control for an application.
 
 ## Steps
 ### Step 1. Create your project folders
-Use the typed route below or the optional copy route, not both. Start in any terminal folder; these home-relative absolute paths recover from the wrong working directory. `$HOME` is your user home on all platforms.
+Use the typed route below or the optional copy route, not both. Run these in any terminal (PowerShell on Windows, a shell on macOS/Linux); the paths start at `$HOME`, your user home folder, so the current folder does not matter.
 
 **File: `terminal in any folder (Windows)`**
 ```powershell
@@ -62,7 +72,7 @@ mkdir -p "$HOME/code101/rust201/lesson06/src"
 cd "$HOME/code101/rust201/lesson06"
 ```
 
-Expected result: the prompt ends in lesson06; src and the listed subfolders exist. PowerShell may print directory tables, not program output. Do not overwrite existing work; choose a different local folder name if needed.
+Expected result: the prompt ends in `lesson06` and the folder `src` exists inside it. PowerShell may print a directory table; that is normal. If `lesson06` already holds your work, use another folder name instead of overwriting it.
 
 ### Step 2. Create the complete manifest
 In the project root create Cargo.toml in your editor.
@@ -83,11 +93,11 @@ tokio = { version = "=1.48.0", features = ["macros", "rt-multi-thread", "net"] }
 tower = { version = "=0.5.2", features = ["util"] }
 ```
 
-[package] names the package; 0.1.0 is its learning-project version and edition 2024 selects language rules. Cargo discovers src/lib.rs as the library and src/main.rs as the binary. [dependencies] lists external crates; an empty table uses std only. Exact = versions pin direct crates and features enable capabilities. No cargo add command is needed.
+`[package]` names the package; `0.1.0` is its learning-project version and edition 2024 selects the language rules. Cargo finds `src/lib.rs` as the library and `src/main.rs` as the binary. Under `[dependencies]`, the leading `=` pins exactly that version. `features` switch on optional parts of a crate: Serde `derive` generates the trait implementations, Tokio `macros` gives `#[tokio::main]` and `#[tokio::test]`, `rt-multi-thread` the runtime, `net` the `TcpListener`, and Tower `util` the `ServiceExt::oneshot` helper. You change nothing here; Cargo downloads everything on the first build.
 
 **Predict before you run:** Predict reading id 7, reading id 99 and posting a whitespace-only title. Which failures occur before the handler body runs?
 
-Tests below use assert_eq for exact values, assert for conditions and matches for enum patterns. #[cfg(test)] includes a child test module for tests only; #[test] marks a normal test; #[tokio::test] supplies an async runtime where used. These are taught, not executed here. Lesson 09 explains unit, documentation and integration boundaries.
+The tests in Step 3 use `assert_eq!` for exact values and `assert!` for conditions. `#[cfg(test)]` compiles the child module `tests` only for `cargo test`; `#[test]` marks a normal test and `#[tokio::test]` marks an async test and starts a Tokio runtime for it. Lesson 09 explains unit, documentation and integration tests.
 
 ### Step 3. Create `src/lib.rs`
 Create this exact file under $HOME/code101/rust201/lesson06; save the entire content, not a fragment.
@@ -255,23 +265,23 @@ Create this exact file under $HOME/code101/rust201/lesson06; save the entire con
 This full request fixture includes surrounding spaces. curl reads it as bytes so PowerShell and Unix shells do not disagree over JSON quotes.
 
 ## Run it
-Save every file. This command runs in the project root on Windows/macOS/Linux. It is for a future walk-through; no author runtime result is claimed.
+Save every file (Ctrl+S in each tab), then run this in the project root, the folder that holds `Cargo.toml`, on Windows, macOS and Linux. The first run downloads and compiles the crates, which can take a few minutes; `--quiet` hides Cargo's own progress lines.
 
 **File: `terminal in $HOME/code101/rust201/lesson06`**
 ```powershell
 cargo run --quiet -- --self-check
 ```
 
-Expected output, not yet run (derived from source; Cargo download/build messages omitted):
+Expected output (typical; Cargo download/build messages omitted):
 
 **File: `terminal standard output`**
 ```text
 GET seed: 200; POST blank: 422
 ```
 
---self-check sends HTTP messages to a Router in memory, opens no socket and exits. This branch is also unrun in the draft; writing it is not runtime verification.
+`--self-check` sends HTTP messages to the Router in memory, opens no socket and exits.
 
-### Check the supplied feature tests later
+### Run the tests
 From this same project root, on all platforms:
 
 **File: `terminal in $HOME/code101/rust201/lesson06`**
@@ -279,22 +289,29 @@ From this same project root, on all platforms:
 cargo test
 ```
 
-Expected result, not yet run: the finished example's assertions pass. Harness paths, timings and test order are not assumed. No test suite was run while authoring.
+Expected result: Cargo runs the library tests, then the binary (no tests), then the doc-tests (none). The library block shows `running 3 tests`, the three test names with `ok`, and `test result: ok. 3 passed; 0 failed`. Paths, timings and test order differ per machine.
 
-### Optional HTTP walk-through
-The self-check starts no server. To try real HTTP later, open two terminals in this project's root. In terminal A, all platforms:
+### Optional HTTP check with curl
+The self-check starts no server. To see real HTTP, use two terminals.
+
+1. Terminal A, in `$HOME/code101/rust201/lesson06` (all platforms):
+
 **File: `terminal in $HOME/code101/rust201/lesson06`**
 ```powershell
 cargo run --quiet
 ```
 
-Expected output, not yet run (derived from source; build messages omitted):
+Expected output (build messages omitted):
 
 **File: `terminal standard output`**
 ```text
 listening on http://127.0.0.1:3106
 ```
-Leave A running. In terminal B use the matching commands below. On Windows call curl.exe, not PowerShell's historical alias. --data-binary reads the shown file, avoiding JSON-quoting differences.
+
+If the program stops with `Address already in use (os error 98)` (Linux), `Address already in use (os error 48)` (macOS) or `Only one usage of each socket address ... (os error 10048)` (Windows), another program holds port 3106. Find it with `Get-NetTCPConnection -LocalPort 3106` (Windows PowerShell) or `lsof -i :3106` (macOS/Linux), stop that program, and run again.
+
+2. Leave A running. Open a second terminal B, go to the same folder, and run the commands for your system. On Windows call `curl.exe`, not PowerShell's `curl` alias. `--data-binary "@create.json"` sends the file bytes, which avoids JSON-quoting differences between shells.
+
 **File: `terminal in $HOME/code101/rust201/lesson06 (Windows B)`**
 ```powershell
 curl.exe -sS -i http://127.0.0.1:3106/notes/7
@@ -309,7 +326,8 @@ curl -sS -i http://127.0.0.1:3106/notes/99
 curl -sS -i -H "Content-Type: application/json" --data-binary "@create.json" http://127.0.0.1:3106/notes
 curl -sS -i -H "Content-Type: application/json" --data-binary "@blank.json" http://127.0.0.1:3106/notes
 ```
-Expected HTTP results, not yet run. Status numbers and bodies only, not captured header transcripts; Date and transport headers vary.
+
+3. Expected result in B: for each command, `curl -i` prints the status line and headers, then the body. Check the status line and body; `Date` and other headers vary.
 
 | Request | Status | Body |
 |---|---|---|
@@ -318,7 +336,7 @@ Expected HTTP results, not yet run. Status numbers and bodies only, not captured
 | POST create.json | 201 | `{"id":8,"title":"Rust"}` |
 | POST blank.json | 422 | `{"code":"invalid_title"}` |
 
-Stop A with Ctrl+C. Expected result, not yet run: the process ends and the prompt returns; no shutdown message is printed. Keep no server running for the next lesson.
+4. Stop A with Ctrl+C. The process ends and the prompt returns; no shutdown message is printed. Keep no server running for the next lesson.
 
 ## How it works
 Router matches method/path before extraction. Invalid integers or malformed JSON produce **extractor rejections** before a typed argument reaches the handler. Valid JSON reaches the domain rule: an empty trimmed title yields 422 and invalid_title; a missing seed yields 404 and not_found. A successful creation returns 201 and a DTO containing the trimmed title.
@@ -522,7 +540,7 @@ async fn main() -> anyhow::Result<()> {
 {"title":" Rust "}
 ```
 
-Save the TODO changes, then use these commands in the exercise root (all platforms):
+Open `src/lib.rs` in the exercise root, replace the `// TODO` comment and the line `(1..=80).contains(&length)` in `valid_title` with `(1..=40).contains(&length)`, save every file, then run these commands in the exercise root (all platforms):
 
 **File: `terminal in $HOME/code101/rust201/try06`**
 ```powershell
@@ -530,7 +548,7 @@ cargo run --quiet -- --self-check
 cargo test
 ```
 
-Expected output, not yet run (derived from source; Cargo download/build messages omitted):
+Expected output (typical; Cargo download/build messages omitted):
 
 **File: `terminal standard output`**
 ```text
@@ -717,7 +735,7 @@ async fn main() -> anyhow::Result<()> {
    <details><summary>Answer</summary>No. Axum rejects invalid extraction before this domain error path.</details>
 
 ## Common mistakes
-These are symptoms and fixes, not fabricated compiler transcripts. Read your tool's actual diagnostic and file/line first.
+Read the compiler's own message and file/line first.
 
 | Symptom | Cause | Fix |
 |---|---|---|
@@ -731,11 +749,6 @@ These are symptoms and fixes, not fabricated compiler transcripts. Read your too
 Extract and validate at the boundary, then return explicit DTOs and status codes. Source: [Axum 0.8.6 routing, extraction and responses](https://docs.rs/axum/0.8.6/axum/); [Serde 1.0.228](https://docs.rs/serde/1.0.228/serde/); [serde_json 1.0.145](https://docs.rs/serde_json/1.0.145/serde_json/); [DefaultBodyLimit](https://docs.rs/axum/0.8.6/axum/extract/struct.DefaultBodyLimit.html); [Tower ServiceExt](https://docs.rs/tower/0.5.2/tower/trait.ServiceExt.html).
 
 ## Going further
-- [Axum 0.8.6 routing, extraction and responses](https://docs.rs/axum/0.8.6/axum/) (official; version checked where applicable).
-- [Serde 1.0.228](https://docs.rs/serde/1.0.228/serde/) (official; version checked where applicable).
-- [serde_json 1.0.145](https://docs.rs/serde_json/1.0.145/serde_json/) (official; version checked where applicable).
-- [DefaultBodyLimit](https://docs.rs/axum/0.8.6/axum/extract/struct.DefaultBodyLimit.html) (official; version checked where applicable).
-- [Tower ServiceExt](https://docs.rs/tower/0.5.2/tower/trait.ServiceExt.html) (official; version checked where applicable).
 - [Rust backend capstone](../../../../capstones/backend-rust/README.md): data, identity and API hardening rather than a duplicate capstone inside this level.
 
 ### Mixed phase review
@@ -749,7 +762,6 @@ Extract and validate at the boundary, then return explicit DTOs and status codes
 - You practiced how to route HTTP requests using typed extractors.
 - You practiced how to separate request and response DTOs with Serde.
 - You practiced how to map domain failures into deliberate HTTP responses.
-- You distinguished expected draft behavior from observed runtime evidence.
 
 ## Next lesson
 [07. Postgres with SQLx](../phase-3-data-and-security/07-postgres-with-sqlx.md): use runtime database queries for persistence.

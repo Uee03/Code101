@@ -1,0 +1,49 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="hexagon-layers" name="Hexagonal layers of lesson 10">
+    <mxGraphModel dx="1000" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="800" pageHeight="540" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="adapters" value="adapters (outer layer)" style="swimlane;startSize=30;fillColor=#d5e8d4;strokeColor=#82b366;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="640" height="120" as="geometry"/>
+        </mxCell>
+        <mxCell id="cli" value="ConsoleView&lt;br&gt;(console.py)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#82b366;" vertex="1" parent="adapters">
+          <mxGeometry x="20" y="45" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="mem" value="InMemoryTaskStore&lt;br&gt;(memory_repo.py)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#82b366;" vertex="1" parent="adapters">
+          <mxGeometry x="240" y="45" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="application" value="application (middle layer)" style="swimlane;startSize=30;fillColor=#fff2cc;strokeColor=#d6b656;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="200" width="640" height="120" as="geometry"/>
+        </mxCell>
+        <mxCell id="svc" value="TaskService" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#d6b656;" vertex="1" parent="application">
+          <mxGeometry x="20" y="45" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="port" value="TaskStore port&lt;br&gt;(C#: ITaskStore)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#d6b656;" vertex="1" parent="application">
+          <mxGeometry x="240" y="45" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="domain" value="domain (inner layer)" style="swimlane;startSize=30;fillColor=#f8cecc;strokeColor=#b85450;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="360" width="640" height="120" as="geometry"/>
+        </mxCell>
+        <mxCell id="task" value="Task&lt;br&gt;(C#: TaskItem)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#b85450;" vertex="1" parent="domain">
+          <mxGeometry x="460" y="45" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="e1" value="calls" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="cli" target="svc" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" value="uses" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="svc" target="port" parent="application">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" value="implements" style="edgeStyle=orthogonalEdgeStyle;rounded=1;dashed=1;html=1;" edge="1" source="mem" target="port" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e4" value="uses" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="svc" target="task" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e5" value="uses" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="mem" target="task" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

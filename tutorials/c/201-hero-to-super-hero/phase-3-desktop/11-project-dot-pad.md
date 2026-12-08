@@ -7,15 +7,14 @@ lesson: "11"
 title: "Project: Dot Pad, a desktop drawing program"
 time: "100-130 min (two sittings, break after Step 7)"
 prerequisites: ["c-201-03", "c-201-04", "c-201-07", "c-201-09", "c-201-10"]
-versions: { c_standard: "C17", cmake: "3.21 or newer", vcpkg: "manifest mode", sdl3: "vcpkg port (3.2 or newer)" }
-verified: not yet run
+versions: { c_standard: "C17", cmake: "3.21 or newer", git: "2.x", vcpkg: "manifest mode", sdl3: "vcpkg port (3.2 or newer)" }
+verified: 2026-12-07 on Windows 11, gcc 16.2.0, CMake 4.3.1
 source: source/c/201-hero-to-super-hero/phase-3-desktop/11-project-dot-pad/
 assets: []
 ---
 
 # 11. Project: Dot Pad, a desktop drawing program
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -37,18 +36,37 @@ Each earlier lesson taught one technique on a toy. A real program needs them *to
 ## What you will build
 **Dot Pad**: the dot board of lesson 10 with a proper model (`DotPad`, an opaque type with a growing array), **S** to save and **L** to load a versioned binary file `dotpad.dpad`, error messages shown in words in the window, a test suite of 50 checks that runs without SDL, and CMake presets `default` and `asan`.
 
-```mermaid
-flowchart LR
-    APP["src/app.c<br/>SDL3 window and event loop"] -->|"public functions only"| PAD["src/dotpad.h<br/>opaque DotPad, status enum"]
-    PADC["src/dotpad.c<br/>growing array, format v1, bounds"] -->|"implements"| PAD
-    TESTS["tests/test_dotpad.c<br/>minitest.h"] -->|"public functions only"| PAD
-    PADC -->|"fopen, fread, fwrite"| FILE[("dotpad.dpad")]
-    CMAKE["CMakeLists.txt<br/>presets default and asan, ctest"] --> APP
-    CMAKE --> TESTS
-```
+**Diagram 1: Dot Pad structure.** Open [diagrams/201-11-dotpad-structure.drawio](../../diagrams/201-11-dotpad-structure.drawio) (VS Code extension "Draw.io Integration", id `hediet.vscode-drawio`, or drag the file onto https://app.diagrams.net).
+
+How to read it:
+- Top box, **CMake targets**: `dotpad` (the SDL3 program) and `test_dotpad` (the tests) are programs; both **link** the static library `dotpad_core`; only `dotpad` links `SDL3::SDL3`, which vcpkg builds. `CTest` **runs** `test_dotpad`.
+- Middle box, **Source files**: `src/dotpad.h` is the contract (opaque `DotPad`, status enum). `src/dotpad.c` **implements** it; `src/app.c` and `tests/test_dotpad.c` only **include** it, so both see public functions only. `tests/minitest.h` is the test harness.
+- Each target **compiles** the `.c` file below it: `dotpad_core` compiles `src/dotpad.c` (no SDL), `dotpad` compiles `src/app.c`, `test_dotpad` compiles `tests/test_dotpad.c`.
+- Bottom: `src/dotpad.c` **reads and writes** the file `dotpad.dpad`; nothing else touches it.
+- Colours: green target, blue `.c` file, yellow header, grey dashed outside the sources. Dashed arrow: links against.
 
 ## Before you start
-- Lessons 03, 04, 07, 09 and 10 done (this lesson reuses their ideas and their setup: vcpkg, `VCPKG_ROOT`, a C17 compiler, CMake 3.21 or newer). Lesson 06's tools are optional here.
+- Knowledge: lessons 03, 04, 07, 09 and 10 done (this lesson reuses their ideas).
+- Tools: the same as lesson 10, installed once in [lesson 10, Step 1](10-window-and-event-loop-sdl3.md#step-1-install-the-helper-packages-and-vcpkg-once) and in its Before you start table: a C compiler (Windows: Microsoft C++ from Build Tools for Visual Studio 2019 16.8 or newer, in **Developer PowerShell for VS 2022**; macOS: Apple clang; Linux: gcc 11 or newer), **CMake 3.21 or newer** (checked with 4.3.1) with its test runner **CTest**, **Git** 2.x, **vcpkg** with `VCPKG_ROOT` set, and the vcpkg port **SDL3** 3.2.0 or newer (installed by the build). Check them now:
+
+  **File: terminal (Windows, Developer PowerShell for VS 2022)**
+  ```powershell
+  cl
+  cmake --version
+  ctest --version
+  git --version
+  & "$env:VCPKG_ROOT\vcpkg.exe" version
+  ```
+  **File: terminal (Linux, macOS)**
+  ```bash
+  cc --version
+  cmake --version
+  ctest --version
+  git --version
+  "$VCPKG_ROOT/vcpkg" version
+  ```
+  Expected: `cl` prints `Microsoft (R) C/C++ Optimizing Compiler Version 19...` (Linux and macOS: `cc --version` prints gcc or Apple clang); `cmake --version` prints `cmake version 3.21.0` or higher; `ctest --version` prints `ctest version 3.21.0` or higher; `git --version` prints `git version 2.`; the vcpkg line starts `vcpkg package management program version`. Anything missing: install it as in lesson 10 and check again.
+- Optional tools, used in Steps 11 and 12: the AddressSanitizer for the `asan` preset (gcc or clang on Linux and macOS, as in lesson 06; Windows MSVC: the **C++ AddressSanitizer** component, see lesson 06's table), and `clang-tidy` and `cppcheck` as installed in lesson 08. Without them the steps that name them are skipped; everything else works.
 - Time: 100 to 130 minutes in two sittings. **Break point: after Step 7**, when the model and its tests are typed and pass without any window or library.
 - Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
   course repository https://github.com/Uee03/Code101 under `source/c/201-hero-to-super-hero/phase-3-desktop/11-project-dot-pad/` (on that page choose **Code, Download ZIP**, or run
@@ -69,7 +87,7 @@ Set-Location "$HOME/code101/c201/dotpad"
 mkdir -p "$HOME/code101/c201/dotpad/src" "$HOME/code101/c201/dotpad/tests"
 cd "$HOME/code101/c201/dotpad"
 ```
-Expected result: no output. Open only `dotpad` in your editor. If `VCPKG_ROOT` is not set in this terminal, set it as in lesson 10, Step 1 (you need it from Step 10 on).
+Expected result: no output. Open only `dotpad` in your editor. If `VCPKG_ROOT` is not set in this terminal, set it now (you need it from Step 10 on): Windows PowerShell `$env:VCPKG_ROOT = "$HOME\vcpkg"`; Linux/macOS `export VCPKG_ROOT="$HOME/vcpkg"`.
 
 ### Step 2. The requirements and the file format
 Write the contract before the code. Every line below becomes a check or a test.
@@ -698,7 +716,7 @@ cl /nologo /std:c17 /W4 /D_CRT_SECURE_NO_WARNINGS /Isrc /Fe:test_dotpad.exe test
 ```
 Run: macOS/Linux `./test_dotpad`, Windows PowerShell `.\test_dotpad`. **Predict first:** how many checks are there? (Per test: 11, 8, 7, 4, 11 and 9.)
 
-Expected output (derived by reading the code, not yet run):
+Expected output (typical):
 ```text
 ok   test_add_and_get
 ok   test_remove_last
@@ -924,7 +942,7 @@ cleanup:
 Changes compared with lesson 10, so you can skim: `Palette` and `draw` are the same idea; `report` turns a status into the text of the message line; `save_pad` and `load_pad` call the model and never touch the file themselves; `handle_key` has two more cases; `main` uses `goto cleanup`.
 
 ### Step 9. The build files
-Create `vcpkg.json`, `CMakePresets.json` and `CMakeLists.txt`, plus `.gitignore`. `vcpkg.json` and the `default` preset are the ones from lesson 10 (only the names differ); the new parts are the `asan` preset and the test and sanitizer logic in `CMakeLists.txt`.
+Create `vcpkg.json`, `CMakePresets.json` and `CMakeLists.txt`, plus `.gitignore`, all in `dotpad` (not in `src`). `vcpkg.json` and the `default` preset are the ones from lesson 10 (only the names differ; the keys are explained there, in Steps 3 and 4); the new parts are the `asan` preset and the test and sanitizer logic in `CMakeLists.txt`.
 
 **File: `vcpkg.json`**
 ```json
@@ -938,6 +956,8 @@ Create `vcpkg.json`, `CMakePresets.json` and `CMakeLists.txt`, plus `.gitignore`
   ]
 }
 ```
+Pin the library versions once, as in lesson 10, Step 3 (in `dotpad`; it adds a `"builtin-baseline"` line to `vcpkg.json`): Windows `& "$env:VCPKG_ROOT\vcpkg.exe" x-update-baseline --add-initial-baseline`; Linux/macOS `"$VCPKG_ROOT/vcpkg" x-update-baseline --add-initial-baseline`.
+
 **File: `CMakePresets.json`**
 ```json
 {
@@ -1030,19 +1050,21 @@ vcpkg_installed/
 ```
 
 ### Step 10. Configure, build and run the program
+Where: `dotpad`, in the terminal of Step 1 (Windows: Developer PowerShell for VS 2022), with `VCPKG_ROOT` set.
+
 **File: terminal (any system)**
 ```bash
 cmake --preset default
 cmake --build --preset default
 ```
-The first run builds SDL3 (several minutes). Then run the program. Windows PowerShell: `.\build\default\Debug\dotpad.exe`; Linux and macOS: `./build/default/dotpad`. Run it from the `dotpad` folder, because `dotpad.dpad` is saved in the folder the program starts in.
+The first run builds SDL3 (several minutes; do not interrupt it). Expected result (typical): the first command ends with `-- Build files have been written to:` and a path ending in `build/default`, without the `SDL3 was not found` warning; the second ends without an error and builds three targets, `dotpad_core`, `test_dotpad` and `dotpad`. Then run the program. Windows PowerShell: `.\build\default\Debug\dotpad.exe`; Linux and macOS: `./build/default/dotpad`. Run it from the `dotpad` folder, because `dotpad.dpad` is saved in the folder the program starts in. (If CMake chose a single-configuration generator such as Ninja or Makefiles, the Windows path has no `Debug` folder.) Close it with Esc before the next step.
 
 ### Step 11. Tests with CTest, and the sanitizer build
 **File: terminal (any system)**
 ```bash
 ctest --test-dir build/default -C Debug --output-on-failure
 ```
-Typical last lines (times differ): `1/1 Test #1: dotpad ... Passed` and `100% tests passed, 0 tests failed out of 1`. Now the sanitizer preset (Linux, macOS, WSL with gcc or clang, or Windows with MSVC and its AddressSanitizer component):
+Typical last lines (times differ): `1/1 Test #1: dotpad ... Passed` and `100% tests passed, 0 tests failed out of 1`. Now the sanitizer preset (Linux, macOS or WSL with gcc or clang, or Windows with MSVC and its AddressSanitizer component; if your system has none of these, skip this part):
 
 **File: terminal (any system)**
 ```bash
@@ -1050,10 +1072,10 @@ cmake --preset asan
 cmake --build --preset asan
 ctest --test-dir build/asan -C Debug --output-on-failure
 ```
-The tests are now run with AddressSanitizer (and UBSan outside MSVC). The second preset installs SDL3 again into its own `build/asan` folder; vcpkg's binary cache normally makes that quick. On Windows run these three commands in the Developer PowerShell for VS, so that the sanitizer's DLL is found. Expected result: the same pass; any memory error in the model would stop a test with a report that names the line (lesson 06). You can also start `build/asan/dotpad` (Windows: `build\asan\Debug\dotpad.exe`) and use the program normally.
+The tests are now run with AddressSanitizer (and UBSan outside MSVC). The second preset installs SDL3 again into its own `build/asan` folder; vcpkg's binary cache normally makes that quick. On Windows run these three commands in the Developer PowerShell for VS 2022, so that the sanitizer's DLL is found. Expected result: the same pass; any memory error in the model would stop a test with a report that names the line (lesson 06). You can also start `build/asan/dotpad` (Windows: `build\asan\Debug\dotpad.exe`) and use the program normally.
 
 ### Step 12. A static-analysis pass
-Copy the `.clang-tidy` file of lesson 08 into `dotpad` (no changes), then run one or both (Linux, macOS, WSL, or Windows with the tools installed):
+Where: `dotpad`. This step needs `clang-tidy` and/or `cppcheck` from lesson 08 (Before you start there); skip a tool you did not install. First put the `.clang-tidy` file of lesson 08 into `dotpad`, unchanged: Windows PowerShell `Copy-Item "$HOME/code101/c201/lesson08/.clang-tidy" .`; macOS/Linux `cp "$HOME/code101/c201/lesson08/.clang-tidy" .`. (Without that file, create `.clang-tidy` in `dotpad` with the content shown in lesson 08, Step 5.) Then run one or both:
 
 **File: terminal (any system)**
 ```bash
@@ -1063,11 +1085,11 @@ cppcheck --enable=warning,style,portability --std=c11 --error-exitcode=1 -Isrc s
 Typical result: few or no findings (the code checks every result and frees on every path). Read each one: for example `cert-err33-c` may point at the unchecked `remove(...)` calls in the tests, which are cleanup of temporary files; decide whether to check them or to suppress that line with a reason (lesson 08).
 
 ## Run it
-Run the program from the `dotpad` folder. Expected result (described, not a screenshot; not yet run): the window of lesson 10 with a fourth line of text, `ready`. Try this sequence:
+Run the program from the `dotpad` folder. Expected result (typical; described; not a screenshot): the window of lesson 10 with a fourth line of text, `ready`. Try this sequence:
 1. Press Space, Right, Space, Down, Space: three dots (two side by side and one below the second). The status line reads `dots 3`.
 2. Press `s`: the fourth line reads `saved 3 dots to dotpad.dpad`, and a file `dotpad.dpad` of 34 bytes (10 + 3 x 8) appears in the folder.
 3. Press Backspace twice: `dots 1`. Press `l`: the fourth line reads `loaded 3 dots from dotpad.dpad` and the three dots are back.
-4. Close the program, edit `dotpad.dpad` with a hex editor or simply replace its first byte (or delete the file), start the program and press `l`: the line reads `not a dot pad file` (or `cannot open the file`), and the picture is unchanged.
+4. Close the program with Esc. Damage the file: Windows PowerShell `Set-Content -Path dotpad.dpad -Value "not a dot pad file"`; macOS/Linux `echo "not a dot pad file" > dotpad.dpad`. Start the program again and press `l`: the fourth line reads `not a dot pad file`, and the picture (empty) is unchanged. Then close the program, delete the file (`Remove-Item dotpad.dpad` or `rm dotpad.dpad`), start the program and press `l`: the line reads `cannot open the file`.
 5. Press `c` for high contrast, Esc to quit.
 
 ## How it works
@@ -1104,7 +1126,7 @@ The design decision that matters most is the **all-or-nothing load**: the loader
 > | UI text | `SDL_RenderDebugText` | a font library when you need Unicode, sizes or wrapping |
 
 ## Try it
-Copy the starter folder (`exercise.c` and `minitest.h`) into a folder `try11` next to `dotpad` and open only that folder. If you type it yourself, `minitest.h` is the file from Step 5.
+**Set up the exercise.** Create the folder `try11` next to `dotpad`, and in it the two files `exercise.c` (the starter below) and `minitest.h` (exactly the file of Step 5). The same files are in the repository under `source/c/201-hero-to-super-hero/phase-3-desktop/11-project-dot-pad/exercise/starter/`. Windows PowerShell: `New-Item -ItemType Directory -Force -Path "$HOME/code101/c201/try11" | Out-Null; Set-Location "$HOME/code101/c201/try11"`. macOS/Linux: `mkdir -p "$HOME/code101/c201/try11"; cd "$HOME/code101/c201/try11"`. Open only `try11` in your editor.
 
 **Rung 1, guided.** Implement `dots_bounds`, the smallest rectangle that contains every dot: start from the first dot, widen the rectangle for each other dot, return `false` for an empty array. The test is written for you. Expected final output: `ok   test_bounds` and `6 checks, 0 failures`.
 
@@ -1152,9 +1174,9 @@ int main(void) {
     return mt_summary();
 }
 ```
-Build: `gcc -std=c17 -Wall -Wextra -Wpedantic -o exercise exercise.c`. Before you edit, the test reports failures: the harness works, the function does not.
+Build in `try11`: `gcc -std=c17 -Wall -Wextra -Wpedantic -o exercise exercise.c` (Microsoft: `cl /nologo /std:c17 /W4 /D_CRT_SECURE_NO_WARNINGS /Fe:exercise.exe exercise.c`); run `./exercise` (Windows PowerShell: `.\exercise`). Before you edit, the test reports failures: the harness works, the function does not.
 
-**Rung 2, change (in the project).** Add a "clear everything" feature: `DotPadStatus dotpad_clear(DotPad *pad)` in the model (set the count to 0; never fails, so it could return `void`: decide and write down why), a test `test_clear` first (it must fail before you write the function), then the key `x` in `handle_key` that calls it and reports `cleared`. Run the tests, then the program. Update the expected check count in your notes.
+**Rung 2, change (in the project).** Add a "clear everything" feature: `DotPadStatus dotpad_clear(DotPad *pad)` in the model (set the count to 0; never fails, so it could return `void`: decide and write down why), a test `test_clear` first (it must fail before you write the function), then the key `x` in `handle_key` that calls it and reports `cleared`. Run the tests (the summary line must show 50 plus the number of checks in your `test_clear`), then the program.
 
 **Rung 3, stretch (no single answer).** Design **version 2** of the file format: each dot gets a colour (one byte, an index into a small palette). List what must change in the header, in `dotpad_save` and in `dotpad_load` so that the program still reads version 1 files (default colour 0), refuses version 3, and still has no way to be tricked by a bad colour index. Decide the number of tests you need *before* you write the code.
 
@@ -1186,7 +1208,7 @@ static bool dots_bounds(const Dot *dots, size_t count, Bounds *out) {
     return true;
 }
 ```
-Expected output (not yet run):
+Expected output (typical):
 ```text
 ok   test_bounds
 6 checks, 0 failures

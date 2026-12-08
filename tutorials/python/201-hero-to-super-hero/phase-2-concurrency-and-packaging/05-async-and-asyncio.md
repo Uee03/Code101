@@ -8,14 +8,12 @@ title: "async/await and asyncio"
 time: "65 min"
 prerequisites: [201.1.04]
 versions: { python: "3.12", dependencies: "standard library only" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Python 3.15.2
 source: source/python/201-hero-to-super-hero/phase-2-concurrency-and-packaging/05-async-and-asyncio/
 assets: []
 ---
 
 # 05. async/await and asyncio
-
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 - Distinguish a coroutine object from a scheduled task.
@@ -37,16 +35,13 @@ A simulated title loader with no external network dependency. It preserves reque
 ## Before you start
 - **Prerequisites:** [Python 201 lesson 04, decorators and context managers](../phase-1-core-skills/04-decorators-and-context-managers.md).
 - Time: 65 min, including typing, reasoning and the exercise.
-- Python **3.12** installed using the setup from Python 101 lesson 01; a code editor and terminal from that track. Windows commands select it with `py -3.12`; macOS/Linux commands use `python3.12`. If necessary, Windows install-manager users can run `py install 3.12` from any folder, then reopen the terminal. Other platforms: [official Python setup](https://docs.python.org/3.12/using/index.html). Do not point the dependency snapshots at an arbitrary newer interpreter and assume compatibility.
-- Source pack (optional): every new file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the course repository https://github.com/Uee03/Code101 under `source/python/201-hero-to-super-hero/phase-2-concurrency-and-packaging/05-async-and-asyncio/` (on that page choose **Code, Download ZIP**, or run `git clone https://github.com/Uee03/Code101.git`).
-- Extract ZIPs before using them: Windows **Extract All > Extract**; macOS double-click; Linux use your archive manager's **Extract**. A repository ZIP contains `Code101-main` followed by the source path above. Phase ZIPs contain this lesson's `code` and `exercise` folders. Work in a copy, not inside the ZIP.
-- Third-party versions below are teaching snapshots, **not a claim of current security support**. Direct requirements are pinned, transitive dependencies are not locked; review supported releases and resolve a lock before deployment. All output below is unrun.
-
-Finish lesson 04. No dependencies or network service are needed. This is a scheduling example, not a speed benchmark.
+- Tools: Python 3.12, VS Code and a terminal, installed in [Python 201 lesson 01, What to install](../phase-1-core-skills/01-classes-in-depth.md#what-to-install). Check: `py -3.12 --version` (Windows) or `python3.12 --version` (macOS, Linux) prints `Python 3.12.` and a patch number.
+- Source pack (optional): every new file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the course repository https://github.com/Uee03/Code101 under `source/python/201-hero-to-super-hero/phase-2-concurrency-and-packaging/05-async-and-asyncio/` (on that page choose **Code, Download ZIP**, or run `git clone https://github.com/Uee03/Code101.git`). Extract a ZIP first and work in a copy; the extraction steps are in lesson 01.
+- New packages: none. This lesson uses only the standard library (`asyncio`, `unittest`); it needs no network service and is a scheduling example, not a speed benchmark.
 
 ## Steps
 ### Step 1. Create the workspace
-Open **Terminal > New Terminal** in VS Code. The path before `>` or `$` is the current folder. From anywhere:
+Open a terminal (VS Code **Terminal > New Terminal**, or any terminal). From anywhere:
 
 **PowerShell - folder: anywhere**
 ```powershell
@@ -61,9 +56,9 @@ mkdir -p ~/code101/python201/lesson05
 cd ~/code101/python201/lesson05
 code .
 ```
-Expected result, not yet run: the folder exists and the editor opens it. If `code` is unavailable, choose **File > Open Folder** instead. In that window open a new terminal; it must show this lesson folder. If asked, trust your own folder.
+Expected result: no output; VS Code opens the new folder. If `code` is not recognised, use **File > Open Folder** in VS Code. Open **Terminal > New Terminal** there; the prompt must end with `lesson05`.
 
-For every file below use **Explorer > New File** (create named subfolders first), enter the exact filename, paste/type its complete content and save. **Ctrl+S**, or **Cmd+S** on macOS, removes the unsaved dot on the tab. Enable filename extensions in your file manager so `.py` does not become `.py.txt`. Paths below are relative to this lesson folder. If lost, `cd ~/code101/python201/lesson05` returns here on all three platforms.
+Create every file below with **Explorer > New File** (create subfolders first), enter the exact filename, paste or type the content and save with **Ctrl+S** (**Cmd+S** on macOS). Paths are relative to this lesson folder; `cd ~/code101/python201/lesson05` returns you here on all three platforms.
 
 ### Step 2. Bound the group of asynchronous work
 A **coroutine** is a suspendable operation created by calling an `async def` function. `await` waits cooperatively for an awaitable; it does not automatically start every other coroutine you have created. A **task** schedules a coroutine on an **event loop**, the scheduler that resumes ready work. A **TaskGroup** owns related tasks and waits for them when its `async with` block exits.
@@ -153,7 +148,7 @@ py -3.12 main.py
 ```bash
 python3.12 main.py
 ```
-Expected output, not yet run:
+Expected output:
 ```text
 ['note-2', 'note-1', 'note-3']
 ```
@@ -166,7 +161,7 @@ py -3.12 -m unittest -v
 ```bash
 python3.12 -m unittest -v
 ```
-Expected outcome, not yet run: five tests should pass, ending with `OK`. No elapsed-time output is predicted.
+Expected outcome: five tests listed with `ok`, then `Ran 5 tests in` and a time, and `OK`. Do not compare elapsed times.
 
 ## How it works
 The task group schedules each fetch and waits for all group members. Fetching validates IDs before its cooperative pause. Once the group exits successfully, all result calls are ready. Iterating the original `tasks` list preserves request order regardless of completion order. If a child fails, the group does not leave orphan siblings running unnoticed; if the outer deadline expires, cancellation unwinds the managed region.
@@ -189,7 +184,7 @@ Common misconception: `async` means parallel execution. These tasks normally sha
 
 ## Try it
 1. **Guided:** schedule all supplied `double` calls in one owned group and preserve the input ordering.
-Without the pack, create `try05` inside this lesson folder and create the starter below there. With the pack, **instead** copy the `exercise/starter` folder itself into this lesson folder and rename the copy `try05`. Do not copy it *into* an existing `try05`: the file must be `lesson05/try05/exercise.py`, not `try05/starter/exercise.py`. Keep the original starter unchanged. Run from the lesson root with the command below. Its checks intentionally fail until the TODOs are finished.
+Without the pack, create `try05` inside this lesson folder and create the starter below there. With the pack, **instead** copy the `exercise/starter` folder itself into this lesson folder and rename the copy `try05`. Do not copy it *into* an existing `try05`: the file must be `lesson05/try05/exercise.py`, not `try05/starter/exercise.py`. Keep the original starter unchanged. Run from the lesson root with the command below. Until you finish the TODO it stops with `AssertionError` at `assert result == [6, 2]`.
 **File: `~/code101/python201/lesson05/try05/exercise.py`**
 ```python
 import asyncio
@@ -218,7 +213,7 @@ py -3.12 try05/exercise.py
 ```bash
 python3.12 try05/exercise.py
 ```
-Expected completed output, not yet run:
+Expected completed output:
 ```text
 [6, 2]
 ```
@@ -259,11 +254,11 @@ The group owns all task lifetimes. Results are collected only after its successf
    <details><summary>Answer</summary>Task groups and timeouts rely on cancellation propagating to manage their lifetimes correctly. Clean up and normally let it propagate.</details>
 
 ## Common mistakes
-| Symptom or typical message (not captured) | Cause | Fix |
+| Symptom or typical message | Cause | Fix |
 |---|---|---|
 | Unawaited-coroutine warning | Created an operation without running it | Await it or create an owned task. |
 | `asyncio.run` cannot be called from a running event loop | Nested event-loop entry point | Use one top-level runner; await inside an existing loop. |
-| Timeout or cancellation seems ignored | Blocking call prevents cooperative progress | Use an asynchronous library or move blocking work to an appropriate thread boundary. |
+| Timeout or cancellation seems ignored | Blocking call prevents cooperative progress | Use an asynchronous library or run the blocking call with `await asyncio.to_thread(function, argument)`. |
 | Grouped failure instead of one flat `ValueError` | A task group collected a child failure | Inspect its exceptions; preserve group structure when handling real failures. |
 
 ## Best practice
@@ -271,7 +266,6 @@ Use task groups for related task lifetimes and allow cancellation to propagate a
 
 ## Going further
 - [asyncio synchronization primitives](https://docs.python.org/3.12/library/asyncio-sync.html).
-- Lesson 08 explains when synchronous handlers are the correct choice for a FastAPI application.
 
 ## Summary
 - You distinguished coroutine creation from scheduling.

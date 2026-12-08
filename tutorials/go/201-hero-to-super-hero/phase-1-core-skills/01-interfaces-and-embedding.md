@@ -8,14 +8,13 @@ title: "Interfaces, embedding and small interfaces"
 time: 40 min
 prerequisites: [go.101.11, go.101.10]
 versions: { go: "1.22.0 or newer" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Go 1.27.4 (run by the maintainer)
 source: source/go/201-hero-to-super-hero/phase-1-core-skills/01-interfaces-and-embedding/
 assets: []
 ---
 
 # 01. Interfaces, embedding and small interfaces
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -57,12 +56,14 @@ classDiagram
 ```
 
 ## Before you start
-- Finish Go 101 (this lesson reuses lessons 09 to 11). Go 1.22.0 or newer; see the [level 201 guide](../README.md#how-every-201-lesson-works) for the folder, `go mod init` and exercise conventions used in every lesson.
-- Time: 40 minutes.
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
-  course repository https://github.com/Uee03/Code101 under `source/go/201-hero-to-super-hero/phase-1-core-skills/01-interfaces-and-embedding/` (on that page choose **Code, Download ZIP**, or run
-  `git clone https://github.com/Uee03/Code101.git`).
-- No external packages. This lesson has no art.
+- Prerequisites: Go 101 lessons 09 to 11 (errors, structs and methods, interfaces and packages). Time: 40 minutes.
+- Tool: **Go 1.22.0 or newer**, installed in [Go 101 lesson 01, Step 2](../../101-zero-to-hero/phase-1-foundations/01-hello-go.md#step-2-install-go-for-your-os). Check it in any terminal:
+  ```text
+  go version
+  ```
+  Expected: one line such as `go version go1.27.4 windows/amd64`. Your release and platform may differ; any release from `go1.22.0` up works. If the shell says `go` is not recognised or not found, open a new terminal (the PATH change only reaches new terminals) and repeat the check.
+- Folder: `$HOME/code101/go201/lesson01`, created in Step 1. The [level 201 guide](../README.md) explains the folder, `go mod init`, how to create a file and the exercise folders once for every lesson.
+- No external packages, no Docker. Source pack (optional, every file is shown in full below): [level 201 guide, "Get the optional source"](../README.md#get-the-optional-source).
 
 ## Steps
 
@@ -228,7 +229,7 @@ In `lesson01`, on every OS:
 ```text
 go run .
 ```
-Expected output (derived by reading the code, not yet run):
+Expected output (typical):
 ```text
 to=ada body="welcome, ada"
 to=linus body="welcome, linus"
@@ -328,7 +329,19 @@ go test ./...
 The last line should read `ok` followed by the module path and a time. `brokenSender` is a fake written *inside the test file* in five lines: only possible because `Sender` is small.
 
 ## Try it
-The exercise is a separate small program: see [exercise folders](../README.md#exercise-folders). Copy `exercise/starter` to a new folder `try01` beside `lesson01` (or create the three files below there), then open only `try01` in your editor.
+The exercise is a separate small program (conventions: [exercise folders](../README.md#exercise-folders)). Create the folder `try01` beside `lesson01`, with its own module; you will create the three files shown below in it.
+
+PowerShell (Windows):
+```powershell
+New-Item -ItemType Directory -Force -Path "$HOME/code101/go201/try01" | Out-Null
+Set-Location "$HOME/code101/go201/try01"
+```
+macOS and Linux:
+```bash
+mkdir -p "$HOME/code101/go201/try01"
+cd "$HOME/code101/go201/try01"
+```
+Then create `go.mod`, `main.go` and `writers.go` in `try01` with the contents below (the starter's `go.mod` is already complete, so do not run `go mod init`). Open only `try01` in your editor. If you downloaded the source, copy `exercise/starter` to `try01` instead.
 
 1. **Guided.** `io.Writer` is the most famous small interface (`Write([]byte) (int, error)`). Make `UpperWriter` a working writer so that `fmt.Fprintln(upper, "hello, interfaces")` prints `HELLO, INTERFACES`. Remember the contract: `Write` reports how many bytes of its *input* it consumed.
 2. **Change.** `CountingWriter` embeds an `io.Writer`. Make it count the bytes written through it, so the last line of the program prints `bytes written: 16`.

@@ -4,11 +4,11 @@
 |-------|-------|
 | Id | desktop-c |
 | Level | 201 (secure C, native desktop, OAuth 2.0 for native apps) |
-| Status | Built and partly run on 2026-12-01 (Windows 11, MSVC 19.52): all five snapshots build; the sign-in, teams, projects, tasks, edit and 412 paths ran against Keycloak 26.8.2 and backend-python; see `_STATE.md` for what is still untested |
+| Status | Built; partly run on 2026-12-01 (Windows 11, MSVC 19.52): all five snapshots build; sign-in, teams, projects, tasks, edit and the 412 conflict ran against Keycloak 26.8.2 and backend-python. Section 10 lists what was not run |
 | Depends on | platform (contract, Keycloak realm `tasksteams`) and any one backend on port 8000: backend-python, backend-dotnet, backend-go or backend-rust (a desktop app has no Rust restriction) |
-| Stack | C17 (`-std=c17`, extensions off), CMake 3.21 or newer, vcpkg manifest mode (`sdl3`, `curl`, `cjson`, `openssl`), Nuklear v4.13.4 with its official SDL3 renderer backend (fetched by CMake `FetchContent`). Versions read from the official vcpkg, SDL, Nuklear and curl pages on 2026-11-23; nothing was compiled |
+| Stack | C17 (`-std=c17`, extensions off), CMake 3.21 or newer (on Windows 4.2 or newer, because the current Build Tools are Visual Studio 2026; 4.3.1 used), vcpkg manifest mode (`sdl3` 3.4.20, `curl`, `cjson`, `openssl` 3.6.5 at the vcpkg baseline of 2026-11-30; versions in [VERSIONS.md](VERSIONS.md)), Nuklear v4.13.4 with its official SDL3 renderer backend (fetched by CMake `FetchContent`), MSVC 19.52 on Windows, gcc 11 or newer or clang on Linux, Apple clang on macOS |
 | Estimated learner time | 5 chapters, about 11.5 hours (90 + 150 + 150 + 180 + 120 minutes) |
-| Last updated | 2026-11-23 |
+| Last updated | 2026-12-08 |
 
 ## 1. Purpose and learning goals
 The app is the native desktop client of "Tasks and Teams": a signed-in person browses teams and projects, works a task list, creates, edits, completes and deletes tasks, and sees every API error as the platform's RFC 9457 problem details. It is written in plain C on purpose: every allocation has an owner, every string copy is bounds-checked and every network byte is treated as untrusted. The contract is the [platform TDD](../platform/TDD.md); this document repeats none of it. Requirement ids are `D-xx`.
@@ -25,12 +25,12 @@ Skills gained:
 
 ## 2. Scope
 **In scope:** one desktop executable (Windows, Linux, macOS; developed and described for Windows 11 with MSVC and for Linux with gcc), sign-in and sign-out, teams and projects view, task list with status filter and "Load more", create, edit (If-Match, merge patch), complete, delete, a conflict view for 412, ProblemDetails display, a counted allocator, logging with redaction, a sanitizer preset, an install/CPack zip, five chapters and phase packs.
-**Out of scope:** comments, member management, audit log, offline cache and outbox (the mobile twins teach those), persisting tokens (the tokens are memory-only by design), code signing certificates, an auto-updater, screen-reader support (Nuklear draws its own widgets and exposes no accessibility tree, see D-28), a Unix-socket or named-pipe single-instance lock, localisation, Authentik.
-**Assumptions:** the platform is running (`docker compose -p platform up -d --wait` from the platform capstone) and one backend answers on port 8000; a C compiler and CMake from C 101 lesson 01; Git; vcpkg cloned and bootstrapped (the chapter shows it); a default browser; learners work on Windows, Linux or macOS.
-**Constraints:** the realm of the platform has clients `tasks-web` and `tasks-mobile` but **no loopback client**, and this capstone must not edit the platform. It therefore ships `keycloak/tasks-desktop-client.json` (a public client `tasks-desktop`, redirect `http://127.0.0.1/*`, PKCE S256, no direct grants) that the learner imports in the Keycloak admin console, and records the gap in section 12 as a candidate for the platform v1.1 backlog. Docker is used only for the platform and the backend; the app is a native process. Ports used: 8000 (API), 8180 (Keycloak) and one operating-system-chosen ephemeral port on `127.0.0.1` for the redirect; 8080, 8081 and 11434 are never used.
+**Out of scope:** comments, member management, audit log, offline cache and outbox (the Flutter capstone teaches those), persisting tokens (the tokens are memory-only by design), code signing certificates, an auto-updater, screen-reader support (Nuklear draws its own widgets and exposes no accessibility tree, see D-28), a Unix-socket or named-pipe single-instance lock, localisation, Authentik.
+**Assumptions:** the platform is running and one backend answers on port 8000 (README section 4: `docker compose up -d --build --wait` in the finished backend-python folder); a C compiler, CMake and Git installed as chapter 01 shows; vcpkg cloned and bootstrapped (chapter 01); a default browser; learners work on Windows, Linux or macOS.
+**Constraints:** the realm of the platform has clients `tasks-web` and `tasks-mobile` but **no loopback client**, and this capstone must not edit the platform. It therefore ships `keycloak/tasks-desktop-client.json` (a public client `tasks-desktop`, redirect `http://127.0.0.1/*`, PKCE S256, no direct grants) that the learner imports in the Keycloak admin console, and records the gap in section 12 as a candidate for the platform v1.1 backlog. Docker is used only for the platform and the backend; the app is a native process. Ports used: 8000 (API), 8180 (Keycloak) and one operating-system-chosen ephemeral port on `127.0.0.1` for the redirect; 8080 and 8081 are never used.
 
 ## 3. Requirements
-`[build]` checks are compile, link and static search checks; `[manual]` checks need the running platform, a browser and a person. Nothing has been run yet: every check below is a plan, not a result.
+`[build]` checks are compile, link and static search checks; `[manual]` checks need the running platform, a browser and a person. Results of the 2026-12-01 run are in section 10.
 
 | Id | Requirement | Priority | Acceptance check | Phase |
 |----|-------------|----------|------------------|-------|
@@ -48,7 +48,7 @@ Skills gained:
 | D-12 | Sign-out wipes the tokens at once and then ends the Keycloak session with a back-channel logout request (best effort); the UI shows the signed-out screen even if that request fails | Must | `[manual]` after sign-out the sign-in button shows and the old refresh token is rejected by Keycloak | 3 |
 | D-13 | The scope list is `openid profile email tasks:read tasks:write`, defined once; there is no client secret, no password grant and no admin scope in the app | Must | `[build]` the scope string appears once in `src/` | 3 |
 | D-14 | Discovery is fetched from `<issuer>/.well-known/openid-configuration`, its `issuer` must equal the configured issuer exactly, and every endpoint passes the URL policy before use or before the browser is opened | Must | `[manual]` a wrong `TASKS_OIDC_ISSUER` gives an issuer-mismatch message | 3 |
-| D-15 | A teams view lists `GET /v1/teams` (limit 100) and, for the selected team, `GET /v1/teams/{id}/projects` | Must | `[manual]` alice sees Platform Team and Mobile Team, carol sees Mobile Team | 4 |
+| D-15 | A teams view lists `GET /v1/teams` (limit 100) and, for the selected team, `GET /v1/teams/{id}/projects` | Must | `[manual]` alice, bob and carol each see Platform Team and Mobile Team (seed: carol is a member of the first and leads the second); Platform Team lists projects PLAT and DOCS, Mobile Team lists MOB | 4 |
 | D-16 | The task list shows `GET /v1/projects/{id}/tasks` with limit 25, a status filter and a "Load more" button that sends `page.nextCursor` unchanged (the app never builds or parses a cursor) | Must | `[manual]` with more than 25 tasks the button appends the next page | 4 |
 | D-17 | Create sends an `Idempotency-Key` generated when the form opens, so a double click or retry replays instead of duplicating | Must | `[manual]` two quick clicks on Save create one task | 4 |
 | D-18 | Edit sends `If-Match: "<version>"` and a JSON Merge Patch with only the changed fields; clearing the due date sends `null` | Must | `[manual]` changing only the title sends only `title` (seen in the backend's request log or a local proxy; the app itself never logs bodies) | 4 |
@@ -67,7 +67,7 @@ Skills gained:
 
 | Non-functional requirement | Target |
 |----------------------------|--------|
-| Frame time | UI thread never blocks on I/O; a frame with a 25-row list should stay well under 16 ms on a mid-range laptop (to be measured, not claimed) |
+| Frame time | The UI thread never blocks on I/O. Target: at most 16 ms per frame (60 frames per second) with a 25-row list on a mid-range laptop. Measure by logging the difference of `SDL_GetTicks()` around one pass of the main loop; no measurement is recorded yet |
 | Memory | no unbounded growth: response cap 4 MiB, job queue 16, one task page of 25 plus appended pages the user asked for |
 | Security | no token or authorization code in logs, files or error text; TLS verification never disabled; no `strcpy` family |
 | Portability | one code base for Windows (MSVC), Linux (gcc or clang) and macOS (clang); platform code only in `loopback.c` |
@@ -75,38 +75,21 @@ Skills gained:
 | Accessibility | see D-28; keyboard use limited to what Nuklear provides |
 
 ## 4. Architecture
-Context and containers (C4 levels 1 and 2 in one picture; the platform TDD owns the rest):
+Context (C4 level 1; the platform TDD owns the rest): see **Diagram 1** below. Containers, modules and layers of the program (C4 levels 2 and 3): **Diagram 2**.
 
-```mermaid
-flowchart LR
-    USER(["Person at a desktop"])
-    subgraph PC["Windows, Linux or macOS"]
-        subgraph APP["tasksteams (C17 process)"]
-            UI["ui<br/>Nuklear screens"]
-            STORE["store<br/>state, ops, done handlers"]
-            JOBS["jobs<br/>one worker thread, queues"]
-            API["api<br/>REST operations"]
-            AUTH["auth<br/>PKCE, tokens in memory"]
-            LB["loopback<br/>127.0.0.1 listener"]
-            HTTP["http<br/>libcurl wrapper, URL policy"]
-            MODEL["model<br/>structs, cJSON parsing, problems"]
-            UTIL["util<br/>counted alloc, strings, buffers"]
-        end
-        BROWSER["Default browser"]
-    end
-    KC["Keycloak<br/>realm tasksteams, port 8180"]
-    BE["Backend on port 8000"]
-    USER --> UI --> STORE --> JOBS
-    JOBS --> API --> HTTP
-    JOBS --> AUTH --> HTTP
-    API --> MODEL
-    AUTH --> LB
-    STORE -->|"SDL_OpenURL"| BROWSER --> KC
-    BROWSER -->|"redirect with code"| LB
-    HTTP -->|"bearer token"| BE
-    HTTP -->|"token and logout requests"| KC
-    BE -->|"JWKS"| KC
-```
+**Diagram 1: System context.** Open [diagrams/01-system-context.drawio](diagrams/01-system-context.drawio) (VS Code extension "Draw.io Integration", id `hediet.vscode-drawio`, or drag the file onto https://app.diagrams.net).
+
+How to read it:
+- Blue = the program (`tasksteams`); green = platform services in Docker (Keycloak on port 8180, backend on port 8000, PostgreSQL on port 5432); dashed = the person and the default browser.
+- The person only touches the `tasksteams` window. For sign-in, `tasksteams` opens the Keycloak login page in the browser (`SDL_OpenURL`), the browser redirects to the app's loopback listener, and the app exchanges the code at Keycloak for tokens.
+- Data calls go `tasksteams` to the backend with a bearer token; the backend validates the token with Keycloak's public keys (JWKS) and uses PostgreSQL.
+
+**Diagram 2: Modules and layers.** Open [diagrams/02-modules-and-layers.drawio](diagrams/02-modules-and-layers.drawio) (same viewer).
+
+How to read it:
+- Five horizontal bands, top to bottom: Presentation (`ui`), Application (`store`, `jobs`), Services (`api`, `auth`), Infrastructure (`http`, `model`, `pkce`, `loopback`, `log`), Foundation (`util`, `config`); `main.c` sits on top and starts everything.
+- An arrow means "calls or depends on", labelled with the reason. Dependencies point downwards, except that `store` to `jobs` stays inside one band. `util` and `config` are used by every layer above and use nothing of ours, so no arrows are drawn to them. `nk_api.h` and `nk_impl.c` (the Nuklear and SDL3 renderer glue) are used by `main.c` and `ui` only and are not drawn.
+- `log` exists from chapter 05; before that `http` has no logger.
 
 | Module | Responsibility | Depends on |
 |--------|----------------|------------|
@@ -175,21 +158,12 @@ Decisions (ADR style):
 ## 5. Domain and data model
 The desktop app has no database and no cache: the server is the source of truth and the screens hold the last response. Entities mirror the platform [data model](../platform/TDD.md) (section 5); only the fields below are read.
 
-```mermaid
-erDiagram
-    TEAM ||--o{ PROJECT : owns
-    PROJECT ||--o{ TASK : contains
-    TASK {
-        string id
-        string title
-        string description
-        string status
-        string priority
-        string assigneeId
-        string dueDate
-        int version
-    }
-```
+**Diagram 3: C data model.** Open [diagrams/04-data-model.drawio](diagrams/04-data-model.drawio) (same viewer).
+
+How to read it:
+- Each box is a C struct of `model.h` with its fields and array sizes in bytes (`title[808]`); `char *description` is the only owned heap pointer.
+- Open arrows are the API relationships (a team has projects, a project has tasks); they are not pointers in C. A filled diamond means "contained in or owned by": the tasks of a page live in the page's `ts_vec`, and a `ts_problem` holds up to 6 `ts_field_error` entries. The dashed arrow says that `ts_task_draft` (the form buffer) is edited from a copy of a `ts_task`.
+- Not drawn: `ts_health` (`status[16]`, `database[16]`, `version[32]`) and `ts_me` (`id`, `username`, `display_name`, `email`, `roles`), which are flat records without relations.
 
 | C type | Fields kept | Storage rule |
 |--------|-------------|--------------|
@@ -197,9 +171,9 @@ erDiagram
 | `ts_me` | `id`, `username`, `displayName`, `email`, roles joined as text | inline bounded arrays |
 | `ts_team` | `id`, `name`, `description`, `memberCount`, `version` | inline, read-only display, truncation allowed |
 | `ts_project` | `id`, `key`, `name`, `archived`, `version` | inline, read-only display |
-| `ts_task` | `id`, `projectId`, `title` (808 bytes = 200 characters in UTF-8), `description` (owned `char *`, any length), `status`, `priority`, `assigneeId`, `dueDate`, `completedAt`, `version` | titles never truncate (they are edited and sent back); the description is heap-allocated so a 10000-character text is lossless |
-| `ts_page` | a `ts_vec` of items and the opaque `nextCursor` (256 bytes, empty = last page) | the vector owns its items; a page is freed with its element destructor |
-| `ts_problem` | `status`, `type`, `title`, `detail`, `traceId`, `Retry-After`, up to 6 field errors | inline, copied, never points into a response |
+| `ts_task` | `id`, `project_id`, `title` (808 bytes = 200 characters in UTF-8), `description` (owned `char *`, any length), `status`, `priority`, `assignee_id`, `due_date`, `completed_at`, `version` | titles never truncate (they are edited and sent back); the description is heap-allocated so a 10000-character text is lossless |
+| `ts_page` | a `ts_vec` of items and the opaque `next_cursor` (256 bytes, empty = last page) | the vector owns its items; a page is freed with its element destructor |
+| `ts_problem` | `status`, `type`, `title`, `detail`, `trace_id`, `retry_after_s`, up to 6 field errors | inline, copied, never points into a response |
 | `ts_task_draft` | title, description (4095 bytes), status, priority, due date text | the form buffer; `original` copy decides the changed-field mask |
 
 Rule for all strings: a field that is displayed only may be truncated at a UTF-8 boundary; a field that the user edits and the app sends back must either fit completely or make the form read-only. **Data lifecycle:** nothing is written to disk. **Migration and seed:** none (the platform seed gives alice, bob and carol).
@@ -241,7 +215,7 @@ The app only consumes the API: every row is an operation of the [platform contra
 | Teams | `GET /v1/teams?limit=100` | bearer | 200 | 401, 429 |
 | Projects | `GET /v1/teams/{id}/projects` | bearer | 200 | 404 (not a member) |
 | Task list | `GET /v1/projects/{id}/tasks?limit=25&status=..&cursor=..` | bearer | 200 | 400 (bad cursor: reload page 1) |
-| Task form (after a 412 only) | `GET /v1/tasks/{id}` | bearer | 200 | 404 (the form itself opens from the list item; implemented and observed 2026-12-01) |
+| Task form (after a 412 only) | `GET /v1/tasks/{id}` | bearer | 200 | 404 (the form itself opens from the list item, so this call happens only to load "theirs" after a 412) |
 | Create | `POST /v1/projects/{id}/tasks` | bearer, `Idempotency-Key`, `Content-Type: application/json` | 201 | 409, 422 |
 | Edit | `PATCH /v1/tasks/{id}` | bearer, `If-Match: "<version>"`, `Content-Type: application/json` | 200 | 412, 422, 428 (a bug: never send without) |
 | Complete | `POST /v1/tasks/{id}/complete` | bearer, `If-Match` | 200 | 409, 412 |
@@ -314,7 +288,9 @@ Threat model summary. **Assets:** access and refresh tokens, task data, the user
 ## 8. Project structure
 ```text
 capstones/desktop-c/
-  README.md  TDD.md  VERSIONS.md  GLOSSARY.md  _BRIEF.md  _STATE.md
+  README.md  TDD.md  VERSIONS.md  GLOSSARY.md
+  diagrams/01-system-context.drawio  02-modules-and-layers.drawio  03-deployment-and-ports.drawio
+           04-data-model.drawio  05-screen-layout.drawio  06-main-loop.drawio  07-ship-pipeline.drawio
   tutorials/phase-N-slug/NN-slug.md                  five chapters
   source/phase-N-slug/PACK-README.md
   source/phase-N-slug/NN-slug/{code, exercise/{starter,solution}, verify.json}
@@ -329,29 +305,39 @@ capstones/desktop-c/
     keycloak/tasks-desktop-client.json
     packaging/THIRD-PARTY-NOTICES.md
 ```
-Layering: `util <- config, http, model, jobs, pkce, loopback, log`; `http, model <- api`; `http, model, pkce, loopback <- auth`; `api, auth, jobs <- store`; `store <- ui`; `main` knows `store`, `ui` and the Nuklear/SDL glue only. Naming: `ts_` prefix for every external symbol, `ts_thing_verb` for functions, `ts_thing` for types, `TS_` for macros, `static` for everything private. A function that returns a heap pointer says so in its header comment ("caller frees with ts_free"); a function that takes ownership says "takes ownership of". Configuration: environment variables `TASKS_API_BASE` (default `http://localhost:8000`), `TASKS_OIDC_ISSUER` (default `http://localhost:8180/realms/tasksteams`), `TASKS_OIDC_CLIENT` (default `tasks-desktop`), `TASKS_LOG` (`1` = log requests, chapter 05). No `.env` file is read and none is shipped.
+Layering (`a <- b, c` means `b` and `c` use `a`; Diagram 2 shows the same): `util <- config, http, model, jobs, pkce, loopback, log`; `log <- http` (chapter 05); `http, model <- api`; `http, model, pkce, loopback <- auth`; `api, auth, jobs <- store`; `store <- ui`; `main` knows `store`, `ui` and the Nuklear/SDL glue only. Naming: `ts_` prefix for every external symbol, `ts_thing_verb` for functions, `ts_thing` for types, `TS_` for macros, `static` for everything private. A function that returns a heap pointer says so in its header comment ("caller frees with ts_free"); a function that takes ownership says "takes ownership of". Configuration: environment variables `TASKS_API_BASE` (default `http://localhost:8000`), `TASKS_OIDC_ISSUER` (default `http://localhost:8180/realms/tasksteams`), `TASKS_OIDC_CLIENT` (default `tasks-desktop`), `TASKS_LOG` (`1` = log requests, chapter 05). No `.env` file is read and none is shipped.
 
 ## 9. Delivery plan (phases)
-| Phase | Title | Chapter | Requirement ids | Exit check (compile and look, no server needed) | Source pack |
+Everything is in one zip, `packs/desktop-c.zip`; unzip it once and open the phase folder.
+
+| Phase | Title | Chapter | Requirement ids | Exit check (compile and look, no server needed) | Pack folder (in the zip) |
 |-------|-------|---------|-----------------|--------------------------------------------------|-------------|
-| 1 | Setup and window | 01 CMake, vcpkg, SDL3, Nuklear, safe strings, counted allocator | D-01 to D-04 | `cmake --preset default` and `cmake --build --preset default` succeed; the window opens | `desktop-c-phase-1-setup.zip` |
-| 2 | HTTP and JSON client | 02 libcurl wrapper, URL policy, cJSON models, problem details, worker thread | D-05 to D-08 | build succeeds; "Test connection" shows the health result; "Call /v1/me" shows a 401 problem | `desktop-c-phase-2-http-json.zip` |
-| 3 | Auth (PKCE) | 03 discovery, PKCE, loopback server, tokens, refresh, sign-out, Keycloak client import | D-09 to D-14, D-30 | build succeeds; the browser opens the Keycloak login page | `desktop-c-phase-3-auth.zip` |
-| 4 | Screens and state | 04 teams, projects, tasks, forms, If-Match, idempotency, conflicts, pagination | D-15 to D-22, D-28, D-29 | build succeeds; alice sees her teams and tasks | `desktop-c-phase-4-screens.zip` |
-| 5 | Hardening and packaging | 05 logging, redaction, hardening flags, sanitizers, leak report, install and CPack, production notes | D-23 to D-27 | `release` and `asan` presets build; the allocation report ends at 0; the zip lists the expected files | `desktop-c-phase-5-ship.zip` |
+| 1 | Setup and window | 01 CMake, vcpkg, SDL3, Nuklear, safe strings, counted allocator | D-01 to D-04 | `cmake --preset default` and `cmake --build --preset default` succeed; the window opens | `desktop-c/phase-1-setup/` |
+| 2 | HTTP and JSON client | 02 libcurl wrapper, URL policy, cJSON models, problem details, worker thread | D-05 to D-08 | build succeeds; "Test connection" shows the health result; "Call /v1/me" shows a 401 problem | `desktop-c/phase-2-http-json/` |
+| 3 | Auth (PKCE) | 03 discovery, PKCE, loopback server, tokens, refresh, sign-out, Keycloak client import | D-09 to D-14, D-30 | build succeeds; the browser opens the Keycloak login page | `desktop-c/phase-3-auth/` |
+| 4 | Screens and state | 04 teams, projects, tasks, forms, If-Match, idempotency, conflicts, pagination | D-15 to D-22, D-28, D-29 | build succeeds; alice sees her teams and tasks | `desktop-c/phase-4-screens/` |
+| 5 | Hardening and packaging | 05 logging, redaction, hardening flags, sanitizers, leak report, install and CPack, production notes | D-23 to D-27 | `release` and `asan` presets build; the allocation report ends at 0; the zip lists the expected files | `desktop-c/phase-5-ship/` |
 
 Each pack contains the whole app at the end of that phase; the exercises are small standard-library-only C files you compile with one command.
 
 ## 10. Verification plan
-Per the repository owner's rule for this authoring block **nothing has been run**: no build, no test, no server, no pack build. The plan for a later, explicitly authorised run:
-1. Phase 1 to 5: from each `code` folder, `cmake --preset default` then `cmake --build --preset default` (phase 5 also `release` and `asan`). The exit check is the exit code.
-2. Exercises: `gcc -std=c17 -Wall -Wextra -o exercise exercise.c` on the solution folder and compare the printed lines with the chapter.
-3. Manual run (learner, always): start the platform and one backend under the temporary project `platform`, import the Keycloak client, run `tasksteams`, sign in as carol, open Mobile Team, create, edit and complete a task, then close the window and read the allocation report. Clean up: close the app, `docker compose -p platform down -v --remove-orphans`.
+Run on 2026-12-01 (Windows 11, MSVC 19.52, CMake 4.3.1, Keycloak 26.8.2, backend-python phase 5): the debug presets of phases 1 to 5 configured and built at `/W4` without a warning in `src/`; the window opened and closed with exit code 0; phase 5 printed `allocations outstanding: 0`; sign-in as alice, teams, projects, tasks, edit with `If-Match` and the 412 conflict view worked. **Not run:** Linux and macOS builds, the five exercises, the `asan` and `release` presets, `cmake --install` and CPack, refresh after five minutes, sign-out revocation, create, complete, delete, the `bob` 403, Load more and the status filter in the GUI, the other three backends, the frame-time target.
+The checks for a full run, in this order:
+1. Phases 1 to 5: from each `code` folder, `cmake --preset default` then `cmake --build --preset default` (phase 5 also `release` and `asan`). Exit check: both commands exit 0 with no warning in `src/`.
+2. Exercises: compile each `exercise/solution/exercise.c` (`cc -std=c17 -Wall -Wextra -o exercise exercise.c`, or `cl /W4 /std:c17 exercise.c` on Windows) and compare the printed lines with the chapter.
+3. Manual run: start the platform and one backend (README section 4), import the Keycloak client, run `tasksteams`, sign in as carol, open Mobile Team, create, edit and complete a task, close the window and read the allocation report. Clean up: close the app, then `docker compose down -v --remove-orphans --rmi local` in the backend folder.
 4. Conformance: the app is conformant when it only uses operations of `openapi.yaml` and behaves the same against each backend that reports `18 passed, 0 failed` from `scripts/conformance.py`.
-5. Static searches of D-03, D-04, D-13 with `grep`/`Select-String` are cheap and can run anywhere.
+5. Static searches of D-03, D-04 and D-13 with `grep` or `Select-String` (commands in chapter 05, "Run it", step 3).
 
 ## 11. Deployment and operations
 There is no server component. Build outputs: `tasksteams` (or `tasksteams.exe`) plus runtime libraries. Distribution: `cpack -G ZIP` zip (chapter 05); real distribution needs code signing (Authenticode on Windows, Developer ID and notarisation on macOS, a signed package or AppImage on Linux), an update channel and an installer that registers nothing outside its folder (the loopback redirect needs no registry change). Logs: stderr, off by default, `TASKS_LOG=1` enables redacted request lines. Health: the "Test connection" button calls `/health`. Backups: none, the app stores no user data. Host ports: only the ephemeral loopback port is opened by the app, and only while a sign-in is waiting.
+
+**Diagram 4: Deployment and ports.** Open [diagrams/03-deployment-and-ports.drawio](diagrams/03-deployment-and-ports.drawio) (same viewer).
+
+How to read it:
+- The grey box is the developer's computer; the yellow box is the Docker Compose project of backend-python (containers `db` on 127.0.0.1:5432, `keycloak` on 127.0.0.1:8180 (inside the container 8080) and `api` on 127.0.0.1:8000, network `tasksteams-net`).
+- Blue and dashed boxes run natively: `tasksteams` and the browser. The app calls the API on port 8000 and Keycloak on port 8180; the browser talks to Keycloak on 8180 and is redirected to the app's loopback listener (dashed arrow, random port, `GET /callback`).
+- Between containers the names are `db:5432` and `keycloak:8080`; the backend reads the keys from `keycloak:8080` while the token issuer stays `http://localhost:8180/realms/tasksteams`.
 
 ## 12. Risks, open questions, decisions
 | Risk or question | Impact | Mitigation / decision |
@@ -403,6 +389,6 @@ Recommendations, not gates: skip what you already know. Ids are lesson numbers o
 | read a path and a schema in an OpenAPI file | platform primer 03 |
 | explain code, token, scope and PKCE in your own words | platform primer 04 (OAuth 2, OIDC and Keycloak) |
 | clone a repository and keep secrets out of Git | platform primer 01 (Git and GitHub) |
-| start the platform (`docker compose -p platform up -d --wait`) and run one backend | platform README and one backend capstone (Docker installed as that README says) |
+| start the platform and run one backend | README section 4, steps 1 to 3 (`docker compose up -d --build --wait` in the finished backend-python folder, then `python scripts/conformance.py`) |
 
 Also helpful: some Windows PowerShell or a Unix shell, and a place for a 3 GB vcpkg build cache (the first configure builds SDL3, curl and OpenSSL, which can take a long time).

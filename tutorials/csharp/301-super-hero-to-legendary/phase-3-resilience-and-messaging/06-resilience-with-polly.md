@@ -8,14 +8,13 @@ title: "Resilience with Polly"
 time: 70-90 min
 prerequisites: [csharp 301.2.05, csharp 201.1.04, csharp 201.2.07]
 versions: { dotnet_sdk: "11.0.100", target_framework: "net11.0", Polly.Core: "8.9.1", Polly.RateLimiting: "8.9.1" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, .NET SDK 11.0.100
 source: source/csharp/301-super-hero-to-legendary/phase-3-resilience-and-messaging/06-resilience-with-polly/
 assets: []
 ---
 
 # 06. Resilience with Polly
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -38,8 +37,27 @@ A console program with five experiments against a fake flaky dependency: retry (
 
 ## Before you start
 - **Prerequisites:** [C# 301 lesson 05, caching](../phase-2-performance/05-caching.md); C# 201 lessons [04, async/await and Task](../../201-hero-to-super-hero/phase-1-core-skills/04-async-await-and-task.md) and [07, dependency injection and options](../../201-hero-to-super-hero/phase-2-web-apis/07-dependency-injection-and-options.md) (`HttpClient` registration).
-- Tools: .NET SDK **11.0.100**. No Docker. Time: 70-90 minutes.
-- Folder: create `lesson06` as in lesson 01 Step 1 (only `lesson06`, files directly inside) and copy `global.json` from lesson 01 Step 2.
+- **Tools:** the .NET SDK, installed once in [C# 101 lesson 01, Steps 2 and 3](../../101-zero-to-hero/phase-1-foundations/01-hello-csharp.md) (check: `dotnet --version` prints `11.0.100` or a later `11.0.1xx`). No Docker. Time: 70-90 minutes.
+
+  | New in this lesson | Version | Why | Install | Check |
+  |---|---|---|---|---|
+  | Polly.Core (NuGet) | 8.9.1 | retry, timeout, circuit breaker, fallback | nothing to type: `dotnet build`/`dotnet run` restores both packages from the `PackageReference` lines in Step 1 (internet needed once). Single package: `dotnet add package Polly.Core --version 8.9.1` | `dotnet list package` in `lesson06` shows both with version `8.9.1` |
+  | Polly.RateLimiting (NuGet) | 8.9.1 | the bulkhead (concurrency limiter) | same (`dotnet add package Polly.RateLimiting --version 8.9.1`) | same |
+
+  `Microsoft.Extensions.Http.Resilience` appears only in a reading snippet in "How it works"; it is not installed or used by any step here (when you use it in your own app: `dotnet add package Microsoft.Extensions.Http.Resilience`, and pick the release that matches your .NET version from nuget.org).
+- **Folder:** create `lesson06` next to `lesson01` and work in it; all files go directly in `lesson06`. From `$HOME\code101\csharp301` (Windows PowerShell):
+  ```powershell
+  mkdir lesson06
+  Copy-Item lesson01\global.json lesson06\global.json
+  cd lesson06
+  ```
+  macOS and Linux, from `~/code101/csharp301`:
+  ```bash
+  mkdir -p lesson06
+  cp lesson01/global.json lesson06/global.json
+  cd lesson06
+  ```
+  If you skipped lesson 01, create `global.json` with the content shown in [lesson 01, Step 2](../phase-1-architecture/01-clean-architecture-and-vertical-slices.md). Create every file below in `lesson06` with your editor.
 - Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
   course repository https://github.com/Uee03/Code101 under `source/csharp/301-super-hero-to-legendary/phase-3-resilience-and-messaging/06-resilience-with-polly/` (on that page choose **Code, Download ZIP**, or run
   `git clone https://github.com/Uee03/Code101.git`).
@@ -245,11 +263,11 @@ The `CircuitBreakerStateProvider` lets you **read** the circuit state (Closed, O
 ## Run it
 **Predict first.** (a) In experiment 3, how many times will the dependency actually be called? (b) In experiment 4, how many of the five callers complete? Why is the answer not 2?
 
-In `lesson06`:
+In `lesson06` (the folder that contains `Resilience.csproj`), in any shell:
 ```text
 dotnet run --project . --nologo
 ```
-Expected output (not yet run; derived from the code and the Polly documentation):
+Expected output (typical):
 ```text
 retry 1 after call 1 failed
 retry 2 after call 2 failed
@@ -338,7 +356,18 @@ Polly emits telemetry (events and metrics) that you can export with OpenTelemetr
 
 ## Try it
 Add a **fallback**: when the dependency fails with a `TransientException`, return a default value instead of an error.
-1. **Guided.** Copy your finished `lesson06` to `exercise06` and add this starter file.
+1. **Guided.** Copy your finished folder without build output and add this starter file. From `$HOME\code101\csharp301` (PowerShell):
+```powershell
+Copy-Item lesson06 exercise06 -Recurse
+Remove-Item exercise06\bin, exercise06\obj -Recurse -Force -ErrorAction SilentlyContinue
+cd exercise06
+```
+macOS and Linux, from `~/code101/csharp301`:
+```bash
+cp -r lesson06 exercise06
+rm -rf exercise06/bin exercise06/obj
+cd exercise06
+```
 
 **File: `Fallbacks.cs`**
 ```csharp
@@ -357,7 +386,7 @@ public static class Fallbacks
     }
 }
 ```
-Append to `Program.cs`:
+Append to the end of `Program.cs`, then run `dotnet run --project . --nologo` in `exercise06`:
 ```csharp
 var fallback = Fallbacks.Create();
 var degraded = await fallback.ExecuteAsync(async token => await new FlakyService(failuresBeforeSuccess: int.MaxValue).CallAsync(token), ct);

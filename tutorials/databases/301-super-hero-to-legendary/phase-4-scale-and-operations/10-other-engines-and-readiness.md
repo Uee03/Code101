@@ -8,14 +8,13 @@ title: "Other engines: SQL Server and SQLite differences, and a production readi
 time: 120 min
 prerequisites: [301.4.08, 301.3.06, 201.3.09]
 versions: { postgres_image: "17-alpine", postgresql: "17", sql_server: "2022 or later (reference only)", sqlite: "3.37 or later (reference only)", compose: "5.7.0", docker: "29.9.3" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Docker 29.9.3 (run by the maintainer)
 source: source/databases/301-super-hero-to-legendary/phase-4-scale-and-operations/10-other-engines-and-readiness/
 assets: []
 ---
 
 # 10. Other engines: SQL Server and SQLite differences, and a production readiness review
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 - Translate common PostgreSQL syntax and types into SQL Server (T-SQL) and SQLite, and name the behaviours that differ silently (case sensitivity, typing, transactions, concurrency).
@@ -36,29 +35,39 @@ You will meet other engines: an acquired company runs SQL Server, a mobile app s
 A deliberately flawed order schema, a catalog-driven set of checks over it, a table of server settings against a production policy, and two **reference-only** scripts that show the same tasks in T-SQL and SQLite. The reference scripts are not executed by this lesson: SQL Server and SQLite are not part of the lab, so their syntax is checked against the vendors' documentation, not by running it.
 
 ## Before you start
-- **Prerequisites:** Databases 301 lessons [06, row-level security in depth](../phase-3-security-and-multitenancy/06-row-level-security-in-depth.md) and [08, replication and high availability](08-replication-and-high-availability.md); [Databases 201 lesson 09, functions and procedures](../../201-hero-to-super-hero/phase-3-programmable-database/09-functions-and-procedures.md).
-- Finished lessons 01 to 09 of this level (this is the last), or at least lessons 06 and 08. No host PostgreSQL needed. SQL Server and SQLite are **not** needed.
-- Docker with Compose and `postgres:17-alpine`; same Compose file as lessons 02 to 08.
-- Time: 120 minutes, two sittings: break after Run it.
-- Source pack (optional): every file is shown here. Finished code, starter and solution: https://github.com/Uee03/Code101 under `source/databases/301-super-hero-to-legendary/phase-4-scale-and-operations/10-other-engines-and-readiness/` (**Code, Download ZIP**, or `git clone https://github.com/Uee03/Code101.git`). Generated phase pack: `databases-301-phase-4-scale-and-operations.zip`.
-- **One database lab at a time:** stop other labs before using `127.0.0.1:5432`.
-- Disposable local credentials only. Nothing here has been run; the checks' results are derived from the schema text and the documented defaults.
+- **Prerequisite lessons:** Databases 301 lessons [06, row-level security in depth](../phase-3-security-and-multitenancy/06-row-level-security-in-depth.md) and [08, replication and high availability](08-replication-and-high-availability.md) (ideally lessons 01 to 09 of this level; this is the last), and [Databases 201 lesson 09, functions and procedures](../../201-hero-to-super-hero/phase-3-programmable-database/09-functions-and-procedures.md). No host PostgreSQL needed.
+- **Tools** (installed once; steps in [301 lesson 01, Before you start](../phase-1-performance/01-query-tuning-method.md#before-you-start)): Docker Engine 29.9.3 (`docker --version` prints `Docker version 29.9.3, build ...`), Docker Compose v5.7.0 (`docker compose version` prints `Docker Compose version v5.7.0`), image `postgres:17-alpine` (Step 6 prints `postgres (PostgreSQL) 17.x`). Newer Docker releases work. The catalog checks use only built-in PostgreSQL 17 views: no extension.
+- **Other engines (optional, reference only).** The lab never runs SQL Server or SQLite, so you need neither. Install one only if you want to try a reference script yourself:
+
+| Engine | Version in the reference script | Install | Check |
+|---|---|---|---|
+| SQLite | 3.37 or later (needed for `STRICT` tables) | Windows: `winget install SQLite.SQLite`; macOS: `brew install sqlite`; Debian/Ubuntu: `sudo apt install sqlite3`; downloads: https://www.sqlite.org/download.html. Open a new terminal afterwards | `sqlite3 --version` prints a version number starting `3.` (must be 3.37 or higher; older builds reject `STRICT`) |
+| SQL Server | 2022 or later | Microsoft's container quickstart: https://learn.microsoft.com/en-us/sql/linux/quickstart-install-connect-docker (it uses the image `mcr.microsoft.com/mssql/server:2022-latest`, port 1433, and needs you to accept the EULA and choose your own strong `sa` password). Run it only after you finish this lab's cleanup, and remove it afterwards | The quickstart's `sqlcmd` connection test prints the server version |
+
+- **Folder:** `$HOME/code101/databases-301-phase-4-scale-and-operations/10-other-engines-and-readiness/code` (created in Step 1).
+- **Time:** 120 minutes, two sittings: break after Run it.
+- **Source pack (optional):** every file is shown here. Finished code, starter and solution: https://github.com/Uee03/Code101 under `source/databases/301-super-hero-to-legendary/phase-4-scale-and-operations/10-other-engines-and-readiness/` (**Code, Download ZIP**) and `packs/databases.zip` under `databases/301-super-hero-to-legendary/phase-4-scale-and-operations/`.
+- **One database lab at a time:** finish or clean up other labs before using `127.0.0.1:5432` (port conflict: [101 lesson 01, Step 5](../../101-zero-to-hero/phase-1-first-queries/01-what-a-database-is.md#step-5-start-and-inspect-postgresql)). Credentials are disposable local examples. The checks' results are derived from the schema text and the documented defaults of the image.
 
 ## Steps
 ### Step 1. Prepare the workspace
-Follow [lesson 08, Step 1](08-replication-and-high-availability.md#step-1-prepare-the-workspace) (genuinely identical) with the lesson folder `10-other-engines-and-readiness`. To get back:
+Same steps as [lesson 08, Step 1](08-replication-and-high-availability.md#step-1-prepare-the-workspace); only the lesson folder differs, and this lesson also needs a `reference` folder inside `code`. Run:
 
-**Terminal (PowerShell; folder: this lesson `code/`)**
+**Terminal (PowerShell; folder: any)**
 ```powershell
-Set-Location "$HOME\code101\databases-301-phase-4-scale-and-operations\10-other-engines-and-readiness\code"
+$lesson = "$HOME\code101\databases-301-phase-4-scale-and-operations\10-other-engines-and-readiness"
+New-Item -ItemType Directory -Force "$lesson\code\reference", "$lesson\exercise\starter", "$lesson\exercise\solution" | Out-Null
+Set-Location "$lesson\code"
 ```
 
-**Terminal (macOS/Linux; folder: this lesson `code/`)**
+**Terminal (macOS/Linux; folder: any)**
 ```bash
-cd "$HOME/code101/databases-301-phase-4-scale-and-operations/10-other-engines-and-readiness/code"
+lesson="$HOME/code101/databases-301-phase-4-scale-and-operations/10-other-engines-and-readiness"
+mkdir -p "$lesson/code/reference" "$lesson/exercise/starter" "$lesson/exercise/solution"
+cd "$lesson/code"
 ```
 
-Create the sub-folder `reference` inside `code` for the two reference scripts.
+Expected output: nothing printed. To return to the `code` folder later, run the `Set-Location` (or `cd`) line again with the same path. Save every file below as UTF-8 without BOM.
 
 ### Step 2. Save the complete Compose configuration
 **File: `code/docker-compose.yml`**
@@ -88,7 +97,7 @@ volumes:
   pg_data:
 ```
 
-Identical to [lesson 02, Step 2](../phase-1-performance/02-statistics-vacuum-and-bloat.md#step-2-save-the-complete-compose-configuration); the line-by-line table is in [lesson 01, Step 2](../phase-1-performance/01-query-tuning-method.md#step-2-save-the-complete-compose-configuration). No Dockerfile; no art (`assets: []`).
+Identical to [lesson 02, Step 2](../phase-1-performance/02-statistics-vacuum-and-bloat.md#step-2-save-the-complete-compose-configuration); the line-by-line table is in [lesson 01, Step 2](../phase-1-performance/01-query-tuning-method.md#step-2-save-the-complete-compose-configuration). Change nothing in it.
 
 ### Step 3. Create the environment files
 **File: `code/.env.example`**
@@ -115,7 +124,7 @@ Copy-Item .env.example .env
 cp .env.example .env
 ```
 
-Expected output, not yet run: nothing printed.
+Expected output (typical): nothing printed.
 
 ### Step 4. The schema under review and the checks
 New terms. A **catalog** is the set of system tables in which a database describes itself (`pg_class` for relations, `pg_constraint` for constraints, `pg_attribute` for columns, `pg_settings` for settings). A **readiness review** is a structured check of a system against a list of operational criteria before it takes real traffic. **Severity** ranks a finding by the harm if it ships. **T-SQL** is SQL Server's dialect and procedural language. **Type affinity** is SQLite's rule for how a column's declared type influences, but does not enforce, the type of stored values.
@@ -296,18 +305,27 @@ Differences to notice: foreign keys are **off by default per connection** (`PRAG
 docker compose -p code101-db301-10 up -d --wait
 ```
 
-Expected output, not yet run: network, volume and `db` container created, then healthy; progress text varies.
+Expected output (typical): network, volume and `db` container created, then healthy; progress text varies.
 
 **Terminal (all OS; folder: this lesson `code/`)**
 ```powershell
 docker compose -p code101-db301-10 ps --format "{{.Service}} {{.State}} {{.Health}}"
 ```
 
-**Expected output, not yet run:**
+**Expected output (typical):**
 
 ```text
 db running healthy
 ```
+
+Check the server version:
+
+**Terminal (all OS; folder: this lesson `code/`)**
+```powershell
+docker compose -p code101-db301-10 exec -T db postgres --version
+```
+
+Expected output: `postgres (PostgreSQL) 17.x`.
 
 Optional IDE connection: as in [201 lesson 07, Step 6](../../201-hero-to-super-hero/phase-2-querying/07-indexes-and-explain.md), display name `Code101 DB301 10`.
 
@@ -319,7 +337,7 @@ Optional IDE connection: as in [201 lesson 07, Step 6](../../201-hero-to-super-h
 docker compose -p code101-db301-10 exec -T db psql -X -q -v ON_ERROR_STOP=1 -U learner -d code101 -f /scripts/lesson.sql
 ```
 
-**Expected output, not yet run (hand-derived from the schema text and the documented defaults):**
+**Expected output (typical; hand-derived from the schema text and the documented defaults):**
 
 ```text
 equals|like_match|ilike_match
@@ -457,14 +475,24 @@ docker compose -p code101-db301-10 exec -T db psql -X -q -v ON_ERROR_STOP=1 -U l
 
 Target for the completed program, derived by hand: only `orders.total` matches. The untouched starter prints `(null)` for the object.
 
-**Expected output, not yet run:**
+**Expected output (typical):**
 
 ```text
 check_name|object
 float_money|app.orders.total
 ```
 
-3. **Change (the review exercise):** Using the output of `lesson.sql` and your new check, write a readiness review in a copy of the template below. Give every finding a risk, a severity, one concrete fix and a verification step, and finish with a decision. Do the review before you open the solution.
+3. **Change (the review exercise):** Using the output of `lesson.sql` and your new check, write a readiness review in a copy of the template below. Give every finding a risk, a severity, one concrete fix and a verification step, and finish with a decision. Do the review before you open the solution. First save the template as `exercise/starter/REVIEW.md`, then copy it next to your other files and fill it in with any text editor:
+
+**Terminal (PowerShell; folder: this lesson `code/`)**
+```powershell
+Copy-Item ..\exercise\starter\REVIEW.md .\REVIEW.md
+```
+
+**Terminal (macOS/Linux; folder: this lesson `code/`)**
+```bash
+cp ../exercise/starter/REVIEW.md ./REVIEW.md
+```
 
 **File: `exercise/starter/REVIEW.md`** (copy to `code/REVIEW.md` and fill it in)
 ```markdown
@@ -564,7 +592,7 @@ docker compose -p code101-db301-10 stop
 docker compose -p code101-db301-10 down -v --remove-orphans
 ```
 
-Expected output, not yet run: variable stop and removal progress. `down -v` deletes this disposable project's data.
+Expected output (typical): variable stop and removal progress. `down -v` deletes this disposable project's data.
 
 ## Check yourself
 1. A query `WHERE email = 'Ada@Example.com'` returns the row on SQL Server but not on PostgreSQL. Why? <details><summary>Answer</summary>The SQL Server database uses a case-insensitive collation by default; PostgreSQL's `=` is case sensitive. Use `lower()` with a matching expression index or `citext`, deliberately.</details>

@@ -8,14 +8,13 @@ title: "Project: a task list app"
 time: "100-130 min, two sittings"
 prerequisites: ["flutter-101-05", "flutter-101-06", "flutter-101-07", "flutter-101-08", "flutter-101-10", "flutter-101-11"]
 versions: { flutter: "3.50.1", dart: "3.14.0", material_ui: "1.11.1", flutter_svg: "2.5.0", shared_preferences: "2.5.6" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Flutter 3.50.1
 source: source/flutter/101-zero-to-hero/phase-3-data-and-polish/12-project-task-list/
 assets: [ui/plus, files/trash, ui/list, ui/check-circle]
 ---
 
 # 12. Project: a task list app
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 - Plan an app as a handful of small files, each with one job.
@@ -35,21 +34,16 @@ Building one complete small app proves that the pieces fit together and shows yo
 ## What you will build
 **Task list**: add, edit, delete and tick off tasks with a title, optional notes and a priority; filter by All, Open or Done; undo a delete; data kept on the phone.
 
-```mermaid
-flowchart LR
-    M[main.dart<br/>app and theme] --> L[task_list_screen.dart<br/>list, filter, undo]
-    L --> E[task_edit_screen.dart<br/>form]
-    L --> S[task_store.dart<br/>shared_preferences]
-    L --> I[art_icon.dart<br/>SVG icons]
-    E --> T[task.dart<br/>model]
-    S --> T
-    L --> T
-    M --> H[app_theme.dart]
-```
+**Diagram 1: the files of the task list app.** Open [diagrams/101-12-task-list-files.drawio](../../diagrams/101-12-task-list-files.drawio) (VS Code extension "Draw.io Integration", id `hediet.vscode-drawio`, or drag the file onto https://app.diagrams.net).
+
+How to read it:
+- Each box is one Dart file in `lib/`; an arrow means "imports and uses", labelled with what it is used for.
+- Yellow: the entry point `main.dart`. Blue: the two screens. Green: data (`task.dart`, the model; `task_store.dart`, saving). Grey: the look (`app_theme.dart`, `art_icon.dart`).
+- `main.dart` sets the theme and shows `task_list_screen.dart`. That screen opens `task_edit_screen.dart`, loads and saves through `task_store.dart`, draws icons with `art_icon.dart` and uses `task.dart`. The editor returns a `Task`; the store reads and writes `Task` objects.
 
 ## Before you start
 - Lessons 05 to 11 finished.
-- Time: 100-130 minutes, **two sittings**. Break after Step 6 (everything typed and running), do Step 7 and the exercise in the second sitting.
+- Time: 100-130 minutes, **two sittings**. Break after Step 6 (everything typed); in the second sitting run the app (section "Run it") and do the exercise.
 - Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
   course repository https://github.com/Uee03/Code101 under `source/flutter/101-zero-to-hero/phase-3-data-and-polish/12-project-task-list/` (on that page choose **Code, Download ZIP**, or run
   `git clone https://github.com/Uee03/Code101.git`).
@@ -57,6 +51,8 @@ flowchart LR
 
 ## Steps
 ### Step 1. Create the project
+In a terminal (any folder) run:
+
 **File: `terminal (Windows PowerShell)`**
 ```powershell
 Set-Location "$HOME\code101\flutter101"
@@ -74,7 +70,7 @@ rm -rf test
 ```
 
 ### Step 2. `pubspec.yaml`
-Replace the file, then run `flutter pub get`. It lists the packages and the four icons.
+Open the `task_list` folder in your editor, open `pubspec.yaml`, select everything, delete it, type this file and save. It lists the packages and the four icons.
 
 **File: `pubspec.yaml`**
 ```yaml
@@ -105,14 +101,56 @@ flutter:
     - assets/icons/check-circle.svg
 ```
 
-Expected output of `flutter pub get` (typical; not yet run):
+Then, in the terminal in the `task_list` folder:
+
+**File: `terminal (folder task_list)`**
+```text
+flutter pub get
+```
+
+Expected output of `flutter pub get` (typical):
 ```text
 Resolving dependencies...
 Got dependencies!
 ```
 
 ### Step 3. The icons
-Create the folders `assets/icons`. Put `plus.svg`, `trash.svg` and `list.svg` there exactly as in lesson 08 (copy them from that lesson, or from the source pack). The new fourth icon:
+Create the folders `assets` and `assets/icons` inside `task_list` (next to `lib`):
+
+**File: `terminal (folder task_list, Windows PowerShell)`**
+```powershell
+New-Item -ItemType Directory -Force assets\icons
+```
+
+**File: `terminal (folder task_list, macOS or Linux)`**
+```bash
+mkdir -p assets/icons
+```
+
+Create the four files below in `assets/icons` (type each, save). The first three are the same as in lesson 08.
+
+**File: `assets/icons/plus.svg`**
+```xml
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Plus">
+  <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+</svg>
+```
+
+**File: `assets/icons/trash.svg`**
+```xml
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Trash">
+  <polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+</svg>
+```
+
+**File: `assets/icons/list.svg`**
+```xml
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="List">
+  <line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>
+</svg>
+```
+
+The new fourth icon:
 
 **File: `assets/icons/check-circle.svg`**
 ```xml
@@ -122,7 +160,7 @@ Create the folders `assets/icons`. Put `plus.svg`, `trash.svg` and `list.svg` th
 ```
 
 ### Step 4. Theme and icon widget
-These two files are the same as in lesson 08.
+In the `lib` folder create these two files (type each, save). They are the same as in lesson 08.
 
 **File: `lib/app_theme.dart`**
 ```dart
@@ -189,7 +227,7 @@ class ArtIcon extends StatelessWidget {
 ```
 
 ### Step 5. The model and the store
-`Task` has an id, a title, notes, a priority and a done flag. It is immutable; `copyWith` makes changed copies; `toJson` and `fromJson` convert it for storage.
+In the `lib` folder create `lib/task.dart` and `lib/task_store.dart` (type each, save). `Task` has an id, a title, notes, a priority and a done flag. It is immutable; `copyWith` makes changed copies; `toJson` and `fromJson` convert it for storage.
 
 **File: `lib/task.dart`**
 ```dart
@@ -294,7 +332,7 @@ class TaskStore {
 ```
 
 ### Step 6. The screens and the entry point
-The edit screen is a form that returns a `Task` (lessons 06 and 07).
+In the `lib` folder create `lib/task_edit_screen.dart` and `lib/task_list_screen.dart`, and replace the generated `lib/main.dart` (open it, select everything, delete it, type the file below). The edit screen is a form that returns a `Task` (lessons 06 and 07).
 
 **File: `lib/task_edit_screen.dart`**
 ```dart
@@ -729,7 +767,7 @@ class TaskApp extends StatelessWidget {
 *Good place for the break between sittings.*
 
 ## Run it
-Check the project before you run it (the lab check runs the same commands):
+Check the project before you run it:
 
 **File: `terminal (folder task_list)`**
 ```text
@@ -737,7 +775,7 @@ flutter analyze --no-pub
 flutter build apk --debug --no-pub
 ```
 
-Expected output (typical; not yet run; timings and paths differ on your machine):
+Expected output (typical; timings and paths differ on your machine):
 ```text
 Analyzing task_list...
 No issues found! (ran in 2.1s)
@@ -746,11 +784,13 @@ Running Gradle task 'assembleDebug'...
 ✓ Built build\app\outputs\flutter-apk\app-debug.apk
 ```
 
+Start the emulator (or connect the phone); if `flutter run` asks you to choose a device, type its number.
+
 **File: `terminal (folder task_list)`**
 ```text
 flutter run
 ```
-Expected behaviour (described from the code, not yet seen): the title says "Tasks (0 open)", the segmented button shows All, Open and Done, the body shows a list icon and "No tasks here yet.", and an extended button "New task" with a plus floats at the bottom right. Tap it, leave the title empty and press **Save**: the message "Give the task a title" appears. Type a title, choose **High**, press **Save**: the list shows the task with "Priority: High" and the title says "Tasks (1 open)". Tick the box: the title is struck through and the title bar says "Tasks (0 open)". The **Open** filter then shows "Everything is done." Delete a task with the trash button: a bar offers **Undo**. Close the app completely and open it again: your tasks are still there.
+Expected behaviour: the title says "Tasks (0 open)", the segmented button shows All, Open and Done, the body shows a list icon and "No tasks here yet.", and an extended button "New task" with a plus floats at the bottom right. Tap it, leave the title empty and press **Save**: the message "Give the task a title" appears. Type a title, choose **High**, press **Save**: the list shows the task with "Priority: High" and the title says "Tasks (1 open)". Tick the box: the title is struck through and the title bar says "Tasks (0 open)". The **Open** filter then shows "Everything is done." Delete a task with the trash button: a bar offers **Undo**. Close the app completely and open it again: your tasks are still there.
 
 ## How it works
 **One job per file.** The model knows nothing about screens; the store knows nothing about widgets; the list screen owns the data and decides what happens; the edit screen collects input and returns a value. This is the same idea as the data/view split used in level 201 (MVVM, repositories).
@@ -768,7 +808,7 @@ Expected behaviour (described from the code, not yet seen): the title says "Task
 Common misconception: "A project needs many clever pieces." This app has no new idea; it only arranges the ones you already know.
 
 ## Try it
-Add sorting. Copy the starter file into the `lib` folder of your project.
+Add sorting. In the `lib` folder of `task_list` create a new file `lib/task_sorting.dart` and type the starter into it (the file is not part of the app until you import it in the guided step).
 
 **File: `exercise/starter/lib/task_sorting.dart`**
 ```dart

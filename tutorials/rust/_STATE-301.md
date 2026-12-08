@@ -19,7 +19,7 @@ No Rust compiler, Cargo, build, test, server, `protoc`, Docker, browser, `cargo 
 ## Static gate and packs
 Command from the repository root: `python scripts\verify_labs.py --static rust/301`. Actual output (no lesson code executed): nine lines `[STATIC    ] source/rust/301-super-hero-to-legendary/<phase>/<lesson>` and `0 passed, 9 static-checked (not run), 0 failed, 0 unverified (missing tools)`.
 
-Command: `python scripts\build_packs.py rust-301`. Actual output: `rust-301-phase-1-advanced-language.zip (39 files)`, `rust-301-phase-2-architecture-and-performance.zip (38 files)`, `rust-301-phase-3-production.zip (26 files)` and `rust-301-all.zip (3 phases)`, written to the git-ignored `dist\packs`.
+Command: `python scripts\build_packs.py rust`. It writes the one project zip `packs\rust.zip`, which holds `rust/301-super-hero-to-legendary/phase-1-advanced-language`, `phase-2-architecture-and-performance` and `phase-3-production`; the earlier per-phase and `-all` zips were removed on 2026-12-08.
 
 The static check covers only `code/` files with known text extensions; `.proto`, `.dockerignore` and `.gitignore` files are shown in the lessons but not machine-compared.
 

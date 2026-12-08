@@ -8,14 +8,13 @@ title: "Mini project: notes API"
 time: "100-130 min, two sittings"
 prerequisites: ["rust-201-09"]
 versions: { rust: "1.100.0 (target)", cargo: "1.100.0 (target)", edition: "2024" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Rust 1.100.0 (run by the maintainer)
 source: source/rust/201-hero-to-super-hero/phase-4-quality-and-ship/10-mini-project-notes-api/
 assets: []
 ---
 
 # 10. Mini project: notes API
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 - Build a bounded notes lifecycle API with isolated shared state.
@@ -37,18 +36,34 @@ Create, list, read and delete local notes. Store at most 100 records, list in de
 
 ## Before you start
 - Audience: finished [Rust 101](../../101-zero-to-hero/phase-3-real-programs/12-expense-tracker.md), with 1-2 years of practice. Finish lesson 09 first.
-- Target Rust/Cargo 1.100.0, edition 2024. Reuse the Rust 101 installation and editor. No tools were installed for this draft. Exact direct crate versions/features are in the full manifest, checked in official documentation; this is not a claim they are the latest releases.
-- Time: 100-130 min, two sittings. Two sittings: stop after the no-socket self-check, then return to the container instructions.
+- Tools (installed once in [Rust 101 lesson 01](../../101-zero-to-hero/phase-1-foundations/01-hello-rust.md), Steps 2 to 5): Rust toolchain 1.100.0 stable (any newer stable works; edition 2024 needs 1.85 or newer) and Visual Studio Code with the `rust-lang.rust-analyzer` extension. Check in any terminal: `cargo --version` prints `cargo 1.100.0 (...)`. If the command is not found, redo Step 3 of that lesson; if the version is older than 1.85, run `rustup update stable`.
+- New in this lesson, Docker, needed only for the second sitting (the code, the self-check and `cargo test` need no Docker):
+
+  | Tool | Version | Why | Install | Check, expected output |
+  |---|---|---|---|---|
+  | Docker Desktop (Windows, macOS) or Docker Engine (Linux), Linux containers | 29.x (Docker CLI 29.9.3 was used; any current release works) | builds and runs the image | Windows: `winget install -e --id Docker.DockerDesktop`; macOS: `brew install --cask docker`; Linux: https://docs.docker.com/engine/install/; full steps in [Docker 101 lesson 01](../../../docker/101-zero-to-hero/phase-1-containers/01-what-is-a-container.md) | `docker --version` prints `Docker version 29...`; `docker info` prints server details instead of "Cannot connect to the Docker daemon" or a pipe error. Start Docker Desktop first and wait until it reports it is running |
+  | Docker images `rust:1.100.0-bookworm` and `debian:bookworm-20261104-slim` | as named | build stage and runtime stage | `docker build` (Step 1 of the second sitting) pulls them (internet needed, a few hundred MB) | `docker image ls rust` and `docker image ls debian` list those tags after the build |
+  | `curl` | any | sends the requests | Windows 10/11 and macOS include it (on Windows call `curl.exe`); Debian/Ubuntu: `sudo apt install curl` | `curl --version` or `curl.exe --version` prints a line starting `curl ` |
+- Host port used: `3110` on `127.0.0.1`.
+- New crates (you run no install command; Cargo downloads them from crates.io the first time you build, so you need internet access then):
+
+  | Crate | Exact version | Why it is here | Check after the first build, in the project root |
+  |---|---|---|---|
+  | `tracing` | 0.1.41 | structured log events | `cargo tree --depth 1` lists `tracing v0.1.41` |
+  | `tracing-subscriber` | 0.3.20, feature `json` | prints those events as JSON lines | lists `tracing-subscriber v0.3.20` |
+  | `axum` 0.8.6, `tower` 0.5.2 (feature `util`), `serde` 1.0.228 (feature `derive`), `serde_json` 1.0.145, `anyhow` 1.0.100 | as lessons 06 to 08 | router, in-memory calls, DTOs | each appears in the same list |
+  | `tokio` | 1.48.0, features `macros`, `rt-multi-thread`, `net`, `sync`, `signal` | runtime, `Mutex`, Ctrl+C handling | lists `tokio v1.48.0` |
+- Time: 100-130 min in two sittings: stop after the no-socket self-check and the tests, then return for the container instructions.
 - Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
   course repository https://github.com/Uee03/Code101 under `source/rust/201-hero-to-super-hero/phase-4-quality-and-ship/10-mini-project-notes-api/` (on that page choose **Code, Download ZIP**, or run
   `git clone https://github.com/Uee03/Code101.git`).
 - Extract a ZIP: Windows right-click **Extract All**; macOS double-click; Linux use your file manager's **Extract** action. Open the source path above. If copying instead of typing, copy code directly into `$HOME/code101/rust201`, rename the copy lesson10, and do not nest it inside an already-created destination.
-- Save as UTF-8. On Windows enable **View, Show, File name extensions** so main.rs does not become main.rs.txt. Save every editor tab; a dot marks unsaved edits. Commands below are future learner instructions, not observed results.
-- No Cargo.lock is supplied: Cargo creates it on the first build. Keep/review the generated application lock. Exact direct pins alone do not lock transitive dependencies.
+- Save as UTF-8. On Windows enable **View, Show, File name extensions** so main.rs does not become main.rs.txt. Save every editor tab; a dot marks unsaved edits.
+- No Cargo.lock is supplied: Cargo creates it on the first build, and you keep it in version control for an application. The Docker image creates its own lock inside the build (see the second sitting).
 
 ## Steps
 ### Step 1. Create your project folders
-Use the typed route below or the optional copy route, not both. Start in any terminal folder; these home-relative absolute paths recover from the wrong working directory. `$HOME` is your user home on all platforms.
+Use the typed route below or the optional copy route, not both. Run these in any terminal (PowerShell on Windows, a shell on macOS/Linux); the paths start at `$HOME`, your user home folder, so the current folder does not matter.
 
 **File: `terminal in any folder (Windows)`**
 ```powershell
@@ -64,7 +79,7 @@ mkdir -p "$HOME/code101/rust201/lesson10/build-stub" "$HOME/code101/rust201/less
 cd "$HOME/code101/rust201/lesson10"
 ```
 
-Expected result: the prompt ends in lesson10; src and the listed subfolders exist. PowerShell may print directory tables, not program output. Do not overwrite existing work; choose a different local folder name if needed.
+Expected result: the prompt ends in `lesson10` and the folders `build-stub`, `src` and `tests` exist inside it. PowerShell may print a directory table; that is normal. If `lesson10` already holds your work, use another folder name instead of overwriting it.
 
 ### Step 2. Create the complete manifest
 In the project root create Cargo.toml in your editor.
@@ -87,11 +102,11 @@ tracing = "=0.1.41"
 tracing-subscriber = { version = "=0.3.20", features = ["json"] }
 ```
 
-[package] names the package; 0.1.0 is its learning-project version and edition 2024 selects language rules. Cargo discovers src/lib.rs as the library and src/main.rs as the binary. [dependencies] lists external crates; an empty table uses std only. Exact = versions pin direct crates and features enable capabilities. No cargo add command is needed.
+`[package]` names the package; `0.1.0` is its learning-project version and edition 2024 selects the language rules. Cargo finds `src/lib.rs` as the library, `src/main.rs` as the binary and each file in `tests/` as an integration-test crate. Under `[dependencies]`, the leading `=` pins exactly that version. `features` switch on optional parts: Serde `derive` generates the trait implementations, Tower `util` gives `oneshot`, `tracing-subscriber` `json` prints JSON lines, and Tokio `macros`, `rt-multi-thread`, `net`, `sync` and `signal` give the runtime, `TcpListener`, `Mutex` and Ctrl+C handling. You change nothing here; Cargo downloads everything on the first build.
 
 **Predict before you run:** In a fresh app predict create/read/delete/read status codes. If you call app() twice rather than cloning one Router, do they share notes?
 
-Tests below use assert_eq for exact values, assert for conditions and matches for enum patterns. #[cfg(test)] includes a child test module for tests only; #[test] marks a normal test; #[tokio::test] supplies an async runtime where used. These are taught, not executed here. Lesson 09 explains unit, documentation and integration boundaries.
+The tests in this lesson use `assert_eq!` for exact values and `assert!` for conditions. `#[cfg(test)]` compiles the child module `tests` only for `cargo test`; `#[test]` marks a normal test and `#[tokio::test]` marks an async test and starts a Tokio runtime for it. Lesson 09 explains unit, documentation and integration tests.
 
 ### Step 3. Create `src/lib.rs`
 Create this exact file under $HOME/code101/rust201/lesson10; save the entire content, not a fragment.
@@ -342,7 +357,7 @@ STOPSIGNAL SIGINT
 ENTRYPOINT ["/app/notes_api"]
 ```
 
-This full multi-stage configuration is explained instruction by instruction in Run it. For your later walk-through, use Linux containers, the shown build context and a disposable local service.
+This full multi-stage configuration is explained instruction by instruction in the second sitting. It builds Linux containers; on Windows and macOS, Docker Desktop must be in Linux-container mode (the default).
 
 ### Step 9. Create `.dockerignore`
 Create this exact file under $HOME/code101/rust201/lesson10; save the entire content, not a fragment.
@@ -381,23 +396,23 @@ Create this exact file under $HOME/code101/rust201/lesson10; save the entire con
 This full request fixture includes surrounding spaces. curl reads it as bytes so PowerShell and Unix shells do not disagree over JSON quotes.
 
 ## Run it
-Save every file. This command runs in the project root on Windows/macOS/Linux. It is for a future walk-through; no author runtime result is claimed.
+Save every file (Ctrl+S in each tab), then run this in the project root, the folder that holds `Cargo.toml`, on Windows, macOS and Linux. The first run downloads and compiles all crates, which can take a few minutes; `--quiet` hides Cargo's own progress lines.
 
 **File: `terminal in $HOME/code101/rust201/lesson10`**
 ```powershell
 cargo run --quiet -- --self-check
 ```
 
-Expected output, not yet run (derived from source; Cargo download/build messages omitted):
+Expected output (typical; Cargo download/build messages omitted):
 
 **File: `terminal standard output`**
 ```text
 create: 201; read: 200; delete: 204; missing: 404
 ```
 
---self-check sends HTTP messages to a Router in memory, opens no socket and exits. This branch is also unrun in the draft; writing it is not runtime verification.
+`--self-check` sends HTTP messages to the Router in memory, opens no socket and exits.
 
-### Check the supplied feature tests later
+### Run the tests
 From this same project root, on all platforms:
 
 **File: `terminal in $HOME/code101/rust201/lesson10`**
@@ -405,12 +420,15 @@ From this same project root, on all platforms:
 cargo test
 ```
 
-Expected result, not yet run: the finished example's assertions pass. Harness paths, timings and test order are not assumed. No test suite was run while authoring.
+Expected result: `Running unittests src/lib.rs` shows `running 1 test` and `test result: ok. 1 passed; 0 failed`. `Running unittests src/main.rs` shows `running 0 tests`. `Running tests/http_contract.rs` shows `running 2 tests` and `test result: ok. 2 passed; 0 failed`. `Doc-tests notes_api` shows `running 0 tests`. Paths and timings differ per machine.
 
-**Break point:** end the first sitting after the no-socket self-check above. Resume with the container boundary below for the second sitting.
+### Optional host run
+To use the API without Docker, run `cargo run --quiet` in the project root. It prints one JSON line containing `"message":"listening"` and the address `127.0.0.1:3110`, and serves the same API. Stop it with Ctrl+C. It loses all notes on exit. If it fails with an `Address already in use` or `os error 10048` message, port 3110 is busy: find the owner with `Get-NetTCPConnection -LocalPort 3110` (Windows PowerShell) or `lsof -i :3110` (macOS/Linux) and stop it. Never expose this unauthenticated project publicly.
 
-### Second sitting: inspect the container boundary
-The complete Dockerfile and both build-stub files are in Steps. Each instruction has a purpose:
+**Break point:** end the first sitting here. Resume with the container steps below for the second sitting.
+
+### Second sitting: build and run the container
+The complete Dockerfile and both build-stub files are in Steps 6 to 8. Each instruction has a purpose:
 
 | Instruction | Meaning; consequence of changing it |
 |---|---|
@@ -431,23 +449,40 @@ The complete Dockerfile and both build-stub files are in Steps. Each instruction
 | STOPSIGNAL SIGINT | Makes docker stop trigger the Ctrl+C handler. |
 | ENTRYPOINT | Executes directly so the binary receives signals. |
 
-.dockerignore excludes host target files, Git, private env files, host Cargo.lock and tests. The container creates its own lock in the dependency stage. This is intentionally a first-build teaching image: direct versions are pinned but an empty-cache rebuild can resolve newer transitive dependencies. Before a real release, generate/review Cargo.lock, retain it in version control, include it in the dependency-stage COPY and stop excluding it. Do not claim fully reproducible releases from this draft. Tags are checked but not digest-pinned; production promotion should record reviewed image digests too.
+`.dockerignore` excludes host target files, Git, private env files, host Cargo.lock and tests. The container creates its own lock in the dependency stage. This is intentionally a first-build teaching image: direct versions are pinned but an empty-cache rebuild can resolve newer transitive dependencies. Before a real release, generate and review `Cargo.lock`, keep it in version control, include it in the dependency-stage `COPY` and stop excluding it. Tags are checked but not digest-pinned; production promotion should record reviewed image digests too.
 
-For a future Docker walk-through, stop any host copy using port 3110. All commands below run in the project root identically on Windows/macOS/Linux with Linux containers enabled:
+Run the container (all commands in the project root, `$HOME/code101/rust201/lesson10`, identical on Windows, macOS and Linux with Linux containers enabled). First confirm `docker info` prints server details and that nothing else uses port 3110.
+
+1. Build the image. The first build downloads two base images and compiles all dependencies, which can take several minutes; later builds that only change `src` reuse the cached dependency layer.
+
 **File: `terminal in $HOME/code101/rust201/lesson10`**
 ```powershell
 docker build -t code101/notes201:local .
+```
+
+Expected output: BuildKit progress lines for the three stages, ending with the image being named `code101/notes201:local`. If it fails with a Cargo error, read the line above `ERROR` and compare the files with Steps 2 to 8.
+
+2. Start the container, then check it:
+
+**File: `terminal in $HOME/code101/rust201/lesson10`**
+```powershell
 docker run -d --name rust201-notes -p 127.0.0.1:3110:3110 --read-only --cap-drop ALL --security-opt no-new-privileges code101/notes201:local
 docker ps --filter name=rust201-notes
 docker logs --tail 20 rust201-notes
 docker exec rust201-notes id -u
 ```
-Expected output, not yet run: build reports completed stages, run prints an id, ps lists this container running, and logs contain a JSON listening event. Identifiers, timings and timestamps vary and are not invented here. id -u should print:
+
+Expected output: `docker run` prints a long container id; `docker ps` lists `rust201-notes` with status `Up` and `127.0.0.1:3110->3110/tcp`; `docker logs` shows one JSON line with `"message":"listening"`; the last command prints:
+
 **File: `terminal standard output for runtime uid`**
 ```text
 10001
 ```
-From that same project folder send requests. Windows:
+
+If `docker run` fails with a name conflict, an old container exists: run `docker rm -f rust201-notes` and repeat. If it fails with a port-allocated error, free port 3110 (see Optional host run above).
+
+3. Send requests from the same project folder (it holds `create.json`). Windows:
+
 **File: `terminal in $HOME/code101/rust201/lesson10 (Windows)`**
 ```powershell
 curl.exe -sS http://127.0.0.1:3110/health
@@ -456,6 +491,9 @@ curl.exe -sS http://127.0.0.1:3110/notes
 curl.exe -sS -i -X DELETE http://127.0.0.1:3110/notes/1
 curl.exe -sS -i http://127.0.0.1:3110/notes/1
 ```
+
+macOS/Linux:
+
 **File: `terminal in $HOME/code101/rust201/lesson10 (macOS/Linux)`**
 ```bash
 curl -sS http://127.0.0.1:3110/health
@@ -464,9 +502,11 @@ curl -sS http://127.0.0.1:3110/notes
 curl -sS -i -X DELETE http://127.0.0.1:3110/notes/1
 curl -sS -i http://127.0.0.1:3110/notes/1
 ```
-Expected HTTP results, not yet run, for a fresh process with no other requests: health returns 200/ok; POST returns 201 with {"id":1,"title":"Rust"}; list returns [{"id":1,"title":"Rust"}]; DELETE returns 204 with no body; the last read returns 404 with {"code":"not_found"}. JSON may not end with a newline, so successive curl outputs can touch the next shell prompt. No Date or timestamp output is assumed.
 
-Stop, inspect status and remove only this named lesson container/image:
+Expected results for a fresh container with no other requests: health returns 200 and `ok`; POST returns 201 with `{"id":1,"title":"Rust"}`; list returns `[{"id":1,"title":"Rust"}]`; DELETE returns 204 with no body; the last read returns 404 with `{"code":"not_found"}`. The JSON has no trailing newline, so one curl output can run into the next line or prompt.
+
+4. Stop and remove only this lesson's container and image (clean-up):
+
 **File: `terminal in $HOME/code101/rust201/lesson10`**
 ```powershell
 docker stop rust201-notes
@@ -474,11 +514,12 @@ docker ps -a --filter name=rust201-notes
 docker rm rust201-notes
 docker image rm code101/notes201:local
 ```
-Expected output, not yet run: stop reports the name; ps -a shows it exited; rm reports removal; image rm removes the application tag and unshared layers. Base images/cache may remain but no service is left running. No volume stores notes. Avoid broad prune commands that might delete unrelated work.
 
-Optional host alternative, before container startup: cargo run --quiet starts loopback port 3110, prints a structured listening event, and Ctrl+C stops it gracefully. It serves the same API and loses notes on exit. Never expose this unauthenticated project publicly. Continue with [backend-rust](../../../../capstones/backend-rust/README.md) for durable data, Keycloak, ownership checks and deployment hardening.
+Expected output: `stop` prints the name; `ps -a` shows it as `Exited`; `rm` prints the name; `image rm` prints `Untagged: code101/notes201:local`. The base images stay as a local cache (remove them with `docker image rm rust:1.100.0-bookworm debian:bookworm-20261104-slim`). No volume holds notes. Avoid broad `prune` commands that might delete unrelated work.
 
-Sources for checked image tags: [official Rust image manifest](https://raw.githubusercontent.com/docker-library/official-images/master/library/rust) and [Debian official image](https://hub.docker.com/_/debian).
+Continue with [backend-rust](../../../../capstones/backend-rust/README.md) for durable data, Keycloak, ownership checks and deployment hardening.
+
+Sources for the checked image tags: [official Rust image manifest](https://raw.githubusercontent.com/docker-library/official-images/master/library/rust) and [Debian official image](https://hub.docker.com/_/debian).
 
 ## How it works
 POST validates before locking, then assigns an id under exclusive access. GET /notes lists in key order; GET /notes/{id} returns one DTO or 404. DELETE removes a note and returns 204 with no body; a later read returns 404. The router caps buffered bodies at 4096 bytes. Storage bounds are not rate limiting.
@@ -789,7 +830,7 @@ tests
 {"title":" Rust "}
 ```
 
-Save the TODO changes, then use these commands in the exercise root (all platforms):
+Open `src/lib.rs` in the exercise root and replace the `// TODO: add GET /version returning the plain text 0.1.0.` line inside `app()` with `.route("/version", get(|| async { "0.1.0" }))`, save every file, then run these commands in the exercise root (all platforms):
 
 **File: `terminal in $HOME/code101/rust201/try10`**
 ```powershell
@@ -797,14 +838,14 @@ cargo run --quiet -- --self-check
 cargo test
 ```
 
-Expected output, not yet run (derived from source; Cargo download/build messages omitted):
+Expected output (typical; Cargo download/build messages omitted):
 
 **File: `terminal standard output`**
 ```text
 create: 201; read: 200; delete: 204; missing: 404
 ```
 
-This is the completed guided target, not a claim the untouched starter satisfies it. The supplied assertions identify the policy to complete; do not delete them to get a green result.
+This is the completed guided target. The supplied assertions identify the policy to complete; do not delete them to get a green result.
 
 ### Rung 2. Change the behavior or coverage
 Create two notes, list them in id order, and verify independent app() instances do not share data. Also test that deleting an already-deleted id returns 404.
@@ -1091,7 +1132,7 @@ tests
    <details><summary>Answer</summary>The dependencies stage can be reused. Runtime uid/gid is 10001, not root.</details>
 
 ## Common mistakes
-These are symptoms and fixes, not fabricated compiler transcripts. Read your tool's actual diagnostic and file/line first.
+Read the compiler's own message and file/line first.
 
 | Symptom | Cause | Fix |
 |---|---|---|
@@ -1106,11 +1147,6 @@ These are symptoms and fixes, not fabricated compiler transcripts. Read your too
 Keep build tools out of runtime, run without root and make cache invalidation boundaries explicit. Source: [Docker multi-stage builds](https://docs.docker.com/build/building/multi-stage/); [Docker cache optimization](https://docs.docker.com/build/cache/optimize/); [Dockerfile USER](https://docs.docker.com/reference/dockerfile/#user); [tracing 0.1.41](https://docs.rs/tracing/0.1.41/tracing/); [tracing-subscriber 0.3.20](https://docs.rs/tracing-subscriber/0.3.20/tracing_subscriber/).
 
 ## Going further
-- [Docker multi-stage builds](https://docs.docker.com/build/building/multi-stage/) (official; version checked where applicable).
-- [Docker cache optimization](https://docs.docker.com/build/cache/optimize/) (official; version checked where applicable).
-- [Dockerfile USER](https://docs.docker.com/reference/dockerfile/#user) (official; version checked where applicable).
-- [tracing 0.1.41](https://docs.rs/tracing/0.1.41/tracing/) (official; version checked where applicable).
-- [tracing-subscriber 0.3.20](https://docs.rs/tracing-subscriber/0.3.20/tracing_subscriber/) (official; version checked where applicable).
 - [Rust backend capstone](../../../../capstones/backend-rust/README.md): data, identity and API hardening rather than a duplicate capstone inside this level.
 
 ### Mixed phase review
@@ -1124,7 +1160,6 @@ Keep build tools out of runtime, run without root and make cache invalidation bo
 - You practiced how to build a bounded notes lifecycle API with isolated shared state.
 - You practiced how to exercise its HTTP contract without opening a socket.
 - You practiced how to explain a cached multi-stage non-root container build.
-- You distinguished expected draft behavior from observed runtime evidence.
 
 ## Next lesson
 Continue with [backend-rust](../../../../capstones/backend-rust/README.md), especially its data and Keycloak chapters. It owns the full backend design; this level deliberately stops short of duplicating it.

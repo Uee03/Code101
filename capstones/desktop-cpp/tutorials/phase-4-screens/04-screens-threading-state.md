@@ -33,12 +33,13 @@ Teams, projects and a filtered, sorted, paged task table; a form that creates an
 - **Lambdas with init-captures** (`[this, id = form.taskId, patch]`): copies of exactly the values the background job needs, so the job never touches state owned by the UI thread.
 
 ## Before you start
-- Chapter 03 snapshot or `desktop-cpp-phase-4-screens.zip`; open `04-screens-threading-state/code`.
-- Platform, one backend and the imported `tasks-desktop` client running (chapter 03).
+- **Folder.** Continue in the `code` folder of chapter 03; no new folder is needed (`src/core`, `src/state`, `src/app` and `src/ui` exist). Or start from the finished chapter: unzip `packs/desktop-cpp.zip` (README, [Get the code](../../README.md#get-the-code)) and use `desktop-cpp/phase-4-screens/04-screens-threading-state/code` as the `code` folder.
+- **The platform and one backend are running, and the `tasks-desktop` client is imported** into Keycloak: README, section [Run it](../../README.md#run-it), steps 1 to 4 (the client has to be imported again after every `docker compose -p platform down`). Check: `curl.exe http://localhost:8000/health` prints `"status":"ok"` (macOS and Linux `curl`), and chapter 03 signed you in as `carol`.
 - Know the contract's task rules: `If-Match`, merge patch, idempotency keys, cursor paging (platform TDD section 6).
+- **Tools:** CMake 3.28+ and a full vcpkg clone with `VCPKG_ROOT` set, as in chapter 01. Check with `cmake --version` and `& "$env:VCPKG_ROOT\vcpkg.exe" version` (macOS and Linux `"$VCPKG_ROOT/vcpkg" version`).
 
 ## What is new, what is unchanged
-New: `src/core/ProblemText.hpp`. Changed: `src/state/AppState.hpp`, `src/app/Controller.hpp`, `src/app/Controller.cpp`, `src/ui/Screens.cpp`. Unchanged from earlier chapters (copy them from the pack): `CMakeLists.txt`, `CMakePresets.json`, `vcpkg.json`, `.gitignore`, `keycloak/tasks-desktop-client.json`, `src/main.cpp`, `src/app/Platform.hpp`, `src/app/Theme.hpp`, `src/app/App.hpp`, `src/app/App.cpp`, `src/ui/Screens.hpp`, `src/core/Result.hpp`, `src/core/Util.hpp`, `src/core/Config.hpp`, `src/core/Concurrency.hpp`, `src/net/Transport.hpp`, `src/net/CprTransport.hpp`, `src/net/CprTransport.cpp`, `src/api/Models.hpp`, `src/api/ApiClient.hpp`, `src/api/ApiClient.cpp`, `src/auth/Secret.hpp`, `src/auth/Pkce.hpp`, `src/auth/Pkce.cpp`, `src/auth/LoopbackServer.hpp`, `src/auth/OidcClient.hpp`, `src/auth/OidcClient.cpp`, `src/auth/Session.hpp`, `src/auth/Session.cpp`. Chapter 02 shows `Result.hpp` to `ApiClient.cpp`; chapter 03 shows the `auth` files, `Concurrency.hpp`, `App.*`, `Screens.hpp` and the Keycloak file; chapter 01 shows the rest. No CMake change is needed: `ProblemText.hpp` is a header, and `Controller.cpp` and `Screens.cpp` were already in the build.
+New: `src/core/ProblemText.hpp`. Changed: `src/state/AppState.hpp`, `src/app/Controller.hpp`, `src/app/Controller.cpp`, `src/ui/Screens.cpp`. Unchanged from earlier chapters (already in your folder if you continued from chapter 03; also in the pack): `CMakeLists.txt`, `CMakePresets.json`, `vcpkg.json`, `.gitignore`, `keycloak/tasks-desktop-client.json`, `src/main.cpp`, `src/app/Platform.hpp`, `src/app/Theme.hpp`, `src/app/App.hpp`, `src/app/App.cpp`, `src/ui/Screens.hpp`, `src/core/Result.hpp`, `src/core/Util.hpp`, `src/core/Config.hpp`, `src/core/Concurrency.hpp`, `src/net/Transport.hpp`, `src/net/CprTransport.hpp`, `src/net/CprTransport.cpp`, `src/api/Models.hpp`, `src/api/ApiClient.hpp`, `src/api/ApiClient.cpp`, `src/auth/Secret.hpp`, `src/auth/Pkce.hpp`, `src/auth/Pkce.cpp`, `src/auth/LoopbackServer.hpp`, `src/auth/OidcClient.hpp`, `src/auth/OidcClient.cpp`, `src/auth/Session.hpp`, `src/auth/Session.cpp`. Chapter 02 shows `Result.hpp` to `ApiClient.cpp`; chapter 03 shows the `auth` files, `Concurrency.hpp`, `App.*`, `Screens.hpp` and the Keycloak file; chapter 01 shows the rest. No CMake change is needed: `ProblemText.hpp` is a header, and `Controller.cpp` and `Screens.cpp` were already in the build.
 
 ## Steps
 ### Step 1. Create `src/core/ProblemText.hpp`
@@ -1046,7 +1047,7 @@ Immediate-mode patterns used here:
 All other files are identical to chapter 03 (see "What is new, what is unchanged").
 
 ## Run it
-**For a later session only; this snapshot has not been run.** Platform, backend and the `tasks-desktop` client must be running.
+Not yet run (see the front matter). Folder: the `code` folder. The platform, a backend and the imported `tasks-desktop` client must be running.
 
 **Command (Windows, PowerShell):**
 ```powershell
@@ -1054,16 +1055,28 @@ cmake --preset windows
 cmake --build --preset windows-debug
 .\build\windows\out\tasks_desktop.exe
 ```
-(Linux and macOS: the matching presets and path.) Typical manual run, signed in as `carol`:
-1. After sign-in the left pane shows **Mobile Team (lead)**. Click it: projects appear (seed project key `MOB`); click the project: the task table fills.
-2. Tick a status filter (for example `todo`): the table reloads with only those tasks. Change the sort combo to `dueDate`.
-3. **New task**: leave the title empty and press Save: "Enter a title." appears next to the field and no request is sent. Type a title, double-click Save quickly: one task appears.
-4. **Edit** a task, change only the priority, Save: the version column goes up by one. Clear the due date of a task that has one and Save: the date shows as `-` (the request carried `"dueDate": null`; with `SPDLOG_LEVEL=debug` you see `PATCH ... -> 200`).
-5. **Conflict.** Start a second copy of the app, edit the same task in both. Save in the first, then in the second: the second shows the conflict dialog. "Keep my change" sends your change again on top of the first copy's version; "Reload" drops it.
-6. **422.** Type `2026-13-45` as due date and Save: the backend answers 422 and the message appears next to "Due date" (typical wording from the backend; the pointer is `/dueDate`).
-7. **Delete** a task (as a team lead) and confirm. As a non-lead the backend answers 403 and the banner says "You are not allowed to do this."
-8. **Backend stopped**: Reload shows the banner "Cannot reach the server..." while the window stays responsive.
-9. Close the window while a list is loading: the process ends within the request timeout (10 seconds at most, usually immediately).
+**Command (Linux):**
+```bash
+cmake --preset linux
+cmake --build --preset linux-debug
+./build/linux/out/tasks_desktop
+```
+**Command (macOS):**
+```bash
+cmake --preset macos
+cmake --build --preset macos-debug
+./build/macos/out/tasks_desktop
+```
+Typical manual run, signed in as `carol` (user name `carol`, password `carol-local-fake`):
+1. Click **Sign in** and sign in as `carol` in the browser (as in chapter 03). The left pane shows **Teams** with `Platform Team (member)` and `Mobile Team (lead)`. Click **Mobile Team**: its projects appear (`Mobile App`, key `MOB`); click the project: the task table fills with the two seed tasks "Sign in with PKCE" and "Cache tasks offline".
+2. Tick the status checkbox `todo`: the table reloads and shows only "Cache tasks offline". Untick it. Change the **sort** combo to `dueDate`: the order changes. Type `PKCE` into the search box and press Enter: only "Sign in with PKCE" remains. Clear the box and press Enter.
+3. Click **New task**. Leave the title empty and click **Save**: "Enter a title." appears next to the field and no request is sent. Type a title, then double-click **Save** quickly: exactly one task appears.
+4. Click **Edit** on a task, change only **Priority**, click **Save**: the version column goes up by one. Edit "Sign in with PKCE" (it has a due date), clear the **Due date** field and **Save**: the date shows as `-` (the request carried `"dueDate": null`; with `SPDLOG_LEVEL=debug` the terminal shows a `PATCH ... -> 200` line).
+5. **Conflict.** Open a second terminal in the same `code` folder and start a second copy of the app (`.\build\windows\out\tasks_desktop.exe`, macOS and Linux `./build/<preset>/out/tasks_desktop`); sign in as `carol` there too (the browser usually signs you in without asking again). In both copies open **Edit** on the same task. In the first copy change the title and **Save**. In the second copy change the priority and **Save**: the conflict dialog opens. **Keep my change** sends your change again on top of the first copy's version; **Reload** drops it.
+6. **422.** Edit a task, type `2026-13-45` as **Due date** and **Save**: the backend answers 422 and its message appears next to **Due date** (wording comes from the backend; the field pointer is `/dueDate`).
+7. **Delete.** In **Mobile Team** (carol is the lead) click **Delete** on a task and confirm in the "Delete task" dialog: the task disappears. Then open **Platform Team**, its project and click **Delete** on a task: carol is only a member there, the backend answers 403 and the banner says "You are not allowed to do this."
+8. **Backend stopped.** Run `docker compose -p platform stop api` in the backend folder, then click **Reload** in the app: the banner shows "Cannot reach the server..." while the window stays responsive (move or resize it). Start the backend again with `docker compose -p platform start api`.
+9. Close the window while a list is loading: the process ends within the request timeout (10 seconds at most, usually at once).
 
 ## How it works
 - **Prediction answers.** (1) The second team's projects: the first answer carries an old generation number, `finish` returns false and it is dropped. (2) One task: the first Save sets `saving`, the Save button is disabled, and even a second POST would carry the same `Idempotency-Key`, so the backend would replay the first response instead of creating another task. (3) The progress callback in the transport sees the stop token, aborts the transfer (`Cancelled`), the job finishes, and the `Worker` joins its threads while `Controller` is destroyed.
@@ -1076,7 +1089,7 @@ cmake --build --preset windows-debug
 ## Try it
 Add messages for two problems that the platform describes in section 12.1 of its TDD. One file: `src/core/ProblemText.hpp`.
 
-Where: the `code` folder.
+Where: the `code` folder. As in chapter 01, if you typed the project in your own folder, replace `..\exercise` (macOS and Linux `../exercise`) with the full path of the pack's `exercise` folder, for example `C:\code101\desktop-cpp\phase-4-screens\04-screens-threading-state\exercise`.
 
 **Command (Windows, PowerShell):**
 ```powershell

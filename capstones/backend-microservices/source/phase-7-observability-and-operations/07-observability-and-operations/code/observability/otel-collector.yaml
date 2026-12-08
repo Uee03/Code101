@@ -10,6 +10,12 @@ receivers:
 processors:
   # Groups telemetry into batches before sending: fewer, larger requests.
   batch: {}
+  # The Prometheus exporter no longer turns resource attributes into labels, so copy service.name into a label here.
+  transform/service_name:
+    metric_statements:
+      - context: datapoint
+        statements:
+          - set(attributes["service_name"], resource.attributes["service.name"])
 
 exporters:
   # Jaeger 2 accepts OTLP itself. Inside the private Compose network the connection is plain text (no TLS).
@@ -17,11 +23,9 @@ exporters:
     endpoint: jaeger:4317
     tls:
       insecure: true
-  # Prometheus pulls from this port. The resource attributes (service.name, ...) become labels such as service_name.
+  # Prometheus pulls from this port. The label service_name comes from the transform processor above.
   prometheus:
     endpoint: 0.0.0.0:8889
-    resource_to_telemetry_conversion:
-      enabled: true
 
 service:
   pipelines:
@@ -31,5 +35,5 @@ service:
       exporters: [otlp/jaeger]
     metrics:
       receivers: [otlp]
-      processors: [batch]
+      processors: [transform/service_name, batch]
       exporters: [prometheus]

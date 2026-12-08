@@ -29,7 +29,7 @@ in its own copied folder too. Use only the standard library. Smoke checks only:
 one go run . with small input in code and one in exercise/solution. No go test or go vet.
 Capture output before copying code into lessons; trigger compiler errors separately.
 Verify with python scripts/verify_labs.py source/go/ (path substring, not go-101).
-Build with python scripts/build_packs.py go-101. No art; assets: [].
+Build with python scripts/build_packs.py go (one project zip, packs/go.zip). No art; assets: [].
 
 ## Sources (Tier 1: official; no Tier 2 required)
 - Install: https://go.dev/doc/install and https://go.dev/dl/

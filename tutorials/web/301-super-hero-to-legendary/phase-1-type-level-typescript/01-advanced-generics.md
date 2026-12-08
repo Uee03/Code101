@@ -8,14 +8,12 @@ title: "Advanced generics, conditional and mapped types"
 time: 120 min
 prerequisites: [web-201.04, web-201.05]
 versions: { node: "26.13.1", npm: "11.20.0", typescript: "7.0.2", "@types/node": "26.6.6" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, Node 26.13.1
 source: source/web/301-super-hero-to-legendary/phase-1-type-level-typescript/01-advanced-generics/
 assets: []
 ---
 
 # 01. Advanced generics, conditional and mapped types
-
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -39,10 +37,18 @@ At level 201 you used types to describe data. At level 301 you use them to make 
 A small project with three parts: `types.ts` (a toolbox of generic helpers), `emitter.ts` (a typed event emitter) and `type-tests.ts` (compile-time tests that prove the helpers behave). The program prints three lines. The real output of this lesson is that `tsc --noEmit` prints nothing and exits with code 0.
 
 ## Before you start
-- Node 26.13.1 and npm 11.20.0 (the versions the capstones in this repository pin). Check with `node --version` and `npm --version`. If `npm` is blocked by PowerShell (`npm.ps1 cannot be loaded`), use `npm.cmd` and `npx.cmd`.
-- TypeScript 7.0.2 is installed per project (step 2). It is the native, much faster compiler. It has no programmatic API yet, which matters in lesson 03 and lesson 05.
-- Builds on Web 201 lessons [04 Unions, narrowing and utility types](../../201-hero-to-super-hero/phase-2-typescript-in-depth/04-unions-narrowing-utility-types.md) and [05 Generics and type-safe API clients](../../201-hero-to-super-hero/phase-2-typescript-in-depth/05-generics-and-typed-api-clients.md): this lesson goes where they stop (conditional, mapped and recursive types, variance, testing types).
+- Prerequisite lessons: [Web 201 lesson 04 Unions, narrowing and utility types](../../201-hero-to-super-hero/phase-2-typescript-in-depth/04-unions-narrowing-utility-types.md) and [lesson 05 Generics and type-safe API clients](../../201-hero-to-super-hero/phase-2-typescript-in-depth/05-generics-and-typed-api-clients.md). This lesson goes where they stop (conditional, mapped and recursive types, variance, testing types).
+- Folder: you create `web301-01` in step 1 (anywhere you keep projects). Every Web 301 lesson uses its own `web301-NN` folder.
 - Time: 90 to 120 minutes for a developer who finished Web 201. Break after step 5.
+
+### What to install
+| Tool | Version | Why you need it | Install | Check (any terminal) | Expected output |
+|---|---|---|---|---|---|
+| **Node.js with npm** | Node 26.13.1, npm 11.20.0 | Runs `npm` and the compiled program | Once, from [Web 101 lesson 01, Step 3](../../101-zero-to-hero/phase-1-html-and-css/01-first-html-page.md#step-3-install-nodejs-it-includes-npm). Windows PowerShell: `winget install --id OpenJS.NodeJS.LTS --version 26.13.1 -e`. macOS and Linux: the installer or archive described there | `node --version` then `npm --version` | `v26.13.1` then `11.20.0` |
+| **VS Code** | any current release | Editor and built-in terminal ([Web 101 lesson 01, Step 1](../../101-zero-to-hero/phase-1-html-and-css/01-first-html-page.md#step-1-install-vs-code)) | See that step | **Help > About** shows a version | a version number |
+| **TypeScript** | 7.0.2 | The native compiler `tsc`; it has no programmatic API yet, which matters in lessons 03 and 05 | Do not install globally: step 4 installs it inside the project | `npx tsc --version` after step 4 | a line containing `7.0.2` (typically `Version 7.0.2`) |
+
+If PowerShell prints `npm.ps1 cannot be loaded`, write `npm.cmd` and `npx.cmd` wherever this lesson says `npm` and `npx` (do not change the execution policy).
 - Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
   course repository https://github.com/Uee03/Code101 under `source/web/301-super-hero-to-legendary/phase-1-type-level-typescript/01-advanced-generics/` (on that page choose **Code, Download ZIP**, or run
   `git clone https://github.com/Uee03/Code101.git`).
@@ -50,17 +56,25 @@ A small project with three parts: `types.ts` (a toolbox of generic helpers), `em
 
 ## Steps
 
-### Step 1. Create the project folder
-Where: any folder you keep projects in. Windows PowerShell and macOS/Linux use the same commands.
+### Step 1. Create the project folder and open it in VS Code
+1. Open a terminal in the folder where you keep projects (VS Code: **Terminal > New Terminal**; on Windows it is PowerShell). The commands below are identical on Windows PowerShell, macOS and Linux.
+2. Type each line and press Enter:
 
 ```text
 mkdir web301-01
 cd web301-01
 mkdir src
+code .
 ```
-Expected result: an empty folder `web301-01` containing an empty `src` folder. The text before the prompt `>` or `$` shows the current folder; if you lose it, `cd` back into `web301-01`.
+`code .` opens the folder in VS Code (if the `code` command is not found: in VS Code choose **File > Open Folder...** and select `web301-01`). Then open the integrated terminal in that folder with **Terminal > New Terminal**; use it for every command in this lesson.
+
+Expected result: an empty folder `web301-01` containing an empty `src` folder, shown in the VS Code **Explorer** panel. The text before the prompt shows the current folder; if you lose it, `cd` back into `web301-01`.
+
+How to create each file in this lesson: in the Explorer, point at the folder name and click the **New File** icon (for a file in `src`, first click the `src` folder), type the file name, press Enter, paste the content shown, and save with **Ctrl+S** (macOS: **Cmd+S**). Every step says which folder the file belongs in.
 
 ### Step 2. Write package.json
+Create `package.json` directly in `web301-01` (not in `src`).
+
 **File: `package.json`**
 ```json
 {
@@ -87,10 +101,12 @@ Line by line:
 - `"private": true` makes `npm publish` refuse to publish this folder by accident.
 - `"type": "module"` makes every `.js` file an ES module. The compiled output in `dist` therefore uses `import` and `export`.
 - `typecheck` runs the compiler without writing files; `build` writes `dist`; `start` runs the compiled program.
-- `engines` documents the runtime. npm only warns on a mismatch unless `engine-strict` is set (lesson 08 sets it).
+- `engines` documents the runtime. npm only warns on a mismatch unless `engine-strict` is set (lesson 13 sets it).
 - The two dependencies are **exact** versions, no `^`. A caret lets a type-checker upgrade change your errors overnight; exact versions plus a lockfile make a build reproducible.
 
 ### Step 3. Write tsconfig.json
+Create `tsconfig.json` directly in `web301-01`.
+
 **File: `tsconfig.json`**
 ```json
 {
@@ -127,12 +143,16 @@ Why each non-obvious line exists:
 - `skipLibCheck` skips type-checking of `.d.ts` files in `node_modules`. It saves time and hides errors inside dependencies; keep it for applications, think twice for libraries (lesson 03).
 
 ### Step 4. Install
+In the VS Code terminal, folder `web301-01` (the folder that holds `package.json`):
 ```text
 npm install --no-audit --no-fund
+npx tsc --version
 ```
-Expected result: npm creates `node_modules` and `package-lock.json`, and prints a summary line such as `added N packages` (the count and timing vary, because TypeScript 7 installs a platform-specific compiler binary). If the folder is not the one holding `package.json`, npm prints an `ENOENT` error mentioning `package.json`: `cd` into the project first.
+Expected result: npm creates `node_modules` and `package-lock.json`, and prints a summary line such as `added N packages` (the count and timing vary, because TypeScript 7 installs a platform-specific compiler binary); `tsc --version` prints a line containing `7.0.2`. If the folder is not the one holding `package.json`, npm prints an `ENOENT` error mentioning `package.json`: `cd` into the project first.
 
 ### Step 5. Write the type toolbox
+Create `src/types.ts` (inside the `src` folder).
+
 **File: `src/types.ts`**
 ```ts
 // Compile-time test helpers. They cost nothing at runtime.
@@ -204,6 +224,8 @@ Take the pieces one at a time:
 - **`Producer<out T>` and `Consumer<in T>`** declare variance. A producer of `'a'` can stand in for a producer of `string` (covariant); a consumer of `string` can stand in for a consumer of `'a'` (contravariant). The annotations are checked against the members and make the checker faster on large generic types.
 
 ### Step 6. Write the typed emitter
+Create `src/emitter.ts`.
+
 **File: `src/emitter.ts`**
 ```ts
 type AnyHandler = (payload: never) => void;
@@ -237,6 +259,8 @@ How it works:
 - `on` returns an unsubscribe function, so callers do not need a second `off` method taking the same handler reference.
 
 ### Step 7. Write the compile-time tests
+Create `src/type-tests.ts`.
+
 **File: `src/type-tests.ts`**
 ```ts
 import { TypedEmitter } from './emitter.js';
@@ -301,6 +325,8 @@ How it works:
 - `negativeTests` is an exported function that nobody calls. It exists only to give the directives a place to live; `tsc` checks its body.
 
 ### Step 8. Write the runnable program
+Create `src/index.ts`.
+
 **File: `src/index.ts`**
 ```ts
 import { TypedEmitter } from './emitter.js';
@@ -336,19 +362,24 @@ Note that `TaskEvents` is an `interface`, which works because of the `Record<key
 2. How many lines does `npm start` print, and does `Never logged` appear?
 3. What would happen to `type-tests.ts` if you deleted the `-readonly` from `Mutable`?
 
+In the VS Code terminal, folder `web301-01`:
 ```text
 npx tsc --noEmit
 ```
-Expected output (nothing; the exit code is 0). Your shell prompt simply returns:
+Expected output: nothing; your prompt simply returns. Then check the exit code (Windows PowerShell: `$LASTEXITCODE`; macOS and Linux: `$?`):
 ```text
-
+echo $LASTEXITCODE
+```
+(macOS and Linux: `echo $?`.) Expected output:
+```text
+0
 ```
 Then build and run:
 ```text
 npm run build
 npm start
 ```
-Expected output:
+Expected output (npm also prints its own `> ...` header lines before the program's lines; the program prints these three lines):
 ```text
 created Write ADR
 completed t1 by ada
@@ -387,11 +418,12 @@ The compiler does three different jobs on this code:
 - When a teammate cannot read the error. If nobody can explain the message in a code review, the abstraction costs more than the bug it prevents.
 
 ## Try it
-Rung 1 (guided), rung 2 (change) and rung 3 (stretch) all use the exercise folder. Copy your finished project to `web301-01-try`, then add one file.
+Rung 1 (guided), rung 2 (change) and rung 3 (stretch) all use the exercise folder. Copy your finished project, then add one file.
 
-1. **Guided.** Create `src/exercise.ts` with the starter below. Two types are wrong on purpose. Run `npx tsc --noEmit` and read the two errors. Replace the placeholders so `PickByValue` keeps only keys whose value type fits `V`, and `DeepPartial` makes every property optional at every depth while leaving functions and arrays alone. The tests at the bottom of the file must compile.
-2. **Change.** Add a third test: `DeepPartial` of a type containing a function-valued property must keep that property's function type unchanged (only the `?` is added at the property level). Predict whether `Equal` will pass before you run it.
-3. **Stretch (no single answer).** Design an `Opaque<T, Name>` "branded" type for ids so a `TeamId` cannot be passed where a `TaskId` is expected. Decide, and write down in three sentences, who creates a branded value (a parse function? a cast at the boundary?) and what the cost is for the people who have to use it.
+1. **Copy the project.** In a terminal in the folder that contains `web301-01` (one level above it; in VS Code run `cd ..`): Windows PowerShell `Copy-Item -Recurse web301-01 web301-01-try`; macOS and Linux `cp -R web301-01 web301-01-try`. Then `cd web301-01-try` and open it in VS Code with `code .`.
+2. **Guided.** Create `src/exercise.ts` with the starter below. Two types are wrong on purpose. Run `npx tsc --noEmit` and read the two errors (typical message: `Type 'false' does not satisfy the constraint 'true'.`). Replace the placeholders so `PickByValue` keeps only keys whose value type fits `V`, and `DeepPartial` makes every property optional at every depth while leaving functions and arrays alone. Re-run `npx tsc --noEmit`: it must print nothing.
+3. **Change.** Add a third test: `DeepPartial` of a type containing a function-valued property must keep that property's function type unchanged (only the `?` is added at the property level). Predict whether `Equal` will pass before you run `npx tsc --noEmit`.
+4. **Stretch (no single answer).** Design an `Opaque<T, Name>` "branded" type for ids so a `TeamId` cannot be passed where a `TaskId` is expected. Decide, and write down in three sentences, who creates a branded value (a parse function? a cast at the boundary?) and what the cost is for the people who have to use it.
 
 **Starter file (`exercise/starter/src/exercise.ts`)**
 ```ts

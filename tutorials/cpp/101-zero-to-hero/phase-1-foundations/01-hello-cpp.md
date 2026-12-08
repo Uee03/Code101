@@ -8,14 +8,13 @@ title: "Hello, C++"
 time: 90 min
 prerequisites: [none]
 versions: { cmake: "3.28 or newer", cxx: "C++20 (GCC 11+, Clang 14+, MSVC from Visual Studio 2022)" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, MSVC 19.52, CMake 4.3.1
 source: source/cpp/101-zero-to-hero/phase-1-foundations/01-hello-cpp/
 assets: []
 ---
 
 # 01. Hello, C++
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -28,7 +27,7 @@ By the end of this lesson you will be able to:
 None, this is the start. You need no earlier lesson and no programming experience.
 
 ## Why it matters
-Think of a recipe written in your own language and a chef who only understands a very different one. A **compiler** is the translator: it turns the text you write into instructions the processor can follow. C++ is used where speed and control matter (games, desktop applications, tools, embedded devices), and every C++ program starts with this same translate-and-run cycle. Once the cycle works on your machine, every later lesson is just "write, build, run".
+Think of a recipe written in your own language and a chef who only understands a very different one. A **compiler** is the translator: it turns the text you write into instructions the processor can follow. C++ is used where speed and control matter (games, desktop applications, tools, embedded devices), and every C++ program starts with this same translate-and-run cycle. Once the cycle works on your machine, every later lesson is "write, build, run".
 
 ## What you will build
 A tiny program that prints one line of text, built the way real C++ projects are built (with CMake). Its output:
@@ -38,13 +37,21 @@ Hello, C++!
 ```
 
 ## Before you start
-- A computer running Windows 10 or 11, macOS, or Linux, and an internet connection for downloads.
+- A computer running Windows 10 or 11, macOS, or Linux, an internet connection and administrator rights (to install programs). The Windows compiler download is several gigabytes.
 - Time: about 90 minutes for a first-timer. Most of it is downloading and installing; the program itself takes 15 minutes. You may stop after Step 6 and continue later.
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
-  course repository https://github.com/Uee03/Code101 under `source/cpp/101-zero-to-hero/phase-1-foundations/01-hello-cpp/` (on that page choose **Code, Download ZIP**, or run
-  `git clone https://github.com/Uee03/Code101.git`).
-- [How every lesson works](../../README.md#how-every-lesson-works) explains folders, saving, building and running supplied examples.
+- Folder you work in: `lesson01` inside `code101/cpp` in your home folder (you create it in Step 5).
+- Source (optional): every file is shown in full in this lesson, so you can follow without downloading anything. To get the finished code, the exercise starter and the solution, follow [Get the optional source](../../README.md#get-the-optional-source); this lesson is in `source/cpp/101-zero-to-hero/phase-1-foundations/01-hello-cpp/`.
+- [How every lesson works](../../README.md#how-every-lesson-works) explains saving, building and running.
 - No art and no libraries: only the C++ standard library that comes with the compiler.
+
+### What to install (every lesson of C++ 101 uses only these)
+| Tool | Version | Why you need it | Windows (PowerShell) | macOS (Terminal) | Linux (Debian/Ubuntu) | Check | Download |
+|---|---|---|---|---|---|---|---|
+| C++ compiler | C++20 capable: MSVC from Visual Studio 2022 or 2026 Build Tools, or GCC 11+, or Clang 14+ | Translates your `.cpp` text into a program | `winget install --id Microsoft.VisualStudio.BuildTools -e --override "--passive --wait --add Microsoft.VisualStudio.Workload.VCTools --includeRecommended"` | `xcode-select --install` | `sudo apt install build-essential` | Windows: the `vswhere` command in Step 3; macOS: `clang++ --version`; Linux: `g++ --version` | Windows: https://visualstudio.microsoft.com/downloads/ (Build Tools); macOS: installed by the command, no download page; Linux: your package manager |
+| CMake | 3.28 or newer (Windows with Visual Studio 2026 Build Tools: 4.2 or newer) | Reads `CMakeLists.txt` and runs the compiler | `winget install --id Kitware.CMake -e` | `brew install cmake` | `sudo apt install cmake` | `cmake --version` | https://cmake.org/download/ |
+| Visual Studio Code (editor) | current release | Writing and saving the files | `winget install --id Microsoft.VisualStudioCode -e` | `brew install --cask visual-studio-code` | `sudo snap install code --classic` | `code --version` | https://code.visualstudio.com/download |
+
+Step 2 gives the full steps per system and Step 3 the check commands with their expected output.
 
 ## Steps
 
@@ -69,31 +76,43 @@ On macOS and Linux type `pwd` instead. Expected result: one line with a folder p
 You need a **C++20 compiler** and **CMake 3.28 or newer**. Pick your system. After any install, **close the terminal and open a new one** so it sees the new programs.
 
 #### Windows (recommended route: Microsoft C++ Build Tools)
-In PowerShell run the two commands one after the other. Windows may ask "Do you want to allow this app to make changes?": choose **Yes**. The second command downloads several gigabytes and can take 10 to 30 minutes.
+Do these in a normal **PowerShell** window (Step 1; no need to "Run as administrator").
 
-**File: terminal (not a saved file)**
-```powershell
-winget install --id Kitware.CMake -e
-winget install --id Microsoft.VisualStudio.BuildTools -e --override "--passive --wait --add Microsoft.VisualStudio.Workload.VCTools --includeRecommended"
-```
-`winget` is Windows' package installer; `-e` means "exact match of the id"; `--override` passes options to the Visual Studio installer: `--passive` shows progress without questions, `--wait` keeps the command running until it is done, and `--add Microsoft.VisualStudio.Workload.VCTools --includeRecommended` chooses the "Desktop development with C++" tools.
+1. Install CMake:
 
-If `winget` is not available, install both by hand: download CMake from https://cmake.org/download/ (choose the Windows x64 installer and tick **Add CMake to the system PATH**), and **Build Tools for Visual Studio** from https://visualstudio.microsoft.com/downloads/ (in the installer tick **Desktop development with C++**). Microsoft's page: https://learn.microsoft.com/en-us/cpp/overview/acquire-msvc
+   **File: terminal (not a saved file)**
+   ```powershell
+   winget install --id Kitware.CMake -e
+   ```
+   What you see: winget finds the package (`Found CMake [Kitware.CMake] Version ...`), downloads it, and ends with `Successfully installed`. Windows may ask "Do you want to allow this app to make changes?": choose **Yes**.
+2. Install the C++ compiler (the Visual Studio **Build Tools**: the compiler and linker without the Visual Studio editor). The download is several gigabytes and takes 10 to 30 minutes:
+
+   **File: terminal (not a saved file)**
+   ```powershell
+   winget install --id Microsoft.VisualStudio.BuildTools -e --override "--passive --wait --add Microsoft.VisualStudio.Workload.VCTools --includeRecommended"
+   ```
+   What you see: a "Do you want to allow..." question (choose **Yes**), then a Visual Studio Installer window with a progress bar, and at the end `Successfully installed` in PowerShell. `winget` is Windows' package installer; `-e` means "exact match of the id"; `--override` passes options to the Visual Studio installer: `--passive` shows progress without questions, `--wait` keeps the command running until it is done, and `--add Microsoft.VisualStudio.Workload.VCTools --includeRecommended` chooses the "Desktop development with C++" tools. This id installs the current Build Tools (Visual Studio 2026, "version 18"; folder `C:\Program Files\Microsoft Visual Studio\18\BuildTools`). Visual Studio 2022 Build Tools work too; CMake 3.28 or newer knows them, whereas Visual Studio 2026 needs CMake 4.2 or newer (step 1 installs the newest CMake, so the pair works).
+3. **Close PowerShell and open a new one** so it sees CMake.
+
+If you already have Visual Studio 2022 or 2026 (any edition), you do not need the Build Tools, but it must contain the workload **Desktop development with C++**: open the **Visual Studio Installer** from the Start menu, choose **Modify**, tick that workload, choose **Modify** again.
+
+If `winget` is not available (it comes with the Windows "App Installer"; it may be missing on older Windows 10), install both by hand: download CMake from https://cmake.org/download/ (choose the Windows x64 installer and tick **Add CMake to the system PATH**), and **Build Tools for Visual Studio** from https://visualstudio.microsoft.com/downloads/ (expand **Tools for Visual Studio**; in the installer tick **Desktop development with C++**, then **Install**). Microsoft's page: https://learn.microsoft.com/en-us/cpp/overview/acquire-msvc
+
+**You do not need a special "developer" prompt to build in this course.** CMake's Visual Studio generator (its default on Windows when Visual Studio or Build Tools is installed) sets up the compiler by itself, so a normal PowerShell, and the terminal inside VS Code, work. The Start-menu shortcut **Developer PowerShell for VS** (it appears in the Visual Studio folder of the Start menu) is only needed for the optional `cl` check in Step 3.
 
 #### Windows (alternative route: MSYS2 with GCC)
-Use this if you prefer GCC. Download the installer from https://www.msys2.org/, run it with the default choices, and finish. From the Start menu open **MSYS2 UCRT64** (not the other MSYS2 icons), then run:
+Use this instead of the Build Tools if you prefer GCC. Do not also run the Build Tools commands above (this route installs its own CMake).
 
-**File: terminal (not a saved file)**
-```bash
-pacman -S --needed mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-cmake mingw-w64-ucrt-x86_64-ninja
-```
-Answer `Y` when asked. In this route you work inside the MSYS2 UCRT64 window, add `-G Ninja` to the configure command, and run programs as `./build/out/NAME.exe`. Create your lesson folders under your Windows user folder so VS Code can open them:
+1. Download the installer from https://www.msys2.org/, run it with the default choices (install folder `C:\msys64`) and choose **Finish**.
+2. A black MSYS2 window opens (or open **MSYS2 UCRT64** from the Start menu; not the other MSYS2 icons). Install the compiler, CMake and Ninja (Ninja is the build program used instead of Visual Studio's):
 
-**File: terminal (not a saved file)**
-```bash
-mkdir -p "$(cygpath "$USERPROFILE")/code101/cpp/lesson01"
-cd "$(cygpath "$USERPROFILE")/code101/cpp/lesson01"
-```
+   **File: terminal (not a saved file)**
+   ```bash
+   pacman -S --needed mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-cmake mingw-w64-ucrt-x86_64-ninja
+   ```
+   Answer `Y` when asked. What you see: a list of packages, download progress and no line starting with `error`.
+3. Let normal PowerShell and VS Code find these programs: press the Windows key, type `Edit environment variables for your account`, press Enter; in **User variables** select `Path`, choose **Edit**, **New**, type `C:\msys64\ucrt64\bin`, then **OK** twice. Close all terminals and open a new PowerShell. (Source: https://code.visualstudio.com/docs/cpp/config-mingw)
+4. From now on you work in the normal PowerShell like everyone else, with two differences, used in every lesson: add `-G Ninja` to the first build command (`cmake -S . -B build -G Ninja`), and the program is still run as `.\build\out\NAME.exe`.
 
 #### macOS
 In Terminal run:
@@ -102,7 +121,7 @@ In Terminal run:
 ```bash
 xcode-select --install
 ```
-A window asks you to install the command line developer tools: choose **Install**, accept the licence and wait a few minutes. (If the command says the tools are already installed, that is fine.) Then install CMake. With Homebrew (https://brew.sh) run `brew install cmake`. Without Homebrew, download the macOS `.dmg` from https://cmake.org/download/, drag **CMake** to Applications, open it once, and use its menu **Tools > How to Install For Command Line Use**.
+What you see: a window asks you to install the command line developer tools: choose **Install**, accept the licence and wait a few minutes. (If the command says the tools are already installed, that is fine.) Then install CMake. With Homebrew (https://brew.sh) run `brew install cmake`. Without Homebrew, download the macOS `.dmg` from https://cmake.org/download/, drag **CMake** to Applications, open it once, and use its menu **Tools > How to Install For Command Line Use**. Open a new Terminal afterwards.
 
 #### Linux
 In a terminal on Debian or Ubuntu (Ubuntu 24.04 ships CMake 3.28):
@@ -112,27 +131,59 @@ In a terminal on Debian or Ubuntu (Ubuntu 24.04 ships CMake 3.28):
 sudo apt update
 sudo apt install build-essential cmake
 ```
-`sudo` runs one command as the administrator and asks for your password (nothing appears while you type it). On Fedora use `sudo dnf install gcc-c++ make cmake`; on Arch use `sudo pacman -S base-devel cmake`. If your distribution has a CMake older than 3.28 (Debian 12 does), install a newer one from https://cmake.org/download/ or with `sudo snap install cmake --classic`.
+`sudo` runs one command as the administrator and asks for your password (nothing appears while you type it). What you see: package lists, then `Setting up cmake ...` or similar and no line starting with `E:`. On Fedora use `sudo dnf install gcc-c++ make cmake`; on Arch use `sudo pacman -S base-devel cmake`. If your distribution has a CMake older than 3.28 (Debian 12 and Ubuntu 22.04 do), install a newer one from https://cmake.org/download/ or with `sudo snap install cmake --classic`. Open a new terminal afterwards.
 
 ### Step 3. Check the tools
-Open a **new** terminal (on MSYS2 the UCRT64 window) and check CMake:
+Open a **new** terminal (Step 1) and check CMake:
 
 **File: terminal (not a saved file)**
 ```text
 cmake --version
 ```
-Expected result: a first line like `cmake version 3.28.3` or a higher number. The exact number on your machine will differ; it must be 3.28 or higher.
+Expected result: a first line like `cmake version 3.28.3` or a higher number (Windows with Visual Studio 2026 Build Tools: 4.2 or higher). The exact number on your machine will differ. If you see `The term 'cmake' is not recognized` (PowerShell) or `cmake: command not found`, close the terminal, open a new one and try again; if it still fails, repeat Step 2.
 
 Now check the compiler:
-- **Linux and MSYS2:** run `g++ --version`. Typical first line: `g++ (some text) 13.2.0`. You need 11 or higher.
-- **macOS:** run `clang++ --version`. Typical first line: `Apple clang version 15.0.0 ...`.
-- **Windows with Build Tools:** open the Start menu, search for **Developer PowerShell for VS**, open it and type `cl`. Typical first line: `Microsoft (R) C/C++ Optimizing Compiler Version 19.xx.xxxxx for x64`. You only need this special window for this check; builds in a normal PowerShell work because CMake finds Visual Studio by itself.
+- **Windows with Build Tools or Visual Studio** (normal PowerShell). This command asks the Visual Studio installer which installation contains the C++ compiler; `vswhere.exe` is installed together with it:
+
+  **File: terminal (not a saved file)**
+  ```powershell
+  & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property displayName
+  ```
+  Expected result: one line such as `Visual Studio Build Tools 2026` (typical; yours may say `2022`, or `Visual Studio Community 2022`). An empty result means the C++ workload is missing: repeat the second winget command of Step 2, or use the Visual Studio Installer **Modify** button as described there.
+  Optional second check: press the Windows key, type `developer powershell`, open **Developer PowerShell for VS** (followed by your Visual Studio version), type `cl` and press Enter. Typical first line: `Microsoft (R) C/C++ Optimizing Compiler Version 19.xx.xxxxx for x64`. Close that window afterwards; builds use your normal PowerShell.
+- **Linux and Windows MSYS2:** run `g++ --version`. Typical first line: `g++ (Ubuntu 13.2.0-23ubuntu4) 13.2.0` (MSYS2: `g++.exe (Rev..., Built by MSYS2 project) 15.x.x`). You need major version 11 or higher.
+- **macOS:** run `clang++ --version`. Typical first line: `Apple clang version 15.0.0 (clang-1500.3.9.4)`; a newer number is fine.
 
 ### Step 4. Install an editor (recommended)
-An **editor** is a program for writing and saving text files. Any plain-text editor works; this course uses Visual Studio Code (VS Code), which is free. Install it from https://code.visualstudio.com/download (Windows: `winget install --id Microsoft.VisualStudioCode -e`; macOS with Homebrew: `brew install --cask visual-studio-code`). Open it and, in the **Extensions** view (the square icon on the left), search for **C/C++** by Microsoft and choose **Install**; it colours your code and shows hints. If VS Code asks "Do you trust the authors of the files in this folder?", choose **Yes** for your own folders only. More: https://code.visualstudio.com/docs/languages/cpp
+An **editor** is a program for writing and saving text files. Any plain-text editor works; this course uses Visual Studio Code (VS Code), which is free.
+
+1. Install it with the command from the table above, or from https://code.visualstudio.com/download. Open **Visual Studio Code** from the Start menu or Applications.
+2. Press **Ctrl+Shift+X** (macOS: **Cmd+Shift+X**) to open **Extensions**, type `C/C++`, choose the one named **C/C++** by **Microsoft** (extension id `ms-vscode.cpptools`) and click **Install**. It colours your code and shows hints.
+3. If VS Code asks "Do you trust the authors of the files in this folder?", choose **Yes, I trust the authors** for your own folders only. More: https://code.visualstudio.com/docs/languages/cpp
 
 ### Step 5. Create the lesson folder
-Follow the [working folder steps](../../README.md#working-folder) exactly: folder `lesson01`, full path `$HOME/code101/cpp/lesson01`. Then in VS Code choose **File > Open Folder**, select `lesson01`, and open **Terminal > New Terminal**. All commands below run in that terminal.
+In the terminal from Step 1 (any folder), run the commands for your system.
+
+**Windows PowerShell:**
+
+**File: terminal (not a saved file)**
+```powershell
+New-Item -ItemType Directory -Force -Path "$HOME/code101/cpp/lesson01" | Out-Null
+Set-Location "$HOME/code101/cpp/lesson01"
+Get-Location
+```
+
+**macOS and Linux:**
+
+**File: terminal (not a saved file)**
+```bash
+mkdir -p "$HOME/code101/cpp/lesson01"
+cd "$HOME/code101/cpp/lesson01"
+pwd
+```
+Expected result: only the last command prints, one line ending in `code101\cpp\lesson01` (macOS/Linux: `code101/cpp/lesson01`). The commands create the folder (and any missing parent) and move into it; [Working folder](../../README.md#working-folder) explains each word.
+
+Then open that folder in VS Code: in the same terminal type `code .` and press Enter (the **dot** means "this folder"; on macOS this works only after VS Code's Command Palette entry **Shell Command: Install 'code' command in PATH**), or in VS Code choose **File > Open Folder**, select `lesson01` and **Select Folder**. Then choose **Terminal > New Terminal**: the new terminal at the bottom of the window starts in `lesson01`. All commands below run in that terminal.
 
 To recover if you are in the wrong folder: PowerShell `Set-Location "$HOME/code101/cpp/lesson01"`; macOS/Linux `cd "$HOME/code101/cpp/lesson01"`. Confirm with `Get-Location` or `pwd`.
 
@@ -176,29 +227,29 @@ Save it. Later lessons use the same file with only the program name (`hello`) an
 ### Step 8. Predict, then build and run
 **Predict first:** how many lines will the program print, and what will they say? Write your guess down, then continue.
 
-Build with the two commands from [Build and run](../../README.md#build-and-run). In the `lesson01` terminal (MSYS2 users add `-G Ninja` to the first command):
+Build with the two commands from [Build and run](../../README.md#build-and-run). In the `lesson01` terminal (MSYS2 users add `-G Ninja` to the first command: `cmake -S . -B build -G Ninja`):
 
 **File: terminal (not a saved file)**
 ```text
 cmake -S . -B build
 cmake --build build
 ```
-Expected result of the first command: several lines starting with `--`, ending with a line like `-- Build files have been written to: <your folder>/build`. Expected result of the second: compiler progress lines and no line containing the word `error`. Wording differs between compilers and systems.
+Expected result of the first command (configure, 5 to 30 seconds): several lines starting with `--`, ending with `-- Build files have been written to: <your folder>/build`. Typical lines in the middle name your tools: Windows `-- Building for: Visual Studio 18 2026` (or `Visual Studio 17 2022`) and `-- The CXX compiler identification is MSVC 19.xx.xxxxx`; Linux `-- The CXX compiler identification is GNU 13.2.0`; macOS `-- The CXX compiler identification is AppleClang 15.0.0.15000309`. Expected result of the second command (build): compiler progress lines, ending with a line that names the program (typical: `hello.vcxproj -> ...\build\out\hello.exe` on Windows, `[100%] Built target hello` on Linux and macOS) and no line containing the word `error`. If the first command stops with `CMake Error`, read the Common mistakes table below.
 
 ## Run it
-Windows PowerShell, in `lesson01`:
+Windows PowerShell (Build Tools and MSYS2 routes), in `lesson01`:
 
 **File: terminal (not a saved file)**
 ```text
 .\build\out\hello.exe
 ```
-macOS and Linux (and MSYS2, where you add `.exe`: `./build/out/hello.exe`), in `lesson01`:
+macOS and Linux, in `lesson01`:
 
 **File: terminal (not a saved file)**
 ```text
 ./build/out/hello
 ```
-Expected output (not yet run):
+Expected output (typical):
 
 **File: terminal output (not a saved file)**
 ```text
@@ -213,13 +264,32 @@ Was your prediction right? One line, as the program contains one `\n`.
 4. `std::cout` is the **standard output stream**, usually your terminal window. `std::` is a **namespace** (a family name) that says "this belongs to the standard library". `<<` means "send what follows into the stream".
 5. `"Hello, C++!\n"` is a **string literal**: text between double quotes. `\n` is the special code for "new line". Each instruction ends with a semicolon `;`. An instruction ending in a semicolon is a **statement**.
 6. `return 0;` ends `main` and reports success (0) to the operating system. C++ also accepts a `main` without it, but writing it makes the intention visible while you learn.
-7. **CMake file, line by line.** `cmake_minimum_required` names the oldest CMake that understands the file. `project(hello LANGUAGES CXX)` names the project and says it uses C++ (`CXX`). The `set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ...)` line puts the finished program in `build/out`, whichever compiler you use; without it Visual Studio would put it in `build/Debug`. The odd-looking `$<1:out>` is a CMake expression that simply means `out`; writing it this way stops Visual Studio from adding its own `Debug` folder. `add_executable(hello main.cpp)` says "build a program called hello from main.cpp". `target_compile_features(... cxx_std_20)` asks for the C++20 language rules. `CXX_EXTENSIONS OFF` keeps to the standard language without compiler-specific extras. The `if(MSVC)` block turns on warnings: `/W4` for the Microsoft compiler, `-Wall -Wextra -Wpedantic` for GCC and Clang.
+7. **CMake file, line by line.** `cmake_minimum_required` names the oldest CMake that understands the file. `project(hello LANGUAGES CXX)` names the project and says it uses C++ (`CXX`). The `set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ...)` line puts the finished program in `build/out`, whichever compiler you use; without it Visual Studio would put it in `build/Debug`. The odd-looking `$<1:out>` is a CMake expression that means `out`; writing it this way stops Visual Studio from adding its own `Debug` folder. `add_executable(hello main.cpp)` says "build a program called hello from main.cpp". `target_compile_features(... cxx_std_20)` asks for the C++20 language rules. `CXX_EXTENSIONS OFF` keeps to the standard language without compiler-specific extras. The `if(MSVC)` block turns on warnings: `/W4` for the Microsoft compiler, `-Wall -Wextra -Wpedantic` for GCC and Clang.
 8. **Two commands, two jobs.** *Configure* (`cmake -S . -B build`) reads the recipe and prepares the `build` folder. *Build* (`cmake --build build`) runs the compiler and the **linker** (the step that joins compiled pieces into one program). Your own files stay in the project folder; `build` can be deleted and recreated at any time.
 
 A common misconception: "the compiler runs my program". It does not. The compiler produces a separate program file; you then run that file yourself.
 
 ## Try it
-**Rung 1, guided.** Copy the exercise starter as described in [Exercise folders](../../README.md#exercise-folders): copy `exercise/starter` and rename it `try01` next to `lesson01`. Without the source, create a folder `try01`, open it alone in VS Code and create these two files.
+**Rung 1, guided.** Make the exercise folder `try01` next to `lesson01`. With the source, copy `exercise/starter` and rename the copy `try01` ([Exercise folders](../../README.md#exercise-folders)). Without it, create the folder and type the two files below:
+
+**Windows PowerShell:**
+
+**File: terminal (not a saved file)**
+```powershell
+New-Item -ItemType Directory -Force -Path "$HOME/code101/cpp/try01" | Out-Null
+Set-Location "$HOME/code101/cpp/try01"
+code .
+```
+
+**macOS and Linux:**
+
+**File: terminal (not a saved file)**
+```bash
+mkdir -p "$HOME/code101/cpp/try01"
+cd "$HOME/code101/cpp/try01"
+code .
+```
+`code .` opens `try01` in a new VS Code window; open **Terminal > New Terminal** there and create the two files in it.
 
 **File: `CMakeLists.txt (starter)`**
 ```cmake
@@ -302,6 +372,9 @@ The messages below are typical; exact wording and numbers depend on your compile
 |---|---|---|
 | PowerShell: `The term 'cmake' is not recognized as the name of a cmdlet, function, script file, or operable program.` or macOS/Linux: `cmake: command not found` | CMake is not installed, or the terminal was opened before the install | Install CMake (Step 2), close the terminal and open a new one |
 | `CMake Error: The source directory "..." does not appear to contain CMakeLists.txt.` | The terminal is in the wrong folder, or the file name is wrong | Use the recovery command in Step 5; check the file is named `CMakeLists.txt` |
+| Windows, typical: `CMake Error at CMakeLists.txt:2 (project): Generator Visual Studio 18 2026 could not find any instance of Visual Studio.` or `No CMAKE_CXX_COMPILER could be found.` | The C++ workload is missing, or CMake is too old to know your Visual Studio (2026 needs CMake 4.2 or newer) | Run the `vswhere` check in Step 3; repeat Step 2 (workload, newest CMake); delete the `build` folder and configure again |
+| Linux, typical: `No CMAKE_CXX_COMPILER could be found.` | `g++` is not installed | `sudo apt install build-essential`, then delete the `build` folder and configure again |
+| `CMake Error: Error: generator : Ninja` ... `Does not match the generator used previously` | You changed the first command (for example added `-G Ninja`) after a first configure | Delete the `build` folder (`Remove-Item -Recurse -Force build` or `rm -rf build`) and configure again |
 | `CMake Error at CMakeLists.txt:... (add_executable): Cannot find source file: main.cpp` | The file is missing, in another folder, or saved as `main.cpp.txt` | Show file extensions, rename to `main.cpp`, keep it beside `CMakeLists.txt` |
 | GCC/Clang: `error: expected ';' before ...`; MSVC: `error C2143: syntax error: missing ';' before ...` | A statement is missing its semicolon (the error often points at the next line) | Add the `;` at the end of the previous statement |
 | GCC: `error: 'cout' was not declared in this scope`; MSVC: `error C2065: 'cout': undeclared identifier` | `std::` was left off | Write `std::cout` |

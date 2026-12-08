@@ -1,0 +1,86 @@
+{
+  "requires": [
+    "node",
+    "npm",
+    "python"
+  ],
+  "steps": [
+    {
+      "name": "angular: install code",
+      "cwd": "code/angular",
+      "cmd": "npm install --no-audit --no-fund",
+      "timeout": 900
+    },
+    {
+      "name": "angular: build code",
+      "cwd": "code/angular",
+      "cmd": "npm run build",
+      "timeout": 900
+    },
+    {
+      "name": "angular: overlay solution",
+      "cmd": "{python} -c \"import shutil; ig=shutil.ignore_patterns('node_modules','.angular','dist'); shutil.copytree('code/angular','angular-sol',ignore=ig); shutil.copytree('exercise/solution/angular','angular-sol',dirs_exist_ok=True)\"",
+      "expect_stdout": ""
+    },
+    {
+      "name": "angular: install solution",
+      "cwd": "angular-sol",
+      "cmd": "npm install --no-audit --no-fund",
+      "timeout": 900
+    },
+    {
+      "name": "angular: build solution",
+      "cwd": "angular-sol",
+      "cmd": "npm run build",
+      "timeout": 900
+    },
+    {
+      "name": "react: install code",
+      "cwd": "code/react",
+      "cmd": "npm install --no-audit --no-fund",
+      "timeout": 300
+    },
+    {
+      "name": "react: lint code",
+      "cwd": "code/react",
+      "cmd": "npm run lint",
+      "timeout": 120
+    },
+    {
+      "name": "react: build with compiler",
+      "cwd": "code/react",
+      "cmd": "npm run build",
+      "timeout": 300
+    },
+    {
+      "name": "react: build without compiler",
+      "cwd": "code/react",
+      "cmd": "npm run build:nocompiler",
+      "timeout": 300
+    },
+    {
+      "name": "react: overlay solution",
+      "cmd": "{python} -c \"import shutil; ig=shutil.ignore_patterns('node_modules','dist','dist-nocompiler'); shutil.copytree('code/react','react-sol',ignore=ig); shutil.copytree('exercise/solution/react','react-sol',dirs_exist_ok=True)\"",
+      "expect_stdout": ""
+    },
+    {
+      "name": "react: install solution",
+      "cwd": "react-sol",
+      "cmd": "npm install --no-audit --no-fund",
+      "timeout": 300
+    },
+    {
+      "name": "react: lint solution",
+      "cwd": "react-sol",
+      "cmd": "npm run lint",
+      "timeout": 120
+    },
+    {
+      "name": "react: build solution",
+      "cwd": "react-sol",
+      "cmd": "npm run build",
+      "timeout": 300
+    }
+  ],
+  "skip_lesson_check": []
+}

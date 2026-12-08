@@ -1,0 +1,93 @@
+{
+  "requires": [
+    "node",
+    "npm",
+    "python"
+  ],
+  "steps": [
+    {
+      "name": "angular: install code",
+      "cwd": "code/angular",
+      "cmd": "npm install --no-audit --no-fund",
+      "timeout": 900
+    },
+    {
+      "name": "angular: build both applications (remote first)",
+      "cwd": "code/angular",
+      "cmd": "npm run build",
+      "timeout": 900
+    },
+    {
+      "name": "angular: overlay solution",
+      "cmd": "{python} -c \"import shutil; ig=shutil.ignore_patterns('node_modules','.angular','dist'); shutil.copytree('code/angular','angular-sol',ignore=ig); shutil.copytree('exercise/solution/angular','angular-sol',dirs_exist_ok=True)\"",
+      "expect_stdout": ""
+    },
+    {
+      "name": "angular: install solution",
+      "cwd": "angular-sol",
+      "cmd": "npm install --no-audit --no-fund",
+      "timeout": 900
+    },
+    {
+      "name": "angular: build solution",
+      "cwd": "angular-sol",
+      "cmd": "npm run build",
+      "timeout": 900
+    },
+    {
+      "name": "react: install remote",
+      "cwd": "code/react/remote",
+      "cmd": "npm install --no-audit --no-fund",
+      "timeout": 300
+    },
+    {
+      "name": "react: build remote",
+      "cwd": "code/react/remote",
+      "cmd": "npm run build",
+      "timeout": 300
+    },
+    {
+      "name": "react: install host",
+      "cwd": "code/react/host",
+      "cmd": "npm install --no-audit --no-fund",
+      "timeout": 300
+    },
+    {
+      "name": "react: build host",
+      "cwd": "code/react/host",
+      "cmd": "npm run build",
+      "timeout": 300
+    },
+    {
+      "name": "react: overlay solution",
+      "cmd": "{python} -c \"import shutil; ig=shutil.ignore_patterns('node_modules','dist'); shutil.copytree('code/react','react-sol',ignore=ig); shutil.copytree('exercise/solution/react','react-sol',dirs_exist_ok=True)\"",
+      "expect_stdout": ""
+    },
+    {
+      "name": "react: install solution host",
+      "cwd": "react-sol/host",
+      "cmd": "npm install --no-audit --no-fund",
+      "timeout": 300
+    },
+    {
+      "name": "react: build solution host",
+      "cwd": "react-sol/host",
+      "cmd": "npm run build",
+      "timeout": 300
+    }
+  ],
+  "skip_lesson_check": [
+    "code/react/remote/.gitignore",
+    "code/react/remote/tsconfig.json",
+    "code/react/remote/tsconfig.app.json",
+    "code/react/remote/tsconfig.node.json",
+    "code/react/remote/src/main.tsx",
+    "code/react/host/.gitignore",
+    "code/react/host/tsconfig.json",
+    "code/react/host/tsconfig.app.json",
+    "code/react/host/tsconfig.node.json",
+    "code/react/host/src/main.tsx",
+    "code/react/remote/src/styles.css",
+    "code/react/host/src/styles.css"
+  ]
+}

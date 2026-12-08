@@ -24,8 +24,15 @@ Support for the `Idempotency-Key` header on the four creates of the contract (te
 Conformance after this chapter (real run): still **6 passed, 12 failed** with the sign-in stand-in. The check `create task with Idempotency-Key` passes for real in chapter 05, when tokens work.
 
 ## Before you start
-- Chapter 03 done, or unzip `backend-go-phase-2-data.zip` and open `04-idempotency/code`. Only the files below are new or changed; everything else is in `skip_lesson_check`.
-- Start the database as in chapter 02 (`cp .env.example .env`, `docker compose -p tasksteams up -d --wait db`).
+- **Folder.** Chapter 03 done: you work in your project folder `tasksteams-go`. If you start here instead, unzip `packs/backend-go.zip` (README, "Get the code") and use `backend-go/phase-2-data/04-idempotency/code` as the project folder. Only the files below are new or changed; type only those.
+- **Tools:** Go 1.27.4 (`go version`), Docker Desktop with Compose v5.7.0 (`docker compose version`), curl 8.x (Windows PowerShell: `curl.exe`). Install commands and expected check output: [README, "What to install"](../../README.md#what-to-install).
+- **Ports.** Host port 5432 must be free; the API uses 8000.
+- **Database.** Start it in the project folder as in chapter 02 (skip the copy if `.env` exists):
+  ```bash
+  cp .env.example .env
+  docker compose -p tasksteams up -d --wait db
+  ```
+  (PowerShell: `Copy-Item .env.example .env`.) The last output line is `Container tasksteams-db-1 Healthy`.
 
 ## Steps
 ### Step 1. The protocol
@@ -349,17 +356,15 @@ func (s *Server) authorize(w http.ResponseWriter, r *http.Request, teamID string
 ```
 
 ### Step 5. Check and run
+**Where:** the project folder `tasksteams-go`. The first two commands print nothing when all is well; the third starts the API (Terminal 1).
 ```bash
 gofmt -l .
 go vet ./...
 go run ./cmd/api
 ```
 
-#### The `.gitignore` of this chapter (unchanged from chapter 01)
-The same `.gitignore` as in chapter 01, shown again so you can check your copy.
-
-<details>
-<summary><code>.gitignore</code> (same as chapter 01)</summary>
+#### `.gitignore` (unchanged from chapter 01)
+Keep the file from chapter 01; the full text is shown so you can compare:
 
 **File: `.gitignore`**
 ```text
@@ -368,15 +373,8 @@ bin/
 .env
 ```
 
-- `bin/`: compiled programs; rebuilt on every machine.
-- `*.exe`: Windows programs that `go build` writes next to the source.
-- `.env`: your local settings. Never commit it; `.env.example` is the committed template.
-
-`.git` itself is never listed: Git does not track its own folder.
-</details>
-
 ## Run it
-In a second terminal. First check that the API reaches the database:
+**Terminal 2 (folder `tasksteams-go`, because the commands read `requests/...`).** On Windows PowerShell type `curl.exe` instead of `curl`. First check that the API reaches the database:
 ```bash
 curl -s -w "\nHTTP %{http_code}\n" http://127.0.0.1:8000/health
 ```
@@ -461,7 +459,7 @@ Both keys carry the same hash because both valid requests were the same `POST` w
 
 Clean up: Ctrl+C, then `docker compose -p tasksteams down -v --remove-orphans`.
 
-Conformance after this chapter (platform script):
+Conformance after this chapter. Optional: to reproduce it, start Keycloak too (`docker compose -p tasksteams up -d --wait keycloak`, up to a minute on the first start), keep the API running and run `python scripts/conformance.py` in the project folder (macOS and Linux: `python3`). Expected:
 ```text
 PASS  keycloak discovery (issuer matches, PKCE S256 offered)
 PASS  token for alice (iss, aud tasks-api, sub, role admin, three scopes)
@@ -493,7 +491,7 @@ FAIL  cleanup: needs the result of an earlier check (team)
 New terms: **idempotency**, **idempotency key**, **request hash**, **replay**. See the [glossary](../../GLOSSARY.md).
 
 ## Try it
-**Exercise.** The request hash decides whether a repeated key is the *same* request. Write `requestHash(method, path, body)`: SHA-256 of the method, a space, the path, a newline and the body, as lowercase hex.
+**Exercise.** The request hash decides whether a repeated key is the *same* request. Write `requestHash(method, path, body)`: SHA-256 of the method, a space, the path, a newline and the body, as lowercase hex. Create a new folder `exercise` next to (not inside) `tasksteams-go`, save the starter below as `main.go` in it, run `go mod init exercise` and then `go run .` (the pack has the same files in `exercise/starter`). Before your change `first` is empty and the three comparisons print `true`.
 
 **File: `exercise/starter/main.go`**
 ```go
@@ -574,7 +572,6 @@ other path   false
 ## Common mistakes
 | Symptom or error text | Cause | Fix |
 |---|---|---|
-| `git status` lists `.env`, `bin/` or a `.exe` file as new files, or a password appears in a commit | `.gitignore` is missing, or it was created after the files were already tracked | Create the `.gitignore` shown above; for files already tracked run `git rm --cached .env` (and `git rm -r --cached bin`), commit, and replace any real secret that was ever committed |
 | `Idempotency-Key must be 8 to 128 characters.` (400) | The key is shorter than 8 or longer than 128 characters | Use a UUID |
 | `The Idempotency-Key was already used with a different request.` (422) | The same key was sent with another path or body | Use a new key for a new request |
 | `A request with this Idempotency-Key is still in progress.` (409) | The first request has not finished (or the process died during it) | Wait and retry; after 24 hours the key expires |

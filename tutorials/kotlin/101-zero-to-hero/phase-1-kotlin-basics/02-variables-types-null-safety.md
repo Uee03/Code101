@@ -8,14 +8,13 @@ title: Variables, types and null safety
 time: 45-60 min
 prerequisites: [01]
 versions: { kotlin: "2.4.21", gradle: "9.6.0" }
-verified: not yet run
+verified: 2026-12-07 on Windows 11, Gradle 9.6.0, JDK 25
 source: source/kotlin/101-zero-to-hero/phase-1-kotlin-basics/02-variables-types-null-safety/
 assets: []
 ---
 
 # 02. Variables, types and null safety
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -35,11 +34,10 @@ A kitchen has labelled jars: "sugar", "flour". The label tells you what is insid
 A tiny café report that stores a shop name, a count and a price, prints a total, and then shows what Kotlin does with missing values.
 
 ## Before you start
-- The `KotlinBasics` project from lesson 01, opened in Android Studio (use **File > Open Recent**).
+- The `KotlinBasics` project from lesson 01, opened in Android Studio (Welcome window: **Recent projects**, or **File > Open Recent**), with the Gradle sync finished.
+- Tools (all installed in lesson 01): Android Studio, Kotlin 2.4.21 and Gradle 9.6.0 (both fixed by the project files). Check: `.\gradlew.bat --version` (Windows PowerShell) or `./gradlew --version` (macOS, Linux) in the Studio Terminal prints `Gradle 9.6.0`.
 - Time: about 45 to 60 minutes.
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
-  course repository https://github.com/Uee03/Code101 under `source/kotlin/101-zero-to-hero/phase-1-kotlin-basics/02-variables-types-null-safety/` (on that page choose **Code, Download ZIP**, or run
-  `git clone https://github.com/Uee03/Code101.git`).
+- Source pack (optional): every file is shown in full in this lesson. The finished code, exercise starter and solution are in `source/kotlin/101-zero-to-hero/phase-1-kotlin-basics/02-variables-types-null-safety/` of https://github.com/Uee03/Code101 (**Code > Download ZIP**, or `packs/kotlin.zip`).
 
 New words: variable, `val`, `var`, type, `Int`, `Double`, `Boolean`, `Char`, `String`, type inference, string template, expression, `null`, nullable type, safe call, Elvis operator.
 
@@ -77,7 +75,7 @@ Total: 37.5
 ```
 
 ### Step 3. The whole file, with types, `if` and null safety
-Replace the content of `Main.kt` by this complete file:
+Select everything in `Main.kt` (**Ctrl+A**, macOS **Cmd+A**) and replace it with this complete file:
 
 **File: `src/main/kotlin/lesson02/Main.kt`**
 ```kotlin
@@ -150,15 +148,7 @@ Typed age uses 2 characters
 ```
 
 ### Optional: check the build from a terminal
-With the Gradle wrapper in place (lesson 01), open a terminal in the project folder (the one with `build.gradle.kts`) and compile without the IDE. Windows: `gradlew.bat compileKotlin --console=plain`; macOS and Linux: `./gradlew compileKotlin --console=plain`.
-
-Expected output (typical; not yet run), the end of it:
-```text
-> Task :compileKotlin
-
-BUILD SUCCESSFUL in 7s
-```
-The time and the number of tasks differ on your machine; the last lines must say **BUILD SUCCESSFUL**.
+In the Studio Terminal (lesson 01, Step 10), in the project root: Windows (PowerShell) `.\gradlew.bat compileKotlin --console=plain`; macOS and Linux `./gradlew compileKotlin --console=plain`. Expected: the last lines are `> Task :compileKotlin` and `BUILD SUCCESSFUL in 7s` (time and task count differ).
 
 ## How it works
 **`val` and `var`.** `val` makes a value you cannot replace later ("value"), like a jar with a sealed lid. `var` makes a variable you can change ("variable"). Prefer `val`; use `var` only when the value really changes, such as `cupsSold`. Trying to assign to a `val` is a compile error.

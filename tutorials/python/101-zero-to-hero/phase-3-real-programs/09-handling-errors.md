@@ -23,15 +23,10 @@ Two reusable input functions: one re-asks for a valid age, the other for a valid
 
 ## Before you start
 - Time: 40 minutes, including typing and the exercise.
-- Finish lesson 08; use Python 3.12 or newer and VS Code from lesson 01.
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
-  course repository https://github.com/Uee03/Code101 under `source/python/101-zero-to-hero/phase-3-real-programs/09-handling-errors/` (on that page choose **Code, Download ZIP**, or run
-  `git clone https://github.com/Uee03/Code101.git`).
-- In this lesson Windows commands use PowerShell 5.1-compatible syntax. macOS/Linux commands use `python3`.
-
-If using a ZIP, extract it first: Windows, right-click the ZIP, **Extract All**, then **Extract**; macOS, double-click it;
-Linux, open it in your archive manager and choose **Extract**. In the repository ZIP, open `Code101-main`, then the
-`source` path listed above. You can also type every file below without downloading anything.
+- Prerequisite: lesson 08 done.
+- Tools (installed in [lesson 01](../phase-1-foundations/01-hello-python.md#what-to-install)): Python 3.12 or newer and VS Code. Check: `python --version` (macOS and Linux: `python3 --version`) prints `Python 3.12.0` or higher.
+- Work in: `~/code101/lesson09` (Step 1 creates it). Windows commands use PowerShell (5.1 or 7); macOS and Linux commands use `python3`.
+- Source pack (optional): finished code, exercise starter and solution are in https://github.com/Uee03/Code101 under `source/python/101-zero-to-hero/phase-3-real-programs/09-handling-errors/`; download and unzip steps are in [lesson 01](../phase-1-foundations/01-hello-python.md#before-you-start). You can also type every file below without downloading anything.
 
 ## Steps
 
@@ -173,7 +168,7 @@ A tip percentage would use the same float re-ask pattern with its own prompt and
 Do not put a blanket `except:` around the whole program: that would also hide programming mistakes and can intercept
 an intentional Ctrl+C. Keep the risky operation and its handler close together.
 
-New terms (also in the [course glossary](https://github.com/Uee03/Code101/blob/main/tutorials/python/GLOSSARY.md)): **exception**, **try/except**, **validation**, **handler**, **finite number**.
+New terms (also in the [course glossary](../../GLOSSARY.md)): **exception**, **try/except**, **validation**, **handler**, **finite number**.
 
 ## Try it
 **Safe bill splitting.** The bill is fixed at 90. Repeatedly ask `Number of people: ` until the answer converts

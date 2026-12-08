@@ -1,0 +1,79 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="01-containers" name="Containers, data and keys">
+    <mxGraphModel dx="1000" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1100" pageHeight="640" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="client" value="Web, mobile or desktop client" style="rounded=1;dashed=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="20" y="60" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="conf" value="scripts/conformance.py&lt;br&gt;(18 checks)" style="rounded=1;dashed=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="20" y="180" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="stack" value="Compose project code101-ms, network tasksteams-net" style="swimlane;startSize=30;fillColor=#f5f5f5;strokeColor=#666666;html=1;" vertex="1" parent="1">
+          <mxGeometry x="200" y="20" width="860" height="560" as="geometry"/>
+        </mxCell>
+        <mxCell id="gateway" value="gateway&lt;br&gt;YARP, port 8000" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="stack">
+          <mxGeometry x="300" y="60" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="keycloak" value="Keycloak 26.8.2&lt;br&gt;realm tasksteams" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="stack">
+          <mxGeometry x="540" y="60" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="teams" value="teams-service&lt;br&gt;port 8080" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="stack">
+          <mxGeometry x="60" y="200" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="tasks" value="tasks-service&lt;br&gt;port 8080" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="stack">
+          <mxGeometry x="300" y="200" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="notif" value="notifications-service&lt;br&gt;port 8080" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="stack">
+          <mxGeometry x="540" y="200" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="pg" value="PostgreSQL 17 (one server, three databases)" style="swimlane;startSize=30;fillColor=#f5f5f5;strokeColor=#666666;html=1;" vertex="1" parent="stack">
+          <mxGeometry x="20" y="330" width="680" height="150" as="geometry"/>
+        </mxCell>
+        <mxCell id="dbteams" value="database teams" style="shape=cylinder3;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="pg">
+          <mxGeometry x="60" y="50" width="100" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="dbtasks" value="database tasks" style="shape=cylinder3;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="pg">
+          <mxGeometry x="300" y="50" width="100" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="dbnotif" value="database notifications" style="shape=cylinder3;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="pg">
+          <mxGeometry x="540" y="50" width="100" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="legend" value="Colours: blue = edge, green = service, purple = data, yellow = broker or observability, red = identity, grey dashed = outside the stack. Solid arrow = request or query. Dashed arrow = key fetch or fallback call. Every service and the gateway fetch the signing keys (JWKS) from Keycloak. Events and the broker: diagram 2." style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;strokeColor=none;fillColor=none;" vertex="1" parent="stack">
+          <mxGeometry x="20" y="500" width="800" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="e1" value="HTTP, 8000" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="client" target="gateway" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" value="black box" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="conf" target="gateway" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" value="JWKS keys" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;dashed=1;" edge="1" source="gateway" target="keycloak" parent="stack">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e4" value="teams routes" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="gateway" target="teams" parent="stack">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e5" value="tasks routes" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="gateway" target="tasks" parent="stack">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e6" value="notifications routes" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="gateway" target="notif" parent="stack">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e7" value="read-through GET" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;dashed=1;" edge="1" source="tasks" target="teams" parent="stack">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e8" value="role teams_app" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="teams" target="dbteams" parent="stack">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e9" value="role tasks_app" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="tasks" target="dbtasks" parent="stack">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e10" value="role notifications_app" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="notif" target="dbnotif" parent="stack">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

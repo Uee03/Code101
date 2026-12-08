@@ -4,14 +4,14 @@
 |-------|-------|
 | Id | backend-go |
 | Level | 201 |
-| Status | Verified (all seven chapters run by `scripts/verify_labs.py`; the final phase passes `18 passed, 0 failed` on 2026-11-23) |
+| Status | Verified: all seven chapters were run; the final phase passes `18 passed, 0 failed` (2026-11-23) |
 | Depends on | platform |
-| Stack | Go 1.27.4 (`net/http` with the Go 1.22 `ServeMux` patterns, `log/slog`), pgx v5.13.0 (`pgxpool`), golang-jwt v5.3.1, Docker Engine 29.9.3, Compose 5.7.0, PostgreSQL 17 and Keycloak 26.8.2 from the platform. Image tags checked on Docker Hub and gcr.io on 2026-11-23: `golang:1.27.4-alpine3.24`, `gcr.io/distroless/static-debian13:nonroot`. Module versions checked on the Go module proxy and pkg.go.dev |
+| Stack | Go 1.27.4 (`net/http` with the Go 1.22 `ServeMux` patterns, `log/slog`), pgx v5.13.0 (`pgxpool`), golang-jwt v5.3.1, Docker Engine 29.9.3, Compose 5.7.0, PostgreSQL 17 and Keycloak 26.8.2 from the platform. Images: `golang:1.27.4-alpine3.24`, `gcr.io/distroless/static-debian13:nonroot` |
 | Estimated learner time | 7 chapters, about 12 hours (90 + 120 + 120 + 60 + 120 + 90 + 120 minutes) |
-| Last updated | 2026-11-23 |
+| Last updated | 2026-12-08 |
 
 ## 1. Purpose and learning goals
-`backend-go` implements the whole [platform contract](../platform/TDD.md) in Go: 27 operations, problem details, ETag and `If-Match`, cursor pagination, idempotency keys, Keycloak token validation with roles and scopes, rate limits and an audit trail written by the database. It is one of four interchangeable backends; the web clients work with it and so do the Flutter and Kotlin apps (the Rust backend is the one not taught for mobile).
+`backend-go` implements the whole [platform contract](../platform/TDD.md) in Go: 27 operations, problem details, ETag and `If-Match`, cursor pagination, idempotency keys, Keycloak token validation with roles and scopes, rate limits and an audit trail written by the database. It is one of four interchangeable backends; the web clients work with it and so does the Flutter app (the Rust backend is the one not taught for mobile).
 
 Skills gained:
 1. Structure a Go service in layers (`cmd`, `http`, `store`, `auth`, `problem`, `config`) with dependencies pointing one way.
@@ -24,9 +24,9 @@ Skills gained:
 8. Prove conformance with the platform's black-box script.
 
 ## 2. Scope
-**In scope:** the Go service in `source/phase-5-hardening/07-hardening/code`, its Dockerfile and Compose override, seven chapters, an exercise per chapter and a `verify.json` per chapter.
+**In scope:** the Go service in `source/phase-5-hardening/07-hardening/code`, its Dockerfile and Compose override, seven chapters and an exercise per chapter.
 **Out of scope:** unit and integration test suites (verification is a smoke test, see section 10), an ORM, code generation (`sqlc` is named as the next step, not used), TLS termination, Kubernetes, tracing backends, Authentik (an appendix mapping only, in the web and mobile capstones), changing the platform files.
-**Assumptions:** Docker, Go 1.27, `curl` and Python 3.10+ are installed; the learner finished Go 101 and the platform capstone; the platform stack is started from this capstone's own folder (it holds byte-identical copies of the platform files).
+**Assumptions:** Docker Engine 29.9.3 with Compose 5.7.0, Go 1.27.4, `curl` 8.x and Python 3.10+ are installed (the [README](README.md) lists the install commands); the learner finished Go 101 and the platform capstone; the platform stack is started from this capstone's own folder (it holds byte-identical copies of the platform files).
 **Constraints:** everything follows the platform contract exactly; the platform files are never edited; the API listens on host port 8000, Keycloak is 8180, Postgres is 5432 (all `127.0.0.1`); every password in the repository is fake and local.
 
 ## 3. Requirements
@@ -54,50 +54,31 @@ Platform ids (`P R-xx`) are from the [platform TDD](../platform/TDD.md).
 | R-18 | Logs are structured, carry a trace id and the user id, and never contain tokens, bodies, passwords or the database password | platform section 11 | Must | chapter 07 log excerpts | 1, 7 |
 | R-19 | A multi-stage Dockerfile builds a static binary into a non-root distroless image; `docker-compose.override.yml` joins `tasksteams-net` and publishes `127.0.0.1:8000`; the container has a healthcheck | P R-21 | Must | `docker compose up -d --build --wait` | 6 |
 | R-20 | The final phase passes all 18 checks of `scripts/conformance.py`; earlier phases document how many they pass | P R-22 | Must | `18 passed, 0 failed` | 7 |
-| R-21 | Each chapter has a phase pack, a `verify.json` and a lesson whose text contains every line of the code | P R-24 | Must | `python scripts/verify_labs.py capstones/backend-go` | 1 to 7 |
+| R-21 | Each chapter has a phase pack and a lesson whose text contains every line of the code in that pack's `code` folder | P R-24 | Must | the files you type in a chapter equal the files of the pack folder | 1 to 7 |
 
 | Non-functional requirement | Target and measurement |
 |----------------------------|------------------------|
 | Image size | under 30 MB; measured 23.3 MB (`docker image ls`) |
 | Start-up | ready (healthy) within 5 s of the container start; measured 3 s in the Compose run |
-| Latency | platform target p95 under 200 ms; the access log of the author runs shows 0.3 to 25 ms per request on the seed data (not a benchmark) |
+| Latency | platform target p95 under 200 ms; the access log of the chapter 02 to 05 runs shows 0.3 to 25 ms per request on the seed data (not a benchmark) |
 | Resource limits | container memory 256 MB, 128 processes, database pool at most 10 connections |
 | Dependencies | 2 direct modules (pgx, golang-jwt); everything else is the standard library |
 | Portability | Windows, macOS, Linux; all commands are given for PowerShell and bash where they differ |
 
 ## 4. Architecture
-System context:
+**Diagram 1: system context.** Open [diagrams/01-system-context.drawio](diagrams/01-system-context.drawio) (VS Code extension "Draw.io Integration", id `hediet.vscode-drawio`, or drag the file onto https://app.diagrams.net).
 
-```mermaid
-flowchart LR
-    C["Clients: Angular, React, Flutter, Kotlin, curl"]
-    API["backend-go<br/>port 8000"]
-    KC["Keycloak<br/>port 8180, realm tasksteams"]
-    PG[("PostgreSQL 17<br/>schema, functions, seed")]
-    C -->|"HTTPS in production, bearer token"| API
-    C -.->|"sign in, PKCE"| KC
-    API -->|"JWKS over the internal network"| KC
-    API -->|"SQL as tasks_app"| PG
-```
+How to read it:
+- Dashed grey box: the clients (Angular 4200, React 5173, the Flutter app, `curl` and `scripts/conformance.py`).
+- Blue `backend-go` (port 8000) is this service. Green: Keycloak (port 8180, realm `tasksteams`) and PostgreSQL 17 (port 5432: schema, functions, seed).
+- Solid arrows: "bearer token" (clients to the API; HTTPS in production), "JWKS keys" (API to Keycloak, over the internal network), "SQL as tasks_app" (API to PostgreSQL). Dashed arrow "PKCE sign-in": clients to Keycloak; the API is not involved in sign-in.
 
-Inside the service (dependencies point downwards and to the right; nothing imports `cmd`):
+**Diagram 3: inside the service.** Open [diagrams/03-service-layers.drawio](diagrams/03-service-layers.drawio) (same viewer as above).
 
-```mermaid
-flowchart TD
-    MAIN["cmd/api: main, wiring, graceful shutdown, healthcheck"]
-    HTTP["internal/http (package httpapi): routes, middleware, DTOs, handlers"]
-    AUTH["internal/auth: Principal, JWT validator, JWKS cache"]
-    STORE["internal/store: pgxpool, queries, keyset pages, error mapping"]
-    PROB["internal/problem: RFC 9457 documents"]
-    CFG["internal/config: environment to Config"]
-    MAIN --> HTTP
-    MAIN --> AUTH
-    MAIN --> STORE
-    MAIN --> CFG
-    HTTP --> AUTH
-    HTTP --> STORE
-    HTTP --> PROB
-```
+How to read it:
+- Yellow `cmd/api` is the program; blue boxes are the five packages; green boxes are external systems.
+- An arrow points from the importing package to the imported one: `cmd/api` imports `internal/http`, `internal/auth`, `internal/store` and `internal/config`; `internal/http` imports `internal/auth`, `internal/store` and `internal/problem`. Nothing imports `cmd/api`; `auth`, `store`, `config` and `problem` import no other package of the project.
+- Dashed arrows leave the process: `internal/auth` downloads keys from Keycloak, `internal/store` sends SQL to PostgreSQL.
 
 | Component | Responsibility |
 |-----------|----------------|
@@ -138,7 +119,16 @@ Decisions (ADR style):
 | `log/slog` JSON in containers | zap, zerolog | Standard library; one line per event |
 
 ## 5. Domain and data model
-The data model is the platform's ([platform TDD section 5](../platform/TDD.md)); this capstone copies `db/schema.sql` and `db/seed.sql` byte-identically and never edits them. Entities used by the code:
+The data model is the platform's ([platform TDD section 5](../platform/TDD.md)); this capstone copies `db/schema.sql` and `db/seed.sql` byte-identically and never edits them.
+
+**Diagram 4: data model.** Open [diagrams/04-data-model.drawio](diagrams/04-data-model.drawio) (same viewer as above).
+
+How to read it:
+- One box per table with its columns; `PK` marks the primary key, `FK` a foreign key. Blue boxes are tables with foreign keys, yellow boxes (`audit_log`, `idempotency_keys`) have none.
+- Crow's-foot arrows: one `teams` row has many `team_members` and `projects`; one `projects` row has many `tasks`; one `tasks` row has many `comments`; one `users` row can be member of many teams, assignee of many tasks and author of many comments. The `created_by` foreign keys of `teams`, `projects` and `tasks` to `users` are not drawn.
+- Deleting a team cascades to its members, projects, tasks and comments. Deleting a user removes their memberships and clears `tasks.assignee_id`, but PostgreSQL refuses it while the user is still `created_by` of a team, project or task or the author of a comment. The API has no user-delete operation.
+
+Entities used by the code:
 
 | Go type (`internal/store`) | Table | Notes |
 |----------------------------|-------|-------|
@@ -248,7 +238,7 @@ capstones/backend-go/
   README.md  TDD.md  GLOSSARY.md
   tutorials/phase-N-slug/NN-slug.md              seven chapters
   source/phase-N-slug/PACK-README.md
-  source/phase-N-slug/NN-slug/{code, exercise/{starter,solution}, verify.json}
+  source/phase-N-slug/NN-slug/{code, exercise/{starter,solution}}
   source/phase-5-hardening/07-hardening/code/    the finished project
     cmd/api/main.go
     internal/config/config.go
@@ -262,6 +252,8 @@ capstones/backend-go/
     go.mod  go.sum
 ```
 Layering rules: `store` imports nothing from `http`; `http` never contains SQL; handlers are methods of `*Server` and reach collaborators through it, not through globals; the only package-level state is immutable (regular expressions, tables). Naming: JSON members `camelCase`, database columns `snake_case`, Go exported names `CamelCase`, one resource per file.
+
+Configuration variables of the API (all optional for local use; the [README](README.md) says which ones you may change):
 
 | Variable | Default | Used by |
 |----------|---------|---------|
@@ -277,25 +269,34 @@ Layering rules: `store` imports nothing from `http`; `http` never contains SQL; 
 | `LOG_LEVEL`, `LOG_FORMAT` | `info`, `text` (`json` in the image) | logger |
 
 ## 9. Delivery plan (phases)
-| Phase | Title | Chapters | Requirement ids | Exit check (smoke) | Conformance | Source pack |
+Everything is in one zip, `packs/backend-go.zip`; unzip it once and open the phase folder.
+
+| Phase | Title | Chapters | Requirement ids | Exit check (smoke) | Conformance | Pack folder (in the zip) |
 |-------|-------|----------|-----------------|--------------------|-------------|-------------|
-| 1 | Skeleton | 01 The skeleton | R-01, R-05, R-06, R-18, R-21 | `curl /health` 200; invalid body gives 422 with `/name` | 6 passed, 12 failed | `backend-go-phase-1-skeleton.zip` |
-| 2 | Data | 02 Store and teams; 03 Tasks and stored functions; 04 Idempotency | R-02, R-03, R-04, R-07 to R-13, R-21 | `/health` reports `database: up`; curl runs with the development stand-in | 6 passed, 12 failed (every token check fails) | `backend-go-phase-2-data.zip` |
-| 3 | Identity | 05 JWT and roles | R-14, R-15, R-03 | conformance with real tokens | 17 passed, 1 failed (`me`: no `RateLimit-*` headers) | `backend-go-phase-3-identity.zip` |
-| 4 | Run and ship | 06 Docker | R-19 | `docker compose up -d --build --wait` healthy | 17 passed, 1 failed (same) | `backend-go-phase-4-run-and-ship.zip` |
-| 5 | Hardening | 07 Hardening | R-16, R-17, R-18, R-20 | conformance, headers, 429, 413, preflight | **18 passed, 0 failed** | `backend-go-phase-5-hardening.zip` |
+| 1 | Skeleton | 01 The skeleton | R-01, R-05, R-06, R-18, R-21 | `curl /health` 200; invalid body gives 422 with `/name` | 6 passed, 12 failed | `backend-go/phase-1-skeleton/` |
+| 2 | Data | 02 Store and teams; 03 Tasks and stored functions; 04 Idempotency | R-02, R-03, R-04, R-07 to R-13, R-21 | `/health` reports `database: up`; curl runs with the development stand-in | 6 passed, 12 failed (every token check fails) | `backend-go/phase-2-data/` |
+| 3 | Identity | 05 JWT and roles | R-14, R-15, R-03 | conformance with real tokens | 17 passed, 1 failed (`me`: no `RateLimit-*` headers) | `backend-go/phase-3-identity/` |
+| 4 | Run and ship | 06 Docker | R-19 | `docker compose up -d --build --wait` healthy | 17 passed, 1 failed (same) | `backend-go/phase-4-run-and-ship/` |
+| 5 | Hardening | 07 Hardening | R-16, R-17, R-18, R-20 | conformance, headers, 429, 413, preflight | **18 passed, 0 failed** | `backend-go/phase-5-hardening/` |
 
 Each phase pack holds the whole project at the end of that phase, so a learner can start at any phase. The conformance numbers in the table are real runs against that phase's code.
 
 ## 10. Verification plan
-Smoke only, Docker temporary, never left behind. `python scripts/verify_labs.py capstones/backend-go` runs, per chapter, in a clean copy and under the exclusive lock `tasksteams` (host ports 8000, 8180 and 5432 are shared by all backends):
-- chapter 01: `go build ./...`, `go run ./cmd/api` in the background, five `curl` probes, the exercise solution;
-- chapters 02 to 04: start only the database (`docker compose -p {project} up -d --wait db`), run the API on the host and probe it with `curl` (create, ETag, `If-Match`, stored functions, filters, audit, idempotent replay), run the exercise solution;
-- chapter 05: start the database and Keycloak, run the API on the host, probe 401, run `scripts/conformance.py` once (`17 passed, 1 failed` is the expected, documented result);
-- chapters 06 and 07: `docker compose -p {project} up -d --build --wait` (database, Keycloak and the API container), run the conformance script once (chapter 06: `17 passed, 1 failed`; chapter 07: `18 passed, 0 failed`) and probe the image and container properties.
-`cleanup` always runs `docker compose -p {project} down -v --remove-orphans --rmi local`, which also removes the image built for the check. Afterwards `docker ps -a`, `docker volume ls` and `docker network ls` show nothing of this capstone. There are no `go test` runs and no unit tests. The lesson text must contain every line of every file in `code/` except the listed unchanged files, the platform copies and the generated `go.sum`.
+Smoke checks only (no unit tests, no `go test`), Docker temporary. Host ports 8000, 8180 and 5432 are shared by all backends, so run one backend stack at a time. What you run per chapter (the exact commands and expected output are in the chapter's "Run it"):
+- chapter 01: `go run ./cmd/api` and `curl` probes (health, stub `me`, invalid and valid team, unknown path, wrong method, wrong content type, trace id), then the exercise;
+- chapters 02 to 04: start only the database (`docker compose -p tasksteams up -d --wait db`), run the API on the host and probe it with `curl` (create, ETag, `If-Match`, stored functions, filters, audit, idempotent replay), then the exercise;
+- chapter 05: start the database and Keycloak, run the API on the host, probe 401 and 403, run `python scripts/conformance.py` once (`17 passed, 1 failed` is the expected result);
+- chapters 06 and 07: `docker compose -p tasksteams up -d --build --wait` (database, Keycloak and the API container), run the conformance script once (chapter 06: `17 passed, 1 failed`; chapter 07: `18 passed, 0 failed`) and probe the image and container properties.
+After every session run `docker compose -p tasksteams down -v --remove-orphans --rmi local`; afterwards `docker ps -a`, `docker volume ls` and `docker network ls` show nothing of this capstone. Each chapter's text contains every line of every file it adds or changes; files that did not change since the previous chapter, the platform copies and the generated `go.sum` are not repeated.
 
 ## 11. Deployment and operations
+**Diagram 2: deployment.** Open [diagrams/02-deployment.drawio](diagrams/02-deployment.drawio) (same viewer as in section 4).
+
+How to read it:
+- The dashed box on the left is your computer: `curl`, a browser, the Flutter app and `scripts/conformance.py`, all talking to `127.0.0.1`.
+- The grey swimlane is the Docker network `tasksteams-net` (Compose project `tasksteams`). Blue `api` is built from the `Dockerfile` and added by `docker-compose.override.yml`; green `keycloak` and `db` come from `docker-compose.yml`; the yellow cylinder is the named volume `pg_data`.
+- Arrows from your computer are published ports: `8000` to the API, `8180` to Keycloak's `8080`, `5432` to PostgreSQL. Arrows inside the network: the API downloads keys from Keycloak (JWKS, `http://keycloak:8080`) and talks SQL to `db:5432`.
+
 | Host port | Used by | Notes |
 |-----------|---------|-------|
 | 8000 | the API container (`127.0.0.1` only) | one backend at a time |
@@ -314,7 +315,7 @@ Files: `docker-compose.yml` and `.env.example` (platform copies), `docker-compos
 | `tasks-smoke` holds all scopes | A scope refusal cannot be shown with a real token | The refusal is shown with the development stand-in in chapter 02; web and mobile clients request `tasks:admin` on demand |
 | Image tags move | A rebuild may change the base | Tags are pinned to the patch version; digests are recommended for releases |
 | Open: sqlc | Less hand-maintained column lists | Not used because generating code reproducibly in every learner environment is out of scope; named as the next step |
-| Contract note: no 415, 413, 405 | The API adds three problem types | They are additive and follow RFC 9110; reported to the platform owners |
+| Contract note: the contract's problem-type table has no 415, 413 or 405 | The API adds `method-not-allowed` (405) and `payload-too-large` (413) and answers a wrong `Content-Type` with 400 | They are additive and follow RFC 9110; a client reads `status` and `title` as for any other problem |
 
 ## 13. References
 - Go `net/http` `ServeMux` patterns: https://pkg.go.dev/net/http#ServeMux and the routing enhancements post https://go.dev/blog/routing-enhancements

@@ -33,6 +33,6 @@ Eight lessons in two phases delivered on 2026-11-23. No commits; only this track
 - Final audit: zero containers, zero named volumes, only bridge/host/none networks, zero builder cache;
   no code101-verify resources or author-built/downloaded images. Shared Databases postgres:17-alpine preserved.
   Details: _VERIFICATION.md. Desktop engine still running; settings unchanged.
-- Built docker-101-phase-1-containers.zip, docker-101-phase-2-compose.zip and docker-101-all.zip in dist/packs.
+- Packs are now one project zip, `packs/docker.zip` (all levels); the earlier per-phase and `-all` zips were removed on 2026-12-08.
   No commits. No UNVERIFIED lesson or outstanding decision.
 - 101 text fixes (no code changed, nothing run): optional source-pack sentence (repo + Download ZIP/git clone) replaces unzip wording; maintainer smoke blocks removed; honest times (01 about 60+ in two sittings with marked break, 05-07 about 40, 08 about 75 in two sittings); Common mistakes: unproducible rows removed, wrong-folder/.env/Docker-not-running rows added and marked typical message; New terms lists added; Try it no longer gives the answer.

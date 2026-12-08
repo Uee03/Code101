@@ -7,15 +7,14 @@ lesson: "08"
 title: "Unit tests and sanitizers"
 time: 75 min
 prerequisites: [cpp-101, cpp-201-07]
-versions: { cmake: "3.28 or newer", cxx: "C++20", vcpkg-baseline: "9eec002df1cd109f8f104cd966a763daf9751489 (release 2026.10.16)", catch2: "3.16.0 (at the baseline)" }
-verified: not yet run
+versions: { cmake: "3.28 or newer", cxx: "C++20", vcpkg-baseline: "9eec002df1cd109f8f104cd966a763daf9751489 (release 2026.10.16)", catch2: "3.16.0 (at the baseline)", sanitizers: "AddressSanitizer and UndefinedBehaviorSanitizer in GCC 11+ or Clang 14+ (Linux, macOS, or Ubuntu in WSL 2)" }
+verified: 2026-12-06 on Windows 11, MSVC 19.52, CMake 4.3.1
 source: source/cpp/201-hero-to-super-hero/phase-2-tools-and-quality/08-unit-tests-and-sanitizers/
 assets: []
 ---
 
 # 08. Unit tests and sanitizers
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -39,9 +38,30 @@ A pilot runs a checklist before every flight, and a car gets a safety inspection
 You extend lesson 07's project: five Catch2 test cases for `parseConfig`, test presets, a CMake option that turns the sanitizers on, and a small demo program with three deliberate bugs that shows what the sanitizers print.
 
 ## Before you start
-- Recommended: lessons 06 and 07 (you continue in the same project). vcpkg is installed (lesson 07, Step 1).
+- Recommended: lessons 06 and 07 (you continue in the same project). vcpkg, Git, CMake and (Linux, macOS) Ninja are installed and checked (lesson 07, Step 1).
 - Time: 75 minutes. The first configure installs Catch2 (a few minutes).
-- **Sanitizers need GCC or Clang** (Linux, macOS, or Ubuntu inside WSL 2 on Windows; WSL 1 cannot run AddressSanitizer). Visual Studio's compiler has its own AddressSanitizer (option `/fsanitize=address`, installed with the optional component "C++ AddressSanitizer"), but it needs different options and it has no UndefinedBehaviorSanitizer; this lesson uses WSL on Windows (see Part B) and links the MSVC documentation under Going further.
+- New tools in this lesson:
+
+| Tool | Version | Why you need it | Install | Check | Expected output |
+|---|---|---|---|---|---|
+| Catch2 | 3.16.0 (chosen by the vcpkg baseline) | The unit test framework | Nothing to install: the `tests` feature in `vcpkg.json` (Step 1) makes vcpkg build it during the first configure | The configure output lists `catch2:<triplet>@3.16.0` (typical) | The line appears once; later configures reuse it |
+| `ctest` | comes with CMake | Runs the tests registered by CMake | Installed with CMake | `ctest --version` | `ctest version 3.28.x` or higher |
+| AddressSanitizer and UndefinedBehaviorSanitizer | built into GCC 11+ and Clang 14+ (no separate install on Ubuntu with `build-essential` and on macOS with the Xcode command line tools) | Add run-time checks for memory errors and undefined behaviour | Linux: `sudo apt install build-essential` (Fedora: `sudo dnf install gcc-c++ libasan libubsan`); macOS: `xcode-select --install`; **Windows: use WSL, see "Windows with WSL" in Part B** | See the check below the table | No output and `0` |
+| WSL 2 with Ubuntu (Windows only) | WSL 2, Ubuntu LTS | Gives Windows a GCC for the sanitizers (WSL 1 cannot run AddressSanitizer) | In an **administrator** PowerShell: `wsl --install -d Ubuntu`, restart if asked, create the Linux user name and password when Ubuntu starts | `wsl --list --verbose` | A row `Ubuntu` with `VERSION` `2` |
+
+  Sanitizer check (Linux, macOS or inside WSL; run it in your home folder, it compiles one empty program):
+
+  **File: terminal (not a saved file)**
+  ```bash
+  cd ~
+  printf 'int main() { return 0; }\n' > sanitizer_check.cpp
+  c++ -fsanitize=address,undefined sanitizer_check.cpp -o sanitizer_check
+  ./sanitizer_check
+  echo $?
+  rm sanitizer_check sanitizer_check.cpp
+  ```
+  What you see: no compiler message, then `0`. If the compiler or linker complains about a missing `libasan` or `libubsan`, install the compiler packages of your distribution as in the table. Official download and install pages: https://learn.microsoft.com/en-us/windows/wsl/install (WSL), https://clang.llvm.org/docs/AddressSanitizer.html (sanitizers).
+- **Sanitizers need GCC or Clang** (Linux, macOS, or Ubuntu inside WSL 2 on Windows). Visual Studio's compiler has its own AddressSanitizer (option `/fsanitize=address`, installed with the optional component "C++ AddressSanitizer"), but it needs different options and it has no UndefinedBehaviorSanitizer; this lesson uses WSL on Windows (Part B) and links the MSVC documentation under Going further.
 - Work in your `lesson07` folder (the one that has `src/`, `CMakeLists.txt`, ...). If you want to keep lesson 07 as it was, copy the folder first and leave out `build` and `vcpkg_installed`, then rename it `lesson08`.
 - Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
   course repository https://github.com/Uee03/Code101 under `source/cpp/201-hero-to-super-hero/phase-2-tools-and-quality/08-unit-tests-and-sanitizers/` (on that page choose **Code, Download ZIP**, or run
@@ -199,7 +219,7 @@ Replace the file. Compared with lesson 07: the `linux-asan` and `macos-asan` con
 A preset that `inherits` another keeps its settings and adds its own: `linux-asan` is the `linux` preset plus two cache variables, and (because `binaryDir` uses `${presetName}`) it builds in its own folder `build/linux-asan`, so sanitizer and normal builds never mix. `outputOnFailure` makes `ctest` print a test's output only when it fails.
 
 ### Step 4. Add the tests
-Create the folder `tests` and two files in it.
+Create the folder `tests` in the project folder and two files in it. **Windows PowerShell:** `New-Item -ItemType Directory -Force -Path tests | Out-Null`; **macOS/Linux:** `mkdir -p tests`. (All steps of this lesson run in the project folder, `lesson07` or its copy `lesson08`; in VS Code open that folder with **File > Open Folder**.)
 
 **File: `tests/CMakeLists.txt`**
 ```cmake
@@ -281,7 +301,7 @@ TEST_CASE("ports at the edges are accepted", "[config]") {
 ```
 
 ### Step 5. Add the sanitizer demo
-Create the folder `demo` and the file. It is deliberately buggy; never copy these patterns.
+Create the folder `demo` (**Windows PowerShell:** `New-Item -ItemType Directory -Force -Path demo | Out-Null`; **macOS/Linux:** `mkdir -p demo`) and the file in it. It is deliberately buggy; never copy these patterns.
 
 **File: `demo/sanitizer_demo.cpp`**
 ```cpp
@@ -326,13 +346,13 @@ cmake --preset windows
 cmake --build --preset windows-debug
 ctest --preset windows
 ```
-On **Linux** replace `windows` with `linux` (`cmake --preset linux`, `cmake --build --preset linux-debug`, `ctest --preset linux`); on **macOS** use `macos`. The configure installs Catch2 first. Typical (not exact) tail of the `ctest` output:
+On **Linux** replace `windows` with `linux` (`cmake --preset linux`, `cmake --build --preset linux-debug`, `ctest --preset linux`); on **macOS** use `macos`. The configure installs Catch2 first (the output lists `catch2`), the build ends without a line containing `error`. Typical (not exact) tail of the `ctest` output:
 
 **File: terminal output (typical, not exact)**
 ```text
 100% tests passed, 0 tests failed out of 5
 ```
-The line is derived from the code: `catch_discover_tests` registers one CTest entry per `TEST_CASE`, and `SECTION`s and `GENERATE` values run inside their test case. Per-test lines (`Test #1: ...`) and the timing line also appear. The program from lesson 07 still works; running `build/windows/out/config_reader` (Linux `build/linux/out/config_reader`, macOS `build/macos/out/config_reader`) prints the same five lines as before:
+The line is derived from the code: `catch_discover_tests` registers one CTest entry per `TEST_CASE`, and `SECTION`s and `GENERATE` values run inside their test case. Per-test lines (`Test #1: ...`) and the timing line also appear. The program from lesson 07 still works; running it (Windows PowerShell `.\build\windows\out\config_reader.exe`, Linux `./build/linux/out/config_reader`, macOS `./build/macos/out/config_reader`) prints the same five lines as before:
 
 **File: terminal output (program output only, not a saved file)**
 ```text
@@ -343,7 +363,7 @@ error: out of range: port must be 1 to 65535
 error: syntax: the text is not a JSON object
 ```
 
-To run one test case with details, call the test program directly: `build/windows/out/config_tests.exe "bad input is rejected with the right kind"` (Linux/macOS `build/linux/out/config_tests ...`); `--list-tests` lists them.
+To run one test case with details, call the test program directly: Windows PowerShell `.\build\windows\out\config_tests.exe "bad input is rejected with the right kind"`, Linux/macOS `./build/linux/out/config_tests "bad input is rejected with the right kind"` (macOS: `build/macos/out`); `--list-tests` instead of the name lists all test cases.
 
 ### Part B. The sanitizers (Linux, macOS, or WSL on Windows)
 **Linux**:
@@ -378,7 +398,32 @@ for `ub` (UndefinedBehaviorSanitizer prints this line and the program continues,
 ```
 for `leak` (printed when the program ends; LeakSanitizer is part of AddressSanitizer on Linux and on Intel Macs, but not on Apple silicon, where this mode prints no report).
 
-**Windows with WSL.** Install Ubuntu (`wsl --install -d Ubuntu` in an administrator PowerShell, then restart if asked; new installs use WSL 2). Inside Ubuntu: `sudo apt update && sudo apt install build-essential cmake ninja-build git curl zip unzip tar pkg-config`, repeat the **Linux** commands of lesson 07 Step 1 to install vcpkg there, and copy the project into the Linux home folder (`cp -r /mnt/c/Users/<you>/code101/cpp201/lesson07 ~/lesson08`, without `build` and `vcpkg_installed`); building on `/mnt/c` is much slower. Ubuntu's own CMake may be older than 3.28: if `cmake --version` says so, install a newer one from https://cmake.org/download/ or with `pip install cmake`. Then follow the Linux commands above.
+**Windows with WSL.** Finish Part A on Windows first. Then, once, set up Ubuntu and run the Linux commands above inside it:
+
+1. Install WSL as in the table (administrator PowerShell, `wsl --install -d Ubuntu`) and check it with `wsl --list --verbose` (a row `Ubuntu`, `VERSION` `2`). Open **Ubuntu** from the Start menu; the prompt looks like `you@computer:~$`.
+2. Install the tools in Ubuntu:
+
+   **File: terminal (Ubuntu, not a saved file)**
+   ```bash
+   sudo apt update
+   sudo apt install build-essential cmake ninja-build git curl zip unzip tar pkg-config
+   cmake --version
+   ```
+   What you see: package lists and no line starting with `E:`; then `cmake version 3.28.3` or higher (Ubuntu 24.04). If the number is lower, install a newer CMake from https://cmake.org/download/ (Linux x86_64 `.sh` installer) and check again.
+3. Install vcpkg in Ubuntu: run item 3 (Linux) and item 4 of [lesson 07, Step 1](07-vcpkg-and-cmake-presets.md#step-1-check-your-tools-then-install-vcpkg-once), then run `source ~/.bashrc` so the current Ubuntu window knows `VCPKG_ROOT`. WSL does not use the Windows copy of vcpkg.
+4. Copy your project into the Linux home folder (building on `/mnt/c` is much slower). Run in Ubuntu:
+
+   **File: terminal (Ubuntu, not a saved file)**
+   ```bash
+   WINHOME="$(wslpath "$(powershell.exe -NoProfile -Command 'Write-Output $HOME' | tr -d '\r')")"
+   mkdir -p ~/lesson08
+   cp -r "$WINHOME/code101/cpp201/lesson07/." ~/lesson08/
+   rm -rf ~/lesson08/build ~/lesson08/vcpkg_installed
+   cd ~/lesson08
+   ls
+   ```
+   What you see: `CMakeLists.txt  CMakePresets.json  demo  src  tests  vcpkg.json`. (If you worked in a copy named `lesson08` in Step 1, replace `lesson07` by `lesson08` in the `cp` line.) `rm` removes the Windows build output, which does not work on Linux.
+5. Run the **Linux** commands of this part in `~/lesson08`.
 
 ## How it works
 1. **Anatomy of a test.** A `TEST_CASE("name", "[tag]")` is a function that Catch2 registers automatically. `REQUIRE(x)` checks `x` and **stops** the test case if it is false (use it when the rest makes no sense without it, such as reading `result->name` after a failed parse); `CHECK(x)` records the failure and **continues**, so one run shows every broken expectation. `CHECK_FALSE` and `REQUIRE_FALSE` expect false. Catch2 prints both sides of a failed comparison (`result->port == 9000` shows the real port), which is why you write `CHECK(a == b)` directly and do not wrap it in extra parentheses.
@@ -412,7 +457,25 @@ flowchart LR
 
 ## Try it
 
-**Rung 1, guided (test first).** The exercise is an overlay. Copy the finished project folder (without `build` and `vcpkg_installed`) and rename the copy `try08`. Add the file below as `try08/tests/test_name_rules.cpp`, configure again (the glob finds the new file), build, and run the tests. **Two of the three new tests fail**: that is the starting point ("red"). Then change `src/config/Config.cpp` so that a name must be 1 to 64 bytes long, reporting `OutOfRange`, until everything passes ("green").
+**Rung 1, guided (test first).** The exercise is an overlay. Make your working copy `try08` of the finished project (without the build output). Use the project folder you worked in (`lesson07`, or `lesson08` if you copied it in Step 1). **Windows PowerShell:**
+
+**File: terminal (not a saved file)**
+```powershell
+Set-Location "$HOME/code101/cpp201"
+Copy-Item -Recurse lesson07 try08
+Remove-Item -Recurse -Force try08/build, try08/vcpkg_installed -ErrorAction SilentlyContinue
+Set-Location try08
+```
+**macOS/Linux:**
+
+**File: terminal (not a saved file)**
+```bash
+cd "$HOME/code101/cpp201"
+cp -r lesson07 try08
+rm -rf try08/build try08/vcpkg_installed
+cd try08
+```
+Add the file below as `try08/tests/test_name_rules.cpp`, configure again (the glob finds the new file), build, and run the tests. **Two of the three new tests fail**: that is the starting point ("red"). Then change `src/config/Config.cpp` so that a name must be 1 to 64 bytes long, reporting `OutOfRange`, until everything passes ("green").
 
 **File: `try08/tests/test_name_rules.cpp (starter)`**
 ```cpp

@@ -22,20 +22,15 @@ A cafe counter asks its stockroom for supplies by name, not by the cafe street a
 A Python web app on 127.0.0.1:8080 that connects to Postgres by the service name db. Postgres is not published to the host.
 
 ## Before you start
-- Complete lesson 05. Docker must be running: docker info must show a Server section.
-- Author baseline: Windows 11, CLI/Engine 29.9.3, Desktop 4.99.0, Compose v5.7.0, WSL2 Ubuntu-26.04, 2026-11-23.
-  Windows labs actually ran. macOS/Linux installation routes are official-docs checked, not machine-tested.
-  WSL integration is off on the author machine; use PowerShell with Desktop rather than installing a second engine in Ubuntu.
-- Time: about 40 minutes (about 5 minutes per new idea plus setup; Docker is already installed).
-- Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
-  course repository https://github.com/Uee03/Code101 under `source/docker/101-zero-to-hero/phase-2-compose/06-networks-and-compose/` (on that page choose **Code, Download ZIP**, or run
-  `git clone https://github.com/Uee03/Code101.git`).
-- Image tags were confirmed by successful pulls on **2026-11-23**. Explicit version-family tags can receive patches:
-  `python:3.13-slim`, `postgres:17-alpine`, `nginx:1.28-alpine`, `alpine:3.22`.
-  `hello-world:latest` is the official diagnostic exception, not a production choice.
+- Complete lesson 05. Docker must be running: `docker info` must show a Server section (Docker is installed in lesson 01).
+- Tools: Docker Engine/CLI 29.9.3 and Docker Compose v5.7.0 (any newer 29.x / v5.x works). Check, from any folder: `docker compose version` prints `Docker Compose version v5.7.0`. On Windows use PowerShell with Docker Desktop.
+- Time: about 40 minutes (about 5 minutes per new idea plus setup).
+- Source pack (optional): every file is shown in full here. Finished code, exercise starter and solution: `source/docker/101-zero-to-hero/phase-2-compose/06-networks-and-compose/` in `packs/docker.zip` ([how to get it](../../README.md#get-the-source-optional)). The pack has `.env.example` but no `.env`: Step 4 shows the copy command.
+- Images downloaded in this lesson: `python:3.13-slim` and `postgres:17-alpine` (version-family tags can receive patch updates). You do not need Python or Postgres on your computer.
 - Windows uses PowerShell 5.1. Docker commands are identical on macOS/Linux unless noted. Use `curl.exe` on Windows
   (bare curl is a PowerShell alias); replace it with `curl` on macOS/Linux. Ubuntu Engine users: prefix every Docker command
-  with `sudo`. Desktop users: do not use sudo. No host Python installation is needed.
+  with `sudo`. Desktop users: do not use sudo.
+- Port: **8080** on your computer must be free (find what uses it: [lesson 02, "Common mistakes"](../phase-1-containers/02-images-and-containers.md#common-mistakes)). Postgres is not published, so port 5432 is not used.
 
 ## Steps
 
@@ -61,13 +56,11 @@ cd ~/code101/docker/lesson06
 
 Expected result: your terminal is inside `lesson06`. The prompt usually shows the folder; check with `Get-Location`
 (Windows) or `pwd` (macOS/Linux). If lost, the Set-Location/cd line above returns here. All subsequent commands run here
-unless marked otherwise. Stop other Docker lessons before using port 8080.
+unless marked otherwise.
 
-Create each file in a plain-text editor: **File > New**, paste its full contents, **File > Save As**, save in this folder.
-Windows Notepad: **Save as type: All files**, encoding **UTF-8**, exact filename. In File Explorer enable
-**View > Show > File name extensions** to catch accidental `.txt` suffixes. macOS TextEdit: **Format > Make Plain Text**;
-disable automatic `.txt` extension when saving. Linux: use your plain-text editor. Save before running;
-a dot on an editor tab usually means unsaved changes.
+Create each file in a plain-text editor and save it in this folder under its exact filename (how, including the Notepad and TextEdit settings:
+[lesson 01, Step 1](../phase-1-containers/01-what-is-a-container.md#step-1-make-your-working-folder)). Files that start with a dot (`.env`, `.gitignore`, `.dockerignore`) may be hidden in your file manager.
+
 ### Step 2. Create the supplied web app
 Copy this complete Python program into app.py. It is a supplied program for learning Docker; no host Python install is needed.
 
@@ -157,22 +150,15 @@ __pycache__/
 secrets/
 ```
 
-| Line | Explanation (changing a path/value requires matching its consumer) |
-|---|---|
-| 1 | Exclude generated Python bytecode folders from the build context. |
-| 2 | Exclude individual bytecode files; * matches any name. |
-| 3 | Exclude version-history files from the image build. |
-| 4 | Exclude local runtime settings; Compose can still read them on the host. |
-| 5 | Exclude alternate environment files, including .env.example, from the build. |
-| 6 | Exclude the entire host secrets directory from images. |
-
+The `.dockerignore` is identical to the one in [lesson 03, Step 4](../phase-1-containers/03-your-first-dockerfile.md#step-4-keep-unwanted-files-out-of-the-build); its line-by-line explanation is there.
 The Dockerfile instructions are not terminal commands. Its build context is this folder; COPY takes only the app and dependency list.
 RUN installs dependencies during the build, while CMD starts the finished container. Changing .env does not need a build;
 changing app.py or requirements.txt does.
 
 ### Step 4. Create local settings and the safe example
-Create these as **two separate files** in your lesson folder. The second is safe to share; the first is where local values belong.
-The password below is deliberately public and disposable. Never reuse it on a real service or replace it with a real secret in shared files.
+`.env.example` is the safe file you may share; `.env` holds your local values and is the file Compose reads. Both hold the same classroom values here.
+The password below is deliberately public and disposable. Never reuse it on a real service or put a real secret in a shared file.
+Create `.env.example` first:
 
 **File: `.env.example`**
 ```dotenv
@@ -189,6 +175,8 @@ GREETING=Hello from Compose
 | 3 | Initial database name on an empty volume; changing this does not rename an existing database. |
 | 4 | Public displayed message. Changing this requires recreation, not an image rebuild. Spaces belong to the value. |
 
+You do not have to change any value in this lesson. Then copy it to `.env`. Windows PowerShell, from your lesson folder: `Copy-Item .env.example .env`. macOS and Linux: `cp .env.example .env`. The file `.env` then contains exactly:
+
 **File: `.env`**
 ```dotenv
 POSTGRES_USER=learner
@@ -197,17 +185,10 @@ POSTGRES_DB=workshop
 GREETING=Hello from Compose
 ```
 
-| Line | Explanation (changing a path/value requires matching its consumer) |
-|---|---|
-| 1 | Initial database user on an empty volume; changing this does not rename an existing user. |
-| 2 | PUBLIC, throwaway classroom password, never a real secret. Changing it does not rotate an existing database password. |
-| 3 | Initial database name on an empty volume; changing this does not rename an existing database. |
-| 4 | Public displayed message. Changing this requires recreation, not an image rebuild. Spaces belong to the value. |
-
 An **environment variable** is a named value passed to a process. A real **secret** is a password/token that must not be shared.
 .env is plain text, not encryption. Compose reads .env for `${NAME}` substitution; the service must also specify environment/env_file
 for values to reach its process. A host environment variable can override the .env interpolation value; use a fresh terminal if results differ.
-If you take the files from the optional pack instead, note that it ships `.env.example`, not `.env`: copy it to `.env` first (Windows PowerShell: `Copy-Item .env.example .env`; macOS and Linux: `cp .env.example .env`). Your own project should track only the safe `.env.example` and keep the real `.env` out of Git.
+The optional pack ships `.env.example`, not `.env`, so with the pack you must run the copy command above. Your own project should track only the safe `.env.example` and keep the real `.env` out of Git.
 
 ### Step 5. Ignore local files in Git
 **Git** records project-file changes. If you later use Git, create this full .gitignore first:
@@ -221,14 +202,7 @@ secrets/
 __pycache__/
 ```
 
-| Line | Explanation (changing a path/value requires matching its consumer) |
-|---|---|
-| 1 | Do not track local settings in Git. This does not remove files already tracked. |
-| 2 | Also ignore alternate environment files. |
-| 3 | The ! exception allows the safe example to be tracked; order after the broad rule matters. |
-| 4 | Do not track secret files; this is not encryption. |
-| 5 | Do not track generated Python bytecode. |
-
+The `.gitignore` is identical to the one in [lesson 05, Step 5](05-environment-and-secrets.md#step-5-ignore-local-files-in-git); its line-by-line explanation is there.
 Never commit real .env files or secrets. An ignore file does not undo an earlier commit; if a real secret was shared,
 rotate/revoke it rather than assuming deletion makes it safe. We intentionally do not require Git installed for this lesson.
 
@@ -275,21 +249,16 @@ volumes:
 | 6 | Bind host loopback only: host port 8080 forwards to web port 8000. Change the middle number if occupied. |
 | 7 | Pass these named values to the process at runtime, not into the image. |
 | 8 | Use internal service-name lookup. localhost here would point to web itself, not Postgres. |
-| 9 | Fill this value from .env (or an overriding host environment variable), then inject it into this service. Classroom credentials only. |
-| 10 | Fill this value from .env (or an overriding host environment variable), then inject it into this service. Classroom credentials only. |
-| 11 | Fill this value from .env (or an overriding host environment variable), then inject it into this service. Classroom credentials only. |
-| 12 | Fill this value from .env (or an overriding host environment variable), then inject it into this service. Classroom credentials only. |
+| 9 to 12 | Each value is filled from `.env` (or an overriding host environment variable), then injected into web. Classroom credentials only. |
 | 13 | Group prerequisites. Short form controls start order, not readiness. |
 | 14 | Start db before web; db may still be initializing. |
-| 15 | Name the database service (or the dependency); web reaches it as db. |
+| 15 | Name the database service; web reaches it as db. |
 | 16 | Use the checked Postgres 17 Alpine tag; there is no published host database port. |
 | 17 | Pass these named values to the process at runtime, not into the image. |
-| 18 | Fill this value from .env (or an overriding host environment variable), then inject it into this service. Classroom credentials only. |
-| 19 | Fill this value from .env (or an overriding host environment variable), then inject it into this service. Classroom credentials only. |
-| 20 | Fill this value from .env (or an overriding host environment variable), then inject it into this service. Classroom credentials only. |
-| 21 | Under db: attach storage. At the left edge: declare project-owned volumes. Indentation changes the meaning. |
+| 18 to 20 | Each value is filled from `.env`, then injected into db (the database creates this user, password and database on an empty volume). |
+| 21 | Under db: attach storage. |
 | 22 | Mount named storage at the Postgres 17 data directory. Another volume name selects different data; Postgres 18 has a different layout. |
-| 23 | Under db: attach storage. At the left edge: declare project-owned volumes. Indentation changes the meaning. |
+| 23 | At the left edge: declare project-owned volumes. Indentation changes the meaning. |
 | 24 | Declare default volume options; Compose prefixes its name with the project name. |
 The short-form depends_on starts db before web, but does **not** wait for database readiness. If the first page says
 Database is not ready; try again, wait a few seconds and request it again. Lesson 07 replaces this timing guess with health-based order.
@@ -311,6 +280,7 @@ Do not save a container's numerical address: it can change when that container i
 The web environment has DB_HOST: db. Both services get matching database name/user/password settings;
 only web receives GREETING. The named db_data volume keeps database files across ordinary down/up cycles.
 This is a beginner-local environment, not a production network isolation or credential-management design.
+
 ## Run it
 From your lesson folder, start this throwaway project. `-p` supplies a project name that groups its containers, network and volumes;
 `up` creates/starts services, `-d` detaches, `--build` builds the web image. Keep the same project name for every command.
@@ -538,16 +508,17 @@ On macOS/Linux the Docker commands are identical; use curl instead of curl.exe. 
    <details><summary>Answer</summary>No: only for container startup. Lesson 07 adds a health condition.</details>
 
 ## Common mistakes
-The YAML error was triggered using a temporary Compose file with ports indented by three spaces instead of four, then checked with `docker compose config`.
-Restore the complete docker-compose.yml in Step 6; do not patch random spaces until an error disappears.
-These error excerpts were deliberately triggered, except the rows marked typical message. IDs vary. Never remove an unfamiliar container to fix a conflict.
+The YAML error appears when `ports` is indented by three spaces instead of four (checked with `docker compose config`).
+Restore the complete docker-compose.yml from Step 6; do not patch random spaces until an error disappears.
+Rows marked typical message were not captured on the author machine. Never remove an unfamiliar container to fix a conflict.
 
 | Error text | Cause | Fix |
 |---|---|---|
-| `did not find expected key` | ports indented 3 spaces instead of 4 | Use spaces, align ports with image under web, restore the full file, then docker compose config --quiet. |
-| `Bind for 127.0.0.1:8080 failed: port is already allocated` | Another running container owns host port 8080 | Run docker ps; stop only your earlier container, or change host 8080 to 8081 (leave the container port unchanged). |
+| `did not find expected key` | `ports` indented 3 spaces instead of 4 | Use spaces, align `ports` with `image` under `web`, restore the full file, then run `docker compose config --quiet` (no output means the file is valid). |
+| `Bind for 127.0.0.1:8080 failed: port is already allocated` | Another running container owns host port 8080 | Run `docker ps`; stop only your earlier container, or change host 8080 to 8081 (leave the container port unchanged). |
+| `{"error": "Database is not ready; try again"}` with HTTP status 503 (printed by this lesson's app) | You requested the page before Postgres finished starting (short-form `depends_on` does not wait) | Wait a few seconds and run the `curl.exe` command again; lesson 07 removes this race. |
 | `no configuration file provided: not found` (typical message) | You ran `docker compose` in the wrong folder, one without `docker-compose.yml` | Move to your lesson folder (the `Set-Location` or `cd` line in Step 1) and repeat the command. |
-| `env file` ... `.env not found: stat` ... `no such file or directory` (typical message) | `.env` is missing, for example only `.env.example` exists | Create `.env` (Step 4) or run the copy command shown there, then run `up` again. |
+| `env file` ... `.env not found: stat` ... `no such file or directory` (typical message) | `.env` is missing, for example only `.env.example` exists | Run the copy command from Step 4 (`Copy-Item .env.example .env` or `cp .env.example .env`), then run `up` again. |
 | `check if the path is correct and if the daemon is running` (captured in lesson 01; the full line varies by system) | Docker Desktop is not running | Start Docker Desktop, wait for **Engine running**, then repeat the command. |
 
 ## Best practice

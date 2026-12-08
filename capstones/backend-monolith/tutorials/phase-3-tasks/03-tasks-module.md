@@ -8,14 +8,13 @@ title: "Tasks module: ETag, cursors and problem details"
 time: 150 min
 prerequisites: [capstone-backend-monolith-02]
 versions: { dotnet_sdk: "11.0.100", ef_core: "11.0.0", npgsql: "11.0.0", fastendpoints: "9.0.0", postgres: "17" }
-verified: not yet run
+verified: 2026-12-07 on Windows 11
 source: capstones/backend-monolith/source/phase-3-tasks/03-tasks-module/
 assets: []
 ---
 
 # 03. Tasks module: ETag, cursors and problem details
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -36,15 +35,34 @@ Two clerks open the same paper form at the same time. Both fix a typo and put it
 The **Tasks** module: schema `tasks` (projects, tasks, comments, outbox, idempotency), fifteen endpoints (projects: list, create, read, patch, delete; tasks: list with filters, create, read, patch, delete, complete, reassign; comments: list, create, delete), `TaskAccess`, and the events `TaskAssigned` and `TaskCompleted` written to the outbox. At the end, the conformance script should print `14 passed, 4 failed`; the four failures are exactly the things chapters 4 and 5 add (rate-limit headers, real sign-in with 401 and 403, the audit endpoint).
 
 ## Before you start
-- Chapter 02 done or its pack unzipped (`backend-monolith-phase-2-teams.zip`). Docker running; ports 5432, 8180, 8000 free. Python 3.10+ for `scripts/call.py` and `scripts/conformance.py`; .NET SDK 11.0.100 or newer.
-- Time: about 150 minutes, two sittings: break after Step 4 (projects work), resume at Step 5.
-- Recommended reading, not required: [Patterns 301 specification and query object](../../../../tutorials/patterns/301-super-hero-to-legendary/phase-1-application-patterns/03-specification-and-query-object.md) and [Patterns 301 CQRS and the mediator](../../../../tutorials/patterns/301-super-hero-to-legendary/phase-1-application-patterns/04-cqrs-and-the-mediator.md).
-- Source pack (optional): every new file is shown in full in this lesson; files that did not change are listed in `verify.json` (`skip_lesson_check`) and were shown in chapters 01 and 02. The finished code, the exercise starter and the solution are in the course repository https://github.com/Uee03/Code101 under `capstones/backend-monolith/source/phase-3-tasks/03-tasks-module/` (on that page choose **Code, Download ZIP**, or run `git clone https://github.com/Uee03/Code101.git`).
+- **Previous work:** chapter 02 finished, so `monolith` builds and `dotnet test` passes. If you skipped it, copy the finished chapter 02 project into `monolith` (PowerShell; replace `<repo>` with your clone of https://github.com/Uee03/Code101, for example `C:\code\Code101`; see the [README, section 2](../../README.md#2-get-the-code)):
+  ```powershell
+  New-Item -ItemType Directory -Force monolith | Out-Null
+  Copy-Item -Recurse -Force "<repo>\capstones\backend-monolith\source\phase-2-teams\02-teams-and-data-ownership\code\*" monolith\
+  ```
+  macOS and Linux: `mkdir -p monolith && cp -R "<repo>/capstones/backend-monolith/source/phase-2-teams/02-teams-and-data-ownership/code/." monolith/`. Then, in `monolith`, create `.env` (`Copy-Item .env.example .env`; macOS and Linux `cp .env.example .env`).
+- **Where you work:** the folder `monolith`. Shell: PowerShell on Windows; macOS and Linux use the same commands with `curl` instead of `curl.exe` and `python3` instead of `python`.
+- **Tools** ([README, section 1](../../README.md#1-what-to-install)):
+
+  | Tool | Check | Expected output |
+  |------|-------|-----------------|
+  | .NET SDK 11.0.100 or newer 11.0.x | `dotnet --version` | a number that starts with `11.0` |
+  | Docker Desktop, engine running | `docker info` | a `Server:` section, no `error during connect` |
+  | Python 3.10 or newer (for `scripts/call.py` and `scripts/conformance.py`) | `python --version` (macOS and Linux: `python3 --version`) | `Python 3.10` or higher |
+
+- **Ports:** 5432, 8180 and 8000 free apart from your own stack; no other capstone stack running.
+- **Time:** about 150 minutes, two sittings: break after Step 4 (projects work), resume at Step 5.
+- **Source pack (optional):** every new file is shown in full in this lesson; files that did not change since chapters 01 and 02 are not repeated. The finished code, the exercise starter and the solution are in the repository under `capstones/backend-monolith/source/phase-3-tasks/03-tasks-module/`.
+- **Recommended reading, not required:** [Design 301 specification and query object](../../../../tutorials/design/301-super-hero-to-legendary/phase-1-application-patterns/03-specification-and-query-object.md) and [Design 301 CQRS and the mediator](../../../../tutorials/design/301-super-hero-to-legendary/phase-1-application-patterns/04-cqrs-and-the-mediator.md).
 
 New terms (see the [glossary](../../GLOSSARY.md)): **ETag**, **If-Match**, **JSON Merge Patch**, **keyset pagination**, **optimistic concurrency**, **vertical slice**.
 
 ## Steps
-Create the folders `src/Tasks/Data`, `src/Tasks/Endpoints`, `src/Tasks/Migrations` and `src/Tasks/Seed`. The project file `TasksTeams.Tasks.csproj` from chapter 01 already references the contracts it needs (Teams, Identity, Tasks) and embeds `Migrations` and `Seed`.
+In `monolith`, create the folders of this chapter (Windows PowerShell; `requests` and `src/BuildingBlocks/Http` already exist from chapter 02):
+```powershell
+New-Item -ItemType Directory -Force src/Tasks/Data, src/Tasks/Endpoints, src/Tasks/Migrations, src/Tasks/Seed | Out-Null
+```
+macOS and Linux: `mkdir -p src/Tasks/Data src/Tasks/Endpoints src/Tasks/Migrations src/Tasks/Seed`. Expected: no output. The project file `TasksTeams.Tasks.csproj` from chapter 01 already references the contracts it needs (Teams, Identity, Tasks) and embeds `Migrations` and `Seed`.
 
 ### Step 1. The schema of the module
 **File: `src/Tasks/Migrations/V001_init.sql`**
@@ -182,7 +200,7 @@ Everything is the platform's `projects`, `tasks` and `comments`, with three diff
 INSERT INTO tasks.projects (id, team_id, key, name, description, created_by) VALUES
     ('9a000000-0000-4000-8000-000000000001', '7ea00000-0000-4000-8000-000000000001', 'PLAT', 'Platform Launch', 'Get the first release out.', 'a11ce000-0000-4000-8000-000000000001'),
     ('9a000000-0000-4000-8000-000000000002', '7ea00000-0000-4000-8000-000000000001', 'DOCS', 'Documentation', 'Guides and API reference.', 'a11ce000-0000-4000-8000-000000000001'),
-    ('9a000000-0000-4000-8000-000000000003', '7ea00000-0000-4000-8000-000000000002', 'MOB', 'Mobile App', 'The Flutter and Kotlin clients.', 'ca401000-0000-4000-8000-000000000003')
+    ('9a000000-0000-4000-8000-000000000003', '7ea00000-0000-4000-8000-000000000002', 'MOB', 'Mobile App', 'The Flutter client.', 'ca401000-0000-4000-8000-000000000003')
 ON CONFLICT DO NOTHING;
 
 INSERT INTO tasks.tasks (id, project_id, title, description, status, priority, assignee_id, due_date, created_by) VALUES
@@ -532,7 +550,7 @@ internal sealed class CreateProjectEndpoint(TasksDbContext db, ICurrentUser user
     public override async Task HandleAsync(CreateProjectRequest req, CancellationToken ct)
     {
         await access.RequireTeamAsync(req.TeamId, TeamLevel.Lead, ct);
-        var (project, replayed) = await Idempotency.RunAsync(db, user.Id, HttpContext, req.IdempotencyKey, req, async () =>
+        var (project, replayed) = await TasksTeams.BuildingBlocks.Data.Idempotency.RunAsync(db, user.Id, HttpContext, req.IdempotencyKey, req, async () =>
         {
             var entity = new Project
             {
@@ -815,7 +833,7 @@ internal sealed class CreateTaskEndpoint(TasksDbContext db, ICurrentUser user, T
             throw ProblemException.Conflict("The project is archived.", "project_archived");
         }
         await access.EnsureAssigneeAsync(teamId, req.AssigneeId, ct);
-        var (task, replayed) = await Idempotency.RunAsync(db, user.Id, HttpContext, req.IdempotencyKey, req, async () =>
+        var (task, replayed) = await TasksTeams.BuildingBlocks.Data.Idempotency.RunAsync(db, user.Id, HttpContext, req.IdempotencyKey, req, async () =>
         {
             var entity = new TaskItem
             {
@@ -1379,7 +1397,7 @@ internal sealed class CreateCommentEndpoint(TasksDbContext db, ICurrentUser user
         await access.RequireTaskAsync(req.TaskId, TeamLevel.Member, ct);
         var authors = await identity.GetUsersAsync([user.Id], ct);
         var author = authors.GetValueOrDefault(user.Id) ?? new UserSummary(user.Id, user.Username, user.DisplayName ?? user.Username);
-        var (comment, replayed) = await Idempotency.RunAsync(db, user.Id, HttpContext, req.IdempotencyKey, req, async () =>
+        var (comment, replayed) = await TasksTeams.BuildingBlocks.Data.Idempotency.RunAsync(db, user.Id, HttpContext, req.IdempotencyKey, req, async () =>
         {
             var entity = new Comment { TaskId = req.TaskId, AuthorId = user.Id, Body = req.Body.Trim() };
             db.Comments.Add(entity);
@@ -1485,12 +1503,15 @@ Notice what is **not** here: no `ITasksApi`. Nobody asks the Tasks module anythi
 ```
 
 ## Run it
-Stop the Host if it still runs, keep the Compose stack (or start it: `docker compose -p monolith up -d --wait`), then:
-```powershell
-dotnet test
-dotnet run --project src/Host
-```
-In a second terminal (Python 3.10 or newer; `scripts/call.py` prints the status line, the interesting headers, and the compact JSON). The dev stand-in makes every call "alice" unless you add the `X-Dev-User` header, so `--as` is ignored until chapter 4.
+Folder: `monolith`. Shell: PowerShell on Windows (macOS and Linux: `curl` instead of `curl.exe`, `python3` instead of `python`).
+
+1. Stop the Host if it still runs (Ctrl+C in its terminal). Start Postgres and Keycloak if they are not up (expected, typical: lines ending in `Healthy`), then run the tests and start the Host. The Host keeps running and uses this terminal; leave it open:
+   ```powershell
+   docker compose -p monolith up -d --wait
+   dotnet test
+   dotnet run --project src/Host
+   ```
+2. Open a **second** terminal and `cd` into `monolith`. `scripts/call.py` (Python 3.10 or newer) prints the status line, the interesting headers and the compact JSON. The dev stand-in makes every call "alice" unless you add the `X-Dev-User` header, so `--as` is ignored until chapter 4. Run the calls one after the other:
 ```powershell
 python scripts/call.py GET /v1/tasks/7a500000-0000-4000-8000-000000000004
 python scripts/call.py PATCH /v1/tasks/7a500000-0000-4000-8000-000000000004 status=in_progress --if-match 1
@@ -1504,23 +1525,23 @@ docker compose -p monolith exec -T db psql -U tasks_admin -d tasksteams -tA -c "
 python scripts/conformance.py
 ```
 
+3. When you are done, stop the Host with Ctrl+C in the first terminal. Keep the containers for chapter 4, or remove everything (this deletes the data): `docker compose -p monolith down -v --remove-orphans`.
+
 **Predict before you run.** (1) What `ETag` does the first call print and what `version` does the PATCH return? (2) What do the third and fourth calls answer, and do they change the outbox? (3) What does the 304 call print? (4) After all of this, how many rows does `tasks.outbox_messages` hold, and which types? (5) What do bob's reassign and the conformance script answer?
 
-Expected output, not yet run (ids shown, times vary):
+Expected output (typical; ids shown, times vary), in the order of the questions:
 (1) The first call prints `HTTP 200 OK` and `ETag: "1"` and a body with `"status":"todo"`, `"assigneeId":null`, `"version":1`. The PATCH prints `HTTP 200 OK`, `ETag: "2"` and `"status":"in_progress"`, `"version":2`.
 (2) The third call prints `HTTP 412 Precondition Failed` with `"title":"Precondition failed"` and the detail `The task changed since you read it (current version 2).`; the fourth prints `HTTP 428 Precondition Required` with the detail `The If-Match header is required for this request.` Neither writes anything: the outbox does not change, because the endpoint throws before it publishes.
-(3) `HTTP 304 Not Modified` and no body.
-The complete call prints `HTTP 200 OK`, `ETag: "3"`, `"status":"done"` and a non-null `completedAt`.
-(5) Bob's reassign prints `HTTP/1.1 403 Forbidden` and a problem body with `"detail":"Only a team lead or an admin can do this."` (bob is a plain member of Platform Team; the 403 comes before any `If-Match` check). The list call prints two tasks and a `nextCursor`. The outbox query prints three lines, one per event written by the two successful changes:
+(3) `HTTP 304 Not Modified` and no body. The complete call prints `HTTP 200 OK`, `ETag: "3"`, `"status":"done"` and a non-null `completedAt`.
+(4) The outbox query prints three lines, one per event written by the two successful changes: the status PATCH wrote one audit event; the completion wrote an audit event and `TaskCompleted`. Nothing in the module delivers them yet (chapter 5):
 ```text
 audit.entity-changed.v1
 audit.entity-changed.v1
 tasks.task-completed.v1
 ```
-(4) That is the answer to question 4: the status PATCH wrote one audit event; the completion wrote an audit event and `TaskCompleted`. Nothing in the module delivers them yet (chapter 5).
-The conformance script ends with `14 passed, 4 failed`; the failing lines start `FAIL  me: header RateLimit-Limit missing or not a number`, `FAIL  401 without token: expected HTTP 401, got 200`, `FAIL  403 for member on admin route: expected HTTP 403, got 404` and `FAIL  audit log: expected HTTP 200, got 404`.
+(5) Bob's reassign prints `HTTP/1.1 403 Forbidden` and a problem body with `"detail":"Only a team lead or an admin can do this."` (bob is a plain member of Platform Team; the 403 comes before any `If-Match` check). The list call prints two tasks and a `nextCursor`. The conformance script ends with `14 passed, 4 failed`; the failing lines start `FAIL  me: header RateLimit-Limit missing or not a number`, `FAIL  401 without token: expected HTTP 401, got 200`, `FAIL  403 for member on admin route: expected HTTP 403, got 404` and `FAIL  audit log: expected HTTP 200, got 404`.
 
-Expected output (typical; not yet run), the tail of `dotnet build` and `dotnet test`, the health call, the first `psql` query, the start of the seed task list (`GET /v1/projects/9a000000-0000-4000-8000-000000000001/tasks?limit=2`) and the passing lines of the conformance script (ids and times vary):
+Expected output (typical), the tail of `dotnet build` and `dotnet test`, the health call, the first `psql` query, the start of the seed task list (`GET /v1/projects/9a000000-0000-4000-8000-000000000001/tasks?limit=2`) and the passing lines of the conformance script (ids and times vary):
 ```text
     0 Error(s)
 Passed!  - Failed: 0, Passed: <total>, Skipped: 0, Total: <total>
@@ -1549,7 +1570,10 @@ PASS  cursor pagination (2 + 1 tasks, no overlap, last page has nextCursor null)
 ## Try it
 Starter in `exercise/starter`, solution in `exercise/solution`: harden `If-Match`.
 
-1. **Guided.** Copy `exercise/starter/src/BuildingBlocks/Http/ETags.cs` over `src/BuildingBlocks/Http/ETags.cs`. Fill `TODO 1`: a weak validator such as `W/"3"` must be refused with a 400 (`ProblemException.BadRequest`) and a clear message. Call a PATCH with `--if-match` replaced by a `curl.exe` header `W/"2"` (PowerShell quoting is easier with a small script, or use `dotnet test` after writing a test of your own) and confirm the 400.
+1. **Guided.** Copy `exercise/starter/src/BuildingBlocks/Http/ETags.cs` over `src/BuildingBlocks/Http/ETags.cs`. Fill `TODO 1`: a weak validator such as `W/"3"` must be refused with a 400 (`ProblemException.BadRequest`) and a clear message. Create the header file `requests/weak-if-match.txt` containing exactly one line, `If-Match: W/"2"` (a file avoids PowerShell quoting problems). Restart the Host (`dotnet run --project src/Host`) and call a PATCH with that header; the expected answer is `HTTP/1.1 400 Bad Request` with the message you wrote as `detail` (the solution below uses `If-Match needs a strong ETag; weak tags such as W/"3" are not accepted.`):
+   ```powershell
+   curl.exe -s -i -X PATCH -H "Content-Type: application/json" -H "@requests/weak-if-match.txt" -d "@requests/patch-task.json" http://127.0.0.1:8000/v1/tasks/7a500000-0000-4000-8000-000000000004
+   ```
 2. **Change.** Fill `TODO 2`: the value `*` ("any version") must also be a 400, because it would switch the lost-update protection off. Explain in one sentence why a *read* with `If-None-Match: *` is a different case.
 3. **Stretch (no single answer).** The platform contract has `If-None-Match` only on `GET /v1/tasks/{id}`. Sketch what you would change in the contract, the Teams and Tasks endpoints and the tests to offer it for teams and projects too. Who must agree before you change `openapi.yaml`?
 
@@ -1619,6 +1643,7 @@ Why the extra care: HTTP says `If-Match` uses the *strong* comparison, and `*` m
 ## Common mistakes
 | Symptom or error text | Cause | Fix |
 |---|---|---|
+| `Bind for 127.0.0.1:5432 failed: port is already allocated` (or 8180), or `Failed to bind to address http://127.0.0.1:8000` | Another program or stack holds the port | Find and stop it ([README, section 3](../../README.md#3-configure)) |
 | `412` right after your own PATCH | You reused the `If-Match` of the previous call; every successful change bumps the version | Read the new `ETag` from the previous answer |
 | `428 Precondition Required` | `PATCH`, `complete` and `reassign` need `If-Match` | Send `--if-match <version>` (or the header) |
 | `404` for a project that exists | The project's team does not exist or the caller is neither a member nor an admin | Check the team id, use `X-Dev-User: alice` (admin) |
@@ -1633,7 +1658,7 @@ Use a version column and the concurrency token for lost-update protection, and m
 
 ## Going further
 - Compare `UpdateTaskEndpoint` with its [single-project twin](../../../backend-dotnet/source/phase-5-hardening/05-hardening/code/src/TasksApi/Features/Tasks/UpdateTaskEndpoint.cs): which lines changed because of the module boundary?
-- [Patterns 301 specification and query object](../../../../tutorials/patterns/301-super-hero-to-legendary/phase-1-application-patterns/03-specification-and-query-object.md): would `ListTasksEndpoint`'s filters be clearer as a specification? What would it cost?
+- [Design 301 specification and query object](../../../../tutorials/design/301-super-hero-to-legendary/phase-1-application-patterns/03-specification-and-query-object.md): would `ListTasksEndpoint`'s filters be clearer as a specification? What would it cost?
 - RFC 7396 (JSON Merge Patch): note why arrays can only be replaced, never edited in place.
 
 ## Summary

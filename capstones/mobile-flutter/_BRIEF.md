@@ -1,7 +1,7 @@
 # Mobile Flutter authoring brief
 
 The approved design is [TDD.md](TDD.md); the platform contract and its section 12.1 Decision column remain authoritative.
-Level 201; five chapters with the same numbering and S1?S10 screen names as mobile-kotlin. Android only, application id `com.code101.tasks.flutter`.
+Level 201; five chapters with the S1?S10 screen names. Android only, application id `com.code101.tasks.flutter`.
 
 | Chapter | Phase | Requirements |
 |---|---|---|

@@ -8,14 +8,13 @@ title: "Modular monolith to microservices"
 time: 90-120 min
 prerequisites: [csharp 301.1.01, csharp 301.3.06, csharp 301.3.07, csharp 201.4.10, docker 101.2.06]
 versions: { dotnet_sdk: "11.0.100", target_framework: "net11.0", Microsoft.AspNetCore.Authentication.JwtBearer: "11.0.0", keycloak_image: "quay.io/keycloak/keycloak:26.8.2" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, .NET SDK 11.0.100
 source: source/csharp/301-super-hero-to-legendary/phase-4-production/09-modular-monolith-to-microservices/
 assets: []
 ---
 
 # 09. Modular monolith to microservices
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -44,9 +43,14 @@ You will run the monolith, then split billing out without touching the order cod
 
 ## Before you start
 - **Prerequisites:** C# 301 lessons [01, clean architecture and vertical slices](../phase-1-architecture/01-clean-architecture-and-vertical-slices.md), [06, resilience with Polly](../phase-3-resilience-and-messaging/06-resilience-with-polly.md) and [07, background services, outbox and sagas](../phase-3-resilience-and-messaging/07-background-services-outbox-and-sagas.md); [C# 201 lesson 10, JWT authentication and authorization](../../201-hero-to-super-hero/phase-4-security-and-quality/10-jwt-authentication-and-authorization.md); [Docker 101 lesson 06, networks and Compose](../../../docker/101-zero-to-hero/phase-2-compose/06-networks-and-compose.md).
-- Tools: .NET SDK **11.0.100**; for the split part Docker with Compose and `curl`. Time: 90-120 minutes in **two sittings**; break after "Run it, part 1".
-- Ports: **5309** (host), **5319** (billing service), **8180** (Keycloak, the same port the capstone uses: stop that stack first).
-- Folder: create `lesson09` as in lesson 01 Step 1 (only `lesson09`, with the folders listed in Step 1 below). Copy `global.json` from lesson 01 Step 2.
+- **Tools:** the .NET SDK, installed once in [C# 101 lesson 01, Steps 2 and 3](../../101-zero-to-hero/phase-1-foundations/01-hello-csharp.md) (check: `dotnet --version` prints `11.0.100` or a later `11.0.1xx`). For "Part 2" and "Part 3": Docker with Compose, installed as in [Docker 101 lesson 01](../../../docker/101-zero-to-hero/phase-1-containers/01-what-is-a-container.md) (check: `docker --version`, `docker compose version`, and `docker info` without an error), and `curl` (check `curl.exe --version` on Windows PowerShell, `curl --version` elsewhere). In "Part 3" the bash token command also uses `python3` (check `python3 --version`; preinstalled on macOS and most Linux; PowerShell users do not need it). Time: 90-120 minutes in **two sittings**; break after "Part 1".
+
+  | New in this lesson | Version | Why | Install | Check |
+  |---|---|---|---|---|
+  | Microsoft.AspNetCore.Authentication.JwtBearer (NuGet) | 11.0.0 | validates Keycloak access tokens in `Billing.Service` | nothing to type: `dotnet run` restores it from the `PackageReference` in Step 6 (internet needed once). Single project: `dotnet add src/Billing.Service package Microsoft.AspNetCore.Authentication.JwtBearer --version 11.0.0` | `dotnet list src/Billing.Service package` shows `11.0.0` |
+  | `quay.io/keycloak/keycloak` image | 26.8.2 | the identity provider that issues service tokens | pulled by `docker compose up -d --wait` in Part 2 | `docker compose ps` shows `keycloak` as `running (healthy)`; http://localhost:8180 opens the Keycloak page |
+- **Ports:** **5309** (host), **5319** (billing service), **8180** (Keycloak, the same port the capstone uses: stop that stack first with `docker compose down` in the capstone folder). Find the holder of a port: Windows PowerShell `netstat -ano | findstr :8180`, macOS and Linux `lsof -i :8180`. To use another port, change it in `appsettings.json` (Urls), in `docker-compose.yml` (left number of `ports:`), in the `curl` commands and in `Billing:Remote:TokenEndpoint` and `Auth:*` settings.
+- **Folder:** you create `$HOME\code101\csharp301\lesson09` (Windows) or `~/code101/csharp301/lesson09` (macOS, Linux) in Step 1 and work only there. Create each file in your editor at the path shown.
 - Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
   course repository https://github.com/Uee03/Code101 under `source/csharp/301-super-hero-to-legendary/phase-4-production/09-modular-monolith-to-microservices/` (on that page choose **Code, Download ZIP**, or run
   `git clone https://github.com/Uee03/Code101.git`).
@@ -69,7 +73,17 @@ mkdir -p ~/code101/csharp301/lesson09/src/{Shop.Contracts,Shop.Billing,Billing.S
 mkdir -p ~/code101/csharp301/lesson09/{keycloak,requests}
 cd ~/code101/csharp301/lesson09
 ```
-Every command below runs in `lesson09` unless it says otherwise. Copy `global.json` from lesson 01 Step 2 into this folder (the content is identical).
+Every command below runs in `lesson09` unless it says otherwise. Copy the SDK pin from lesson 01 into this folder.
+
+PowerShell (Windows), in `lesson09`:
+```powershell
+Copy-Item ..\lesson01\global.json .\global.json
+```
+bash or zsh (macOS, Linux), in `lesson09`:
+```bash
+cp ../lesson01/global.json ./global.json
+```
+Expected: no output; `dotnet --version` run in `lesson09` prints `11.0.100` or a later `11.0.1xx`. If you skipped lesson 01, create `global.json` with the content shown in [lesson 01, Step 2](../phase-1-architecture/01-clean-architecture-and-vertical-slices.md).
 
 ### Step 2. The contract (public)
 **File: `src/Shop.Contracts/Shop.Contracts.csproj`**
@@ -503,7 +517,17 @@ KEYCLOAK_ADMIN=admin
 KEYCLOAK_ADMIN_PASSWORD=change-me-local-only
 ORDERS_CLIENT_SECRET=change-me-too-local-only
 ```
-Copy to `.env` (`copy .env.example .env` on Windows, `cp .env.example .env` elsewhere) and **change both passwords**. `.env` must never be committed.
+Copy it to `.env` in `lesson09` (the folder that holds `docker-compose.yml`) and **change both passwords**; `.env` must never be committed.
+
+PowerShell (Windows):
+```powershell
+Copy-Item .env.example .env
+```
+bash or zsh (macOS, Linux):
+```bash
+cp .env.example .env
+```
+Open `.env` in your editor and replace `change-me-local-only` and `change-me-too-local-only` with your own values (no spaces), then save. Keep `ORDERS_CLIENT_SECRET` in mind: you type the same value again in Part 2 and Part 3. Keys you must not change: the three variable names on the left of `=`. Check that compose reads the file: `docker compose config` prints the service with your values filled in (it prints the secrets, so do not paste its output anywhere).
 
 **File: `keycloak/realm-shop.json`**
 ```json
@@ -593,32 +617,34 @@ What it declares:
 
 ## Run it
 ### Part 1: the monolith (in process)
+In `lesson09`, terminal 1:
 ```text
 dotnet build src/Shop.Host
 dotnet run --project src/Shop.Host --no-build
 ```
-In a second terminal (use `curl.exe` on Windows PowerShell):
+The build ends with `Build succeeded.` (the first build restores packages); then the host logs that it is listening on `http://127.0.0.1:5309` and keeps running. In a second terminal (`cd` into `lesson09`; use `curl.exe` on Windows PowerShell, `curl` on macOS and Linux):
 ```text
 curl -s -X POST http://127.0.0.1:5309/orders -H "Content-Type: application/json" --data "@requests/order.json"
 ```
-**Predict:** what is the charge reference of the first order? Expected output (not yet run; derived from the code):
+**Predict:** what is the charge reference of the first order? Expected output (typical):
 ```text
 {"id":1,"customer":"Ada","paymentStatus":"Paid","chargeReference":"chg-1"}
 ```
 Stop the host with Ctrl+C. **Break here if you want to end the first sitting.**
 
 ### Part 2: split billing out
-1. Create `.env` from `.env.example` and set your own values. Start Keycloak and wait until it is healthy:
+1. In `lesson09`, create `.env` from `.env.example` and set your own values (Step 7 shows the copy command). Start Keycloak and wait until it is healthy:
 ```text
 docker compose up -d --wait
 docker compose ps
 ```
-`--wait` returns when the health check passes (this can take a minute on the first start while the image downloads). Expected: `keycloak` listed as `running (healthy)`.
-2. Start the Billing service in terminal A:
+`--wait` returns when the health check passes (this can take a minute on the first start while the image downloads). Expected: `keycloak` listed as `running (healthy)`. If it does not become healthy: `docker compose logs keycloak`; a realm-import error is reported there.
+2. Start the Billing service in terminal A (in `lesson09`):
 ```text
 dotnet run --project src/Billing.Service
 ```
-3. Start the monolith in **Remote** mode in terminal B. The secret must be the same as `ORDERS_CLIENT_SECRET` in `.env`.
+It logs that it is listening on `http://127.0.0.1:5319` and keeps running.
+3. Start the monolith in **Remote** mode in terminal B (a new terminal, `cd` into `lesson09`). The secret must be the same as `ORDERS_CLIENT_SECRET` in `.env`.
 
 PowerShell:
 ```powershell
@@ -633,11 +659,11 @@ export Billing__Remote__ClientSecret=change-me-too-local-only
 dotnet run --project src/Shop.Host
 ```
 (Use the value you put in `.env`.) The double underscore `__` is how environment variables spell the `:` of a configuration path. Environment variables override `appsettings.json`.
-4. Terminal C: the same request as before.
+4. Terminal C (a third terminal, `cd` into `lesson09`): the same request as before.
 ```text
 curl -s -X POST http://127.0.0.1:5309/orders -H "Content-Type: application/json" --data "@requests/order.json"
 ```
-Expected output is **identical** to Part 1 (not yet run):
+Expected output is **identical** to Part 1 (typical):
 ```text
 {"id":1,"customer":"Ada","paymentStatus":"Paid","chargeReference":"chg-1"}
 ```
@@ -663,24 +689,20 @@ curl.exe -s -X POST http://127.0.0.1:5319/billing/charges -H "Authorization: Bea
 Expected output of the second call: `{"orderId":1,"status":"Paid","reference":"chg-2"}` (the second charge on this service instance, because the order in Part 2 was the first). To see a **403**, remove the `charge` role from the service account in the Keycloak admin console (http://localhost:8180, log in with the admin account from `.env`), get a fresh token and repeat: the token is still valid, but the policy refuses it.
 
 ### Clean up
-Stop the three `dotnet` processes with Ctrl+C, clear the variables (`Remove-Item Env:Billing__Mode, Env:Billing__Remote__ClientSecret` in PowerShell; `unset Billing__Mode Billing__Remote__ClientSecret` in bash), then:
+Stop the three `dotnet` processes with Ctrl+C, clear the variables in the terminal where you set them (`Remove-Item Env:Billing__Mode, Env:Billing__Remote__ClientSecret` in PowerShell; `unset Billing__Mode Billing__Remote__ClientSecret` in bash), then in `lesson09`:
 ```text
-docker compose down -v
+docker compose down -v --remove-orphans
 ```
+Check: `docker compose ps` lists no services.
 
 ## How it works
-```mermaid
-flowchart LR
-    subgraph Mono["Shop.Host (monolith)"]
-        O["Orders endpoint"] --> I["IBillingApi"]
-    end
-    I -->|"Mode = InProcess"| M["BillingService (internal)"]
-    I -->|"Mode = Remote"| H["HttpBillingApi + token handler"]
-    H -->|"Bearer token"| S["Billing.Service"]
-    H -. "client credentials" .-> K["Keycloak"]
-    S -. "keys, issuer" .-> K
-    S --> M2["BillingService (internal)"]
-```
+**Diagram 1: the module split.** Open [diagrams/301-09-module-split.drawio](../../diagrams/301-09-module-split.drawio) (VS Code extension "Draw.io Integration", id `hediet.vscode-drawio`, or drag the file onto https://app.diagrams.net).
+
+How to read it:
+- The left grey box is the monolith, `Shop.Host`. The `Orders endpoint` only knows the yellow `IBillingApi` contract.
+- `Billing:Mode = InProcess` sends the call to the internal `BillingService` in the same process. `Billing:Mode = Remote` sends it through `HttpBillingApi` and its token handler.
+- The remote call goes to the right grey box, `Billing.Service`: the red box checks signature, issuer, audience and the `charge` role, then runs the **same** green billing module.
+- Dashed arrows go to Keycloak: the host gets a service-account token (client credentials); the Billing service downloads the signing keys.
 **When to split.** Split a module into a service when you can name the *reason* and measure it:
 - **Independent scaling:** billing needs 20 instances at month end and orders needs 2 (measure per-module CPU and memory).
 - **Independent deployment and ownership:** one team must ship daily without coordinating with the others.
@@ -752,7 +774,17 @@ Use service identity when the callee needs to know *which service* called; forwa
 
 ## Try it
 Parse an `aud` claim correctly. A JWT `aud` is either one string or an array of strings.
-1. **Guided.** In a new folder `exercise09` create the three files below (`RoleCheck.csproj`, `Audience.cs`, `Program.cs`) and complete the TODO.
+1. **Guided.** Create the folder and files; from `$HOME\code101\csharp301` (PowerShell):
+```powershell
+mkdir exercise09
+cd exercise09
+```
+macOS and Linux, from `~/code101/csharp301`:
+```bash
+mkdir -p exercise09
+cd exercise09
+```
+Then create the three files below in `exercise09` (`RoleCheck.csproj`, `Audience.cs`, `Program.cs`) and complete the TODO. This is a separate small program: it needs no Docker and no packages.
 
 **File: `RoleCheck.csproj`**
 ```xml
@@ -793,7 +825,7 @@ Console.WriteLine(Audience.Includes("[\"account\"]", "billing-service"));
 Console.WriteLine(Audience.Includes("42", "billing-service"));
 Console.WriteLine(Audience.Includes("not json", "billing-service"));
 ```
-Run `dotnet run --project .` in `exercise09`. Expected output when you are done: `True`, `True`, `False`, `False`, `False`, one per line.
+Run `dotnet run --project . --nologo` in `exercise09`. Expected output when you are done: `True`, `True`, `False`, `False`, `False`, one per line (with the starter, all five lines print `False`).
 
 2. **Review exercise (the 301 kind).** A pull request proposes, in one go: (a) `Shop.Host` references `Shop.Billing`'s `BillingService` class directly "to save a call", (b) `Shop.Billing` reads the `orders` table to show the customer name on invoices, (c) the Billing service accepts any valid token from the realm, (d) the host retries `POST /billing/charges` three times on any error, (e) the client secret is added to `appsettings.json` "for convenience". For each, say whether it violates a rule from this lesson, which rule, and the smallest fix.
 3. **Stretch.** Add a second role `refund` and a `POST /billing/refunds` endpoint protected by its own policy. Which service account gets the role? What do you change in the realm file, and which test proves that the orders service **cannot** refund?

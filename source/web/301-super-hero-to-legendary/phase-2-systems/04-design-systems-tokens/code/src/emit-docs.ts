@@ -18,7 +18,7 @@ th, td { text-align: left; padding: var(--space-2); border-bottom: 1px solid var
 .swatch { display: inline-block; width: 1.5rem; height: 1.5rem; vertical-align: middle; border: 1px solid var(--color-border-default); border-radius: var(--radius-sm); }
 `;
 
-// The page uses no inline styles, so it also works under a strict Content-Security-Policy (lesson 08).
+// The page uses no inline styles, so it also works under a strict Content-Security-Policy (lesson 13).
 export function emitDocs({ shared, light, resolvedLight, resolvedDark }: DocsInput): { html: string; css: string } {
   const swatchRules: string[] = [];
 

@@ -10,9 +10,9 @@ PostgreSQL only in Docker. Four independent lessons for complete beginners. Each
 | `04-reading-data` | Reading data | Three focused reading queries: cheapest available books, titles beginning with F, and books with an unknown publication date. |
 
 ## Prerequisites and extraction
-- Complete Docker 101 lesson 01; Docker must be running in Linux-container mode. Author baseline: CLI/Engine 29.9.3, Compose 5.7.0, official postgres:17-alpine (Docker Hub checked 2026-11-23).
-- No system-wide PostgreSQL, psql, Python or .NET install. IDEs are optional; lesson 02 shows JetBrains/VS Code settings and an honest Visual Studio provider note.
-- Windows: right-click zip > Extract All to your home folder's code101 folder. macOS: double-click and move its extracted folder to code101. Linux: Extract Here, then move the folder to code101.
+- Install Docker first: follow the section "What to install" of Databases 101 lesson 01 (`tutorials/databases/101-zero-to-hero/phase-1-first-queries/01-what-a-database-is.md` in https://github.com/Uee03/Code101). Check with `docker info --format "{{.ServerVersion}} | {{.OSType}}"`; the output must end in `linux`. On Linux put `sudo` before every `docker` command.
+- Nothing else is installed: PostgreSQL 17 (image `postgres:17-alpine`) and `psql` run inside the container. Connection values for any client on your computer: host `localhost`, port `5432`, database `code101`, user `learner`, password `learn_local_only` (lesson 02 shows the IDE steps).
+- Extract the pack. Windows: right-click `databases.zip` > **Extract All**, open `databases\101-zero-to-hero\phase-1-first-queries`, copy that folder into `C:\Users\<you>\code101\` and rename the copy `databases-101-phase-1-first-queries`. macOS: double-click `databases.zip`, then copy and rename the same folder into `~/code101/` in Finder. Linux: right-click > **Extract Here**, then copy and rename the same way into `~/code101/`. The Run commands below use exactly that folder name.
 - Open a lesson's code folder; keep the adjacent exercise folder. A code folder alone is not the complete lab because Compose also mounts ../exercise.
 - Only one database lab at a time: every lesson binds 127.0.0.1:5432:5432. Docker 101 does not publish this port. Finish the previous project with down -v before the next.
 
@@ -39,7 +39,3 @@ The example password is public, disposable and local-only; never reuse it. Copy 
 docker compose -p code101-db01 stop
 docker compose -p code101-db01 down -v --remove-orphans
 ```
-
-
-## For maintainers
-verify.json requires docker, checks the engine, copies .env.example to .env in a temporary clean copy, starts a code101-verify-* Compose project with --wait, runs the SQL once and the exercise solution once, and always removes the project with down -v --remove-orphans. Run lessons sequentially because of host port 5432. No unit suites, linters or benchmarks. No custom images are built. No art is used. Full SQL result tables and actual errors are in the tutorials; author captures are tracked under tutorials/databases.

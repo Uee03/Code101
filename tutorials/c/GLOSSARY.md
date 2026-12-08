@@ -9,6 +9,8 @@ Definitions follow the first introduction in the 101 lessons.
 - **prompt:** The text before the typing area; not part of a command.
 - **editor:** An application for writing and saving text files.
 - **PATH:** The list of folders where the operating system looks for commands.
+- **MSYS2 / gcc:** A free collection of developer tools for Windows / the GNU C compiler it installs.
+- **Developer PowerShell for VS:** A PowerShell window, installed with Visual Studio or its Build Tools, in which the Microsoft `cl` compiler is found; a normal PowerShell does not know `cl`.
 - **function:** A named block of steps; every C program starts in `main`.
 - **string:** Text in double quotes, such as `"Hello"`.
 - **escape sequence:** A backslash code inside text, such as `\n` for a new line.

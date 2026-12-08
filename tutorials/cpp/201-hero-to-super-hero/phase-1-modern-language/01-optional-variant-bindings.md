@@ -8,14 +8,13 @@ title: "Optional, variant and structured bindings"
 time: 50 min
 prerequisites: [cpp-101]
 versions: { cmake: "3.28 or newer", cxx: "C++20" }
-verified: not yet run
+verified: 2026-12-06 on Windows 11, MSVC 19.52, CMake 4.3.1
 source: source/cpp/201-hero-to-super-hero/phase-1-modern-language/01-optional-variant-bindings/
 assets: []
 ---
 
 # 01. Optional, variant and structured bindings
 
-> **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
 ## What you will be able to do
 By the end of this lesson you will be able to:
@@ -39,17 +38,26 @@ A key on a ring of keys either opens the door or it does not. A good lock never 
 A small settings reader. It turns text such as `8080`, `true` or `notes` into a typed value, describes each value, and looks up a port with a safe default. It runs in a terminal and prints eleven lines.
 
 ## Before you start
-- Recommended: C++ 101 lessons 05 to 12 (functions, `std::map`, structured bindings, exceptions). Compiler and CMake from 101 lesson 01: any C++20 compiler (GCC 11+, Clang 14+, Visual Studio 2022) and CMake 3.28 or newer.
+- Prerequisite lessons: recommended C++ 101 lessons 05 to 12 (functions, `std::map`, structured bindings, exceptions).
+- Tools for lessons 01 to 06: a C++20 compiler, CMake 3.28 or newer and VS Code. All three were installed in [C++ 101 lesson 01](../../101-zero-to-hero/phase-1-foundations/01-hello-cpp.md#step-2-install-a-compiler-and-cmake) (Steps 2 to 4); nothing else is installed before lesson 07. Check them in a **new** terminal (**Windows:** PowerShell; **macOS/Linux:** Terminal). If a check fails, run the install command from the table, close the terminal, open a new one and check again.
+
+| Tool | Version | Why | Install: Windows (PowerShell) | Install: macOS | Install: Linux (Debian/Ubuntu) | Check | Expected output |
+|---|---|---|---|---|---|---|---|
+| CMake | 3.28 or newer | Reads `CMakeLists.txt` and runs the compiler | `winget install --id Kitware.CMake -e` | `brew install cmake` | `sudo apt install cmake` | `cmake --version` | First line `cmake version 3.28.3` or a higher number (Windows with Visual Studio 2026 Build Tools: 4.2 or higher) |
+| C++20 compiler | MSVC from Visual Studio 2022 or 2026 Build Tools, GCC 11+ or Clang 14+ | Turns your `.cpp` files into a program | `winget install --id Microsoft.VisualStudio.BuildTools -e --override "--passive --wait --add Microsoft.VisualStudio.Workload.VCTools --includeRecommended"` | `xcode-select --install` | `sudo apt install build-essential` | Windows: the `vswhere` command in [101 lesson 01, Step 3](../../101-zero-to-hero/phase-1-foundations/01-hello-cpp.md#step-3-check-the-tools); macOS: `clang++ --version`; Linux: `g++ --version` | Windows: a line such as `Visual Studio Build Tools 2026` (2022 is fine); macOS: `Apple clang version 15.0.0` or newer; Linux: `g++ (...) 11.x` or a higher major number |
+| Visual Studio Code | current release | Write and save the files | `winget install --id Microsoft.VisualStudioCode -e` | `brew install --cask visual-studio-code` | `sudo snap install code --classic` | `code --version` | A version number on the first line |
+
+  Download pages: https://cmake.org/download/, https://visualstudio.microsoft.com/downloads/ (Build Tools), https://code.visualstudio.com/download. Other Windows compilers (MSYS2 GCC) and other Linux distributions are covered in 101 lesson 01, Step 2.
 - Time: 50 minutes (about 25 for reading and typing, 15 for the program, 10 for the exercise).
 - Source pack (optional): every file is shown in full in this lesson, so you can follow without it. The finished code, the exercise starter and the solution are in the
   course repository https://github.com/Uee03/Code101 under `source/cpp/201-hero-to-super-hero/phase-1-modern-language/01-optional-variant-bindings/` (on that page choose **Code, Download ZIP**, or run
   `git clone https://github.com/Uee03/Code101.git`).
-- [How every C++ 201 lesson works](../../README.md#c-201-hero-to-super-hero) explains folders, building and running. The short form is in Step 1 and the Run it section.
+- Folders and build commands are shown in Step 1 and in Run it below; the same pattern is used in lessons 02 to 06. Background: [How every C++ 201 lesson works](../../README.md#c-201-hero-to-super-hero).
 
 ## Steps
 
 ### Step 1. Create the folder
-Use a new folder for each lesson. In any terminal, **Windows PowerShell**:
+Use a new folder for each lesson. Open a terminal (**Windows:** PowerShell; **macOS/Linux:** Terminal) and run the commands for your system. The commands print nothing when they work. **Windows PowerShell**:
 
 **File: terminal (not a saved file)**
 ```powershell
@@ -64,10 +72,10 @@ Set-Location "$HOME/code101/cpp201/lesson01"
 mkdir -p "$HOME/code101/cpp201/lesson01"
 cd "$HOME/code101/cpp201/lesson01"
 ```
-Open only this folder in VS Code (**File > Open Folder**). To recover later, run the same `Set-Location` or `cd` line again.
+Open only this folder in VS Code: **File > Open Folder**, choose `lesson01`, then **Terminal > New Terminal** (the terminal starts in `lesson01`; check with `Get-Location` or `pwd`). To get back to the folder in any other terminal, run the same `Set-Location` or `cd` line again.
 
 ### Step 2. Write the build recipe
-This is the 101 recipe with the program called `values`. The lines mean the same as in 101 lesson 01: C++20, extensions off, warnings on.
+In VS Code create the file `CMakeLists.txt` in `lesson01` (hover over the folder name in the Explorer, choose **New File**), paste the text below and save with **Ctrl+S** (macOS **Cmd+S**). This is the 101 recipe with the program called `values`. The lines mean the same as in 101 lesson 01: C++20, extensions off, warnings on.
 
 **File: `CMakeLists.txt`**
 ```cmake
@@ -89,7 +97,7 @@ endif()
 ```
 
 ### Step 3. Write the program
-Create `main.cpp` in the same folder and type it whole. The explanation comes after you run it, in the order the code runs.
+Create `main.cpp` in the same folder (**New File**), type it whole and save it. The explanation comes after you run it, in the order the code runs.
 
 **File: `main.cpp`**
 ```cpp
@@ -191,9 +199,11 @@ In `lesson01`:
 cmake -S . -B build
 cmake --build build
 ```
-Run it: Windows PowerShell `.\build\out\values.exe`; macOS/Linux `./build/out/values`. (MSYS2 users add `-G Ninja` to the first command.)
+What you see: the first command ends with `-- Build files have been written to: ` and your folder; the second ends without a line containing `error` (warnings are possible; read them). If you use the MSYS2 compiler of 101 lesson 01, add `-G Ninja` to the first command.
 
-Expected output (derived by reading the code, not yet run):
+Run it: Windows PowerShell `.\build\out\values.exe`; macOS/Linux `./build/out/values`.
+
+Expected output (typical):
 
 **File: terminal output (program output only, not a saved file)**
 ```text

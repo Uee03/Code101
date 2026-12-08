@@ -22,8 +22,10 @@ A bank teller does not invent rules at the counter: the rules (a withdrawal need
 The whole API on top of Postgres: a connection pool, a `store` module (the only code that writes SQL), handlers for every operation, ETag and `If-Match`, cursor pagination, filters, and `Idempotency-Key`. At the end the conformance script passes **17 of 18** checks; only the `RateLimit-*` headers of `me` are missing (chapter 05). **Warning:** to keep the chapter on data, the token is *read but not verified* here. That is unsafe on purpose: you will forge a token in this chapter and see it accepted, and chapter 03 fixes it.
 
 ## Before you start
-- Chapter 01 done (or its pack unzipped): the project folder `tasks-api` with `db/`, `keycloak/`, `docker-compose.yml`, `scripts/` and the files of chapter 01. This chapter's pack `backend-rust-phase-2-data.zip` (folder `02-data-and-stored-functions/code`) holds the whole project at the end of the chapter.
-- Docker running, host ports 5432, 8000 and 8180 free, Rust 1.100 or newer.
+- Chapter 01 done (or its pack unzipped): the project folder `tasks-api` with `db/`, `keycloak/`, `docker-compose.yml`, `scripts/` and the files of chapter 01. This chapter's pack is `backend-rust/phase-2-data/` in `packs/backend-rust.zip` (folder `02-data-and-stored-functions/code`) and holds the whole project at the end of the chapter. If you work from the pack, copy `.env.example` to `.env` in that folder first (**Windows PowerShell** `Copy-Item .env.example .env`, macOS and Linux `cp .env.example .env`).
+- Tools: Rust 1.100.0 or newer, Docker, Python 3.10 or newer, as installed in chapter 01 (README, ["What to install"](../../README.md#what-to-install)). Check: `cargo --version`, `docker info` (prints a `Server:` section).
+- Host ports 5432, 8000 and 8180 are free; no other backend or `cargo run` is running.
+- Work in the folder `tasks-api` (or the pack folder). Every command below runs there unless it says otherwise. macOS and Linux: type `python3` where the text says `python`.
 - Unchanged from chapter 01, so not repeated here: `.gitignore`, `rustfmt.toml`, `docker-compose.yml`, `db/`, `keycloak/`, `scripts/api.py`, `scripts/conformance.py`, `src/validation.rs` and `src/error.rs`.
 
 What the database offers (from the platform schema; you do not change it):
@@ -105,7 +107,7 @@ PUBLIC_BASE_URL=http://localhost:8000
 DATABASE_URL=postgres://tasks_app:tasks_app_local_only@127.0.0.1:5432/tasksteams
 RUST_LOG=info
 ```
-Two new settings. `DATABASE_URL` uses the limited role `tasks_app`, **not** the administrator `tasks_admin`: even if someone found a flaw in the API, the connection could not drop a table or rewrite the audit log. `PUBLIC_BASE_URL` is what the absolute `Location` header of a created resource starts with; the program does not derive it from the `Host` header, because a client controls that header. Copy the file again if you already have a `.env`: `Copy-Item .env.example .env -Force` (Windows PowerShell) or `cp .env.example .env`.
+Two new settings. `DATABASE_URL` uses the limited role `tasks_app`, **not** the administrator `tasks_admin`: even if someone found a flaw in the API, the connection could not drop a table or rewrite the audit log. `PUBLIC_BASE_URL` is what the absolute `Location` header of a created resource starts with; the program does not derive it from the `Host` header, because a client controls that header. Replace the content of `.env.example` with the block above, then copy it over your `.env` of chapter 01 (**Windows PowerShell** `Copy-Item .env.example .env -Force`; macOS and Linux `cp .env.example .env`).
 
 **File: `src/config.rs`**
 ```rust
@@ -2046,7 +2048,7 @@ where
 **Idempotent creates.** `create_once` wraps the work of a `POST`. Without an `Idempotency-Key` it just runs. With one it: (1) hashes the request (path plus canonical JSON body) with SHA-256; (2) asks the store to claim the key; (3) runs the real work only when the claim is `Fresh` and then stores the response (location, ETag, body) with the key; (4) on a repeat answers with the stored response and the header `Idempotent-Replayed: true`; (5) refuses a different body with 422 and a still-running request with 409. The work is passed in as a closure, `|| async { ... }`; `F: FnOnce() -> Fut` says "a function that returns a future, called once".
 
 ### Step 18. The handlers: `src/handlers/`
-A handler does four things in a fixed order: (1) check the **scope** of the token, (2) find the object and check the caller's **access** to its team (404 for strangers), (3) check the **role** within the team (403) and the **preconditions** (`If-Match`), (4) call the store and shape the answer. Create the folder `src/handlers` (chapter 01 made it) and replace or add these files.
+A handler does four things in a fixed order: (1) check the **scope** of the token, (2) find the object and check the caller's **access** to its team (404 for strangers), (3) check the **role** within the team (403) and the **preconditions** (`If-Match`), (4) call the store and shape the answer. Create the folder `src/handlers` if it is missing (chapter 01 made it). In it, `mod.rs`, `health.rs`, `me.rs` and `teams.rs` **replace** the chapter 01 files; `users.rs`, `members.rs`, `projects.rs`, `tasks.rs`, `comments.rs` and `audit.rs` are **new**.
 
 **File: `src/handlers/mod.rs`**
 ```rust
@@ -2921,7 +2923,7 @@ x-request-id: 760f8c4a-3720-4dd0-9ebb-fa829fe03867
 }
 ```
 ```text
-python scripts/api.py --as alice GET /v1/tasks/7a500000-0000-4000-8000-000000000004 --if-none-match 1
+python scripts/api.py --as alice --if-none-match 1 GET /v1/tasks/7a500000-0000-4000-8000-000000000004
 ```
 ```text
 HTTP 304
@@ -2947,7 +2949,7 @@ x-request-id: 22f5d71a-fd63-48d0-b3cd-8491d35c983a
 }
 ```
 ```text
-python scripts/api.py --as alice PATCH /v1/tasks/7a500000-0000-4000-8000-000000000004 --if-match 1 priority=high assigneeId:=null dueDate=2027-03-15
+python scripts/api.py --as alice --if-match 1 PATCH /v1/tasks/7a500000-0000-4000-8000-000000000004 priority=high assigneeId:=null dueDate=2027-03-15
 ```
 ```text
 HTTP 200
@@ -2972,7 +2974,7 @@ x-request-id: b73b2bd5-f447-4b29-b996-888618e28fd1
 }
 ```
 ```text
-python scripts/api.py --as alice PATCH /v1/tasks/7a500000-0000-4000-8000-000000000004 --if-match 1 priority=low
+python scripts/api.py --as alice --if-match 1 PATCH /v1/tasks/7a500000-0000-4000-8000-000000000004 priority=low
 ```
 ```text
 HTTP 412
@@ -2990,7 +2992,7 @@ x-request-id: a232dad7-f5e7-4b81-a295-8b0b7cfed7f9
 ```
 An assignee who is not in the project's team is refused with a field error:
 ```text
-python scripts/api.py --as alice PATCH /v1/tasks/7a500000-0000-4000-8000-000000000004 --if-match 2 assigneeId=11111111-1111-4111-8111-111111111111
+python scripts/api.py --as alice --if-match 2 PATCH /v1/tasks/7a500000-0000-4000-8000-000000000004 assigneeId=11111111-1111-4111-8111-111111111111
 ```
 ```text
 HTTP 422
@@ -3014,7 +3016,7 @@ x-request-id: a9d0efe2-22af-4e37-80ab-839dd3ece560
 ```
 Complete the task (this calls `complete_task`), then try to complete a cancelled task (`PATCH` its status to `cancelled` first), then reassign as a member (403, only leads reassign) and with a stale version (412 comes from the database function this time):
 ```text
-python scripts/api.py --as alice POST /v1/tasks/7a500000-0000-4000-8000-000000000004/complete --if-match 2
+python scripts/api.py --as alice --if-match 2 POST /v1/tasks/7a500000-0000-4000-8000-000000000004/complete
 ```
 ```text
 HTTP 200
@@ -3039,8 +3041,8 @@ x-request-id: 26327f5c-440f-45b5-8743-8386abe05b7f
 }
 ```
 ```text
-python scripts/api.py --as alice PATCH /v1/tasks/7a500000-0000-4000-8000-000000000005 --if-match 1 status=cancelled
-python scripts/api.py --as alice POST /v1/tasks/7a500000-0000-4000-8000-000000000005/complete --if-match 2
+python scripts/api.py --as alice --if-match 1 PATCH /v1/tasks/7a500000-0000-4000-8000-000000000005 status=cancelled
+python scripts/api.py --as alice --if-match 2 POST /v1/tasks/7a500000-0000-4000-8000-000000000005/complete
 ```
 ```text
 HTTP 409
@@ -3058,7 +3060,7 @@ x-request-id: f07eeed7-ffae-4831-916e-170f3cccb4e5
 ```
 (The first command printed the updated task with status `cancelled`; it is cut here.) The text `a cancelled task cannot be completed` is the message of the SQL function, passed through. Reassign:
 ```text
-python scripts/api.py --as bob POST /v1/tasks/7a500000-0000-4000-8000-000000000004/reassign --if-match 3 assigneeId=b0b00000-0000-4000-8000-000000000002
+python scripts/api.py --as bob --if-match 3 POST /v1/tasks/7a500000-0000-4000-8000-000000000004/reassign assigneeId=b0b00000-0000-4000-8000-000000000002
 ```
 ```text
 HTTP 403
@@ -3075,7 +3077,7 @@ x-request-id: ccbee108-ebb0-4e71-9af9-cbd596a2dc6c
 }
 ```
 ```text
-python scripts/api.py --as alice POST /v1/tasks/7a500000-0000-4000-8000-000000000006/reassign --if-match 9 assigneeId=b0b00000-0000-4000-8000-000000000002
+python scripts/api.py --as alice --if-match 9 POST /v1/tasks/7a500000-0000-4000-8000-000000000006/reassign assigneeId=b0b00000-0000-4000-8000-000000000002
 ```
 ```text
 HTTP 412
@@ -3094,9 +3096,9 @@ x-request-id: 3671c81d-7cf5-4684-95bf-64b9cd6a81fc
 With `--if-match 1` instead the same request answers 200 with `"assigneeId": "b0b00000-0000-4000-8000-000000000002"` and the ETag `"2"`.
 
 ### 5. Idempotency, hidden teams and the audit trail
-The same create three times: first creates (201), the second replays (same id, `idempotent-replayed: true`), the third has the same key but another title (422). Output shortened to the interesting lines:
+The same create three times with the key `demo-key-0001`: the first creates (201), the second is the identical command again and replays the stored answer (same id, `idempotent-replayed: true`), the third has the same key but another title (422). Run the first command, then run it again unchanged, then run the third. Output shortened to the interesting lines. First command:
 ```text
-python scripts/api.py --as alice POST /v1/projects/9a000000-0000-4000-8000-000000000001/tasks -H "Idempotency-Key: demo-key-0001" title="Write the lesson" priority=high
+python scripts/api.py --as alice -H "Idempotency-Key: demo-key-0001" POST /v1/projects/9a000000-0000-4000-8000-000000000001/tasks title="Write the lesson" priority=high
 ```
 ```text
 HTTP 201
@@ -3121,7 +3123,11 @@ x-request-id: e71deb8e-da57-4536-a892-8ea10c4ebc79
   "version": 1
 }
 ```
-The replay is identical but carries `idempotent-replayed: true` next to `etag: "1"`, and the third call answers:
+The replay (the first command again) is identical but carries `idempotent-replayed: true` next to `etag: "1"`. The third command is the first with another title:
+```text
+python scripts/api.py --as alice -H "Idempotency-Key: demo-key-0001" POST /v1/projects/9a000000-0000-4000-8000-000000000001/tasks title="Another title" priority=high
+```
+It answers:
 ```text
 HTTP 422
 content-type: application/problem+json
@@ -3136,11 +3142,12 @@ x-request-id: 0902536f-8ae4-4ae8-9b5b-49fe25a4930e
   "traceId": "0902536f-8ae4-4ae8-9b5b-49fe25a4930e"
 }
 ```
-(The JSON keys of these two answers are in alphabetical order because they went through a `serde_json::Value`; clients do not care.) A team nobody but carol belongs to: alice (admin) creates it with carol as lead, and then **bob gets a 404**, not a 403:
+(The JSON keys of these two answers are in alphabetical order because they went through a `serde_json::Value`; clients do not care.) A team nobody but carol belongs to: alice (admin) creates it with carol as lead. The answer is `HTTP 201`; copy the value of its `"id"` field (a UUID) and use it instead of `TEAM_ID` in the second command, where **bob gets a 404**, not a 403 (the `id` and the other values below are from one run; yours differ):
 ```text
 python scripts/api.py --as alice POST /v1/teams name="Secret Team" leadUserId=ca401000-0000-4000-8000-000000000003
-python scripts/api.py --as bob GET /v1/teams/8cf8e34f-e91a-46da-b0e3-51716efd5c14
+python scripts/api.py --as bob GET /v1/teams/TEAM_ID
 ```
+Expected for the second command:
 ```text
 HTTP 404
 content-type: application/problem+json
@@ -3155,7 +3162,7 @@ x-request-id: a809da63-8c23-4b72-ae33-1a08c13ac7a4
   "traceId": "a809da63-8c23-4b72-ae33-1a08c13ac7a4"
 }
 ```
-(Use the `id` your first command printed.) Creating the same team name again gives 409 `A record with the same name or key already exists.` (the unique index). The audit trail shows who did what, written by the database triggers with the actor you set in each transaction (details shortened):
+Running the first command again gives 409 `A record with the same name or key already exists.` (the unique index on the lower-case team name). The audit trail shows who did what, written by the database triggers with the actor you set in each transaction (details shortened):
 ```text
 python scripts/api.py --as alice GET "/v1/audit-log?entityType=task&entityId=7a500000-0000-4000-8000-000000000004&limit=5"
 ```
@@ -3269,7 +3276,7 @@ Press Ctrl+C in Terminal 1, then `docker compose -p backend down -v --remove-orp
 - **New terms:** **pool** (shared database connections), **transaction** (all changes or none), **stored function**, **ETag** (version label of a resource), **optimistic concurrency**, **keyset pagination**, **idempotency key**, **merge patch**, **macro_rules** (a pattern-based code generator), **bind parameter**.
 
 ## Try it
-Starter: `exercise/starter` (a tiny Cargo project, no dependencies). Implement `page`, the idea behind `PageRequest::fetch`, on a plain list: items sorted by id; return up to `limit` names whose id is greater than `after`, and the cursor (the id of the last returned item) **only** when more items remain. Run it with `cargo run`.
+Starter: a tiny Cargo project without dependencies. Create it in your work folder (next to `tasks-api`) with `cargo new keyset-page`, replace `src/main.rs` and `Cargo.toml` with the two files below (or copy the pack folder `backend-rust/phase-2-data/02-data-and-stored-functions/exercise/starter`) and run `cargo run` inside it. Implement `page`, the idea behind `PageRequest::fetch`, on a plain list: items sorted by id; return up to `limit` names whose id is greater than `after`, and the cursor (the id of the last returned item) **only** when more items remain.
 
 **File: `exercise/starter/src/main.rs`**
 ```rust
@@ -3292,7 +3299,13 @@ fn main() {
     }
 }
 ```
-The starter folder also has a `Cargo.toml` like the one in the solution folder (`name = "keyset-page"`, `edition = "2024"`).
+The `Cargo.toml` of the exercise (the solution folder has the same file):
+```toml
+[package]
+name = "keyset-page"
+version = "0.1.0"
+edition = "2024"
+```
 
 <details><summary>Solution</summary>
 
