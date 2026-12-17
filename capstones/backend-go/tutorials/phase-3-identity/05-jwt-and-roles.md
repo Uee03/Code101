@@ -15,6 +15,8 @@ assets: []
 
 # 05. Identity: validating Keycloak tokens, roles and scopes
 
+> **Identity provider:** Keycloak is the default; Authentik is an alternative (the Go variables keep the name `KEYCLOAK_*` but take either provider's values): see [IDENTITY-PROVIDERS.md](../../../IDENTITY-PROVIDERS.md), section 4.
+
 ## Why it matters
 A concert ticket is useful because the door staff can check it without phoning the box office: the hologram, the date, the venue name and the seat are printed on it. An access token is the same: the API checks it **locally** (signature, issuer, audience, expiry) and never asks Keycloak per request. If the checks are wrong in one place, anyone with a printer gets in. This chapter writes those checks and removes the development stand-in.
 

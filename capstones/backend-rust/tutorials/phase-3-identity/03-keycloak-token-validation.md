@@ -15,6 +15,8 @@ assets: []
 
 # 03. Keycloak token validation
 
+> **Identity provider:** Keycloak is the default; Authentik is an alternative: see [IDENTITY-PROVIDERS.md](../../../IDENTITY-PROVIDERS.md), section 4.
+
 ## Why it matters
 At passport control the officer does not just read the name on the passport; they check the hologram, the stamp, the expiry date and that it is a passport of *this* kind for *this* country. Reading is not checking. In chapter 02 our API only read the token, and you walked through the border with a passport you printed yourself. This chapter makes the API a real border officer: it checks the signature with the issuer's public key, the issuer, the audience, the dates, and then applies roles and scopes.
 
@@ -687,7 +689,7 @@ sequenceDiagram
 - **Why `iss` and `aud` matter even with a valid signature.** A perfectly signed token from another realm, or one issued for a different API of the same realm, must not open this API.
 - **Authorization is a second step.** Authentication answers *who*; the handlers then decide *what*: the scope (client permission), the role (user permission) and the team (data permission). Scope and role are an intersection: both must allow it.
 - **Revocation.** The API validates locally: it never asks Keycloak whether a token is still wanted. A token stays valid until it expires (5 minutes in this realm); that is the price of no network hop per request and the reason for short lifetimes.
-- **Authentik appendix.** With another OIDC provider only configuration changes: `TOKEN_ISSUER` (its issuer URL), `JWKS_URL` (its JWKS endpoint), `TOKEN_AUDIENCE` (an audience mapper that adds your API id), and the role claim: Authentik puts groups in `groups`; either map them to `realm_access.roles` with a property mapping or adapt `Claims` and `AuthUser::from`.
+- **Authentik appendix.** Keycloak is the default; Authentik is an alternative ([IDENTITY-PROVIDERS.md](../../../IDENTITY-PROVIDERS.md), section 4). With another OIDC provider only configuration changes: `TOKEN_ISSUER` (its issuer URL; Authentik's ends in `/`), `JWKS_URL` (its JWKS endpoint), `TOKEN_AUDIENCE` (for Authentik the provider's client id, `tasks-clients`; for another provider an audience mapper that adds your API id), and the role claim. Authentik puts group **names** in `groups`; the lesson [Authentik: zero to hero](../../../../tutorials/authentik/101-zero-to-hero/phase-1-identity-with-authentik/01-authentik-zero-to-hero.md) adds a scope mapping `roles` (the client must request that scope) that returns the Keycloak-shaped `realm_access.roles`, so `Claims` and `AuthUser::from` stay unchanged. Without that mapping, adapt `Claims` and `AuthUser::from` to read the claim you choose.
 - **New terms:** **JWT** and **JWS** (a signed token), **JWKS** (the issuer's public keys), **kid** (key id), **audience**, **issuer**, **leeway**, **key rotation**, **scope** versus **role**.
 
 ## Try it

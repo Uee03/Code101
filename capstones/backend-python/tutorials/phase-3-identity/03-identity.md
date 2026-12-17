@@ -15,6 +15,8 @@ assets: []
 
 # 03. Identity: validating Keycloak tokens, scopes and roles
 
+> **Identity provider:** Keycloak is the default; Authentik is an alternative: see [IDENTITY-PROVIDERS.md](../../../IDENTITY-PROVIDERS.md), section 4, and the appendix at the end of this chapter.
+
 ## Why it matters
 Imagine a concert hall. The guard at the door can accept a hand-written note saying "I am the VIP", or check a ticket with a hologram that only the box office can print. Chapter 02 accepted the note: it read the claims of the token and believed them. This chapter installs the hologram check. Without it, anyone who can type JSON is an admin, which is the first of the OWASP API risks (broken authentication).
 
@@ -771,16 +773,17 @@ Why this, not that:
 | Same message for every invalid token | Tell the caller which rule failed | An attacker gains nothing from the detail; the log keeps it for you |
 
 ### Appendix: the same steps with Authentik
-Authentik can replace Keycloak as the identity provider. The code does not change, only settings and a few claims. Check each value in your own Authentik instance (provider and application settings) before you rely on it; the endpoint layout is from the Authentik OAuth2 provider documentation.
+Keycloak is the default; Authentik is an alternative (free choice). The code does not change, only three settings and one provider-side mapping. The full table for every backend and client is in [IDENTITY-PROVIDERS.md](../../../IDENTITY-PROVIDERS.md); the click-by-click setup is the lesson [Authentik: zero to hero](../../../../tutorials/authentik/101-zero-to-hero/phase-1-identity-with-authentik/01-authentik-zero-to-hero.md), Step 15. Check each value in your own Authentik instance (provider and application settings) before you rely on it; the endpoint layout is from the Authentik OAuth2 provider documentation.
 
 | Setting or fact | Keycloak (this capstone) | Authentik |
 |-----------------|--------------------------|-----------|
-| `TOKEN_ISSUER` | `http://localhost:8180/realms/tasksteams` | `https://<host>/application/o/<application-slug>/` (default issuer mode, with the trailing slash) |
-| `JWKS_URL` | `.../realms/tasksteams/protocol/openid-connect/certs` | `https://<host>/application/o/<application-slug>/jwks/` |
+| `TOKEN_ISSUER` | `http://localhost:8180/realms/tasksteams` | `http://localhost:9000/application/o/tasks-teams/` (`https://<host>/application/o/<application-slug>/` in general; default issuer mode, with the trailing slash) |
+| `JWKS_URL` | `.../realms/tasksteams/protocol/openid-connect/certs` | `http://127.0.0.1:9000/application/o/tasks-teams/jwks/` (in a container joined to the Authentik network: `http://server:9000/application/o/tasks-teams/jwks/`) |
 | Signing algorithm | RS256 | choose a signing key (certificate) on the provider so that tokens are RS256; the verifier refuses anything else |
-| `TOKEN_AUDIENCE` | `tasks-api` through an audience mapper | the provider's client id is the usual audience; set `TOKEN_AUDIENCE` to it |
-| Roles | `realm_access.roles` | a scope mapping that adds the groups or roles claim you choose; change `principal_from_claims` to read it |
+| `TOKEN_AUDIENCE` | `tasks-api` through an audience mapper | the provider's client id, `tasks-clients`; set `TOKEN_AUDIENCE` to it |
+| Roles | `realm_access.roles` | Authentik puts group names in a `groups` claim. The lesson adds a scope mapping `roles` (the client must request the scope `roles`) that returns `roles` **and** `realm_access.roles`, so `principal_from_claims` needs no change. Without the mapping you would have to change it to read `groups` and translate the names |
 | Scopes | `scope` claim | `scope` claim from the requested scopes; define scope mappings for `tasks:read`, `tasks:write`, `tasks:admin` |
+| `sub` | the user's UUID | set the provider's Subject mode to the user UUID, because the API stores `sub` as a UUID |
 
 ## Try it
 Exercise: **read claims like the API.** Create a folder of your own (for example `code101/exercises`), and in it a file `claims.py` with the starter listing below (the same file is in the unzipped pack at `backend-python/phase-3-identity/03-identity/exercise/starter/claims.py`). Finish three functions: `audiences` (the `aud` claim may be a string or a list; always return a list), `scopes` (one space separated string into a set), and `allowed` (the audience is listed and the scope is granted). In that folder run `python claims.py` (macOS and Linux: `python3 claims.py`): only token `b` may write.

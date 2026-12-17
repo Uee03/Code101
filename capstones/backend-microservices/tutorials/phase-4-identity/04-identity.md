@@ -29,6 +29,8 @@ By the end of this chapter you will be able to:
 2. (Chapter 2) What did the stand-in identity forge, and why was it dangerous? <details><summary>Answer</summary>It trusted the <code>X-Dev-User</code> header, which any client can set.</details>
 3. (Chapter 3) Which header does <code>TeamsClient</code> relay to teams-service? <details><summary>Answer</summary>The caller's credentials (<code>Authorization</code> now).</details>
 
+> **Identity provider:** Keycloak is the default; Authentik is an alternative: see [IDENTITY-PROVIDERS.md](../../../IDENTITY-PROVIDERS.md), sections 4 and 6.
+
 ## Why it matters
 A building with a guard at the front door and unlocked doors inside is only as safe as the front door. With services behind a gateway the temptation is to check the token once at the edge and let the services trust whatever arrives. Then one misconfigured network rule, one container on the same network, or one developer port-forwarding a service makes every check disappear. **Zero trust** here means each service checks for itself. The gateway still earns its place: one place for rate limits, CORS, headers and a cheap early "no".
 
@@ -938,7 +940,7 @@ Validate tokens in **every** process that serves data, authorize next to the dat
 
 ## Going further
 - Token exchange (RFC 8693) and per-service audiences; mTLS with a service mesh: not built here, described in TDD section 7.
-- The Authentik variant: the same variables point at another issuer ([Authentik guide](../../../../tutorials/authentik/GUIDE.md)).
+- The Authentik variant (free choice): the same variables point at another issuer and audience ([IDENTITY-PROVIDERS.md](../../../IDENTITY-PROVIDERS.md), section 4; the [Authentik guide](../../../../tutorials/authentik/GUIDE.md)).
 - Chapter 5 adds the broker; messages carry **no** user token, so the consumers are services acting on their own behalf. Think about what that implies for authorization.
 
 ## Summary

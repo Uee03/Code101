@@ -110,6 +110,8 @@ def main() -> int:
     if list_only:
         for project, items in projects.items():
             print(f"{project}.zip ({len(items)} phases)")
+        if (ROOT / "unity").exists() and (not args or any(a in "unity" for a in args)):
+            print("unity.zip (whole unity/ folder)")
         return 0
     DIST.mkdir(parents=True, exist_ok=True)
     for project, items in projects.items():
@@ -118,6 +120,14 @@ def main() -> int:
             for inner, phase in items:
                 files += add_phase(zf, phase, f"{project}/{inner}")
         print(f"built {project}.zip ({len(items)} phases, {files} files)")
+    unity = ROOT / "unity"
+    if unity.exists() and (not args or any(a in "unity" for a in args)):
+        with zipfile.ZipFile(DIST / "unity.zip", "w", zipfile.ZIP_DEFLATED) as zf:
+            count = 0
+            for f in files_under(unity):
+                write_file(zf, f, f"unity/{f.relative_to(unity).as_posix()}")
+                count += 1
+        print(f"built unity.zip ({count} files)")
     if not args and ART.exists():
         with zipfile.ZipFile(DIST / "code101-art-assets.zip", "w", zipfile.ZIP_DEFLATED) as zf:
             for f in files_under(ART):

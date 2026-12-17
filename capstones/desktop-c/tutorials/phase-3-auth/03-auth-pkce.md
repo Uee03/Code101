@@ -27,6 +27,8 @@ assets: []
 1. In chapter 02, who frees the response of `ts_http_send`? <details><summary>Answer</summary>The caller, with `ts_http_response_free`; the function that turns a non-2xx answer into a problem frees it for you.</details>
 2. In platform primer 04, what are the three parties of the authorization code flow? <details><summary>Answer</summary>The client (our app), the authorization server (Keycloak) and the resource server (the API); the user agent (browser) carries the user between them.</details>
 
+> **Identity provider:** Keycloak is the default; Authentik is an alternative: see [IDENTITY-PROVIDERS.md](../../../IDENTITY-PROVIDERS.md), section 5.
+
 ## Why it matters
 An app that asks for the password itself teaches users to type it into anything that looks right, and it can steal it. The standard answer for native apps (RFC 8252) is: open the system browser, let the identity server ask for the password there, and receive only a short-lived **code** back. Because other programs on the same computer can see ports and URLs, the code is useless without a secret that never left the app: that is **PKCE**. The code you write here is the part of the flow that lives in your process; every line is a place where a secret can leak.
 

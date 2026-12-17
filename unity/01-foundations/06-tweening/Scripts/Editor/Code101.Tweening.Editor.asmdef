@@ -1,0 +1,19 @@
+{
+    "name": "Code101.Tweening.Editor",
+    "rootNamespace": "Code101.Tweening",
+    "references": [
+        "Code101.Tweening",
+        "UnityEngine.UI"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

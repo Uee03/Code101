@@ -1,0 +1,85 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="concepts" name="Realm, clients, roles and scopes">
+    <mxGraphModel dx="1000" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1000" pageHeight="580" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="user" value="User in a browser&lt;br&gt;alice, bob or carol" style="rounded=1;dashed=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="60" width="150" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="realm" value="Realm tasksteams (http://localhost:8180/realms/tasksteams)" style="swimlane;startSize=30;fillColor=#f5f5f5;strokeColor=#666666;html=1;" vertex="1" parent="1">
+          <mxGeometry x="230" y="20" width="730" height="540" as="geometry"/>
+        </mxCell>
+        <mxCell id="login" value="Login page of the realm&lt;br&gt;user name and password" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="realm">
+          <mxGeometry x="20" y="45" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="code" value="Authorization code flow&lt;br&gt;with PKCE S256" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="realm">
+          <mxGeometry x="230" y="45" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="token" value="Access token (JWT, 5 minutes)&lt;br&gt;iss, sub, aud, scope, realm_access.roles" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="realm">
+          <mxGeometry x="440" y="45" width="260" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="client" value="Public clients (no secret)&lt;br&gt;tasks-web, tasks-mobile, tasks-desktop" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="realm">
+          <mxGeometry x="230" y="190" width="200" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="api" value="Client tasks-api&lt;br&gt;no flows: only the audience" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="realm">
+          <mxGeometry x="500" y="190" width="200" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="users" value="Users&lt;br&gt;alice, bob, carol" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="realm">
+          <mxGeometry x="20" y="190" width="150" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="roles" value="Realm roles&lt;br&gt;admin and member" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="realm">
+          <mxGeometry x="20" y="350" width="150" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="rolescope" value="Built-in scope roles&lt;br&gt;mapper realm roles writes&lt;br&gt;realm_access.roles" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="realm">
+          <mxGeometry x="230" y="350" width="200" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="tasksscopes" value="Client scopes&lt;br&gt;tasks:read, tasks:write (default)&lt;br&gt;tasks:admin (optional)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="realm">
+          <mxGeometry x="500" y="350" width="200" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="audscope" value="Client scope tasks-api-audience&lt;br&gt;Audience mapper adds aud tasks-api" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="realm">
+          <mxGeometry x="500" y="460" width="200" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="fullscope" value="Full scope allowed: Off&lt;br&gt;role scope mappings admin, member" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="realm">
+          <mxGeometry x="230" y="460" width="200" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="legend" value="Blue: the sign-in path at run time. Yellow: clients. Green: what you configure in the realm. Red: the switch that limits which roles a client may put in a token. Dashed box: a person." style="text;html=1;align=left;verticalAlign=top;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="20" y="160" width="190" height="150" as="geometry"/>
+        </mxCell>
+        <mxCell id="e1" value="signs in" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="user" target="login" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" value="then" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="login" target="code" parent="realm">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" value="issues" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="code" target="token" parent="realm">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e4" value="asks for the code" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="client" target="code" parent="realm">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e5" value="has role" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="users" target="roles" parent="realm">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e6" value="default scope" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="client" target="rolescope" parent="realm">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e7" value="default and optional scopes" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="client" target="tasksscopes" parent="realm">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e8" value="reads the roles of the user" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="rolescope" target="roles" parent="realm">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e9" value="default scope" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" source="client" target="audscope" parent="realm">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e10" value="names as audience" style="edgeStyle=orthogonalEdgeStyle;rounded=1;dashed=1;html=1;" edge="1" source="audscope" target="api" parent="realm">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e11" value="limits the roles" style="edgeStyle=orthogonalEdgeStyle;rounded=1;dashed=1;html=1;" edge="1" source="fullscope" target="client" parent="realm">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -1,6 +1,6 @@
 # Authentik: Zero to Hero
 
-Run your own identity provider with Docker Compose and connect the Tasks and Teams capstones to it. One lesson, level 101, in one phase. It is the Authentik counterpart of the Keycloak chapter of the platform capstone; learn either one, or compare them. The lesson shows every file, so you can type everything yourself; the source is optional.
+Run your own identity provider with Docker Compose and connect the Tasks and Teams capstones to it. One lesson, level 101, in one phase. It is the Authentik counterpart of the Keycloak chapter of the platform capstone; learn either one, or compare them. The stand-alone Keycloak counterpart is [tutorials/keycloak](../keycloak/README.md); how either provider plugs into any capstone is in [capstones/IDENTITY-PROVIDERS.md](../../capstones/IDENTITY-PROVIDERS.md). The lesson shows every file, so you can type everything yourself; the source is optional.
 
 <!-- requirements-link -->
 **What to install:** every tool, SDK, package and Docker image this track needs is listed in [REQUIREMENTS.md](REQUIREMENTS.md).

@@ -1,0 +1,14 @@
+{
+    "name": "Code101.ScriptableObjects",
+    "rootNamespace": "Code101.ScriptableObjects",
+    "references": [],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

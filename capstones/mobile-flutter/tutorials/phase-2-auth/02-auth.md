@@ -15,6 +15,8 @@ assets: [arrows/log-in, arrows/log-out, arrows/refresh-cw, users/team, files/fol
 
 # 02. Auth (PKCE) and secure storage
 
+> **Identity provider:** Keycloak is the default; Authentik is an alternative: see [IDENTITY-PROVIDERS.md](../../../IDENTITY-PROVIDERS.md), section 5.
+
 ## Why it matters
 A hotel key card is not the guest's password. The system browser proves identity, then gives the app limited-lived credentials. Rotation makes refresh a serialized operation, not a convenience call every screen may race.
 

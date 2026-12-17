@@ -1,0 +1,51 @@
+# Code101 Unity .gitignore. Copy to the repository root and rename to ".gitignore".
+# Rule of thumb: commit only what Unity cannot regenerate (Assets, Packages, ProjectSettings).
+
+# Unity generated folders
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Mm]emoryCaptures/
+/[Rr]ecordings/
+
+# Builds (keep automated native builds in a separate repository)
+/[Bb]uild/
+/[Bb]uilds/
+*.apk
+*.aab
+*.unitypackage
+*.app
+
+# Generated IDE projects (Unity rewrites them from the asmdefs)
+.vs/
+.idea/
+.vscode/
+*.csproj
+*.sln
+*.slnx
+*.suo
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+
+# Crash and diagnostics output
+crashlytics-build.properties
+sysinfo.txt
+
+# Operating system files
+.DS_Store
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# Never ignore .meta files: they hold the asset GUIDs and import settings.
+# Never ignore Packages/manifest.json or Packages/packages-lock.json.
+# Never ignore ".gitkeep" placeholder files: they keep empty folders in Git.

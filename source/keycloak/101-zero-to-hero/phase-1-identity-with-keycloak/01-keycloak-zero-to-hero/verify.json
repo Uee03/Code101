@@ -1,0 +1,56 @@
+{
+  "requires": [
+    "docker"
+  ],
+  "exclusive": "keycloak",
+  "ports": [8180],
+  "steps": [
+    {
+      "name": "engine",
+      "cwd": "code",
+      "cmd": "docker info"
+    },
+    {
+      "name": "create .env from .env.example and add two demo secrets",
+      "cwd": "code",
+      "cmd": "{python} -c \"import shutil; shutil.copy('.env.example', '.env'); open('.env', 'a').write('PG_PASS=code101-demo-database-password-0123456789\\nKEYCLOAK_ADMIN_PASSWORD=code101-demo-admin-password-0123456789\\n')\""
+    },
+    {
+      "name": "validate the compose file",
+      "cwd": "code",
+      "cmd": "docker compose -p code101-keycloak config -q"
+    },
+    {
+      "name": "up and wait for the healthchecks (start builds on the first start, so this can take minutes)",
+      "cwd": "code",
+      "cmd": "docker compose -p code101-keycloak up -d --wait --wait-timeout 600",
+      "timeout": 900
+    },
+    {
+      "name": "master realm discovery answers",
+      "cwd": "code",
+      "cmd": "curl -fsS http://127.0.0.1:8180/realms/master/.well-known/openid-configuration",
+      "retries": 24,
+      "retry_delay": 5
+    },
+    {
+      "name": "issuer uses the fixed hostname",
+      "cwd": "code",
+      "cmd": "{python} -c \"import json,urllib.request; d=json.load(urllib.request.urlopen('http://127.0.0.1:8180/realms/master/.well-known/openid-configuration')); assert d['issuer']=='http://localhost:8180/realms/master', d['issuer']; print('issuer ok')\""
+    },
+    {
+      "name": "admin console answers",
+      "cwd": "code",
+      "cmd": "curl -fsSL http://127.0.0.1:8180/admin/",
+      "retries": 12,
+      "retry_delay": 5
+    }
+  ],
+  "cleanup": [
+    {
+      "name": "down",
+      "cwd": "code",
+      "cmd": "docker compose -p code101-keycloak down -v --remove-orphans"
+    }
+  ]
+}

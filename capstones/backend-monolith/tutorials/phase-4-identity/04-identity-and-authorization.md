@@ -28,6 +28,8 @@ By the end of this lesson you will be able to:
 2. Which class turns claims into an `ICurrentUser`? <details><summary>Answer</summary>`CurrentUser.From(ClaimsPrincipal)` in the Identity module (chapter 2).</details>
 3. Why was the `Dev` sign-in guarded by the environment name? <details><summary>Answer</summary>It trusts a header, so it must never run outside local development.</details>
 
+> **Identity provider:** Keycloak is the default; Authentik is an alternative: see [IDENTITY-PROVIDERS.md](../../../IDENTITY-PROVIDERS.md), sections 4 and 6.
+
 ## Why it matters
 A building has three kinds of check. The front door asks "is your badge real, from our company and not expired?" (**authentication**). A sign on each corridor says "badge holders with the *finance* sticker only" (**role and scope**). The office door asks "is this *your* department's room?" (**object-level**). The platform contract demands all three, and they sit in three different places in a modular monolith: the Host pipeline and the Identity module do the first two; every module does the third for its own objects. This chapter completes the first two and shows why nobody but Identity may read a token.
 
@@ -681,7 +683,7 @@ Validate every claim you rely on, trust only the configured issuer, and put iden
 
 ## Going further
 - Platform TDD section 7 draws the same validation as a sequence diagram; compare with the steps of `JwtSetup`.
-- If your organisation uses Authentik instead of Keycloak, the [Authentik guide](../../../../tutorials/authentik/GUIDE.md) shows how to switch this Host by configuration only (issuer and metadata address), which is a payoff of keeping claim reading in one module.
+- If your organisation uses Authentik instead of Keycloak (free choice), [IDENTITY-PROVIDERS.md](../../../IDENTITY-PROVIDERS.md) and the [Authentik guide](../../../../tutorials/authentik/GUIDE.md) show how to switch this Host by configuration only (issuer, audience and metadata address; the lesson's `roles` scope mapping keeps `realm_access.roles` in the token), which is a payoff of keeping claim reading in one module.
 - [Design 301 security architecture](../../../../tutorials/design/301-super-hero-to-legendary/phase-5-resilience-and-operations/16-security-architecture.md).
 
 ## Summary

@@ -16,6 +16,8 @@ source: capstones/desktop-cpp/source/phase-3-auth/03-auth-pkce/
 
 > **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
+> **Identity provider:** Keycloak is the default; Authentik is an alternative: see [IDENTITY-PROVIDERS.md](../../../IDENTITY-PROVIDERS.md), section 5.
+
 ## Why it matters
 A desktop app is a *public client*: anything it ships, a user can read, so it cannot keep a client secret. The standard answer (RFC 8252, with PKCE from RFC 7636) is: open the identity provider's page in the **system browser**, let the user type the password there, and receive the result on a one-shot listener on `127.0.0.1`. The app never sees the password, and a stolen authorization code is useless without the PKCE secret that only this process knows. This chapter builds that flow, keeps the tokens in memory only, and introduces the background-thread machinery that waiting for a browser requires.
 

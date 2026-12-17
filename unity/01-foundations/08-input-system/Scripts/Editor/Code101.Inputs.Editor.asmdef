@@ -1,0 +1,19 @@
+{
+    "name": "Code101.Inputs.Editor",
+    "rootNamespace": "Code101.Inputs",
+    "references": [
+        "Code101.Inputs",
+        "Unity.InputSystem"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

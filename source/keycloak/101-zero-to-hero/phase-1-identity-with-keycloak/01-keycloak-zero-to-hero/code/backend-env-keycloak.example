@@ -1,0 +1,21 @@
+# Token settings of the Tasks and Teams backends when your hand-built realm "tasksteams" is the identity provider.
+# These are the values the capstone backends already use, so neither code nor values change.
+# Use the lines of ONE backend.
+# The issuer is written with "localhost" and without a trailing slash, exactly as it appears in the token.
+# The key address uses 127.0.0.1 because the keys are public and do not depend on the host name.
+
+# Python and Rust backends
+TOKEN_ISSUER=http://localhost:8180/realms/tasksteams
+TOKEN_AUDIENCE=tasks-api
+JWKS_URL=http://127.0.0.1:8180/realms/tasksteams/protocol/openid-connect/certs
+
+# Go backend
+KEYCLOAK_ISSUER=http://localhost:8180/realms/tasksteams
+KEYCLOAK_AUDIENCE=tasks-api
+KEYCLOAK_JWKS_URL=http://127.0.0.1:8180/realms/tasksteams/protocol/openid-connect/certs
+
+# ASP.NET backend
+Auth__Issuer=http://localhost:8180/realms/tasksteams
+Auth__MetadataAddress=http://127.0.0.1:8180/realms/tasksteams/.well-known/openid-configuration
+Auth__Audience=tasks-api
+Auth__RequireHttpsMetadata=false

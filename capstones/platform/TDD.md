@@ -25,7 +25,7 @@ Skills gained:
 
 ## 2. Scope
 **In scope:** `openapi.yaml`, `db/schema.sql`, `db/seed.sql`, `keycloak/realm-tasksteams.json`, `docker-compose.yml`, `.env.example`, `scripts/conformance.py`, the four chapters and the TDD.
-**Out of scope:** any backend or client code, production hosting, e-mail and password reset, multi-realm tenancy, file attachments, notifications, search beyond a title filter. Authentik has no capstone of its own; it has a standalone lesson and guide (`tutorials/authentik`).
+**Out of scope:** any backend or client code, production hosting, e-mail and password reset, multi-realm tenancy, file attachments, notifications, search beyond a title filter. Authentik has no capstone of its own; it has a standalone lesson and guide (`tutorials/authentik`), and [IDENTITY-PROVIDERS.md](../IDENTITY-PROVIDERS.md) shows how to plug either Keycloak or Authentik into any capstone.
 **Assumptions:** one Keycloak realm, one Postgres database, one API at a time on port 8000, learners on Windows, macOS or Linux with Docker.
 **Constraints:** all passwords in the repository are fake and local; ports follow section 11; verification is a smoke test and Docker is temporary and cleaned up.
 

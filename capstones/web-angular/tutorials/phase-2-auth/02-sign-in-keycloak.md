@@ -17,6 +17,8 @@ assets: []
 
 > **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
+> **Identity provider:** Keycloak is the default; Authentik is an alternative: see [IDENTITY-PROVIDERS.md](../../../IDENTITY-PROVIDERS.md), section 5 (the Angular settings and the one code edit).
+
 ## Why it matters
 Sign-in is a round trip, not a password form in your application. A redirect destroys memory, while refresh-token rotation punishes duplicate renewals. Separate redirect proof from tokens and make concurrent renewal a single flight.
 

@@ -15,6 +15,8 @@ assets: []
 
 # 03. Keycloak tokens, scopes and roles
 
+> **Identity provider:** Keycloak is the default; Authentik is an alternative: see [IDENTITY-PROVIDERS.md](../../../IDENTITY-PROVIDERS.md), section 6 (JwtBearer with both providers, roles, and why ASP.NET Core Identity is not an OIDC provider).
+
 ## Why it matters
 A concert hall checks three different things at the door: the ticket is real (not forged), it is for tonight's show (not last week's) and for this hall (not another one). Then inside, an usher decides which seats and which backstage doors that ticket may use. A bearer access token is the ticket. The API must check the **signature, the issuer, the audience and the expiry** before it believes a single claim, and then apply two separate permission layers: what the *token* allows (scopes) and what the *user* is (roles and team membership). Getting this wrong is how APIs end up with "any signed-in user can read every team" (OWASP API1, API2 and API5).
 
@@ -562,7 +564,7 @@ Why validate locally and not ask Keycloak on every request:
 | Own issuer comparison in `OnTokenValidated` | Rely on `ValidIssuer` only | JwtBearer also accepts the issuer of the discovery document; the extra check keeps the contract's "iss must equal the configured issuer" exact |
 | Roles from `realm_access` | Keycloak groups; client roles | The platform realm defines realm roles `admin` and `member` |
 
-Authentik appendix (identity provider alternative, same code): replace `Auth:MetadataAddress` with the application's OpenID configuration URL (`http://<authentik>/application/o/<slug>/.well-known/openid-configuration`), `Auth:Issuer` with its `issuer` value, and `Auth:Audience` with the provider's client id; Authentik puts groups in a `groups` claim instead of `realm_access.roles`, so `CurrentUser.RealmRoles` would read `groups`. Nothing else in the API changes.
+Authentik appendix (identity provider alternative, same code; the full mapping is in [IDENTITY-PROVIDERS.md](../../../IDENTITY-PROVIDERS.md), section 6, and the lesson [Authentik: zero to hero](../../../../tutorials/authentik/101-zero-to-hero/phase-1-identity-with-authentik/01-authentik-zero-to-hero.md), Step 15): set `Auth:Issuer` to the issuer with its trailing slash (`http://localhost:9000/application/o/tasks-teams/`), `Auth:MetadataAddress` to the application's OpenID configuration URL (`http://127.0.0.1:9000/application/o/tasks-teams/.well-known/openid-configuration`) and `Auth:Audience` to the provider's client id (`tasks-clients`). A plain Authentik token carries group **names** in a `groups` claim, not `realm_access.roles`; the lesson adds a scope mapping `roles` (the client must request that scope) that returns `realm_access.roles` in the Keycloak shape, so `CurrentUser` and `JwtSetup` need **no change**. Without that mapping you would have to change `CurrentUser` to read a flat `roles` claim or to translate the group names. Nothing else in the API changes.
 
 ## Try it
 Add `GET /v1/me/permissions` which tells the caller what the token allows, without touching the database: `{"id": "...", "isAdmin": false, "canWrite": true}`. The starter is an endpoint with empty methods.

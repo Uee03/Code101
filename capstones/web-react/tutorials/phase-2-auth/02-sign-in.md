@@ -17,6 +17,8 @@ assets: []
 
 > **Draft: written but not yet run.** The code and the expected output in this lesson were prepared by reading the code and the official documentation. They have not been executed yet. If something does not behave as described, trust your tool's real output and report it.
 
+> **Identity provider:** Keycloak is the default; Authentik is an alternative: see [IDENTITY-PROVIDERS.md](../../../IDENTITY-PROVIDERS.md), section 5.
+
 ## Why it matters
 A login redirect is like collecting a ticket from a staffed desk; the app never asks for the password itself. PKCE ties the ticket to the browser that requested it. Memory-only tokens reduce persistence after an injected script, but do not make an active XSS attack harmless.
 
